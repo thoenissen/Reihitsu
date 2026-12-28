@@ -121,5 +121,46 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
                               Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 8));
     }
 
+    /// <summary>
+    /// Verifies the spec example: the formatter removes the whitespace behind the <c>#endif</c> that closes the branch, keeps that
+    /// on the directive lines inside the string, and leaves nothing to report
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5602-005")]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task VerifyFormatterKeepsWhitespaceAtTheEndOfDirectiveLinesInsideAStringOfAnotherBuild()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if NEVER
+                                    string _s = @"
+                                #region Na me···
+                                #endregion // Na me···
+                                #pragma warning disable X···
+                                ";
+                                #endif{|RH5602:···|}
+                                    int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                 #if NEVER
+                                     string _s = @"
+                                 #region Na me···
+                                 #endregion // Na me···
+                                 #pragma warning disable X···
+                                 ";
+                                 #endif
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData));
+    }
+
     #endregion // Tests
 }

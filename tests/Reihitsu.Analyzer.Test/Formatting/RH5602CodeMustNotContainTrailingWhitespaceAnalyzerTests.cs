@@ -1002,6 +1002,142 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                      });
     }
 
+    /// <summary>
+    /// Verifies the spec example: the whitespace behind the <c>#endif</c> that closes the branch is reported and removed, that on
+    /// the directive lines inside the string is neither reported nor changed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-001")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfDirectiveLinesInsideAStringOfAnotherBuildIsNotReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #region Na me···
+                              #endregion // Na me···
+                              #pragma warning disable X···
+                              ";
+                              #endif{|RH5602:···|}
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"
+                                   #region Na me···
+                                   #endregion // Na me···
+                                   #pragma warning disable X···
+                                   ";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the whitespace behind the <c>#pragma</c> is
+    /// reported and removed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-001")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfADirectiveOfAnUncompiledBranchBelowARegularStringIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "a";
+                              #pragma warning disable X{|RH5602:···|}
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an opening behind the directives, in another branch, silences the whitespace at the end of the line of every
+    /// directive of an uncompiled branch, while that behind the <c>#elif</c> that divides the branches is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfEveryDirectiveOfAnUncompiledBranchIsNotReportedWithAnOpeningInAnotherBranch(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  int _b;
+                              #pragma warning disable X // x···
+                                  #region
+                                  #endregion // Name→
+                              #nullable enable···
+                              #define FOO···
+                              #if FOO···
+                              #elif BAR···
+                              #else···
+                              #endif···
+                              #elif OTHER{|RH5602:···|}
+                                  string _s = @"C:\temp";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       int _b;
+                                   #pragma warning disable X // x···
+                                       #region
+                                       #endregion // Name→
+                                   #nullable enable···
+                                   #define FOO···
+                                   #if FOO···
+                                   #elif BAR···
+                                   #else···
+                                   #endif···
+                                   #elif OTHER
+                                       string _s = @"C:\temp";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

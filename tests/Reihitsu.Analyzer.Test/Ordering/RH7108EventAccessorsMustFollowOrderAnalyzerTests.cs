@@ -1132,6 +1132,143 @@ public class RH7108EventAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixTest
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the spec example: the region lines in the moved accessor keep their column, because the disabled text of the file
+    /// holds an <c>@"</c>, while the code around them moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task RegionLinesOfAnUncompiledBranchKeepTheirColumnNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  System.EventHandler _e;
+
+                                  public event System.EventHandler E
+                                  {
+                                      remove
+                                      {
+                                          _e -= value;
+                                      }
+                                          {|RH7108:add|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              _e += value;
+                                          }
+                                  }
+
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #endif
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       System.EventHandler _e;
+
+                                       public event System.EventHandler E
+                                       {
+                                           add
+                                           {
+                                   #if NEVER
+                                                   #region   Later
+                                                   #endregion
+                                   #endif
+                                               _e += value;
+                                           }
+                                           remove
+                                           {
+                                               _e -= value;
+                                           }
+                                       }
+
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #endif
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the region lines move with the moved
+    /// accessor
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task RegionLinesOfAnUncompiledBranchMoveNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  System.EventHandler _e;
+
+                                  public event System.EventHandler E
+                                  {
+                                      remove
+                                      {
+                                          _e -= value;
+                                      }
+                                          {|RH7108:add|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              _e += value;
+                                          }
+                                  }
+
+                              #if NEVER
+                                  string _s = "C";
+                              #endif
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       System.EventHandler _e;
+
+                                       public event System.EventHandler E
+                                       {
+                                           add
+                                           {
+                                   #if NEVER
+                                               #region   Later
+                                               #endregion
+                                   #endif
+                                               _e += value;
+                                           }
+                                           remove
+                                           {
+                                               _e -= value;
+                                           }
+                                       }
+
+                                   #if NEVER
+                                       string _s = "C";
+                                   #endif
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

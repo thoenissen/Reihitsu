@@ -177,5 +177,33 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
                               Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the spec example: the formatter keeps the reported region, whose lines are text of a string in the build that
+    /// compiles the branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7301-006")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("FMT-REGION-006")]
+    public async Task VerifyFormatterKeepsARegionInsideAStringOfAnotherBuild()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if NEVER
+                                    string _s = @"
+                                #region Na me
+                                x
+                                {|RH7301:#endregion|}
+                                ";
+                                #endif
+                                    int _a;
+                                }
+                                """;
+
+        await VerifyFormatterKeepsReportedShape(testData);
+    }
+
     #endregion // Tests
 }

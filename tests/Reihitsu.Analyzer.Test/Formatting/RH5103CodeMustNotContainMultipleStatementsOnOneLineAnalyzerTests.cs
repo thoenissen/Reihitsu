@@ -1914,6 +1914,67 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies the spec example: the line breaks of the directive lines in a string of another build do not count, so the fix
+    /// writes the line ending of the other lines and leaves those directive lines as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [Requirement("FMT-PIPE-007")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixWritesTheLineEndingOfTheLinesOutsideAStringOfAnotherBuild(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              #region B¶
+                              #endregion // B¶
+                              ";
+                              #endif
+                                  void M(int a, int b)
+                                  {
+                                      a++; {|RH5103:b++;|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"¶
+                                   #pragma warning disable X¶
+                                   #pragma warning restore X¶
+                                   #nullable enable¶
+                                   #nullable disable¶
+                                   #region A¶
+                                   #endregion // A¶
+                                   #region B¶
+                                   #endregion // B¶
+                                   ";
+                                   #endif
+                                       void M(int a, int b)
+                                       {
+                                           a++;
+                                           b++;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyExactCodeFix(WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine),
+                                 WriteMarkedEndOfLines(fixedSource, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

@@ -1100,6 +1100,183 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                      });
     }
 
+    /// <summary>
+    /// Verifies the spec example: a region inside a method in the uncompiled code of a file with an <c>@"</c> there is reported,
+    /// and no fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if NEVER
+                                      {|RH7303:#region Names|}
+                                      var s = @"C:\temp";
+                                      {|RH7303:#endregion // Names|}
+                              #endif
+                                      M();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a region inside a method that is text of a string in the build that compiles the branch,
+    /// also where a tab, which is not reported there, stands on the line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineInsideAStringOfAnotherBuild(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if NEVER
+                                      var s = @"
+                              {|RH7303:#region Na→me|}
+                              x
+                              {|RH7303:#endregion // Na→me|}
+                              ";
+                              #endif
+                                      M();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the opening of a string withholds the fix in the uncompiled branch only: the fix, also as Fix All, corrects
+    /// the directive in compiled code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixAllCorrectsTheCompiledDirectiveAndKeepsTheOneNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if NEVER
+                                      {|RH7303:#region Names|}
+                                      var s = @"C:\temp";
+                                      {|RH7303:#endregion // Names|}
+                              #endif
+                                      M();
+                                  }
+
+                                  void N()
+                                  {
+                                      {|RH7303:#region Calls|}
+                                      M();
+                                      {|RH7303:#endregion // Calls|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                   #if NEVER
+                                           {|RH7303:#region Names|}
+                                           var s = @"C:\temp";
+                                           {|RH7303:#endregion // Names|}
+                                   #endif
+                                           M();
+                                       }
+
+                                       void N()
+                                       {
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+    }
+
+    /// <summary>
+    /// Verifies the other side: a regular string is no opening, so the directive in the uncompiled branch is corrected as well
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixIsOfferedOnADirectiveLineOfAnUncompiledBranchNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if NEVER
+                                      {|RH7303:#region Names|}
+                                      var s = "C";
+                                      {|RH7303:#endregion // Names|}
+                              #endif
+                                      M();
+                                  }
+
+                                  void N()
+                                  {
+                                      {|RH7303:#region Calls|}
+                                      M();
+                                      {|RH7303:#endregion // Calls|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                   #if NEVER
+                                           var s = "C";
+                                   #endif
+                                           M();
+                                       }
+
+                                       void N()
+                                       {
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
