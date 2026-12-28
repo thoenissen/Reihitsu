@@ -14,7 +14,7 @@ This spec covers the rules that require one kind of element to be documented. It
 - Which element kind and which group a rule checks, and where its diagnostic is located — each rule's spec.
 - Which `<summary>` elements are checked for text, and where that diagnostic is located — RH8030 and RH8031; whether `<inheritdoc>` is used where nothing is inherited — RH8203.
 - Which parameters and type parameters a rule checks, and where its diagnostic is located — RH8032, RH8033, RH8101 to RH8104, and RH8108 to RH8111; the documentation of return values — RH8105 to RH8107.
-- The content, order, and layout of a documentation comment — RH8301 to RH8310, apart from which comments they judge (SHARED-DOC-004) and the elements for which their code fixes are withheld (SHARED-DOC-017, SHARED-DOC-029).
+- The content, order, and layout of a documentation comment — RH8301 to RH8310, apart from which comments they judge (SHARED-DOC-004) and the elements for which their code fixes are withheld (SHARED-DOC-017).
 
 ## Requirements
 
