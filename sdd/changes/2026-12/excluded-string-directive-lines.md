@@ -741,7 +741,7 @@ RH2001 (Private auto-implemented properties should not be used), RH4002, RH4103,
 
 ### 12. Code fixes that lay out a construct around parts that keep their code, such as RH5404 · an `#endregion` line in a part
 
-This is the one change in a file without an opening. In such a fix, a part keeps its code and moves as one piece with its first token, its region lines included (FMT-PIPE-035), and the whitespace at the end of a region line stays (FMT-CLEAN-011). An `#endregion` line did neither where the formatter would change the blank lines around it. Here the formatter lays out `C` with the class `D` as its part, and `D` moves two columns to the right:
+This is the one change in a file without an opening. In such a fix, a part keeps its code and moves as one piece with its first token, its region lines included (FMT-PIPE-035), and the whitespace at the end of a region line stays (FMT-CLEAN-011). An `#endregion` line did neither where the formatter would change the blank lines around it or rewrite a documentation comment next to it. Here the formatter lays out `C` with the class `D` as its part, and `D` moves two columns to the right:
 
 ```csharp
 class C {
@@ -803,7 +803,7 @@ class C
 }
 ```
 
-With one blank line above the `#if` and one below the `#endif`, the formatter has no blank line to change, and the result was already the *after*. An `#endregion` line in compiled code stayed behind in the same way and now moves with its part, also in a file with an opening; one in uncompiled code of such a file stays as written (section 5). The formatter on a whole file is not affected.
+With one blank line above the `#if` and one below the `#endif`, the formatter has no blank line to change, no documentation comment stands there, and the result was already the *after*. An `#endregion` line in compiled code stayed behind in the same way and now moves with its part, also in a file with an opening; one in uncompiled code of such a file stays as written (section 5). The formatter on a whole file is not affected.
 
 The *after* is the output that `DirectiveLinesInsideAPartAreLaidOutNextToARegularString` in `ReihitsuFormatterLayoutOnlyModeKeptDirectiveLineTests` pins. The *before* is that test's failure on the code before the correction.
 
