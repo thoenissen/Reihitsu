@@ -28,6 +28,8 @@ After-merge list: none.
 
 ## Status
 
+Status 2026-12-28 (p): batch — no merges since (o); no open PR; #2531 still open and unclaimed; start-now set unchanged: #2531.
+
 Status 2026-12-28 (o): triage (n) answered 1A; milestone set and comment posted on #2531; start-now set given: #2531.
 
 Status 2026-12-28 (n): triage asked (question 1, placements): #2531 → 1.11.0, own run, no predecessors. Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (m) — #2530 (#2529), #2528 (#2521); #1092 closed by the maintainer 2026-12-28 without a PR of its own; milestone 19 has no other open issue; `batch` applies them.
