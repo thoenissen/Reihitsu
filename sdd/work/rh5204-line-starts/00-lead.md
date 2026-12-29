@@ -20,7 +20,7 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (shape), asked 2026-12-29, waiting: the three output questions of `01-spec-author.md` (using directives, extern aliases, and file attribute lists; the `while` of a `do`; a comment at the end of the file).
 
 ## Decisions taken
 
@@ -33,4 +33,4 @@ _None yet._
 
 ## State
 
-Claimed. Next: spec author.
+Spec author handed over `shape question` (01). Next: record the maintainer's answers, then the full draft by the spec author.
