@@ -49,4 +49,4 @@ _None yet._
 
 ## State
 
-Audit: pass, text cleanup (10). Next: cleaner removes the stale sentence (finding 1), proof with `verify-text-only.sh --base <audited>`, validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
+Audit: pass, text cleanup (10). Finding 1 fixed in 37afd11 and proven text-only against the audited SHA (11), so no second audit. Next: validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
