@@ -32,6 +32,7 @@
 | 2 | Skeptic | Kind list repeated in the `Why:` of FMT-BREAK-023 | Replace it by a pointer to RH5110-001 | One statement of the rule | `Why:` text only | `4748fc9` |
 | 3 | Skeptic | The same `Why:` is false behind the closing line of a multi-line comment (FMT-UNSUP-026) | Correct it in this run | The run edits that sentence | `Why:` text only | `4748fc9` |
 | 4 | Skeptic | Rule page edit asked by thoenissen/Reihitsu#1844 | Dropped | The page names no declaration kinds and stays true | The page does not change | none |
+| 5 | Spec checker | Cleaner in repair round 1 | Skipped | The repair changes one Markdown file; there is nothing to format or build | Change-doc text only | none |
 
 ## Follow-up candidates
 
@@ -39,4 +40,4 @@ _None yet._
 
 ## State
 
-Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Next step: spec checker (`07`), then auditor (`08`).
+Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Spec checker: one minor finding (`07`). Repair round 1, worklist: finding 1 of `07-spec-checker.md` to the spec author (`08`); then a fresh spec checker (`09`), then auditor (`10`).
