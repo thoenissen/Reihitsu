@@ -5,7 +5,7 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
-| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-003, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-TAB-001, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017, SHARED-DOC-023 |
+| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-104, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-003, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-TAB-001, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017, SHARED-DOC-023 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written and with its text as written, and, for single-line comments that document a declaration only, the separator after each `///` exterior and the line layout of the XML elements inside the comment, whether an element shares a line with the one before it included. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305, RH8307, and RH8310 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 is also their output.
 
@@ -1326,7 +1326,7 @@ What another requirement states for a documentation comment itself takes precede
 
 Why: A comment that documents nothing is a remark on the code around it, however its delimiters are written. One layout for every such remark needs no list of positions, and the remark stays next to what it describes. Which token's trivia holds the comment is a detail of the parser that a reader does not see.
 
-Example — comments that stay on their line; the comments behind `_a` and in front of `_d` document a declaration, and the first of the two starts a new line:
+Example — comments that stay on their line, also where the clause behind one starts a new line (FMT-BREAK-104); the comments behind `_a` and in front of `_d` document a declaration, and the first of the two starts a new line:
 
 ```csharp
 using System; /// a
@@ -1392,7 +1392,9 @@ class C
 
     object Q(int[] xs)
     {
-        return from x in xs where (x > 0) /** l */ select x;
+        return from x in xs
+               where (x > 0) /** l */
+               select x;
     }
 }
 ```

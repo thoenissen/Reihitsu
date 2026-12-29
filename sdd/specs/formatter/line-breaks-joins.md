@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `DeclarationSemicolonLineBreakRewriter`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities`, `JoinedConstructUtilities`, `JoinedConstructJoinRewriter`, `JoinedConstructLineBreakRewriter`, `JoinedLineStarts` |
-| Uses | FMT-BLANK-001, FMT-INDENT-012, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-042, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-042, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-SPACE-044, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001, SHARED-CHAIN-005, SHARED-FIX-014 |
+| Uses | FMT-BLANK-001, FMT-INDENT-012, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-042, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-035, FMT-PIPE-042, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-SPACE-044, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001, SHARED-CHAIN-005, SHARED-FIX-014 |
 
 This spec covers the line breaks of the joins that put a token onto the line of the code in front of it: declaration semicolons, attached parts, the closing parenthesis of an argument list, and the continuations behind keywords, operators, and names. It also covers two constructs whose authored line breaks are all joined: the header of a `for` statement, with the lines it gets when it does not fit on one, and a tuple. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -439,7 +439,7 @@ class C
 }
 ```
 
-Example — an argument list inside an interpolation hole, a query clause after the first, or an array initializer of a list element joins its name, in a chain or not, and the list is judged as the line it becomes:
+Example — an argument list inside an interpolation hole, a query clause after the first, or an array initializer of a list element joins its name, in a chain or not, and the list is judged on the lines this leaves; the query gets one clause per line (FMT-BREAK-104), so its list gets one argument per line:
 
 ```csharp
 using System.Collections.Generic;
@@ -480,7 +480,9 @@ class C
     {
         Baz($"{x.ToString()}", 2);
         Baz($"{Bar(1)}", 2);
-        Baz(from v in list select Bar(v), 2);
+        Baz(from v in list
+            select Bar(v),
+            2);
         Baz(new[] { x.GetHashCode() }, 2);
     }
 
@@ -1192,14 +1194,14 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 The conditions, each with both sides:
 
 - **Next to a keyword.** The gaps behind and in front of each keyword join, inside the clause: `from⏎int y`, `y⏎in arr`, `in⏎arr`, `join⏎b`, `x⏎equals b`, `equals⏎b`, `b⏎into g` and `into⏎g` of a `join` clause, `let⏎n`, `where⏎y > 0`, `orderby⏎y`, `y⏎descending`, `descending⏎, -y`, `select⏎n`, `group⏎y`, `y⏎by y`, and the `into⏎z` of a query continuation. A gap between two tokens of which neither is a keyword of the clause is not this requirement's, such as a wrap inside a clause's expression (`where y > 0⏎&& y < 9`, FMT-BREAK-017), the gap in front of or behind an ordering's comma where no `ascending` or `descending` stands next to it (`orderby y,⏎-y`), which FMT-BREAK-075 decides, and the gap between a range variable's type and its name (`from int⏎y`), which FMT-BREAK-056 joins. The `=` of a `let` clause is no keyword: the gaps around it are FMT-BREAK-016's.
-- **Inside one clause.** A gap between two clauses — between the last token of a clause and the keyword that starts the next one, or the `into` that starts a query continuation (`select x⏎into z`) — lies inside no clause and keeps its line breaks; a clause that starts a line is aligned by FMT-INDENT-035, and a gap between two clauses written on one line gets one space from FMT-SPACE-030 (`where (x > 0)select x` becomes `where (x > 0) select x`). A query continuation holds the clauses behind its name, but they are clauses of their own: the innermost clause that holds the continuation's name and the first token behind it is the continuation, whose only keyword is its `into`, so that gap keeps its line breaks too.
-- **The clause's own keyword.** A keyword counts by the clause it belongs to in the syntax tree, not by its token kind: the `in` of a `foreach` statement, of a parameter modifier, or of a type parameter's variance is no keyword of a query clause, and in a query nested inside a clause's expression the nested query's clauses are the innermost ones. In `where (from y in ys⏎select y).Any()`, the gap in front of the nested `select` lies between two clauses of the nested query and keeps its line break, while `from⏎y` of the nested query joins as any `from`.
+- **Inside one clause.** A gap between two clauses — between the last token of a clause and the keyword that starts the next one, or the `into` that starts a query continuation (`select x⏎into z`) — lies inside no clause and is not this requirement's: FMT-BREAK-104 starts a line at every clause, and FMT-BREAK-105 joins the `into` of a query continuation. A query continuation holds the clauses behind its name, but they are clauses of their own: the innermost clause that holds the continuation's name and the first token behind it is the continuation, whose only keyword is its `into`, so FMT-BREAK-104 decides that gap too.
+- **The clause's own keyword.** A keyword counts by the clause it belongs to in the syntax tree, not by its token kind: the `in` of a `foreach` statement, of a parameter modifier, or of a type parameter's variance is no keyword of a query clause, and in a query nested inside a clause's expression the nested query's clauses are the innermost ones. In `where (from y in ys⏎select y).Any()`, the gap in front of the nested `select` lies between two clauses of the nested query, so FMT-BREAK-104 decides it, while `from⏎y` of the nested query joins as any `from`.
 
 The join writes the minimal separator (FMT-BREAK-031) and applies wherever the query stands, also inside a list element; a keyword and a punctuation neighbour it joins then get one space between them from FMT-SPACE-030, as they do when written on one line (`select⏎(x, x)` becomes `select (x, x)`, `on F(x)⏎equals F(y)` becomes `on F(x) equals F(y)`). It never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in these gaps (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse it.
 
-Why: A query is read clause by clause, and a clause that starts a line aligns under the query's first token (FMT-INDENT-035). A line break next to one of a clause's keywords leaves a line that reads as part of no clause, at a column that relates it to none: the keywords and the tokens next to them are the frame of the clause. Joining every gap next to a keyword is one rule for the construct, as the maintainer chose, rather than joining the two gaps the first report named. A wrap inside a clause's expression is laid out by the requirements of that expression, and the line break between two clauses is where the author lays out the query.
+Why: A query is read clause by clause, and a clause that starts a line aligns under the query's first token (FMT-INDENT-035). A line break next to one of a clause's keywords leaves a line that reads as part of no clause, at a column that relates it to none: the keywords and the tokens next to them are the frame of the clause. Joining every gap next to a keyword is one rule for the construct, as the maintainer chose, rather than joining the two gaps the first report named. A wrap inside a clause's expression is laid out by the requirements of that expression, and the gap between two clauses is where the query itself is laid out (FMT-BREAK-104, FMT-BREAK-105).
 
-Example — every gap next to a keyword inside one clause is joined; the line break in front of the query continuation's `into` lies between two clauses and stays, while the one behind it joins:
+Example — every gap next to a keyword inside one clause is joined; the gap in front of the query continuation's `into` lies between two clauses and joins under FMT-BREAK-105:
 
 ```csharp
 using System.Linq;
@@ -1247,14 +1249,13 @@ class C
         var r = from int y in arr
                 where y > 0
                 orderby y descending, -y
-                group y by y
-                into z
+                group y by y into z
                 select z;
     }
 }
 ```
 
-Example — the other side: a wrap inside a clause's expression, and a query continuation's `into` that starts its own line, are not next to a keyword inside one clause; the input below is kept as written:
+Example — the other side: a wrap inside a clause's expression, and the line breaks between two clauses, are not next to a keyword inside one clause; the input below is kept as written:
 
 ```csharp
 using System.Linq;
@@ -1266,12 +1267,149 @@ class C
         var q = from x in arr
                 where x > 0
                       && x < 9
-                select x
-                into z
+                select x into z
                 select z;
     }
 }
 ```
+
+### FMT-BREAK-105 — The `into` of a query continuation joins the clause in front of it
+
+The formatter MUST remove the line breaks, and the blank lines with them, from the gap in front of the `into` that starts a query continuation, so that the `into` stands on the line on which the `select` or `group` clause in front of it ends, also behind a closing brace of that clause. The continuation's name follows on the same line (FMT-BREAK-048), and the clause behind the name starts a new line (FMT-BREAK-104). The conditions, each with both sides:
+
+- **A gap that holds a comment, a directive, or disabled text.** The join is refused, and the `into` keeps its own line, at the column of the query's clauses (FMT-INDENT-035). A comment in a gap without a line break stays between the clause and the `into`, on their line. The formatter does not refuse such an input (FMT-UNSUP-017, *These gaps only*).
+- **A query continuation.** The `into` of a `join` clause is a keyword inside that clause and joins as FMT-BREAK-048 states.
+- **A line that is too long.** The formatter MUST NOT break the line in front of the `into` because of its length: the gap is no break point (FMT-BREAK-077), and a construct inside the `select` or `group` clause is wrapped instead.
+- **Not inside an interpolated string.** The gap stays as written there (FMT-BREAK-106).
+- **In a part a code fix keeps.** The join is made there as well (FMT-PIPE-035, *Joins inside a part*, case 2). The line break in front of the clause behind the continuation's name is a decision of its own (FMT-BREAK-104), which the layout-only mode does not write into the part, so it does not turn the join into a move, and the part keeps its other code: `group x by x%2⏎into y select y` becomes `group x by x%2 into y select y`.
+
+The join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE-030 spaces the gap.
+
+Why: The `into` names the result of the clause in front of it and reads like the `into` of a `join` clause; on a line of its own it reads like a clause that does something. The maintainer decided its place. A comment or a directive in front of the `into` is rare, and refusing the join there is the guard every join has.
+
+Example — the `into` of `d` belongs to a `join` clause:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys)
+    {
+        var a = from x in xs group x by x % 2 into parity where parity.Any() select parity.Key;
+        var b = from x in xs
+                group x by x % 2
+
+                into parity
+                select parity.Key;
+        var c = from x in xs
+                select new { Value = x, Next = x + 1 } into entry
+                select entry.Next;
+        var d = from x in xs
+                join y in ys on x equals y into matches
+                select matches.Count();
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys)
+    {
+        var a = from x in xs
+                group x by x % 2 into parity
+                where parity.Any()
+                select parity.Key;
+        var b = from x in xs
+                group x by x % 2 into parity
+                select parity.Key;
+        var c = from x in xs
+                select new
+                       {
+                           Value = x,
+                           Next = x + 1
+                       } into entry
+                select entry.Next;
+        var d = from x in xs
+                join y in ys on x equals y into matches
+                select matches.Count();
+    }
+}
+```
+
+Example — the comment in `a` stays on its line, and the comment in `b` and the directive in `c` keep the line break in front of the `into`:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs
+                select x /* c */ into y
+                select y;
+        var b = from x in xs
+                select x // c
+                into y
+                select y;
+        var c = from x in xs
+                select x
+#pragma warning disable CS0618
+                into y
+                select y;
+    }
+}
+```
+
+is left unchanged.
+
+Example — with the maximum line length 80, the clause is wrapped inside:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Customer
+{
+    public string LastName { get; set; }
+}
+
+class C
+{
+    void M(List<Customer> customers)
+    {
+        var a = from customer in customers
+                group customer by customer.LastName.Trim().ToUpperInvariant() into initial
+                select initial.Key;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Customer
+{
+    public string LastName { get; set; }
+}
+
+class C
+{
+    void M(List<Customer> customers)
+    {
+        var a = from customer in customers
+                group customer by customer.LastName.Trim()
+                                                   .ToUpperInvariant() into initial
+                select initial.Key;
+    }
+}
+```
+
 
 ### FMT-BREAK-049 — A relational pattern's value joins its operator
 
@@ -3355,7 +3493,7 @@ The header of a `for` statement — from the `for` keyword through the header's 
 - **A header that is too long.** The header is a break point (FMT-BREAK-077) that contains its parts, so the line breaks behind the `;` come first, and what stands inside a part — a chain, a list, an operator chain, a conditional expression, and every other break point — MUST be broken only when the line of that part is still longer than the maximum (FMT-BREAK-079), or when the construct itself cannot stand on one line (*A construct that cannot stand on one line*). An authored wrap inside a part whose line fits is therefore joined, also when the header as a whole does not fit on one line.
 - **A header that cannot stand on one line.** Each part MUST start its own line, however short the lines are, when a line break is left in the header after the joins, one of these:
   - the line break of a gap that holds a comment, a directive, or disabled text (FMT-BREAK-001);
-  - the line breaks of a construct that spans several lines also when it is written on one line, as the requirements that lay it out state: the braces and the statements of a lambda's block (FMT-BREAK-002, FMT-BREAK-006), the elements of an object initializer (FMT-BREAK-021), the arms of a switch expression (FMT-BREAK-060), the branches of a nested conditional expression (FMT-BREAK-018), a tuple that cannot stand on one line (FMT-BREAK-100), and what these make of a construct around them, such as an argument list that holds one of them and a second argument (FMT-BREAK-013);
+  - the line breaks of a construct that spans several lines also when it is written on one line, as the requirements that lay it out state: the braces and the statements of a lambda's block (FMT-BREAK-002, FMT-BREAK-006), the elements of an object initializer (FMT-BREAK-021), the arms of a switch expression (FMT-BREAK-060), the clauses of a query outside an interpolated string (FMT-BREAK-104), the branches of a nested conditional expression (FMT-BREAK-018), a tuple that cannot stand on one line (FMT-BREAK-100), and what these make of a construct around them, such as an argument list that holds one of them and a second argument (FMT-BREAK-013);
   - a line break inside the text of a string or of a comment (FMT-PIPE-002).
 
   The other line breaks of the header are still removed.
@@ -4088,6 +4226,57 @@ class C
 }
 ```
 
+Example — a query cannot stand on one line, so every part starts its own line; an authored line break inside a clause and a blank line between two clauses are removed, and the method chain behind the second query is stacked:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        for (var i = (from x in xs where x > 0 select x).Count(); i < 3; i++)
+        {
+        }
+
+        for (var i = (from x in xs
+
+                      where x > 0
+                            && x < 9 select x).Skip(1).Count(); i < 3; i++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        for (var i = (from x in xs
+                      where x > 0
+                      select x).Count();
+             i < 3;
+             i++)
+        {
+        }
+
+        for (var i = (from x in xs
+                      where x > 0 && x < 9
+                      select x).Skip(1)
+                               .Count();
+             i < 3;
+             i++)
+        {
+        }
+    }
+}
+```
+
+
 ### FMT-BREAK-100 — A tuple is on one line or one element per line
 
 A tuple expression, a tuple type, and the parenthesized names behind a `var` — in a deconstruction, a `foreach` statement, or a pattern — MUST stand on one line when it can, however long that line is, and MUST get one element per line when it cannot. From the opening through the closing parenthesis, every line break between two tokens MUST be removed, and the blank lines of its gap with it, and the formatter MUST NOT break a line there because of its length (FMT-BREAK-077), neither between two elements nor inside one, at any depth, apart from the code between braces the last bullet names. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside an element, as in a `for` header (FMT-BREAK-099).
@@ -4482,6 +4671,44 @@ class C
                                                    module.Owner)
                      },
                      Math.Max(width, height));
+    }
+}
+```
+
+Example — a query cannot stand on one line, so its tuple gets one element per line; an authored line break inside a clause and a blank line between two clauses are removed:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = (from x in xs where x > 0 select x, 1);
+        var b = (from x in xs
+
+                 where x > 0
+                       && x < 9
+                 select x, 1);
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = (from x in xs
+                 where x > 0
+                 select x,
+                 1);
+        var b = (from x in xs
+                 where x > 0 && x < 9
+                 select x,
+                 1);
     }
 }
 ```
