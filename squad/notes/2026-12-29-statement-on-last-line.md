@@ -66,7 +66,7 @@ From the timing log (builds 259 s, test runs 3397 s in all):
 
 ## Decisions taken
 
-Seven, none about a visible output. The skeptic's spec corrections were written together with the answers of the second batch, not before the questions, because one of them depended on an answer. The cleaner did not run again after the repair, which changed only Markdown. The duplicated search for the preceding statement went to the deferred register. `main` was merged before the audit; a later commit on `main` (RH5207) shares no file with the change and was not merged, so CI is the first run of the two together.
+Seven, none about a visible output. The skeptic's spec corrections were written together with the answers of the second batch, not before the questions, because one of them depended on an answer. The cleaner did not run again after the repair, which changed only Markdown. The duplicated search for the preceding statement went to the deferred register. `main` was merged before the audit; later commits on `main` share no file with the change and were merged after publishing, because the repository requires an up-to-date branch; that merge got a build and focused tests here and otherwise relies on CI, without a second audit.
 
 ## Suggestions
 
