@@ -353,5 +353,186 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter moves every line the analyzer reports for a type, a member, an accessor, or a statement that starts with an attribute list, a type, or an identifier to the column the analyzer expects
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5204-001")]
+    [Requirement("RH5204-002")]
+    public async Task VerifyFormatterFixesMembersAndStatementsThatStartWithATypeAnIdentifierOrAnAttributeList()
+    {
+        const string testCode = """
+                                using System;
+
+                                  {|RH5204:[|}Obsolete]
+                                    {|RH5204:[|}Serializable]
+                                      {|RH5204:internal|} class Example
+                                {
+                                      {|RH5204:int|} _a;
+
+                                  {|RH5204:// Property|}
+                                      {|RH5204:[|}Obsolete]
+                                  {|RH5204:int|} P
+                                    {
+                                          {|RH5204:[|}Obsolete]
+                                      {|RH5204:get|} => _a;
+                                    }
+
+                                      {|RH5204:Example|}()
+                                    {
+                                          {|RH5204:// Call|}
+                                      {|RH5204:M|}(1);
+                                          {|RH5204:(|}_a, _) = (1, 2);
+                                    }
+
+                                  {|RH5204:void|} M(int x)
+                                    {
+                                      {|RH5204:_a|} = x;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Obsolete]
+                                 [Serializable]
+                                 internal class Example
+                                 {
+                                     int _a;
+
+                                     // Property
+                                     [Obsolete]
+                                     int P
+                                     {
+                                         [Obsolete]
+                                         get => _a;
+                                     }
+
+                                     Example()
+                                     {
+                                         // Call
+                                         M(1);
+                                         (_a, _) = (1, 2);
+                                     }
+
+                                     void M(int x)
+                                     {
+                                         _a = x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves a misindented <c>using</c> directive, an attribute list of the file, the <c>while</c> of a <c>do</c> statement, and a comment at the end of the file to the column the analyzer expects
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5204-001")]
+    [Requirement("RH5204-002")]
+    public async Task VerifyFormatterFixesDirectivesFileAttributeListsAndTheLastComment()
+    {
+        const string testCode = """
+                                using System;
+                                  {|RH5204:using|} System.Text;
+
+                                  {|RH5204:// For the assembly|}
+                                    {|RH5204:[|}assembly: CLSCompliant(false)]
+                                  {|RH5204:[|}module: CLSCompliant(false)]
+
+                                namespace N
+                                {
+                                  {|RH5204:using|} System.IO;
+
+                                    internal class Example
+                                    {
+                                        internal void Method(bool a)
+                                        {
+                                            do
+                                            {
+                                                a = false;
+                                            }
+                                              {|RH5204:while|} (a);
+                                        }
+                                    }
+                                }
+
+                                  {|RH5204:// End of file|}
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Text;
+
+                                 // For the assembly
+                                 [assembly: CLSCompliant(false)]
+                                 [module: CLSCompliant(false)]
+
+                                 namespace N
+                                 {
+                                     using System.IO;
+
+                                     internal class Example
+                                     {
+                                         internal void Method(bool a)
+                                         {
+                                             do
+                                             {
+                                                 a = false;
+                                             }
+                                             while (a);
+                                         }
+                                     }
+                                 }
+
+                                 // End of file
+                                 """;
+
+        await VerifyFormatter(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves a misindented line that holds a string literal, or the start of a verbatim one, to the column the analyzer expects, and keeps the text of the literal
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5204-001")]
+    [Requirement("RH5204-004")]
+    public async Task VerifyFormatterFixesLinesThatHoldALiteral()
+    {
+        const string testCode = """
+                                internal class Example
+                                {
+                                      {|RH5204:private|} string _a = "a";
+
+                                  {|RH5204:[|}System.Obsolete("b")]
+                                    internal void Method(string s)
+                                    {
+                                          {|RH5204:Method|}("c");
+                                      {|RH5204:Method|}(@"d
+                                  e");
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 internal class Example
+                                 {
+                                     private string _a = "a";
+
+                                     [System.Obsolete("b")]
+                                     internal void Method(string s)
+                                     {
+                                         Method("c");
+                                         Method(@"d
+                                   e");
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testCode, fixedCode);
+    }
+
     #endregion // Tests
 }
