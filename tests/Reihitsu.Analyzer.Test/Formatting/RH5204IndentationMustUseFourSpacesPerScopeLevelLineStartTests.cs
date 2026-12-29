@@ -1996,6 +1996,20 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelLineStartTests : Bat
     }
 
     /// <summary>
+    /// Verifies that a long run of comment lines above a type and another one at the end of the file are analyzed in time proportional to their length
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task LongRunsOfCommentLinesAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             1000,
+                                                                                                                             static size => $"{AnalysisCostVerifier.Repeat("// c\n", size)}  // c\nclass C\n{{\n}}\n{AnalysisCostVerifier.Repeat("// c\n", size)}",
+                                                                                                                             static size => 1);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and that the single fixes, applied one after another, and one Fix All
     /// application give the expected text, under LF and CRLF
     /// </summary>
