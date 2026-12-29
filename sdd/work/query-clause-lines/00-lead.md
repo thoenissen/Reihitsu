@@ -24,6 +24,11 @@ Taken by the recommendation under that advance answer (inputs and outputs in `02
 - 8A: a blank line between two clauses in a tuple or a `for` header is removed.
 - 9A: in an argument a code fix keeps as written (RH5101), only the `into` joins; the clause behind its name stays on that line.
 
+Taken the same way from `03-skeptic.md`, *Output questions*:
+
+- 10A: a query in a tuple or a `for` header that stands inside an interpolated string is joined by the tuple or the header, as on `main`.
+- 11A (escalation 10): a comment or a directive in front of a continuation's `into` is not declared unsupported; it keeps the `into` on its own line.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -31,6 +36,10 @@ Taken by the recommendation under that advance answer (inputs and outputs in `02
 | 1 | Spec author | Three requirements (FMT-BREAK-104 to 106) or one | Three | One reason each | Wording only | d82ba107 |
 | 2 | Spec author | Keep the FMT-BREAK-088 bullet on joining a clause again, for which no input was found | Keep, until the skeptic or the implementer settles its reachability | Unchanged text | No output differs | d82ba107 |
 | 3 | Spec author | RH5401 and RH5419 withhold their fix for a query | Accept; name in the PR | Unchanged RH5401-004 and RH5419-004 demand it | An unchanged requirement decides it | d82ba107 |
+| 4 | Skeptic | Findings 1 to 3 of `03-skeptic.md`: a fact in FMT-PIPE-024 for a root inside an interpolated string, the tuple/header exception and the kept parts stated by their cause, the index list and later declarators named | Amend the spec and the change doc | The draft contradicts unchanged requirements without them | 5A and unchanged requirements give every output | |
+| 5 | Skeptic | The FMT-BREAK-088 bullet (row 2) | Keep unchanged; no test shows it alone | The step still runs in the wrap | No output differs | |
+| 6 | Skeptic | "Tests per clause kind" | Rows of data-driven tests per gap | The gap decides, not the clause kind | Tests only | |
+| 7 | Skeptic | The issue's goal of a rule for how a width wrap affects later clauses | No such rule; the PR states that every clause has its own line before a width is measured | 3A | 3A decides it | |
 
 ## Follow-up candidates
 
@@ -39,5 +48,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: spec author, change doc and full spec diff (`02-spec-author.md`, d82ba107). Change doc is `Draft`; set `Accepted` with the spec author's next follow-up.
-- Next: skeptic (`03-skeptic.md`), then amendments, then test implementer.
+- Last step finished: skeptic (`03-skeptic.md`, bdf92b5a).
+- Next: spec author amendments, change doc `Accepted` (`04-spec-author.md`), then test implementer (`05`).
