@@ -35,6 +35,7 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 | 6 | Skeptic | RH5205's Fix All needs two applications when a second lambda starts on the line of the first one's closing brace | adjacent fix in this run, with a test | small, in the counterpart of the new rule | the unchanged SHARED-FIX-002 demands it | - |
 | 7 | Skeptic | The change doc | accepted, with the amendment of decision 4 | no output question is open | every listed change is decided by answers 1 and 2 or an unchanged requirement | - |
 | 8 | Spec checker | Its finding on the anchor's wording, and which roles run again after it | repair round 1, routed to the spec author; the cleaner is skipped, the spec checker runs again on the repair | the repair changes Markdown only, so there is nothing to format or build | the rule page is brought in line with answer 2 | - |
+| 9 | Repair 1 | The `Why:` of FMT-INDENT-031 says "its own first token", inaccurate behind `static` | corrected in this run by the spec author, continued for it | one phrase, the requirement RH5207 rests on, same mistake as the repaired finding | the reason of a requirement; no normative sentence changes | - |
 
 ## Follow-up candidates
 
