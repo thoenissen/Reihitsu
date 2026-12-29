@@ -1,0 +1,41 @@
+# Run rh5305-rh5306-whole-list
+
+- **Issue:** thoenissen/Reihitsu#1272 (`agent-filed`; its goals are proposals, but its "Decision" section records maintainer decisions, see below)
+- **Branch / PR:** `claude/nice-lovelace-4bl1zu` / #2540 (draft)
+- **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
+- **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
+- **Blockers named by the issue:** #1161 and #1139, both closed as completed.
+- **Next step:** wait for the maintainer's answer to question 1, then spawn the spec author.
+
+## Intake check (main at d5716cb)
+
+Run with `scripts/apply-fix.sh`, LF and CRLF alike.
+
+| Goal | On `main` |
+|---|---|
+| RH5305: elements out of column, brackets in one column | not reported; goal open |
+| RH5305: `3` on the last line of a multi-line element | not reported; goal open |
+| RH5306: `v is [{ Length: 1,⏎ Rank: 1 }, "b",⏎ "c"]` | not reported; goal open |
+| RH5306: a comment inside, in front of `[` on its own line, or behind `]` | not reported; the goal contradicts answer 9 of `sdd/changes/2026-12/comment-that-documents-nothing.md`; question 1 |
+| RH5306: a directive inside | not reported; goal open, no later answer covers it |
+| RH5306: `v is // c⏎[…]` | reported already |
+| RH5306: `///` treated like `//` | holds already: neither is reported (same change doc, answer 9) |
+
+RH5305 on the same comment shapes: reported. Its fix is offered for a comment on a line of its own inside or in front, and for a directive inside; it is withheld for a comment behind an element or behind `]` (SHARED-FIX-017).
+
+## Maintainer clarifications
+
+- Decided on 2026-10-20 (comment on #1216, footer of an agent, filed as the maintainer's round 7a decisions): remove the guard that exempts list patterns with a comment or directive; multi-line inner patterns and the column of the elements are the rules' own gaps (P11); comment kinds are treated alike (P13).
+
+## Maintainer answers
+
+1. Is a list pattern with a comment reported by RH5306? Open.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+None.
