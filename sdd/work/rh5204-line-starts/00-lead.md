@@ -39,6 +39,8 @@ Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
 | 7 | Skeptic, internal choice | `GetStringLineIndices` loses its only outside caller | Make it private when that stays a few lines | No dead public surface | Internal | |
 | 8 | Change doc | Accept it? | Yes, once the amendment is written | No output question is open | All visible changes are decided by the maintainer or an unchanged requirement | |
 | 9 | Test implementer, cost | `main` already takes quadratic time for a statement that starts with a long wrapped chain; must this run make it linear? | Yes, the cost test stays as written | The run touches exactly this decision and would make the cost several times worse; FC-046 asks for it; 05 shows it can be met | Run time only, no output | |
+| 10 | Implementer, scope | `TokenGapAnalysis.StartsLineAtLeadingTriviaIndex` was changed too, a shared helper with other consumers | Take it in as an adjacent fix, with a cost test | The new end-of-file check calls it per comment and would add a quadratic path; a few lines, same results | Run time only | 7da4a6b |
+| 11 | Implementer, test gap | `BeginsPartAtScopeLevel` has no direct Core test | The test implementer checks it coverage first and adds what no test pins | New shared member of Core | Internal | |
 
 ## Follow-up candidates
 
@@ -46,4 +48,4 @@ _None yet._
 
 ## State
 
-Tests written (05): 42 red, 118 green of the RH5204 tests. Next: implementer (decisions 6, 7, 9), then cleaner.
+Implemented (06, 7da4a6b); decisions 6, 7, 9 are carried out there. Next: a fresh test implementer for decisions 10 and 11, then cleaner, spec checker, auditor (full), validator.
