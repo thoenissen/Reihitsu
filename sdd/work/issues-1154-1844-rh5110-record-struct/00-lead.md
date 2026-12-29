@@ -22,7 +22,7 @@
 
 ## Maintainer answers
 
-_None yet._
+- Output question 1 (both issues, `01-spec-author.md`): **A**. The maintainer's words: "report record structs like the other types".
 
 ## Decisions taken
 
@@ -39,4 +39,4 @@ _None yet._
 
 ## State
 
-Spec author (`3ebe427`) and skeptic (`48670d6`, proceed) done. Waiting for the maintainer's answer to output question 1 (`01-spec-author.md`). Then: spec author carries out the answer and decisions 1 to 3 and sets the change doc to `Accepted`; then the test implementer.
+Spec author (`3ebe427`), skeptic (`48670d6`, proceed), and output question 1 (answer A) done. Next step: a fresh spec author carries out the answer and decisions 1 to 3 and sets the change doc to `Accepted` (`03-spec-author.md`); then the test implementer.
