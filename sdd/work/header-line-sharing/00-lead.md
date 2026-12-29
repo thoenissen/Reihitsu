@@ -42,6 +42,8 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 7 | test implementer | `using System; [assembly: ...] /** c */ class C`: the fix is offered and breaks only the line in front of the list | Accepted; mention in the PR's review notes | SHARED-FIX-017 counts only comments RH5104 reports, and it names a comment that documents a declaration as one that does not count | An unchanged requirement gives exactly this output | 13f97dd |
 | 8 | implementer | New public Core member `SyntaxTokenPositionUtilities.EndsHeaderElement`, now also used by the formatter's `MemberLineStartRewriter` instead of its private list | Accepted | Avoids a second statement of the same decision; small, no new type | The formatter's decision is meant to be unchanged; auditor and validator check it | fa1f91e |
 | 9 | implementer | The RH5501/RH5503 fix is withheld when skipped text stands in the gap in front of the list | Accepted; the auditor judges whether it needs a test | Rewriting the gap would delete the text | Rare class (syntax error), a cheap check withholds the fix | fa1f91e |
+| 10 | spec checker | Four wording findings (07-spec-checker) | Repair round 1: all four to the spec author; one test for the withheld fix at skipped text to the test implementer | The specs have to match the decided behavior; the withholding becomes a stated requirement and needs a covering test | No output changes | next commits |
+| 11 | spec checker | Is the cleaner needed again in repair round 1? | Only when the new test changes C# (it does); the cleaner runs on that file | - | No output | - |
 
 ## Follow-up candidates
 
@@ -56,4 +58,4 @@ None.
 
 ## State
 
-Last step: cleaner (clean, no code change). Next: spec checker, then auditor (full audit), validator.
+Repair round 1 of 3 (from 07-spec-checker): spec author (08), test implementer (09); then cleaner (10), spec checker (11), auditor (12, full), validator.
