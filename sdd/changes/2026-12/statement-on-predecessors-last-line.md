@@ -20,7 +20,7 @@ The formatter does not change. It already splits top-level statements, and FMT-B
 
 ## Why
 
-RH5103 asks for one statement per line. Both shapes are two statements on one line, so both are gaps inside the construct the rule names ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The formatter already writes every one of these statements on a line of its own.
+RH5103 asks for one statement per line. Both shapes are two statements on one line, so both are gaps inside the construct the rule names ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The formatter already writes every one of these statements on a line of its own, except where an empty statement stands between the two and FMT-BREAK-006 leaves it and its neighbours as written.
 
 ## Visible output changes
 
@@ -155,7 +155,7 @@ Decided by the maintainer. In `case 4: break; case 5: M();`, `M();` is not repor
 
 ### An empty statement between two statements does not hide the later one
 
-Decided by the maintainer, for blocks, switch sections, and top-level statements alike. In `M(); ; M();`, the second `M();` is reported, and no fix is offered. The two share the line whatever stands between them, and RH5103 already reported this in a block. The formatter leaves such a line as written (FMT-BREAK-006), so the diagnostic stays until the author removes the `;`, which RH3102 reports; SHARED-DIAG-010 names RH5103 as an exception for this reason. In `L: ; M();` and `if (x) ; M();`, the `;` belongs to the statement in front, so `M();` is reported and fixed as before. This covers change 4.
+Decided by the maintainer, for blocks, switch sections, and top-level statements alike. In `M(); ; M();`, the second `M();` is reported, and no fix is offered. The two share the line whatever stands between them, and RH5103 already reported this in a block. The formatter leaves this line as written, so the diagnostic stays until the author removes the `;`, which RH3102 reports. Where an FMT-BLANK requirement asks for a blank line between the `;` and a neighbour, as in `M(); ; return 1;` in a block or a switch section, the formatter splits the two (FMT-BREAK-006), which clears the diagnostic. SHARED-DIAG-010 names RH5103 as an exception because of the lines the formatter keeps. In `L: ; M();` and `if (x) ; M();`, the `;` belongs to the statement in front, so `M();` is reported and fixed as before. This covers change 4.
 
 ### The rule page describes the new condition
 
@@ -173,7 +173,7 @@ RH5103-004 and RH5103-005 apply to the new diagnostics without a change. The rea
 
 - **Report the first statement of a section behind the previous section's last statement, without a fix** — rejected by the maintainer.
 - **The same, with a fix that moves the statement behind its label** — rejected by the maintainer. It would leave `break; case 5:` on one line.
-- **Report nothing behind an empty statement** — rejected by the maintainer. It would follow the formatter, which keeps the line, but it would drop a diagnostic that RH5103 already reports in a block.
+- **Report nothing behind an empty statement** — rejected by the maintainer. It would follow the formatter where that keeps the line (FMT-BREAK-006), but it would drop a diagnostic that RH5103 already reports in a block.
 - **Keep the description on the rule page** — rejected by the maintainer: it would be wrong for both new cases.
 - **Give a moved top-level statement the column of the statement in front of it** — rejected: it would pass on the error of an indented statement, and formatting the result would move it again.
 - **A separate rule for top-level statements** — rejected by the maintainer's decision: they are statements, the construct RH5103 names.
