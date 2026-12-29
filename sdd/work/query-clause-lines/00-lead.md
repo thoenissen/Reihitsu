@@ -50,5 +50,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: test implementer, decision 8 (`07-test-implementer.md`, fa2d1c9).
-- Next: cleaner (`08-cleaner.md`), spec checker (`09`), auditor (`10`), validator (`11`).
+- Last step finished: cleaner (`08-cleaner.md`, 0e7db1e), clean.
+- Next: spec checker (`09-spec-checker.md`), auditor (`10`), validator (`11`).
