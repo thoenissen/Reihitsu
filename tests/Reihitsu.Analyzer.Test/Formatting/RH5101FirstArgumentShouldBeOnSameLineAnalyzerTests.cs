@@ -2834,7 +2834,7 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                    }
                                    """;
 
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests
