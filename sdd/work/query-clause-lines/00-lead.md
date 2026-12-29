@@ -43,6 +43,8 @@ Taken the same way from `03-skeptic.md`, *Output questions*:
 | 8 | Implementer | The RH5101 test `VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument` calls the helper for one fix on a source with two diagnostics | The test implementer changes the helper call only; source and expected text stay | The helpers' documentation; `apply-fix.sh` gives the expected text | The asserted output is unchanged | |
 | 9 | Implementer | One new internal type, `QueryClauseLineBreakRewriter` | Accept; not escalation 9 | It implements the issue's own change | Structure only | 806e76ed |
 | 10 | Spec checker | No added or newly tagged test for FMT-BREAK-088, FMT-SPACE-010, -021, -024, -030, FMT-DOC-014 | No repair | Existing tagged tests with updated expected text assert every changed example (`squad/coverage-first.md`) | Tests only | |
+| 11 | Auditor | Architecture finding 1: `LiesInInterpolatedString` copies `StringInterpolationUtilities.IsInsideInterpolation` | Change the structure in this run: the formatter reads the shared helper; no repair round is used up | The copy is new in this run and lies in files it changes | No input shows the two disagreeing | |
+| 12 | Auditor | Finding 2: two test summaries claim a case their fixtures do not hold | Test implementer: repaired with row 11's follow-up audit | FC-031, FC-017 | Tests only | |
 
 ## Follow-up candidates
 
@@ -50,6 +52,6 @@ _None yet._
 
 ## Status
 
-- Audited SHA: none.
-- Last step finished: spec checker (`09-spec-checker.md`, c3b2629), its one finding decided in row 10; `origin/main` merged.
-- Next: auditor (`10-auditor.md`), then validator (`11`).
+- Audited SHA: 1a6cd7a1085fea81826d6c1e118f90fb8496db7c (`10-auditor.md`, findings: 1 medium, 2 low; no behavioral defect).
+- Open worklist: finding 1, implementer (`11-implementer.md`); finding 2, test implementer (`12-test-implementer.md`); one after the other in the shared checkout.
+- Then: cleaner (`13`), spec checker (`14`), auditor on the repair only (`15`), validator (`16`), publish.
