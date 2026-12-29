@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: implementer (b13de78, handover d1bac3e), tests pass; `origin/main` has not moved. Next: cleaner, spec checker, auditor, validator.
+- Last step: cleaner (9767f8c), clean, Release build without warnings. Next: spec checker, auditor, validator.
 
 ## Maintainer answers
 
