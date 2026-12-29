@@ -44,6 +44,7 @@ Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
 | 12 | Auditor, hint 1 | Comments that each stand directly behind a `///` comment or a directive still take quadratic time | Not in this run; a sighting in the deferred register, `many-separate-comments-in-one-gap-cost.md` | Rare shape, on `main` too; it would add a special case to a helper the formatter runs | Run time only | |
 | 13 | Validator | The three RH5204 cost tests are not in the `Cost` category, unlike every other test class of `Reihitsu.Analyzer.Test` that uses `AnalysisCostVerifier` | Move them to a cost test class of their own | `scripts/README.md`, *The cost tests*: a ratio needs an idle machine, and in parallel it can fail for no reason | Tests only | |
 | 14 | After the audit | `main` gained RH5207 (1aeac34), which edits RH5204.md in lines this run edits | Merge; the spec author resolves the conflict keeping both sides; then cleaner, an audit of only what changed since 831f5ec, and the validator | The test move is compiled and re-runs both roles anyway | RH5207 reports lines RH5204 leaves out; neither side's output changes | |
+| 15 | After the cost test move | Run the cleaner and the spec checker again? | No; `format.sh` changed nothing (14), the Release build is run by the lead, and the auditor reads the merge resolution and the moved tests | Three tests moved unchanged and a two-line spec conflict; both checks have a result already | Tests and spec wording | |
 
 ## Follow-up candidates
 
@@ -51,4 +52,4 @@ _None yet._
 
 ## State
 
-Validator: pass on d02b685 (12). Finding 1 of the audit fixed (11). Now: decisions 14 (spec author, merge of 1aeac34) and 13 (test implementer), then cleaner, auditor on the changes since 831f5ec, validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
+Decisions 13 (14, 1e8e959) and 14 (13, 64a4056) are carried out; Release build green. Next: auditor on the changes since 831f5ec, validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
