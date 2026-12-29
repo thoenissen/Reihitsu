@@ -37,4 +37,4 @@ _None yet._
 
 ## State
 
-Spec author handed over `shape question` (01). Batch 1 answered. Next: the full draft by the spec author (continued), then the skeptic.
+Spec author handed over `shape question` (01). Batch 1 answered. Next: the full draft by a fresh spec author (the first is large and its cache cold), then the skeptic.
