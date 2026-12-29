@@ -7,7 +7,7 @@
 | Pull request | thoenissen/Reihitsu#2534 (draft) |
 | Lane | behavior-change — RH5204 gains new diagnostics; the issue asks for a change doc |
 | Roles | all of the lane; none skipped |
-| Audited SHA | 831f5ec757ae0d95b0f54977c8c6cd80c0a322d5 |
+| Audited SHA | f822452854b8245496feea1f9caf7a2401f9a3ad (changes since the full audit of 831f5ec) |
 
 ## Intake check
 
@@ -52,4 +52,4 @@ _None yet._
 
 ## State
 
-Decisions 13 (14, 1e8e959) and 14 (13, 64a4056) are carried out; Release build green. Next: auditor on the changes since 831f5ec, validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
+Second audit: pass, no finding (15). Next: validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
