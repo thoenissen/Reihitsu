@@ -4,17 +4,18 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5110-001; clarified: RH5110-003, FMT-BREAK-023 |
+| Affected requirements | RH5110-001; clarified: RH5110-003, RH5110-006, FMT-BREAK-023 |
 
 ## What
 
 RH5110-001 covers every declaration that owns constraint clauses, whatever its kind, and with it the record struct, which RH5110 did not report. A `where` keyword of a record struct that shares its line with the token in front of it, or that starts a line in another column than four spaces right of the declaration's first token, is reported, as for a record class or a struct.
 
-Every other requirement of RH5110 is stated for the declarations RH5110-001 covers and now holds for a record struct as written: one diagnostic per declaration (RH5110-002), the fix and the cases in which it is withheld (RH5110-003), and no report for a declaration directly behind comment text (RH5110-006).
+Every other requirement of RH5110 is stated for the declarations RH5110-001 covers and so now holds for a record struct too: one diagnostic per declaration (RH5110-002), the fix and the cases in which it is withheld (RH5110-003), and no report for a declaration directly behind comment text (RH5110-006).
 
 Clarifications that change no output:
 
 - **RH5110-003** gains an example whose declaration is a record struct.
+- **RH5110-006** says that it holds for every declaration RH5110-001 covers, no longer for every one it names, because RH5110-001 now gives the kinds only as explanation.
 - **FMT-BREAK-023** changes only in its `Why:`. It no longer says that RH5110 does not report a record struct, it points to RH5110-001 instead of repeating the kinds of declarations, and it names the case in which the formatter starts no line for a clause RH5110 leaves unreported: the document it refuses because the declaration stands behind the closing line of a comment that spans several lines (FMT-UNSUP-026).
 
 The formatter's output does not change. The rule page of RH5110 names no declaration kinds and does not change.
