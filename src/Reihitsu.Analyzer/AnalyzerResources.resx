@@ -741,6 +741,12 @@
   <data name="RH5206Title" xml:space="preserve">
     <value>Switch expression braces should be anchored.</value>
   </data>
+  <data name="RH5207MessageFormat" xml:space="preserve">
+    <value>Anonymous method opening brace should be on its own line, aligned with the anonymous method anchor.</value>
+  </data>
+  <data name="RH5207Title" xml:space="preserve">
+    <value>Anonymous method opening braces should be aligned</value>
+  </data>
   <data name="RH7401MessageFormat" xml:space="preserve">
     <value>Override methods should be placed in a top-level region named '{0}'.</value>
   </data>

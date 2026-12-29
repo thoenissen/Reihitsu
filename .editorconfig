@@ -359,6 +359,7 @@ dotnet_diagnostic.RH5203.severity = warning
 dotnet_diagnostic.RH5204.severity = warning
 dotnet_diagnostic.RH5205.severity = warning
 dotnet_diagnostic.RH5206.severity = warning
+dotnet_diagnostic.RH5207.severity = warning
 dotnet_diagnostic.RH5301.severity = warning
 dotnet_diagnostic.RH5302.severity = warning
 dotnet_diagnostic.RH5303.severity = warning
