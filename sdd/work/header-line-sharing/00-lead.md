@@ -56,4 +56,4 @@ None.
 
 ## State
 
-Last step: implementer (fa1f91e, focused tests pass). Next: cleaner, then spec checker, auditor, validator.
+Last step: cleaner (clean, no code change). Next: spec checker, then auditor (full audit), validator.
