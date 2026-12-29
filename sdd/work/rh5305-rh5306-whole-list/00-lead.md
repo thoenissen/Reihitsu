@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** test implementer (04), then implementer (05), cleaner, spec checker, merge main, auditor, validator.
+- **Next step:** implementer (06) and, in parallel, a spec author for the column in the second example of RH5306-001 (05); then, if the implementer builds a list of the comment-placement rules, the test implementer for its completeness test (04-test-implementer.md); then cleaner, spec checker, merge main, auditor, validator.
 
 ## Intake check (main at d5716cb)
 
