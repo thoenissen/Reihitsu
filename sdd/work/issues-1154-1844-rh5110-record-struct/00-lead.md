@@ -33,6 +33,7 @@
 | 3 | Skeptic | The same `Why:` is false behind the closing line of a multi-line comment (FMT-UNSUP-026) | Correct it in this run | The run edits that sentence | `Why:` text only | `4748fc9` |
 | 4 | Skeptic | Rule page edit asked by thoenissen/Reihitsu#1844 | Dropped | The page names no declaration kinds and stays true | The page does not change | none |
 | 5 | Spec checker | Cleaner in repair round 1 | Skipped | The repair changes one Markdown file; there is nothing to format or build | Change-doc text only | none |
+| 6 | Auditor | The new test file has no byte order mark | Left as it is | Nothing enforces it and 663 tracked C# files have none | File encoding only | none |
 
 ## Follow-up candidates
 
@@ -40,4 +41,4 @@ _None yet._
 
 ## State
 
-Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Spec checker: one minor finding (`07`). Repair round 1 repaired (`ee42532`). Spec checker consistent (`64e0f39`). Next step: full audit (`10`), then validator (`11`).
+Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Spec checker: one minor finding (`07`). Repair round 1 repaired (`ee42532`). Spec checker consistent (`64e0f39`). Auditor pass, no findings (audited SHA `5a64c5a6d604462dfe8bad80d733c64f6a2a26c1`). Next step: validator (`11`), then publish.
