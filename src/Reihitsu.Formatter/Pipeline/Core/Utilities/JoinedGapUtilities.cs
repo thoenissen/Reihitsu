@@ -28,7 +28,8 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// slice's <c>..</c> (FMT-BREAK-072), and the gaps in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a
 /// type argument list's <c>&lt;</c> (FMT-BREAK-076), which the precheck refuses as well, and of the gaps inside a function-pointer
 /// type and between the brackets of an array rank specifier without a size (FMT-BREAK-102), whose refusal
-/// <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states. Each gap lies between two neighbouring tokens and is
+/// <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states, and of the gap in front of the <c>into</c> of a query
+/// continuation (FMT-BREAK-105), which the precheck does not refuse. Each gap lies between two neighbouring tokens and is
 /// decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
@@ -329,7 +330,7 @@ internal static class JoinedGapUtilities
     /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap,
     /// the gap in front of a range's <c>..</c> behind its left operand (FMT-BREAK-071), and the gaps in front of the <c>?</c>
     /// of a nullable type, the <c>*</c> of a pointer type, and the <c>&lt;</c> of a type argument list, each decided by the node
-    /// that owns the token (FMT-BREAK-076)
+    /// that owns the token (FMT-BREAK-076), and the gap in front of the <c>into</c> of a query continuation (FMT-BREAK-105)
     /// </summary>
     /// <param name="token">The token behind the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -351,6 +352,9 @@ internal static class JoinedGapUtilities
                    SyntaxKind.InKeyword => parent is CommonForEachStatementSyntax
                                                ? JoinedGap.ForEachIn
                                                : JoinedGap.None,
+                   SyntaxKind.IntoKeyword => parent is QueryContinuationSyntax
+                                                 ? JoinedGap.QueryContinuation
+                                                 : JoinedGap.None,
                    SyntaxKind.SemicolonToken => GetSemicolonGap(token),
                    SyntaxKind.DotToken or SyntaxKind.ColonColonToken => GetNameSeparatorGap(token),
                    SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => parent is PostfixUnaryExpressionSyntax

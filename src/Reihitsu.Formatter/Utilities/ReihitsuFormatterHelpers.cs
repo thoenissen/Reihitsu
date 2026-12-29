@@ -186,6 +186,11 @@ internal static class ReihitsuFormatterHelpers
             facts |= RootConstructs.IndexOrSize;
         }
 
+        if (QueryClauseLineBreakRewriter.LiesInInterpolatedString(target, RootConstructs.None))
+        {
+            facts |= RootConstructs.InterpolatedString;
+        }
+
         return facts;
     }
 
