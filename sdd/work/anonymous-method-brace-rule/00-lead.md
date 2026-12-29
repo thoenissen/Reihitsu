@@ -30,11 +30,15 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 | 1 | Intake | Anchor of a `static` anonymous method: `delegate` (text) or `static` (example of the issue's comment) | `delegate` | FMT-INDENT-031 is unchanged and states it; the maintainer decided it (`sdd/changes/2026-11/lambda-paren-hole-break.md`, answers 4 and 6) | an unchanged requirement and a recorded answer demand it | – |
 | 2 | Spec author | One-line block on a line of its own below `delegate`, in another column | not reported | answer 2 covers it: it names every block written completely on one line, and its reason (one brace, one diagnostic; RH5417 reports it) gives only this output | follows the answered pattern of answer 2; listed in the PR as input and output | 41d8a32 |
 | 3 | Spec author | Code-fix title | "Normalize anonymous method brace alignment" | the counterpart of RH5205's "Normalize statement lambda brace alignment" | the list of visible surfaces names what a fix writes and whether it is offered, not its title; the PR names it | - |
+| 4 | Skeptic | Spec corrections: internal choices 1 to 4 of `02-skeptic.md` | all taken | the spec states its boundary by the cause, and Fix All and directives rest on requirements | the outputs follow from the unchanged SHARED-COMMENT-012, SHARED-DIAG-008, and SHARED-FIX-002 | - |
+| 5 | Skeptic | Architecture finding: the anchor of an anonymous function has two private owners, and RH5207 would add a copy | change the structure in this run: one method in an existing `Reihitsu.Core` class, read by `LambdaAlignmentContributor`, RH5205, and RH5207 | the narrow way itself adds a copy; about 25 lines moved, no new type, so escalation 9 does not apply | no output changes | - |
+| 6 | Skeptic | RH5205's Fix All needs two applications when a second lambda starts on the line of the first one's closing brace | adjacent fix in this run, with a test | small, in the counterpart of the new rule | the unchanged SHARED-FIX-002 demands it | - |
+| 7 | Skeptic | The change doc | accepted, with the amendment of decision 4 | no output question is open | every listed change is decided by answers 1 and 2 or an unchanged requirement | - |
 
 ## Follow-up candidates
 
-None yet.
+- `register`: RH5205 does not report a brace behind the last line of a comment that spans lines, in the anchor's column, against SHARED-COMMENT-012 (`02-skeptic.md`). It damages no code and has no corpus hit.
 
 ## Next step
 
-Spec author done (41d8a32). Skeptic running, then output questions if any, then test implementer.
+Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amends (decisions 4 and 7), then test implementer.
