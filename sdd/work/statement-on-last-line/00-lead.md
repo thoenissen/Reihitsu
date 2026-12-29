@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: spec-author follow-up (25aace1), change doc accepted. Next: test implementer, then implementer.
+- Last step: test implementer (6c852f3), tests red as expected. Next: implementer, then cleaner.
 
 ## Maintainer answers
 
