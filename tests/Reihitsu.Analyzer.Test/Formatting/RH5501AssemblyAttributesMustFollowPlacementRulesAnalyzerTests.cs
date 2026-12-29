@@ -668,6 +668,57 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that text the parser skipped between the directive and the list does not hide the diagnostic, but withholds the fix, which
+    /// would delete that text
+    /// </summary>
+    /// <param name="skippedText">Text between the directive and the list</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow(")", DisplayName = "Closing parenthesis")]
+    [DataRow("}", DisplayName = "Closing brace")]
+    public async Task SkippedTextInFrontOfTheListWithholdsTheFix(string skippedText)
+    {
+        var testCode = $"using System; {skippedText} {{|RH5501:[assembly: CLSCompliant(true)]|}}\nclass C;\n";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that text the parser skipped between the list and the code behind it on its line does not hide the diagnostic, but withholds
+    /// the fix, which would delete that text, also where the fix would break the line in front of the list as well
+    /// </summary>
+    /// <param name="testCode">Source with markup for the diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-003")]
+    [DataRow("{|RH5501:[assembly: System.CLSCompliant(true)]|} ) class C;\n", DisplayName = "List at the start of its line")]
+    [DataRow("using System; {|RH5501:[assembly: CLSCompliant(true)]|} ) class C;\n", DisplayName = "List behind a directive")]
+    public async Task SkippedTextBehindTheListWithholdsTheFix(string testCode)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that text the parser skipped outside the gap in front of the list does not withhold the fix and stays as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-032")]
+    public async Task SkippedTextBelowTheListDoesNotWithholdTheFix()
+    {
+        await VerifyCodeFixWithoutCompilerDiagnostics("using System; {|RH5501:[assembly: CLSCompliant(true)]|}\n) class C;\n",
+                                                      "using System;\n[assembly: CLSCompliant(true)]\n) class C;\n");
+    }
+
+    /// <summary>
     /// Verifies that a list on a later line than the semicolon of the directive in front of it is not reported, whatever the gap holds
     /// and whether or not documentation comments are parsed
     /// </summary>
