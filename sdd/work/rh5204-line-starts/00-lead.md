@@ -30,6 +30,14 @@ Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | After spec author and skeptic | Is change doc case 6 (a line that holds a string literal) an output question? | No, it is resolved and stays in the run | RH5204-001 and RH5204-004 as they stand on `main`, with SHARED-DIAG-003, give exactly one output for it; no test pins the skip (03) | An unchanged requirement demands the output; named in the PR and to the maintainer | (spec: d5b34da) |
+| 2 | Skeptic finding 1 | RH5204-001 leaves out the attribute lists of a type | Amend RH5204-001 and the change doc | The maintainer's decision covers every attribute list | Decided by thoenissen/Reihitsu#1124 Q1 | |
+| 3 | Skeptic finding 2 | The last sentence of RH5204-002 forbids two diagnostics `main` reports | Amend: the condition is the token behind the comment, not whether that token's line is judged | The sentence was not meant to change output | Keeps `main`'s output | |
+| 4 | Skeptic, internal choice | How RH5204-001 states its boundary | By reference to FMT-INDENT-034 plus what that requirement does not hold; never as "every line that is not a continuation line" | One statement of the list instead of two that drift | Wording only | |
+| 5 | Skeptic, internal choice | Raw string in case 6 | One sentence: later lines of the literal keep their columns | RH5204-006 already demands it | Wording only | |
+| 6 | Skeptic, architecture finding | Analyzer and formatter each decide whether a token begins a line that block indentation places | Change the structure in this run: one shared predicate in `Reihitsu.Core`, used by both; the two differences (the `;` behind a type's closing brace, the file's attribute lists) stay with their users | The narrow fix would add a copy, and the decision serves common code. Under 100 lines, no new type, so no escalation 9 | The formatter's output must stay as it is | |
+| 7 | Skeptic, internal choice | `GetStringLineIndices` loses its only outside caller | Make it private when that stays a few lines | No dead public surface | Internal | |
+| 8 | Change doc | Accept it? | Yes, once the amendment is written | No output question is open | All visible changes are decided by the maintainer or an unchanged requirement | |
 
 ## Follow-up candidates
 
@@ -37,4 +45,4 @@ _None yet._
 
 ## State
 
-Full draft written (02, d5b34da). Next: skeptic; then the output questions before the test implementer, change doc case 6 (a line that holds a string literal) among those to decide.
+Skeptic: proceed (03). No output question open, so no stop before the tests. Next: a fresh spec author amends by decisions 2 to 5 and sets `Status: Accepted`; then the test implementer.
