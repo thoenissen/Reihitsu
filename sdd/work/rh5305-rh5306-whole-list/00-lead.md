@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** wait for the answers to the batch of five; then a fresh spec author amends the specs and sets the change doc to Accepted; then the test implementer.
+- **Next step:** spec author amends the specs (handover 03) and sets the change doc to Accepted; then the test implementer.
 
 ## Intake check (main at d5716cb)
 
@@ -35,7 +35,12 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
    - `v is // same line⏎[1,⏎2]` (RH5049 reports the comment): reported, no fix; today the fix is offered.
    - `int[] f =⏎// in front⏎[1,⏎2];` (RH5042 reports the comment), RH5305: reported, no fix; today the fix is offered.
    - a switch arm `// two items⏎[1,⏎2] => true` (a valid place): reported by RH5306, the fix is offered and lays out the pattern as the formatter does; today not reported.
-3. Batch of five, asked before the test implementer; numbered 1 to 5 in the chat (01-spec-author.md questions 1 to 3, 02-skeptic.md questions 4 and 5). Open.
+3. Batch of five, asked before the test implementer; numbered 1 to 5 in the chat (01-spec-author.md questions 1 to 3, 02-skeptic.md questions 4 and 5). Answered "as recommended", A for all five:
+   1. A comment that starts the line of `]` in the wrong column: reported, fix offered.
+   2. A comment in front of `[` that only RH5104 reports: reported, fix stays offered. Asked as covering a comment on the same line behind `not`, `and`, `or`, `case`, a cast, and a lambda's `=>` as well.
+   3. An element behind a comma that starts the line, and `]` behind an element also in the column of `[`: reported, fix offered.
+   4. A comment behind `]` whose line the fix does not change: reported, fix offered. Where the fix would change that line: no fix.
+   5. A comma alone on its line: reported, fix offered.
 
 ## Decisions taken
 
@@ -45,7 +50,7 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
 | 2 | spec | Issue goal "no blank line before `///`" | Dropped | The formatter writes that blank line above `//` too, so the kinds are alike (P13) | SHARED-FIX-007, unchanged, demands the output | 9be34bc |
 | 3 | spec | Does a comment count when the rule that forbids it is off | Yes | As SHARED-FIX-017 does | Follows an unchanged principle for the same kind of guard | 9be34bc |
 | 4 | skeptic | Architecture finding: "another rule forbids a comment here" has no owner the fixes can reach | The rules' own verdict stays the one owner and is made readable for the fixes, as RH5104's already is; no second list of places or tokens. If one list of the rules is needed, a test fails when a comment-placement rule is missing from it | A copy would drift (FC-015) | Structure only; what the comment rules report stays | open |
-| 5 | skeptic | Four wording repairs of 02-skeptic.md, *Internal choices* | Taken: 1 (drop the rule list), 2, 3; 4 if question 5 of the batch is answered A | They correct the text, no output | No output changes | open |
+| 5 | skeptic | Four wording repairs of 02-skeptic.md, *Internal choices* | Taken: 1 (drop the rule list), 2, 3; 4, since question 5 of the batch is answered A | They correct the text, no output | No output changes | open |
 
 ## Follow-up candidates
 
