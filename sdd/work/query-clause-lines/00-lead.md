@@ -53,5 +53,5 @@ _None yet._
 ## Status
 
 - Audited SHA: 1a6cd7a1085fea81826d6c1e118f90fb8496db7c (`10-auditor.md`, findings: 1 medium, 2 low; no behavioral defect).
-- Open worklist: finding 1, implementer (`11-implementer.md`); finding 2, test implementer (`12-test-implementer.md`); one after the other in the shared checkout.
+- Finding 1 repaired (`11-implementer.md`, 8dbce0e). Open worklist: finding 2, test implementer (`12-test-implementer.md`).
 - Then: cleaner (`13`), spec checker (`14`), auditor on the repair only (`15`), validator (`16`), publish.
