@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5103-001, RH5103-003 (changed); RH5103-005 (example added); FMT-BREAK-006, FMT-BREAK-007 (clarified) |
+| Affected requirements | RH5103-001, RH5103-003 (changed); RH5103-004 (examples and `Why:` extended); RH5103-005 (example added, `Why:` corrected); SHARED-DIAG-010 (changed: names RH5103 as an exception); SHARED-STMT-007 (`Why:` corrected); FMT-BREAK-006, FMT-BREAK-007 (clarified) |
 
 ## What
 
@@ -13,6 +13,8 @@ RH5103 compares the line on which a statement starts with the line on which the 
 RH5103 also checks the top-level statements of a file, as it checks the statements of a block. The code fix moves a reported top-level statement to the first column of a new line.
 
 A statement is still compared only with the statements of its own list. The first statement of a switch section is not reported, also when it shares its line with the last statement of the previous section.
+
+An empty statement between two statements does not separate them: the later one is reported, without a fix. RH5103 did this already for two statements that start on one line of a block or a switch section; it now holds in the new cases too.
 
 The formatter does not change. It already splits top-level statements, and FMT-BREAK-006 now names them.
 
@@ -151,17 +153,27 @@ Decided by the maintainer in thoenissen/Reihitsu#1116 (Q1 and Q3), under P11: a 
 
 Decided by the maintainer. In `case 4: break; case 5: M();`, `M();` is not reported. The label `case 5:` is what is out of place; the statement stands directly behind its own label, which the rule allows.
 
+### An empty statement between two statements does not hide the later one
+
+Decided by the maintainer, for blocks, switch sections, and top-level statements alike. In `M(); ; M();`, the second `M();` is reported, and no fix is offered. The two share the line whatever stands between them, and RH5103 already reported this in a block. The formatter leaves such a line as written (FMT-BREAK-006), so the diagnostic stays until the author removes the `;`, which RH3102 reports; SHARED-DIAG-010 names RH5103 as an exception for this reason. In `L: ; M();` and `if (x) ; M();`, the `;` belongs to the statement in front, so `M();` is reported and fixed as before. This covers change 4.
+
+### The rule page describes the new condition
+
+Decided by the maintainer: the description takes the text of change 5. The rest of the page and the diagnostic's message stay as they are.
+
 ### A moved top-level statement takes the first column
 
 The fix lays out the code it changes as the formatter does (SHARED-FIX-007), and top-level statements add no level (FMT-INDENT-002). The exception to SHARED-FIX-007 for moved statements covers only the statements of a block or a switch section (SHARED-STMT-007). RH5103-003 states the column, because no other fix moves a top-level statement.
 
 ### The withheld fixes keep their boundaries
 
-RH5103-004 and RH5103-005 apply to the new diagnostics without a change. Their reasons hold for a predecessor that spans lines and for top-level statements alike.
+RH5103-004 and RH5103-005 apply to the new diagnostics without a change. The reason for RH5103-004, that only the author can decide where a comment or a stray `;` goes, holds for a predecessor that spans lines and for top-level statements alike. RH5103-005 concerns blocks only. Its reason, the column below the line of the block's `{`, does not depend on where the preceding statement ends. Its `Why:` also said that RH5417 and RH5403 already report such a block; that holds only for blocks on one line, so it now says so: neither reports `() => { M(1,⏎ 2); M(3, 4); }`.
 
 ## Alternatives considered
 
 - **Report the first statement of a section behind the previous section's last statement, without a fix** — rejected by the maintainer.
 - **The same, with a fix that moves the statement behind its label** — rejected by the maintainer. It would leave `break; case 5:` on one line.
+- **Report nothing behind an empty statement** — rejected by the maintainer. It would follow the formatter, which keeps the line, but it would drop a diagnostic that RH5103 already reports in a block.
+- **Keep the description on the rule page** — rejected by the maintainer: it would be wrong for both new cases.
 - **Give a moved top-level statement the column of the statement in front of it** — rejected: it would pass on the error of an indented statement, and formatting the result would move it again.
 - **A separate rule for top-level statements** — rejected by the maintainer's decision: they are statements, the construct RH5103 names.
