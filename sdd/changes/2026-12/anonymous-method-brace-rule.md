@@ -163,7 +163,7 @@ M(() =>
      });
 ```
 
-RH5207's Fix All gives neighbouring anonymous methods the same layout, each block under its own `delegate`.
+RH5207's Fix All gives neighbouring anonymous methods the same layout, each block under the anchor of its own anonymous method.
 
 ### 7. The rule page
 
