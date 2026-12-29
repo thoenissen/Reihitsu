@@ -16,11 +16,11 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 
 ## Maintainer answers
 
-None yet.
+1. Escalation 5: a rule of its own, RH5207, with a code fix (option A). Departing from the option as asked, an opening brace on the line of `delegate` whose block spans several lines is reported too.
 
 ## Open questions
 
-- Escalation 5: whether the rule is added, and as a rule of its own (RH5207) or by widening RH5205. Asked before the spec author starts, because the answer decides the whole draft.
+- Confirmation of the boundary the answer draws: whether a block written completely on one line (`delegate { return 1; }`, `delegate { }`), which RH5417 already reports on the same brace without a fix, is reported by RH5207 too; and the title and message, which now cover the brace's line as well.
 
 ## Decisions taken
 
@@ -34,4 +34,4 @@ None yet.
 
 ## Next step
 
-After the answer: spawn the spec author.
+After the confirmation: spawn the spec author.
