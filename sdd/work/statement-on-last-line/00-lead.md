@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: spec author handed over a shape question (`01-spec-author.md`). Batch 1 answered. Next: spec author's full draft (continued), then the skeptic.
+- Last step: spec author full draft (bdad0ca) with two open output questions (empty statement between; rule-page text). Next: skeptic, then batch 2 to the maintainer, then the test implementer.
 
 ## Maintainer answers
 
