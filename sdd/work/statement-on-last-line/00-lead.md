@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: test implementer (6c852f3), tests red as expected. Next: implementer, then cleaner.
+- Last step: implementer (b13de78, handover d1bac3e), tests pass; `origin/main` has not moved. Next: cleaner, spec checker, auditor, validator.
 
 ## Maintainer answers
 
@@ -26,7 +26,9 @@
 | 2 | Skeptic | Are the skeptic's corrections 2 and 3 taken? | Yes: `Why:` of RH5103-005 and of SHARED-STMT-007 | The stated reasons are false for named inputs | Spec wording only | 25aace1 |
 | 3 | Skeptic | Correction 1: does SHARED-DIAG-010 name RH5103 as an exception? | Yes, with RH3102 as the reason, referred to from RH5103-001 | The answer to batch 2, question 1 reports a shape the formatter keeps | The maintainer's answer decides the output | 25aace1 |
 | 4 | Spec author | Is the change doc accepted? | Yes, once the follow-up is written | Every visible change is covered by thoenissen/Reihitsu#1116 or by the answers of batches 1 and 2 | As stated | 25aace1 |
+| 5 | Implementer | Analyzer and code fix each find the predecessor with their own code: change the structure now? | No; cleanup for the deferred register | It predates the run and causes no defect; RH5019, RH5021, and RH5029 hold copies too, so a shared owner reaches beyond the run's components | Structure only, no output differs | none |
 
 ## Follow-up candidates
 
 - The formatter keeps a type behind an empty top-level statement on its line (`Console.WriteLine("a"); ; class C { }`), against FMT-BREAK-007 and FMT-BLANK-021 (`02-skeptic.md`): `register`; damages no code, no corpus hit in `src/` (Scruffy not searched).
+- The search for the preceding statement of a list stands in the RH5103 analyzer, the RH5103 code fix, RH5019, RH5021, and RH5029 (`05-implementer.md`): `register`, cleanup.
