@@ -602,7 +602,9 @@ For a list that SHARED-ATTR-004 reports, the code fix of a rule that requires th
 
 This requirement covers a list outside every initializer and anonymous object (SHARED-ATTR-009) whose innermost enclosing opening brace stands on a line indented four spaces for each scope level, as counted above, that encloses that brace. For any other list outside them, SHARED-ATTR-021 withholds the fix.
 
-Why: The fix makes only the change the diagnostic asks for. The indentation is the one the declaration has at its nesting depth, so a stray space in front of the list is not copied onto the declaration.
+The fix of any list that SHARED-ATTR-004 reports, one inside an initializer or anonymous object included, MUST NOT be offered when the gap behind the list, which the fix would replace, holds text the parser skipped because of a syntax error. It is then withheld as a whole, also where it would break the line in front of the list too (SHARED-ATTR-032). The diagnostic is still reported. Skipped text in a gap the fix leaves as written does not withhold it.
+
+Why: The fix makes only the change the diagnostic asks for. The indentation is the one the declaration has at its nesting depth, so a stray space in front of the list is not copied onto the declaration. The fix replaces the whole gap behind the list, so it would delete whatever else than whitespace stands there (SHARED-FIX-003); a comment, a directive, or disabled text there already keeps the list from being reported for that gap (SHARED-ATTR-005), which leaves skipped text.
 
 Example — RH5511:
 
@@ -653,11 +655,48 @@ namespace N
 }
 ```
 
+Example — RH5501, a `)` the parser skipped in the gap behind the list:
+
+```csharp
+{|RH5501:[assembly: System.CLSCompliant(true)]|} ) class C
+{
+}
+```
+
+is reported, and no code fix is offered: the fix would delete the `)`.
+
+Example — RH5501, the same behind a directive:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} ) class C
+{
+}
+```
+
+is reported once, and no code fix is offered, not even one that breaks only the line in front of the list.
+
+Example — RH5501, the `)` on the line below the list, in a gap the fix leaves as written:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|}
+) class C
+{
+}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(true)]
+) class C
+{
+}
+```
+
 ### SHARED-ATTR-032 — The separate-line fix breaks the line in front of a list behind a directive
 
 For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, whatever stands behind the list MUST stay as written, and behind a list that ends the file the fix MUST NOT write anything. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
 
-The fix MUST NOT be offered when the gap in front of the list holds anything but whitespace, such as a comment or text the parser skipped because of a syntax error. The diagnostic is still reported. Skipped text in a gap the fix leaves as written does not withhold it.
+The fix MUST NOT be offered when the gap in front of the list holds anything but whitespace, such as a comment or text the parser skipped because of a syntax error. The diagnostic is still reported. For skipped text in the gap behind the list, SHARED-ATTR-008 states when the fix is withheld.
 
 A comment that SHARED-FIX-017 counts also withholds the fix when it stands elsewhere on a line the fix changes: on the line of the list's opening bracket and, where the fix also breaks the line behind the list, on the line of its closing bracket. A comment that SHARED-FIX-017 does not count, such as a documentation comment behind the list that documents the declaration there, does not withhold it.
 

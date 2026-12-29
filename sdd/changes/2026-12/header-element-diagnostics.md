@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5114-001, RH5114-002, RH5114-003, RH5501-001, RH5501-003, RH5503-001, RH5503-003, SHARED-ATTR-005 (changed); SHARED-ATTR-031, SHARED-ATTR-032 (added); clarified: SHARED-ATTR-008, SHARED-ATTR-029, SHARED-USING-010, FMT-USING-003 |
+| Affected requirements | RH5114-001, RH5114-002, RH5114-003, RH5501-001, RH5501-003, RH5503-001, RH5503-003, SHARED-ATTR-005, SHARED-ATTR-008 (changed); SHARED-ATTR-031, SHARED-ATTR-032 (added); clarified: SHARED-ATTR-029, SHARED-USING-010, FMT-USING-003 |
 | Depends on | [Every extern alias, using directive, and file attribute list starts its own line](header-element-line-starts.md) |
 
 ## What
@@ -18,15 +18,19 @@ A comment between the directive and the element does not hide the diagnostic. Th
 
 RH5501 and RH5503 still report nothing for a list because of a comment, a directive, or disabled text behind it (SHARED-ATTR-005), but such trivia no longer hides that the list shares its line with the directive in front of it.
 
+The fix of every rule that requires an attribute list on its own line is no longer offered where text the parser skipped because of a syntax error stands between the list and the code behind it on its line (SHARED-ATTR-008). Until now the fix deleted that text. The diagnostic is still reported.
+
 The formatter's output does not change.
 
 ## Why
 
 The formatter starts each of these elements on its own line (FMT-BREAK-064), and both are the constructs the rules name: a using directive on a shared line for RH5114, an assembly or module attribute list that is not on its own line for RH5501 and RH5503. The rules skipped only a form of them, which makes the silence the rules' own gap ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The issues are thoenissen/Reihitsu#2252 and thoenissen/Reihitsu#2251.
 
+The fix that deletes skipped text is a defect found on the way: a fix must not delete what the user wrote (SHARED-FIX-003), and the fix for a list that shares its line on both sides replaces the same gap.
+
 ## Visible output changes
 
-A diagnostic is shown as the reported span. Every output before was checked on `main`.
+A diagnostic is shown as the reported span. Every output before was checked on `main`, except that of change 6, which was checked with the other changes of this document in place; they leave how that gap is replaced as it was.
 
 ### 1. RH5114 reports a using directive behind an extern alias directive or a file-scoped namespace's head
 
@@ -268,6 +272,25 @@ Put the attribute list on a line of its own: move the declaration that follows o
 
 The page of RH5114 does not change: it already says that a using directive must not share a line.
 
+### 6. No fix where skipped text stands behind the list
+
+```csharp
+// input, with a syntax error: the parser skips the `)`
+[assembly: System.CLSCompliant(true)] ) class C;
+```
+
+Before and after, RH5501 reports the list.
+
+```csharp
+// before: the code fix, which deletes the `)`
+[assembly: System.CLSCompliant(true)]
+class C;
+```
+
+After: no code fix is offered.
+
+The same holds for every rule that requires an attribute list on its own line, and for a list that also shares its line with the directive in front of it: `using System; [assembly: CLSCompliant(true)] ) class C;` is reported once, without a fix.
+
 ## Decisions
 
 The maintainer answered the five output questions, each with its recommended option.
@@ -289,6 +312,10 @@ The using directive behind `namespace N; /* c */` in visible output change 4 fol
 The fix lost under visible output change 3 was decided without asking the maintainer: every such list already violates RH5104, so the class is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
 
 For the same reason, the fix is not offered where text the parser skipped because of a syntax error stands between the directive and the list: the fix replaces that gap and would delete the text (SHARED-ATTR-032).
+
+### Skipped text behind a list withholds the fix
+
+The output of visible output change 6 was decided without asking the maintainer: code with a syntax error at this place is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*). SHARED-ATTR-008 states it for every rule that requires an attribute list on its own line, because their fixes replace the same gap in the same way.
 
 ### The later lines of a list stay as written (maintainer, question 4)
 
@@ -327,6 +354,7 @@ RH5114 names using directives. An extern alias directive on a shared line is a d
 
 ## Alternatives considered
 
+- **Keep the skipped text and still offer the fix** — rejected: the parser could not place the text, so the fix would have to guess which of the two lines it belongs to, for an input that has to be corrected by hand anyway.
 - **Leave the three rules silent behind a directive and a file-scoped namespace's head** — rejected by the maintainer (questions 1 and 2): the elements share a line, which is what the rules are about, and the formatter already separates them.
 - **Report nothing where a comment stands between the directive and the attribute list**, as SHARED-ATTR-005 does for a comment behind a list — rejected by the maintainer (question 3): the shared line would stay hidden, while RH5114 reports a using directive behind a comment. RH5104 reports the comment, so the user sees why no fix is offered.
 - **Keep the comment on the directive's line and offer the fix**, as thoenissen/Reihitsu#2251 proposes and the formatter does — rejected: SHARED-FIX-017 withholds every fix that would split a line a comment shares with code.
