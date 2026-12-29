@@ -455,29 +455,43 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that a collection expression whose closing bracket stands behind a comment on the bracket's line is not reported, also when that comment starts its line outside the column of the opening bracket, because the rule exempts a closing bracket with a comment in front of it
+    /// Verifies that a collection expression whose closing bracket stands behind a comment that starts the bracket's line outside the
+    /// column of the opening bracket is reported, and that the fix moves the comment with the bracket
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-001")]
+    [Requirement("RH5305-004")]
+    [Requirement("SHARED-COMMENT-011")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyClosingBracketBehindMisplacedLeadingCommentIsNotReported(string endOfLine)
+    public async Task VerifyClosingBracketBehindMisplacedLeadingCommentIsReportedAndFixed(string endOfLine)
     {
         const string testData = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        int[] b = [
+                                        int[] b = {|RH5305:[
                                                       1
-                                        /* end */ ];
+                                        /* end */ ]|};
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         int[] b = [
+                                                       1
+                                                   /* end */ ];
+                                     }
+                                 }
+                                 """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -805,17 +819,17 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies the change doc's example: the fix stays offered for a collection expression behind a comment behind a property
-    /// initializer's <c>=</c>, because the collection expression the fix formats holds neither the <c>=</c> nor the comment
+    /// Verifies that no fix is offered for a collection expression behind a comment behind a property initializer's <c>=</c>, although
+    /// the collection expression the fix would format holds neither the <c>=</c> nor the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-010")]
-    [Requirement("FMT-UNSUP-003")]
+    [Requirement("RH5305-004")]
+    [Requirement("SHARED-FIX-019")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixIsOfferedForACollectionExpressionBehindACommentedPropertyInitializerEquals(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForACollectionExpressionBehindACommentedPropertyInitializerEquals(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -826,19 +840,8 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                         2]|};
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int[] L { get; } =
-                                         // a
-                                         [
-                                             1,
-                                             2
-                                         ];
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
@@ -1262,11 +1265,11 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                     private static void Method()
                                     {
                                         int[][] values = {|#0:[
-                                        [
+                                        {|#1:[
                                             1,
                                                 2
-                                        ],
-                                            {|#1:[
+                                        ]|},
+                                            {|#2:[
                                         3,
                                             4
                                         ]|}
@@ -1283,7 +1286,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                          int[][] values = [
                                                               [
                                                                   1,
-                                                                      2
+                                                                  2
                                                               ],
                                                               [
                                                                   3,
@@ -1294,12 +1297,12 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                  }
                                  """;
 
-        // The first inner collection expression is not reported, so the fix of the outer one keeps its code and moves it as one
-        // piece, its misindented element included. The second inner one stays reported after the outer fix and is laid out by
-        // its own fix in the same application
+        // The fix of the outer collection expression moves each inner one as one piece. Both inner ones stay reported after it, the
+        // first for the column of its second element and the second for its closing bracket and its elements, and each is laid out
+        // by its own fix in the same application
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+                                  Diagnostics(RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     #endregion // BatchCodeFixTestsBase
