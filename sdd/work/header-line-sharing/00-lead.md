@@ -44,6 +44,8 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 9 | implementer | The RH5501/RH5503 fix is withheld when skipped text stands in the gap in front of the list | Accepted; the auditor judges whether it needs a test | Rewriting the gap would delete the text | Rare class (syntax error), a cheap check withholds the fix | fa1f91e |
 | 10 | spec checker | Four wording findings (07-spec-checker) | Repair round 1: all four to the spec author; one test for the withheld fix at skipped text to the test implementer | The specs have to match the decided behavior; the withholding becomes a stated requirement and needs a covering test | No output changes | next commits |
 | 11 | spec checker | Is the cleaner needed again in repair round 1? | Only when the new test changes C# (it does); the cleaner runs on that file | - | No output | - |
+| 12 | spec author | SHARED-ATTR-008 is listed as clarified, not changed | Accepted | Its outcome for the lists it covered before is the same | Internal wording | 588faca |
+| 13 | spec author | The separate-line fix may delete skipped text behind a list (`[assembly: A] ) class C`), on `main` and in the run's fix that breaks both sides; read, not run | Taken into repair round 1 as an adjacent fix, once a test reproduces it: the fix is withheld | Safety rail (SHARED-FIX-003), repairable in scope: same component, a cheap check, tested | Withholding a fix for a rare class (syntax error) is not in question | pending |
 
 ## Follow-up candidates
 
