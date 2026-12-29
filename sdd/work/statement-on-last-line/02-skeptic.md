@@ -7,7 +7,7 @@ Verdict: output question (the author's two questions stand; proceed on A for bot
 Real. Every caller that runs the analyzers reaches it: ordinary code such as `}); M();` behind a wrapped lambda, and any file with top-level statements.
 
 - Code: `RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.AnalyzeStatements` compares the two start lines; `Initialize` registers `Block` and `SwitchSection` only.
-- `scripts/apply-fix.sh --diagnostics-only RH5103` on 19 blocks of shapes with a predecessor that spans lines (table below): only `goto L; if (x > 2) {…}`, whose two statements start on one line, is reported. Top-level pairs on one line: none reported.
+- `scripts/apply-fix.sh --diagnostics-only RH5103` on a fixture with 19 pairs, nearly all behind a predecessor that spans lines (table below): only `goto L; if (x > 2) {…}`, whose two statements start on one line, is reported. Top-level pairs on one line: none reported.
 - `scripts/format.sh` twice on the same files: every pair is split except those with an empty statement between; the second run changes nothing.
 - The maintainer's decision on thoenissen/Reihitsu#1116 (Q1, Q3) covers the diagnostics. It does not mention the fix; the fix at top level follows from the unchanged SHARED-FIX-007 and FMT-INDENT-002 (checked: the exception of SHARED-FIX-007 names only statements of a block or a switch section, and the formatter writes column 0 for `  K(); K();`).
 
@@ -64,7 +64,7 @@ Facts for the tests:
 - On `a(); b(); { c(); }`, `root.FindNode(<span of the statement>)` returns the `GlobalStatement`, whose `FirstAncestorOrSelf<StatementSyntax>()` is null. A top-level test that only checks the diagnostic would not notice a missing fix (FC-009, FC-017).
 - A file with top-level statements needs a console-application compilation (CS8805 otherwise); `scripts/compile-fixture.sh` compiles a library.
 - The spec author's outputs come from a patched copy (FC-035). I checked the columns of all fixed examples by hand against SHARED-STMT-007: they agree.
-- FMT-BREAK-006 at top level (formatter) is existing behavior; no test of it was found in the formatter tests.
+- FMT-BREAK-006 at top level (formatter) is existing behavior, already pinned by `SeparatesTopLevelStatements`, `KeepsEmptyTopLevelStatementOnSharedLine`, and `KeepsStatementAfterEmptyTopLevelStatementOnSharedLine` in `OneLineClassBodyMembersFullPipelineTests`. Only the `/* */` comment between two top-level statements, which the new example shows, has no test there.
 
 **Analyzer against formatter (FC-013).** Formatter output holds no pair the changed rule reports, except across an empty statement (question 1). Analyzer-clean code the formatter changes, intended under P11: `using System; M();` (a member behind a directive, another construct) and `break; case 5: M();` (label placement; thoenissen/Reihitsu#1560 is the open rule about labels sharing a line).
 
@@ -76,7 +76,7 @@ Facts for the tests:
 | Code fix RH5103 | must change for top level (previous statement, finding the statement); must stay for blocks and sections |
 | Fix All | must stay |
 | `BlankLineCodeFixUtilities.GetMovedStatementIndentation` | must stay: it returns an empty indentation for a parent that is neither a block nor a section, which is column 0 |
-| RH5011, RH3208, statement blank-line fixes | not involved. The blank-line rules never report a top-level statement (SHARED-STMT); the RH3208 fix on `int K() => 1; M();` at top level leaves `M();` behind the `}` and does not move it, so the author's claim that no other fix moves a top-level statement holds. RH5103 now reports that remaining line |
+| RH5011, RH3208, statement blank-line fixes | not involved. The blank-line rules never report a top-level statement (SHARED-STMT-002); the RH3208 fix on `int K() => 1; M();` at top level leaves `M();` behind the `}` and does not move it, so the author's claim that no other fix moves a top-level statement holds. RH5103 now reports that remaining line |
 | Formatter | must stay |
 | `Reihitsu.Core` | not involved |
 | Rule page | must change (question 2); message and title stay |
