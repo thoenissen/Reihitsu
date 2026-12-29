@@ -25,11 +25,16 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | #2251's proposed fix keeps a comment on the directive's line | Goal dropped (`agent-filed`), subject to output question 3 | SHARED-FIX-017, unchanged, withholds a fix that splits a line a comment shares | An unchanged requirement decides it | spec-author commit |
 
 ## Follow-up candidates
 
-None yet.
+- (01-spec-author) A new rule for an extern alias directive that shares its line with the element in front of it. No damage to user code, no corpus hit in `src/`; Scruffy not searched. Undecided until the skeptic has run.
+
+## Open output questions (next batch)
+
+Questions 1-5 of 01-spec-author, plus: `using System; [assembly: A( // c` / `1)] class C` loses the fix it has today (add to question 3).
 
 ## State
 
-Last step: intake check. Next: spec author.
+Last step: spec author (change doc written, Draft). Next: skeptic, then the batch of output questions, before the test implementer.
