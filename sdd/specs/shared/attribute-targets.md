@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016, SHARED-FIX-017 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-064, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-001, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016, SHARED-FIX-017 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -441,7 +441,7 @@ class C
 
 ### SHARED-ATTR-005 — A comment or directive after the list blocks the report
 
-A rule MUST NOT report an attribute list when a comment, a preprocessor directive, or disabled text lies between its closing bracket and the first token after it, and the code fix MUST NOT be offered for such a list.
+A rule MUST NOT report an attribute list for the token after it (SHARED-ATTR-004) when a comment, a preprocessor directive, or disabled text lies between its closing bracket and that token, and the code fix MUST NOT change that gap. A list that SHARED-ATTR-031 reports for the directive in front of it is reported all the same.
 
 Why: The fix of either placement replaces that whole gap (SHARED-ATTR-008, SHARED-ATTR-010), so it would drop the comment, directive, or disabled text in it. For a list that belongs on the line of what follows, the formatter does not join across them either (FMT-BREAK-001), so neither the fix nor the formatter could clear a diagnostic there. For a list that belongs on its own line, only a comment can share the line with both the closing bracket and the token after it. There the formatter does more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)): it keeps the comment behind the bracket and starts a new line behind it, so `[A] /* c */ class C` becomes `[A] /* c */⏎class C` (FMT-BREAK-001, FMT-BREAK-027), except on a field or an event field, where it refuses the input (FMT-UNSUP-004).
 
@@ -472,6 +472,67 @@ class C
 ```
 
 is not reported by RH5523.
+
+### SHARED-ATTR-031 — A list of the file is also compared with the directive in front of it
+
+A rule that requires the list on its own line MUST also report an attribute list of the compilation unit — an `AttributeListSyntax` whose parent is the compilation unit, which only an `assembly:` or `module:` list is — when its opening bracket is on the line of the token in front of it and that token is the semicolon that ends a using directive or an extern alias directive. Whatever stands in the gap between the two, a comment in it does not keep the list from being reported, unless the comment holds a line break: the two are then on different lines, and the list MUST NOT be reported for that directive. What stands behind the list decides nothing here, and a list that SHARED-ATTR-004 reports as well gets one diagnostic (SHARED-ATTR-007).
+
+When the token in front of the list is the closing bracket of another list, this requirement reports nothing: SHARED-ATTR-004 and SHARED-ATTR-005 decide that gap for the list in front.
+
+Why: Such a list shares its line as much with the directive in front of it as with the code behind it, and the formatter starts it on a line of its own (FMT-BREAK-064). A gap between two lists already has a list that is reported for it, so reporting the second one too would name one shared line twice. A comment in the gap does not hide the diagnostic, because RH5104 reports the comment and its fix moves it away, after which the list's fix is offered (SHARED-FIX-017).
+
+Example — RH5501 and RH5503:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} {|RH5503:[module: CLSCompliant(true)]|} class C
+{
+}
+```
+
+Example — RH5501, behind an extern alias directive:
+
+```csharp
+extern alias X; {|RH5501:[assembly: System.CLSCompliant(true)]|}
+class C
+{
+}
+```
+
+Example — RH5501, a comment in the gap, and a comment behind the list:
+
+```csharp
+using System; /* c */ {|RH5501:[assembly: CLSCompliant(true)]|}
+class C
+{
+}
+```
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} // c
+class C
+{
+}
+```
+
+Example — the second list behind another list, and a list behind a comment that holds a line break:
+
+```csharp
+using System;
+{|RH5501:[assembly: CLSCompliant(true)]|} [module: CLSCompliant(true)]
+class C
+{
+}
+```
+
+```csharp
+using System; /* a
+b */ [assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+RH5503 does not report the `module:` list of the first block, and RH5501 does not report the list of the second.
 
 ### SHARED-ATTR-006 — Accessor lists of an inline auto-property stay on its line
 
@@ -574,6 +635,86 @@ namespace N
     }
 }
 ```
+
+### SHARED-ATTR-032 — The separate-line fix breaks the line in front of a list behind a directive
+
+For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, the gap behind the list MUST stay as written. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
+
+A comment on a line the fix changes withholds it, as SHARED-FIX-017 states: a comment in the gap in front of the list, a comment on the line of the list's opening bracket, inside the list or behind it, and, where the fix also breaks the line behind the list, a comment on the line of its closing bracket.
+
+Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. A list of the file stands at nesting depth zero, so it starts in the first column, as the declaration behind it does under SHARED-ATTR-008. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's.
+
+Example — RH5501, applied to the one diagnostic:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} class C
+{
+}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+Example — RH5501, a list that spans two lines:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(
+    true)]|}
+class C
+{
+}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(
+    true)]
+class C
+{
+}
+```
+
+Example — RH5501, a comment in the gap behind the list, on a line the fix leaves as it is; the fix changes only the gap in front of the list:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|}
+// c
+class C
+{
+}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(true)]
+// c
+class C
+{
+}
+```
+
+Example — RH5501, comments on the line the fix would split:
+
+```csharp
+using System; /* c */ {|RH5501:[assembly: CLSCompliant(true)]|}
+class C
+{
+}
+```
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} // c
+class C
+{
+}
+```
+
+Both are reported, and no code fix is offered (SHARED-FIX-017).
 
 ### SHARED-ATTR-026 — The separate-line fix separates the member from a member on its line
 
@@ -841,7 +982,7 @@ Status: Retired — the formatter places a list with a comment, a directive, or 
 
 ### SHARED-ATTR-029 — A comment or directive inside the list does not withhold the placement fix
 
-The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix. The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
+The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010) and, for a list behind a directive on its line, the gap in front of the `[` (SHARED-ATTR-032). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix, unless it stands on a line the fix changes (SHARED-FIX-017). The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
 
 Why: The formatter places such a list like every other list (FMT-BREAK-069), so the fix writes what the formatter writes, and the gap it rewrites holds none of the trivia between the brackets: the comment stays between the same two tokens (SHARED-FIX-003). The maintainer decided that the fix is offered. The list-shape fixes rewrite the inside of the list and stay withheld for such a list (SHARED-ATTR-019, SHARED-ATTR-020).
 

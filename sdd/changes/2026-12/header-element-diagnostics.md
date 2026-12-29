@@ -1,0 +1,248 @@
+# RH5114, RH5501, and RH5503 report a header element behind another one on its line
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | RH5114-001, RH5114-002, RH5114-003, RH5501-001, RH5501-003, RH5503-001, RH5503-003, SHARED-ATTR-005 (changed); SHARED-ATTR-031, SHARED-ATTR-032 (added); clarified: SHARED-ATTR-029, SHARED-USING-010, FMT-USING-003 |
+| Depends on | [Every extern alias, using directive, and file attribute list starts its own line](header-element-line-starts.md) |
+
+## What
+
+Two constructs that share a line with the directive in front of them are now reported:
+
+- **A using directive.** RH5114 reports it behind an extern alias directive and behind the head of a file-scoped namespace, as it already does behind another using directive. The fix moves it onto its own line.
+- **An assembly or module attribute list of the file.** RH5501 and RH5503 report it behind a using directive and behind an extern alias directive. Until now they compared the list only with the code behind it. The fix starts the list on its own line and, where code follows the list on that line, starts that code on the next line in the same application.
+
+A comment between the directive and the element does not hide the diagnostic. The fix is then withheld, as it is for every comment on a line a fix changes (SHARED-FIX-017); RH5104 reports the comment, and once its fix has moved the comment, the other fix is offered.
+
+RH5501 and RH5503 still report nothing for a list because of a comment, a directive, or disabled text behind it (SHARED-ATTR-005), but such trivia no longer hides that the list shares its line with the directive in front of it.
+
+The formatter's output does not change.
+
+## Why
+
+The formatter starts each of these elements on its own line (FMT-BREAK-064), and both are the constructs the rules name: a using directive on a shared line for RH5114, an assembly or module attribute list that is not on its own line for RH5501 and RH5503. The rules skipped only a form of them, which makes the silence the rules' own gap ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The issues are thoenissen/Reihitsu#2252 and thoenissen/Reihitsu#2251.
+
+## Visible output changes
+
+A diagnostic is shown as the reported span. Every output before was checked on `main`.
+
+### 1. RH5114 reports a using directive behind an extern alias directive or a file-scoped namespace's head
+
+```csharp
+// input
+extern alias X; using System;
+
+class C
+{
+}
+```
+
+Before: not reported.
+
+```csharp
+// after: reported
+extern alias X; {|RH5114:using System;|}
+
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+extern alias X;
+using System;
+
+class C
+{
+}
+```
+
+Behind a file-scoped namespace's head:
+
+```csharp
+// input
+namespace N; using System; using System.Linq;
+
+class C
+{
+}
+```
+
+```csharp
+// before: reported
+namespace N; using System; {|RH5114:using System.Linq;|}
+
+class C
+{
+}
+```
+
+```csharp
+// after: reported
+namespace N; {|RH5114:using System;|} {|RH5114:using System.Linq;|}
+
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix, applied to both
+namespace N;
+using System;
+using System.Linq;
+
+class C
+{
+}
+```
+
+Unchanged: `extern alias X; extern alias Y;` and `namespace N; extern alias X;` are not reported, and neither is a using directive behind a namespace's opening brace.
+
+### 2. RH5501 and RH5503 report a list behind a directive
+
+RH5503 gives the same outputs for `module:`, and both rules give them behind an extern alias directive.
+
+```csharp
+// input
+using System; [assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+Before: not reported.
+
+```csharp
+// after: reported
+using System; {|RH5501:[assembly: CLSCompliant(true)]|}
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+using System;
+[assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+A list that spans lines is reported in the same way; the fix moves its first line and leaves its later lines as written:
+
+```csharp
+// input
+using System; [assembly: CLSCompliant(
+    true)]
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+using System;
+[assembly: CLSCompliant(
+    true)]
+class C
+{
+}
+```
+
+### 3. The fix for a list that shares its line on both sides
+
+```csharp
+// input
+using System; [assembly: CLSCompliant(true)] class C
+{
+}
+```
+
+Before and after, RH5501 reports the list once.
+
+```csharp
+// before: the code fix
+using System; [assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+using System;
+[assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+Where a list that spans lines has a comment on its first line and code behind its closing bracket, the fix is no longer offered, because it would now split the comment's line.
+
+### 4. A comment on the line
+
+```csharp
+// input
+using System; /* a */ [assembly: CLSCompliant(true)]
+class C
+{
+}
+```
+
+```csharp
+// input
+using System; [assembly: CLSCompliant(true)] // b
+class C
+{
+}
+```
+
+```csharp
+// input
+namespace N; /* c */ using System;
+
+class C
+{
+}
+```
+
+Before: not reported.
+
+After: the two lists are reported by RH5501 and the using directive by RH5114, and no code fix is offered.
+
+### 5. The rule pages of RH5501 and RH5503
+
+*How to fix it* gains the directive in front of the list. Before:
+
+```text
+Move the declaration that follows onto the line after the attribute list, leaving the attribute alone on its own line. A code fix is offered and performs that edit for you.
+```
+
+After:
+
+```text
+Move the declaration that follows onto the line after the attribute list. If a `using` or `extern alias` directive stands in front of the attribute list on its line, move the list onto the line after the directive. A code fix is offered and performs these edits for you.
+```
+
+The page of RH5114 does not change: it already says that a using directive must not share a line.
+
+## Decisions
+
+### An extern alias directive is not reported
+
+RH5114 names using directives. An extern alias directive on a shared line is a different construct, so RH5114 is not widened to it ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)); a rule of its own would have to report it. The formatter starts it on its own line without a rule.
+
+### The gap between two attribute lists stays with the list in front
+
+`[assembly: A] [module: B]` is reported once, on the first list, as before. The comparison with the element in front applies only behind a directive, which no other diagnostic reports for that line.
+
+## Alternatives considered
+
+- **Report nothing where a comment stands between the directive and the attribute list**, as SHARED-ATTR-005 does for a comment behind a list — rejected: the shared line would stay hidden, while RH5114 reports a using directive behind a comment. RH5104 reports the comment, so the user sees why no fix is offered.
+- **Keep the comment on the directive's line and offer the fix**, as thoenissen/Reihitsu#2251 proposes and the formatter does — rejected: SHARED-FIX-017 withholds every fix that would split a line a comment shares with code.
+- **Shift the later lines of a moved attribute list** — rejected: the fix changes only the gaps its diagnostic is about (SHARED-FIX-006), as the RH5114 fix does for a using directive that spans lines, and the formatter lays out the list.
