@@ -1280,12 +1280,12 @@ The formatter MUST remove the line breaks, and the blank lines with them, from t
 - **A gap that holds a comment, a directive, or disabled text.** The join is refused, and the `into` keeps its own line, at the column of the query's clauses (FMT-INDENT-035). A comment in a gap without a line break stays between the clause and the `into`, on their line. The formatter does not refuse such an input (FMT-UNSUP-017, *These gaps only*).
 - **A query continuation.** The `into` of a `join` clause is a keyword inside that clause and joins as FMT-BREAK-048 states.
 - **A line that is too long.** The formatter MUST NOT break the line in front of the `into` because of its length: the gap is no break point (FMT-BREAK-077), and a construct inside the `select` or `group` clause is wrapped instead.
-- **Not inside an interpolated string.** The gap stays as written there (FMT-BREAK-106).
+- **Not inside an interpolated string.** The gap stays as written there, unless a tuple or a `for` header joins it (FMT-BREAK-106).
 - **In a part a code fix keeps.** The join is made there as well (FMT-PIPE-035, *Joins inside a part*, case 2). The line break in front of the clause behind the continuation's name is a decision of its own (FMT-BREAK-104), which the layout-only mode does not write into the part, so it does not turn the join into a move, and the part keeps its other code: `group x by x%2⏎into y select y` becomes `group x by x%2 into y select y`.
 
 The join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE-030 spaces the gap.
 
-Why: The `into` names the result of the clause in front of it and reads like the `into` of a `join` clause; on a line of its own it reads like a clause that does something. The maintainer decided its place. A comment or a directive in front of the `into` is rare, and refusing the join there is the guard every join has.
+Why: The `into` names the result of the clause in front of it and reads like the `into` of a `join` clause; on a line of its own it reads like a clause that does something. The maintainer decided its place. A comment at the end of the clause in front of the `into` stands in a normal place, and refusing the join there is the guard every join has, so the shape is not declared unsupported.
 
 Example — the `into` of `d` belongs to a `join` clause:
 
