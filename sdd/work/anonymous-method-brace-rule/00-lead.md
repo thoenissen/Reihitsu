@@ -6,7 +6,7 @@
 | Branch | `claude/optimistic-cannon-litfvm` |
 | Pull request | thoenissen/Reihitsu#2536 (draft claim) |
 | Lane | behavior-change: a new or widened diagnostic; every role of the lane runs, none is skipped |
-| Audited SHA | none yet |
+| Audited SHA | 6f40702185932c3d619710a7430db7f81394bca5 (pass, no findings) |
 
 ## Intake check
 
@@ -36,6 +36,7 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 | 7 | Skeptic | The change doc | accepted, with the amendment of decision 4 | no output question is open | every listed change is decided by answers 1 and 2 or an unchanged requirement | - |
 | 8 | Spec checker | Its finding on the anchor's wording, and which roles run again after it | repair round 1, routed to the spec author; the cleaner is skipped, the spec checker runs again on the repair | the repair changes Markdown only, so there is nothing to format or build | the rule page is brought in line with answer 2 | - |
 | 9 | Repair 1 | The `Why:` of FMT-INDENT-031 says "its own first token", inaccurate behind `static` | corrected in this run by the spec author, continued for it | one phrase, the requirement RH5207 rests on, same mistake as the repaired finding | the reason of a requirement; no normative sentence changes | - |
+| 10 | Auditor | Hint: the `Why:` of RH5205-001 says "the lambda's own start", inaccurate behind `static` | left as it is | it predates the run, does not block, and its normative sentence is correct | the reason of a requirement; no output changes | - |
 
 ## Follow-up candidates
 
@@ -43,4 +44,4 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 
 ## Next step
 
-Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amended (86db53d). Tests written (1578827). Implemented (561fefc). Clean (e669c68). Repair round 1 written (78c7038, 2924e0e). Repair confirmed (53488ba). Auditor running (full audit), then validator.
+Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amended (86db53d). Tests written (1578827). Implemented (561fefc). Clean (e669c68). Repair round 1 written (78c7038, 2924e0e). Repair confirmed (53488ba). Audit passed (acf78f5). Validator running, then publish (lead.md, section 8); no issue manager, because no candidate is marked `issue`.
