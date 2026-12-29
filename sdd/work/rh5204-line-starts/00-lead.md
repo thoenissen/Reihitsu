@@ -37,4 +37,4 @@ _None yet._
 
 ## State
 
-Spec author handed over `shape question` (01). Batch 1 answered. Next: the full draft by a fresh spec author (the first is large and its cache cold), then the skeptic.
+Full draft written (02, d5b34da). Next: skeptic; then the output questions before the test implementer, change doc case 6 (a line that holds a string literal) among those to decide.
