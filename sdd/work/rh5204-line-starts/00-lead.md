@@ -38,6 +38,7 @@ Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
 | 6 | Skeptic, architecture finding | Analyzer and formatter each decide whether a token begins a line that block indentation places | Change the structure in this run: one shared predicate in `Reihitsu.Core`, used by both; the two differences (the `;` behind a type's closing brace, the file's attribute lists) stay with their users | The narrow fix would add a copy, and the decision serves common code. Under 100 lines, no new type, so no escalation 9 | The formatter's output must stay as it is | |
 | 7 | Skeptic, internal choice | `GetStringLineIndices` loses its only outside caller | Make it private when that stays a few lines | No dead public surface | Internal | |
 | 8 | Change doc | Accept it? | Yes, once the amendment is written | No output question is open | All visible changes are decided by the maintainer or an unchanged requirement | |
+| 9 | Test implementer, cost | `main` already takes quadratic time for a statement that starts with a long wrapped chain; must this run make it linear? | Yes, the cost test stays as written | The run touches exactly this decision and would make the cost several times worse; FC-046 asks for it; 05 shows it can be met | Run time only, no output | |
 
 ## Follow-up candidates
 
@@ -45,4 +46,4 @@ _None yet._
 
 ## State
 
-Spec amended, change doc accepted (04, 2c0539c); its two internal choices are accepted. Next: test implementer, then implementer (decisions 6 and 7).
+Tests written (05): 42 red, 118 green of the RH5204 tests. Next: implementer (decisions 6, 7, 9), then cleaner.
