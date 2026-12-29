@@ -48,4 +48,4 @@ _None yet._
 
 ## State
 
-Decisions 10 and 11 are carried out (07, e0bae32). Next: cleaner, spec checker, auditor (full), validator.
+Cleaner: clean (08). Next: spec checker, auditor (full), validator.
