@@ -12,8 +12,8 @@ The maintainer's answers settle the rule, its boundary, and its anchor. The issu
 
 How the statements below were checked: with repository scripts, and, where marked *(trial)*, with a throwaway copy of RH5205 in a separate worktree outside the repository, now deleted, that also handled anonymous methods as RH5207-001 and -002 state. It is no implementation to follow.
 
-- **Formatter parity (FC-013, FC-014): no conflict found.** `scripts/format.sh` on 35 multi-line anonymous methods, all with the brace on the line of `delegate`, in every parent listed below, was stable on the second pass, and its output is clean under the condition of RH5207-001 *(trial)*, LF and CRLF. No kept shape was found that the rule would report (SHARED-DIAG-010).
-- **Fix convergence (FC-007):** the same file, fixed one diagnostic at a time *(trial)*, converged after 36 iterations without an invalid result, and RH5204 reports nothing in the result.
+- **Formatter parity (FC-013, FC-014): no conflict found.** `scripts/format.sh` on 37 multi-line anonymous methods, all with the brace on the line of `delegate`, in every parent listed below, was stable on the second pass, and its output is clean under the condition of RH5207-001 *(trial)*, LF and CRLF. No kept shape was found that the rule would report (SHARED-DIAG-010).
+- **Fix convergence (FC-007):** the same file, fixed one diagnostic at a time *(trial)*, converged after 36 iterations (the nested one is laid out with the outer one) without an invalid result, and RH5204 reports nothing in the result. The three methods with a line break behind a modifier were assigned to a discard, which does not compile (CS8183); a test needs a typed target.
 - **C# 10 interpolation:** the spec author's reason holds; a block that spans lines there is already CS8967, so RH5207 needs no counterpart of RH5206-004.
 
 ## Mechanism and candidates
