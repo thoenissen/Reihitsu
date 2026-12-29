@@ -206,7 +206,7 @@ public static class TriviaFreeCommand
     {
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
                         .Where(file => FileSelection.IsInBuildOutputDirectory(file, root) == false
-                                       && FileSelection.IsGeneratedFile(file) == false)
+                                       && FileSelection.IsGeneratedFile(file, null) == false)
                         .Order(StringComparer.Ordinal)
                         .ToList();
     }

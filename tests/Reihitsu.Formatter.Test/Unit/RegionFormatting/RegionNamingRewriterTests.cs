@@ -130,7 +130,7 @@ public class RegionNamingRewriterTests
     private string Rewrite(string input)
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-        var result = RegionNamingRewriter.Rewrite(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = RegionNamingRewriter.Rewrite(tree.GetRoot(TestContext.CancellationToken), false, TestContext.CancellationToken);
 
         return result.ToFullString();
     }

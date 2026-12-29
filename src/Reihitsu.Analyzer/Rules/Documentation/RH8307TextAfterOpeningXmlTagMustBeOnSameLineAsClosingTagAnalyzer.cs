@@ -1,11 +1,10 @@
-﻿using System.Threading;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -41,29 +40,6 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the specified element violates the rule: its content starts on the line on which its start tag
-    /// starts, and its end tag is on another line
-    /// </summary>
-    /// <param name="element">XML element</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the element violates the rule</returns>
-    private static bool ViolatesRule(XmlElementSyntax element, CancellationToken cancellationToken)
-    {
-        if (DocumentationCommentUtilities.GetContentSpan(element) is not { } contentSpan)
-        {
-            return false;
-        }
-
-        var sourceText = element.SyntaxTree.GetText(cancellationToken);
-        var startTagLine = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start).LineNumber;
-        var firstContentLine = sourceText.Lines.GetLineFromPosition(contentSpan.Start).LineNumber;
-        var endTagLine = sourceText.Lines.GetLineFromPosition(element.EndTag.Span.Start).LineNumber;
-
-        return startTagLine == firstContentLine
-               && firstContentLine != endTagLine;
-    }
-
-    /// <summary>
     /// Determines whether the specified element belongs to a <c>///</c> comment that the formatter leaves as written:
     /// one that documents nothing, or one that holds an element without an end tag of its own
     /// </summary>
@@ -89,7 +65,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
         if (context.Node is not XmlElementSyntax element
             || element.Parent?.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) != true
             || DocumentationCommentUtilities.IsInlineElement(element)
-            || ViolatesRule(element, context.CancellationToken) == false
+            || DocumentationAnalysisUtilities.IsContentHalfWrapped(element, context.Node.SyntaxTree.GetText(context.CancellationToken)) == false
             || IsInCommentLeftAsWritten(element))
         {
             return;

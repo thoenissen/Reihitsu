@@ -128,6 +128,16 @@ internal record FormattingContext
     public bool NormalizesDisabledText { get; init; } = true;
 
     /// <summary>
+    /// Whether the document around the formatting root keeps the lines of its inactive directives as written, because some of
+    /// its disabled text, wherever it stands, holds the opening of a string that can span lines
+    /// (<see cref="LineEndingUtilities.KeepsDisabledText"/>, FMT-PIPE-044). Only
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, int, System.Threading.CancellationToken)"/> and
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supply it; for every other entry point, the root alone
+    /// decides. The phases read it through <see cref="KeepsInactiveDirectives"/>
+    /// </summary>
+    public bool IsRootInDocumentKeepingInactiveDirectives { get; init; }
+
+    /// <summary>
     /// The annotation that marks the first token of the target inside the formatting root, part of the target-position fact
     /// (FMT-PIPE-024). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supplies it, for the target
     /// it formats within its context; every other entry point leaves it at <see langword="null"/>
@@ -188,6 +198,19 @@ internal record FormattingContext
     #endregion // Properties
 
     #region Methods
+
+    /// <summary>
+    /// Determines whether this run leaves the line of every inactive directive as written, from its first character through its
+    /// line break (FMT-PIPE-044): the root or the document around it holds, in disabled text, the opening of a string that can
+    /// span lines. It reads the whole root, so a phase asks once
+    /// </summary>
+    /// <param name="root">The root the phase receives</param>
+    /// <returns><see langword="true"/> if the lines of inactive directives stay as written; otherwise, <see langword="false"/></returns>
+    public bool KeepsInactiveDirectives(SyntaxNode root)
+    {
+        return IsRootInDocumentKeepingInactiveDirectives
+               || LineEndingUtilities.KeepsDisabledText(root);
+    }
 
     /// <summary>
     /// Creates a copy of this context that formats around the given parts (FMT-PIPE-035) and carries every other value of this

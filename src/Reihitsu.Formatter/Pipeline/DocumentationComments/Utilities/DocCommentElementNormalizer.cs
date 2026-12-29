@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -18,29 +19,16 @@ internal static class DocCommentElementNormalizer
     #region Methods
 
     /// <summary>
-    /// Determines whether the specified node is an element whose lines the formatter decides: an element with an end tag or
-    /// one that consists of one tag, but neither an inline element nor an element inside a <c>&lt;code&gt;</c> element
-    /// </summary>
-    /// <param name="node">Node of a documentation comment</param>
-    /// <returns><see langword="true"/> if the formatter decides the lines of the element</returns>
-    public static bool IsLaidOutElement(XmlNodeSyntax node)
-    {
-        return node is XmlElementSyntax or XmlEmptyElementSyntax
-               && DocumentationCommentUtilities.IsInlineElement(node) == false
-               && IsInsideCodeElement(node) == false;
-    }
-
-    /// <summary>
     /// Determines whether the specified element requires normalization: a summary whose end tag starts less than two lines
     /// below the end of its start tag, or an element that is not on one line and whose content shares a line with one of its
     /// tags
     /// </summary>
-    /// <param name="element">Element whose lines the formatter decides (see <see cref="IsLaidOutElement"/>)</param>
+    /// <param name="element">Element whose lines the formatter decides (see <see cref="DocumentationCommentUtilities.GetLaidOutElements"/>)</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     public static bool RequiresNormalization(XmlElementSyntax element, SourceText sourceText)
     {
-        return (IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
+        return (DocumentationCommentUtilities.IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
                || NeedsLineAlignmentNormalization(element, sourceText);
     }
 
@@ -76,7 +64,7 @@ internal static class DocCommentElementNormalizer
 
         if (startsBesideStartTag
             && contentLines.Count == 1
-            && IsSummaryElement(element) == false)
+            && DocumentationCommentUtilities.IsSummaryElement(element) == false)
         {
             return LineEndingUtilities.TrimLineEnds($"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}");
         }
@@ -193,29 +181,6 @@ internal static class DocCommentElementNormalizer
         }
 
         return rawLine.TrimStart();
-    }
-
-    /// <summary>
-    /// Determines whether the specified element is a summary element
-    /// </summary>
-    /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if the element is a summary element</returns>
-    private static bool IsSummaryElement(XmlElementSyntax element)
-    {
-        return string.Equals(element.StartTag.Name.LocalName.ValueText, "summary", StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Determines whether the specified element stands inside a <c>&lt;code&gt;</c> element, at any depth
-    /// </summary>
-    /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if a <c>&lt;code&gt;</c> element encloses the element</returns>
-    private static bool IsInsideCodeElement(XmlNodeSyntax element)
-    {
-        return element.Ancestors(ascendOutOfTrivia: false)
-                      .OfType<XmlElementSyntax>()
-                      .Any(obj => obj.StartTag.Name.Prefix == null
-                                  && string.Equals(obj.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

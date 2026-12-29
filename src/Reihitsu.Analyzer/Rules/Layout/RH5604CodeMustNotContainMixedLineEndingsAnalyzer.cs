@@ -45,7 +45,8 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzer : DiagnosticAnalyz
     /// inside block comments and disabled text (<see cref="LineEndingUtilities.GetLineBreaksInText"/>) are mixed when they have
     /// more than one distinct text, and then every line break the tree carries that differs from the predominant line ending
     /// (<see cref="LineEndingUtilities.DetectEndOfLine"/>) is reported on its line. One inside a block comment or disabled text
-    /// is not reported (RH5604-006)
+    /// is not reported (RH5604-006), and one that ends an inactive directive is neither counted nor reported where the
+    /// formatter keeps the lines of these directives as written (RH5604-007)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
@@ -56,7 +57,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzer : DiagnosticAnalyz
         var documentationEndOfLineTokens = new List<SyntaxToken>();
         var lineEndings = new HashSet<string>(LineEndingUtilities.GetLineBreaksInText(root), StringComparer.Ordinal);
 
-        foreach (var trivia in LineEndingUtilities.GetLineBreakTrivia(root))
+        foreach (var trivia in LineEndingUtilities.GetLineBreakTrivia(root, LineEndingUtilities.KeepsDisabledText(root)))
         {
             endOfLineTrivia.Add(trivia);
             lineEndings.Add(trivia.ToString());

@@ -199,15 +199,17 @@ public static class SyntaxIndentationUtilities
     /// Determines whether a line of moved code keeps its column when the code around it moves (SHARED-FIX-007,
     /// <i>Moved code</i>): a blank line; a comment line, which holds nothing but comments and whitespace and whose first
     /// comment starts in column 0, each line of a documentation comment written with <c>///</c> decided on its own
-    /// marker; and the line of a directive other than <c>#region</c> and <c>#endregion</c>. Every other line moves, above
+    /// marker; the line of a directive other than <c>#region</c> and <c>#endregion</c>; and the line of an inactive
+    /// <c>#region</c> or <c>#endregion</c> the formatter keeps as written (FMT-PIPE-044). Every other line moves, above
     /// all every line that holds code, also where a comment in column 0 stands in front of the code
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
     /// <param name="line">Line</param>
     /// <param name="end">End of the moved code; the part of the line behind it is not looked at</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
     /// <returns><see langword="true"/> if the line keeps its column</returns>
-    public static bool KeepsItsColumn(SyntaxNode root, SourceText text, TextLine line, int end)
+    public static bool KeepsItsColumn(SyntaxNode root, SourceText text, TextLine line, int end, bool keepsInactiveDirectives)
     {
         var lineEnd = System.Math.Min(line.End, end);
         var position = GetIndentationEnd(text, line.Start, lineEnd);
@@ -221,8 +223,8 @@ public static class SyntaxIndentationUtilities
 
         if (firstTrivia.IsDirective)
         {
-            return firstTrivia.IsKind(SyntaxKind.RegionDirectiveTrivia) == false
-                   && firstTrivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia) == false;
+            return SyntaxTriviaUtilities.IsRegionDirective(firstTrivia) == false
+                   || (keepsInactiveDirectives && SyntaxTriviaUtilities.IsInactiveDirective(firstTrivia));
         }
 
         // A comment in column 0 stands in the leading trivia of the token behind it, so the line holds code when that
@@ -268,8 +270,9 @@ public static class SyntaxIndentationUtilities
     /// <param name="text">Text of the document</param>
     /// <param name="line">Line</param>
     /// <param name="end">End of the moved code; the part of the line behind it is not looked at</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>); it decides nothing for code without a directive</param>
     /// <returns><see langword="true"/> if the line moves, <see langword="false"/> if it keeps its column as written, and <see langword="null"/> for a line of disabled text</returns>
-    public static bool? MovesWithWrappedCode(SyntaxNode root, SourceText text, TextLine line, int end)
+    public static bool? MovesWithWrappedCode(SyntaxNode root, SourceText text, TextLine line, int end, bool keepsInactiveDirectives)
     {
         var lineStart = line.Start;
 
@@ -298,7 +301,7 @@ public static class SyntaxIndentationUtilities
 
             if (RawStringLiteralUtilities.IsRawStringLiteralThatCanSpanLines(node))
             {
-                return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end);
+                return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end, keepsInactiveDirectives);
             }
 
             startsInsideInterpolatedString |= node is InterpolatedStringExpressionSyntax;
@@ -312,7 +315,7 @@ public static class SyntaxIndentationUtilities
         var lineEnd = System.Math.Min(line.End, end);
 
         return GetIndentationEnd(text, lineStart, lineEnd) == lineEnd
-               || KeepsItsColumn(root, text, line, end) == false;
+               || KeepsItsColumn(root, text, line, end, keepsInactiveDirectives) == false;
     }
 
     /// <summary>
@@ -478,6 +481,8 @@ public static class SyntaxIndentationUtilities
         shiftedText = null;
 
         var builder = new StringBuilder();
+        var keepsInactiveDirectives = SyntaxTriviaUtilities.ContainsDirectives(root, span)
+                                      && LineEndingUtilities.KeepsDisabledText(root);
         var spanningContent = classifiesStringsAndComments
                                   ? null
                                   : SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
@@ -486,10 +491,14 @@ public static class SyntaxIndentationUtilities
              lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
              lineNumber++)
         {
-            if (TryAppendShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, builder) == false)
+            var shiftedLine = GetShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, keepsInactiveDirectives);
+
+            if (shiftedLine == null)
             {
                 return false;
             }
+
+            builder.Append(shiftedLine);
         }
 
         shiftedText = builder.ToString();
@@ -498,34 +507,41 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether a line of moved code keeps its column, as <see cref="TryAppendShiftedLine"/> needs
+    /// Determines whether a line of moved code keeps its column, as <see cref="GetShiftedLine"/> needs
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
     /// <param name="span">Span that starts at the start of a line</param>
     /// <param name="line">Line</param>
     /// <param name="spanningContent">Spans of the strings and comments that span lines; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
     /// <param name="isBlank">Whether the line is blank</param>
     /// <returns><see langword="true"/> if the line keeps its column, <see langword="false"/> if it moves, <see langword="null"/> if it cannot move</returns>
-    private static bool? GetKeepsColumn(SyntaxNode root, SourceText text, TextSpan span, TextLine line, List<TextSpan> spanningContent, bool isBlank)
+    private static bool? GetKeepsColumn(SyntaxNode root,
+                                        SourceText text,
+                                        TextSpan span,
+                                        TextLine line,
+                                        List<TextSpan> spanningContent,
+                                        bool keepsInactiveDirectives,
+                                        bool isBlank)
     {
         if (line.Start < span.Start)
         {
-            return isBlank == false && KeepsItsColumn(root, text, line, span.End);
+            return isBlank == false && KeepsItsColumn(root, text, line, span.End, keepsInactiveDirectives);
         }
 
         if (spanningContent == null)
         {
-            return MovesWithWrappedCode(root, text, line, span.End) is { } moves ? moves == false : null;
+            return MovesWithWrappedCode(root, text, line, span.End, keepsInactiveDirectives) is { } moves ? moves == false : null;
         }
 
         return StartsInsideContent(root, spanningContent, line.Start)
                    ? null
-                   : isBlank == false && KeepsItsColumn(root, text, line, span.End);
+                   : isBlank == false && KeepsItsColumn(root, text, line, span.End, keepsInactiveDirectives);
     }
 
     /// <summary>
-    /// Writes one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
+    /// Gets one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
     /// <see cref="TryShiftWrappedLines"/> state. A blank line is written empty, except a content line of a raw string
     /// literal that holds only whitespace, which is text of the literal and loses at most the whitespace it has on a shift
     /// to the left. Such a line starts inside a token — the literal, or a text token of an interpolated one, which for the
@@ -537,61 +553,56 @@ public static class SyntaxIndentationUtilities
     /// <param name="line">Line</param>
     /// <param name="shift">Number of columns to move the line by when it moves; negative to the left</param>
     /// <param name="spanningContent">Spans of the strings and comments that span lines, whose lines cannot move; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
-    /// <param name="builder">Builder the line is written to</param>
-    /// <returns><see langword="true"/> if the line can be written</returns>
-    private static bool TryAppendShiftedLine(SyntaxNode root,
-                                             SourceText text,
-                                             TextSpan span,
-                                             TextLine line,
-                                             int shift,
-                                             List<TextSpan> spanningContent,
-                                             StringBuilder builder)
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
+    /// <returns>The line with its line break, or <see langword="null"/> if it cannot move</returns>
+    private static string GetShiftedLine(SyntaxNode root,
+                                         SourceText text,
+                                         TextSpan span,
+                                         TextLine line,
+                                         int shift,
+                                         List<TextSpan> spanningContent,
+                                         bool keepsInactiveDirectives)
     {
         var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
         var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
         var isBlank = line.End <= span.End
                       && indentationEnd == line.End;
-        var keepsColumn = GetKeepsColumn(root, text, span, line, spanningContent, isBlank);
+        var keepsColumn = GetKeepsColumn(root, text, span, line, spanningContent, keepsInactiveDirectives, isBlank);
 
         if (keepsColumn == null
             && shift != 0)
         {
-            return false;
+            return null;
         }
 
         if (keepsColumn != false
             || (isBlank == false && shift == 0))
         {
-            builder.Append(lineText);
-        }
-        else if (isBlank
-                 && (spanningContent != null
-                     || line.Start < span.Start
-                     || line.Start == line.End
-                     || root.FindToken(line.Start).Span.Contains(line.Start) == false))
-        {
-            builder.Append(lineText, line.End - line.Start, lineText.Length - (line.End - line.Start));
-        }
-        else if (shift >= 0)
-        {
-            builder.Append(' ', shift).Append(lineText);
-        }
-        else if (isBlank)
-        {
-            var removed = System.Math.Min(-shift, line.End - line.Start);
-
-            builder.Append(lineText, removed, lineText.Length - removed);
-        }
-        else if (indentationEnd - line.Start < -shift)
-        {
-            return false;
-        }
-        else
-        {
-            builder.Append(lineText, -shift, lineText.Length + shift);
+            return lineText;
         }
 
-        return true;
+        if (isBlank
+            && (spanningContent != null
+                || line.Start < span.Start
+                || line.Start == line.End
+                || root.FindToken(line.Start).Span.Contains(line.Start) == false))
+        {
+            return lineText.Substring(line.End - line.Start);
+        }
+
+        if (shift >= 0)
+        {
+            return new string(' ', shift) + lineText;
+        }
+
+        if (isBlank)
+        {
+            return lineText.Substring(System.Math.Min(-shift, line.End - line.Start));
+        }
+
+        return indentationEnd - line.Start < -shift
+                   ? null
+                   : lineText.Substring(-shift);
     }
 
     /// <summary>
@@ -733,13 +744,7 @@ public static class SyntaxIndentationUtilities
     /// <returns>The position of each marker</returns>
     private static IEnumerable<int> GetExteriorMarkers(SyntaxTrivia trivia)
     {
-        if (trivia.GetStructure() is not { } structure)
-        {
-            yield break;
-        }
-
-        foreach (var exterior in structure.DescendantTrivia()
-                                          .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        foreach (var exterior in DocumentationCommentUtilities.GetExteriorMarkers(trivia))
         {
             var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
 

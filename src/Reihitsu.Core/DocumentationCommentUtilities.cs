@@ -13,7 +13,8 @@ namespace Reihitsu.Core;
 
 /// <summary>
 /// Provides shared helpers for working with XML documentation comments: which of them keep their text as written,
-/// the text of their lines, which of their elements are inline, and where the content of an element stands.
+/// the text of their lines, which of their elements are in an XML namespace, a summary, inline, or laid out by the
+/// formatter, and where the content of an element stands.
 /// Which of the comments document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
@@ -43,7 +44,6 @@ public static class DocumentationCommentUtilities
     /// The names of the elements that mark words of a sentence
     /// </summary>
     private static readonly HashSet<string> _inlineElementNames = [
-                                                                      with(StringComparer.OrdinalIgnoreCase),
                                                                       "a",
                                                                       "b",
                                                                       "c",
@@ -60,6 +60,22 @@ public static class DocumentationCommentUtilities
     #endregion // Fields
 
     #region Methods
+
+    /// <summary>
+    /// Gets the exterior marker of each line of a <c>///</c> comment, in order. The marker of a later line carries the whitespace
+    /// in front of its <c>///</c>, which is whitespace of the code and no text of the comment; that of the first line is a
+    /// trivia of its own in front of the comment. The parser files a marker in front of or behind a token of the comment
+    /// </summary>
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns>The exterior markers; none when the trivia is no <c>///</c> documentation comment</returns>
+    public static IEnumerable<SyntaxTrivia> GetExteriorMarkers(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+               && trivia.GetStructure() is { } structure
+                   ? structure.DescendantTrivia()
+                              .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia))
+                   : [];
+    }
 
     /// <summary>
     /// Determines whether every continuation <c>///</c> marker uses the requested indentation column
@@ -295,8 +311,66 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Gets the name in the start tag of an XML element, or the name of an element that consists of one tag
+    /// </summary>
+    /// <param name="node">XML node</param>
+    /// <returns>The name, or <see langword="null"/> when the node is no element</returns>
+    public static XmlNameSyntax GetElementName(XmlNodeSyntax node)
+    {
+        return node switch
+               {
+                   XmlElementSyntax element => element.StartTag.Name,
+                   XmlEmptyElementSyntax emptyElement => emptyElement.Name,
+                   _ => null
+               };
+    }
+
+    /// <summary>
+    /// Determines whether an XML element lies in a default XML namespace, from what is known about the element around it. A
+    /// caller that visits elements from the outside to the inside hands the result down, so that no element reads its ancestors
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isParentInDefaultNamespace">Whether the element around it lies in a default XML namespace</param>
+    /// <returns><see langword="true"/> when the innermost default namespace declaration is not empty</returns>
+    public static bool IsInDefaultNamespace(XmlNodeSyntax element, bool isParentInDefaultNamespace)
+    {
+        return DeclaresDefaultNamespace(element) ?? isParentInDefaultNamespace;
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is in an XML namespace and therefore no documentation element (SHARED-DOC-023): its
+    /// name has a prefix, or it lies in a default XML namespace
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isInDefaultNamespace">Whether the element lies in a default XML namespace (see <see cref="IsInDefaultNamespace(XmlNodeSyntax, bool)"/>)</param>
+    /// <returns><see langword="true"/> when the element is in an XML namespace</returns>
+    public static bool IsInXmlNamespace(XmlNodeSyntax element, bool isInDefaultNamespace)
+    {
+        return isInDefaultNamespace || GetElementName(element)?.Prefix != null;
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is a summary (FMT-DOC-008): its name is exactly <c>summary</c>, and it is in no XML
+    /// namespace. RH8305 and the formatter share this decision
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <returns><see langword="true"/> when the element is a summary</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static bool IsSummaryElement(XmlNodeSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        // The name comes first, so that only an element of this name reads its ancestors
+        return GetElementName(element)?.LocalName.ValueText == "summary"
+               && IsInXmlNamespace(element, IsInDefaultNamespace(element)) == false;
+    }
+
+    /// <summary>
     /// Determines whether an XML element is an inline element, which marks words of a sentence and therefore keeps its line
-    /// breaks (FMT-DOC-017). The name alone decides, compared case-insensitively; a name with a prefix is another name
+    /// breaks (FMT-DOC-017). The name, compared exactly, and the XML namespace decide, not the position of the element
     /// </summary>
     /// <param name="element">XML element, with an end tag or without one</param>
     /// <returns><see langword="true"/> when the node is an inline element</returns>
@@ -308,11 +382,20 @@ public static class DocumentationCommentUtilities
             throw new ArgumentNullException(nameof(element));
         }
 
-        var name = element is XmlElementSyntax elementWithEndTag
-                       ? elementWithEndTag.StartTag.Name
-                       : (element as XmlEmptyElementSyntax)?.Name;
+        return IsInlineElement(element, IsInXmlNamespace(element, IsInDefaultNamespace(element)));
+    }
 
-        return name is { Prefix: null }
+    /// <summary>
+    /// Determines whether an XML element is an inline element, as <see cref="IsInlineElement(XmlNodeSyntax)"/> does, for a
+    /// caller that already knows whether the element is in an XML namespace
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isInXmlNamespace">Whether the element is in an XML namespace (see <see cref="IsInXmlNamespace"/>)</param>
+    /// <returns><see langword="true"/> when the node is an inline element</returns>
+    public static bool IsInlineElement(XmlNodeSyntax element, bool isInXmlNamespace)
+    {
+        return isInXmlNamespace == false
+               && GetElementName(element) is { } name
                && _inlineElementNames.Contains(name.LocalName.ValueText);
     }
 
@@ -340,6 +423,41 @@ public static class DocumentationCommentUtilities
         return contentSpans.Count == 0
                    ? null
                    : TextSpan.FromBounds(contentSpans[0].Start, contentSpans[contentSpans.Count - 1].End);
+    }
+
+    /// <summary>
+    /// Gets the elements of a documentation comment whose lines the formatter decides, in document order: the elements with an
+    /// end tag and those that consist of one tag, but neither the inline elements nor the elements inside a
+    /// <c>&lt;code&gt;</c> element. The elements are visited from the outside to the inside, and whether they lie in a default XML
+    /// namespace is handed down, so that no element reads its ancestors. The pending elements are kept in a stack instead of
+    /// the call stack, because their nesting depth is not limited. Layout rules and the formatter share this
+    /// decision; whether the formatter leaves the comment as a whole as written is decided by <see cref="IsLeftAsWritten"/>
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns>The elements whose lines the formatter decides</returns>
+    public static IEnumerable<XmlNodeSyntax> GetLaidOutElements(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)>();
+
+        PushElements(pendingElements, documentationComment.Content, false);
+
+        while (pendingElements.Count > 0)
+        {
+            var (node, isParentInDefaultNamespace) = pendingElements.Pop();
+            var isInDefaultNamespace = IsInDefaultNamespace(node, isParentInDefaultNamespace);
+            var isInXmlNamespace = IsInXmlNamespace(node, isInDefaultNamespace);
+
+            if (IsInlineElement(node, isInXmlNamespace) == false)
+            {
+                yield return node;
+            }
+
+            if (node is XmlElementSyntax element
+                && (isInXmlNamespace || HasCodeName(element) == false))
+            {
+                PushElements(pendingElements, element.Content, isInDefaultNamespace);
+            }
+        }
     }
 
     /// <summary>
@@ -400,6 +518,73 @@ public static class DocumentationCommentUtilities
         return DocumentingCommentUtilities.IsDocumentationOfNothing(documentationCommentTrivia)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
+    }
+
+    /// <summary>
+    /// Adds the elements of an XML content to the pending elements, the first one on top. Text and other nodes that are no
+    /// element are left out
+    /// </summary>
+    /// <param name="pendingElements">Pending elements</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInDefaultNamespace">Whether the content lies in a default XML namespace</param>
+    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)> pendingElements,
+                                     SyntaxList<XmlNodeSyntax> content,
+                                     bool isInDefaultNamespace)
+    {
+        foreach (var node in content.Reverse().Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
+        {
+            pendingElements.Push((node, isInDefaultNamespace));
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the name of the specified element is <c>code</c> in any casing, so that its content is a sample when
+    /// the element is in no XML namespace (FMT-DOC-018)
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if the local name of the element is <c>code</c></returns>
+    private static bool HasCodeName(XmlElementSyntax element)
+    {
+        return string.Equals(element.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Determines whether an XML element lies in a default XML namespace, from the declarations on it and on the elements around it
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <returns><see langword="true"/> when the innermost default namespace declaration is not empty</returns>
+    private static bool IsInDefaultNamespace(XmlNodeSyntax element)
+    {
+        return element.AncestorsAndSelf(ascendOutOfTrivia: false)
+                      .OfType<XmlNodeSyntax>()
+                      .Select(DeclaresDefaultNamespace)
+                      .FirstOrDefault(static declaration => declaration != null) ?? false;
+    }
+
+    /// <summary>
+    /// Reads the default namespace declaration in the start tag of an XML element, or in the tag of an element that consists of
+    /// one tag
+    /// </summary>
+    /// <param name="node">XML node</param>
+    /// <returns>Whether the declared namespace is not empty, or <see langword="null"/> when the node declares none</returns>
+    private static bool? DeclaresDefaultNamespace(XmlNodeSyntax node)
+    {
+        var attributes = node switch
+                         {
+                             XmlElementSyntax element => element.StartTag.Attributes,
+                             XmlEmptyElementSyntax emptyElement => emptyElement.Attributes,
+                             _ => default
+                         };
+
+        foreach (var attribute in attributes)
+        {
+            if (attribute is XmlTextAttributeSyntax { Name: { Prefix: null, LocalName.Text: "xmlns" } } declaration)
+            {
+                return declaration.TextTokens.Any(static token => token.Span.IsEmpty == false);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

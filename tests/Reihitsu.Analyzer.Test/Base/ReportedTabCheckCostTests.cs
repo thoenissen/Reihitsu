@@ -21,10 +21,10 @@ namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>
 /// Regression tests for the cost of the check that withholds every code fix in a document that holds a tab RH5601 reports, using
-/// <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/> as the concrete provider under test. Every comment line in
-/// front of a member is trivia of one token, so a check that looks up each tab from the start of that trivia costs the square of
-/// the number of tabs. The tests parse a document and register the fix for it, with a base number of comment lines that hold
-/// tabs and with eight times as many, and compare the time it takes; the comparison is a ratio, never an absolute budget
+/// <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/> as the concrete provider under test. Every comment line and every
+/// directive in front of a member is trivia of one token, so a check that looks up each tab from the start of that trivia costs the square of
+/// the number of tabs. The tests parse a document and register the fix for it, with a base number of lines that hold
+/// tabs and with eight times as many, and compare the time it takes, and the analyzer of RH5601 is measured alike; the comparison is a ratio, never an absolute budget
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -45,7 +45,7 @@ public class ReportedTabCheckCostTests
     private const int MaximumRounds = 9;
 
     /// <summary>
-    /// The number of comment lines in front of the member in the base input
+    /// The number of lines with tabs in front of the member in the base input, or the number of tabs in one directive
     /// </summary>
     private const int BaseLineCount = 1000;
 
@@ -75,7 +75,7 @@ public class ReportedTabCheckCostTests
     [TestMethod]
     public async Task RegisteringTheFixGrowsLinearlyWithTheTabsInComments()
     {
-        await VerifyRegistrationGrowsLinearlyAsync("    ", 1).ConfigureAwait(false);
+        await VerifyRegistrationGrowsLinearlyAsync("    //\tx\ty", "    ", 1).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -86,7 +86,98 @@ public class ReportedTabCheckCostTests
     [TestMethod]
     public async Task WithholdingTheFixGrowsLinearlyWithTheTabsInComments()
     {
-        await VerifyRegistrationGrowsLinearlyAsync("\t", 0).ConfigureAwait(false);
+        await VerifyRegistrationGrowsLinearlyAsync("    //\tx\ty", "\t", 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered below one long <c>///</c> comment whose lines hold tabs in their text, and is registered at
+    /// a cost in proportion to the number of those tabs. All lines of the comment are one trivia
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixGrowsLinearlyWithTheTabsInTheLinesOfOneDocumentationComment()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("    ///\tx\ty", "    ", 1).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for a tab RH5601 reports below one long <c>///</c> comment whose lines hold tabs in their
+    /// text, and that the check costs time in proportion to the number of those tabs
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task WithholdingTheFixGrowsLinearlyWithTheTabsInTheLinesOfOneDocumentationComment()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("    ///\tx\ty", "\t", 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the analyzer reports the tab in front of every line of one long <c>///</c> comment at a cost in proportion to
+    /// the number of those lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ReportingTheTabsInFrontOfTheLinesOfOneDocumentationCommentGrowsLinearly()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5601UseTabsCorrectlyAnalyzer>(TestContext,
+                                                                                                    DocumentationMode.Parse,
+                                                                                                    BaseLineCount,
+                                                                                                    static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("\t/// x\n", size)}    int _x;\n}}\n",
+                                                                                                    static size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered below directives that hold tabs in their comments, and is registered at a cost in proportion
+    /// to the number of those directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixGrowsLinearlyWithTheTabsInTheTextOfDirectives()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("#pragma warning disable CS0169 // x\ty\tz", "    ", 1).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for a tab RH5601 reports below directives that hold tabs in their comments, and that the
+    /// check costs time in proportion to the number of those directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task WithholdingTheFixGrowsLinearlyWithTheTabsInTheTextOfDirectives()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("#pragma warning disable CS0169 // x\ty\tz", "\t", 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the analyzer reports the tab between the words of each of many directives in front of one member, and none in
+    /// their comments, at a cost in proportion to the number of directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ReportingTheTabsOfManyDirectivesGrowsLinearly()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5601UseTabsCorrectlyAnalyzer>(TestContext,
+                                                                                                    DocumentationMode.Parse,
+                                                                                                    BaseLineCount,
+                                                                                                    static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("#pragma\twarning disable CS0169 // x\ty\n", size)}    int _x;\n}}\n",
+                                                                                                    static size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the analyzer reports the tabs between the words of one long directive at a cost in proportion to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ReportingTheTabsOfOneLongDirectiveGrowsLinearly()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5601UseTabsCorrectlyAnalyzer>(TestContext,
+                                                                                                    DocumentationMode.Parse,
+                                                                                                    BaseLineCount,
+                                                                                                    static size => $"class C\n{{\n#pragma warning disable CS0169{AnalysisCostVerifier.Repeat(",\tCS0169", size)} // x\ty\n    int _x;\n}}\n",
+                                                                                                    static size => size)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -95,13 +186,14 @@ public class ReportedTabCheckCostTests
 
     /// <summary>
     /// Creates the source of a type with a method that holds two statements on one line, and below it a field with the given
-    /// number of comment lines in front of it, each of which holds two tabs
+    /// number of lines in front of it, each of which holds two tabs
     /// </summary>
-    /// <param name="lineCount">The number of comment lines</param>
+    /// <param name="lineCount">The number of lines</param>
+    /// <param name="line">The text of every line</param>
     /// <param name="memberIndentation">The whitespace in front of the field</param>
     /// <param name="endOfLine">Line ending</param>
     /// <returns>The source</returns>
-    private static string CreateSource(int lineCount, string memberIndentation, string endOfLine)
+    private static string CreateSource(int lineCount, string line, string memberIndentation, string endOfLine)
     {
         var builder = new StringBuilder();
 
@@ -121,7 +213,7 @@ public class ReportedTabCheckCostTests
 
         for (var lineIndex = 0; lineIndex < lineCount; lineIndex++)
         {
-            builder.Append("    //\tx\ty").Append(endOfLine);
+            builder.Append(line).Append(endOfLine);
         }
 
         builder.Append(memberIndentation)
@@ -167,12 +259,13 @@ public class ReportedTabCheckCostTests
 
     /// <summary>
     /// Verifies the number of actions registered for the base and the large input, and that registering them costs time in
-    /// proportion to the number of comment lines, under both line endings
+    /// proportion to the number of lines, under both line endings
     /// </summary>
-    /// <param name="memberIndentation">The whitespace in front of the member below the comment lines</param>
+    /// <param name="line">The text of every line</param>
+    /// <param name="memberIndentation">The whitespace in front of the member below the lines</param>
     /// <param name="expectedActionCount">The number of actions the provider registers</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyRegistrationGrowsLinearlyAsync(string memberIndentation, int expectedActionCount)
+    private async Task VerifyRegistrationGrowsLinearlyAsync(string line, string memberIndentation, int expectedActionCount)
     {
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
@@ -186,12 +279,12 @@ public class ReportedTabCheckCostTests
                                                                       "Tabs",
                                                                       LanguageNames.CSharp,
                                                                       metadataReferences: HostMetadataReferences.Create()));
-                var baseSource = CreateSource(BaseLineCount, memberIndentation, endOfLine);
-                var largeSource = CreateSource(BaseLineCount * LinearCostVerifier.GrowthFactor, memberIndentation, endOfLine);
+                var baseSource = CreateSource(BaseLineCount, line, memberIndentation, endOfLine);
+                var largeSource = CreateSource(BaseLineCount * LinearCostVerifier.GrowthFactor, line, memberIndentation, endOfLine);
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   endingName,
-                                                                  $"Registering the fix below {BaseLineCount} and {BaseLineCount * LinearCostVerifier.GrowthFactor} comment lines that hold tabs under {endingName} line endings must take time in proportion to the number of lines",
+                                                                  $"Registering the fix below {BaseLineCount} and {BaseLineCount * LinearCostVerifier.GrowthFactor} lines that hold tabs under {endingName} line endings must take time in proportion to the number of lines",
                                                                   "registration",
                                                                   new LinearCostLimits(MaximumCostRatio, MaximumRounds, LargeRepetitions, true),
                                                                   async () => Assert.HasCount(expectedActionCount,

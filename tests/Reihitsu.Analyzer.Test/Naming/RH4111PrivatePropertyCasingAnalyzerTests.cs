@@ -544,6 +544,41 @@ public class RH4111PrivatePropertyCasingAnalyzerTests : BatchCodeFixTestsBase<RH
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where the new name alone would refer to the parameter there, so the renamer qualifies the
+    /// reference and lays out the directive lines above it, which can be text of a string in another build
+    /// </summary>
+    /// <param name="lines">Lines inside the string of the uncompiled branch</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("··#pragma warning disable X", "\n", DisplayName = "Pragma, LF")]
+    [DataRow("··#pragma warning disable X", "\r\n", DisplayName = "Pragma, CRLF")]
+    [DataRow("→#region→A···\n#endregion", "\n", DisplayName = "Region with tabs, LF")]
+    [DataRow("→#region→A···\n#endregion", "\r\n", DisplayName = "Region with tabs, CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedWhenAQualifiedReferenceStandsBelowADirectiveLineNextToAnOpeningOfAString(string lines, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           private int {|RH4111:value|} { get; set; }
+
+                           void Use(int Value)
+                           {
+                       #if NEVER
+                           var s = @"
+                       {{lines}}
+                       ";
+                       #endif
+                               value = 1;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

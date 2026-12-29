@@ -319,7 +319,7 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
     }
 
     /// <summary>
-    /// Verifies the specification example: no parameter is reported for an undocumented extension declaration or one with a top-level inheritdoc in its first or a later documentation comment
+    /// Verifies the specification example: no parameter is reported for an undocumented extension declaration or one with a top-level inheritdoc in its first or a later documentation comment, while an element in another letter case, one in front of an ordinary comment, and one next to malformed XML exempt nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -357,10 +357,35 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
                                   extension(long {|#0:value|})
                                   {
                                   }
+
+                                  /// <INHERITDOC/>
+                                  /// <summary>
+                                  /// Characters
+                                  /// </summary>
+                                  extension(char {|#1:value|})
+                                  {
+                                  }
+
+                                  /// <inheritdoc/>
+                                  // Ordinary comment
+                                  /// <summary>
+                                  /// Single values
+                                  /// </summary>
+                                  extension(float {|#2:value|})
+                                  {
+                                  }
+
+                                  /// <inheritdoc/>
+                                  /// <remarks>
+                                  /// a & b
+                                  /// </remarks>
+                                  extension(double {|#3:value|})
+                                  {
+                                  }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>

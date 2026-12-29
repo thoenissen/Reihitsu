@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading;
 using System.Xml.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -6,6 +7,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Core;
+
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.Core;
 
@@ -18,14 +21,14 @@ public class XmlDocumentationExpanderTests
     #region Tests
 
     /// <summary>
-    /// Verifies that direct full elements are matched case-insensitively
+    /// Verifies that a direct full element in another letter case is not matched
     /// </summary>
     [TestMethod]
-    public void HasTagReturnsTrueForCaseInsensitiveDirectFullElement()
+    public void HasTagReturnsFalseForDirectFullElementInAnotherLetterCase()
     {
-        var documentationComment = GetDocumentationComment("<SuMmArY>Summary.</SuMmArY>");
+        var expandedDocumentation = GetExpandedDocumentation("<SuMmArY>Summary.</SuMmArY>");
 
-        Assert.IsTrue(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "summary"));
+        Assert.IsFalse(XmlDocumentationExpander.HasTag(expandedDocumentation, "summary"));
     }
 
     /// <summary>
@@ -34,9 +37,9 @@ public class XmlDocumentationExpanderTests
     [TestMethod]
     public void HasTagReturnsTrueForDirectEmptyElement()
     {
-        var documentationComment = GetDocumentationComment("<inheritdoc/>");
+        var expandedDocumentation = GetExpandedDocumentation("<inheritdoc/>");
 
-        Assert.IsTrue(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "inheritdoc"));
+        Assert.IsTrue(XmlDocumentationExpander.HasTag(expandedDocumentation, "inheritdoc"));
     }
 
     /// <summary>
@@ -45,9 +48,9 @@ public class XmlDocumentationExpanderTests
     [TestMethod]
     public void HasTagReturnsFalseForNestedFullElement()
     {
-        var documentationComment = GetDocumentationComment("<remarks><summary>Nested.</summary></remarks>");
+        var expandedDocumentation = GetExpandedDocumentation("<remarks><summary>Nested.</summary></remarks>");
 
-        Assert.IsFalse(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "summary"));
+        Assert.IsFalse(XmlDocumentationExpander.HasTag(expandedDocumentation, "summary"));
     }
 
     /// <summary>
@@ -56,9 +59,9 @@ public class XmlDocumentationExpanderTests
     [TestMethod]
     public void HasTagReturnsFalseForNestedEmptyElement()
     {
-        var documentationComment = GetDocumentationComment("<remarks><inheritdoc/></remarks>");
+        var expandedDocumentation = GetExpandedDocumentation("<remarks><inheritdoc/></remarks>");
 
-        Assert.IsFalse(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "inheritdoc"));
+        Assert.IsFalse(XmlDocumentationExpander.HasTag(expandedDocumentation, "inheritdoc"));
     }
 
     /// <summary>
@@ -67,10 +70,9 @@ public class XmlDocumentationExpanderTests
     [TestMethod]
     public void HasTagReturnsTrueForExpandedTopLevelElement()
     {
-        var documentationComment = GetDocumentationComment("<remarks>Local remarks.</remarks>");
         var expandedDocumentation = XElement.Parse("<member><summary>Expanded summary.</summary></member>");
 
-        Assert.IsTrue(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation, "summary"));
+        Assert.IsTrue(XmlDocumentationExpander.HasTag(expandedDocumentation, "summary"));
     }
 
     /// <summary>
@@ -79,10 +81,9 @@ public class XmlDocumentationExpanderTests
     [TestMethod]
     public void HasTagReturnsFalseForExpandedNestedElement()
     {
-        var documentationComment = GetDocumentationComment("<remarks>Local remarks.</remarks>");
         var expandedDocumentation = XElement.Parse("<member><remarks><summary>Nested.</summary></remarks></member>");
 
-        Assert.IsFalse(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation, "summary"));
+        Assert.IsFalse(XmlDocumentationExpander.HasTag(expandedDocumentation, "summary"));
     }
 
     #endregion // Tests
@@ -90,11 +91,11 @@ public class XmlDocumentationExpanderTests
     #region Methods
 
     /// <summary>
-    /// Gets a documentation comment containing the provided XML
+    /// Gets the documentation the compiler writes for a class whose documentation comment contains the provided XML
     /// </summary>
     /// <param name="xml">XML content</param>
-    /// <returns>The documentation comment</returns>
-    private static DocumentationCommentTriviaSyntax GetDocumentationComment(string xml)
+    /// <returns>The expanded documentation</returns>
+    private static XElement GetExpandedDocumentation(string xml)
     {
         var source = $$"""
                        /// {{xml}}
@@ -102,13 +103,19 @@ public class XmlDocumentationExpanderTests
                        {
                        }
                        """;
-        var declaration = CSharpSyntaxTree.ParseText(source)
-                                          .GetRoot()
-                                          .DescendantNodes()
-                                          .OfType<ClassDeclarationSyntax>()
-                                          .Single();
+        var syntaxTree = CSharpSyntaxTree.ParseText(source);
+        var compilation = CSharpCompilation.Create("TestAssembly", [syntaxTree], HostMetadataReferences.Create());
+        var declaration = syntaxTree.GetRoot()
+                                    .DescendantNodes()
+                                    .OfType<ClassDeclarationSyntax>()
+                                    .Single();
+        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration,
+                                                                                      compilation.GetSemanticModel(syntaxTree),
+                                                                                      CancellationToken.None);
 
-        return DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        Assert.IsNotNull(expandedDocumentation);
+
+        return expandedDocumentation;
     }
 
     #endregion // Methods

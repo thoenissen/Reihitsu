@@ -19,14 +19,16 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// The base of every code-fix provider and the one owner of whether a document lets a fix be offered at all: it decides it
 /// before any fix registers, and a Fix All that does not register its fixes asks it for each document through
 /// <c>CreateFixAllProvider</c>, or, for the casing Fix All, which changes several documents per fix, through
-/// <c>MayOfferFixesAsync</c> for the document of each diagnostic, <c>ChangesCommentLineAsync</c> for the fix of each diagnostic, and
+/// <c>MayOfferFixesAsync</c> for the document of each diagnostic, <c>ChangesKeptLineAsync</c> for the fix of each diagnostic, and
 /// <c>HoldsHidingCarrierAsync</c> for each changed document. No fix is offered in a document that holds code another build configuration hides
 /// (SHARED-FIX-012), no fix but the one of RH5601 is offered in a document that holds a tab RH5601 reports (SHARED-FIX-015), and
 /// no fix whose result the formatter lays out is offered in a document the formatter declines because of a syntax error
 /// (SHARED-FIX-011). The first and the last answer are the formatter's own; the second is
 /// <see cref="FormattingTextAnalysisUtilities.GetReportedTabs"/>, which RH5601's analyzer reports from. It also withholds each
 /// single fix, but those of five rules, whose result changes a line on which a comment stands that RH5104 reports
-/// (SHARED-FIX-017)
+/// (SHARED-FIX-017), and each fix of a diagnostic on the line of an inactive directive that the formatter keeps as written,
+/// because the fix would change or remove that line (SHARED-FIX-018). A fix that renames can change such a line anywhere in the
+/// solution, so its provider asks <c>ChangesKeptDirectiveAsync</c> about its result
 /// </summary>
 public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 {
@@ -46,6 +48,11 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// Whether a syntax tree holds a tab RH5601 reports, computed once per tree
     /// </summary>
     private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _reportedTabVerdicts = new();
+
+    /// <summary>
+    /// Whether a syntax tree keeps the lines of its inactive directives as written, computed once per tree
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _keptDirectiveVerdicts = new();
 
     /// <summary>
     /// The blocks of lines of a syntax tree on which a comment stands that RH5104 reports, computed once per tree
@@ -96,7 +103,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
     /// <summary>
     /// Creates a Fix All provider that applies the provider's fixes to one document at a time without registering them, and
-    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). When the
+    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). A
+    /// diagnostic on a directive line that no fix may change is left out (SHARED-FIX-018). When the
     /// result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose own fix is withheld
     /// for it are left out (SHARED-FIX-017)
     /// </summary>
@@ -120,6 +128,15 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
         return FixAllProvider.Create(async (context, document, diagnostics) =>
                                      {
                                          if (await MayOfferFixesAsync(document, context.CancellationToken).ConfigureAwait(false) == false)
+                                         {
+                                             return document;
+                                         }
+
+                                         diagnostics = await GetDiagnosticsOutsideKeptDirectiveLinesAsync(document,
+                                                                                                          diagnostics,
+                                                                                                          context.CancellationToken).ConfigureAwait(false);
+
+                                         if (diagnostics.IsEmpty)
                                          {
                                              return document;
                                          }
@@ -155,6 +172,132 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     protected abstract Task RegisterCodeFixesCoreAsync(CodeFixContext context);
 
     /// <summary>
+    /// Determines whether the lines of the inactive directives of a syntax tree stay as written, because they can be text of a
+    /// string in another build (FMT-PIPE-044), reusing the verdict for a tree that was asked before
+    /// </summary>
+    /// <param name="root">Root of the syntax tree</param>
+    /// <returns><see langword="true"/> if the lines stay as written; otherwise, <see langword="false"/></returns>
+    private protected static bool KeepsInactiveDirectives(SyntaxNode root)
+    {
+        return _keptDirectiveVerdicts.GetValue(root.SyntaxTree, _ => new StrongBox<bool>(LineEndingUtilities.KeepsDisabledText(root))).Value;
+    }
+
+    /// <summary>
+    /// Determines whether one of some documents keeps the lines of its inactive directives as written, so that a fix that changes
+    /// the document has to be asked whether it changes such a line (<see cref="ChangesKeptDirectiveAsync"/>)
+    /// </summary>
+    /// <param name="documents">The documents</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if one of the documents keeps these lines; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> AnyKeepsInactiveDirectivesAsync(IEnumerable<Document> documents, CancellationToken cancellationToken)
+    {
+        foreach (var document in documents)
+        {
+            if (await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is { } root
+                && KeepsInactiveDirectives(root))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a fix changes the line of an inactive directive that stays as written, in any document it changes, so
+    /// that the fix may not be offered (SHARED-FIX-018). The changed solution is compared as a code action gives it, because the
+    /// renamer leaves the layout of a reference it qualifies, and of the directive lines in front of it, to the action's own
+    /// processing of its result
+    /// </summary>
+    /// <param name="solution">Solution the fix changes</param>
+    /// <param name="changedSolution">Solution the fix gives</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> ChangesKeptDirectiveAsync(Solution solution,
+                                                                        Solution changedSolution,
+                                                                        CancellationToken cancellationToken)
+    {
+        var documents = changedSolution.GetChanges(solution)
+                                       .GetProjectChanges()
+                                       .SelectMany(static projectChanges => projectChanges.GetChangedDocuments())
+                                       .Select(solution.GetDocument)
+                                       .ToList();
+
+        if (await AnyKeepsInactiveDirectivesAsync(documents, cancellationToken).ConfigureAwait(false) == false)
+        {
+            return false;
+        }
+
+        var resultingSolution = await GetChangedSolutionAsync(CodeAction.Create(nameof(ChangesKeptDirectiveAsync),
+                                                                                _ => Task.FromResult(changedSolution),
+                                                                                nameof(ChangesKeptDirectiveAsync)),
+                                                              cancellationToken).ConfigureAwait(false);
+
+        foreach (var document in documents)
+        {
+            // No fix adds or reorders inactive directives, so the lines are the same exactly when each is the one in its place
+            if (await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is { } root
+                && KeepsInactiveDirectives(root)
+                && await resultingSolution.GetDocument(document.Id).GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is { } changedRoot
+                && GetInactiveDirectiveLines(root).SequenceEqual(GetInactiveDirectiveLines(changedRoot), StringComparer.Ordinal) == false)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a fix that can change every document of the solution can change a line that withholds it
+    /// (<see cref="ChangesKeptLineAsync"/>), so that the fix has to be applied to find out: whether the document holds a comment
+    /// that RH5104 reports, or a document of the solution keeps the lines of its inactive directives as written
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if there can be such a line; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> MayChangeKeptLineAsync(Document document, CancellationToken cancellationToken)
+    {
+        return await HoldsReportedCommentAsync(document, cancellationToken).ConfigureAwait(false)
+               || await AnyKeepsInactiveDirectivesAsync(document.Project.Solution.Projects.SelectMany(static project => project.Documents),
+                                                        cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether a changed solution changes a line that withholds the fix: a line of the document on which a comment
+    /// stands that RH5104 reports (SHARED-FIX-017), or, in any document, the line of an inactive directive that stays as written
+    /// (SHARED-FIX-018)
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="changedSolution">Solution the fix gives</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> ChangesKeptLineAsync(Document document, Solution changedSolution, CancellationToken cancellationToken)
+    {
+        return await ChangesCommentLineAsync(document, changedSolution, cancellationToken).ConfigureAwait(false)
+               || await ChangesKeptDirectiveAsync(document.Project.Solution, changedSolution, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether the provider's fixes may be offered for the diagnostics of a document: not in a document that holds a
+    /// hiding carrier (SHARED-FIX-012), not in one that holds a tab RH5601 reports, except for the fix of RH5601
+    /// (SHARED-FIX-015), and, for a fix whose result the formatter lays out, not in a document with a syntax error
+    /// (SHARED-FIX-011)
+    /// </summary>
+    /// <param name="document">The document</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if a fix may be offered in the document; otherwise, <see langword="false"/></returns>
+    private protected async Task<bool> MayOfferFixesAsync(Document document, CancellationToken cancellationToken)
+    {
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        return syntaxTree != null
+               && HoldsHidingCarrier(syntaxTree, cancellationToken) == false
+               && (IsWithheldForReportedTabs == false || HoldsReportedTab(syntaxTree, cancellationToken) == false)
+               && (FormatsThroughFormatter == false || HasSyntaxErrors(syntaxTree) == false);
+    }
+
+    /// <summary>
     /// Determines whether a changed solution changes a line of the document on which a comment stands that RH5104 reports, so
     /// that the fix may not be offered (SHARED-FIX-017). A comment in another document does not count, and neither does one in
     /// a document that the fix only renames
@@ -163,9 +306,7 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <param name="changedSolution">Solution the fix gives</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
-    private protected static async Task<bool> ChangesCommentLineAsync(Document document,
-                                                                      Solution changedSolution,
-                                                                      CancellationToken cancellationToken)
+    private static async Task<bool> ChangesCommentLineAsync(Document document, Solution changedSolution, CancellationToken cancellationToken)
     {
         var blocks = await GetCommentLineBlocksAsync(document, cancellationToken).ConfigureAwait(false);
 
@@ -190,28 +331,9 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <param name="document">The document</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the document holds such a comment; otherwise, <see langword="false"/></returns>
-    private protected static async Task<bool> HoldsReportedCommentAsync(Document document, CancellationToken cancellationToken)
+    private static async Task<bool> HoldsReportedCommentAsync(Document document, CancellationToken cancellationToken)
     {
         return (await GetCommentLineBlocksAsync(document, cancellationToken).ConfigureAwait(false)).IsEmpty == false;
-    }
-
-    /// <summary>
-    /// Determines whether the provider's fixes may be offered for the diagnostics of a document: not in a document that holds a
-    /// hiding carrier (SHARED-FIX-012), not in one that holds a tab RH5601 reports, except for the fix of RH5601
-    /// (SHARED-FIX-015), and, for a fix whose result the formatter lays out, not in a document with a syntax error
-    /// (SHARED-FIX-011)
-    /// </summary>
-    /// <param name="document">The document</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if a fix may be offered in the document; otherwise, <see langword="false"/></returns>
-    private protected async Task<bool> MayOfferFixesAsync(Document document, CancellationToken cancellationToken)
-    {
-        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
-
-        return syntaxTree != null
-               && HoldsHidingCarrier(syntaxTree, cancellationToken) == false
-               && (IsWithheldForReportedTabs == false || HoldsReportedTab(syntaxTree, cancellationToken) == false)
-               && (FormatsThroughFormatter == false || HasSyntaxErrors(syntaxTree) == false);
     }
 
     /// <summary>
@@ -242,10 +364,35 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
     private static async Task<bool> ActionChangesCommentLineAsync(Document document, CodeAction action, CancellationToken cancellationToken)
     {
+        return await GetChangedSolutionAsync(action, cancellationToken).ConfigureAwait(false) is { } changedSolution
+               && await ChangesCommentLineAsync(document, changedSolution, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Applies a code action and gets the solution it gives, after the action's own processing of its result
+    /// </summary>
+    /// <param name="action">Code action</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The changed solution, or <see langword="null"/> when the action changes none</returns>
+    private static async Task<Solution> GetChangedSolutionAsync(CodeAction action, CancellationToken cancellationToken)
+    {
         var operations = await action.GetOperationsAsync(cancellationToken).ConfigureAwait(false);
 
-        return operations.OfType<ApplyChangesOperation>().FirstOrDefault() is { } operation
-               && await ChangesCommentLineAsync(document, operation.ChangedSolution, cancellationToken).ConfigureAwait(false);
+        return operations.OfType<ApplyChangesOperation>().FirstOrDefault()?.ChangedSolution;
+    }
+
+    /// <summary>
+    /// Gets the lines of the inactive directives of a syntax tree, each with every character from its start through its line break
+    /// </summary>
+    /// <param name="root">Root of the syntax tree</param>
+    /// <returns>The lines, in the order of the text</returns>
+    private static IEnumerable<string> GetInactiveDirectiveLines(SyntaxNode root)
+    {
+        var text = root.SyntaxTree.GetText();
+
+        return root.DescendantTrivia()
+                   .Where(SyntaxTriviaUtilities.IsInactiveDirective)
+                   .Select(directive => text.ToString(text.Lines.GetLineFromPosition(directive.SpanStart).SpanIncludingLineBreak));
     }
 
     /// <summary>
@@ -287,9 +434,30 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
                                                  return new StrongBox<bool>(FormattingTextAnalysisUtilities.GetReportedTabs(root,
                                                                                                                             tree.GetText(cancellationToken),
-                                                                                                                            root.FullSpan)
+                                                                                                                            root.FullSpan,
+                                                                                                                            new Lazy<bool>(() => KeepsInactiveDirectives(root)))
                                                                                                            .Any());
                                              }).Value;
+    }
+
+    /// <summary>
+    /// Leaves out the diagnostics that stand on the line of an inactive directive which the formatter keeps as written, because
+    /// it can be text of a string in another build (FMT-PIPE-044): their fix corrects them by changing or removing that line,
+    /// so it is not offered (SHARED-FIX-018)
+    /// </summary>
+    /// <param name="document">Document of the diagnostics</param>
+    /// <param name="diagnostics">Diagnostics</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The remaining diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsOutsideKeptDirectiveLinesAsync(Document document,
+                                                                                                       ImmutableArray<Diagnostic> diagnostics,
+                                                                                                       CancellationToken cancellationToken)
+    {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        return diagnostics.RemoveAll(diagnostic => SyntaxTriviaUtilities.IsInactiveDirective(SyntaxTriviaUtilities.FindTrivia(root,
+                                                                                                                              diagnostic.Location.SourceSpan.Start))
+                                                   && KeepsInactiveDirectives(root));
     }
 
     /// <summary>
@@ -349,12 +517,21 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// Registers nothing in a document that holds a hiding carrier (SHARED-FIX-012), or a tab RH5601 reports, except for the
     /// fix of RH5601 (SHARED-FIX-015), or, for a fix whose result the formatter lays out, in a document with a syntax error
     /// (SHARED-FIX-011). In a document that holds a comment RH5104 reports, a fix is registered only when its result leaves the
-    /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). The
-    /// diagnostics stay reported
+    /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). For a
+    /// diagnostic on a directive line that no fix may change, nothing is registered (SHARED-FIX-018). The diagnostics stay
+    /// reported
     /// </remarks>
     public sealed override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         if (await MayOfferFixesAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
+        {
+            return;
+        }
+
+        // The diagnostics of one context share one span, so they stand on the same line
+        if ((await GetDiagnosticsOutsideKeptDirectiveLinesAsync(context.Document,
+                                                                context.Diagnostics,
+                                                                context.CancellationToken).ConfigureAwait(false)).IsEmpty)
         {
             return;
         }

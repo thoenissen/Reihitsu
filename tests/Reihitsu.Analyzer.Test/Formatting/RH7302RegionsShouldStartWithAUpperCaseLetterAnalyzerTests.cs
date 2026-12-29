@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -933,6 +934,402 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzerTests : BatchCo
                                  """;
 
         await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a description that starts with a lower-case letter is reported whatever whitespace stands behind the <c>#</c>,
+    /// between members, in an element body, and in an excluded branch, and that a tab there withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-001")]
+    [Requirement("RH7302-003")]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ALowerCaseDescriptionBehindWhitespaceBehindTheHashIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH7302:# region values|}
+
+                                    int _a;
+
+                                    # endregion // values
+
+                                    {|RH7302:#→region   members|}
+
+                                    int _b;
+
+                                    #endregion // members
+
+                                    void M()
+                                    {
+                                        {|RH7302:#   region local|}
+                                        var a = 1;
+                                        # endregion
+                                    }
+
+                                #if false
+                                    {|RH7302:# region test|}
+
+                                    #endregion
+                                #endif
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a description that starts with an upper-case letter or with a character that has no upper-case form, and a
+    /// region without a description, are not reported whatever whitespace stands behind the <c>#</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-002")]
+    [Requirement("SHARED-REGDESC-001")]
+    public async Task SpecExampleOtherFirstCharactersBehindWhitespaceBehindTheHashAreNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region   Fields
+
+                                    int _a;
+
+                                    #endregion // fields
+
+                                    #region 1st fields
+
+                                    int _b;
+
+                                    #endregion // 1st fields
+
+                                    #region _private
+
+                                    int _c;
+
+                                    #endregion // _private
+
+                                    #region
+
+                                    int _d;
+
+                                    #endregion
+
+                                    # region Properties
+
+                                    int P { get; }
+
+                                    # endregion // Properties
+
+                                    #  region 2nd fields
+
+                                    int _e;
+
+                                    # endregion
+
+                                    # region
+
+                                    int _f;
+
+                                    # endregion
+
+                                    #→region Methods
+                                    # endregion
+
+                                    #  region   Events
+                                    #endregion
+
+                                    # region // values
+                                    # endregion
+                                }
+                                """;
+
+        await Verify(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that the fix capitalizes the first letter and keeps the whitespace behind the <c>#</c> and in front of the
+    /// description, and that its result is not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH7302-004")]
+    public async Task SpecExampleTheFixKeepsTheWhitespaceBehindTheHash(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH7302:#region   äpfel und birnen|}
+
+                                  int _a;
+
+                                  #endregion
+
+                                  {|RH7302:#  region members|}
+
+                                  int _b;
+
+                                  #  endregion
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region   Äpfel und birnen
+
+                                       int _a;
+
+                                       #endregion
+
+                                       #  region Members
+
+                                       int _b;
+
+                                       #  endregion
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix renames the end directive that repeats the name, keeping the whitespace behind the <c>#</c> of both
+    /// directives, where only one of the two holds some as well, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH7302-005")]
+    public async Task SpecExampleTheFixKeepsTheWhitespaceBehindTheHashOfTheEndRegion(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH7302:#region members|}
+                                  #endregion // members
+
+                                  {|RH7302:#region values|}
+                                  #endregion values
+
+                                  {|RH7302:#region helpers|}
+                                  #endregion // other
+
+                                  {|RH7302:# region events|}
+                                  #  endregion // events
+
+                                  {|RH7302:# region values|}
+                                  #endregion // values
+
+                                  {|RH7302:#region fields|}
+                                  #   endregion   //   fields
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region Members
+                                       #endregion // Members
+
+                                       #region Values
+                                       #endregion Values
+
+                                       #region Helpers
+                                       #endregion // other
+
+                                       # region Events
+                                       #  endregion // Events
+
+                                       # region Values
+                                       #endregion // Values
+
+                                       #region Fields
+                                       #   endregion   //   Fields
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a description that starts with <c>//</c> starts with a character that has no upper-case form, so the
+    /// lower-case letter behind the slashes is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-002")]
+    public async Task LowerCaseLetterBehindSlashesOfTheDescriptionIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // fields
+
+                                    int _a;
+
+                                    #endregion // // fields
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a region name that starts with a lower-case letter in the uncompiled code of a file with an
+    /// <c>@"</c> there is reported, and no fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  {|RH7302:#region fields|}
+                                  string _s = @"C:\temp";
+                                  #endregion // fields
+                              #endif
+
+                                  int _a;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a region name that starts with a lower-case letter that is text of a string in the build
+    /// that compiles the branch, also where a tab, which is not reported there, stands on the line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineInsideAStringOfAnotherBuild(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              {|RH7302:#region na→me|}
+                              x
+                              #endregion // na→me
+                              ";
+                              #endif
+
+                                  int _a;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the opening of a string withholds the fix in the uncompiled branch only: the fix, also as Fix All, corrects
+    /// the directive in compiled code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixAllCorrectsTheCompiledDirectiveAndKeepsTheOneNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  {|RH7302:#region fields|}
+                                  string _s = @"C:\temp";
+                                  #endregion // fields
+                              #endif
+
+                                  {|RH7302:#region more|}
+                                  int _a;
+                                  #endregion // more
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       {|RH7302:#region fields|}
+                                       string _s = @"C:\temp";
+                                       #endregion // fields
+                                   #endif
+
+                                       #region More
+                                       int _a;
+                                       #endregion // More
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+    }
+
+    /// <summary>
+    /// Verifies the other side: a regular string is no opening, so the directive in the uncompiled branch is corrected as well
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixIsOfferedOnADirectiveLineOfAnUncompiledBranchNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  {|RH7302:#region fields|}
+                                  string _s = "C";
+                                  #endregion // fields
+                              #endif
+
+                                  {|RH7302:#region more|}
+                                  int _a;
+                                  #endregion // more
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       #region Fields
+                                       string _s = "C";
+                                       #endregion // Fields
+                                   #endif
+
+                                       #region More
+                                       int _a;
+                                       #endregion // More
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     #endregion // Tests

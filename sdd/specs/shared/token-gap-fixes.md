@@ -38,7 +38,7 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. For RH6021, which reports a base-list colon without a space on each side, and RH6016, which reports whitespace next to a member-access symbol, in
+is reported, and no code fix is offered. For RH6021, which reports a base-list colon without exactly one space on a side, and RH6016, which reports whitespace next to a member-access symbol, in
 
 ```csharp
 class B

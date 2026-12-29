@@ -29,6 +29,7 @@ internal sealed class KeptPartPlacement
         KeptParts = context.KeptParts;
         RootLineStartColumn = context.RootLineStartColumn;
         RecordsFailures = recordsFailures;
+        KeepsInactiveDirectives = context.KeepsInactiveDirectives(root);
     }
 
     #endregion // Constructor
@@ -69,6 +70,11 @@ internal sealed class KeptPartPlacement
     /// Whether a part that cannot keep its lines is recorded
     /// </summary>
     public bool RecordsFailures { get; }
+
+    /// <summary>
+    /// Whether the lines of inactive directives stay as written, their column included (FMT-PIPE-044)
+    /// </summary>
+    public bool KeepsInactiveDirectives { get; }
 
     #endregion // Properties
 }

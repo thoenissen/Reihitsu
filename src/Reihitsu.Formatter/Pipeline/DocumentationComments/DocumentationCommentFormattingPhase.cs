@@ -70,7 +70,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         for (var round = 0; round < MaximumNormalizationRounds && element != null; round++)
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
-            var changes = BuildChanges(element.DescendantNodesAndSelf(), sourceText, endOfLine, cancellationToken);
+            var elementSpan = element.Span;
+            var laidOutElements = DocumentationCommentUtilities.GetLaidOutElements(element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>())
+                                                               .Where(laidOutElement => elementSpan.Contains(laidOutElement.Span));
+            var changes = BuildChanges(laidOutElements, sourceText, endOfLine, cancellationToken);
 
             if (changes.Count == 0)
             {
@@ -213,7 +216,7 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Builds the changes of one round: the replacements of the outermost normalization candidates among the specified nodes,
+    /// Builds the changes of one round: the replacements of the outermost normalization candidates among the specified elements,
     /// and a new line in front of an element that starts directly behind another one when one of the two spans lines
     /// (FMT-DOC-020). Everything inside a candidate waits for the next round, because rebuilding the candidate already
     /// replaces its text. An element that is a candidate itself does not count as spanning lines yet, because the rebuild may
@@ -223,12 +226,12 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// later line of the tag instead, so the elements that start on it wait for the next round, which reads the line again.
     /// So do the elements that start on the line on which a waiting element ends, because its rebuild may move that line
     /// </summary>
-    /// <param name="nodes">Nodes to inspect, in document order</param>
-    /// <param name="sourceText">Source text the nodes belong to</param>
+    /// <param name="elements">Elements whose lines the formatter decides, in document order</param>
+    /// <param name="sourceText">Source text the elements belong to</param>
     /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The changes in document order, or an empty list if no element required one</returns>
-    private static List<TextChange> BuildChanges(IEnumerable<SyntaxNode> nodes,
+    private static List<TextChange> BuildChanges(IEnumerable<XmlNodeSyntax> elements,
                                                  SourceText sourceText,
                                                  string endOfLine,
                                                  CancellationToken cancellationToken)
@@ -239,7 +242,7 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         var handledEnd = 0;
         var waitingLine = -1;
 
-        foreach (var element in nodes.OfType<XmlNodeSyntax>().Where(DocCommentElementNormalizer.IsLaidOutElement))
+        foreach (var element in elements)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -421,7 +424,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var changes = BuildChanges(currentComment.DescendantNodes(), currentSourceText, endOfLine, cancellationToken);
+            var changes = BuildChanges(DocumentationCommentUtilities.GetLaidOutElements(currentComment),
+                                       currentSourceText,
+                                       endOfLine,
+                                       cancellationToken);
 
             if (changes.Count == 0)
             {

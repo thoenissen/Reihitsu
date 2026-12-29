@@ -57,8 +57,10 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
         }
 
         var inheritdocNode = DirectDocumentationSyntaxChecker.GetFirstDirectTag(documentationComment, "inheritdoc");
-        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
-        var expandedInheritdocElement = XmlDocumentationExpander.GetFirstExpandedElement(expandedDocumentation, "inheritdoc");
+        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentationOfAllParts(declaration,
+                                                                                                context.SemanticModel,
+                                                                                                context.CancellationToken);
+        var expandedInheritdocElement = expandedDocumentation?.Element("inheritdoc");
 
         if (inheritdocNode == null
             && expandedInheritdocElement == null)

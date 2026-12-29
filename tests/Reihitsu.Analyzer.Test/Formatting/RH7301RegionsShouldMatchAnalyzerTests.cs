@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -502,7 +503,7 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
     }
 
     /// <summary>
-    /// Verifies that the whitespace around a description and a leading double slash of the end directive are not part of the description
+    /// Verifies that the whitespace around a description, a leading double slash of the end directive, and the whitespace behind the <c>#</c> are not part of the description
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -522,6 +523,9 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
 
                                     #region Events
                                     #endregion   //   Events
+
+                                    # region Properties
+                                    #endregion // Properties
                                 }
                                 """;
 
@@ -634,6 +638,214 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>//</c> in front of the description of a <c>#region</c> is part of the description, so an <c>#endregion</c>
+    /// that repeats it behind its own <c>//</c> is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("RH7301-002")]
+    public async Task PairThatAgreesOnADescriptionStartingWithSlashesIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Fields
+
+                                    int _a;
+
+                                    #endregion // // Fields
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> that repeats the description of a <c>#region</c> without its <c>//</c>, or not at all, is
+    /// reported and that the fix writes the whole description behind the comment marker, also in an excluded branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("RH7301-001")]
+    [Requirement("RH7301-004")]
+    public async Task PairThatDisagreesOnADescriptionStartingWithSlashesIsReportedAndFixed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Fields
+
+                                    int _a;
+
+                                    {|#0:#endregion // Fields|}
+
+                                    #region // Properties
+
+                                    int _b;
+
+                                    {|#1:#endregion|}
+
+                                #if false
+                                    #region // Inactive
+
+                                    {|#2:#endregion // Inactive|}
+                                #endif
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     #region // Fields
+
+                                     int _a;
+
+                                     #endregion // // Fields
+
+                                     #region // Properties
+
+                                     int _b;
+
+                                     #endregion // // Properties
+
+                                 #if false
+                                     #region // Inactive
+
+                                     #endregion // // Inactive
+                                 #endif
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the <c>#endregion</c> is reported and no fix is offered, because the line is text of a string in
+    /// the build that compiles the branch
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7301-006")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedForARegionInsideAStringOfAnotherBuild(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #region Na me
+                              x
+                              {|RH7301:#endregion|}
+                              ";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: both regions are reported, and the fix, also as Fix All, corrects the one in compiled code only
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7301-006")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixAllCorrectsTheCompiledRegionAndKeepsTheOneNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  #region Fields
+                                  string _s = @"C:\temp";
+                                  {|RH7301:#endregion|}
+                              #endif
+
+                                  #region Methods
+                                  void M() { }
+                                  {|RH7301:#endregion|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       #region Fields
+                                       string _s = @"C:\temp";
+                                       {|RH7301:#endregion|}
+                                   #endif
+
+                                       #region Methods
+                                       void M() { }
+                                       #endregion // Methods
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so both regions are corrected
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7301-006")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixIsOfferedForARegionOfAnUncompiledBranchNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  #region Fields
+                                  string _s = "C";
+                                  {|RH7301:#endregion|}
+                              #endif
+
+                                  #region Methods
+                                  void M() { }
+                                  {|RH7301:#endregion|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       #region Fields
+                                       string _s = "C";
+                                       #endregion // Fields
+                                   #endif
+
+                                       #region Methods
+                                       void M() { }
+                                       #endregion // Methods
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     #endregion // Tests

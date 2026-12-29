@@ -8,6 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Shared;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -2366,6 +2367,126 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                               """;
 
         await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives between two parts of a statement in the body of another
+    /// accessor as written where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAnotherAccessorNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            while (true)
+                                            {
+                                                P = 1;
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                                return 1;
+                                            }
+                                        }
+
+                                        set {|RH5417:{|} P = value; }
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         int P
+                                         {
+                                             get
+                                             {
+                                                 while (true)
+                                                 {
+                                                     P = 1;
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                                     return 1;
+                                                 }
+                                             }
+
+                                             set
+                                             {
+                                                 P = value;
+                                             }
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives behind the attribute of a parameter as written, next to a
+    /// documentation comment that documents nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfASignatureNextToADocumentationCommentNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class BAttribute : System.Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void M([B]
+                                           /// <summary>x</summary>
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                           int b) {|RH5417:{|} M(b); }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class BAttribute : System.Attribute
+                                     {
+                                     }
+
+                                     class C
+                                     {
+                                         void M([B]
+                                                /// <summary>x</summary>
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                                int b)
+                                         {
+                                             M(b);
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

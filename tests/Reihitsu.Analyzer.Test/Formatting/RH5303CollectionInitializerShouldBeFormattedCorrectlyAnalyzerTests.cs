@@ -8,6 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Shared;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -3417,6 +3418,68 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which keeps the code of the lambda and moves it as one piece, leaves the lines of the inactive
+    /// directives in its body as written where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAnElementNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                using System;
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = {|RH5303:new List<Func<int, int>> { x =>
+                                                                           {
+                                                                               int y = x;
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                                                               return y;
+                                                                           } }|};
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     using System;
+                                     using System.Collections.Generic;
+
+                                     class C
+                                     {
+                                         void M()
+                                         {
+                                             var a = new List<Func<int, int>>
+                                                     {
+                                                         x =>
+                                                         {
+                                                             int y = x;
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                                             return y;
+                                                         }
+                                                     };
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

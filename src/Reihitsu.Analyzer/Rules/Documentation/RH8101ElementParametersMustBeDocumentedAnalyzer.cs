@@ -1,6 +1,5 @@
-﻿using System.Collections.Immutable;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -52,27 +51,30 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzer : DiagnosticAnalyze
         }
 
         var parameters = DocumentationAnalysisUtilities.GetParameters(declaration);
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
         if (parameters.IsDefaultOrEmpty
-            || documentationComment == null)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
-        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
+        // The parameters of a primary constructor are judged by the documentation of all parts of a partial type, except for
+        // the parts in generated code whose XML is malformed
+        var expandedDocumentation = PartialTypeDocumentation.GetParameterDocumentation(declaration,
+                                                                                       context.SemanticModel,
+                                                                                       context.CancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation))
+        if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation))
         {
             return;
         }
 
-        var documentedParameterNames = XmlDocumentationExpander.GetExpandedElements(expandedDocumentation, "param")
-                                                               .Select(obj => obj.Attribute("name")?.Value)
-                                                               .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
-                                                               .ToImmutableHashSet(StringComparer.Ordinal);
+        var documentedParameterNames = XmlDocumentationExpander.GetDescribedNames(expandedDocumentation, "param");
 
-        foreach (var parameter in parameters.Where(parameter => documentedParameterNames.Contains(parameter.Identifier.ValueText) == false))
+        // The __arglist of a parameter list is a keyword, which no param element can name
+        foreach (var parameter in parameters.Where(parameter => parameter.Identifier.IsKind(SyntaxKind.IdentifierToken)
+                                                                && documentedParameterNames.Contains(parameter.Identifier.ValueText) == false))
         {
             context.ReportDiagnostic(CreateDiagnostic(parameter.Identifier.GetLocation()));
         }

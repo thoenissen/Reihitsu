@@ -127,11 +127,13 @@ public static class ObservedPipeline
 
     /// <summary>
     /// Describes every tab in the whitespace of the code — the whitespace trivia of tokens outside documentation comments
-    /// and directives — and in the whitespace between the tokens of a directive. Tabs inside comments, documentation
-    /// comments, literals, disabled text, and a directive's free text are not reported
+    /// and directives, and the whitespace in front of the <c>///</c> of every line of a documentation comment — and in the
+    /// whitespace between the tokens of a directive. A <c>#region</c> or <c>#endregion</c> that holds a tab anywhere, its
+    /// text included, is described as a whole. Tabs in the text of comments, documentation comments, and literals outside
+    /// these two directives, in disabled text, and in the text of any other directive are not reported
     /// </summary>
     /// <param name="root">The syntax root to scan</param>
-    /// <returns>One description per whitespace trivia that holds a tab</returns>
+    /// <returns>One description per whitespace trivia and per <c>#region</c> or <c>#endregion</c> that holds a tab</returns>
     public static IReadOnlyList<string> FindTabsInCodeAndDirectiveWhitespace(SyntaxNode root)
     {
         var findings = new List<string>();
@@ -148,6 +150,10 @@ public static class ObservedPipeline
                          && trivia.GetStructure() is DirectiveTriviaSyntax directive)
                 {
                     AddDirectiveWhitespaceTabs(directive, findings);
+                }
+                else if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+                {
+                    AddDocumentationMarkerTabs(trivia, findings);
                 }
             }
         }
@@ -228,13 +234,38 @@ public static class ObservedPipeline
     }
 
     /// <summary>
-    /// Describes every tab in the whitespace between the tokens of a directive; a tab in the directive's free text is
-    /// not reported
+    /// Describes every tab in front of the <c>///</c> of a later line of a documentation comment; the whitespace is part of the
+    /// trivia that holds the marker
+    /// </summary>
+    /// <param name="documentationComment">The trivia of the documentation comment</param>
+    /// <param name="findings">The descriptions found so far, which the new ones are appended to</param>
+    private static void AddDocumentationMarkerTabs(SyntaxTrivia documentationComment, List<string> findings)
+    {
+        findings.AddRange(documentationComment.GetStructure()
+                                              .DescendantTrivia()
+                                              .Where(static trivia => trivia.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)
+                                                                      && trivia.ToFullString().Contains('\t'))
+                                              .Select(static trivia => Describe(trivia, "whitespace in front of a documentation marker")));
+    }
+
+    /// <summary>
+    /// Describes every tab in the whitespace between the tokens of a directive, and a <c>#region</c> or <c>#endregion</c> that
+    /// holds a tab anywhere, its text included; a tab in the text of any other directive is not reported
     /// </summary>
     /// <param name="directive">The directive to scan</param>
     /// <param name="findings">The descriptions found so far, which the new ones are appended to</param>
     private static void AddDirectiveWhitespaceTabs(DirectiveTriviaSyntax directive, List<string> findings)
     {
+        if (directive is RegionDirectiveTriviaSyntax or EndRegionDirectiveTriviaSyntax)
+        {
+            if (directive.ToFullString().Contains('\t'))
+            {
+                findings.Add(Describe(directive.ParentTrivia, "region directive"));
+            }
+
+            return;
+        }
+
         foreach (var directiveToken in directive.DescendantTokens())
         {
             foreach (var directiveTrivia in directiveToken.LeadingTrivia.Concat(directiveToken.TrailingTrivia))

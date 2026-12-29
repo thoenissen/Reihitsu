@@ -62,10 +62,11 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     #region Methods
 
     /// <summary>
-    /// Gets the visible text content of the XML element
+    /// Gets the text content of the XML element that is judged. An XML comment and a processing instruction show nothing, not
+    /// even a gap, so they are left out
     /// </summary>
     /// <param name="element">XML element</param>
-    /// <returns>The concatenated text content with inline elements collapsed to a single separator</returns>
+    /// <returns>The concatenated text content with inline elements and CDATA sections collapsed to a single separator</returns>
     private static string GetTextContent(XmlElementSyntax element)
     {
         var builder = new StringBuilder();
@@ -79,7 +80,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
                     builder.Append(token.Text);
                 }
             }
-            else
+            else if (node is not (XmlCommentSyntax or XmlProcessingInstructionSyntax))
             {
                 builder.Append(' ');
             }
@@ -169,23 +170,22 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     }
 
     /// <summary>
-    /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whatever its
-    /// position among the others. A part of a partial property or indexer is judged on its own, whatever the other part
-    /// carries
+    /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whichever
+    /// documentation comment holds it and whatever its position among the others. A part of a partial property or indexer is
+    /// judged on its own, whatever the other part carries. Nothing is reported in a part of a type marked as generated code
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not BasePropertyDeclarationSyntax declaration)
+        if (context.Node is not BasePropertyDeclarationSyntax declaration
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
         var symbol = context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) as IPropertySymbol;
         var isBoolean = IsBooleanType(symbol?.Type);
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        var summaryElements = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "summary")
+        var summaryElements = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "summary")
                                                               .OfType<XmlElementSyntax>()
                                                               .Where(summaryElement => IsSentence(GetTextContent(summaryElement), isBoolean));
 

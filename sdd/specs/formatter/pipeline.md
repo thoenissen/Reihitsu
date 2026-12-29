@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstructs`, `RootConstructsExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout`, `FormattingContextObserverScope` |
-| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, SHARED-USING-012, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-STRUCT-031, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-003, FMT-USING-006, FMT-USING-010, FMT-USING-011, FMT-USING-013 |
+| Uses | CLI-021, CLI-025, CLI-026, CLI-028, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-GEN-002, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, SHARED-USING-012, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-002, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-STRUCT-031, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-003, FMT-USING-006, FMT-USING-010, FMT-USING-011, FMT-USING-013 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -13,7 +13,7 @@ This spec covers what holds for the formatter as a whole: the public entry point
 
 - The decisions of a single phase — each phase has its own spec, or two for the indentation phase, listed in FMT-PIPE-001.
 - File and directory walking, skipped file names, `--check`, `--dry-run`, and exit codes — those belong to the CLI specs.
-- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. It takes one value from its caller, the maximum line length (FMT-PIPE-040); which value a caller passes is the caller's (SHARED-FIX-014, CLI-026).
+- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. It takes two things from its caller: the maximum line length (FMT-PIPE-040), and whether a marker in the file header counts (FMT-PIPE-006). What a caller passes is the caller's (SHARED-FIX-014, CLI-026, CLI-028).
 - Formatting of code with syntax errors or of generated code (see FMT-PIPE-005 and FMT-PIPE-006).
 - Elastic trivia that a node passed to a node-level entry point already carries: whether a phase keeps or drops it is not decided (FMT-PIPE-034 decides only that no phase adds any).
 - Node-level inputs that none of the repository's own callers passes (`sdd/policy.md`, *Supported inputs*). The node-level requirements decide the nodes a code fix passes. Their examples call the entry points directly with such nodes, and a node no caller passes is decided only as far as a requirement names it.
@@ -48,9 +48,9 @@ Why: Later phases rely on the shape earlier phases produce — tabs and line end
 
 ### FMT-PIPE-002 — User-authored content survives
 
-The formatter MUST preserve the text of every comment, preprocessor directive, disabled-text region, and literal. It MAY move such trivia, re-indent it, or normalize the whitespace and line breaks around it, but it MUST NOT delete it or change its text, except where a phase spec explicitly allows a normalization of that text (for example region names in FMT-REGION, documentation comments in FMT-DOC, or the whitespace at the end of a directive's line in FMT-CLEAN-011).
+The formatter MUST preserve the text of every comment, preprocessor directive, disabled-text region, and literal. It MAY move such trivia, re-indent it, or normalize the whitespace and line breaks around it, but it MUST NOT delete it or change its text, except where a phase spec explicitly allows a normalization of that text (for example region names in FMT-REGION, the tabs in the text of a region directive in FMT-TAB-002, documentation comments in FMT-DOC, or the whitespace at the end of a directive's line in FMT-CLEAN-011).
 
-The end of a line inside a comment or disabled text — the whitespace in front of its line break and the line break itself — is not part of that content: FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-003, FMT-EOL-005, and FMT-EOL-006 normalize it. Inside a literal it is content and stays (FMT-CLEAN-004, FMT-EOL-004), and where disabled text can hold such a literal, all of it stays (FMT-PIPE-043).
+The end of a line inside a comment or disabled text — the whitespace in front of its line break and the line break itself — is not part of that content: FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-003, FMT-EOL-005, and FMT-EOL-006 normalize it. Inside a literal it is content and stays (FMT-CLEAN-004, FMT-EOL-004), and where disabled text can hold such a literal, all of it stays (FMT-PIPE-043), and so do the lines of the directives in the branches the build does not compile (FMT-PIPE-044).
 
 Why: Formatting is non-destructive. A formatter that drops a comment, a `#if` branch the current build does not compile, or a character inside a string literal loses information the user cannot recover from the formatted file. When a phase cannot rewrite a span without losing such content, it leaves that span as it is. Whitespace at the end of a line, and which characters break the line, are invisible in a comment and in disabled text, so normalizing them takes nothing from what the author wrote there; what a removed space changes in the XML documentation file, FMT-DOC-006 states.
 
@@ -88,7 +88,7 @@ class C
 
 The formatter MUST NOT change what the formatted code compiles to. Phases that rewrite syntax (FMT-STRUCT, FMT-USING, FMT-SWITCH) MUST only produce equivalent code and MUST leave a construct unchanged when they cannot prove the rewrite equivalent.
 
-Why: Users run the formatter over whole repositories without reviewing every line. A layout tool that can change behavior cannot be trusted at that scale. Code that another build configuration compiles from the text of a string or a comment is decided by FMT-PIPE-033, and so is the case it leaves open.
+Why: Users run the formatter over whole repositories without reviewing every line. A layout tool that can change behavior cannot be trusted at that scale. Code that another build configuration compiles from the text of a string or a comment is decided by FMT-PIPE-033, and so is the case it leaves open; the lines of an uncompiled branch that can be text of a string there are FMT-PIPE-043's and FMT-PIPE-044's.
 
 ### FMT-PIPE-004 — Idempotency
 
@@ -112,9 +112,9 @@ is returned unchanged, because the `;` after `1` is missing. The same document i
 
 ### FMT-PIPE-006 — Generated code is left untouched
 
-`FormatDocumentAsync` and `FormatSyntaxTree` MUST return their input unchanged when a comment in the leading trivia of the file's first token contains `<auto-generated` or `<autogenerated` (case-insensitive). A marker anywhere else in the file MUST NOT disable formatting. The entry points that only code fixes call — `FormatNode` (FMT-PIPE-012), `FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`, and `OrganizeUsingDirectivesInDocumentAsync` (FMT-PIPE-030) — MUST NOT check the marker: they format their input whatever the file's header says.
+`FormatDocumentAsync` and `FormatSyntaxTree` MUST return their input unchanged when the file's header marks the file as generated (SHARED-GEN-002). A marker that does not count there — in another casing, in a documentation comment, or anywhere else in the file — MUST NOT disable formatting. One exception: when the caller of `FormatSyntaxTree` states that the tree is not generated, the marker MUST NOT count, and the tree is treated as one without a marker; it is still returned unchanged for any other reason (FMT-PIPE-005, FMT-PIPE-033, FMT-UNSUP-001). The entry points that only code fixes call — `FormatNode` (FMT-PIPE-012), `FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`, and `OrganizeUsingDirectivesInDocumentAsync` (FMT-PIPE-030) — MUST NOT check the marker: they format their input whatever the file's header says.
 
-Why: Generated files are rewritten by their generator; formatting them only produces churn. Only the file header counts, so a comment that merely mentions the marker in the middle of a file does not switch the formatter off. Generated code can be formatted correctly; whole-document formatting skips it only because the result is not useful. Inside a code fix that reason does not apply: the analyzers decide where a fix runs (SHARED-DIAG-001), and a node-level entry point declines a fix's input only for a reason that prevents correct formatting (FMT-PIPE-005). A second check in the entry points would refuse the fix's formatting where the analyzer reported, so the fix would change nothing or leave its edit unformatted.
+Why: Generated files are rewritten by their generator; formatting them only produces churn. The formatter sees only the text, so a caller that knows more than the text does, such as the CLI with the user's `generated_code = false` (CLI-028), says so. Generated code can be formatted correctly; whole-document formatting skips it only because the result is not useful. Inside a code fix that reason does not apply: the analyzers decide where a fix runs (SHARED-DIAG-001), and a node-level entry point declines a fix's input only for a reason that prevents correct formatting (FMT-PIPE-005). A second check in the entry points would refuse the fix's formatting where the analyzer reported, so the fix would change nothing or leave its edit unformatted.
 
 Example:
 
@@ -141,6 +141,23 @@ class C
     }
 }
 ```
+
+Example — a marker in another casing does not count:
+
+```csharp
+// <Auto-Generated/>
+class C{ int x; }
+```
+
+```csharp
+// <Auto-Generated/>
+class C
+{
+    int x;
+}
+```
+
+`/// <auto-generated/>` and `/** <auto-generated/> */` in its place do not count either, and the output differs only in that line, which is kept as written. When the caller states that the tree is not generated, `FormatSyntaxTree` gives the same output for `// <auto-generated/>`, below that line.
 
 Example — `FormatNodeInDocumentAsync` with the method `M` as target formats `M` in a file whose header marks it as generated:
 
@@ -175,7 +192,7 @@ The node-level entry points do not check this: a code fix is not offered in a do
 
 Why: A build in which the carrier's branch is excluded does not see the carrier's opening: from the `#elif`, `#else`, or `#endif` line it holds onward, that build reads the text as code, and it can open a string or a comment of its own there whose content is the code behind the carrier. Formatting that code would change a string's value or a comment's text in the other build (FMT-PIPE-002, FMT-PIPE-003). Where that build's string or comment ends could only be found by reading the other build's text as a compiler would, which *Special cases do not grow the source* (`sdd/policy.md`) rules out, so the whole file is left as written. A carrier that holds none of these lines is skipped whole by every build that excludes its branch, and one that starts outside every conditional group is a carrier in every build, so neither can hide code; this keeps commented-out code with its directives, and raw strings that hold Markdown or generator templates, formattable wherever they stand outside every conditional group or hold no such line. A carrier inside a conditional group whose `#elif`, `#else`, or `#endif` lines close only groups that the carrier itself opens hides nothing either, but it counts: telling it apart means pairing directives inside the text, the class is rare, and the requirement only ever leaves such a file alone. The formatter returns the file as it returns a file with a syntax error (FMT-PIPE-005), unchanged and with no unsupported shape: the shape costs no special case in any phase, so declaring it would remove nothing. The CLI and the Playground name such a file as skipped when neither a syntax error nor a generated header leaves it alone first, as they name a file with a syntax error, so the user learns why it was left as written.
 
-A string or a comment that only an excluded branch opens is not decided by this requirement, and the code behind it is formatted, although a build that compiles that branch reads the code as the content of its string or comment. This is a decided gap, not an oversight: in the build being formatted there is no carrier, only disabled text that holds an opening `@"`, `"""`, or `/*`, and finding where the string or comment it opens ends means reading the excluded text as a compiler would. The one cheap refusal, any disabled text that holds such an opening, would leave every file unformatted whose `#if DEBUG` branch holds an ordinary verbatim string, which is common code.
+A string or a comment that only an excluded branch opens is not decided by this requirement, and the code behind it is formatted, although a build that compiles that branch reads the code as the content of its string or comment. This is a decided gap, not an oversight: in the build being formatted there is no carrier, only disabled text that holds an opening `@"`, `"""`, or `/*`, and finding where the string or comment it opens ends means reading the excluded text as a compiler would. The one cheap refusal, any disabled text that holds such an opening, would leave every file unformatted whose `#if DEBUG` branch holds an ordinary verbatim string, which is common code. The gap concerns the code behind the branch; inside it, the disabled text and the directive lines of a file with an opening of such a string stay as written (FMT-PIPE-043, FMT-PIPE-044).
 
 Example — formatted in a build without `A`, the comment from `/*` through `*/` starts inside the `#if !A` group and holds the line `#else`; in a build with `A`, that line ends the first branch and the lines up to `//";` are the content of `s`. The document is returned unchanged, also the block's indentation that the formatter would correct elsewhere, and nothing is reported as unsupported (the CLI and the Playground name it as skipped, CLI-021, PLAY-009):
 
@@ -261,11 +278,11 @@ class C
 
 ### FMT-PIPE-007 — The file's predominant line ending is used
 
-The formatter MUST detect the file's predominant line ending by counting every line break that formatting the whole file can change, wherever it stands: between tokens, at the end of a directive, inside a comment of any kind — `/* */` comments included —, and inside disabled text. It MUST use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. Line breaks that always stay as written MUST NOT count, and the list of them is complete: those inside string literals (FMT-EOL-004), and those inside the disabled text of a file in which some disabled text holds the opening of a string that can span lines (FMT-PIPE-043). The same line breaks count for every entry point: one inside other disabled text counts also where a node-level entry point leaves that text as written.
+The formatter MUST detect the file's predominant line ending by counting every line break that formatting the whole file can change, wherever it stands: between tokens, at the end of a directive, inside a comment of any kind — `/* */` comments included —, and inside disabled text. It MUST use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. Line breaks that always stay as written MUST NOT count, and the list of them is complete: those inside string literals (FMT-EOL-004), and, in a file in which some disabled text holds the opening of a string that can span lines, those inside the disabled text (FMT-PIPE-043) and those that end the line of an inactive directive (FMT-PIPE-044). In a file without such an opening, both count. The same line breaks count for every entry point: one inside other disabled text counts also where a node-level entry point leaves that text as written.
 
-A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens, at the end of directives, and inside comments to it, and those inside disabled text where FMT-PIPE-043 allows it.
+A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens, at the end of directives (apart from those FMT-PIPE-044 keeps), and inside comments to it, and those inside disabled text where FMT-PIPE-043 allows it.
 
-Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The maintainer decided that every line break formatting can change counts, whether or not it stands in a comment: a comment's line is a line of the file like any other. It also keeps the formatter idempotent (FMT-PIPE-004): after one pass, every line break that counts is the same, so the next pass, on any machine, detects the line ending the first one wrote. Were a line break rewritten without being counted, a file whose only line breaks stand inside a `/* */` comment would change again. A line break that always stays says nothing about the line ending the rest of the file should have.
+Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The maintainer decided that every line break formatting can change counts, whether or not it stands in a comment: a comment's line is a line of the file like any other. It also keeps the formatter idempotent (FMT-PIPE-004): after one pass, every line break that counts is the same, so the next pass, on any machine, detects the line ending the first one wrote. Were a line break rewritten without being counted, a file whose only line breaks stand inside a `/* */` comment would change again. A line break that always stays says nothing about the line ending the rest of the file should have; the maintainer decided that this holds for the directive lines FMT-PIPE-044 keeps as well.
 
 Example — the input has four `\r\n` line breaks and one `\n` (`␍` marks a `\r`); the missing final line break is FMT-CLEAN's doing:
 
@@ -387,6 +404,59 @@ class C␍
 ```
 
 With `string _g = @"g";` in place of `int _g;`, FMT-PIPE-043 keeps the disabled text, so its line breaks do not count, and the file is left unchanged.
+
+Example — the line breaks that end inactive directives do not count either in a file with such an opening: six `\r\n` at the end of the directive lines and one behind the `@"` against five `\n` outside the branch's text, and the file is left unchanged:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+";
+#endif
+    int _a;
+}
+```
+
+Example — the other side: `"a"` is no opening, so the line breaks of the disabled text and of the directive lines count, seven `\r\n` against five `\n`:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif
+    int _a;
+}
+```
+
+```csharp
+class C␍
+{␍
+#if NEVER␍
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif␍
+    int _a;␍
+}
+```
 
 Example — the line breaks inside a literal do not count: four `\r\n` inside it, three `\n` outside it, and the file is left unchanged:
 
@@ -1708,7 +1778,7 @@ On the other side, a documentation comment written behind the code in front of t
 
 `FormatNodeInDocumentAsync` MUST offer a layout-only mode, in which its caller passes, besides the target, the target's parts: runs of whole tokens inside the target, each from its first through its last token and taking every token between them, no two of which share a token. A part may hold the tokens of one node, such as an argument, a statement, or a member, or a run of tokens that is no single node, such as the head of an object creation from `new` through the token in front of its initializer's opening brace. In that mode the entry point MUST format the target as it does otherwise (FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018), except that each part keeps its own code and the target's own tokens are laid out around the parts as they are kept. In particular:
 
-- **A part's code.** A part's code is its tokens, from its first through its last token, and the trivia between them. It MUST stay as written — the spacing between its tokens, its line breaks, the blank lines, comments, and directives inside it, and every construct nested in it — also where formatting the target otherwise would change it, apart from the joins and the columns the next bullets state and the whitespace at the end of a line, which the cleanup phase removes inside a part as everywhere else, that of a comment's lines included (FMT-CLEAN-001, FMT-CLEAN-011, FMT-CLEAN-012); disabled text inside a part stays as written (FMT-PIPE-043). The trivia in front of a part's first token and behind its last token is not the part's code: it belongs to the gap around the part, which the phases lay out, apart from the lines above the part, which stay with the part where the caller asks for it (FMT-PIPE-037).
+- **A part's code.** A part's code is its tokens, from its first through its last token, and the trivia between them. It MUST stay as written — the spacing between its tokens, its line breaks, the blank lines, comments, and directives inside it, and every construct nested in it — also where formatting the target otherwise would change it, apart from the joins and the columns the next bullets state and the whitespace at the end of a line, which the cleanup phase removes inside a part as everywhere else, that of a comment's lines included (FMT-CLEAN-001, FMT-CLEAN-011, FMT-CLEAN-012); disabled text inside a part stays as written (FMT-PIPE-043), and so does a directive line that FMT-PIPE-044 keeps. The trivia in front of a part's first token and behind its last token is not the part's code: it belongs to the gap around the part, which the phases lay out, apart from the lines above the part, which stay with the part where the caller asks for it (FMT-PIPE-037).
 - **Joins inside a part.** A line break inside a part that the line-break phase removes by a join (FMT-BREAK-031) MUST be removed as the phase removes it, the blank lines of its gap with it, and the joined gap gets the spaces FMT-SPACE gives it (FMT-SPACE-002): `out⏎var v` becomes `out var v` (FMT-BREAK-015), `x⏎+= 1` becomes `x += 1` (FMT-BREAK-016), `s⏎.Length` becomes `s.Length` (SHARED-CHAIN-003), and the argument list `P(⏎1, 2)` of a call inside a part becomes `P(1, 2)` (FMT-BREAK-012). A line break that the phase moves is no join, although FMT-BREAK-031 counts the gap it leaves as joined. Whether a rule of the phase joins or moves a line break is read from what that rule does to the part, not from the kinds of its tokens, and it is decided for each line break the rule removes from a gap of the part, by looking from that gap to each side, in this order:
 
   1. **Move.** Where the rule writes a line break into the gap on the other side of a single token next to the removed gap, on either side, so that this token goes from the end of one line to the start of the next or back, the rule moves the line break, which MUST stay in the gap it is written in, and the other gap gets none. This holds whatever the rule writes on the other side of the removed gap: a rule that moves the line breaks of one construct in a single pass writes the next of them across the run of tokens between two moved line breaks, however many tokens that run holds, and each line break it moves across one token is still a move. It holds for every rule of the phase that moves a line break across a token, whatever the token's kind; for example, the line break behind a binary operator or a pattern combinator that FMT-BREAK-017 moves to the start of the next line, so `b +⏎a` keeps its line break behind `+`, and `s.Length +⏎s.Length +⏎c` keeps both of its line breaks, although the line break behind the first `+` has the three tokens `s.Length` on its other side up to the line break the rule writes in front of the second `+`, and so does `o is int or⏎System.String or⏎long`; the line break in front of a comma that starts a line, which FMT-BREAK-012 moves behind the comma, so `F(s.Length⏎, s.Length⏎, c)` keeps both of its line breaks in front of the commas; and the line break behind the `?` or the `:` of a conditional expression that FMT-BREAK-018 moves in front of it, so `a ?⏎b :⏎c` and `a ?⏎s.Length :⏎c` keep their line breaks behind `?` and `:`.
@@ -1722,7 +1792,7 @@ On the other side, a documentation comment written behind the code in front of t
   Where the caller asks that the parts keep every line break, the phase removes none from a part, and none of the three cases applies (FMT-PIPE-038).
 - **The shape around the parts.** Where a phase decides from the lines of a part whether a construct of the target stays on one line or puts each of its elements on a line of its own — an argument list or a parameter list (FMT-BREAK-012, FMT-BREAK-013), a bracketed argument list (FMT-BREAK-014), or a conditional expression (FMT-BREAK-018) — it MUST decide on the part as the result writes it: a part that still spans lines once its joins are made spans lines, and a part on one line does not, also where formatting it would break it over several lines, such as a lambda whose block body is written on one line.
 - **Where a part starts.** A part that starts a line of the result starts in the column the indentation phase gives that line. A part behind other code on its line follows that code as the result writes it, with the gap the phases write in front of the part. A token of the target behind a part, on the part's last line, follows the part as it is kept, and so does every line the indentation phase lays out from such a token: with the target `[1+2]` of an assignment kept as a part, the opening brace behind `[1+2] = ` stands two columns further left than behind the formatted `[1 + 2] = `, and the elements and the closing brace are laid out from the brace's column (FMT-INDENT-023).
-- **The later lines of a part.** Every later line of a part, other than a line the next bullet places, MUST start the part's shift further right than it is written — the number of columns the part's first token moves, negative for a move to the left — so that the part's lines keep their columns relative to each other; a line that a join removes is no later line. A line is classified by the string literals and comments it starts inside, and a raw string literal decides for every line inside it. A line that starts inside a raw string literal moves by the shift with the literal — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole, at any depth —, also where the literal's closing quotes do not stand in the column of its opening quotes, and a content line that holds only whitespace loses at most the whitespace it has. Inside a raw string literal, a line keeps its column only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, where it starts inside a comment that spans lines, or where it is a comment line in column 0, as SHARED-FIX-007 (*Moved code*) classifies it. Outside every raw string literal of the part, a line that starts inside another string literal that spans lines — a verbatim string, or an interpolated string, also where the line starts at a hole or at the closing quote — or inside a comment that spans lines, and a line of disabled text, MUST keep its column. A blank line is written empty, and a comment line in column 0 and the line of a directive other than `#region` and `#endregion` keep their column, as SHARED-FIX-007 (*Moved code*) classifies these lines. A line that keeps its column keeps the whitespace in front of it as written. Inside a part, this bullet and the next are the only rules that decide the column of a later line: no other rule of the indentation phase that places a kind of line applies to it — not the alignment of a raw string literal under its opening quotes (FMT-RAW-001, FMT-RAW-007), not the column 0 of a directive (FMT-INDENT-009), and not the column of a token that starts a line in an interpolation hole. With the statement `var s = """⏎    text⏎    """;` as a part whose first token does not move, `text` and the closing quotes keep their columns, where the formatter otherwise aligns them under the opening quotes; an indented `#pragma` line inside a part keeps its column; with the argument `$"a{⏎x}b"` as a part that moves right, `x` keeps its column; and with the argument `$$"""⏎    a{{F($"x{⏎  y}z")}}b⏎    """` as a part that moves right, `y` moves with the raw string, although it starts in a hole of the non-raw `$"x{…}z"`, because that string stands in a hole of the raw string. These are the columns the indentation phase gives the part's lines: no step after it moves a line (FMT-PIPE-017).
+- **The later lines of a part.** Every later line of a part, other than a line the next bullet places, MUST start the part's shift further right than it is written — the number of columns the part's first token moves, negative for a move to the left — so that the part's lines keep their columns relative to each other; a line that a join removes is no later line. A line is classified by the string literals and comments it starts inside, and a raw string literal decides for every line inside it. A line that starts inside a raw string literal moves by the shift with the literal — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole, at any depth —, also where the literal's closing quotes do not stand in the column of its opening quotes, and a content line that holds only whitespace loses at most the whitespace it has. Inside a raw string literal, a line keeps its column only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, where it starts inside a comment that spans lines, or where it is a comment line in column 0, as SHARED-FIX-007 (*Moved code*) classifies it. Outside every raw string literal of the part, a line that starts inside another string literal that spans lines — a verbatim string, or an interpolated string, also where the line starts at a hole or at the closing quote — or inside a comment that spans lines, and a line of disabled text, MUST keep its column. A blank line is written empty, and a comment line in column 0 and the line of a directive other than `#region` and `#endregion` keep their column, as SHARED-FIX-007 (*Moved code*) classifies these lines. A `#region` or `#endregion` line that FMT-PIPE-044 keeps keeps its column too. A line that keeps its column keeps the whitespace in front of it as written. Inside a part, this bullet and the next are the only rules that decide the column of a later line: no other rule of the indentation phase that places a kind of line applies to it — not the alignment of a raw string literal under its opening quotes (FMT-RAW-001, FMT-RAW-007), not the column 0 of a directive (FMT-INDENT-009), and not the column of a token that starts a line in an interpolation hole. With the statement `var s = """⏎    text⏎    """;` as a part whose first token does not move, `text` and the closing quotes keep their columns, where the formatter otherwise aligns them under the opening quotes; an indented `#pragma` line inside a part keeps its column; with the argument `$"a{⏎x}b"` as a part that moves right, `x` keeps its column; and with the argument `$$"""⏎    a{{F($"x{⏎  y}z")}}b⏎    """` as a part that moves right, `y` moves with the raw string, although it starts in a hole of the non-raw `$"x{…}z"`, because that string stands in a hole of the raw string. These are the columns the indentation phase gives the part's lines: no step after it moves a line (FMT-PIPE-017).
 - **A line laid out from a token a join moves.** A join moves the tokens behind the joined line break onto the line in front of it; such a token that moves by another number of columns than the part's first token is a *joined token* here. A later line of a part *hangs from* the token the indentation phase lays it out from, its anchor (FMT-INDENT-030): the phase gives the line that token's column, as it aligns an argument with the first argument of its list (FMT-INDENT-012) or a link of a chain with its anchor (FMT-INDENT-029), or a column measured from it, as it aligns an operator that starts a line with the left operand it continues (FMT-INDENT-018), the block of a lambda with the lambda's anchor (FMT-INDENT-028), and the lines inside that block with its opening brace. A later line that hangs from a joined token, or from a token on a line this bullet places, MUST move by as many columns as the token it hangs from, and not by the part's shift, so that it keeps the offset to that token it is written with, also where that offset is not the one the indentation phase gives; its code stays as written. A line of a raw string literal that starts on a line this bullet places moves with that line, as the previous bullet moves it with the part's first line. With the argument `Inner(⏎"a",⏎"b")` as a part, the join puts `"a"` behind `Inner(`, and `"b"`, written under `"a"`, stays under it; written one column right of `"a"`, it stays one column right of it. With `Inner(⏎"a",⏎"b"⏎    +"x")`, `+"x"` stays four columns right of `"b"`; with `s⏎.Trim()⏎.ToUpper()`, `.ToUpper()` stays under `.Trim()`; and a lambda written under `"a"` stays under it, with its block and the lines inside the block.
 - **A part that cannot keep its lines.** A part that spans lines, one of whose later lines would, by the shift or by the previous bullet, start left of the indentation of the line on which the target's first token stands — the column of the first token or comment on that line —, MUST NOT keep its code: the entry point lays it out as it lays out the target in its other mode, as if the caller had not passed it as a part. Only the lines that move count: a line that keeps its column, a blank line, and an empty content line of a raw string literal do not. A content line of a raw string literal that holds only whitespace moves with the literal, so it counts, and it starts where its whitespace ends after the shift. A line that would start left of column 0 starts left of that indentation also where the target's line starts in column 0. A later line that starts in exactly that column keeps its code. A part from which the line-break phase removes a line break that it moves across one token on neither side and does not join is laid out in the other mode as well (*Joins inside a part*, case 3); a removed line break with a move across one token on one side is no such line break, whatever the phase writes on its other side.
 - **Blank lines between parts.** The blank lines in a gap between the last token of one part and the first token of the next, with no token of the target between them, as between two statements or two members, MUST stay as written: the entry point inserts none and removes none there. The blank lines of every other gap, such as one between a part and a comma, a `?`, a `:`, or a brace, are the phases'.
@@ -2355,15 +2425,15 @@ class E
 In the layout-only mode (FMT-PIPE-035), where the caller asks for it, the lines above each part MUST stay with the part: each keeps its text as written, and moves with the part as the part's own later lines move, so that the part and the lines above it keep their columns relative to each other. The lines above a part are the lines in front of the line of the part's first token that start inside that token's leading trivia, where that trivia starts at the start of a line. In particular:
 
 - **Which lines.** The token in front of a part ends its line with its trailing trivia, so the leading trivia of the part's first token starts at the start of the next line and holds the lines between that line and the part's first line: the comment lines, the documentation comments, the directive lines, the blank lines, and the lines of disabled text above the part. Where that leading trivia starts behind code instead — the compiler gives a `///` comment written behind the code in front of the part to the part's first token — the part has no lines above it: that comment, and every line of the trivia behind it, belong to the gap in front of the part, which the phases lay out, as they move such a comment onto a line of its own where it documents the part's declaration (FMT-DOC-001) and leave it behind the code in front where it documents nothing (FMT-DOC-003). The line of the part's first token is the part's first line and no line above it, also where a comment stands in front of the token on that line: such a comment is in the gap in front of the part, which the phases lay out, and the lines above the part move by the part's shift, the number of columns the part's first token moves (FMT-PIPE-035, *The later lines of a part*), not by the columns that comment moves. A comment in front of a token of the target, such as one in front of the closing brace of a type body, is in the gap in front of that token and above no part.
-- **Text.** Every line above a part MUST keep its text as written, from its first character that is not whitespace through the end of the last comment, documentation comment, directive, or disabled text on the line: a documentation comment is not rewritten, as FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-016, and FMT-DOC-020 rewrite it elsewhere, so `/// <summary>x</summary>` stays on one line, and a comment keeps its text. The whitespace at the end of the line is not kept: it is removed behind a comment as FMT-CLEAN-001 removes it behind a part's own lines, and inside a comment or a documentation comment as FMT-CLEAN-012 removes it, so the spaces behind `/* c */` and those at the end of `// c` on a line above a part both go, and `///` followed by one space becomes `///`. A line of disabled text keeps the whitespace at its end (FMT-PIPE-043). A directive line above a part, other than a `#region` or `#endregion` line, MUST lose the whitespace at its end as FMT-CLEAN-011 removes it, a comment on it included; at the end of a `#region` or `#endregion` line it is not removed (FMT-PIPE-028).
-- **Columns.** A line above a part MUST keep its column, with the whitespace in front of it as written, where FMT-PIPE-035 (*The later lines of a part*) keeps the column of such a line of a part: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`, as SHARED-FIX-007 (*Moved code*) classifies these lines, a later line of a comment that spans lines, and a line of disabled text. Every other line above a part that holds text MUST start the part's shift (FMT-PIPE-035, *The later lines of a part*) further right than it is written: a comment line whose first comment starts in another column than column 0, a line of a `///` comment whose marker does not start in column 0, the first line of a comment that spans lines, and a `#region` or `#endregion` line. These are the only rules that decide the column of a line above a part: no rule of the indentation phase that places a comment, a documentation comment, or a directive line applies to it — not FMT-INDENT-006, FMT-INDENT-008, FMT-INDENT-009, or FMT-INDENT-010. These are the columns the indentation phase gives these lines: no step after it moves a line (FMT-PIPE-017).
+- **Text.** Every line above a part MUST keep its text as written, from its first character that is not whitespace through the end of the last comment, documentation comment, directive, or disabled text on the line: a documentation comment is not rewritten, as FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-016, and FMT-DOC-020 rewrite it elsewhere, so `/// <summary>x</summary>` stays on one line, and a comment keeps its text. The whitespace at the end of the line is not kept: it is removed behind a comment as FMT-CLEAN-001 removes it behind a part's own lines, and inside a comment or a documentation comment as FMT-CLEAN-012 removes it, so the spaces behind `/* c */` and those at the end of `// c` on a line above a part both go, and `///` followed by one space becomes `///`. A line of disabled text keeps the whitespace at its end (FMT-PIPE-043). A directive line above a part, other than a `#region` or `#endregion` line, MUST lose the whitespace at its end as FMT-CLEAN-011 removes it, a comment on it included; at the end of a `#region` or `#endregion` line it is not removed (FMT-PIPE-028), nor at the end of a line FMT-PIPE-044 keeps.
+- **Columns.** A line above a part MUST keep its column, with the whitespace in front of it as written, where FMT-PIPE-035 (*The later lines of a part*) keeps the column of such a line of a part: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`, as SHARED-FIX-007 (*Moved code*) classifies these lines, a later line of a comment that spans lines, and a line of disabled text; and so MUST a `#region` or `#endregion` line that FMT-PIPE-044 keeps. Every other line above a part that holds text MUST start the part's shift (FMT-PIPE-035, *The later lines of a part*) further right than it is written: a comment line whose first comment starts in another column than column 0, a line of a `///` comment whose marker does not start in column 0, the first line of a comment that spans lines, and a `#region` or `#endregion` line. These are the only rules that decide the column of a line above a part: no rule of the indentation phase that places a comment, a documentation comment, or a directive line applies to it — not FMT-INDENT-006, FMT-INDENT-008, FMT-INDENT-009, or FMT-INDENT-010. These are the columns the indentation phase gives these lines: no step after it moves a line (FMT-PIPE-017).
 - **Blank lines.** This requirement does not decide the blank lines above a part: between two parts they stay as written, and in every other gap, such as one between an opening brace or a comma and the part, the phases decide them, as FMT-PIPE-035 (*Blank lines between parts*) states.
 - **A line that would land left of the target's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line on which the target's first token stands, as FMT-PIPE-035 (*A part that cannot keep its lines*) measures it, none of the lines above that part MUST stay with it: they belong to the gap in front of the part, which the phases lay out, and the part keeps its own code. A line that keeps its column and a blank line do not count, and a line that would start in exactly that column stays with the part. Where a part itself does not keep its code (FMT-PIPE-035, *A part that cannot keep its lines*, and *Joins inside a part*, case 3), the lines above it do not stay with it either.
 - **A `///` comment whose markers do not line up.** Where two lines above a part follow each other, with no other line between them, and each holds a `///` comment, the lines above that part MUST stay with it only when on each of the two lines the `///` marker is the first text on the line and both markers start in the same column. Otherwise none of the lines above that part MUST stay with it: they belong to the gap in front of the part, which the phases lay out, as for a line that would land left of the target's line, and the part keeps its own code. So such a pair hands the lines above its part to the phases where its markers start in different columns — wherever they start, column 0 included, and whichever of the lines stands left of the other — and where a comment, such as `/* a */`, stands in front of the marker on either line, in whichever column the markers start. A `///` line with no `///` line directly above or below it is compared with nothing and stays with the part as *Columns* states, a `/* */` comment in front of its marker included. Two `///` comments with another line between them, such as a `//` comment line or a blank line, are not compared with each other, and the lines of one `///` comment whose markers each start their line, all in one column, stay with the part as *Columns* states.
 
 Where the caller does not ask for it, the lines above a part belong to the gap in front of the part, which the phases lay out (FMT-PIPE-035, *A part's code*).
 
-This requirement decides the lines above every part other than the target's first token, whose leading trivia is the target's and stays as FMT-PIPE-017 states. A part with a line above it that holds text — a comment, a documentation comment, a directive, or disabled text — starts a line in the result, with its first token or with a comment in front of that token: a caller whose layout joins a part onto the line in front of it withholds its fix, or its rule does not report the construct, where a comment or a directive stands in front of that part, so no caller that asks for the lines above its parts has the phases join such a part. A part with only blank lines above it may be joined; this requirement does not decide those lines (*Blank lines*). The whitespace in front of a line above a part holds a tab only inside a comment or disabled text, because every other tab withholds the caller's fix (SHARED-FIX-015); the whitespace in front of the `///` marker of a later line of a documentation comment is such a place. That tab counts as one column, and a line that moves has the whitespace in front of it written as spaces.
+This requirement decides the lines above every part other than the target's first token, whose leading trivia is the target's and stays as FMT-PIPE-017 states. A part with a line above it that holds text — a comment, a documentation comment, a directive, or disabled text — starts a line in the result, with its first token or with a comment in front of that token: a caller whose layout joins a part onto the line in front of it withholds its fix, or its rule does not report the construct, where a comment or a directive stands in front of that part, so no caller that asks for the lines above its parts has the phases join such a part. A part with only blank lines above it may be joined; this requirement does not decide those lines (*Blank lines*). The whitespace in front of a line above a part holds a tab only inside a comment or disabled text or on a directive line that FMT-PIPE-044 keeps, because every other tab withholds the caller's fix (SHARED-FIX-015), one in front of the `///` marker of a line of a documentation comment included, on a later line as on the first. Such a directive line, and a line that starts inside such text, keeps its column, with the whitespace in front of it as written (*Columns*).
 
 Why: A comment, a documentation comment, or a directive on its own lines above a part goes with that part: it describes or controls the code below it, not the construct around it, and the diagnostics of the layout rules are about where the construct's parts and delimiters start, not about those lines. Keeping them as written and moving them with the part applies the rule the part's own lines follow (FMT-PIPE-035), so every line of the piece the author wrote — the lines above and the part — follows one rule, and a comment keeps its place relative to the code it describes. A directive line above a part keeps its column where it would keep it inside the part, and a `#region` or `#endregion` line moves with it, as the lines of moved code do (SHARED-FIX-007, *Moved code*). A `///` comment written behind the code in front of the part is no line above it, because it does not stand above the part: it stands on the line of the code in front, so keeping it with the part would leave it there, while the lines above a part are kept whatever comments they hold, a `/* */` comment in front of a `///` comment on a line included, where no `///` line stands directly above or below that line. A comment in front of the part's first token on the part's first line does not decide the part's shift, because the shift is the part's own, and the lines above the part follow the part. A line above a part that would land left of the line its construct starts on would be moved again by formatting the document; laying out only the lines above that part, instead of the part as well, keeps the part's code, which the diagnostic is not about. The lines of a `///` comment that spans lines are one piece of trivia, which starts at its first marker, and the indentation phase places the markers of its later lines from that start, while the lines above a part move by the part's shift; the two agree only where every marker is the first text on its line and all markers start in one column, and making them agree otherwise would need the entry point to take the phase's placement apart. Lines of one `///` comment whose markers do not line up so are rare, so the lines above such a part are laid out as the phases lay them out, as for a line that would land left, which keeps the part's code. The condition reads the markers on consecutive lines — their columns and whether text stands in front of them —, not the trivia the compiler makes of them. Whitespace that ends a line is no layout the author chose: the layout rules report it, and the cleanup phase removes it behind the part's own lines as behind every other line. The caller decides whether the lines above its parts stay with them, because a rule that judges the column of a comment above an element, such as RH5303 (RH5303-005), reports that comment's line as part of what its fix corrects.
 
@@ -2557,12 +2627,12 @@ Without the request, the line break behind the base list's `:` is joined (FMT-BR
 
 ### FMT-PIPE-019 — After the preparation phase, no phase sees or writes a tab in whitespace or a foreign line ending
 
-The preparation phase MUST replace the tabs in the whitespace of the code and between directive tokens (FMT-TAB-001, FMT-TAB-002) and rewrite every line break FMT-EOL covers to the detected line ending (FMT-PIPE-007, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-005, FMT-EOL-006), and a later phase MUST NOT write a tab into that whitespace or another line ending into those line breaks. So every phase after the preparation phase receives and returns:
+The preparation phase MUST replace the tabs in the whitespace of the code, between directive tokens, and in the text of a `#region` or `#endregion` (FMT-TAB-001, FMT-TAB-002) and rewrite every line break FMT-EOL covers to the detected line ending (FMT-PIPE-007, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-005, FMT-EOL-006), and a later phase MUST NOT write a tab into that whitespace or text or another line ending into those line breaks. So every phase after the preparation phase receives and returns:
 
-- the whitespace of the code and between directive tokens without a tab, so it counts every character of it as one column;
+- the whitespace of the code and between directive tokens without a tab, so it counts every character of it as one column, and the text of a `#region` or `#endregion` without a tab;
 - every end-of-line trivia, the line break that ends a directive, every line break inside a comment, and, where FMT-PIPE-043 lets it be normalized, every line break inside disabled text as the detected line ending, also where the phase writes a new one.
 
-The whitespace inside a documentation comment, a comment, a literal, or disabled text, and a directive's free text, keep their tabs (FMT-TAB-003) and are outside this requirement: a tab in front of a continuation line's `///` reaches the indentation phase, which replaces that whitespace as a whole (FMT-INDENT-008). The line breaks inside a literal (FMT-EOL-004) and inside disabled text that FMT-PIPE-043 keeps as written keep their characters and are outside this requirement too.
+The whitespace inside the text of a documentation comment, of a comment, or of a literal, and inside disabled text, and the text of any other directive, keep their tabs (FMT-TAB-002, FMT-TAB-003) and are outside this requirement. The whitespace in front of the `///` of every line of a `///` comment is whitespace of the code (FMT-TAB-001), so no later phase receives a tab there. The line breaks inside a literal (FMT-EOL-004) and inside disabled text that FMT-PIPE-043 keeps as written keep their characters and are outside this requirement too, and so is the whole line of a directive that FMT-PIPE-044 keeps, its tabs and its line break included.
 
 Why: All layout is computed in spaces and on lines. A tab that survives into a later phase has a width that each phase has to agree on, and a phase that counts it differently from the phase that finally replaces it places a token where the next pass moves it (FMT-PIPE-004). A line break of another kind is a line to the tree but can fuse with a line break a phase writes next to it — a lone `\r` followed by a written `\n` is one line break in the text where the tree holds two — so a phase that numbers lines through the text works on wrong lines. Normalizing both first leaves every later phase one form to rely on, and a phase that writes another form is a defect a check of that phase's output finds, not a difference a final pass repairs.
 
@@ -2613,7 +2683,7 @@ Under `\r\n` line endings, the output of every phase holds only `\r\n`.
 
 ### FMT-PIPE-020 — The layout does not depend on the input's line endings
 
-`FormatDocumentAsync` and `FormatSyntaxTree` MUST give a file the same output as they give its copy in which every line break that FMT-EOL rewrites (FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-005, FMT-EOL-006) is already the line ending the formatter detects for the file (FMT-PIPE-007). This covers every line terminator FMT-EOL-001 lists, mixed in any proportion. The copy keeps the line breaks inside literals, and inside disabled text that FMT-PIPE-043 keeps as written, as the file has them. This requirement does not cover the node-level entry points, which keep the document around their target as it stands (FMT-PIPE-010).
+`FormatDocumentAsync` and `FormatSyntaxTree` MUST give a file the same output as they give its copy in which every line break that FMT-EOL rewrites (FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-005, FMT-EOL-006) is already the line ending the formatter detects for the file (FMT-PIPE-007). This covers every line terminator FMT-EOL-001 lists, mixed in any proportion. The copy keeps the line breaks inside literals, inside disabled text that FMT-PIPE-043 keeps as written, and at the end of the directive lines FMT-PIPE-044 keeps, as the file has them. This requirement does not cover the node-level entry points, which keep the document around their target as it stands (FMT-PIPE-010).
 
 Why: A line ending is a property of the file, not of its code. A file saved with other line breaks than its author's usual ones must not get another layout, and a layout that depends on them is changed again by the next pass, once the first pass has written the detected line ending (FMT-PIPE-004).
 
@@ -2830,6 +2900,7 @@ The node-level entry points MUST give the phases the facts in the table below ab
 | Case-label pattern | Whether a `case` label introduces the root as its pattern, directly or through `and`, `or`, and `not` patterns | none | the target | the context |
 | Assigned collection initializer | Whether the root is a collection initializer on the right of an assignment | none | the target | the context |
 | Followed by disabled text | Whether disabled text lies, in the document, in the leading trivia of the token behind the root's last token, the end-of-file token included | none | the target | the context |
+| String opening in disabled text | Whether some disabled text of the document, wherever it stands, holds the opening of a string that can span lines, as FMT-PIPE-043 defines it | none | the document | the document |
 
 The facts about the construct the root stands in — from the one-line property to the assigned collection initializer in the table — MUST be decided for a context exactly as for a target: a context can itself stand inside a `for` header, a tuple, or a list element, as the member-access chain around an assignment behind a `?.` and the parameter list of a lambda do, which the RH5111 fix passes. Two rows hold none for a context because no caller passes one they would describe: a context never continues the chain around it, since the RH5111 fix passes the outermost node of the chain, and the depth anchor is excluded as FMT-PIPE-036 and FMT-PIPE-041 state.
 
@@ -2841,13 +2912,14 @@ These decisions MUST read the facts instead of the neighbour or the ancestor the
 - the line-break phase, from the other construct facts, keeps the attribute lists of an accessor of a one-line property on the property's line while the root holds no line break, joins the interior wraps of a root inside a list element, the line break in front of the opening brace of a one-line array initializer among them (FMT-BREAK-015, FMT-BREAK-046) — for a line inside the root, the constructs inside the root and the root itself decide by their delimiters, as in the document —, joins the line breaks of a root inside a `for` header or a tuple (FMT-BREAK-099, FMT-BREAK-100), breaks a construct of a root inside a `for` header that cannot stand on one line, apart from the operators directly in an index or an array size (FMT-BREAK-099, FMT-BREAK-101), may join the root's list when it holds an index (FMT-BREAK-014), keeps the opening brace of a recursive pattern and the opening parenthesis of a parenthesized pattern a `case` label introduces on the label's line, and keeps the opening brace of an assigned collection initializer on the assignment's line;
 - the structural phase decides whether disabled text behind an empty type keeps its braces (FMT-STRUCT-018) from the followed-by-disabled-text fact, where the next token that stays behind the type's closing brace lies behind the root's last token, as it does when the root is the empty type itself;
 - the indentation phase lays out the root from the depth and the first-token column — the lines it places by the depth from the depth-anchor column instead, when that fact gives one (FMT-PIPE-036, FMT-PIPE-041) —, measures a continuation line whose construct starts on the root's first line from the line-start column (FMT-INDENT-034), lays out the lines of the target the target position marks as if that target's first token stood in that fact's column, and aligns the comments that lead the root as if no token stood in front of the root. The indentation phase alone reads the column of the target position: where the earlier phases leave the target's first token in the root, and what they write in front of it or in its leading trivia there, is not written back and decides no column of the result (FMT-PIPE-017, FMT-PIPE-018);
-- the horizontal-spacing phase takes the first token the entry point writes back from the target position's mark, or, where the root is the target, from the presence of the first-token column. It leaves every gap in front of that token as written (FMT-PIPE-017) and puts no missing space next to a comment into that token's leading trivia (FMT-PIPE-010).
+- the horizontal-spacing phase takes the first token the entry point writes back from the target position's mark, or, where the root is the target, from the presence of the first-token column. It leaves every gap in front of that token as written (FMT-PIPE-017) and puts no missing space next to a comment into that token's leading trivia (FMT-PIPE-010);
+- the preparation phase, the cleanup phase, and, for the lines of a part and above it, the indentation phase leave the line of an inactive directive in the root as written (FMT-PIPE-044) when the string-opening fact holds or when disabled text inside the root holds such an opening. `FormatNode` gives no such fact, so for it the root alone decides.
 
-No fact describes the code in front of the root beyond the column at which its line begins and the depth anchor, which holds the column of that line's start for the `if` of an `else if` whose `else` keyword stands on that line, and the column of the first label on that line for the statement of a labeled statement whose label's colon stands on it: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
+No fact describes the code in front of the root beyond the column at which its line begins, the string-opening fact, which holds for the document as a whole and does not say where the opening stands, and the depth anchor, which holds the column of that line's start for the `if` of an `else if` whose `else` keyword stands on that line, and the column of the first label on that line for the statement of a labeled statement whose label's colon stands on it: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
 
-What follows the root's last token MUST be decided as at the end of a file, apart from the followed-by-disabled-text fact: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node. Disabled text behind the root is the one exception: another build configuration can read a semicolon in it behind an empty type at the end of the root, and converting that type would give that build a second one (FMT-STRUCT-018). `FormatNode` gets no such fact, so for it the root is followed by nothing, as at the end of a file.
+What follows the root's last token MUST be decided as at the end of a file, apart from the followed-by-disabled-text fact and the string-opening fact: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node. Disabled text is the one exception, for two reasons: another build configuration can read a semicolon in the disabled text behind the root behind an empty type at the end of the root, and converting that type would give that build a second one (FMT-STRUCT-018); and an opening in any disabled text of the document decides whether the lines of inactive directives in the root stay as written (FMT-PIPE-044). `FormatNode` gets neither fact, so for it the root is followed by nothing, as at the end of a file.
 
-Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line or a statement on its label's line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. The same holds for a context: its target is laid out as a part of it, so a context in a `for` header that got no fact would keep the wraps inside the target that formatting the document joins. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
+Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line or a statement on its label's line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. The string-opening fact is the one answer that comes from the whole document: a string can open in front of the root and run over a directive line inside it, and a phase that sees only the root would change that line. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. The same holds for a context: its target is laid out as a part of it, so a context in a `for` header that got no fact would keep the wraps inside the target that formatting the document joins. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
 
 Example — `FormatNodeInDocumentAsync` with the statement `Call(1,  2);` as target, behind `var a = 1;` without a blank line: the target's leading trivia is written back as it stands, so no blank line is inserted, where document-level formatting inserts one (FMT-BLANK-001):
 
@@ -3045,7 +3117,7 @@ is kept unchanged.
 
 Every phase, each sub-phase of the preparation phase included, MUST leave the output of `FormatDocumentAsync` and `FormatSyntaxTree` unchanged when it runs alone on it: the output's text, parsed with the parse options of the syntax tree the formatter was given and formatted with the line ending FMT-PIPE-007 detects in it, gives a tree that the phase MUST return with the same text.
 
-- **Output of a run that formatted.** The requirement covers the output of an input the formatter formats. An input with a syntax error or a generated-code marker in its file header is returned unchanged (FMT-PIPE-005, FMT-PIPE-006), and so is an input the formatter refuses as unsupported (FMT-UNSUP-001); its output is not formatted output, and the requirement does not cover it. `class C{void M(){int x=1;}}` is formatted, and no phase changes its output; `class C{void M(){int x=1}}` comes out unchanged, and the requirement says nothing about a phase run alone on it.
+- **Output of a run that formatted.** The requirement covers the output of an input the formatter formats. An input with a syntax error, or one left alone because of a generated-code marker in its file header, is returned unchanged (FMT-PIPE-005, FMT-PIPE-006), and so is an input the formatter refuses as unsupported (FMT-UNSUP-001); its output is not formatted output, and the requirement does not cover it. `class C{void M(){int x=1;}}` is formatted, and no phase changes its output; `class C{void M(){int x=1}}` comes out unchanged, and the requirement says nothing about a phase run alone on it.
 - **Document and tree entry points.** The requirement covers `FormatDocumentAsync` and `FormatSyntaxTree`. It does not cover the output of `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync`: their phases receive a detached root and the facts of FMT-PIPE-024, not a parsed text. A method that a code fix formats with `FormatNodeInDocumentAsync` is covered once the document that holds it is formatted with `FormatDocumentAsync`.
 - **An `orderby` clause and a `for` header that are too long.** The line breaks between the orderings of a clause that is one ordering per line only because of its length (FMT-BREAK-088), and those the wrap by width writes in a `for` header, behind a `;` and inside a part (FMT-BREAK-099), are the two exceptions: the line-break phase run alone knows no length and joins them (FMT-BREAK-075, FMT-BREAK-099). Every other line break the wrap by width writes is covered.
 - **Text, not tree.** The phase's output is compared with the formatter's output as text. A phase that returns the same text with a run of whitespace or a line break given to the other of the two tokens around it (FMT-PIPE-021) changes nothing.
@@ -3078,7 +3150,7 @@ class C
 
 ### FMT-PIPE-028 — Node-level entry points apply no region requirement
 
-`FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST NOT apply any of the region phase's requirements (FMT-REGION) to the code they format — not the form of a `#region` line, not the comment or the space behind an `#endregion`, and not the whitespace at the end of a region directive line. Only `FormatDocumentAsync` and `FormatSyntaxTree` apply them. This requirement exempts region directives from the region phase and from nothing else: the preparation phase runs for these entry points as for every entry point (FMT-PIPE-019), and what it does to a directive, it does to a region directive at node level too.
+`FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST NOT apply any of the region phase's requirements (FMT-REGION) to the code they format — not the form of a `#region` line, not the comment or the space behind an `#endregion`, and not the whitespace at the end of a region directive line. Only `FormatDocumentAsync` and `FormatSyntaxTree` apply them. This requirement exempts region directives from the region phase and from nothing else: the preparation phase runs for these entry points as for every entry point (FMT-PIPE-019), and what it does to a directive, it does to a region directive at node level too. A region directive that FMT-PIPE-044 keeps stays as written at node level as well.
 
 Why: These entry points serve code fixes, and a code fix changes only the code its diagnostic is about (SHARED-FIX-006). A region's name, its line form, and its `#endregion` comment are what the region rules and whole-document formatting decide; a fix for an unrelated diagnostic that rewrote them would hand the user a second edit nobody asked for, also to a user who does not use the region rules. The preparation phase is not part of the region requirements: it runs before every phase for every entry point, so that no later phase sees what it removes (FMT-PIPE-019), and the node-level entry points share it as a whole.
 
@@ -3684,9 +3756,9 @@ The element MUST be laid out where it stands in the document, not as a copy in a
 
 It checks neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006), refuses no input as unsupported (FMT-UNSUP-002), and returns the document, not a formatting result object.
 
-This requirement decides the input the RH8305 and RH8307 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
+This requirement decides the input the RH8305, RH8307, and RH8310 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, at the top level of the comment or nested inside another element, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
 
-Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
+Why: The RH8305, RH8307, and RH8310 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
 
 Example — `FormatDocumentationElementInDocumentAsync` with the `<remarks>` element as the element, as the RH8307 fix passes it; the summary, which the phase would also lay out, the `///Text` line, and the class stay as written:
 
@@ -3792,6 +3864,32 @@ class C
     void M()
     {
     }
+}
+```
+
+Example — the same with the `<para>` element nested in a `<remarks>` element, as the RH8310 fix passes it; the text beside the start tag of the `<remarks>` element, which the phase would move, and the `<note>` element behind the `<para>` element stay as written:
+
+```csharp
+class C
+{
+    /// <remarks>Text
+    /// <para>First
+    /// line</para><note>Note</note>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <remarks>Text
+    /// <para>
+    /// First
+    /// line
+    /// </para><note>Note</note>
+    /// </remarks>
+    int A;
 }
 ```
 
@@ -3950,7 +4048,7 @@ The formatter MUST normalize the line ends of disabled text — the whitespace a
 - **A whole document.** `FormatDocumentAsync` or `FormatSyntaxTree` formats the input. The node-level entry points keep disabled text as written, wherever it stands in the code they format.
 - **No opening of a string that can span lines.** No disabled text of the input holds the opening of a verbatim or a raw string literal: the characters `@"`, `@$"`, or `"""`. The list is complete: every string literal that can hold a line break in its text starts with one of them or, as `$@"` and `$"""` do, holds one of them in its opening. The characters decide, wherever in the disabled text they stand: also for a string that ends on its line, such as `@"C:\temp"`, and inside what the other build reads as a comment. An opening in active code, in a comment, or in a directive does not count, and neither does a regular string, which ends on its line.
 
-The conditions are decided once, for the input as a whole: one opening in one branch keeps the disabled text of every branch. They decide nothing about comments and code, whose line ends are normalized either way (FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-001, FMT-EOL-005).
+The conditions are decided once, for the input as a whole: one opening in one branch keeps the disabled text of every branch. The lines of the directives in the uncompiled branches are FMT-PIPE-044's, on the same opening. The conditions decide nothing about comments and code, whose line ends are normalized either way (FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-001, FMT-EOL-005).
 
 Why: In the build that compiles the branch, the end of a line inside a verbatim or a raw string is part of the string's value, so changing it changes that build (FMT-PIPE-003, FMT-EOL-004). Where such a string ends can only be found by reading the text as a compiler would, and a string opened in one conditional group can end behind a later one, so the refusal takes the whole file and looks for the openings alone. The maintainer chose it over normalizing such text. FMT-PIPE-033 formats the active code of a file that holds such an opening, and this requirement does not change that. A code fix changes the code its diagnostic is about and does not work out what another build compiles (SHARED-FIX-009), so it leaves disabled text alone; the maintainer decided this. Which of its line breaks count for the file's line ending, FMT-PIPE-007 states.
 
@@ -4051,5 +4149,221 @@ class C
 #if NEVER
     int _d;···
 #endif
+}
+```
+
+### FMT-PIPE-044 — Directive lines in uncompiled code stay as written where a string can run over them
+
+When some disabled text of the document holds the opening of a string that can span lines, as FMT-PIPE-043 defines it — the characters `@"`, `@$"`, or `"""` —, the formatter MUST leave every line of an inactive directive as written, from the first character of the line, the whitespace in front of the `#` included, through the line break that ends it. The conditions are:
+
+- **An inactive directive.** The compiler reads the line as a directive and marks the directive as not active, because the line stands in a branch the build does not compile. The keyword does not matter: `#region` and `#endregion`, `#pragma`, `#nullable`, `#define`, and the `#if`, `#elif`, `#else`, and `#endif` of a group nested in such a branch alike. The `#if`, `#elif`, `#else`, and `#endif` that open, divide, and close the uncompiled branch itself are active where their group stands in compiled code, so they are formatted as every active directive.
+- **An opening anywhere in the document.** The opening decides for the document as a whole, as in FMT-PIPE-043: it does not matter in which branch it stands, whether it stands in front of the directive or behind it, whether its string ends on its line, or whether the directive stands inside that string.
+- **Every entry point.** In contrast to the disabled text of FMT-PIPE-043, these lines are normalized at node level too when no opening stands in the document. So `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST look for the opening in the whole document, not only in the code they format, and give the phases the answer as a fact (FMT-PIPE-024); `FormatNode`, which does not read the code around its node (FMT-PIPE-012), looks in the node. In the layout-only mode, such a line inside a part or above it keeps its column as well, a `#region` or `#endregion` line included (FMT-PIPE-035, FMT-PIPE-037).
+
+On such a line, this requirement takes precedence over every requirement that rewrites a directive's line: the tabs (FMT-TAB-001, FMT-TAB-002), the line break (FMT-EOL-001, FMT-EOL-002), the whitespace at its end (FMT-CLEAN-011), and the text of a region directive (FMT-REGION-002, FMT-REGION-004, FMT-REGION-007). In a document without an opening, it decides nothing, and an inactive directive is formatted as those requirements state.
+
+Why: In the build that compiles the branch, such a line can be text of a string, so every change to it changes the string's value there (FMT-PIPE-003). Whether it is can only be found by reading the text as a compiler would, so the refusal is the one FMT-PIPE-043 makes for disabled text: the opening alone decides, for the whole document. The maintainer decided that what cannot be evaluated is not touched, and that the rule stops at documents with an opening. The price is that ordinary regions in the uncompiled code of such a document stay as written too. A code fix that formats the code around such a line changes the string in the same way as the formatter, and the string can open in front of the code the fix formats, so the whole document is searched there as well. The directives that open, divide, and close the branch are read as directives by the build being formatted; a string that runs over them is the gap FMT-PIPE-033 records.
+
+Example — the region lines are text of `_s` in a build with `NEVER`:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#region   Na me
+x
+#endregion
+";
+#endif
+    int _a;
+}
+```
+
+is left unchanged, and so it is with a tab in place of the space between `Na` and `me`.
+
+Example — every other directive; `···` stands for three spaces at the end of a line and `→` for a tab. The `#endif` that closes the branch loses the spaces, and the nested `#if` and `#endif` stay as written:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#pragma warning disable X···
+#if→FOO
+→#nullable enable
+#endif
+";
+#endif···
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#pragma warning disable X···
+#if→FOO
+→#nullable enable
+#endif
+";
+#endif
+    int _a;
+}
+```
+
+A line break of another kind than the file's at the end of one of the four directive lines inside the string stays as well.
+
+Example — an opening on one line keeps the ordinary region in the uncompiled branch, while the region in compiled code is formatted:
+
+```csharp
+class C
+{
+#if NEVER
+    #region   Fields
+    string _s = @"C:\temp";
+    #endregion
+#endif
+
+    #region   Methods
+
+    void M()
+    {
+    }
+
+    #endregion
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    #region   Fields
+    string _s = @"C:\temp";
+    #endregion
+#endif
+
+    #region Methods
+
+    void M()
+    {
+    }
+
+    #endregion // Methods
+}
+```
+
+Example — the other side: a regular string is no opening, so both regions are formatted:
+
+```csharp
+class C
+{
+#if NEVER
+    #region   Fields
+    string _s = "C";
+    #endregion
+#endif
+
+    #region   Methods
+
+    void M()
+    {
+    }
+
+    #endregion
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    #region Fields
+    string _s = "C";
+    #endregion // Fields
+#endif
+
+    #region Methods
+
+    void M()
+    {
+    }
+
+    #endregion // Methods
+}
+```
+
+Example — a code fix: the RH5404 fix formats `C` with its members as parts. `M` moves to the left, and the directive lines inside the string stay as written, those of the region in their column too:
+
+```csharp
+class C { int _a;
+              void M()
+              {
+#if NEVER
+                  var s = @"
+          #region   Na me···
+          #nullable enable···
+          #endregion
+          ";
+#endif
+                  M();
+              }
+}
+```
+
+```csharp
+class C
+{
+    int _a;
+    void M()
+    {
+#if NEVER
+                  var s = @"
+          #region   Na me···
+          #nullable enable···
+          #endregion
+          ";
+#endif
+        M();
+    }
+}
+```
+
+Example — a code fix with the opening in front of the code it formats: the RH5404 fix formats `D` alone, and the `#pragma` line in it stays as written:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+}
+
+class D { int _a;
+#if NEVER
+#pragma warning disable X···
+#endif
+    int _b;
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+}
+
+class D
+{
+    int _a;
+#if NEVER
+#pragma warning disable X···
+#endif
+    int _b;
 }
 ```

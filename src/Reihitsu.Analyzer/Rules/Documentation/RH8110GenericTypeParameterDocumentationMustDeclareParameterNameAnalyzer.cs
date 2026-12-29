@@ -48,8 +48,7 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-        var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "typeparam");
+        var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "typeparam");
 
         foreach (var typeParameterNode in DocumentationAnalysisUtilities.GetUnnamedElements(typeParameterNodes))
         {

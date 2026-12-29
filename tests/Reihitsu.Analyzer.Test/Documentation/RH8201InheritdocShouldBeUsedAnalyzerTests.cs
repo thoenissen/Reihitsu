@@ -2607,6 +2607,150 @@ public class RH8201InheritdocShouldBeUsedAnalyzerTests : BatchCodeFixTestsBase<R
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an inheritdoc element in a later comment counts, and one in another letter case or
+    /// in front of an ordinary comment does not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8201-001")]
+    [Requirement("SHARED-DOC-004")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-027")]
+    public async Task VerifySpecificationExampleOnlyTheInheritdocThatCountsIsAccepted(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Text
+                                  /// </summary>
+
+                                  /// <inheritdoc/>
+                                  public override string ToString() => "";
+
+                                  ///{|RH8201: <INHERITDOC/>
+                              |}    public override int GetHashCode() => 0;
+
+                                  /// <inheritdoc/>
+                                  // Ordinary comment
+                                  ///{|RH8201: <summary>Compares</summary>
+                              |}    public override bool Equals(object value) => false;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix replaces the comment behind an ordinary comment and keeps the ignored comment in front of it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8201-004")]
+    [Requirement("RH8201-005")]
+    [Requirement("SHARED-DOC-004")]
+    public async Task VerifyFixReplacesTheCommentBehindTheOrdinaryComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Old</summary>
+                                  // Note
+                                  ///{|RH8201: <summary>Text</summary>
+                              |}    public override string ToString() => "";
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>Old</summary>
+                                       // Note
+                                       /// <inheritdoc/>
+                                       public override string ToString() => "";
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member with two documentation comments is reported on the first, and that the fix replaces only that one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8201-004")]
+    [Requirement("RH8201-005")]
+    public async Task VerifyFixReplacesOnlyTheFirstOfTwoComments(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///{|RH8201: <summary>Text</summary>
+                              |}
+                                  /// <remarks>Remarks</remarks>
+                                  public override string ToString() => "";
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <inheritdoc/>
+
+                                       /// <remarks>Remarks</remarks>
+                                       public override string ToString() => "";
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes the inheritdoc element in lower case in place of one in upper case
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8201-001")]
+    [Requirement("RH8201-005")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifyFixReplacesInheritdocInAnotherLetterCase(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///{|RH8201: <INHERITDOC/>
+                              |}    public override string ToString() => "";
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <inheritdoc/>
+                                       public override string ToString() => "";
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Methods
 
     #region BatchCodeFixTestsBase

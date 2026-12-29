@@ -166,7 +166,9 @@ public class LineEndingUtilitiesTests
         Assert.AreEqual(Environment.NewLine,
                         LineEndingUtilities.DetectEndOfLine(text),
                         "A node whose only line break is literal text holds no carrier, so the detection falls back.");
-        Assert.AreSame(root, LineEndingUtilities.NormalizeLineEndings(root, "\n"), "The line break in the literal text must not be rewritten.");
+        Assert.AreSame(root,
+                       LineEndingUtilities.NormalizeLineEndings(root, "\n", false),
+                       "The line break in the literal text must not be rewritten.");
     }
 
     /// <summary>
@@ -221,7 +223,7 @@ public class LineEndingUtilitiesTests
         }
 
         Assert.AreEqual(source.Replace(LineBreakPlaceholder, "\n"),
-                        LineEndingUtilities.NormalizeLineEndings(root, "\n").ToFullString(),
+                        LineEndingUtilities.NormalizeLineEndings(root, "\n", false).ToFullString(),
                         "The normalization must rewrite the line break.");
     }
 

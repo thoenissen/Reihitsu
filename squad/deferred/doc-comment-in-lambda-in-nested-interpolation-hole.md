@@ -38,3 +38,4 @@ Produced with `scripts/format.sh`; an audit saw the same on `main`. No code is d
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-26 | comment-line-ends | #2496 |
+| 2026-12-27 | tabs-region-repeated-spaces, with a simpler input: the two-line comment `/// k` / `/// l` directly behind the expression `a` of a hole of a `$"""` string, without a lambda or a nested string | #2508 |

@@ -1703,6 +1703,143 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies the spec example: the region lines in the moved accessor keep their column, because the disabled text of the file
+    /// holds an <c>@"</c>, while the code around them moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task RegionLinesOfAnUncompiledBranchKeepTheirColumnNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #endif
+
+                                  int _a;
+
+                                  public int A
+                                  {
+                                      set
+                                      {
+                                          _a = value;
+                                      }
+                                          {|RH7107:get|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              return _a;
+                                          }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #endif
+
+                                       int _a;
+
+                                       public int A
+                                       {
+                                           get
+                                           {
+                                   #if NEVER
+                                                   #region   Later
+                                                   #endregion
+                                   #endif
+                                               return _a;
+                                           }
+                                           set
+                                           {
+                                               _a = value;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the region lines move with the moved
+    /// accessor
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task RegionLinesOfAnUncompiledBranchMoveNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "C";
+                              #endif
+
+                                  int _a;
+
+                                  public int A
+                                  {
+                                      set
+                                      {
+                                          _a = value;
+                                      }
+                                          {|RH7107:get|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              return _a;
+                                          }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "C";
+                                   #endif
+
+                                       int _a;
+
+                                       public int A
+                                       {
+                                           get
+                                           {
+                                   #if NEVER
+                                               #region   Later
+                                               #endregion
+                                   #endif
+                                               return _a;
+                                           }
+                                           set
+                                           {
+                                               _a = value;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

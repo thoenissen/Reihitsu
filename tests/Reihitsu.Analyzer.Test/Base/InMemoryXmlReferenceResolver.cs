@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 
@@ -20,6 +21,11 @@ internal sealed class InMemoryXmlReferenceResolver : XmlReferenceResolver
     /// </summary>
     private readonly IReadOnlyDictionary<string, string> _files;
 
+    /// <summary>
+    /// How often a provided file was read
+    /// </summary>
+    private int _readCount;
+
     #endregion // Fields
 
     #region Constructor
@@ -34,6 +40,15 @@ internal sealed class InMemoryXmlReferenceResolver : XmlReferenceResolver
     }
 
     #endregion // Constructor
+
+    #region Properties
+
+    /// <summary>
+    /// How often a provided file was read, by all its readers together
+    /// </summary>
+    internal int ReadCount => Volatile.Read(ref _readCount);
+
+    #endregion // Properties
 
     #region XmlReferenceResolver
 
@@ -50,6 +65,8 @@ internal sealed class InMemoryXmlReferenceResolver : XmlReferenceResolver
         {
             throw new FileNotFoundException("The file was not provided to the resolver", resolvedPath);
         }
+
+        Interlocked.Increment(ref _readCount);
 
         return new MemoryStream(Encoding.UTF8.GetBytes(content));
     }

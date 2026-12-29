@@ -62,7 +62,7 @@ public static partial class ReihitsuFormatter
 
         var root = await syntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
 
-        if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, cancellationToken) != DocumentSkipReason.None)
+        if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, false, cancellationToken) != DocumentSkipReason.None)
         {
             return new FormattingResult<Document>(document, null);
         }
@@ -86,6 +86,7 @@ public static partial class ReihitsuFormatter
     /// </summary>
     /// <param name="syntaxTree">The syntax tree to format</param>
     /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
+    /// <param name="isNotGenerated">Whether the caller states that the tree is not generated, so that a marker in the file header does not count (FMT-PIPE-006)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new SyntaxTree with formatting applied, or the tree unchanged when the formatter refuses it as
@@ -94,9 +95,10 @@ public static partial class ReihitsuFormatter
     /// </returns>
     public static FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree,
                                                                 int maximumLineLength = FormattingContext.DefaultMaximumLineLength,
+                                                                bool isNotGenerated = false,
                                                                 CancellationToken cancellationToken = default)
     {
-        if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, cancellationToken) != DocumentSkipReason.None)
+        if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, isNotGenerated, cancellationToken) != DocumentSkipReason.None)
         {
             return new FormattingResult<SyntaxTree>(syntaxTree, null);
         }
@@ -459,7 +461,21 @@ public static partial class ReihitsuFormatter
     /// <returns>The first reason that applies, or <see cref="DocumentSkipReason.None"/> when whole-document formatting runs its phases</returns>
     public static DocumentSkipReason GetDocumentSkipReason(SyntaxTree syntaxTree, CancellationToken cancellationToken = default)
     {
-        return ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, cancellationToken);
+        return GetDocumentSkipReason(syntaxTree, false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the reason <see cref="FormatSyntaxTree"/> leaves the tree unchanged before its phases run, as
+    /// <see cref="GetDocumentSkipReason(SyntaxTree, CancellationToken)"/> does, for a caller that knows whether the tree is not
+    /// generated, such as the command-line tool with the user's <c>generated_code</c> setting
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree</param>
+    /// <param name="isNotGenerated">Whether the caller states that the tree is not generated, so that a marker in the file header does not count (FMT-PIPE-006)</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The first reason that applies, or <see cref="DocumentSkipReason.None"/> when the phases run</returns>
+    public static DocumentSkipReason GetDocumentSkipReason(SyntaxTree syntaxTree, bool isNotGenerated, CancellationToken cancellationToken = default)
+    {
+        return ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, isNotGenerated, cancellationToken);
     }
 
     /// <summary>
@@ -476,7 +492,7 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Determines whether the tree holds a hiding carrier (FMT-PIPE-033): a multi-line string literal or delimited comment that
     /// starts inside a conditional group and holds a line another build reads as an <c>#elif</c>, <c>#else</c>, or <c>#endif</c>
-    /// directive. Whole-document formatting leaves such a tree unchanged (<see cref="GetDocumentSkipReason"/>); a code fix asks
+    /// directive. Whole-document formatting leaves such a tree unchanged (<see cref="GetDocumentSkipReason(SyntaxTree, CancellationToken)"/>); a code fix asks
     /// it when it registers, about every document it changes (SHARED-FIX-012)
     /// </summary>
     /// <param name="syntaxTree">The syntax tree</param>
@@ -608,6 +624,7 @@ public static partial class ReihitsuFormatter
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
                           FormatsRegionDirectives = false,
                           NormalizesDisabledText = false,
+                          IsRootInDocumentKeepingInactiveDirectives = LineEndingUtilities.KeepsDisabledText(root),
                           RootLineStartColumn = rootLineStartColumn,
                           RootDepthAnchorColumn = ReihitsuFormatterHelpers.ComputeDepthAnchorColumn(targetNode),
                           IsRootFollowedByDisabledText = ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
@@ -867,6 +884,7 @@ public static partial class ReihitsuFormatter
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(contextNode),
                           FormatsRegionDirectives = false,
                           NormalizesDisabledText = false,
+                          IsRootInDocumentKeepingInactiveDirectives = LineEndingUtilities.KeepsDisabledText(root),
                           TargetAnnotation = annotations.Token,
                           TargetFirstTokenColumn = targetFirstTokenColumn,
                           RootLineStartColumn = rootLineStartColumn,

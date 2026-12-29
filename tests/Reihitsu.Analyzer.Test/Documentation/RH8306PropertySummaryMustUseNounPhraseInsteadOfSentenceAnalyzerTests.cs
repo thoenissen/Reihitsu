@@ -1627,5 +1627,144 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
         await Verify(testData, test => test.TestState.Sources.Add(("/0/C.g.cs", generatedPart)));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a summary in a later comment is checked, and an element that is no summary is not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-027")]
+    public async Task VerifySpecificationExampleSummaryInLaterCommentIsChecked(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8306:<summary>Gets the size.</summary>|}
+                                  public int Size { get; }
+
+                                  /// <Summary>Gets the length.</Summary>
+                                  public int Length { get; }
+
+                                  /// <summary xmlns="urn:x">Gets the width.</summary>
+                                  public int Width { get; }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an XML comment and a processing instruction are left out of the text, while a nested element
+    /// counts as a space
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8306-001")]
+    public async Task VerifySpecificationExampleMarkupInsideTheSummary(string endOfLine)
+    {
+        const string source = """
+                              public class Box
+                              {
+                                  /// <summary>Gets<!-- c -->value</summary>
+                                  public int A => 0;
+
+                                  /// {|RH8306:<summary>Value.<!-- c --></summary>|}
+                                  public int B => 0;
+
+                                  /// <summary>Gets<?pi ?>value</summary>
+                                  public int C => 0;
+
+                                  /// {|RH8306:<summary>Gets<see cref="Box"/>value</summary>|}
+                                  public int D => 0;
+
+                                  /// <summary><para>Gets value</para></summary>
+                                  public int E => 0;
+
+                                  /// <summary>Gets&#32;value</summary>
+                                  public int F => 0;
+
+                                  /// <summary>Value&#46;</summary>
+                                  public int G => 0;
+
+                                  /// <summary><![CDATA[Gets value]]></summary>
+                                  public int H => 0;
+
+                                  /// {|RH8306:<summary>Ge<!-- c -->ts value</summary>|}
+                                  public int I => 0;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that XML comments and processing instructions are left out in front of, inside, and behind the text, also over several
+    /// lines, whatever they hold, while a CDATA section counts as a space
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyXmlCommentsAndProcessingInstructionsAreLeftOutAtEveryPosition(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8306:<summary><!-- c -->Gets value</summary>|}
+                                  public int A => 0;
+
+                                  /// {|RH8306:<summary>Gets <!-- c -->value</summary>|}
+                                  public int B => 0;
+
+                                  /// {|RH8306:<summary>Gets<!-- c --></summary>|}
+                                  public int D => 0;
+
+                                  /// <summary>Gets<!-- c
+                                  /// d -->value</summary>
+                                  public int E => 0;
+
+                                  /// <summary>Is set?<!-- c --></summary>
+                                  public bool F => true;
+
+                                  /// {|RH8306:<summary>Is set?<!-- c --></summary>|}
+                                  public int G => 0;
+
+                                  /// {|RH8306:<summary>Value.<?pi ?></summary>|}
+                                  public int H => 0;
+
+                                  /// <summary>Value<!-- . --><?pi .?></summary>
+                                  public int I => 0;
+
+                                  /// <summary><!-- Gets value. --></summary>
+                                  public int J => 0;
+
+                                  /// <summary>Gets<!-- c --><?pi ?>value</summary>
+                                  public int K => 0;
+
+                                  /// {|RH8306:<summary>Gets<![CDATA[x]]>value</summary>|}
+                                  public int L => 0;
+
+                                  /// <summary>Gets<!-- c -->value</summary>
+                                  public int this[int index] => 0;
+
+                                  /// {|RH8306:<summary>Ge<?pi ?>ts value</summary>|}
+                                  public int this[string index] => 0;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 }

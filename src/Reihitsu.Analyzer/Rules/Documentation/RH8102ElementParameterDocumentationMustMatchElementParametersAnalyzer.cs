@@ -48,8 +48,7 @@ public class RH8102ElementParameterDocumentationMustMatchElementParametersAnalyz
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-        var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "param");
+        var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "param");
 
         if (paramNodes.IsEmpty)
         {

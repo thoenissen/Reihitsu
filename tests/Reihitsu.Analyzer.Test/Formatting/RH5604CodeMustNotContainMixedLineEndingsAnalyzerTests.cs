@@ -1114,6 +1114,186 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies the spec example: the line breaks of the directive lines in the string do not count, although they are the more
+    /// frequent ones, so every line break that counts is the same and nothing is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-007")]
+    [Requirement("FMT-PIPE-007")]
+    public async Task LineBreaksOfDirectiveLinesInsideAStringOfAnotherBuildDoNotCount(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              ";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the line breaks of the directive lines
+    /// decide the predominant line ending, and every other line is reported and converted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-001")]
+    [Requirement("RH5604-007")]
+    [Requirement("FMT-PIPE-007")]
+    public async Task LineBreaksOfDirectiveLinesOfAnUncompiledBranchBelowARegularStringCount(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              {|RH5604:class C
+                              |}{|RH5604:{
+                              |}{|RH5604:#if NEVER
+                              |}    string _s = "a";¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              {|RH5604:#endif
+                              |}{|RH5604:    int _a;
+                              |}}
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #pragma warning restore X
+                                   #nullable enable
+                                   #nullable disable
+                                   #region A
+                                   #endregion // A
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = ConvertEndOfLine(fixedSource, markedEndOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: only the line of the field is reported, and its fix leaves the line break of the <c>#pragma</c>
+    /// line in the string as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-007")]
+    public async Task LineBreakOfADirectiveLineInsideAStringOfAnotherBuildIsNeitherReportedNorConverted(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #pragma warning disable X¶
+                              ";
+                              #endif
+                              {|RH5604:    int _a;¶
+                              |}}
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"
+                                   #pragma warning disable X¶
+                                   ";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = WriteMarkedEndOfLines(fixedSource, endOfLine, markedEndOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the line of the <c>#pragma</c> is reported
+    /// and converted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-001")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-007")]
+    public async Task LineBreakOfADirectiveLineOfAnUncompiledBranchBelowARegularStringIsReportedAndConverted(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "a";
+                              {|RH5604:#pragma warning disable X¶
+                              |}#endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = ConvertEndOfLine(fixedSource, endOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
+    }
+
     #endregion // Tests
 
     #region Methods

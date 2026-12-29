@@ -49,9 +49,9 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzer : DiagnosticAnalyz
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        foreach (var returnsNode in DirectDocumentationSyntaxChecker.GetDocumentingTags(documentationComment, "returns"))
+        foreach (var returnsNode in DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
+                                                                    .SelectMany(static comment => DirectDocumentationSyntaxChecker.GetDocumentingTags(comment,
+                                                                                                                                                      "returns")))
         {
             context.ReportDiagnostic(CreateDiagnostic(returnsNode.GetLocation()));
         }

@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -20,7 +21,8 @@ internal static class DocumentationCommentCodeFixUtilities
 
     /// <summary>
     /// Moves the diagnostic content to the next documentation comment line. The line break in front of it is the
-    /// document's line ending, not the line break of the affected line (SHARED-FIX-008)
+    /// document's line ending, not the line break of the affected line (SHARED-FIX-008). Each tab copied from the
+    /// affected line's indentation becomes one space (SHARED-FIX-016)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
@@ -49,7 +51,8 @@ internal static class DocumentationCommentCodeFixUtilities
 
         var replacementSpan = TextSpan.FromBounds(replacementStart, diagnosticSpan.Start);
         var insertionText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
-                            + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine);
+                            + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine)
+                                                           .Replace('\t', ' ');
 
         return document.WithText(sourceText.Replace(replacementSpan, insertionText));
     }
@@ -106,20 +109,66 @@ internal static class DocumentationCommentCodeFixUtilities
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="elementSpan">Span of the documentation element</param>
-    /// <returns><see langword="true"/> if the element is empty or closed by an end tag of its own</returns>
+    /// <returns><see langword="true"/> if the element is empty or closed by an end tag of its own, and the parser did not have to repair its tags</returns>
     /// <remarks>
     /// An element without an end tag of its own is left alone. Roslyn extends an element without an end tag to the end
     /// of the documentation comment, so its span reaches past the trailing line break and can cover unrelated tags and
     /// the declaration which follows, and it closes an element with an end tag of another name, which belongs to the
     /// element around it. Removing or unwrapping that span would move source code into the comment, drop neighboring
-    /// documentation, or delete the end tag of the enclosing element
+    /// documentation, or delete the end tag of the enclosing element. An element with a repaired tag of its own is left
+    /// alone as well (SHARED-DOC-029): it ends where the parser guessed, so its span can cover text written behind the tag
     /// </remarks>
     internal static bool CanRewriteElement(SyntaxNode root, TextSpan elementSpan)
     {
         var node = root.FindNode(elementSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
 
-        return node is not XmlElementSyntax element
-               || DocumentationCommentUtilities.HasOwnEndTag(element);
+        if (node is XmlElementSyntax element)
+        {
+            return DocumentationCommentUtilities.HasOwnEndTag(element)
+                   && IsRepairedTag(element.StartTag) == false
+                   && IsRepairedTag(element.EndTag) == false;
+        }
+
+        // An element without an end tag that ends the comment has the span of its start tag, which is then the innermost node
+        return node is not XmlElementStartTagSyntax
+               && IsRepairedTag(node) == false;
+    }
+
+    /// <summary>
+    /// Determines whether the fix that removes the reported documentation element is offered. Besides the elements that
+    /// <see cref="CanRewriteElement"/> refuses, it is withheld when several documentation comments stand in front of the
+    /// declaration and one of them does not document it or is a <c>/** */</c> comment, and when a slash or an asterisk
+    /// stands behind the element (SHARED-DOC-028)
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="elementSpan">Span of the reported element</param>
+    /// <returns><see langword="true"/> if the element can be removed</returns>
+    /// <remarks>
+    /// Next to such a comment or character, the removal can change what the compiler reads as documentation
+    /// </remarks>
+    internal static bool CanRemoveElement(SyntaxNode root, SourceText sourceText, TextSpan elementSpan)
+    {
+        if (CanRewriteElement(root, elementSpan) == false
+            || root.FindNode(elementSpan, findInsideTrivia: true, getInnermostNodeForTie: true)
+                   .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>() is not { } documentationComment
+            || IsFollowedBySlashOrAsterisk(documentationComment, sourceText, elementSpan))
+        {
+            return false;
+        }
+
+        var token = documentationComment.ParentTrivia.Token;
+        var commentCount = token.LeadingTrivia.Count(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+        if (commentCount == 1)
+        {
+            return true;
+        }
+
+        var documentingComments = DocumentingCommentUtilities.GetDocumentingComments(token);
+
+        return documentingComments.Length == commentCount
+               && documentingComments.All(static comment => comment.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia));
     }
 
     /// <summary>
@@ -183,6 +232,56 @@ internal static class DocumentationCommentCodeFixUtilities
     internal static bool IsHorizontalWhitespace(char value)
     {
         return value is ' ' or '\t';
+    }
+
+    /// <summary>
+    /// Determines whether the parser had to repair the specified tag: it supplied a token that is not written, such as the
+    /// closing <c>/&gt;</c> or <c>&gt;</c>, or skipped text that it could not read as part of the tag
+    /// </summary>
+    /// <param name="tag">Tag of an empty element, start tag, or end tag</param>
+    /// <returns><see langword="true"/> if the tag was repaired</returns>
+    private static bool IsRepairedTag(SyntaxNode tag)
+    {
+        return tag.ContainsSkippedText
+               || tag.DescendantTokens().Any(static token => token.IsMissing);
+    }
+
+    /// <summary>
+    /// Determines whether the first character behind the element on its line, spaces and tabs left out, is a slash or an
+    /// asterisk that does not start the end of the documentation comment
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment that holds the element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="elementSpan">Span of the element</param>
+    /// <returns><see langword="true"/> if such a character stands behind the element</returns>
+    private static bool IsFollowedBySlashOrAsterisk(DocumentationCommentTriviaSyntax documentationComment,
+                                                    SourceText sourceText,
+                                                    TextSpan elementSpan)
+    {
+        var lineEnd = sourceText.Lines.GetLineFromPosition(elementSpan.End).End;
+        var position = elementSpan.End;
+
+        while (position < lineEnd
+               && IsHorizontalWhitespace(sourceText[position]))
+        {
+            position++;
+        }
+
+        if (position == lineEnd)
+        {
+            return false;
+        }
+
+        if (sourceText[position] != '*')
+        {
+            return sourceText[position] == '/';
+        }
+
+        var isCommentEnd = documentationComment.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+                           && position + 1 < lineEnd
+                           && sourceText[position + 1] == '/';
+
+        return isCommentEnd == false;
     }
 
     /// <summary>

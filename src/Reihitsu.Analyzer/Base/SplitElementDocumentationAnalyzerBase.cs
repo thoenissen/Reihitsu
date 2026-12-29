@@ -58,8 +58,18 @@ public abstract class SplitElementDocumentationAnalyzerBase : DiagnosticAnalyzer
         if (context.Node is not MemberDeclarationSyntax declaration
             || DocumentationAnalysisUtilities.NeedsDocumentation(declaration) == false
             || DocumentationAnalysisUtilities.IsUnjudgedUnion(declaration, context.SemanticModel, context.CancellationToken)
-            || DocumentationAnalysisUtilities.MatchesAccessibilityGroup(declaration, _accessibilityGroup) == false
+            || DocumentationAnalysisUtilities.MatchesAccessibilityGroup(declaration,
+                                                                        _accessibilityGroup,
+                                                                        context.SemanticModel,
+                                                                        context.CancellationToken) == false
             || DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, context.SemanticModel, context.CancellationToken))
+        {
+            return;
+        }
+
+        // An undocumented partial type is reported on one of its parts only (SHARED-DOC-026)
+        if (PartialTypeDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken) is { } partialType
+            && PartialMemberUtilities.IsSameDeclaration(partialType.PartWithoutSummary, declaration) == false)
         {
             return;
         }

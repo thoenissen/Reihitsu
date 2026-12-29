@@ -900,29 +900,34 @@ public class LongExpressionCostTests : FormatterTestsBase
 
     /// <summary>
     /// Prepares the work and runs it the given number of times in a row, and returns, per run, the memory the running thread
-    /// allocated, the processor time the process used, and the wall-clock time that passed
+    /// allocated, the processor time the process used, and the wall-clock time that passed. The formatter recurses once per
+    /// nesting level, so <see cref="LargeStackThread"/> runs the work, together with the reading of its cost: the allocated
+    /// memory is counted per thread
     /// </summary>
     /// <param name="prepare">Prepares the work outside the measurement and returns it</param>
     /// <param name="repetitions">How often the work runs</param>
     /// <returns>The cost of one run</returns>
     private static (long AllocatedBytes, TimeSpan ProcessorTime, TimeSpan Elapsed) Measure(Func<Action> prepare, int repetitions)
     {
-        var work = prepare();
-        var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
-        var processorTimeBefore = Environment.CpuUsage.TotalTime;
-        var stopwatch = Stopwatch.StartNew();
+        return LargeStackThread.Run(() =>
+                                    {
+                                        var work = prepare();
+                                        var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+                                        var processorTimeBefore = Environment.CpuUsage.TotalTime;
+                                        var stopwatch = Stopwatch.StartNew();
 
-        for (var repetition = 0; repetition < repetitions; repetition++)
-        {
-            work();
-        }
+                                        for (var repetition = 0; repetition < repetitions; repetition++)
+                                        {
+                                            work();
+                                        }
 
-        stopwatch.Stop();
+                                        stopwatch.Stop();
 
-        var processorTime = Environment.CpuUsage.TotalTime - processorTimeBefore;
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+                                        var processorTime = Environment.CpuUsage.TotalTime - processorTimeBefore;
+                                        var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
 
-        return (allocated / repetitions, processorTime / repetitions, stopwatch.Elapsed / repetitions);
+                                        return (allocated / repetitions, processorTime / repetitions, stopwatch.Elapsed / repetitions);
+                                    });
     }
 
     /// <summary>

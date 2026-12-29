@@ -8,7 +8,7 @@ namespace Reihitsu.Formatter.Test.Unit.Pipeline;
 
 /// <summary>
 /// Tests that observe every phase of the production pipeline: no phase after the TabReplacement sub-phase of the preparation
-/// phase receives or returns a tab in the whitespace of the code or between directive tokens, and no phase after the
+/// phase receives or returns a tab in the whitespace of the code, between directive tokens, or in the text of a region, and no phase after the
 /// indentation phase moves anything within its line
 /// </summary>
 [TestClass]
@@ -193,31 +193,59 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the <c>///</c> marker of a documentation comment's continuation line is left to the
-    /// indentation phase, which rewrites that whitespace with spaces when it indents the marker
+    /// Verifies that the first phase replaces a tab in front of the <c>///</c> of a later line of a documentation comment, that no
+    /// phase behind it receives or returns one there, whether the comment documents a declaration or stands behind code and
+    /// documents nothing, and that the indentation phase then places the lines of the comment that documents a declaration
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-019")]
-    public void TabInFrontOfDocumentationContinuationLineIsReplacedByTheIndentationPhase()
+    public void TabInFrontOfALaterDocumentationLineIsReplacedByTheFirstPhase()
     {
-        const string input = "class C\n{\n    /// <summary>\n\t/// a\n    /// </summary>\n    void M()\n    {\n    }\n}";
-        const string expected = "class C\n{\n    /// <summary>\n    /// a\n    /// </summary>\n    void M()\n    {\n    }\n}";
+        const string input = "class C\n{\n    /// <summary>\n\t\t/// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n\t/// two\n        a--;\n    }\n}";
+        const string firstPhaseOutput = "class C\n{\n    /// <summary>\n        /// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n    /// two\n        a--;\n    }\n}";
+        const string expected = "class C\n{\n    /// <summary>\n    /// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n    /// two\n        a--;\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
-            var normalizedInput = NormalizeLineEndings(input, endOfLine);
-            var phases = ObservedPipeline.Run(normalizedInput, endOfLine);
-            var indentationPhase = phases.Single(phase => phase.Name == IndentationPhaseName);
+            var phases = ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine);
 
             Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
                             phases[0].Name,
                             "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
-            Assert.AreEqual(normalizedInput,
+            Assert.AreEqual(NormalizeLineEndings(firstPhaseOutput, endOfLine),
                             phases[0].Output.ToFullString(),
-                            "The first phase should keep the tab in front of the continuation line's marker.");
+                            $"The first phase should write four spaces for every tab in front of a marker under {DescribeLineEnding(endOfLine)} line endings.");
+
+            AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
+
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
-                            indentationPhase.Output.ToFullString(),
-                            $"The indentation phase should rewrite the marker's whitespace with spaces under {DescribeLineEnding(endOfLine)} line endings.");
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the first phase replaces the tabs in the text of every region directive, active and in a branch the build does
+    /// not compile, so no phase behind it receives or returns one there, while the text of another directive keeps its tab
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-019")]
+    [Requirement("FMT-TAB-002")]
+    public void NoPhaseAfterTheFirstSeesATabInTheTextOfARegion()
+    {
+        const string input = "class C\n{\n    #region\tA\tB\t\n\n    int _a;\n\n    #endregion // A\tB\t\n\n#if NEVER\n    #region C\tD\n    #endregion\tE\tF\n#endif\n#warning a\tb\n    int _b;\n}";
+        const string expected = "class C\n{\n    #region A    B\n\n    int _a;\n\n    #endregion // A    B\n\n#if NEVER\n    #region C    D\n    #endregion // C    D\n#endif\n#warning a\tb\n    int _b;\n}";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var phases = ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine);
+
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+
+            AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
+
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
                             phases[^1].Output.ToFullString(),
                             $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
@@ -264,8 +292,8 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Asserts that every phase after the first receives and returns the whitespace of the code and the whitespace between
-    /// directive tokens without a tab
+    /// Asserts that every phase after the first receives and returns the whitespace of the code, the whitespace between
+    /// directive tokens, and the text of a region directive without a tab
     /// </summary>
     /// <param name="phases">The observed phases</param>
     /// <param name="endOfLine">The end-of-line sequence of the run</param>

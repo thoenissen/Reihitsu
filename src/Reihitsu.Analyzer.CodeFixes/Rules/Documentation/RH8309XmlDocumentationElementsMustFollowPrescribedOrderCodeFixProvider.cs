@@ -11,7 +11,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Core;
 
@@ -60,32 +59,30 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     }
 
     /// <summary>
-    /// Gets the reported documentation comment, when it is the first documentation comment of the declaration it
-    /// documents. The fix sorts that comment only: sorting a later comment would have to decide what becomes of the
-    /// blank lines, comments, and directives that separate it from the comments before it
+    /// Gets the reported documentation comment, when no other documentation comment, one that documents nothing included,
+    /// stands in front of it in the leading trivia of the declaration it documents (RH8309-007). Sorting a later comment
+    /// would have to decide what becomes of the blank lines, comments, and directives that separate it from the comments
+    /// before it
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
-    /// <returns>The documentation comment, or <see langword="null"/> when the reported comment is not the first documentation comment of a declaration</returns>
+    /// <returns>The documentation comment, or <see langword="null"/> when another documentation comment stands in front of it</returns>
     private static DocumentationCommentTriviaSyntax GetDocumentationComment(SyntaxNode root, TextSpan diagnosticSpan)
     {
-        var diagnosticNode = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
-        var reportedComment = diagnosticNode.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
-        var declaration = diagnosticNode.AncestorsAndSelf()
-                                        .FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
+        var reportedComment = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true)
+                                  .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
 
-        if (reportedComment == null
-            || declaration == null)
+        if (reportedComment == null)
         {
             return null;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var firstComment = reportedComment.ParentTrivia
+                                          .Token
+                                          .LeadingTrivia
+                                          .FirstOrDefault(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-        return documentationComment != null
-               && documentationComment.ParentTrivia == reportedComment.ParentTrivia
-                   ? documentationComment
-                   : null;
+        return firstComment == reportedComment.ParentTrivia ? reportedComment : null;
     }
 
     /// <summary>
@@ -107,7 +104,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
                 continue;
             }
 
-            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node));
+            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(node);
 
             if (rank != XmlDocumentationElementOrderingUtilities.UnknownElementRank)
             {
@@ -125,6 +122,47 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     }
 
     /// <summary>
+    /// Sorts the blocks of a documentation comment into the canonical order
+    /// </summary>
+    /// <param name="blocks">Blocks in source order (<see cref="GetBlocks"/>)</param>
+    /// <returns>The blocks in the order the fix writes them</returns>
+    private static List<(int Rank, TextSpan Span)> SortBlocks(List<(int Rank, TextSpan Span)> blocks)
+    {
+        // OrderBy is stable, so blocks sharing a rank (such as several <param> tags) keep their original relative order
+        return blocks.OrderBy(static block => block.Rank)
+                     .ToList();
+    }
+
+    /// <summary>
+    /// Determines whether sorting the elements would move an attribute value that runs to the end of the comment
+    /// (RH8309-010). The parser reads a text value with an opening quote and without a closing one that far, so its element
+    /// is the last one of the comment and moves when the last block does. The value takes in the line break that ends a
+    /// <c>///</c> comment, and every element put behind it would become part of it. A typographic quote opens a value too,
+    /// but never closes one; the parser keeps it as skipped text of a missing quote token, so the full span of that
+    /// token tells it from a value with no quote in front of it. A <c>cref</c> value read as a reference and a <c>name</c>
+    /// value read as a name, as that of <c>&lt;param&gt;</c>, are no text values and end on their own line; a <c>cref</c>
+    /// value that starts with a prefix, such as <c>T:</c>, behind a <c>"</c> or <c>'</c> is text
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment with at least one block (<see cref="GetBlocks"/>)</param>
+    /// <returns><see langword="true"/> if the last element has such a value and the fix would move it</returns>
+    private static bool WouldMoveUnclosedAttributeValue(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        if (documentationComment.Content.LastOrDefault() is not XmlEmptyElementSyntax lastElement
+            || lastElement.Attributes.LastOrDefault() is not XmlTextAttributeSyntax
+                                                      {
+                                                          StartQuoteToken.FullSpan.IsEmpty: false,
+                                                          EndQuoteToken.IsMissing: true
+                                                      })
+        {
+            return false;
+        }
+
+        var blocks = GetBlocks(documentationComment);
+
+        return blocks[blocks.Count - 1].Span != SortBlocks(blocks)[blocks.Count - 1].Span;
+    }
+
+    /// <summary>
     /// Builds the text changes which sort the top-level XML documentation elements into their canonical order. The text of
     /// each block (<see cref="GetBlocks"/>), an element with the custom elements behind it, moves as written into the slot
     /// of the block it replaces, so every element keeps its own lines, and the white space, line breaks, and comment
@@ -136,11 +174,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     private static List<TextChange> CreateReorderChanges(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText)
     {
         var blocks = GetBlocks(documentationComment);
-
-        // OrderBy is stable, so blocks sharing a rank (such as several <param> tags) keep their original relative order
-        var orderedBlocks = blocks.OrderBy(static block => block.Rank)
-                                  .ToList();
-
+        var orderedBlocks = SortBlocks(blocks);
         var changes = new List<TextChange>(blocks.Count);
 
         for (var index = 0; index < blocks.Count; index++)
@@ -217,7 +251,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
 
             if (documentationComment == null
                 || DocumentationCommentUtilities.IsWrittenBehindSource(documentationComment.ParentTrivia, sourceText)
-                || CanReorderElements(documentationComment) == false)
+                || CanReorderElements(documentationComment) == false
+                || WouldMoveUnclosedAttributeValue(documentationComment))
             {
                 continue;
             }

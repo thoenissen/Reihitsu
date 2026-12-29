@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -145,6 +148,57 @@ public static class DocumentingCommentUtilities
         }
 
         return firstDocumentingIndex;
+    }
+
+    /// <summary>
+    /// Gets the documentation comments that document the declaration starting with the given token, in source order
+    /// (SHARED-COMMENT-001). The documentation comments of the tree have to be parsed
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns>The documentation comments; empty when the token starts no documentable declaration or none documents it</returns>
+    public static ImmutableArray<DocumentationCommentTriviaSyntax> GetDocumentingComments(SyntaxToken token)
+    {
+        // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
+        if (token.HasLeadingTrivia == false
+            || GetDeclarationStartingWith(token) == null)
+        {
+            return [];
+        }
+
+        var documentingIndex = GetFirstDocumentingIndex(token.LeadingTrivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+        if (documentingIndex < 0)
+        {
+            return [];
+        }
+
+        return token.LeadingTrivia.Skip(documentingIndex)
+                                  .Select(static trivia => trivia.GetStructure())
+                                  .OfType<DocumentationCommentTriviaSyntax>()
+                                  .ToImmutableArray();
+    }
+
+    /// <summary>
+    /// Gets the documentation comments of every declaration of a syntax tree (<see cref="GetDocumentingComments"/>), so
+    /// that the comments that count are looked up once for all comments in front of a declaration
+    /// </summary>
+    /// <param name="root">Root of the tree, whose documentation comments are parsed</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The documentation comments of each documented declaration, in source order</returns>
+    public static IEnumerable<ImmutableArray<DocumentationCommentTriviaSyntax>> GetDocumentingCommentsOfDeclarations(SyntaxNode root,
+                                                                                                                     CancellationToken cancellationToken)
+    {
+        foreach (var token in root.DescendantTokens())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var documentationComments = GetDocumentingComments(token);
+
+            if (documentationComments.IsEmpty == false)
+            {
+                yield return documentationComments;
+            }
+        }
     }
 
     /// <summary>

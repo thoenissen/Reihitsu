@@ -53,25 +53,22 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer : 
         }
 
         var typeParameters = declaration.TypeParameterList.Parameters.ToImmutableArray();
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
         if (typeParameters.IsDefaultOrEmpty
-            || documentationComment == null)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
         var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation))
+        if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation))
         {
             return;
         }
 
-        var documentedTypeParameterNames = XmlDocumentationExpander.GetExpandedElements(expandedDocumentation, "typeparam")
-                                                                   .Select(obj => obj.Attribute("name")?.Value)
-                                                                   .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
-                                                                   .ToImmutableHashSet(StringComparer.Ordinal);
+        var documentedTypeParameterNames = XmlDocumentationExpander.GetDescribedNames(expandedDocumentation, "typeparam");
 
         foreach (var typeParameter in typeParameters.Where(typeParameter => documentedTypeParameterNames.Contains(typeParameter.Identifier.ValueText) == false))
         {

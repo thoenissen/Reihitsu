@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Composition;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,6 +25,15 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider))]
 public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider : ReihitsuCodeFixProviderBase
 {
+    #region Fields
+
+    /// <summary>
+    /// Whether a syntax tree holds a conditional directive, computed once per tree: the batch Fix All registers once per diagnostic
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _conditionalDirectiveVerdicts = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -80,6 +90,63 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
                || text.IndexOf('\u001A') >= 0;
     }
 
+    /// <summary>
+    /// Determines whether a syntax tree holds a conditional directive, reusing the verdict for a tree that was asked before.
+    /// The search does not recurse, because an expression can nest deeper than the stack allows
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the tree holds a conditional directive; otherwise, <see langword="false"/></returns>
+    private static bool HoldsConditionalDirective(SyntaxTree syntaxTree, CancellationToken cancellationToken)
+    {
+        return _conditionalDirectiveVerdicts.GetValue(syntaxTree,
+                                                      tree => new StrongBox<bool>(tree.GetRoot(cancellationToken)
+                                                                                      .DescendantTrivia(static node => node.ContainsDirectives)
+                                                                                      .Any(SyntaxTriviaUtilities.IsConditionalDirective))).Value;
+    }
+
+    /// <summary>
+    /// Determines whether the conversion could change the documentation of a declaration. In the analyzed build, that needs
+    /// a comment that documents a declaration, with an earlier documentation comment in front of it: an ordinary comment in
+    /// its place can detach the earlier one from the declaration, or let it document the declaration again. With a conditional
+    /// directive in the document, another build can read the place of the comment differently, so what the comment documents
+    /// here decides nothing: then XML in the comment, a conditional directive next to it, or an earlier documentation comment
+    /// is enough
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <param name="hasConditionalDirective"><see langword="true"/> if the document holds a conditional directive</param>
+    /// <returns><see langword="true"/> if the conversion could change the documentation of a declaration</returns>
+    private static bool CouldChangeDocumentation(DocumentationCommentTriviaSyntax documentationComment, bool hasConditionalDirective)
+    {
+        var commentTrivia = documentationComment.ParentTrivia;
+
+        if (hasConditionalDirective
+            && (DocumentationAnalysisUtilities.HoldsXml(documentationComment)
+                || commentTrivia.Token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsConditionalDirective)))
+        {
+            return true;
+        }
+
+        return HasEarlierDocumentationComment(commentTrivia)
+               && (hasConditionalDirective
+                   || DocumentingCommentUtilities.IsDocumentingComment(commentTrivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether a <c>/** */</c> comment, or a <c>///</c> comment that holds XML, stands in front of the comment,
+    /// behind the last code in front of it
+    /// </summary>
+    /// <param name="commentTrivia">Documentation comment trivia</param>
+    /// <returns><see langword="true"/> if such a comment stands in front of the comment</returns>
+    private static bool HasEarlierDocumentationComment(SyntaxTrivia commentTrivia)
+    {
+        // With parsed documentation comments, one behind code is leading trivia of the next token as well
+        return commentTrivia.Token.LeadingTrivia.TakeWhile(trivia => trivia != commentTrivia)
+                                                .Any(static trivia => trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+                                                                      || (trivia.GetStructure() is DocumentationCommentTriviaSyntax earlierComment
+                                                                          && DocumentationAnalysisUtilities.HoldsXml(earlierComment)));
+    }
+
     #endregion // Methods
 
     #region CodeFixProvider
@@ -111,6 +178,7 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
         }
 
         var root = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, context.CancellationToken);
+        var hasConditionalDirective = HoldsConditionalDirective(syntaxTree, context.CancellationToken);
 
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
@@ -120,7 +188,8 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
             var documentationComment = trivia.Token.Parent?.AncestorsAndSelf().OfType<DocumentationCommentTriviaSyntax>().FirstOrDefault();
 
             if (documentationComment == null
-                || HasStrayCharacterInFrontOfExterior(documentationComment, sourceText))
+                || HasStrayCharacterInFrontOfExterior(documentationComment, sourceText)
+                || CouldChangeDocumentation(documentationComment, hasConditionalDirective))
             {
                 continue;
             }

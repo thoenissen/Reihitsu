@@ -5,13 +5,13 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ReihitsuCodeFixProviderBase`, `ReportedCommentLineUtilities`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-INDENT-008, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
+| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-PIPE-044, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH5601-005, RH5602-005, RH5604-007, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, RH8402-006, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
 ## Non-goals
 
-- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, and SHARED-FIX-017.
+- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, and SHARED-FIX-018.
 - Whether a fix leaves diagnostics of other rules in the code it changed. It is a known failure class (`squad/failure-classes.md`), not specified behavior; SHARED-FIX-004 only forbids a fix that undoes the fix of another rule.
 - How the formatter's node-level entry points keep the code around their target — FMT-PIPE-010.
 - The line ending a fix writes into a document that has no line break, or whose line breaks already mix line endings.
@@ -206,11 +206,11 @@ The diagnostic is still reported: withholding a fix never removes a report, also
 - **Compile errors.** The first condition compares the result with the code the fix is applied to. One rule states an exception: the RH2004 fix, which adds `public` to an operator or conversion operator, is offered although its result reports CS0056 or CS0057 (inconsistent accessibility) when the operator's signature names a less accessible type, because the input reports CS0558 or CS9308 instead and no accessibility compiles there.
 - **Build configurations.** The first two conditions hold in every build configuration, not only in the one the code is analyzed in: a compile error or a run-time difference that only a build defining, or not defining, a conditional compilation symbol would show counts as well. Examples are a statement in an `#if` branch that the fix moves out of the scope of a local the statement uses, and a statement that the fix moves to the other side of an `#if` branch, so that the code of that branch runs where it did not run before. The fifth condition is one instance of this bullet. SHARED-FIX-012 states the check for a string or a comment whose text another build compiles as code, and the case that check leaves open.
 - **Run time.** The new name or the new accessibility that the fix exists to produce does not count; any other difference in behavior does. The native function that a method binds to is not the new name, even where the binding takes the method's name: renaming an `extern` method or local function declared with `[DllImport]`, or a method declared with `[LibraryImport]`, counts when the attribute names no `EntryPoint`, or names one whose value the rename changes, such as `nameof` of the method itself, because the program then calls another native function. A rename that leaves the `EntryPoint` value unchanged, such as a string literal, keeps the native function and does not count. Likewise, the text that a parameter declared with `[CallerArgumentExpression]` receives is not the new name, even where the attribute names the renamed parameter: a rename that changes which parameter the attribute names, or whether it names one, counts. Reordering the instance fields of a type whose field order sets its layout counts; the instance fields include the backing fields the compiler declares for an auto-property, for a property that uses the `field` keyword, and for an instance field-like event. A type whose field order sets its layout is a struct, which has sequential layout unless it declares `LayoutKind.Auto` or `LayoutKind.Explicit`, and any other type declared with `[StructLayout(LayoutKind.Sequential)]`. Under `LayoutKind.Explicit`, each field's `[FieldOffset]` sets its offset, so the field order sets no layout. A reorder that changes neither a layout nor the order in which code runs does not count.
-- **Comment, directive, disabled, and literal text.** Text that a diagnostic of the fix's own rule reports may change. Two kinds of text change together with a name the fix changes, as part of the rename:
+- **Comment, directive, disabled, and literal text.** Text that a diagnostic of the fix's own rule reports may change, unless it stands on a directive line that FMT-PIPE-044 keeps as written (SHARED-FIX-018). Two kinds of text change together with a name the fix changes, as part of the rename:
   - a name in a documentation comment that binds to a symbol the fix renames, such as a `cref` or a `<param name>`; a word of the comment's text that only reads like the name does not bind to it and stays unchanged;
   - the comment of an `#endregion` that repeats the name of the region the fix renames; an `#endregion` comment that does not repeat that name stays unchanged.
 
-  Layout does not count: the whitespace around a comment or a directive and the indentation of its lines; the whitespace at the end of a directive's line, also where it is part of the directive's message, of a `//` comment on that line, or of the text of one of the directive's tokens, such as a string that is not closed (FMT-CLEAN-011); the whitespace at the end of every line of a comment (FMT-CLEAN-012), and which characters a line break inside a comment consists of (FMT-EOL-003, FMT-EOL-005); the indentation of the lines of disabled text; in a documentation comment, also the `///` exterior and the whitespace and line breaks next to an XML tag; and the indentation of a raw string literal's lines when the literal's value stays the same. The text of a comment or a directive is content, including the whitespace inside its lines and where its lines break, such as between two words of a `//` or `/* */` comment or of a directive's message. Disabled text — the code that an `#if`, `#elif`, or `#else` branch excludes — is content as well, its whitespace and line breaks included, also at the end of its lines. A change to that text counts, and so does a changed value of a literal. Removing a comment, a directive, or disabled text is a change to its text, with one more exception: a fix whose diagnostic reports a whole region on its `#region`, as RH7310 reports an empty region, removes the region's `#endregion` with it. A diagnostic that reports one region directive, as RH7303 does, is not such a report: removing the partner directive that no diagnostic of the rule reports drops a directive.
+  Layout does not count: the whitespace around a comment or a directive and the indentation of its lines; the whitespace at the end of a directive's line, also where it is part of the directive's message, of a `//` comment on that line, or of the text of one of the directive's tokens, such as a string that is not closed (FMT-CLEAN-011); the whitespace at the end of every line of a comment (FMT-CLEAN-012), and which characters a line break inside a comment consists of (FMT-EOL-003, FMT-EOL-005); the indentation of the lines of disabled text; in a documentation comment, also the `///` exterior and the whitespace and line breaks next to an XML tag; and the indentation of a raw string literal's lines when the literal's value stays the same. On the line of a directive that FMT-PIPE-044 keeps as written, which can be text of a literal in another build, no whitespace is layout, neither in front of the `#` nor at the end of the line, and neither is the line break. The text of a comment or a directive is content, including the whitespace inside its lines and where its lines break, such as between two words of a `//` or `/* */` comment or of a directive's message. Disabled text — the code that an `#if`, `#elif`, or `#else` branch excludes — is content as well, its whitespace and line breaks included, also at the end of its lines. A change to that text counts, and so does a changed value of a literal. Removing a comment, a directive, or disabled text is a change to its text, with two more exceptions. A fix whose diagnostic reports a whole region on its `#region`, as RH7310 reports an empty region, removes the region's `#endregion` with it. A diagnostic that reports one region directive, as RH7303 does, is not such a report: removing the partner directive that no diagnostic of the rule reports drops a directive. The RH8402 fix, whose diagnostic marks no text, replaces the whole run of leading comments that RH8402-006 names, also the comments of the run that are no part of the old header.
 - **Comments and directives in place.** A comment stands with the code it is written next to:
   - a comment behind code at the end of its line stands with that code;
   - a comment that starts its line stands with the line of code or the directive line that follows it, when no blank line lies between them.
@@ -913,7 +913,7 @@ The code a fix changes MUST be laid out as the formatter lays it out, in one app
 - **Whitespace in front of the changed code.** The whitespace in front of the changed code on its first line is not part of the changed code, and the fix does not replace it. The changed code is laid out from the column its first token has in the document (FMT-PIPE-017). Changed code that a fix formats within a larger node is laid out as the next bullet states.
 - **Changed code formatted within a larger node.** When a fix formats its changed code together with a larger node around it, as the RH5111 fix formats an enum member in its enum, a parameter in its parameter list, or a variable declarator in its declaration, and the RH3208 fix a local function in the labeled statement whose line it shares, the changed code's first token keeps its line and its column in the document, and the changed code's other lines are laid out as the formatter lays them out from that column (FMT-PIPE-017): a line aligned to an anchor on the first line stays on that anchor. The changed code's leading trivia stays as it stands in the document (FMT-PIPE-018): the blank lines, comments, and directives above it in their columns, a documentation comment written behind the code in front of it, and the whitespace in front of its first token. This holds whether the changed code starts a later line of that node or shares its line with code in front of it, also where formatting the result would move its first token to another column or onto a line of its own. When formatting the result later moves that first token, the trivia above it, or the lines aligned to it, that move is not a difference this requirement counts, as for the whitespace in the bullet above.
 - **A comment next to the changed code.** A comment in front of the changed code's first token or behind its last token is not part of the changed code. When it touches that token, the fix inserts no space there (FMT-PIPE-010), and the comment keeps its own diagnostic and its own fix (RH6025-001). When formatting the result later inserts the space (FMT-SPACE-046), that is not a difference this requirement counts. A comment inside the changed code gets its space like the rest of its layout.
-- **Moved code.** Code that a fix moves to another position or into another block without changing it — a member moved in front of another, a region block moved with its members, the statements a fix wraps into a new block — MUST keep its own layout: its braces, the spacing between its tokens, its line breaks, and the blank lines inside it stay as written, also where formatting the result would change them. Only the indentation of its lines MUST follow its new nesting. For a member or an accessor that a fix moves within its list, and for the statements that the RH7004 fix wraps into a new block, every line of the moved code MUST move by the same number of columns, so that its lines keep their columns relative to each other, also a continuation line that formatting the result would put in another column. That number is the shift of the line of its first token: for a member or an accessor, from the column of its first token to the column of the slot it moves into (SHARED-ORDER-002), which is no shift where both are indented alike, and none for an accessor that swaps places within an accessor list on one line (SHARED-ORDER-009), whose line does not move; for the statements of the RH7004 fix, one indentation level, four columns. For the body that a brace fix wraps, SHARED-BRACE-002 states which lines move: a body on the line of its `if` or `else` is one line, which moves below the new opening brace, and a body below it keeps its lines. A blank line of the moved code — a line that holds only whitespace, outside a string literal, a comment, and disabled text — MUST be written empty and stays a blank line; it neither keeps its column nor moves, and whitespace on it is not a column the shift keeps. Two kinds of line keep their column: a comment line in column 0 — a line that holds no code, only comments and whitespace, and whose first comment starts in column 0, such as a line of code commented out by an editor's comment toggle; each line of a `///` documentation comment is decided on its own marker — and the line of a directive other than `#region` and `#endregion`. Every other line moves: a line that holds code, also where a comment in front of the code starts in column 0, as in `/* x */ Foo();`; a comment line whose first comment starts in another column; and a `#region` or `#endregion` line. RH3004-006 applies the same rule to the lines of the block it moves; a directive line does not arise there, because RH3004-009 withholds that fix for every directive. This holds for every line of the moved code, the lines of a moved member's own leading trivia included: a comment line in column 0 there travels with the member (SHARED-ORDER-002) and keeps column 0. The shift counts every whitespace character at the start of a moved line as one column: a shift to the right writes that many spaces in front of the line, and a shift to the left removes that many whitespace characters from its start. The whitespace at the start of a moved line holds a tab only where RH5601 does not report it (RH5601-002) — in front of the `///` marker of a later line of a documentation comment, or in the text of a raw string literal —, because every other tab withholds the fix (SHARED-FIX-015); such a tab is moved as every other whitespace character. A line that holds fewer whitespace characters in front of its first character than a shift to the left removes cannot move by it; such a move is withheld, as SHARED-ORDER-010 states. For the statements that the RH7004 fix wraps into a new block and the block that the RH3004 fix keeps as the lambda's block body (RH3004-006), a line that starts inside a string literal or a comment that spans lines is classified by the string literals and comments it starts inside that start inside the moved code — the statements that follow the using declaration, and the block the RH3004 fix keeps — and not by a string around the moved code: where the moved code lies inside an interpolation of an interpolated string and a line of it starts inside that interpolation, those fixes are withheld (RH7004-007, RH3004-008); a raw string literal decides for every line inside it, as in FMT-PIPE-035 (*The later lines of a part*), apart from the column such a line moves by. A line that starts inside a raw string literal, also an interpolated or a UTF-8 one — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole — MUST move exactly as the line on which the literal's opening quotes stand moves: by the shift where that line moves, and not at all where that line keeps its column, so that every line of the literal moves by the same number of columns as its opening quotes and the literal stays as written relative to them. The line of the opening quotes is classified as every other line, by what it starts inside: it moves where it holds code and starts inside no string literal and no comment that spans lines, as the line `var t = $@"a{"""` does, whose raw string literal therefore moves although it stands in a hole of a verbatim interpolated string; it keeps its column where it starts inside a verbatim string, an interpolated string that is not raw, or a comment that spans lines, as a line `two */ var t = """` does behind the end of a comment opened on an earlier line, whose raw string literal then keeps every line as written; and it moves as the line of the outer literal's opening quotes moves where it starts inside another raw string literal. Inside a raw string literal, a line does not follow the literal only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, or inside a comment that spans lines, each of which keeps its column; a comment line in column 0 that starts in one of the holes follows the literal as every other line of it does, and does not keep its column as a comment line in column 0 outside a raw string literal does; a line that starts inside a raw string literal nested in a hole follows the innermost raw string literal it starts inside. A line in a hole that starts with `#` is no directive line, since the compiler reads no directive inside an interpolation and reports the `#` as an unexpected character (CS1056): it follows the literal as every other line of it does, and does not keep its column as a directive line does. This differs from FMT-PIPE-035, which moves every line of a raw string literal by the part's shift, only where the literal's opening quotes stand on a line that keeps its column; the layout-only mode and the fixes that use it (SHARED-FIX-013) are not decided here. Where the literal moves, a content line of it that holds only whitespace — any content line, also the first one of an interpolated raw string literal, whose text starts at the start of that line — moves too and loses at most the whitespace it has on a shift to the left, an empty content line, which holds no character, stays empty, and a line that starts in one of its interpolation holes, outside every string literal and comment nested in the hole, and holds only whitespace is a blank line of the code inside the hole: it is written empty, as a blank line of the moved code is. A line that starts inside any other string literal that spans lines — a verbatim string, or an interpolated string that is not raw, in every `$` form, also where the line starts at a hole's `{`, inside a hole, or at the closing quote — or inside a comment that spans lines, and inside no raw string literal nested in it, MUST keep its column and the whitespace in front of it as written, whatever stands behind the string or the comment on that line, also code. A string or a comment moves only with its first line, which is classified as every other line. A line of disabled text is not decided here: RH7004-007 and RH3004-009 withhold those fixes for it. For a member or an accessor that a fix moves, a line inside a string literal or a comment that spans lines, and a line of disabled text, cannot move without changing its content (SHARED-FIX-003), also where it starts at a hole or at the closing quote of an interpolated string; where such a string or comment would have to move with the lines that shift, the fix is withheld, as SHARED-ORDER-010 states. Line breaks the fix creates around the moved code, and those it moves, follow SHARED-FIX-008, which withholds such a move where the moved code holds a line break other than the detected line ending. The separators in front of and behind it, at its old and at its new position, follow SHARED-ORDER-002. Code the fix creates around the moved code, such as the header and the braces of a new block, is laid out as the formatter lays it out. The bullet covers members, accessors, and region blocks that a fix moves, and statements that a fix wraps into a new block, such as the following statements of a `using` declaration (RH7004) or the embedded statement of an `if`, `else`, or loop that a brace fix encloses. It does not cover an expression that a fix turns into a new statement, such as the `return` statement of an expression body converted to a block, which is the node the fix replaces, nor a using block that a fix rewrites, whose group separators are the subject of the using-directive rules. Nor does it cover the parts of a construct that a fix lays out through the formatter and writes back with their own code; SHARED-FIX-013 and FMT-PIPE-035 state how their lines move.
+- **Moved code.** Code that a fix moves to another position or into another block without changing it — a member moved in front of another, a region block moved with its members, the statements a fix wraps into a new block — MUST keep its own layout: its braces, the spacing between its tokens, its line breaks, and the blank lines inside it stay as written, also where formatting the result would change them. Only the indentation of its lines MUST follow its new nesting. For a member or an accessor that a fix moves within its list, and for the statements that the RH7004 fix wraps into a new block, every line of the moved code MUST move by the same number of columns, so that its lines keep their columns relative to each other, also a continuation line that formatting the result would put in another column. That number is the shift of the line of its first token: for a member or an accessor, from the column of its first token to the column of the slot it moves into (SHARED-ORDER-002), which is no shift where both are indented alike, and none for an accessor that swaps places within an accessor list on one line (SHARED-ORDER-009), whose line does not move; for the statements of the RH7004 fix, one indentation level, four columns. For the body that a brace fix wraps, SHARED-BRACE-002 states which lines move: a body on the line of its `if` or `else` is one line, which moves below the new opening brace, and a body below it keeps its lines. A blank line of the moved code — a line that holds only whitespace, outside a string literal, a comment, and disabled text — MUST be written empty and stays a blank line; it neither keeps its column nor moves, and whitespace on it is not a column the shift keeps. Three kinds of line keep their column: a comment line in column 0 — a line that holds no code, only comments and whitespace, and whose first comment starts in column 0, such as a line of code commented out by an editor's comment toggle; each line of a `///` documentation comment is decided on its own marker —, the line of a directive other than `#region` and `#endregion`, and a `#region` or `#endregion` line that FMT-PIPE-044 keeps as written, because it can be text of a string in another build, wherever in the document the opening of the string stands. Every other line moves: a line that holds code, also where a comment in front of the code starts in column 0, as in `/* x */ Foo();`; a comment line whose first comment starts in another column; and every other `#region` or `#endregion` line. RH3004-006 applies the same rule to the lines of the block it moves; a directive line does not arise there, because RH3004-009 withholds that fix for every directive. This holds for every line of the moved code, the lines of a moved member's own leading trivia included: a comment line in column 0 there travels with the member (SHARED-ORDER-002) and keeps column 0. The shift counts every whitespace character at the start of a moved line as one column: a shift to the right writes that many spaces in front of the line, and a shift to the left removes that many whitespace characters from its start. The whitespace at the start of a moved line holds a tab only where RH5601 does not report it (RH5601-002), such as in the text of a raw string literal, because every other tab withholds the fix (SHARED-FIX-015); such a tab is moved as every other whitespace character. A line that holds fewer whitespace characters in front of its first character than a shift to the left removes cannot move by it; such a move is withheld, as SHARED-ORDER-010 states. For the statements that the RH7004 fix wraps into a new block and the block that the RH3004 fix keeps as the lambda's block body (RH3004-006), a line that starts inside a string literal or a comment that spans lines is classified by the string literals and comments it starts inside that start inside the moved code — the statements that follow the using declaration, and the block the RH3004 fix keeps — and not by a string around the moved code: where the moved code lies inside an interpolation of an interpolated string and a line of it starts inside that interpolation, those fixes are withheld (RH7004-007, RH3004-008); a raw string literal decides for every line inside it, as in FMT-PIPE-035 (*The later lines of a part*), apart from the column such a line moves by. A line that starts inside a raw string literal, also an interpolated or a UTF-8 one — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole — MUST move exactly as the line on which the literal's opening quotes stand moves: by the shift where that line moves, and not at all where that line keeps its column, so that every line of the literal moves by the same number of columns as its opening quotes and the literal stays as written relative to them. The line of the opening quotes is classified as every other line, by what it starts inside: it moves where it holds code and starts inside no string literal and no comment that spans lines, as the line `var t = $@"a{"""` does, whose raw string literal therefore moves although it stands in a hole of a verbatim interpolated string; it keeps its column where it starts inside a verbatim string, an interpolated string that is not raw, or a comment that spans lines, as a line `two */ var t = """` does behind the end of a comment opened on an earlier line, whose raw string literal then keeps every line as written; and it moves as the line of the outer literal's opening quotes moves where it starts inside another raw string literal. Inside a raw string literal, a line does not follow the literal only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, or inside a comment that spans lines, each of which keeps its column; a comment line in column 0 that starts in one of the holes follows the literal as every other line of it does, and does not keep its column as a comment line in column 0 outside a raw string literal does; a line that starts inside a raw string literal nested in a hole follows the innermost raw string literal it starts inside. A line in a hole that starts with `#` is no directive line, since the compiler reads no directive inside an interpolation and reports the `#` as an unexpected character (CS1056): it follows the literal as every other line of it does, and does not keep its column as a directive line does. This differs from FMT-PIPE-035, which moves every line of a raw string literal by the part's shift, only where the literal's opening quotes stand on a line that keeps its column; the layout-only mode and the fixes that use it (SHARED-FIX-013) are not decided here. Where the literal moves, a content line of it that holds only whitespace — any content line, also the first one of an interpolated raw string literal, whose text starts at the start of that line — moves too and loses at most the whitespace it has on a shift to the left, an empty content line, which holds no character, stays empty, and a line that starts in one of its interpolation holes, outside every string literal and comment nested in the hole, and holds only whitespace is a blank line of the code inside the hole: it is written empty, as a blank line of the moved code is. A line that starts inside any other string literal that spans lines — a verbatim string, or an interpolated string that is not raw, in every `$` form, also where the line starts at a hole's `{`, inside a hole, or at the closing quote — or inside a comment that spans lines, and inside no raw string literal nested in it, MUST keep its column and the whitespace in front of it as written, whatever stands behind the string or the comment on that line, also code. A string or a comment moves only with its first line, which is classified as every other line. A line of disabled text is not decided here: RH7004-007 and RH3004-009 withhold those fixes for it. For a member or an accessor that a fix moves, a line inside a string literal or a comment that spans lines, and a line of disabled text, cannot move without changing its content (SHARED-FIX-003), also where it starts at a hole or at the closing quote of an interpolated string; where such a string or comment would have to move with the lines that shift, the fix is withheld, as SHARED-ORDER-010 states. Line breaks the fix creates around the moved code, and those it moves, follow SHARED-FIX-008, which withholds such a move where the moved code holds a line break other than the detected line ending. The separators in front of and behind it, at its old and at its new position, follow SHARED-ORDER-002. Code the fix creates around the moved code, such as the header and the braces of a new block, is laid out as the formatter lays it out. The bullet covers members, accessors, and region blocks that a fix moves, and statements that a fix wraps into a new block, such as the following statements of a `using` declaration (RH7004) or the embedded statement of an `if`, `else`, or loop that a brace fix encloses. It does not cover an expression that a fix turns into a new statement, such as the `return` statement of an expression body converted to a block, which is the node the fix replaces, nor a using block that a fix rewrites, whose group separators are the subject of the using-directive rules. Nor does it cover the parts of a construct that a fix lays out through the formatter and writes back with their own code; SHARED-FIX-013 and FMT-PIPE-035 state how their lines move.
 - **Shared line.** When the member a fix changes shares its line with another member of the same member list after the fix, the changed member MUST get its own line and the other member MUST start on the next line; the lines the fix edits are laid out as the formatter lays them out. When the other member comes first on the line, the changed member starts on the next line. Around a member that has its line to itself after the fix, the line breaks and blank lines stay as SHARED-FIX-006 states. The closing brace of the member list, where it stands behind the changed member, is separated as *The closing brace of the list* below states. The conditions below decide this for the fixes the first of them names, and not the member list around it; the spec of a rule may state its own handling for its fix, as SHARED-ATTR-026 does for the attribute-placement fixes and RH7101-004 for the fix that splits a field declaration. They are stated here once, and the specs of the fixes refer to them:
   - *The fixes it applies to.* The bullet applies to the fixes of RH2001, RH3202, RH3203, RH3205, RH3206, RH3207, RH3209, RH3210, RH5110, RH5113, RH5401, RH5404, RH5408, and RH5412 to RH5419, and to the fix of RH5111 where the code it changes is a property declaration; these are the fixes that lay out the member. It applies to no other fix: under every other fix, the members on the changed member's lines and the closing brace behind it MUST stay where they are, also where they share a line with it, unless the rule's spec states its own handling, as SHARED-ATTR-026 and RH7101-004 do. As explanation only, the fixes that keep the shared line include the spacing fixes, such as those of RH6023 and RH6024, which change the whitespace in a gap; a rename, such as the RH4106 fix, which changes the text of a token; the RH5111 fix on a variable declarator of a field or on an enum member, which it lays out within a larger node (*Changed code formatted within a larger node*); the fixes of RH5105, RH5106, RH5107, and RH5109, which change the line breaks of a parameter list; and the RH7105 fix, which reorders modifiers. The RH3208 fix lays out a local function, which is no member.
   - *Sharing a line.* Two members share a line across the gap between them — the trivia between the last token of the one and the first token of the other — when both tokens stand on one line of the text: no line break lies in the gap, also none inside the text of a comment. The gap may be empty or hold whitespace and comments; whatever it holds, a gap on one line is separated. Only a token of another member of the same list counts on the other side of the gap: a separator of the list, such as the comma between two enum members, belongs to no member. This bullet decides the gaps on one line of the text and leaves a gap whose only line break lies inside the text of a multi-line comment unspecified; for it, SHARED-GETONLY-008 withholds the RH3209 and RH3210 fixes.
@@ -2023,6 +2023,156 @@ class C
 
 The line `/* x */ s.Flush();` holds code, so it is not a comment line: it moves four columns to the right with the other statements.
 
+Example — a region line that can be text of a string in another build, for RH7004: `_s` holds an `@"`, so FMT-PIPE-044 keeps the region lines, and they keep their column:
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    void M()
+    {
+        {|RH7004:using|} var s = new MemoryStream();
+#if NEVER
+        #region   Later
+        #endregion
+#endif
+        s.Flush();
+    }
+}
+```
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+#if NEVER
+        #region   Later
+        #endregion
+#endif
+            s.Flush();
+        }
+    }
+}
+```
+
+On the other side, with `"C"` in place of `@"C:\temp"`, the disabled text holds no opening, and the region lines move with the statements:
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = "C";
+#endif
+
+    void M()
+    {
+        {|RH7004:using|} var s = new MemoryStream();
+#if NEVER
+        #region   Later
+        #endregion
+#endif
+        s.Flush();
+    }
+}
+```
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = "C";
+#endif
+
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+#if NEVER
+            #region   Later
+            #endregion
+#endif
+            s.Flush();
+        }
+    }
+}
+```
+
+Example — the same for an accessor that moves to the left, for RH7107; the region lines keep column 16, while the lines of the `get` accessor move four columns:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    int _a;
+
+    public int A
+    {
+        set
+        {
+            _a = value;
+        }
+            {|RH7107:get|}
+            {
+#if NEVER
+                #region   Later
+                #endregion
+#endif
+                return _a;
+            }
+    }
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    int _a;
+
+    public int A
+    {
+        get
+        {
+#if NEVER
+                #region   Later
+                #endregion
+#endif
+            return _a;
+        }
+        set
+        {
+            _a = value;
+        }
+    }
+}
+```
+
+The RH7108 fix does the same with an `add` accessor that it moves in front of `remove`.
+
 Example — the continuation line of a moved member keeps its column, for RH7109:
 
 ```csharp
@@ -2067,7 +2217,7 @@ class C
 
 Where a rule's spec names the construct its fix lays out and that construct's parts under this requirement, the fix MUST lay out the construct as `FormatNodeInDocumentAsync` lays it out in its layout-only mode, with the construct as the target and those parts as its parts (FMT-PIPE-035). Each part then keeps its own code, apart from the line breaks a join removes inside it, and moves as one piece with its first token, apart from a later line laid out from a token that a join moves, which keeps its offset to that token (FMT-PIPE-035), and the construct's own tokens and the gaps around the parts are laid out as the formatter lays out the construct around the parts as they are kept. The lines above each part — the comment, documentation-comment, and directive lines on their own lines between the line in front of the part and the part's first line — stay with the part: they keep their text, apart from the whitespace at the end of a comment's line, and move with it (FMT-PIPE-037), unless the rule's spec states that the formatter lays them out, as RH5303-005 and RH5304-004 do. In particular:
 
-- **A tab in a string or a comment.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold the fix, wherever it stands, also in front of a later line of a part, in front of a line above a part, or in front of a part's first token on that token's line (SHARED-FIX-015). It counts as one column, as every whitespace character does, so the fix MUST lay out the construct as it does with a space in place of the tab. The tab itself stays where the layout-only mode keeps the text it stands in as written — inside a comment, apart from the end of its lines (FMT-CLEAN-012), or a literal, and in front of a line that keeps its column, such as a later line of a verbatim string, a later line of a comment that spans lines other than a `///` comment, and a line of disabled text (FMT-PIPE-035, FMT-PIPE-037). It is written as a space where the formatter writes the whitespace it stands in: in the indentation that the compiler strips from a raw string literal (FMT-RAW-010), wherever in the construct the literal stands and also where it does not move, and in front of the `///` marker of a later line of a documentation comment (FMT-INDENT-008).
+- **A tab in a string or a comment.** A tab that RH5601 does not report (RH5601-002, RH5601-005) MUST NOT withhold the fix, wherever it stands, also in front of a later line of a part, in front of a line above a part, or in front of a part's first token on that token's line (SHARED-FIX-015). It counts as one column, as every whitespace character does, so the fix MUST lay out the construct as it does with a space in place of the tab. The tab itself stays where the layout-only mode keeps the text it stands in as written — inside a comment, apart from the end of its lines (FMT-CLEAN-012), or a literal, and in front of a line that keeps its column, such as a later line of a verbatim string, a later line of a comment that spans lines other than a `///` comment, a line of disabled text, and a directive line that FMT-PIPE-044 keeps (FMT-PIPE-035, FMT-PIPE-037). It is written as a space where the formatter writes the whitespace it stands in: in the indentation that the compiler strips from a raw string literal (FMT-RAW-010), wherever in the construct the literal stands and also where it does not move.
 - **Line endings.** A line break a part keeps gets the document's line ending, as SHARED-FIX-008 states for a line break a fix keeps in the code it changes.
 - **Nested constructs.** A construct inside a part that the same rule reports keeps its code with the part, apart from the line breaks a join removes inside it (FMT-PIPE-035). Where it is still reported after one application of the fix to the outer construct, it stays as written until its own fix runs; a Fix All corrects both in one application (SHARED-FIX-002).
 
@@ -2408,13 +2558,12 @@ class C
 }
 ```
 
-Example — `→` marks a tab. A tab in front of a later line of a documentation comment above a member, for RH5404. The tab counts as one column, so the three markers line up:
+Example — `→` marks a tab. A tab in front of a later line of a `/* */` comment above a member, for RH5404. The line is the comment's text and stays as written:
 
 ```csharp
 class {|RH5404:K|} { int _a;
- /// <summary>
-→/// x
- /// </summary>
+ /* a
+→b */
  int _b; }
 ```
 
@@ -2422,16 +2571,15 @@ class {|RH5404:K|} { int _a;
 class K
 {
     int _a;
-    /// <summary>
-    /// x
-    /// </summary>
+    /* a
+→b */
     int _b;
 }
 ```
 
 ### SHARED-FIX-008 — A fix keeps the document's line ending
 
-A code fix MUST write the line ending FMT-PIPE-007 detects for the document: every line break the fix creates or keeps in the code it changes MUST be that line ending. The code it changes is the span the fix replaces, rewrites, or moves, its trailing trivia included; a line break the fix keeps in that span, such as one inside code it moves (SHARED-FIX-007), keeps its position and gets that line ending. A line break outside that span, such as the one that ends the line of a change that ends within the line, is not in the scope of the fix and is not covered by this requirement. In a document whose line breaks are CRLF, as in one whose line breaks are LF, the detected line ending is the one the document already uses. A lone `\r` counts as `\n` in that detection, so in a document whose line breaks are all a lone `\r`, every line break the fix creates or keeps in the code it changes MUST be `\n`. A line break inside a literal or inside disabled text — the code that an `#if`, `#elif`, or `#else` branch excludes — is content under SHARED-FIX-003 and stays as it is, also in the code the fix changes. A line break inside a `/* */` comment in code that the fix formats through the formatter gets the detected line ending like one of the code (FMT-EOL-005); in code that a fix changes without the formatter, it stays as it is. Which line breaks count when deciding which line ending the document uses, FMT-PIPE-007 states: those inside a comment do, also where the fix does not change them, those inside a literal do not, and those inside disabled text do unless FMT-PIPE-043 keeps the text because it can hold a string that spans lines. The line break that ends a line of disabled text is inside it, that of its last line included. The line break that ends a directive's line is not, also between two pieces of disabled text: it is a line break of the code, so it counts in that detection wherever it stands in the document, and it gets the detected line ending where it lies in the code the fix changes.
+A code fix MUST write the line ending FMT-PIPE-007 detects for the document: every line break the fix creates or keeps in the code it changes MUST be that line ending. The code it changes is the span the fix replaces, rewrites, or moves, its trailing trivia included; a line break the fix keeps in that span, such as one inside code it moves (SHARED-FIX-007), keeps its position and gets that line ending. A line break outside that span, such as the one that ends the line of a change that ends within the line, is not in the scope of the fix and is not covered by this requirement. In a document whose line breaks are CRLF, as in one whose line breaks are LF, the detected line ending is the one the document already uses. A lone `\r` counts as `\n` in that detection, so in a document whose line breaks are all a lone `\r`, every line break the fix creates or keeps in the code it changes MUST be `\n`. A line break inside a literal or inside disabled text — the code that an `#if`, `#elif`, or `#else` branch excludes — is content under SHARED-FIX-003 and stays as it is, also in the code the fix changes, and so does the line break that ends a directive line FMT-PIPE-044 keeps. A line break inside a `/* */` comment in code that the fix formats through the formatter gets the detected line ending like one of the code (FMT-EOL-005); in code that a fix changes without the formatter, it stays as it is. Which line breaks count when deciding which line ending the document uses, FMT-PIPE-007 states: those inside a comment do, also where the fix does not change them, those inside a literal do not, and those inside disabled text do unless FMT-PIPE-043 keeps the text because it can hold a string that spans lines. The line break that ends a line of disabled text is inside it, that of its last line included. The line break that ends a directive's line is not, also between two pieces of disabled text: it is a line break of the code, so it counts in that detection wherever it stands in the document, and it gets the detected line ending where it lies in the code the fix changes, unless FMT-PIPE-044 keeps the directive's line as written: it then neither counts nor changes.
 
 A fix that moves code as SHARED-FIX-007 (*Moved code*) states without laying it out through the formatter — a member or an accessor move of the ordering rules (SHARED-ORDER-009), the RH7004 fix, the block-body path of the RH3004 fix, the brace fixes of SHARED-BRACE-002, and the RH7309 fix, which moves region blocks (RH7309-007) — MUST write every line break it creates, such as the line breaks around the braces of a new block, as the detected line ending, never as the line break of a nearby line. It MUST NOT be offered when the code it moves or rewrites holds any line break other than the detected line ending, also one inside a literal, inside the text of a comment, or inside disabled text. The diagnostic is still reported. In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so such a fix is withheld wherever the code it moves or rewrites holds a line break; a swap of accessors within one line (SHARED-ORDER-009) moves no line break and is still offered. A document whose line breaks are all LF, or all CRLF, keeps these fixes.
 
@@ -2557,6 +2705,53 @@ class C
 ```
 
 is reported, and no code fix is offered. With every line break CRLF, the field moves in front of `_a`, and every line break of the result is CRLF. The same holds for the RH7004 fix where a moved statement holds an LF line break in a CRLF document, and for every such move in a document whose line breaks are all a lone `\r`.
+
+Example — directive lines that can be text of a string in another build, for RH5103: the eight `\r\n` that end the directive lines and the one behind the `@"` do not count (FMT-PIPE-007), so the document's line ending is `\n`, and the fix writes it:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#region B␍
+#endregion // B␍
+";
+#endif
+    void M(int a, int b)
+    {
+        a++; {|RH5103:b++;|}
+    }
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#region B␍
+#endregion // B␍
+";
+#endif
+    void M(int a, int b)
+    {
+        a++;
+        b++;
+    }
+}
+```
 
 ### SHARED-FIX-009 — A fix does not work out another build configuration
 
@@ -2694,13 +2889,13 @@ A code fix MUST NOT be offered when the document of its diagnostic holds a tab t
 - **Where the tab stands.** It does not matter where in the document the tab stands: on a line the fix changes, on another line, or in another member.
 - **Every fix but one.** This holds for the code fix of every rule, whatever the fix writes, a rename and the removal of whitespace included. The one exception is the code fix of RH5601 itself. No other fix is excepted.
 - **RH5601 turned off.** A tab counts wherever RH5601 would report it if the rule were on. That the rule is turned off for the project, that a `#pragma warning disable RH5601` covers the tab, or that a `[SuppressMessage]` suppresses the diagnostic does not matter.
-- **A tab RH5601 does not report.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold a fix, wherever it stands. The one exception is the RH5202 fix, for which RH5202-008 states a condition of its own. As explanation only: RH5601 does not report a tab in the text of a literal, in a comment, in front of the `///` of a later line of a documentation comment, or in disabled text, but it does report one on the line of a preprocessor directive, a comment behind the directive, a region name, and the message of a `#warning` included, so such a tab withholds the fixes.
+- **A tab RH5601 does not report.** A tab that RH5601 does not report (RH5601-002, RH5601-005) MUST NOT withhold a fix, wherever it stands. The one exception is the RH5202 fix, for which RH5202-008 states a condition of its own. As explanation only: RH5601 does not report a tab in the text of a literal, in the text of a comment, or in disabled text, but it does report one in front of the `///` of a documentation comment's line, a later line included, one between the words of a preprocessor directive or in front of its comment, and one in the text of a `#region` or `#endregion`, so such a tab withholds the fixes; it does not report one in the text of any other directive, such as the comment behind a `#pragma`, the message of a `#warning`, or the text behind `#:`, and none on a directive line that can be text of a string in another build (RH5601-005).
 - **Other documents the fix changes.** Only the document of the diagnostic decides. A tab in another document that the fix changes, such as one in which a rename changes a use of the name, MUST NOT withhold the fix, and the fix leaves that tab as written.
 - **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose document holds such a tab, whether it applies fixes it registers one by one or applies them to the document without registering them, and corrects the other diagnostics in its scope as usual. The fix of a diagnostic in another document still changes a document that holds such a tab, as the previous bullet states.
 
 The fix MUST decide this when it registers, before it offers an action, and by RH5601's definition of a reported tab, not by a definition of its own.
 
-Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. A comment on a directive's line is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
+Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. The same holds for the text of a directive other than `#region` and `#endregion`: no rule reports the tab and no fix replaces it, so a withheld fix would leave the user a tab to find by hand. A region's name is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there but a reference it has to qualify, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
 
 In the examples, `→` marks a tab.
 
@@ -2808,7 +3003,34 @@ class C
 }
 ```
 
-Example — a comment on the line of a directive, for RH5103:
+Example — a tab in front of a later line of a documentation comment, for RH8304:
+
+```csharp
+class C
+{
+    /// <summary>
+→/// Stops</summary>{|RH8304:<remarks>Remarks</remarks>|}
+    void N()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered, because RH5601 reports the tab. After the RH5601 fix has replaced it, the RH8304 fix is offered and gives
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Stops</summary>
+    /// <remarks>Remarks</remarks>
+    void N()
+    {
+    }
+}
+```
+
+Example — the text behind an `#endregion`, for RH5103:
 
 ```csharp
 class C
@@ -2824,9 +3046,11 @@ class C
 }
 ```
 
-is reported, and no code fix is offered, because RH5601 reports the tab. The other side: with the tab in a comment that is on no directive's line, the fix is offered:
+is reported, and no code fix is offered, because RH5601 reports the tab. The other side: with the tabs in a comment behind the code, in a comment behind a directive, and in the message of a `#warning`, the fix is offered, and the tabs stay:
 
 ```csharp
+#pragma warning disable CS1591 // c→d
+#warning e→f
 class C
 {
     #region A // B
@@ -2841,6 +3065,8 @@ class C
 ```
 
 ```csharp
+#pragma warning disable CS1591 // c→d
+#warning e→f
 class C
 {
     #region A // B
@@ -2854,6 +3080,58 @@ class C
     #endregion // A
 }
 ```
+
+Example — a tab in a region name that can be text of a string in another build, for RH5103. RH5601 does not report it (RH5601-005), so the fix is offered, and the tab stays:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#region A→B
+#endregion // A→B
+";
+#endif
+
+    void M(int a, int b)
+    {
+        a++; {|RH5103:b++;|}
+    }
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#region A→B
+#endregion // A→B
+";
+#endif
+
+    void M(int a, int b)
+    {
+        a++;
+        b++;
+    }
+}
+```
+
+Example — a tab between the words of a directive, for RH5103:
+
+```csharp
+#pragma warning→disable CS1591
+class C
+{
+    void M(int a, int b)
+    {
+        a++; {|RH5103:b++;|}
+    }
+}
+```
+
+is reported, and no code fix is offered, because RH5601 reports the tab.
 
 Example — a tab in another document that the fix changes, for RH4109. The first document holds the diagnostic, the second only a use of the field:
 
@@ -2901,9 +3179,9 @@ When a code fix starts a line it writes with a copy of the whitespace at the sta
 
 The whitespace a fix copies holds a tab only where the line begins inside a comment or a string literal that starts on an earlier line, because every other tab withholds the fix (SHARED-FIX-015). A tab that a fix leaves where it stands, or moves with the line it stands on (SHARED-FIX-007, *Moved code*), is no copy, and this requirement does not cover it.
 
-RH5601 does not report a tab in front of the `///` of a later line of a documentation comment (RH5601-002), so a tab copied there is copied as written, and the new line starts as the line it is copied from does. This decides the `///` lines that the fixes of RH8304, RH8305, and RH8307 write below another line of the comment. A tab copied in front of the first line of a documentation comment, as by the RH8303 fix, stands in the code and becomes a space.
+A tab in front of the `///` of a documentation comment's line is one RH5601 reports, on the first line and on a later one alike (RH5601-001). So it becomes a space in the copy that the RH8303 fix writes in front of the first line of a comment, and in the copy that the RH8304 fix writes in front of a new line of one.
 
-Why: On the line it is copied from, such a tab is part of a comment or a string, which RH5601 does not report; in the copy it would be code, which RH5601 reports. The fix would write what another rule reports, and no other fix would be offered in the file until RH5601's fix has run, not even the same fix for the next diagnostic (SHARED-FIX-015). One space counts the tab as one column, as every whitespace character counts, so the copy has the width the fix gives it for a line that starts with spaces. In front of a later `///` line, the copied tab is not reported and withholds no other fix, so it gives no reason to depart from the line above. The maintainer decided both.
+Why: On the line it is copied from, such a tab is part of a comment or a string, which RH5601 does not report; in the copy it would be code, which RH5601 reports. The fix would write what another rule reports, and no other fix would be offered in the file until RH5601's fix has run, not even the same fix for the next diagnostic (SHARED-FIX-015). One space counts the tab as one column, as every whitespace character counts, so the copy has the width the fix gives it for a line that starts with spaces. The maintainer decided this.
 
 Example — `→` marks a tab. The block opens on a line that begins inside a verbatim string, for RH5103, applied to both diagnostics:
 
@@ -2939,13 +3217,13 @@ class C
 
 Both statements start behind five spaces: one for the tab, and the four of one indentation level (SHARED-STMT-007). With a space in place of the tab in the string, the fix gives the same.
 
-Example — `→` marks a tab. The new line is a later line of a documentation comment, for RH8304, and repeats the tab:
+Example — `→` marks a tab. The documentation comment starts on a line that begins inside a delimited comment, for RH8304. The new `///` line starts with one space for the tab:
 
 ```csharp
 class C
 {
-    /// <summary>
-→/// Stops</summary>{|RH8304:<remarks>Remarks</remarks>|}
+    /* a
+→*/ /// <summary>S</summary>{|RH8304:<remarks>R</remarks>|}
     void N()
     {
     }
@@ -2955,9 +3233,9 @@ class C
 ```csharp
 class C
 {
-    /// <summary>
-→/// Stops</summary>
-→/// <remarks>Remarks</remarks>
+    /* a
+→*/ /// <summary>S</summary>
+ /// <remarks>R</remarks>
     void N()
     {
     }
@@ -3424,6 +3702,227 @@ class B
 ```
 
 With `return count; // current` in the first document, no code fix is offered, although the comment does not stand on the line of the diagnostic.
+
+### SHARED-FIX-018 — No fix changes a directive line that can be text of a string in another build
+
+A code fix MUST NOT be offered when it would change or remove a directive line that the formatter keeps as written under FMT-PIPE-044: the line of an inactive directive in a document whose disabled text holds the opening of a string that can span lines. The diagnostic is still reported. In particular:
+
+- **Which lines.** Exactly the lines FMT-PIPE-044 keeps count, by its definition and not by a definition of the fix's own, with the opening looked for in the whole document that holds the line. The line of an active directive, such as the `#if` and `#endif` of the uncompiled branch itself, and the line of an inactive directive in a document without an opening MUST NOT withhold a fix under this requirement.
+- **The result decides.** A fix changes such a line unless its result holds the line with every character as written, from the first character through the line break that ends it, on a line of its own. What happens to that line itself decides, never another line with the same text, and neither where the diagnostic stands nor what in the fix makes the change matters.
+- **A diagnostic on such a line.** The fix of a diagnostic that stands on such a line corrects it by changing or removing that line, so it is withheld, whatever it writes there: another name, a removed comment, or a removed region. As explanation only: the rules with a code fix found to report such a line are RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310; RH5601, RH5602, and RH5604 do not report it (RH5601-005, RH5602-005, RH5604-007).
+- **A diagnostic elsewhere.** A fix that formats or moves the code around such a line leaves the line as written, its column included (FMT-PIPE-044, SHARED-FIX-007), so the line does not withhold it. Neither does a tab on the line (SHARED-FIX-015). A fix whose result changes the line all the same is withheld. As explanation only: a rename does so where the renamer has to qualify a reference, because the new name alone would refer to another symbol there. It lays out the reference it qualifies, and with it the directive lines between the reference and the token in front of it. A rename whose result leaves every such line as written is offered.
+- **Other documents the fix changes.** Such a line counts in every document the fix changes, not only in the document of the diagnostic, unlike a tab (SHARED-FIX-015) and a comment (SHARED-FIX-017). Whether a line is such a line is decided by the document it stands in, so an opening in one document says nothing about the lines of another.
+- **Other requirements about renames.** Where another requirement states that a reference the renamer qualifies does not withhold a fix, it states only its own conditions. This requirement applies in addition.
+- **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose own fix this requirement withholds, and corrects the other diagnostics in its scope as usual.
+
+The fix MUST decide this when it registers, before it offers an action.
+
+Why: In the build that compiles the branch, the line can be text of a string, and changing or removing it would change the string's value (SHARED-FIX-003, *Build configurations*). Whether it is can only be found by reading the text as a compiler would, so the fix refuses on the same condition as the formatter. The condition is stated once for every fix, because it depends on the line and not on what a rule writes there, and a rule that reports directives later follows it without a requirement of its own. The result decides, because the place of the diagnostic does not show what a fix changes: whether the renamer qualifies a reference, and what it lays out then, is the renamer's own determination. A changed string is a defect in whichever document it stands, and the user who asks for a rename does not see the other documents it changes, so a line there counts as well. The price is that ordinary directives in the uncompiled code of such a document are corrected by hand. The diagnostic stays, because what it says, such as that a region's name should start with a capital letter, is still worth telling the author.
+
+Example — five rules report ordinary directives in the uncompiled code of a file with an opening:
+
+```csharp
+class C
+{
+#if NEVER
+    {|RH7302:#region fields|}
+    string _s = @"C:\temp";
+    #endregion // fields
+
+    {|RH7306:#region Members implementation|}
+    int _b;
+    {|RH7306:#endregion // Members implementation|}
+
+    {|RH7310:#region Empty|}
+    #endregion // Empty
+
+#pragma warning disable X {|RH3201://|}
+#endif
+
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+#if NEVER
+        {|RH7303:#region Names|}
+        var s = @"C:\temp";
+        {|RH7303:#endregion // Names|}
+#endif
+        M();
+    }
+}
+```
+
+are reported, and no code fix is offered for any of them. The same holds where the lines stand inside the string.
+
+Example — an opening keeps the region in the uncompiled branch, and the fix corrects the one in compiled code, also with Fix All, for RH7302:
+
+```csharp
+class C
+{
+#if NEVER
+    {|RH7302:#region fields|}
+    string _s = @"C:\temp";
+    #endregion // fields
+#endif
+
+    {|RH7302:#region more|}
+    int _a;
+    #endregion // more
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    {|RH7302:#region fields|}
+    string _s = @"C:\temp";
+    #endregion // fields
+#endif
+
+    #region More
+    int _a;
+    #endregion // More
+}
+```
+
+Example — the other side: `"C"` is no opening, so both are corrected:
+
+```csharp
+class C
+{
+#if NEVER
+    {|RH7302:#region fields|}
+    string _s = "C";
+    #endregion // fields
+#endif
+
+    {|RH7302:#region more|}
+    int _a;
+    #endregion // more
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    #region Fields
+    string _s = "C";
+    #endregion // Fields
+#endif
+
+    #region More
+    int _a;
+    #endregion // More
+}
+```
+
+Example — a diagnostic elsewhere, for RH4002. In `C`, the name `Order` alone would refer to the nested class, so the renamer writes `global::Order` and lays out the lines in front of it:
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+
+class {|RH4002:order|}
+{
+}
+```
+
+is reported, and no code fix is offered: the result would hold the `#pragma` line without the two spaces in front of it.
+
+Example — the other side: without the nested class, the renamer only replaces the name, and the fix is offered:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+
+class {|RH4002:order|}
+{
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    Order _value;
+}
+
+class Order
+{
+}
+```
+
+Example — the line stands in another document, for RH4002. The first document holds the diagnostic, the second only a use of the class:
+
+```csharp
+class {|RH4002:order|}
+{
+}
+```
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+```
+
+is reported, and no code fix is offered, although the first document holds no directive. Without the nested class `Order` in the second document, the fix is offered; it renames the class to `Order` in both documents and leaves the `#pragma` line as written:
+
+```csharp
+class Order
+{
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    Order _value;
+}
+```
 
 ### SHARED-FIX-010 — A fix whose formatting the formatter refuses is withheld
 

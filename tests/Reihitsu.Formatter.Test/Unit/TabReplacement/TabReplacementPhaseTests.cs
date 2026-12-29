@@ -85,15 +85,30 @@ public class TabReplacementPhaseTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a tab between <c>#region</c> and its description becomes four spaces in the first phase, while a tab
-    /// inside the description, inside the <c>#endregion</c> comment, and inside a <c>#warning</c> message is kept
+    /// Verifies that a tab between <c>#region</c> and its description, inside the description, and inside the text of the
+    /// <c>#endregion</c> becomes four spaces in the first phase, while a tab inside a <c>#warning</c> message is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
-    public void TabBetweenRegionKeywordAndDescriptionIsReplacedAndTabsInsideFreeTextAreKept()
+    public void TabsInRegionTextAreReplacedAndTabInsideWarningMessageIsKept()
     {
         const string input = "class C\n{\n    #region\tBaz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n\n#warning keep\tthis\n    int y;\n}";
-        const string expected = "class C\n{\n    #region    Baz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n\n#warning keep\tthis\n    int y;\n}";
+        const string expected = "class C\n{\n    #region    Baz    qux\n\n    int z;\n\n    #endregion // Baz    qux\n\n#warning keep\tthis\n    int y;\n}";
+
+        AssertFirstPhaseResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab at the end of a region's text becomes four spaces in the first phase, so the region phase receives no
+    /// tab there
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-PIPE-019")]
+    public void TabAtTheEndOfRegionTextBecomesFourSpaces()
+    {
+        const string input = "class C\n{\n    #region Na\t\n\n    int z;\n\n    #endregion // Na\t\n}";
+        const string expected = "class C\n{\n    #region Na    \n\n    int z;\n\n    #endregion // Na    \n}";
 
         AssertFirstPhaseResult(input, expected);
     }
@@ -153,14 +168,44 @@ public class TabReplacementPhaseTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the whitespace in front of the <c>///</c> marker of a documentation comment's continuation line is not
-    /// replaced by the first phase
+    /// Verifies the spec example: tabs in front of the <c>///</c> of a later line of a comment that documents a declaration become
+    /// four spaces each in the first phase, as in front of the first line, while a tab behind the marker is kept
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-TAB-003")]
+    public void TabsInFrontOfALaterDocumentationLineBecomeFourSpacesEach()
+    {
+        const string input = "class C\n{\n\t/// <summary>\n\t\t/// Doc.\tb\n \t ///\tc\n    /// </summary>\n    int _a;\n}";
+        const string expected = "class C\n{\n    /// <summary>\n        /// Doc.\tb\n      ///\tc\n    /// </summary>\n    int _a;\n}";
+
+        AssertFirstPhaseResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a tab in front of the <c>///</c> of a later line of a comment that starts behind code and
+    /// documents nothing becomes four spaces in the first phase, and the tab in its text is kept
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-TAB-003")]
+    public void TabInFrontOfALaterLineOfACommentBehindCodeBecomesFourSpaces()
+    {
+        const string input = "class C\n{\n    void M(int a)\n    {\n        a++; /// one\n\t/// two\tthree\n        a--;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a)\n    {\n        a++; /// one\n    /// two\tthree\n        a--;\n    }\n}";
+
+        AssertFirstPhaseResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later line of a <c>/* */</c> and of a <c>/** */</c> comment is text of the comment and is
+    /// kept by the first phase, on lines of its own and behind code, also where the line starts with three slashes
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-003")]
-    public void TabInFrontOfDocumentationCommentContinuationLineIsKept()
+    public void TabInFrontOfALaterLineOfADelimitedCommentIsKept()
     {
-        const string input = "class C\n{\n    /// <summary>\n\t/// a\n    /// </summary>\n    void M()\n    {\n    }\n}";
+        const string input = "class C\n{\n    /** <summary>\n\t * a\n\t/// b\n\t</summary> */\n    int _a; /* c\n\t/// d */\n\n    void M(int a)\n    {\n        a++; /** e\n\tf */\n        a--;\n    }\n}";
 
         AssertFirstPhaseResult(input, input);
     }

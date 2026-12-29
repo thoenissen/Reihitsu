@@ -1506,6 +1506,36 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a label behind the <c>//</c> of a description is recognized, because a label is split at its slashes, and
+    /// that the message names the whole description
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-002")]
+    [Requirement("RH7308-001")]
+    public async Task LabelBehindSlashesIsRecognized()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Methods
+
+                                    int {|#0:_a|};
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion // // Methods
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("// Methods", "method declarations")));
+    }
+
     #endregion // Tests
 
     #region Methods

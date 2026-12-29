@@ -407,7 +407,7 @@ internal static class ConfigurationManager
             return;
         }
 
-        if (IsSupportedCopyrightHeader(copyrightConfiguration.CopyrightText) == false)
+        if (CopyrightHeaderTemplateResolver.IsCommentHeader(CopyrightHeaderTemplateResolver.ResolveHeader(copyrightConfiguration)) == false)
         {
             errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
                                              copyrightSectionSpan));
@@ -426,33 +426,6 @@ internal static class ConfigurationManager
                                                  copyrightSectionSpan));
             }
         }
-    }
-
-    /// <summary>
-    /// Determines whether a copyright header uses a supported comment style
-    /// </summary>
-    /// <param name="copyrightText">Copyright text</param>
-    /// <returns><see langword="true"/> when the header uses line or block comments; otherwise <see langword="false"/></returns>
-    private static bool IsSupportedCopyrightHeader(string copyrightText)
-    {
-        if (string.IsNullOrWhiteSpace(copyrightText))
-        {
-            return false;
-        }
-
-        var normalizedText = copyrightText.Replace("\r\n", "\n")
-                                          .Replace('\r', '\n')
-                                          .Trim();
-
-        if (normalizedText.StartsWith("//", StringComparison.Ordinal))
-        {
-            var lines = normalizedText.Split('\n');
-
-            return Array.TrueForAll(lines, currentLine => currentLine.StartsWith("//", StringComparison.Ordinal));
-        }
-
-        return normalizedText.StartsWith("/*", StringComparison.Ordinal)
-               && normalizedText.EndsWith("*/", StringComparison.Ordinal);
     }
 
     /// <summary>

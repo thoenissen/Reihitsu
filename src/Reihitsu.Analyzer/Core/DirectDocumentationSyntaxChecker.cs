@@ -29,7 +29,7 @@ internal static class DirectDocumentationSyntaxChecker
     #region Methods
 
     /// <summary>
-    /// Gets the XML documentation comment for the declaration
+    /// Gets the first XML documentation comment that documents the declaration
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <returns>The documentation comment, when present</returns>
@@ -39,16 +39,24 @@ internal static class DirectDocumentationSyntaxChecker
     }
 
     /// <summary>
-    /// Gets every XML documentation comment in the leading trivia of the declaration, in source order
+    /// Gets every XML documentation comment that documents the declaration, in source order
+    /// (<see cref="DocumentingCommentUtilities.GetDocumentingComments"/>)
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <returns>The documentation comments; empty when the declaration has none</returns>
     internal static ImmutableArray<DocumentationCommentTriviaSyntax> GetDocumentationComments(SyntaxNode declaration)
     {
-        return declaration.GetLeadingTrivia()
-                          .Select(obj => obj.GetStructure())
-                          .OfType<DocumentationCommentTriviaSyntax>()
-                          .ToImmutableArray();
+        return DocumentingCommentUtilities.GetDocumentingComments(declaration.GetFirstToken());
+    }
+
+    /// <summary>
+    /// Determines whether the declaration has a documentation comment
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <returns><see langword="true"/> if at least one comment documents the declaration</returns>
+    internal static bool HasDocumentationComment(SyntaxNode declaration)
+    {
+        return GetDocumentationComments(declaration).IsEmpty == false;
     }
 
     /// <summary>
@@ -67,7 +75,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// comment or nested in another element, in source order
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns>The matching nodes</returns>
     /// <remarks>
     /// This skips anything inside a <c>&lt;code&gt;</c> or <c>&lt;example&gt;</c> sample, where a tag illustrates
@@ -77,93 +85,146 @@ internal static class DirectDocumentationSyntaxChecker
     /// descended into, so no tag needs a walk over its ancestors and the time does not grow with the nesting depth
     /// of each tag
     /// </remarks>
-    internal static ImmutableArray<XmlNodeSyntax> GetDocumentingTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
+    internal static IEnumerable<XmlNodeSyntax> GetDocumentingTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
-        if (documentationComment == null)
-        {
-            return [];
-        }
-
-        return documentationComment.DescendantNodes(static obj => IsSample(obj) == false)
-                                   .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
-                                   .Cast<XmlNodeSyntax>()
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
-                                                               tagName,
-                                                               StringComparison.OrdinalIgnoreCase))
-                                   .ToImmutableArray();
+        return GetNestedTags(documentationComment, tagName, static (element, _) => IsSample(element));
     }
 
     /// <summary>
-    /// Gets the XML nodes with the specified tag name. Top-level nodes win; when the documentation comment has no
-    /// top-level match the search falls back to nested nodes, including content inside samples
+    /// Determines whether a documentation comment of the declaration holds the specified tag at any depth, samples included
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
+    /// <returns><see langword="true"/> if the tag exists</returns>
+    internal static bool HasNestedTag(SyntaxNode declaration, string tagName)
+    {
+        return GetDocumentationComments(declaration).Any(comment => GetNestedTags(comment, tagName, static (_, _) => false).Any());
+    }
+
+    /// <summary>
+    /// Gets the XML nodes with the specified tag name in any letter case and with or without a namespace. Top-level nodes
+    /// win; when the documentation comment has no top-level match the search falls back to nested nodes, including content
+    /// inside samples
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
     /// <param name="tagName">Tag name</param>
     /// <returns>Matching nodes</returns>
     internal static ImmutableArray<XmlNodeSyntax> GetTagsIncludingNested(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
-        var directNodes = GetDirectTags(documentationComment, tagName);
-
-        if (directNodes.Length > 0)
+        bool HasLocalName(XmlNodeSyntax node)
         {
-            return directNodes;
+            return string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(node), tagName, StringComparison.OrdinalIgnoreCase);
         }
 
-        if (documentationComment == null)
-        {
-            return [];
-        }
+        var directNodes = documentationComment.Content
+                                              .Where(HasLocalName)
+                                              .ToImmutableArray();
 
-        return documentationComment.DescendantNodes()
-                                   .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
-                                   .Cast<XmlNodeSyntax>()
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
-                                                               tagName,
-                                                               StringComparison.OrdinalIgnoreCase))
-                                   .ToImmutableArray();
+        return directNodes.IsEmpty
+                   ? documentationComment.DescendantNodes()
+                                         .OfType<XmlNodeSyntax>()
+                                         .Where(HasLocalName)
+                                         .ToImmutableArray()
+                   : directNodes;
     }
 
     /// <summary>
     /// Gets the top-level XML nodes with the specified tag name in source order
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns>Matching top-level nodes</returns>
-    internal static ImmutableArray<XmlNodeSyntax> GetDirectTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
+    internal static IEnumerable<XmlNodeSyntax> GetDirectTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
-        if (documentationComment == null)
-        {
-            return [];
-        }
-
         return documentationComment.Content
-                                   .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
-                                                               tagName,
-                                                               StringComparison.OrdinalIgnoreCase))
-                                   .ToImmutableArray();
+                                   .Where(node => XmlDocumentationElementOrderingUtilities.GetDocumentationTagName(node, false) == tagName);
     }
 
     /// <summary>
-    /// Determines whether the documentation contains a top-level tag
+    /// Gets the top-level XML nodes with the specified tag name in all documentation comments of the declaration, as if the
+    /// comments were one (SHARED-DOC-027)
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
+    /// <returns>Matching top-level nodes in source order</returns>
+    internal static ImmutableArray<XmlNodeSyntax> GetDirectTags(SyntaxNode declaration, string tagName)
+    {
+        return GetDocumentationComments(declaration).SelectMany(comment => GetDirectTags(comment, tagName))
+                                                    .ToImmutableArray();
+    }
+
+    /// <summary>
+    /// Gets the XML nodes at any depth, in source order, each with the name by which it is a documentation element. The nodes
+    /// are visited from the outside to the inside, and the namespace an element puts its content in is handed down, so that no
+    /// element reads its ancestors again. The pending nodes are kept in a stack instead of the call stack, because their
+    /// nesting depth is not limited
+    /// </summary>
+    /// <param name="content">Content of a documentation comment, or of an element that lies in no default XML namespace</param>
+    /// <param name="isSkipped">Determines from an element and its name whether its content is left out</param>
+    /// <returns>The nodes; the name is <see langword="null"/> for a node that is no element or belongs to an XML namespace</returns>
+    internal static IEnumerable<(XmlNodeSyntax Node, string TagName)> GetNestedNodes(SyntaxList<XmlNodeSyntax> content,
+                                                                                     Func<XmlElementSyntax, string, bool> isSkipped)
+    {
+        var pendingNodes = new Stack<(XmlNodeSyntax Node, bool IsParentInNamespace)>();
+
+        PushContent(pendingNodes, content, false);
+
+        while (pendingNodes.Count > 0)
+        {
+            var (node, isParentInNamespace) = pendingNodes.Pop();
+            var tagName = XmlDocumentationElementOrderingUtilities.GetDocumentationTagName(node, isParentInNamespace);
+
+            yield return (node, tagName);
+
+            if (node is XmlElementSyntax element
+                && isSkipped(element, tagName) == false)
+            {
+                PushContent(pendingNodes,
+                            element.Content,
+                            DocumentationCommentUtilities.IsInDefaultNamespace(element, isParentInNamespace));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the XML nodes with the specified tag name at any depth, in source order
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name</param>
-    /// <returns><see langword="true"/> if the top-level tag exists</returns>
-    internal static bool HasDirectTag(DocumentationCommentTriviaSyntax documentationComment, string tagName)
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
+    /// <param name="isSkipped">Determines from an element and its name whether its content is left out</param>
+    /// <returns>Matching nodes</returns>
+    private static IEnumerable<XmlNodeSyntax> GetNestedTags(DocumentationCommentTriviaSyntax documentationComment,
+                                                            string tagName,
+                                                            Func<XmlElementSyntax, string, bool> isSkipped)
     {
-        return GetDirectTags(documentationComment, tagName).Length > 0;
+        return GetNestedNodes(documentationComment.Content, isSkipped).Where(nested => nested.TagName == tagName)
+                                                                      .Select(static nested => nested.Node);
     }
 
     /// <summary>
-    /// Determines whether the node is a code or example sample
+    /// Adds the nodes of an XML content to the pending nodes, so that the first one is taken next
     /// </summary>
-    /// <param name="node">Node</param>
-    /// <returns><see langword="true"/> if the content of the node illustrates usage instead of documenting the member</returns>
-    private static bool IsSample(SyntaxNode node)
+    /// <param name="pendingNodes">Pending nodes</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInNamespace">Whether the content lies in a default XML namespace</param>
+    private static void PushContent(Stack<(XmlNodeSyntax Node, bool IsParentInNamespace)> pendingNodes,
+                                    SyntaxList<XmlNodeSyntax> content,
+                                    bool isInNamespace)
     {
-        return node is XmlElementSyntax element
-               && _sampleTagNames.Contains(XmlDocumentationElementOrderingUtilities.GetTagName(element));
+        foreach (var node in Enumerable.Reverse(content))
+        {
+            pendingNodes.Push((node, isInNamespace));
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the element is a code or example sample
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if the content of the element illustrates usage instead of documenting the member</returns>
+    private static bool IsSample(XmlElementSyntax element)
+    {
+        return _sampleTagNames.Contains(XmlDocumentationElementOrderingUtilities.GetTagName(element));
     }
 
     #endregion // Methods

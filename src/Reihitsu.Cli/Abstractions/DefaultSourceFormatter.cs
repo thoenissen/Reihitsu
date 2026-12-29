@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 
 using Reihitsu.Formatter;
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Cli.Abstractions;
@@ -15,9 +16,20 @@ internal sealed class DefaultSourceFormatter : ISourceFormatter
     /// <inheritdoc/>
     public FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken)
     {
-        return maximumLineLength == null
-                   ? ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: cancellationToken)
-                   : ReihitsuFormatter.FormatSyntaxTree(syntaxTree, maximumLineLength.Value, cancellationToken: cancellationToken);
+        return ReihitsuFormatter.FormatSyntaxTree(syntaxTree,
+                                                  maximumLineLength ?? FormattingContext.DefaultMaximumLineLength,
+                                                  cancellationToken: cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public FormattingResult<SyntaxTree> FormatNotGeneratedSyntaxTree(SyntaxTree syntaxTree,
+                                                                     int? maximumLineLength,
+                                                                     CancellationToken cancellationToken)
+    {
+        return ReihitsuFormatter.FormatSyntaxTree(syntaxTree,
+                                                  maximumLineLength ?? FormattingContext.DefaultMaximumLineLength,
+                                                  isNotGenerated: true,
+                                                  cancellationToken: cancellationToken);
     }
 
     /// <inheritdoc/>
