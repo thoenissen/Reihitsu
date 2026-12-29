@@ -7,7 +7,16 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (questions 1 to 6 of `01-spec-author.md`): the recommended option each — 1A, 2A, 3A, 4A, 5A, 6B.
+
+- 1A: every query gets one clause per line, whatever its length and number of clauses, nested queries included.
+- 2A: a query over several lines gets one clause per line.
+- 3A: on a line that is too long, the clauses have their own lines first; a clause is wrapped inside only when its own line is still too long.
+- 4A: the `into` of a query continuation stands on the line on which the `group` or `select` clause ends; the clause behind its name starts a new line.
+- 5A: no clause is broken inside an interpolated string; line breaks written between clauses there stay.
+- 6B: a query in a tuple or a `for` header gets one clause per line as well, with the tuple or the header one part per line.
+
+Follow-up questions of this run: the maintainer decided in advance that they are answered by their recommendation. The run does not stop for them; each one is recorded here with its input, options, and the recommended option taken, and listed in the PR's `Review notes` as input and output. This covers questions with a recommendation about this run's work; it accepts no safety-rail defect and no failed check.
 
 ## Decisions taken
 
@@ -21,6 +30,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: spec author, `shape question` (`01-spec-author.md`).
-- Waiting for the maintainer: first batch of output questions, 1 to 6 of `01-spec-author.md`, asked with the labels and recommendations of that file (1A, 2A, 3A, 4A, 5A, 6B).
-- Next: record the answers above, then continue the spec author for the full draft (it is large: fresh agent when its cache is cold).
+- Last step finished: batch 1 answered.
+- Next: spec author, full draft (`02-spec-author.md`), then skeptic.
