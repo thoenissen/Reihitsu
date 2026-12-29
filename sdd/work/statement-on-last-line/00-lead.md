@@ -10,11 +10,11 @@
 
 ## State
 
-- Last step: spec author handed over a shape question (`01-spec-author.md`). Asked the maintainer as batch 1; waiting. Next: continue the spec author with the answer for the full draft.
+- Last step: spec author handed over a shape question (`01-spec-author.md`). Batch 1 answered. Next: spec author's full draft (continued), then the skeptic.
 
 ## Maintainer answers
 
-- Batch 1, question 1 (statement behind the last statement of the previous switch section; options A, B, C in `01-spec-author.md`): open.
+- Batch 1, question 1 (statement behind the last statement of the previous switch section; options A, B, C in `01-spec-author.md`): answered as recommended, option A. A statement is compared only with the statements of its own section; the first statement of a section is not reported behind the previous section's last statement.
 
 ## Decisions taken
 
