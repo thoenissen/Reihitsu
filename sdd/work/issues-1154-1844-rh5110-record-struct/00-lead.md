@@ -28,6 +28,10 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | How RH5110-001 names what it covers | By its cause (the declaration owns constraint clauses), with the kinds as explanation | RH5108-001 does so; a list misses the next kind | The skeptic enumerated every owner kind: the record struct is the only one missing, so both wordings give the same reports | pending |
+| 2 | Skeptic | Kind list repeated in the `Why:` of FMT-BREAK-023 | Replace it by a pointer to RH5110-001 | One statement of the rule | `Why:` text only | pending |
+| 3 | Skeptic | The same `Why:` is false behind the closing line of a multi-line comment (FMT-UNSUP-026) | Correct it in this run | The run edits that sentence | `Why:` text only | pending |
+| 4 | Skeptic | Rule page edit asked by thoenissen/Reihitsu#1844 | Dropped | The page names no declaration kinds and stays true | The page does not change | none |
 
 ## Follow-up candidates
 
@@ -35,4 +39,4 @@ _None yet._
 
 ## State
 
-Spec author done (`3ebe427`); one output question open. Next step: skeptic, then ask the output question.
+Spec author (`3ebe427`) and skeptic (`48670d6`, proceed) done. Waiting for the maintainer's answer to output question 1 (`01-spec-author.md`). Then: spec author carries out the answer and decisions 1 to 3 and sets the change doc to `Accepted`; then the test implementer.
