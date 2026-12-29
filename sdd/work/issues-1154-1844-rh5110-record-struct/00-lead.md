@@ -39,4 +39,4 @@ _None yet._
 
 ## State
 
-Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Next step: implementer (`05`), then cleaner (`06`).
+Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Next step: cleaner (`06`), then spec checker (`07`).
