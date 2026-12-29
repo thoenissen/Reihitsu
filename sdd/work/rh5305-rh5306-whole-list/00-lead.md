@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** wait for the maintainer's answer to question 1, then spawn the spec author.
+- **Next step:** wait for the maintainer's answer to question 2, then spawn the spec author.
 
 ## Intake check (main at d5716cb)
 
@@ -29,7 +29,9 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
 
 ## Maintainer answers
 
-1. Is a list pattern with a comment reported by RH5306? Open.
+1. Is a list pattern with a comment reported by RH5306? Answered: all four shapes asked are reported (a comment inside on its own line; behind an inner pattern; behind `]`; on its own line between `is` and `[`). This replaces answer 9 of `comment-that-documents-nothing.md`. The fix stays offered for the first; the fourth gets no fix, because the comment does not belong at that place and another rule should report it. The comment behind `]` is an invalid comment as well.
+   - Existing rules checked: RH5049 reports the comment between `is` and `[`; RH5104 reports the one behind `]`, and RH5041 too inside a declarator. No new rule is needed.
+2. Boundary of the withheld fix (confirmation of the rule in answer 1). Open.
 
 ## Decisions taken
 
