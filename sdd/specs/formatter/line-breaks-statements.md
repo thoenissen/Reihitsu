@@ -290,7 +290,7 @@ Status: Retired — the maintainer decided that a comment behind the condition o
 
 ### FMT-BREAK-006 — One statement per line
 
-Every statement in a block or a switch section that follows another statement of the same list MUST start its own line. A comment that trailed the previous statement MUST stay on that statement's line. An empty statement (`;`) and the statement next to it MUST be left as written, unless a requirement of FMT-BLANK asks for a blank line between the two (FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005): then the second of them MUST start its own line too, and the blank-line phase, which runs after this phase, adds only the blank line. The first statement of a block starts its line behind the opening brace (FMT-BREAK-002), and the first statement of a switch section behind the section's labels (FMT-BREAK-035).
+Every statement that follows another statement of the same list — the statements of a block, the statements of a switch section, or the top-level statements of a file — MUST start its own line. A comment that trailed the previous statement MUST stay on that statement's line. An empty statement (`;`) and the statement next to it MUST be left as written, unless a requirement of FMT-BLANK asks for a blank line between the two (FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005): then the second of them MUST start its own line too, and the blank-line phase, which runs after this phase, adds only the blank line. The first statement of a block starts its line behind the opening brace (FMT-BREAK-002), and the first statement of a switch section behind the section's labels (FMT-BREAK-035), and the first top-level statement starts its line as every member of the compilation unit does (FMT-BREAK-007).
 
 No statement stands behind the closing `*/` of a comment that spans several lines, on that comment's last line: the formatter refuses such an input (FMT-UNSUP-026). A `/** */` comment written behind code documents nothing in front of a statement and stays behind that code (FMT-DOC-003), as a `/* */` comment does (FMT-DOC-014).
 
@@ -322,6 +322,26 @@ class C
         ; Foo();
     }
 }
+```
+
+Example — top-level statements:
+
+```csharp
+using System;
+
+Console.WriteLine("a"); Console.WriteLine("b");
+Console.WriteLine("c"); /* d */ Console.WriteLine("e");
+; Console.WriteLine("f");
+```
+
+```csharp
+using System;
+
+Console.WriteLine("a");
+Console.WriteLine("b");
+Console.WriteLine("c"); /* d */
+Console.WriteLine("e");
+; Console.WriteLine("f");
 ```
 
 Where a statement rule asks for a blank line between an empty statement and its neighbour, the two are split, in a block and in a switch section alike, and the blank-line phase adds the blank line in the same run:

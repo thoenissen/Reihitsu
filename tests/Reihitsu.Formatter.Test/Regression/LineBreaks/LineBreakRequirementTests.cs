@@ -153,6 +153,36 @@ public class LineBreakRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the FMT-BREAK-006 example for top-level statements: statements sharing a line are split, a comment
+    /// trailing the previous one stays on its line, and an empty statement keeps its neighbor on its line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    public void SpecExampleTopLevelStatementsSharingALineAreSplit()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             Console.WriteLine("a"); Console.WriteLine("b");
+                             Console.WriteLine("c"); /* d */ Console.WriteLine("e");
+                             ; Console.WriteLine("f");
+                             """;
+        const string expected = """
+                                using System;
+
+                                Console.WriteLine("a");
+                                Console.WriteLine("b");
+                                Console.WriteLine("c"); /* d */
+                                Console.WriteLine("e");
+                                ; Console.WriteLine("f");
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that the braces of a switch statement, of a switch section's block, and of a
     /// switch expression start their own lines
     /// </summary>
