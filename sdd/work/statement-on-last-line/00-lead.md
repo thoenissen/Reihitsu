@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: repair round 1, spec author (b710b3b). Next: fresh spec checker on the repair, then auditor and validator.
+- Last step: spec checker (b832c5e), consistent; Release build green on the head. Next: full audit, then the validator.
 
 ## Maintainer answers
 
