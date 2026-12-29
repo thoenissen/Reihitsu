@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: batch 2 answered. Next: spec-author follow-up (answers, skeptic corrections 1 to 3, `Status: Accepted`), then the test implementer.
+- Last step: spec-author follow-up (25aace1), change doc accepted. Next: test implementer, then implementer.
 
 ## Maintainer answers
 
@@ -22,10 +22,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | When are the skeptic's spec corrections written? | With the answers of batch 2, as one spec-author follow-up | Correction 1 depends on question 1, and one role gets one worklist | The corrections change only `Why:` texts, a spec's list of exceptions, and one claim of the change doc | follows |
-| 2 | Skeptic | Are the skeptic's corrections 2 and 3 taken? | Yes: `Why:` of RH5103-005 and of SHARED-STMT-007 | The stated reasons are false for named inputs | Spec wording only | follows |
-| 3 | Skeptic | Correction 1: does SHARED-DIAG-010 name RH5103 as an exception? | Yes, with RH3102 as the reason, referred to from RH5103-001 | The answer to batch 2, question 1 reports a shape the formatter keeps | The maintainer's answer decides the output | follows |
-| 4 | Spec author | Is the change doc accepted? | Yes, once the follow-up is written | Every visible change is covered by thoenissen/Reihitsu#1116 or by the answers of batches 1 and 2 | As stated | follows |
+| 1 | Skeptic | When are the skeptic's spec corrections written? | With the answers of batch 2, as one spec-author follow-up | Correction 1 depends on question 1, and one role gets one worklist | The corrections change only `Why:` texts, a spec's list of exceptions, and one claim of the change doc | 25aace1 |
+| 2 | Skeptic | Are the skeptic's corrections 2 and 3 taken? | Yes: `Why:` of RH5103-005 and of SHARED-STMT-007 | The stated reasons are false for named inputs | Spec wording only | 25aace1 |
+| 3 | Skeptic | Correction 1: does SHARED-DIAG-010 name RH5103 as an exception? | Yes, with RH3102 as the reason, referred to from RH5103-001 | The answer to batch 2, question 1 reports a shape the formatter keeps | The maintainer's answer decides the output | 25aace1 |
+| 4 | Spec author | Is the change doc accepted? | Yes, once the follow-up is written | Every visible change is covered by thoenissen/Reihitsu#1116 or by the answers of batches 1 and 2 | As stated | 25aace1 |
 
 ## Follow-up candidates
 
