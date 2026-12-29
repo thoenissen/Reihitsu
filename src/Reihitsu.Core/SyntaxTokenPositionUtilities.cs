@@ -38,6 +38,29 @@ public static class SyntaxTokenPositionUtilities
     }
 
     /// <summary>
+    /// Gets the token under which the braces of an anonymous function's block stand (FMT-INDENT-028, FMT-INDENT-031): the
+    /// <c>async</c> keyword of an async function, otherwise the parameter of a simple lambda, the opening parenthesis of a
+    /// parenthesized lambda's parameter list, or the <c>delegate</c> keyword of an anonymous method. What stands in front of
+    /// that token, such as a <c>static</c> modifier or a lambda's return type, does not count
+    /// </summary>
+    /// <param name="anonymousFunction">The lambda or anonymous method</param>
+    /// <returns>The anchor token</returns>
+    public static SyntaxToken GetBlockAnchorToken(AnonymousFunctionExpressionSyntax anonymousFunction)
+    {
+        if (anonymousFunction.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
+        {
+            return anonymousFunction.AsyncKeyword;
+        }
+
+        return anonymousFunction switch
+               {
+                   SimpleLambdaExpressionSyntax lambda => lambda.Parameter.Identifier,
+                   ParenthesizedLambdaExpressionSyntax lambda => lambda.ParameterList.OpenParenToken,
+                   _ => ((AnonymousMethodExpressionSyntax)anonymousFunction).DelegateKeyword
+               };
+    }
+
+    /// <summary>
     /// Gets the labeled statement whose label is the first label on the line on which a statement's first token stands
     /// (FMT-PIPE-041); the label itself is that labeled statement's identifier. The labeled statements
     /// around the statement are walked outward while the colon of each stands on the line of the first token of the
