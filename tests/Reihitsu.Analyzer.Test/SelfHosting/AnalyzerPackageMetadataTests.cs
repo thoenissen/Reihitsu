@@ -36,6 +36,7 @@ public class AnalyzerPackageMetadataTests
                                                                                               "RH5111",
                                                                                               "RH5113",
                                                                                               "RH5205",
+                                                                                              "RH5207",
                                                                                               "RH7110",
                                                                                               "RH7205",
                                                                                               "RH7207",

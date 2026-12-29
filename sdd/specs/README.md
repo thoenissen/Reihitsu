@@ -222,6 +222,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5204.md](analyzer/RH5204.md) | RH5204 | `RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer`, `RH5204IndentationMustUseFourSpacesPerScopeLevelCodeFixProvider` |
 | [analyzer/RH5205.md](analyzer/RH5205.md) | RH5205 | `RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer`, `RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider` |
 | [analyzer/RH5206.md](analyzer/RH5206.md) | RH5206 | `RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzer`, `RH5206SwitchExpressionBracesShouldBeAnchoredCodeFixProvider` |
+| [analyzer/RH5207.md](analyzer/RH5207.md) | RH5207 | `RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzer`, `RH5207AnonymousMethodOpeningBraceShouldBeAlignedCodeFixProvider` |
 | [analyzer/RH5301.md](analyzer/RH5301.md) | RH5301 | `RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer`, `RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider` |
 | [analyzer/RH5302.md](analyzer/RH5302.md) | RH5302 | `RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzer`, `RH5302LogicalExpressionsShouldBeFormattedCorrectlyCodeFixProvider` |
 | [analyzer/RH5303.md](analyzer/RH5303.md) | RH5303 | `RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer`, `RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvider` |

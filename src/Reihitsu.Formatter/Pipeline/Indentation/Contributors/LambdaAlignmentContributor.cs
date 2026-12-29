@@ -1,115 +1,27 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Contributors;
 
 /// <summary>
-/// Aligns the block body of lambda expressions so that the opening brace aligns
-/// to the lambda's anchor token. The anchor is determined as follows:
-/// <list type="bullet">
-/// <item><description>Async lambda: the <c>async</c> keyword</description></item>
-/// <item><description>Parenthesized lambda: the <c>(</c> token</description></item>
-/// <item><description>Simple lambda: the parameter identifier</description></item>
-/// </list>
-/// The block of an anonymous method is aligned the same way wherever the anonymous method stands, to the <c>async</c>
-/// keyword of an async anonymous method and otherwise to the <c>delegate</c> keyword (FMT-INDENT-031)
+/// Aligns the block of a lambda or an anonymous method, wherever it stands, so that its opening brace stands under the anchor
+/// token of the lambda or anonymous method, which <see cref="SyntaxTokenPositionUtilities.GetBlockAnchorToken"/> decides
+/// (FMT-INDENT-028, FMT-INDENT-031)
 /// </summary>
 internal sealed class LambdaAlignmentContributor : ILayoutContributor
 {
-    #region Methods
-
-    /// <summary>
-    /// Gets the anchor token for a simple lambda expression.
-    /// For async lambdas, the anchor is the <c>async</c> keyword;
-    /// otherwise, it is the parameter identifier
-    /// </summary>
-    /// <param name="lambda">The simple lambda expression</param>
-    /// <returns>The anchor token</returns>
-    private static SyntaxToken GetAnchorToken(SimpleLambdaExpressionSyntax lambda)
-    {
-        if (lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
-        {
-            return lambda.AsyncKeyword;
-        }
-
-        return lambda.Parameter.Identifier;
-    }
-
-    /// <summary>
-    /// Gets the anchor token for a parenthesized lambda expression.
-    /// For async lambdas, the anchor is the <c>async</c> keyword;
-    /// otherwise, it is the open parenthesis of the parameter list
-    /// </summary>
-    /// <param name="lambda">The parenthesized lambda expression</param>
-    /// <returns>The anchor token</returns>
-    private static SyntaxToken GetAnchorToken(ParenthesizedLambdaExpressionSyntax lambda)
-    {
-        if (lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
-        {
-            return lambda.AsyncKeyword;
-        }
-
-        return lambda.ParameterList.OpenParenToken;
-    }
-
-    /// <summary>
-    /// Gets the anchor token for an anonymous method expression.
-    /// For async anonymous methods, the anchor is the <c>async</c> keyword;
-    /// otherwise, it is the <c>delegate</c> keyword, also behind a <c>static</c> modifier
-    /// </summary>
-    /// <param name="anonymousMethod">The anonymous method expression</param>
-    /// <returns>The anchor token</returns>
-    private static SyntaxToken GetAnchorToken(AnonymousMethodExpressionSyntax anonymousMethod)
-    {
-        if (anonymousMethod.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
-        {
-            return anonymousMethod.AsyncKeyword;
-        }
-
-        return anonymousMethod.DelegateKeyword;
-    }
-
-    #endregion // Methods
-
     #region ILayoutContributor
 
     /// <inheritdoc/>
     public void Contribute(SyntaxNode node, LayoutModel model, FormattingContext context)
     {
-        BlockSyntax block;
-        SyntaxToken anchorToken;
-
-        switch (node)
+        if (node is not AnonymousFunctionExpressionSyntax { Block: { } block } anonymousFunction)
         {
-            case SimpleLambdaExpressionSyntax simpleLambda when simpleLambda.Block != null:
-                {
-                    block = simpleLambda.Block;
-                    anchorToken = GetAnchorToken(simpleLambda);
-                }
-                break;
-
-            case ParenthesizedLambdaExpressionSyntax parenLambda when parenLambda.Block != null:
-                {
-                    block = parenLambda.Block;
-                    anchorToken = GetAnchorToken(parenLambda);
-                }
-                break;
-
-            case AnonymousMethodExpressionSyntax anonymousMethod:
-                {
-                    block = anonymousMethod.Block;
-                    anchorToken = GetAnchorToken(anonymousMethod);
-                }
-                break;
-
-            default:
-                {
-                    return;
-                }
+            return;
         }
 
         // A block whose opening brace does not start its line, such as one that stays on the line of the lambda in an
@@ -119,6 +31,7 @@ internal sealed class LambdaAlignmentContributor : ILayoutContributor
             return;
         }
 
+        var anchorToken = SyntaxTokenPositionUtilities.GetBlockAnchorToken(anonymousFunction);
         var anchorColumn = LayoutComputer.GetAdjustedColumn(anchorToken, model);
 
         if (model.TryGetLayoutColumn(LayoutComputer.GetLine(block.OpenBraceToken), out var currentColumn) == false)

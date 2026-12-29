@@ -197,6 +197,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5204](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5204.md)| Indentation must use 4 spaces per scope level.| ✔| ✔| ✔|
 | [RH5205](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5205.md)| Statement lambda opening braces should be aligned.| ✔| ✔| ✔|
 | [RH5206](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5206.md)| Switch expression braces should be anchored.| ✔| ✔| ✔|
+| [RH5207](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5207.md)| Anonymous method opening braces should be aligned.| ✔| ✔| ✔|
 | [RH5301](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5301.md)| Object initializer should be formatted correctly.| ✔| ✔| ✔|
 | [RH5302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5302.md)| Logical expressions should be formatted correctly.| ✔| ✔| ✔|
 | [RH5303](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5303.md)| Collection initializer should be formatted correctly.| ✔| ✔| ✔|
