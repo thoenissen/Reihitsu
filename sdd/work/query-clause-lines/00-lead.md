@@ -21,4 +21,6 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: claim, intake check. Next: spec author, shape questions.
+- Last step finished: spec author, `shape question` (`01-spec-author.md`).
+- Waiting for the maintainer: first batch of output questions, 1 to 6 of `01-spec-author.md`, asked with the labels and recommendations of that file (1A, 2A, 3A, 4A, 5A, 6B).
+- Next: record the answers above, then continue the spec author for the full draft (it is large: fresh agent when its cache is cold).
