@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | RH5023 analyzer and code fix; `FormattingTextAnalysisUtilities.GetNonFormattableLineIndices` in `Reihitsu.Core` (shared with RH5204, RH5602, RH6004, RH8301-RH8303); RH5023-002, SHARED-DIAG-003 |
+| Component | RH5023 analyzer and code fix; `FormattingTextAnalysisUtilities.GetNonFormattableLineIndices` in `Reihitsu.Core` (shared with RH5602, RH6004, RH8301-RH8303); RH5023-002, SHARED-DIAG-003 |
 
 ## Input
 
@@ -43,7 +43,7 @@ Whole-document formatting removes the excess blank line inside the hole and re-i
 
 Observed on `main` at `e2e198d0` with `scripts/apply-fix.sh --diagnostics-only RH5023 <fixture-dir>` and `scripts/format.sh --dry-run Input.cs`.
 
-RH5023-002 says blank lines inside interpolated strings are not reported, holes included; SHARED-DIAG-003 says a hole's expression is code. A change for RH5023 has to leave the helper's other consumers unchanged; RH5204's hole indentation waits on #951.
+RH5023-002 says blank lines inside interpolated strings are not reported, holes included; SHARED-DIAG-003 says a hole's expression is code. A change for RH5023 has to leave the helper's other consumers unchanged.
 
 ## Question
 
