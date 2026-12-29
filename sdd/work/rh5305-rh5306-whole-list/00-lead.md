@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** spec author (full draft).
+- **Next step:** skeptic; then the output questions of 01-spec-author.md and the skeptic's in one batch.
 
 ## Intake check (main at d5716cb)
 
@@ -40,7 +40,10 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | One shared requirement or one per rule for the withheld fix | SHARED-FIX-019, named by both specs | One statement of one rule | Where a rule is stated is internal | 9be34bc |
+| 2 | spec | Issue goal "no blank line before `///`" | Dropped | The formatter writes that blank line above `//` too, so the kinds are alike (P13) | SHARED-FIX-007, unchanged, demands the output | 9be34bc |
+| 3 | spec | Does a comment count when the rule that forbids it is off | Yes | As SHARED-FIX-017 does | Follows an unchanged principle for the same kind of guard | 9be34bc |
 
 ## Follow-up candidates
 
-None.
+- RH5305/RH5306: a comma alone on its line inside a wrapped list (01-spec-author.md). To be asked with question 3 of the spec author as its neighbour; not a follow-up unless that answer leaves it out.
