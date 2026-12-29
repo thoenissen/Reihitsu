@@ -52,6 +52,6 @@ _None yet._
 
 ## Status
 
-- Audited SHA: 1a6cd7a1085fea81826d6c1e118f90fb8496db7c (`10-auditor.md`, findings: 1 medium, 2 low; no behavioral defect).
-- Finding 1 repaired (`11-implementer.md`, 8dbce0e). Finding 2 repaired (`12-test-implementer.md`, 63cc508). Worklist empty. Cleaner on the repairs: clean (`13-cleaner.md`, 52498db). Spec checker on the repairs: consistent (`14-spec-checker.md`, 1b63565). `origin/main` merged again. First auditor on the repair: state mismatch, `main` had moved (`15-auditor.md`; uses up no round). `origin/main` merged again, without a conflict, so no cleaner. Next: auditor on the repair (`16`), validator (`17`).
+- Audited SHA: 1f29c7f650d9e28e9505cebfefc93cec30f8bb66 (`16-auditor.md`, pass; the full audit was 1a6cd7a1, `10-auditor.md`).
+- Finding 1 repaired (`11-implementer.md`, 8dbce0e). Finding 2 repaired (`12-test-implementer.md`, 63cc508). Worklist empty. Cleaner on the repairs: clean (`13-cleaner.md`, 52498db). Spec checker on the repairs: consistent (`14-spec-checker.md`, 1b63565). `origin/main` merged again. First auditor on the repair: state mismatch, `main` had moved (`15-auditor.md`; uses up no round). `origin/main` merged again, without a conflict, so no cleaner. Auditor on the repair: pass. Next: validator (`17-validator.md`), then publish (lead.md section 8). No follow-up candidates, so no issue manager.
 - Then: cleaner (`13`), spec checker (`14`), auditor on the repair only (`15`), validator (`16`), publish.
