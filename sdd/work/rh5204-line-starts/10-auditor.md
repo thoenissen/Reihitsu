@@ -1,6 +1,6 @@
 Role: auditor
 Commit: 831f5ec757ae0d95b0f54977c8c6cd80c0a322d5
-Verdict: pass
+Verdict: pass, text cleanup
 
 No suspected cause or intended verdict was in my prompt.
 
@@ -17,8 +17,9 @@ What I ran, besides tracing:
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
 |---|---|---|---|---|---|---|---|
+| 1 | low | `tests/Reihitsu.Analyzer.Test/Formatting/RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests.cs`, lines 806 to 808, summary of `VerifyNoDiagnosticsForUnbracedWhileBody` | FC-031 | – | PR-introduced | The summary says that the body is a `return` "because `ShouldAnalyzeToken` only analyzes tokens whose immediate parent is a `StatementSyntax`, so an expression-statement body would not exercise the fix". This change removed `ShouldAnalyzeToken`, and an expression statement is now judged | Delete that sentence; the first sentence describes the test |
 
-_N/A — no confirmed finding._
+Why finding 1 is text only: it is confined to the `///` summary of a test method, so it cannot reach compiled behavior, diagnostics, or rule metadata. The class, a comment that still states the old rule: I searched `src/`, `tests/`, `sdd/`, `squad/`, and `documentation/` for the removed and moved names, and read the comments that name RH5204 or give a reason in its two older test classes. No other member was found.
 
 ## Guard scope
 | Decision | Inspected span | Counterpart predicate | Agreement | Verdict |
@@ -70,7 +71,7 @@ _N/A — no confirmed finding._
 - FC-026 — the fix works on lines, not on re-resolved tokens.
 - FC-027 — nesting in unbraced bodies, switch sections, extension blocks, local functions, and lambdas inside holes and anonymous objects constructed.
 - FC-028, FC-029, FC-030 — no fix formats a node here; the only formatter change is the shared predicate, whose result is the same for a detached root.
-- FC-031 — changed summaries read against the code: they match.
+- FC-031 (not dismissed) — changed summaries read against the code: they match. An unchanged test summary does not: finding 1.
 - FC-037 — no text-only claim.
 - FC-038 to FC-044 — no shape is declared, and no guard models a computed result.
 - FC-046 — attribute lists, chains, and `//` runs are linear by the tests; the walk stops at the first ancestor that starts earlier, so nested parentheses cost a constant per token. One rare member remains, see *Hints* 1.
