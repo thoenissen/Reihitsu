@@ -40,6 +40,8 @@ Taken the same way from `03-skeptic.md`, *Output questions*:
 | 5 | Skeptic | The FMT-BREAK-088 bullet (row 2) | Keep unchanged; no test shows it alone | The step still runs in the wrap | No output differs | |
 | 6 | Skeptic | "Tests per clause kind" | Rows of data-driven tests per gap | The gap decides, not the clause kind | Tests only | |
 | 7 | Skeptic | The issue's goal of a rule for how a width wrap affects later clauses | No such rule; the PR states that every clause has its own line before a width is measured | 3A | 3A decides it | |
+| 8 | Implementer | The RH5101 test `VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument` calls the helper for one fix on a source with two diagnostics | The test implementer changes the helper call only; source and expected text stay | The helpers' documentation; `apply-fix.sh` gives the expected text | The asserted output is unchanged | |
+| 9 | Implementer | One new internal type, `QueryClauseLineBreakRewriter` | Accept; not escalation 9 | It implements the issue's own change | Structure only | 806e76ed |
 
 ## Follow-up candidates
 
@@ -48,5 +50,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: test implementer (`05-test-implementer.md`, 848aced); 243 failing, 172 passing rows.
-- Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator (`10`).
+- Last step finished: implementer (`06-implementer.md`, 806e76ed); every handed-over test passes but the one of decision 8.
+- Next: test implementer for decision 8 (`07-test-implementer.md`), then cleaner (`08`), spec checker (`09`), auditor (`10`), validator (`11`).
