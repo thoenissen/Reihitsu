@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: merged `origin/main` (2c9067f) as 02adf36 without conflicts; Release build green. Next: full audit against 2c9067f, then the validator.
+- Last step: full audit passed without findings. Audited SHA: 4fb2094208de026e7ec0d4cc255dfc753093dd00, against `origin/main` 2c9067f. Next: validator, then publish (lead.md section 8: register entries, note, delete this folder).
 
 ## Maintainer answers
 
@@ -31,5 +31,5 @@
 
 ## Follow-up candidates
 
-- The formatter keeps a type behind an empty top-level statement on its line (`Console.WriteLine("a"); ; class C { }`), against FMT-BREAK-007 and FMT-BLANK-021 (`02-skeptic.md`): `register`; damages no code, no corpus hit in `src/` (Scruffy not searched).
+- The formatter keeps a type behind an empty top-level statement on its line (`Console.WriteLine("a"); ; class C { }`), against FMT-BREAK-007 and FMT-BLANK-021 (`02-skeptic.md`): `register`; damages no code, no corpus hit in `src/` (Scruffy not searched). Extended by the auditor (`10-auditor.md`, hint 1): an empty first top-level statement stays on the line of a using or extern alias directive (`using System; ;` becomes `using System;;`); behind a file attribute list it does not.
 - The search for the preceding statement of a list stands in the RH5103 analyzer, the RH5103 code fix, RH5019, RH5021, and RH5029 (`05-implementer.md`): `register`, cleanup.
