@@ -128,7 +128,7 @@ A spec describes current behavior. When the real output looks wrong while a spec
 
 The formatter may do more than the sum of the analyzer rules. When a run finds the formatter rewriting a construct that no rule reports, the formatter's behavior is intended, and the case is not an open question about the formatter. It is one of two kinds, decided by the construct, and a case outside the run's issues becomes a follow-up candidate, which the [follow-up filter](policy.md#follow-up-filter) decides:
 
-- **The rule's own gap.** The construct is the one the rule names, and the rule skips only a form of it. That gap belongs to the rule: a bug against the rule's spec when the spec already covers that form, otherwise a behavior change of the rule, which adds diagnostics and needs a change doc. Example: RH5110 names generic type constraints, yet it does not report the constraint below, which the formatter moves to its own line — a behavior change of RH5110.
+- **The rule's own gap.** The construct is the one the rule names, and the rule skips only a form of it. That gap belongs to the rule: a bug against the rule's spec when the spec already covers that form, otherwise a behavior change of the rule, which adds diagnostics and needs a change doc. Example: RH5110 names generic type constraints, yet it did not report the constraint below, which the formatter moves to its own line — reporting it was a behavior change of RH5110 ([RH5110 reports the constraint clauses of a record struct](changes/2026-12/rh5110-record-struct.md)).
 
   ```csharp
   record struct S<T> where T : class;

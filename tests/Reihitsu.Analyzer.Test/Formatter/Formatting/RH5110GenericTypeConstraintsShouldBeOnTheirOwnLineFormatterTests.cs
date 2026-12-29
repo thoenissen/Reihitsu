@@ -441,5 +441,49 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter moves the reported constraint clauses of record structs onto lines of their own, on which the
+    /// analyzer reports nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    [Requirement("FMT-BREAK-023")]
+    [Requirement("FMT-INDENT-017")]
+    public async Task VerifyFormatterFixesRecordStructViolations()
+    {
+        const string input = """
+                             record struct R<T> {|RH5110:where|} T : class;
+
+                             record struct S<T>(T Value)
+                             {|RH5110:where|} T : struct
+                             {
+                                 public bool Has => true;
+                             }
+
+                             record struct E<T> {|RH5110:where|} T : class {
+                                 public bool Has => true;
+                             }
+                             """;
+        const string fixedData = """
+                                 record struct R<T>
+                                     where T : class;
+
+                                 record struct S<T>(T Value)
+                                     where T : struct
+                                 {
+                                     public bool Has => true;
+                                 }
+
+                                 record struct E<T>
+                                     where T : class
+                                 {
+                                     public bool Has => true;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }
