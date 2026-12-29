@@ -47,3 +47,4 @@ _None._
 ## Whole run
 
 - No build and no test run, as the prompt says; `scripts/test.sh --project architecture` is left to the later roles. No requirement, `Uses` row, or code owner is added or removed.
+- Correction after the handover: the output before of change 6 has since been run on `main` (`00-lead.md`, *Verified on `main`*), for the list behind a directive as well, and matches the change doc, which now says that every output before was checked on `main`; the statements above that it was observed on the branch only, or never run, are superseded.

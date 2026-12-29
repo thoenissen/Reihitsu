@@ -30,7 +30,7 @@ The fix that deletes skipped text is a defect found on the way: a fix must not d
 
 ## Visible output changes
 
-A diagnostic is shown as the reported span. Every output before was checked on `main`, except that of change 6, which was checked with the other changes of this document in place; they leave how that gap is replaced as it was.
+A diagnostic is shown as the reported span. Every output before was checked on `main`.
 
 ### 1. RH5114 reports a using directive behind an extern alias directive or a file-scoped namespace's head
 
