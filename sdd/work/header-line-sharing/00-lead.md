@@ -65,4 +65,4 @@ Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, 
 
 ## State
 
-Repair round 1 of 3: 08-11 done (code 4420a5f). Running: spec author (change doc note on `main`), cleaner (12). Then spec checker (13), auditor (14, full), validator.
+Repair round 1 of 3: 08-12 done, clean. Running: spec checker on the repair (13). Then auditor (14, full), validator.
