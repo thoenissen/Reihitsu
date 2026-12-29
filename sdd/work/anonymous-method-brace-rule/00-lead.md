@@ -41,4 +41,4 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 
 ## Next step
 
-Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amends (decisions 4 and 7), then test implementer.
+Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amended (86db53d). Test implementer running, then implementer.
