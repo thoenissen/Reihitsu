@@ -48,5 +48,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: spec author amendments (`04-spec-author.md`, 19b5b6c), change doc `Accepted`.
-- Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
+- Last step finished: test implementer (`05-test-implementer.md`, 848aced); 243 failing, 172 passing rows.
+- Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator (`10`).
