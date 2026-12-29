@@ -18,15 +18,17 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Plan
 
-Open issues (1): #2531. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524), #2520 (PR #2527), #2529 (PR #2530), #2521 (PR #2528). Closed by the maintainer without a PR: #1092.
+Open issues: none. Merged since start: #2531 (PR #2532), #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524), #2520 (PR #2527), #2529 (PR #2530), #2521 (PR #2528). Closed by the maintainer without a PR: #1092.
 
 Runs in progress: none.
 
-Start-now set (given 2026-12-28 (o)): `/squad #2531`.
+Start-now set: none.
 
 After-merge list: none.
 
 ## Status
+
+Status 2026-12-29 (q): finish — milestone 19 has no open issue and no run in progress; release check delegated on `origin/main` f6e47bf3, writing `inventory/release-check-1.11.0.md`.
 
 Status 2026-12-28 (p): batch — no merges since (o); no open PR; #2531 still open and unclaimed; start-now set unchanged: #2531.
 
@@ -62,4 +64,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-The maintainer starts `/squad #2531`; after it merges, `/coordinator batch` (the milestone is then done unless new issues join), then `/coordinator finish`.
+Continue `finish`: read `inventory/release-check-1.11.0.md` (re-run the check if it is missing), then ask about its findings (A/B/C) or write the notes.
