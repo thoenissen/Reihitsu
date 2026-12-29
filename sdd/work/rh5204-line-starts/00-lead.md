@@ -48,4 +48,4 @@ _None yet._
 
 ## State
 
-Implemented (06, 7da4a6b); decisions 6, 7, 9 are carried out there. Next: a fresh test implementer for decisions 10 and 11, then cleaner, spec checker, auditor (full), validator.
+Decisions 10 and 11 are carried out (07, e0bae32). Next: cleaner, spec checker, auditor (full), validator.
