@@ -20,7 +20,11 @@
 
 ## Maintainer answers
 
-Batch 1 (shape), asked 2026-12-29, waiting: the three output questions of `01-spec-author.md` (using directives, extern aliases, and file attribute lists; the `while` of a `do`; a comment at the end of the file).
+Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
+
+1. Misindented using directives (also inside a namespace), extern aliases, `[assembly: ...]` and `[module: ...]` lists, and the comment lines above them are reported and fixed. The list is complete. A wrapped argument stays unreported.
+2. The `while` of a `do` statement on its own line, and a comment line above it, are reported and fixed.
+3. A misindented comment line at the end of the file is reported and fixed to the first column.
 
 ## Decisions taken
 
@@ -33,4 +37,4 @@ _None yet._
 
 ## State
 
-Spec author handed over `shape question` (01). Next: record the maintainer's answers, then the full draft by the spec author.
+Spec author handed over `shape question` (01). Batch 1 answered. Next: the full draft by the spec author (continued), then the skeptic.
