@@ -10,17 +10,21 @@
 
 ## State
 
-- Last step: spec author full draft (bdad0ca) with two open output questions (empty statement between; rule-page text). Next: skeptic, then batch 2 to the maintainer, then the test implementer.
+- Last step: skeptic (ca19870), output question. Batch 2 asked; waiting. Next: one spec-author follow-up with the answers and the skeptic's corrections 1 to 3 (`02-skeptic.md`), then the test implementer.
 
 ## Maintainer answers
 
 - Batch 1, question 1 (statement behind the last statement of the previous switch section; options A, B, C in `01-spec-author.md`): answered as recommended, option A. A statement is compared only with the statements of its own section; the first statement of a section is not reported behind the previous section's last statement.
+- Batch 2, question 1 (empty statement between the two statements; `01-spec-author.md` and the additions in `02-skeptic.md`): open.
+- Batch 2, question 2 (rule-page description): open.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | When are the skeptic's spec corrections written? | With the answers of batch 2, as one spec-author follow-up | Correction 1 depends on question 1, and one role gets one worklist | The corrections change only `Why:` texts, a spec's list of exceptions, and one claim of the change doc | follows |
+| 2 | Skeptic | Are the skeptic's corrections 2 and 3 taken? | Yes: `Why:` of RH5103-005 and of SHARED-STMT-007 | The stated reasons are false for named inputs | Spec wording only | follows |
 
 ## Follow-up candidates
 
-(none yet)
+- The formatter keeps a type behind an empty top-level statement on its line (`Console.WriteLine("a"); ; class C { }`), against FMT-BREAK-007 and FMT-BLANK-021 (`02-skeptic.md`): `register`; damages no code, no corpus hit in `src/` (Scruffy not searched).
