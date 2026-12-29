@@ -68,4 +68,4 @@ Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, 
 
 ## State
 
-Audit: `pass, text cleanup` on 22bf0f57e06a6fef1435d21ff2e718dd7262136d (full). Running in parallel: cleaner (16), spec author (17), issue manager (18, the three candidates marked `issue`). Then the text-only proof, validator (19), run note, register entry (candidate marked `register`), publish.
+Audit: `pass, text cleanup` on 22bf0f57e06a6fef1435d21ff2e718dd7262136d (full). 16 and 17 done; text-only proof against 22bf0f5: PASS. Running: issue manager (18), validator (19). Then run note, register entry, publish.
