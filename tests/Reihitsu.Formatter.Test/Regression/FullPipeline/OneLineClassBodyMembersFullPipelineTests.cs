@@ -464,6 +464,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that top-level statements sharing a line are split onto separate lines
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     [Requirement("FMT-BREAK-007")]
     public void SeparatesTopLevelStatements()
     {
@@ -620,6 +621,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that an empty top-level statement stays on the line of the preceding statement
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     public void KeepsEmptyTopLevelStatementOnSharedLine()
     {
         // Arrange
@@ -780,6 +782,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that a top-level statement following an empty top-level statement stays on its line
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     public void KeepsStatementAfterEmptyTopLevelStatementOnSharedLine()
     {
         // Arrange

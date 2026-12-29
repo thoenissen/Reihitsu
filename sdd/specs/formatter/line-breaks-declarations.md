@@ -18,7 +18,7 @@ This spec covers the line breaks of declarations: one member per line, one enum 
 
 ### FMT-BREAK-007 — One member per line
 
-Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line.
+Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line. An empty top-level statement (`;`) and the top-level statement next to it are left as FMT-BREAK-006 states.
 
 Why: As with statements, a member that shares a line with another is easily overlooked when reading or reviewing a type.
 

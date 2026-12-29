@@ -886,7 +886,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that a statement behind an empty statement that starts the line is not reported, because the empty
-    /// statement is skipped and no other statement starts on that line
+    /// statement is skipped and no other statement ends on that line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1762,7 +1762,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                         M(); {|RH5103:M();|} {|RH5103:M();|}
                                         if (x > 0) M(); {|RH5103:M();|}
                                         if (x > 1)
-                                            M(); M(); {|RH5103:M();|}
+                                            M(); {|RH5103:M();|} {|RH5103:M();|}
                                         foreach (var c in "ab") { } {|RH5103:M();|}
                                         L: M(); {|RH5103:M();|}
                                         switch (x)
@@ -1800,7 +1800,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                          if (x > 0) M();
                                          M();
                                          if (x > 1)
-                                             M(); M();
+                                             M();
+                                         M();
                                          M();
                                          foreach (var c in "ab") { }
                                          M();
