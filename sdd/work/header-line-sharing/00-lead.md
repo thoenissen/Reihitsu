@@ -47,6 +47,7 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 12 | spec author | SHARED-ATTR-008 is listed as clarified, not changed | Accepted | Its outcome for the lists it covered before is the same | Internal wording | 588faca |
 | 13 | spec author | The separate-line fix may delete skipped text behind a list (`[assembly: A] ) class C`), on `main` and in the run's fix that breaks both sides; read, not run | Taken into repair round 1 as an adjacent fix, once a test reproduces it: the fix is withheld | Safety rail (SHARED-FIX-003), repairable in scope: same component, a cheap check, tested | Withholding a fix for a rare class (syntax error) is not in question | next implementer commit |
 | 14 | test implementer | Decision 13 is reproduced for both inputs (09-test-implementer); no requirement states the withholding | SHARED-ATTR-008 states it, for every separate-line rule of the shared base; the implementer withholds the fix by a cheap check on the gap; the failing test also gets the SHARED-ATTR-008 tag. Name the fix for the defect on `main` in the PR's summary as an adjacent fix | One requirement owns the gap behind a list | Rare class (syntax error), the fix is withheld | next commits |
+| 15 | spec checker | One low wording finding in SHARED-ATTR-008 (13-spec-checker) | Fixed by the spec author within repair round 1, before the auditor; no third spec check, the full audit reads the text | Wording of two sentences, no code or test | No output changes | next spec-author commit |
 
 ## Follow-up candidates
 
@@ -65,4 +66,4 @@ Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, 
 
 ## State
 
-Repair round 1 of 3: 08-12 done, clean. Running: spec checker on the repair (13). Then auditor (14, full), validator.
+Repair round 1 of 3: 08-13 done; spec author fixes the wording finding of 13 (14). Then auditor (15, full), validator (16).
