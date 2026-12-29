@@ -45,7 +45,8 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 10 | spec checker | Four wording findings (07-spec-checker) | Repair round 1: all four to the spec author; one test for the withheld fix at skipped text to the test implementer | The specs have to match the decided behavior; the withholding becomes a stated requirement and needs a covering test | No output changes | next commits |
 | 11 | spec checker | Is the cleaner needed again in repair round 1? | Only when the new test changes C# (it does); the cleaner runs on that file | - | No output | - |
 | 12 | spec author | SHARED-ATTR-008 is listed as clarified, not changed | Accepted | Its outcome for the lists it covered before is the same | Internal wording | 588faca |
-| 13 | spec author | The separate-line fix may delete skipped text behind a list (`[assembly: A] ) class C`), on `main` and in the run's fix that breaks both sides; read, not run | Taken into repair round 1 as an adjacent fix, once a test reproduces it: the fix is withheld | Safety rail (SHARED-FIX-003), repairable in scope: same component, a cheap check, tested | Withholding a fix for a rare class (syntax error) is not in question | pending |
+| 13 | spec author | The separate-line fix may delete skipped text behind a list (`[assembly: A] ) class C`), on `main` and in the run's fix that breaks both sides; read, not run | Taken into repair round 1 as an adjacent fix, once a test reproduces it: the fix is withheld | Safety rail (SHARED-FIX-003), repairable in scope: same component, a cheap check, tested | Withholding a fix for a rare class (syntax error) is not in question | next implementer commit |
+| 14 | test implementer | Decision 13 is reproduced for both inputs (09-test-implementer); no requirement states the withholding | SHARED-ATTR-008 states it, for every separate-line rule of the shared base; the implementer withholds the fix by a cheap check on the gap; the failing test also gets the SHARED-ATTR-008 tag. Name the fix for the defect on `main` in the PR's summary as an adjacent fix | One requirement owns the gap behind a list | Rare class (syntax error), the fix is withheld | next commits |
 
 ## Follow-up candidates
 
@@ -60,4 +61,4 @@ None.
 
 ## State
 
-Repair round 1 of 3 (from 07-spec-checker): spec author (08), test implementer (09); then cleaner (10), spec checker (11), auditor (12, full), validator.
+Repair round 1 of 3: 08 and 09 done (f28777f; two cases of `SkippedTextBehindTheListWithholdsTheFix` fail as intended). Running: implementer (10) and spec author (11) for decision 14. Then cleaner (12), spec checker (13), auditor (14, full), validator.
