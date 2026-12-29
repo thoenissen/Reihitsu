@@ -2128,8 +2128,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all or some of
-    /// them share a line
+    /// Verifies that the fix writes no line break between the clauses of a query on one line in a part it keeps
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

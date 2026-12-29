@@ -170,7 +170,7 @@ public class QueryInInterpolatedStringTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies each kind of string and each place in a hole, in the latest language version
+    /// Verifies each kind of string, and queries of several shapes in a hole, in the latest language version
     /// </summary>
     /// <param name="statement">The statement, laid out</param>
     [TestMethod]
@@ -227,8 +227,8 @@ public class QueryInInterpolatedStringTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gaps a tuple or a <c>for</c> header joins: their line breaks are removed inside a string, whichever stands in the other,
-    /// and a gap with a comment stays as written
+    /// Verifies the gaps a tuple or a <c>for</c> header joins: their line breaks are removed inside a string in a tuple or a header and in
+    /// a tuple in a string, and a gap with a comment stays as written
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>

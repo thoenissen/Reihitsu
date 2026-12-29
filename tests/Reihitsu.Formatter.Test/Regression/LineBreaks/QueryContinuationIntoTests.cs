@@ -169,7 +169,8 @@ public class QueryContinuationIntoTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the join behind each clause and construct that can stand in front of the <c>into</c>
+    /// Verifies the join behind a <c>select</c> and a <c>group</c> clause, also behind a closing parenthesis or brace, with several
+    /// continuations, and in a nested query
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>

@@ -348,8 +348,9 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gaps between two clauses written on one line in an interpolated string, where the clauses share a line: the keyword that starts each kind of clause, and a query
-    /// continuation's <c>into</c>, gets one space behind the last token of the clause in front, whatever that token is
+    /// Verifies the gaps between two clauses written on one line in an interpolated string, where the clauses share a line: the keyword
+    /// that starts each kind of clause, and a query continuation's <c>into</c>, gets one space behind the last token of the clause in
+    /// front, whatever that token is
     /// </summary>
     /// <param name="query">The query, written without the space</param>
     /// <param name="spaced">The query with the space</param>
@@ -358,6 +359,7 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     [DataRow("from x in xs where (x > 0)orderby x select x", "from x in xs where (x > 0) orderby x select x", DisplayName = "orderby behind a closing parenthesis")]
     [DataRow("from x in xs where (x > 0)group x by x", "from x in xs where (x > 0) group x by x", DisplayName = "group behind a closing parenthesis")]
     [DataRow("from x in xs where bs[0]let n = x select n", "from x in xs where bs[0] let n = x select n", DisplayName = "let behind a closing bracket")]
+    [DataRow("from x in xs.ToArray()join y in ys on x equals y select x", "from x in xs.ToArray() join y in ys on x equals y select x", DisplayName = "join behind a closing parenthesis")]
     [DataRow("from x in xs where (x > 0)from y in ys select y", "from x in xs where (x > 0) from y in ys select y", DisplayName = "A second from behind a closing parenthesis")]
     [DataRow("from s in ss where s == \"a\"select s", "from s in ss where s == \"a\" select s", DisplayName = "select behind a string literal")]
     [DataRow("from s in ss where s == $\"{s}\"select s", "from s in ss where s == $\"{s}\" select s", DisplayName = "select behind an interpolated string")]
@@ -508,8 +510,9 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment case of a gap between two clauses that share a line in an interpolated string: the comment stays where it was, the whitespace in front of it is only
-    /// collapsed, or inserted where the comment touches the clause, and the space is written between the comment and the keyword
+    /// Verifies the comment case of a gap between two clauses that share a line in an interpolated string: the comment stays where it
+    /// was, the whitespace in front of it is only collapsed, or inserted where the comment touches the clause, and the space is written
+    /// between the comment and the keyword
     /// </summary>
     /// <param name="query">The query that holds the comment</param>
     /// <param name="spaced">The query with the space</param>

@@ -14,7 +14,7 @@ public class QueryClausePositionTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies a query on one line in a statement and in each kind of expression that can hold it
+    /// Verifies a query on one line directly in a statement and inside the expressions the rows name
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>

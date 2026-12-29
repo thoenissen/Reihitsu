@@ -205,8 +205,8 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a target inside a tuple or the header of a <c>for</c> statement: its clauses start their own lines, and inside an
-    /// interpolated string, whichever stands in the other, they join one line
+    /// Verifies a target inside a tuple or the header of a <c>for</c> statement: its clauses start their own lines, while
+    /// those of a query in a tuple in an interpolated string, or in a string in a tuple, join one line
     /// </summary>
     /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c> and, when there is one, the context between <c>‹</c> and <c>›</c></param>
     /// <param name="expected">The statement after formatting the target</param>

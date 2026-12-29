@@ -3337,8 +3337,8 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all or some of
-    /// them share a line
+    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all of them share a line,
+    /// as in the second argument, or only some, as in the third
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3356,10 +3356,11 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                   void M(int[] xs, bool b)
                                   {
                                       N{|RH5102:(1, from x in xs select x,
-                                          2)|};
+                                          from x in xs
+                                          where x > 0 select x)|};
                                   }
 
-                                  void N(int i, object o, int k)
+                                  void N(int i, object o, object p)
                                   {
                                   }
                               }
@@ -3374,10 +3375,11 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                        {
                                            N(1,
                                              from x in xs select x,
-                                             2);
+                                             from x in xs
+                                             where x > 0 select x);
                                        }
 
-                                       void N(int i, object o, int k)
+                                       void N(int i, object o, object p)
                                        {
                                        }
                                    }
