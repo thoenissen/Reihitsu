@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5114-001, RH5114-002, RH5114-003, RH5501-001, RH5501-003, RH5503-001, RH5503-003, SHARED-ATTR-005 (changed); SHARED-ATTR-031, SHARED-ATTR-032 (added); clarified: SHARED-ATTR-029, SHARED-USING-010, FMT-USING-003 |
+| Affected requirements | RH5114-001, RH5114-002, RH5114-003, RH5501-001, RH5501-003, RH5503-001, RH5503-003, SHARED-ATTR-005 (changed); SHARED-ATTR-031, SHARED-ATTR-032 (added); clarified: SHARED-ATTR-008, SHARED-ATTR-029, SHARED-USING-010, FMT-USING-003 |
 | Depends on | [Every extern alias, using directive, and file attribute list starts its own line](header-element-line-starts.md) |
 
 ## What
@@ -287,6 +287,8 @@ The outputs of visible output change 4 for the two lists: the diagnostic is repo
 The using directive behind `namespace N; /* c */` in visible output change 4 follows this answer: its reason is that RH5114 already reports a using directive behind a comment and that the user sees both problems at once, which gives only this output.
 
 The fix lost under visible output change 3 was decided without asking the maintainer: every such list already violates RH5104, so the class is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
+
+For the same reason, the fix is not offered where text the parser skipped because of a syntax error stands between the directive and the list: the fix replaces that gap and would delete the text (SHARED-ATTR-032).
 
 ### The later lines of a list stay as written (maintainer, question 4)
 

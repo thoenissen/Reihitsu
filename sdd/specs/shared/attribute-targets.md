@@ -598,7 +598,7 @@ Example: see SHARED-ATTR-004.
 
 ### SHARED-ATTR-008 — The separate-line fix breaks the line after the list
 
-The code fix of a rule that requires the list on its own line MUST replace the gap between the list's closing bracket and the first token after it with a line break and indent that token with spaces: four for each scope level that encloses the list. A scope level is each namespace, type, enum, block, switch statement, or accessor list whose braces enclose the list, and one more inside the statements of a switch section. The indentation MUST NOT depend on the column of the list or on the indentation of other lines. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
+For a list that SHARED-ATTR-004 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the list's closing bracket and the first token after it with a line break and indent that token with spaces: four for each scope level that encloses the list. A scope level is each namespace, type, enum, block, switch statement, or accessor list whose braces enclose the list, and one more inside the statements of a switch section. The indentation MUST NOT depend on the column of the list or on the indentation of other lines. The inserted line break MUST use the line ending SHARED-FIX-008 specifies. For a list that only SHARED-ATTR-031 reports, that gap stays as written (SHARED-ATTR-032).
 
 This requirement covers a list outside every initializer and anonymous object (SHARED-ATTR-009) whose innermost enclosing opening brace stands on a line indented four spaces for each scope level, as counted above, that encloses that brace. For any other list outside them, SHARED-ATTR-021 withholds the fix.
 
@@ -657,9 +657,11 @@ namespace N
 
 For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, whatever stands behind the list MUST stay as written, and behind a list that ends the file the fix MUST NOT write anything. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
 
-A comment on a line the fix changes withholds it, as SHARED-FIX-017 states: a comment in the gap in front of the list, a comment on the line of the list's opening bracket, inside the list or behind it, and, where the fix also breaks the line behind the list, a comment on the line of its closing bracket.
+The fix MUST NOT be offered when the gap in front of the list holds anything but whitespace, such as a comment or text the parser skipped because of a syntax error. The diagnostic is still reported. Skipped text in a gap the fix leaves as written does not withhold it.
 
-Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. A list of the file stands at nesting depth zero, so it starts in the first column, as the declaration behind it does under SHARED-ATTR-008. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's.
+A comment that SHARED-FIX-017 counts also withholds the fix when it stands elsewhere on a line the fix changes: on the line of the list's opening bracket and, where the fix also breaks the line behind the list, on the line of its closing bracket. A comment that SHARED-FIX-017 does not count, such as a documentation comment behind the list that documents the declaration there, does not withhold it.
+
+Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. A list of the file stands at nesting depth zero, so it starts in the first column, as the declaration behind it does under SHARED-ATTR-008. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's. It replaces the whole gap in front of the list, so it would delete whatever else than whitespace stands there (SHARED-FIX-003).
 
 Example — RH5501, applied to the one diagnostic:
 
@@ -743,6 +745,32 @@ class C
 ```
 
 Both are reported, and no code fix is offered (SHARED-FIX-017).
+
+Example — RH5501, a documentation comment behind the list that documents the class, so SHARED-FIX-017 does not count it:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|} /** <summary>C</summary> */ class C
+{
+}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(true)] /** <summary>C</summary> */ class C
+{
+}
+```
+
+Example — RH5501, a `)` the parser skipped in the gap in front of the list:
+
+```csharp
+using System; ) {|RH5501:[assembly: CLSCompliant(true)]|}
+class C
+{
+}
+```
+
+is reported, and no code fix is offered: the fix would delete the `)`.
 
 ### SHARED-ATTR-026 — The separate-line fix separates the member from a member on its line
 
