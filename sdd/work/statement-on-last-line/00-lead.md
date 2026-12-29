@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: spec checker (b832c5e), consistent; Release build green on the head. Next: full audit, then the validator.
+- Last step: merged `origin/main` (2c9067f) as 02adf36 without conflicts; Release build green. Next: full audit against 2c9067f, then the validator.
 
 ## Maintainer answers
 
