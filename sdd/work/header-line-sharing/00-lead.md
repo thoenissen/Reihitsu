@@ -48,6 +48,8 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 13 | spec author | The separate-line fix may delete skipped text behind a list (`[assembly: A] ) class C`), on `main` and in the run's fix that breaks both sides; read, not run | Taken into repair round 1 as an adjacent fix, once a test reproduces it: the fix is withheld | Safety rail (SHARED-FIX-003), repairable in scope: same component, a cheap check, tested | Withholding a fix for a rare class (syntax error) is not in question | next implementer commit |
 | 14 | test implementer | Decision 13 is reproduced for both inputs (09-test-implementer); no requirement states the withholding | SHARED-ATTR-008 states it, for every separate-line rule of the shared base; the implementer withholds the fix by a cheap check on the gap; the failing test also gets the SHARED-ATTR-008 tag. Name the fix for the defect on `main` in the PR's summary as an adjacent fix | One requirement owns the gap behind a list | Rare class (syntax error), the fix is withheld | next commits |
 | 15 | spec checker | One low wording finding in SHARED-ATTR-008 (13-spec-checker) | Fixed by the spec author within repair round 1, before the auditor; no third spec check, the full audit reads the text | Wording of two sentences, no code or test | No output changes | next spec-author commit |
+| 16 | auditor | `namespace` / `    N; using System;` (wrapped head): the RH5114 fix puts the directive at four spaces, and RH5204 then reports that line; the same for `{ extern alias X; using System;` on the brace's line | Accepted; named in the PR's review notes | The unchanged part of SHARED-USING-010 gives exactly this column | An unchanged requirement decides it | fa1f91e |
+| 17 | auditor | Three low text findings (15-auditor) | Comments (#1, #3) to the cleaner, spec text (#2) to the spec author; proof by `scripts/verify-text-only.sh --base 22bf0f5`, no second audit | `lead.md`, section 7 | Text only | next commits |
 
 ## Follow-up candidates
 
@@ -66,4 +68,4 @@ Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, 
 
 ## State
 
-Repair round 1 of 3 done (08-14; last spec commit cedca91). No output question is open. Release build green on 3bf9339, only Markdown since. Running: auditor (15, full audit of the whole diff). Then validator (16), publish.
+Audit: `pass, text cleanup` on 22bf0f57e06a6fef1435d21ff2e718dd7262136d (full). Running in parallel: cleaner (16), spec author (17), issue manager (18, the three candidates marked `issue`). Then the text-only proof, validator (19), run note, register entry (candidate marked `register`), publish.
