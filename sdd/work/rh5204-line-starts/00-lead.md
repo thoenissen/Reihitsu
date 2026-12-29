@@ -48,4 +48,4 @@ _None yet._
 
 ## State
 
-Cleaner: clean (08). Next: spec checker, auditor (full), validator.
+Spec checker: consistent (09). `origin/main` merged. Next: auditor (full), validator, publish.
