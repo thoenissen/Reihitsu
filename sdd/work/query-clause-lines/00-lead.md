@@ -48,5 +48,5 @@ _None yet._
 ## Status
 
 - Audited SHA: none.
-- Last step finished: skeptic (`03-skeptic.md`, bdf92b5a).
-- Next: spec author amendments, change doc `Accepted` (`04-spec-author.md`), then test implementer (`05`).
+- Last step finished: spec author amendments (`04-spec-author.md`, 19b5b6c), change doc `Accepted`.
+- Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
