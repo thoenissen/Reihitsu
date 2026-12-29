@@ -17,10 +17,11 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 ## Maintainer answers
 
 1. Escalation 5: a rule of its own, RH5207, with a code fix (option A). Departing from the option as asked, an opening brace on the line of `delegate` whose block spans several lines is reported too.
-
-## Open questions
-
-- Confirmation of the boundary the answer draws: whether a block written completely on one line (`delegate { return 1; }`, `delegate { }`), which RH5417 already reports on the same brace without a fix, is reported by RH5207 too; and the title and message, which now cover the brace's line as well.
+2. Boundary of answer 1 (option A): a block written completely on one line (`delegate { return 1; }`, `delegate { }`) is not reported by RH5207 and stays with RH5417. A brace on the line of `delegate` whose block spans several lines is reported, and the fix gives the formatter's layout. Shown with the question and accepted with it:
+   - ID and title: RH5207, "Anonymous method opening braces should be aligned"; Layout, warning, enabled by default, with a code fix.
+   - Message: "Anonymous method opening brace should be on its own line, aligned with the anonymous method anchor."
+   - RH5205 stays unchanged: a lambda's brace on the arrow's line (`() => {`) is still not reported.
+   - Anchor: `async`, otherwise `delegate`, also behind `static`.
 
 ## Decisions taken
 
@@ -34,4 +35,4 @@ None yet.
 
 ## Next step
 
-After the confirmation: spawn the spec author.
+Spec author, then skeptic.
