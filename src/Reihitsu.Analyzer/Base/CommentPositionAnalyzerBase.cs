@@ -31,15 +31,6 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Determines whether a comment between the two tokens is in the position this rule reports
-    /// </summary>
-    /// <param name="comment">Comment trivia</param>
-    /// <param name="previousToken">Token before the comment, or a <see cref="SyntaxKind.None"/> token when the comment precedes the first token of the file</param>
-    /// <param name="nextToken">Token after the comment</param>
-    /// <returns><see langword="true"/> if the comment is misplaced</returns>
-    protected abstract bool IsMisplaced(SyntaxTrivia comment, SyntaxToken previousToken, SyntaxToken nextToken);
-
-    /// <summary>
     /// Determines whether this rule reports a comment, whatever the configuration of the rule: an ordinary comment in the
     /// position the rule reports. The analysis and the code fixes that are withheld next to a misplaced comment
     /// (SHARED-FIX-019) read the same verdict
@@ -54,6 +45,15 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     }
 
     /// <summary>
+    /// Determines whether a comment between the two tokens is in the position this rule reports
+    /// </summary>
+    /// <param name="comment">Comment trivia</param>
+    /// <param name="previousToken">Token before the comment, or a <see cref="SyntaxKind.None"/> token when the comment precedes the first token of the file</param>
+    /// <param name="nextToken">Token after the comment</param>
+    /// <returns><see langword="true"/> if the comment is misplaced</returns>
+    protected abstract bool IsMisplaced(SyntaxTrivia comment, SyntaxToken previousToken, SyntaxToken nextToken);
+
+    /// <summary>
     /// Analyzes the syntax tree. Comments inside preprocessor directives belong to structured trivia and are not
     /// visited
     /// </summary>
@@ -62,14 +62,11 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        foreach (var trivia in syntaxRoot.DescendantTrivia())
+        foreach (var trivia in syntaxRoot.DescendantTrivia().Where(IsReportedComment))
         {
-            if (IsReportedComment(trivia))
+            foreach (var location in CommentPositionUtilities.GetCommentLocations(trivia))
             {
-                foreach (var location in CommentPositionUtilities.GetCommentLocations(trivia))
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(location));
-                }
+                context.ReportDiagnostic(CreateDiagnostic(location));
             }
         }
     }
