@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: spec checker (5d532ff), one wording finding. Repair round 1 of 3: spec author on that finding, then a fresh spec checker on the repair, then auditor and validator.
+- Last step: repair round 1, spec author (b710b3b). Next: fresh spec checker on the repair, then auditor and validator.
 
 ## Maintainer answers
 
