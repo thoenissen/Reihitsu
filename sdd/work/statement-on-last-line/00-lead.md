@@ -10,11 +10,11 @@
 
 ## State
 
-- Last step: claim. Next: spec author.
+- Last step: spec author handed over a shape question (`01-spec-author.md`). Asked the maintainer as batch 1; waiting. Next: continue the spec author with the answer for the full draft.
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, question 1 (statement behind the last statement of the previous switch section; options A, B, C in `01-spec-author.md`): open.
 
 ## Decisions taken
 
