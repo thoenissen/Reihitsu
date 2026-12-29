@@ -28,6 +28,8 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Anchor of a `static` anonymous method: `delegate` (text) or `static` (example of the issue's comment) | `delegate` | FMT-INDENT-031 is unchanged and states it; the maintainer decided it (`sdd/changes/2026-11/lambda-paren-hole-break.md`, answers 4 and 6) | an unchanged requirement and a recorded answer demand it | – |
+| 2 | Spec author | One-line block on a line of its own below `delegate`, in another column | not reported | answer 2 covers it: it names every block written completely on one line, and its reason (one brace, one diagnostic; RH5417 reports it) gives only this output | follows the answered pattern of answer 2; listed in the PR as input and output | 41d8a32 |
+| 3 | Spec author | Code-fix title | "Normalize anonymous method brace alignment" | the counterpart of RH5205's "Normalize statement lambda brace alignment" | the list of visible surfaces names what a fix writes and whether it is offered, not its title; the PR names it | - |
 
 ## Follow-up candidates
 
@@ -35,4 +37,4 @@ None yet.
 
 ## Next step
 
-Spec author, then skeptic.
+Spec author done (41d8a32). Skeptic running, then output questions if any, then test implementer.
