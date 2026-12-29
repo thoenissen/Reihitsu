@@ -38,12 +38,13 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 3 | skeptic | A list over several lines with a comment on its opening line, or in front of it, and code behind its closing bracket loses today's fix | Accepted; the class is named in the PR's review notes. No output question | Rare class: every member violates RH5104; SHARED-FIX-017 withholds | Withholding a fix for a rare class is not in question (`sdd/policy.md`) | spec-author commit |
 | 4 | skeptic | Missing semicolon between two using directives (CS1002) | No requirement and no test; keep today's comparison | Code with a syntax error, nothing in the issues needs it | Output does not change | - |
 | 5 | skeptic | Three amendments (list that ends the file; `Why:` of SHARED-ATTR-031; rule-page text) | Accepted; routed to the spec author together with the answers | Correct against the specs | The page text is asked as question 5; the end-of-file list with question 2 | next spec-author commit |
+| 6 | spec author | `namespace N; /* c */ using System;` (and behind an extern alias directive) was not shown to the maintainer | Follows the answered pattern of answers 1 and 3: RH5114 reports it, no fix. List it in the PR's review notes with before and after | Answer 3's reason is RH5114's existing treatment of a comment between two directives; SHARED-FIX-017 withholds the fix | An answered pattern gives exactly this output | 8e254bb |
 
 ## Follow-up candidates
 
 - `issue` (the maintainer asked for it; 01-spec-author, 02-skeptic) A new rule for an extern alias directive that shares its line with the header element in front of it (`extern alias X; extern alias Y;`, `namespace N; extern alias X;`).
 - `issue` (the maintainer asked for it; 02-skeptic) The other own-line attribute rules ignore the code in front of the list (`using System; [Obsolete]` above `class C`; confirmed for RH5505, RH5517).
-- `issue` (the maintainer asked for it) Blank lines between using directives, file attribute lists, and the first type declaration; what exists today is being checked.
+- `issue` (the maintainer asked for it) Blank lines between the using directives, the file attribute lists, and the first type declaration. Target per the maintainer: `using System;`, blank line, `[assembly: Attr]`, blank line, `class C;`. Today: the formatter writes the blank line behind the using block (FMT-BLANK-023); it writes none between a file attribute list and the declaration behind it, nor behind an extern alias directive (FMT-BLANK-021 leaves both undecided); no analyzer rule reports either missing blank line. Open for the issue: whether two attribute lists stay together, the gap behind an extern alias directive, and that the RH5501/RH5503 fix was changed on purpose to insert no blank line (closed issue #726).
 - `register` (02-skeptic) A member behind another header element on its line (`namespace N; class C`, `using System; class C`). No damage, no corpus hit in `src/`; Scruffy not available.
 
 ## Open output questions
@@ -52,4 +53,4 @@ None.
 
 ## State
 
-Last step: batch 1 answered. Next: spec author follow-up (answers, amendments, status Accepted), then the test implementer.
+Last step: spec accepted (8e254bb). Next: test implementer, then implementer.
