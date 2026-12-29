@@ -35,4 +35,4 @@ _None yet._
 
 ## State
 
-Next step: spec author.
+Spec author done (`3ebe427`); one output question open. Next step: skeptic, then ask the output question.
