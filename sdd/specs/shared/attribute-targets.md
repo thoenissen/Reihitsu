@@ -475,11 +475,11 @@ is not reported by RH5523.
 
 ### SHARED-ATTR-031 — A list of the file is also compared with the directive in front of it
 
-A rule that requires the list on its own line MUST also report an attribute list of the compilation unit — an `AttributeListSyntax` whose parent is the compilation unit, which only an `assembly:` or `module:` list is — when its opening bracket is on the line of the token in front of it and that token is the semicolon that ends a using directive or an extern alias directive. Whatever stands in the gap between the two, a comment in it does not keep the list from being reported, unless the comment holds a line break: the two are then on different lines, and the list MUST NOT be reported for that directive. What stands behind the list decides nothing here, and a list that SHARED-ATTR-004 reports as well gets one diagnostic (SHARED-ATTR-007).
+A rule that requires the list on its own line MUST also report an attribute list of the compilation unit — an `AttributeListSyntax` whose parent is the compilation unit, which only an `assembly:` or `module:` list is — when its opening bracket is on the line of the token in front of it and that token is the semicolon that ends a using directive or an extern alias directive. Whatever stands in the gap between the two, a comment in it does not keep the list from being reported, unless the comment holds a line break: the two are then on different lines, and the list MUST NOT be reported for that directive. What stands behind the list decides nothing here, so a list that ends the file is reported too, and a list that SHARED-ATTR-004 reports as well gets one diagnostic (SHARED-ATTR-007).
 
 When the token in front of the list is the closing bracket of another list, this requirement reports nothing: SHARED-ATTR-004 and SHARED-ATTR-005 decide that gap for the list in front.
 
-Why: Such a list shares its line as much with the directive in front of it as with the code behind it, and the formatter starts it on a line of its own (FMT-BREAK-064). A gap between two lists already has a list that is reported for it, so reporting the second one too would name one shared line twice. A comment in the gap does not hide the diagnostic, because RH5104 reports the comment and its fix moves it away, after which the list's fix is offered (SHARED-FIX-017).
+Why: Such a list shares its line as much with the directive in front of it as with the code behind it, and the formatter starts it on a line of its own (FMT-BREAK-064). A gap between two lists belongs to the list in front: where SHARED-ATTR-004 reports that list, reporting the second one too would name one shared line twice, and where a comment in the gap keeps it from being reported (SHARED-ATTR-005), neither list is reported for the gap until the comment is gone, which RH5104 reports and its fix moves away. A comment in the gap does not hide the diagnostic, because RH5104 reports the comment and its fix moves it away, after which the list's fix is offered (SHARED-FIX-017).
 
 Example — RH5501 and RH5503:
 
@@ -496,6 +496,12 @@ extern alias X; {|RH5501:[assembly: System.CLSCompliant(true)]|}
 class C
 {
 }
+```
+
+Example — RH5501, a list that ends the file:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|}
 ```
 
 Example — RH5501, a comment in the gap, and a comment behind the list:
@@ -533,6 +539,17 @@ class C
 ```
 
 RH5503 does not report the `module:` list of the first block, and RH5501 does not report the list of the second.
+
+Example — a comment between two lists:
+
+```csharp
+[assembly: System.CLSCompliant(true)] /* c */ [module: System.CLSCompliant(true)]
+class C
+{
+}
+```
+
+is reported by neither RH5501 nor RH5503.
 
 ### SHARED-ATTR-006 — Accessor lists of an inline auto-property stay on its line
 
@@ -638,7 +655,7 @@ namespace N
 
 ### SHARED-ATTR-032 — The separate-line fix breaks the line in front of a list behind a directive
 
-For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, the gap behind the list MUST stay as written. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
+For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, whatever stands behind the list MUST stay as written, and behind a list that ends the file the fix MUST NOT write anything. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
 
 A comment on a line the fix changes withholds it, as SHARED-FIX-017 states: a comment in the gap in front of the list, a comment on the line of the list's opening bracket, inside the list or behind it, and, where the fix also breaks the line behind the list, a comment on the line of its closing bracket.
 
@@ -658,6 +675,17 @@ using System;
 class C
 {
 }
+```
+
+Example — RH5501, a list that ends the file:
+
+```csharp
+using System; {|RH5501:[assembly: CLSCompliant(true)]|}
+```
+
+```csharp
+using System;
+[assembly: CLSCompliant(true)]
 ```
 
 Example — RH5501, a list that spans two lines:
