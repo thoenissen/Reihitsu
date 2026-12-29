@@ -69,7 +69,7 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [Requirement("FMT-BREAK-100")]
     [DataRow("var v = new[] { Get(first, second) };", "var v = new[]\n                {\n                    Get(first,\n                        second)\n                };", DisplayName = "Array initializer with one element")]
     [DataRow("int[] v = [Get(first, secondary, t)];", "int[] v = [\n                      Get(first,\n                          secondary,\n                          t)\n                  ];", DisplayName = "Collection expression with one element")]
-    [DataRow("var v = (from x in xs orderby x.A, x.B select x).Count() > 1;", "var v = (from x in xs orderby x.A,\n                                      x.B select x).Count() > 1;", DisplayName = "Clause in front of a comparison with a literal")]
+    [DataRow("var v = (from x in xs orderby x.Abcde, x.Ghijk select x).Count() > 1;", "var v = (from x in xs\n                 orderby x.Abcde,\n                         x.Ghijk\n                 select x).Count() > 1;", DisplayName = "Clause in front of a comparison with a literal")]
     [DataRow("var v = (Get(first, second), third);", "var v = (Get(first, second), third);", DisplayName = "Tuple")]
     public void BreakPointInsideAConstructThatIsNoneBreaks(string input, string expected)
     {
@@ -112,7 +112,6 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-080")]
     [DataRow("Set(first, seconds, third).V = abcd + e;", "Set(first,\n            seconds,\n            third).V = abcd\n                       + e;", DisplayName = "List in front of an operator")]
-    [DataRow("var q = from x in xs orderby x.A, x.B select x.C + 1;", "var q = from x in xs orderby x.A,\n                                     x.B select x.C\n                                                + 1;", DisplayName = "Clause in front of an operator")]
     public void BothSidesBreakWhenTheLineIsStillTooLong(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);

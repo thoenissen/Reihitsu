@@ -10,7 +10,7 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests for the facts whether the root of a node-level entry point lies inside the header of a <c>for</c> statement or a tuple, whose
-/// line breaks are joined, and whether it lies inside a list element (FMT-PIPE-024)
+/// line breaks are joined, whether it lies inside a list element, and whether it lies inside an interpolated string (FMT-PIPE-024)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
@@ -161,6 +161,64 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [DataRow("var x = «a\n            switch {\n                _ => 1 }»;", "var x = a\n            switch\n                {\n                    _ => 1\n                };")]
     [DataRow("Use(new\n            {\n                A = «new[]\n                    { 1 }»\n            });", "Use(new\n            {\n                A = new[]\n                    { 1 }\n            });")]
     public async Task TargetBetweenTheDelimitersInsideAListElementKeepsItsWrap(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the clauses of a query stay as written when the target, or the context around it, lies inside an interpolated string
+    /// at any depth, also behind the braces of a lambda's block, and when the target is the string
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c> and, when there is one, the context between <c>‹</c> and <c>›</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-106")]
+    [DataRow("var a = $\"{«(from x in xs where x > 0 select x).Any() && b &&\n            c»} items\";", "var a = $\"{(from x in xs where x > 0 select x).Any() && b\n                   && c} items\";", DisplayName = "Operator chain around the query")]
+    [DataRow("var a = $\"{Get(«from x in xs where x > 0 select x»)}\";", "var a = $\"{Get(from x in xs where x > 0 select x)}\";", DisplayName = "Query")]
+    [DataRow("var a = $\"{F(() => { return «(from x in xs where x > 0 select x).Any()  && b»; })}\";", "var a = $\"{F(() => { return (from x in xs where x > 0 select x).Any() && b; })}\";", DisplayName = "Query in the block of a lambda in the string")]
+    [DataRow("var a = $\"{$\"{«(from x in xs where x > 0 select x).Any()  && b»}\"}\";", "var a = $\"{$\"{(from x in xs where x > 0 select x).Any() && b}\"}\";", DisplayName = "String in a string")]
+    [DataRow("var a = $\"{(‹d?«.B  = from x in xs where x > 0 select x»›)}\";", "var a = $\"{(d?.B = from x in xs where x > 0 select x)}\";", DisplayName = "Assignment in a context")]
+    [DataRow("var a = «$\"{(from x in xs where x > 0 select x).Any()  && b}\"»;", "var a = $\"{(from x in xs where x > 0 select x).Any() && b}\";", DisplayName = "The string itself")]
+    public async Task TargetInsideAnInterpolatedStringKeepsTheClausesOfItsQuery(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side: every clause of a query starts its own line when neither the target nor its context lies inside an
+    /// interpolated string
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c> and, when there is one, the context between <c>‹</c> and <c>›</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-104")]
+    [DataRow("var a = «(from x in xs where x > 0 select x).Any() && b &&\n            c»;", "var a = (from x in xs\n                 where x > 0\n                 select x).Any() && b\n                && c;", DisplayName = "Operator chain around the query")]
+    [DataRow("Get(«from x in xs where x > 0 select x», $\"{b}\");", "Get(from x in xs\n            where x > 0\n            select x, $\"{b}\");", DisplayName = "Query next to a string")]
+    [DataRow("‹d?«.B = from x in xs where x > 0 select x»›;", "d?.B = from x in xs\n               where x > 0\n               select x;", DisplayName = "Assignment in a context")]
+    public async Task TargetOutsideAnInterpolatedStringGetsOneClausePerLine(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies a target inside a tuple or the header of a <c>for</c> statement: its clauses start their own lines, while
+    /// those of a query in a tuple in an interpolated string, or in a string in a tuple, join one line
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c> and, when there is one, the context between <c>‹</c> and <c>›</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-104")]
+    [DataRow("var a = («from x in xs where x > 0 select x», 1);", "var a = (from x in xs\n                 where x > 0\n                 select x, 1);", DisplayName = "Query in a tuple")]
+    [DataRow("var a = $\"{(«from x in xs\n                     where x > 0 select x», 1)}\";", "var a = $\"{(from x in xs where x > 0 select x, 1)}\";", DisplayName = "Query in a tuple in a string")]
+    [DataRow("var a = ($\"{«from x in xs\n                       where x > 0 select x»}\", 1);", "var a = ($\"{from x in xs where x > 0 select x}\", 1);", DisplayName = "Query in a string in a tuple")]
+    [DataRow("for (var i = Get(«from x in xs where x > 0 select x»); i < 3; i++)\n        {\n        }", "for (var i = Get(from x in xs\n                         where x > 0\n                         select x); i < 3; i++)\n        {\n        }", DisplayName = "Query in a for header")]
+    public async Task ClausesOfATargetInAJoinedConstructStartTheirLinesOutsideAStringOnly(string input, string expected)
     {
         await AssertFormatsTarget(input, expected);
     }

@@ -59,5 +59,11 @@ internal enum RootConstructs
     /// <summary>
     /// The root stands directly in an index or an array size
     /// </summary>
-    IndexOrSize = 256
+    IndexOrSize = 256,
+
+    /// <summary>
+    /// The root lies, at any depth, inside an interpolated string; no construct between the two denies the fact, a lambda's
+    /// block among them
+    /// </summary>
+    InterpolatedString = 512
 }

@@ -2781,6 +2781,62 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, while the
+    /// <c>into</c> of a query continuation joins the clause in front of it there as well
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-105")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      N(
+                                          {|RH5101:from x in xs
+                                          group x by x % 2
+                                          into y select y|}, 1);
+                                      N(
+                                          {|RH5101:from x in xs where x > 0 select x|}, 1);
+                                  }
+
+                                  void N(object o, int i)
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           N(from x in xs
+                                             group x by x % 2 into y select y,
+                                             1);
+                                           N(from x in xs where x > 0 select x, 1);
+                                       }
+
+                                       void N(object o, int i)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

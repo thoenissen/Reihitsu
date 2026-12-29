@@ -173,7 +173,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         }
 
         // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
-        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-076, and FMT-BREAK-102, inside a list element as anywhere else, among them the gaps behind a
+        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-076, FMT-BREAK-102, and FMT-BREAK-105, inside a list element as anywhere else, among them the gaps behind a
         // lambda's modifier, in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next
         // to a name's separator, in front of a postfix increment or decrement and of an array rank specifier, in front of a
         // nullable type's ?, a pointer type's *, and a type argument list's <, and between the

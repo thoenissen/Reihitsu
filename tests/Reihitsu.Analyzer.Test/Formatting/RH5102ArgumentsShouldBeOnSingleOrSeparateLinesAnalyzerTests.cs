@@ -3336,6 +3336,58 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all of them share a line,
+    /// as in the second argument, or only some, as in the third
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      N{|RH5102:(1, from x in xs select x,
+                                          from x in xs
+                                          where x > 0 select x)|};
+                                  }
+
+                                  void N(int i, object o, object p)
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           N(1,
+                                             from x in xs select x,
+                                             from x in xs
+                                             where x > 0 select x);
+                                       }
+
+                                       void N(int i, object o, object p)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

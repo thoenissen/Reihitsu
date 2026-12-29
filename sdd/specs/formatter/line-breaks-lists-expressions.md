@@ -4,10 +4,10 @@
 |---|---|
 | ID prefix | FMT-BREAK |
 | Status | Active |
-| Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, FMT-UNSUP-026, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-JOIN-004 |
+| Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter`, `QueryClauseLineBreakRewriter` |
+| Uses | FMT-BLANK-001, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-042, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-SWITCH-001, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, FMT-UNSUP-026, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-JOIN-004 |
 
-This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
+This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the clauses of a query and the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
@@ -481,7 +481,7 @@ class C
 
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of any of these lists spans several lines is judged on the element as this phase leaves it, for an angle-bracket list as for a bracketed argument list. A line break inside it that a join of this phase removes does not count (FMT-BREAK-063), such as a wrap inside the element that FMT-BREAK-015 joins (`m[i:⏎1,⏎2]`), the line breaks around an assignment operator that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061, `m[1,⏎int⏎.MaxValue]`), also inside an attribute argument of a type parameter (`class C<[A(int⏎.MaxValue)] T,⏎U>` becomes `class C<[A(int.MaxValue)] T, U>`), the line break behind a cast that FMT-BREAK-041 joins (`m[(int)⏎a,⏎2]`), the line breaks between an array type's brackets or inside a function-pointer type that FMT-BREAK-102 joins (`Func<int[⏎],⏎string>` becomes `Func<int[], string>`), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list that FMT-BREAK-059 joins. A line break the phase keeps inside the element counts, such as a binary operator wrap whose operator FMT-BREAK-017 moves to the start of the next line (`m[a +⏎b,⏎2]`). A line break the phase writes inside the element counts as well, also in an element written on one line: the line break the chain layout writes in front of a later link of a wrapped chain (`m[s⏎.Trim().Length,⏎2]`, SHARED-CHAIN-005), and the line breaks of a conditional expression with a nested conditional in a branch (`m[c ? 1 : d ? 2 : 3,⏎2]`, FMT-BREAK-018) or of an object or collection initializer (FMT-BREAK-021) keep their list wrapped. In a part that the layout-only mode keeps, FMT-PIPE-035 (*Joins inside a part*) decides which line breaks count.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of any of these lists spans several lines is judged on the element as this phase leaves it, for an angle-bracket list as for a bracketed argument list. A line break inside it that a join of this phase removes does not count (FMT-BREAK-063), such as a wrap inside the element that FMT-BREAK-015 joins (`m[i:⏎1,⏎2]`), the line breaks around an assignment operator that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061, `m[1,⏎int⏎.MaxValue]`), also inside an attribute argument of a type parameter (`class C<[A(int⏎.MaxValue)] T,⏎U>` becomes `class C<[A(int.MaxValue)] T, U>`), the line break behind a cast that FMT-BREAK-041 joins (`m[(int)⏎a,⏎2]`), the line breaks between an array type's brackets or inside a function-pointer type that FMT-BREAK-102 joins (`Func<int[⏎],⏎string>` becomes `Func<int[], string>`), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list that FMT-BREAK-059 joins. A line break the phase keeps inside the element counts, such as a binary operator wrap whose operator FMT-BREAK-017 moves to the start of the next line (`m[a +⏎b,⏎2]`). A line break the phase writes inside the element counts as well, also in an element written on one line: the line break the chain layout writes in front of a later link of a wrapped chain (`m[s⏎.Trim().Length,⏎2]`, SHARED-CHAIN-005), and the line breaks of a conditional expression with a nested conditional in a branch (`m[c ? 1 : d ? 2 : 3,⏎2]`, FMT-BREAK-018), of an object or collection initializer (FMT-BREAK-021), or between the clauses of a query (FMT-BREAK-104) keep their list wrapped. In a part that the layout-only mode keeps, FMT-PIPE-035 (*Joins inside a part*) decides which line breaks count.
 
 Because every element is judged as this phase leaves it, the first pass already gives the list its final layout, and formatting that output again leaves it unchanged (FMT-PIPE-004); a list that only a second pass joined would break that requirement, because formatting the first pass's output would still change it. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
@@ -3642,6 +3642,585 @@ class C
 }
 ```
 
+### FMT-BREAK-104 — Every query clause starts its own line
+
+Every clause of a query expression behind its first `from` clause MUST start its own line: a line break MUST stand in the gap between the first token of the clause and the token in front of it, as SHARED-BLANK-008 counts line breaks. The clauses are the `from`, `join`, `let`, `where`, `orderby`, `select`, and `group` clauses of the query's bodies, those behind the name of a query continuation included. The gap between two clauses decides, not the length of the line, the number of clauses, or the lines the author wrote; since a query has at least two clauses, it always spans several lines, apart from the places the last two bullets name. The conditions, each with both sides:
+
+- **Between two clauses.** The gap in front of the query's first `from` belongs to the construct around the query and is not this requirement's: `return⏎from x in xs` joins (FMT-BREAK-041), and the line break in `(⏎from x in xs` stays as written. The gaps inside one clause are not this requirement's either: FMT-BREAK-048 joins those next to a keyword. The `into` that starts a query continuation starts no line of its own (FMT-BREAK-105), while the clause behind the continuation's name does. In a query nested inside a clause, the nested query's clauses start their own lines as well.
+- **A line that is too long.** The clauses get their lines whatever the length, so the wrap by width measures the line of each clause (FMT-PIPE-042) and breaks a construct inside a clause only when that clause's own line is longer than the maximum line length (FMT-BREAK-077). A clause whose line holds no break point, such as a long `join` clause, stays long.
+- **A gap that holds a line break.** The line break stays, and so do the blank lines of the gap (FMT-BREAK-030), except in a gap whose authored line breaks the header of a `for` statement or a tuple joins (FMT-BREAK-099, FMT-BREAK-100). The line break of such a gap is the one this requirement writes, not the author's, so its blank lines are removed. A gap inside a header or a tuple that these do not join keeps its blank lines like any other: one that holds a comment, a directive, or disabled text (FMT-BREAK-001), and one in the code between braces (FMT-BREAK-099 and FMT-BREAK-100, *Code between braces*), such as in a lambda's block. A clause behind a comment that starts its line keeps its place on that line.
+- **A gap without a line break.** A comment in the gap stays on the line of the clause in front of it, and the line break goes behind the comment (FMT-BREAK-001).
+- **The constructs around the query.** Every requirement that lays a construct out by whether something in it spans several lines, as the line-break phase leaves it, counts the query as such, and gives the layout it states for that case. For example, an argument list gets one argument per line (FMT-BREAK-013), a wrapped index list keeps its line breaks (FMT-BREAK-014), a conditional expression gets one branch per line (FMT-BREAK-018), a collection expression one element per line (FMT-BREAK-022), an array initializer puts its braces on lines of their own and keeps the line breaks between its elements (FMT-BREAK-046), an `orderby` clause with a query in one of its orderings gets one ordering per line (FMT-BREAK-075), and a `for` header and a tuple get one part and one element per line (FMT-BREAK-099, FMT-BREAK-100). This requirement itself writes no line break behind the query: where no other requirement breaks the line there, the code behind the query's last token stays on the line of the last clause, such as a second element of an index list or a later declarator of a local declaration.
+- **Not inside an interpolated string.** FMT-BREAK-106 decides the clauses of a query there.
+- **Not in a part a code fix keeps.** The layout-only mode writes no line break into a part, so no line break is written between any two clauses there: clauses that share a line, all of them or only some, still share it (FMT-PIPE-035).
+
+Why: A query is read clause by clause, from top to bottom, and a clause behind the end of another one is easy to miss, most of all behind a wrapped condition or a closing brace. The maintainer decided that every query has this one layout, so that it does not depend on how the query was typed or how long it is. The maintainer also decided the order on a line that is too long: the clauses are the outer structure of the query, and breaking between them first often makes a wrap inside a clause unnecessary, as breaking the outermost construct first does elsewhere (FMT-BREAK-079). No rule reports clauses that share a line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — queries on one line, a nested query, a query in a lambda, in an argument list, and in the header of a `foreach` statement:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, List<string> names)
+    {
+        var a = from x in xs select x;
+        var b = from x in xs where x > 0 orderby x select x;
+        var c = from x in xs where (from y in ys where y > x select y).Any() select x;
+        var d = names.Select(name => from letter in name where letter > 'a' select letter).ToList();
+
+        N(from x in xs where x > 0 select x, 1);
+
+        foreach (var item in from x in xs where x > 0 select x)
+        {
+        }
+    }
+
+    void N(IEnumerable<int> a, int b)
+    {
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, List<string> names)
+    {
+        var a = from x in xs
+                select x;
+        var b = from x in xs
+                where x > 0
+                orderby x
+                select x;
+        var c = from x in xs
+                where (from y in ys
+                       where y > x
+                       select y).Any()
+                select x;
+        var d = names.Select(name => from letter in name
+                                     where letter > 'a'
+                                     select letter).ToList();
+
+        N(from x in xs
+          where x > 0
+          select x,
+          1);
+
+        foreach (var item in from x in xs
+                             where x > 0
+                             select x)
+        {
+        }
+    }
+
+    void N(IEnumerable<int> a, int b)
+    {
+    }
+}
+```
+
+Example — queries over several lines whose clauses share a line:
+
+```csharp
+using System.Linq;
+
+class Customer
+{
+    public int Id { get; set; }
+}
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs
+                where x > 0 select x;
+        var b = from x in xs where x > 0
+                                   && x < 9 select x;
+        var c = from x in xs select new Customer { Id = x };
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class Customer
+{
+    public int Id { get; set; }
+}
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs
+                where x > 0
+                select x;
+        var b = from x in xs
+                where x > 0
+                      && x < 9
+                select x;
+        var c = from x in xs
+                select new Customer
+                       {
+                           Id = x
+                       };
+    }
+}
+```
+
+Example — with the maximum line length 80; the orderings of `a` fit on the line of their clause, the condition of `b` does not, and the `join` clause of `c` has no break point:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Customer
+{
+    public string LastName { get; set; }
+
+    public string FirstName { get; set; }
+
+    public int Id { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Customer> customers)
+    {
+        var a = from customer in customers orderby customer.LastName, customer.FirstName, customer.Id select customer;
+        var b = from customer in customers where customer.IsActive && customer.LastName.Length > 0 && customer.Id > 0 select customer.Id;
+        var c = from customer in customers join other in customers on customer.LastName equals other.FirstName select other;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Customer
+{
+    public string LastName { get; set; }
+
+    public string FirstName { get; set; }
+
+    public int Id { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Customer> customers)
+    {
+        var a = from customer in customers
+                orderby customer.LastName, customer.FirstName, customer.Id
+                select customer;
+        var b = from customer in customers
+                where customer.IsActive
+                      && customer.LastName.Length > 0
+                      && customer.Id > 0
+                select customer.Id;
+        var c = from customer in customers
+                join other in customers on customer.LastName equals other.FirstName
+                select other;
+    }
+}
+```
+
+Example — comments, blank lines, and a directive between two clauses, shown as parsed in a build that does not define `DEBUG`:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs /* c */ where x > 0 select x; // d
+        var b = from x in xs // c
+                /* d */ where x > 0 select x;
+        var c = from x in xs
+
+                where x > 0 select x;
+        var d = from x in xs
+#if DEBUG
+                where x > 0
+#endif
+                where x < 9 select x;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs /* c */
+                where x > 0
+                select x; // d
+        var b = from x in xs // c
+                /* d */ where x > 0
+                select x;
+        var c = from x in xs
+
+                where x > 0
+                select x;
+        var d = from x in xs
+#if DEBUG
+                where x > 0
+#endif
+                where x < 9
+                select x;
+    }
+}
+```
+
+Example — the `where` clause of `a` stands behind a comment, and the queries of `b` and `c` stand between braces, so the tuple joins none of these gaps and their blank lines stay; FMT-BREAK-100 shows the blank line of a gap a tuple joins:
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = (from x in xs
+
+                 // c
+                 where x > 0 select x, 1);
+        var b = (new { A = from x in xs
+
+                           where x > 0 select x }, 1);
+        var c = (F(() =>
+                   {
+                       return (from x in xs
+
+                               where x > 0 select x).Count();
+                   }), 1);
+    }
+
+    int F(Func<int> f)
+    {
+        return f();
+    }
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = (from x in xs
+
+                 // c
+                 where x > 0
+                 select x,
+                 1);
+        var b = (new
+                 {
+                     A = from x in xs
+
+                         where x > 0
+                         select x
+                 },
+                 1);
+        var c = (F(() =>
+                   {
+                       return (from x in xs
+
+                               where x > 0
+                               select x).Count();
+                   }),
+                 1);
+    }
+
+    int F(Func<int> f)
+    {
+        return f();
+    }
+}
+```
+
+Example — an index list and a second declarator behind a query:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class D
+{
+    public int this[IEnumerable<int> a, int b] => b;
+}
+
+class C
+{
+    void M(D c, int[] xs)
+    {
+        var a = c[from x in xs select x,
+                  1];
+        var b = c[from x in xs select x, 1];
+        IEnumerable<int> d = from x in xs select x, e = xs;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class D
+{
+    public int this[IEnumerable<int> a, int b] => b;
+}
+
+class C
+{
+    void M(D c, int[] xs)
+    {
+        var a = c[from x in xs
+                  select x,
+                  1];
+        var b = c[from x in xs
+                  select x, 1];
+        IEnumerable<int> d = from x in xs
+                             select x, e = xs;
+    }
+}
+```
+
+Example — constructs around a query; the query behind an `in` ends in front of the rest of the outer clause, which stays on that line (FMT-BREAK-048), and the statement over several lines gives every section of the switch a block (FMT-SWITCH-001):
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool b, int k)
+    {
+        var c = b ? from x in xs select x : null;
+        IEnumerable<int>[] d = [from x in xs select x, ys];
+        IEnumerable<int>[] e = { from x in xs select x, ys };
+        var f = from x in xs orderby (from y in ys select y).Count(), x select x;
+        var g = from x in from y in ys select y join z in from y in ys select y on x equals z select x;
+
+        switch (k)
+        {
+            case 1:
+                k = (from x in xs select x).Count();
+                break;
+            default:
+                k = 2;
+                break;
+        }
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool b, int k)
+    {
+        var c = b
+                    ? from x in xs
+                      select x
+                    : null;
+        IEnumerable<int>[] d = [
+                                   from x in xs
+                                   select x,
+                                   ys
+                               ];
+        IEnumerable<int>[] e = {
+                                   from x in xs
+                                   select x, ys
+                               };
+        var f = from x in xs
+                orderby (from y in ys
+                         select y).Count(),
+                        x
+                select x;
+        var g = from x in from y in ys
+                          select y
+                join z in from y in ys
+                          select y on x equals z
+                select x;
+
+        switch (k)
+        {
+            case 1:
+                {
+                    k = (from x in xs
+                         select x).Count();
+                }
+                break;
+
+            default:
+                {
+                    k = 2;
+                }
+                break;
+        }
+    }
+}
+```
+
+
+### FMT-BREAK-106 — The gaps between the clauses of a query in an interpolated string stay as written
+
+In a query that stands, at any depth, inside an interpolated string, the formatter MUST NOT write a line break between two clauses, nor remove one, apart from the line breaks that the header of a `for` statement or a tuple joins (FMT-BREAK-099, FMT-BREAK-100): neither in the gaps FMT-BREAK-104 decides nor in front of the `into` of a query continuation (FMT-BREAK-105). This holds in every language version, whether or not the string is verbatim or raw, and also when only some of the clauses have a line of their own. A code fix that formats a node inside such a string follows it too: the entry point tells the phase that the root lies inside one (FMT-PIPE-024). The conditions, each with both sides:
+
+- **Inside the string.** A query around the string is laid out as any other, also when one of its clauses holds the string.
+- **Between two clauses.** Every other requirement applies inside the string as it does today, such as the join next to a clause's keyword (FMT-BREAK-048) and the column of a clause that starts a line (FMT-INDENT-035).
+- **A gap a tuple or a `for` header joins.** Where FMT-BREAK-099 or FMT-BREAK-100 joins the gap between two clauses, or the gap in front of the `into`, its line break is removed inside a string as well, whether the string stands in the tuple or the header, or the tuple or the header in the string. Since no line break is written there, a query of which every gap is joined stands on one line. A gap they do not join stays as written: one that holds a comment, a directive, or disabled text (FMT-BREAK-001), and one in the code between braces, such as in the block of a lambda in the tuple.
+
+Why: A string reads as one piece, the reason for which nothing inside one is wrapped because of its length (FMT-BREAK-085). The maintainer decided that no clause is broken there and that the line breaks an author wrote between clauses stay. The output is then the same for every language version, although a line break in a hole of a string that is not verbatim compiles only from C# 11 on (FMT-BREAK-044). A tuple and a `for` header never keep a line break because an author wrote it there, so they join one inside a string as they do outside, and the maintainer's advance answer keeps that layout as it was.
+
+Example:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = $"{(from x in xs where x > 0 select x).Count()} items";
+        var b = $@"{(from x in xs where x > 0 select x).Count()} items";
+        var c = $"{(from x in xs
+                    where x > 0 select x).Count()} items";
+        var d = $"{(from x in xs
+                    group x by x % 2
+                    into y
+                    select y).Count()} items";
+    }
+}
+```
+
+is left unchanged.
+
+Example — a query around an interpolated string, and an interpolated string in a tuple:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs where $"{(from y in xs select y).Count()}".Length > x select x;
+        var b = ($"{(from x in xs
+                     where x > 0 select x).Count()} items", 1);
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from x in xs
+                where $"{(from y in xs select y).Count()}".Length > x
+                select x;
+        var b = ($"{(from x in xs where x > 0 select x).Count()} items", 1);
+    }
+}
+```
+
+Example — in `a` and `b`, the tuple and the `for` header stand inside the string and join the query; in `c`, the string stands in the block of a lambda in the tuple, whose code the tuple does not join:
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = $"{(from x in xs
+                    where x > 0
+                    select x, 1)} items";
+        var b = $"{F(() =>
+                     {
+                         for (var i = (from x in xs
+                                       select x).Count(); i < 3; i++)
+                         {
+                         }
+
+                         return 1;
+                     })} items";
+        var c = (F(() =>
+                   {
+                       return $"{(from x in xs
+                                  where x > 0 select x).Count()} items".Length;
+                   }), 1);
+    }
+
+    int F(Func<int> f)
+    {
+        return f();
+    }
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = $"{(from x in xs where x > 0 select x, 1)} items";
+        var b = $"{F(() =>
+                     {
+                         for (var i = (from x in xs select x).Count(); i < 3; i++)
+                         {
+                         }
+
+                         return 1;
+                     })} items";
+        var c = (F(() =>
+                   {
+                       return $"{(from x in xs
+                                  where x > 0 select x).Count()} items".Length;
+                   }),
+                 1);
+    }
+
+    int F(Func<int> f)
+    {
+        return f();
+    }
+}
+```
+
+
 ### FMT-BREAK-061 — A member access joined inside a list element does not wrap its list
 
 A line break that this phase removes from a member access inside an element of an argument list, a parameter list, or an attribute argument list MUST NOT make the list multi-line (FMT-BREAK-012). These line breaks are:
@@ -3654,7 +4233,7 @@ The list is laid out on the lines its elements have once those joins are made, a
 
 A bracketed argument list that holds an index is decided by FMT-BREAK-014, which judges its elements once the same joins are made, for each of its three parents (an element access, the element binding of a conditional element access, and an implicit element access in an initializer) and each of the three line breaks above. So `e[e.⏎B,⏎y]`, `e[e⏎.B,⏎y]`, and `e?[e.⏎B,⏎y]` become `e[e.B, y]`, `e[e.B, y]`, and `e?[e.B, y]`, and the index list of `new E { [e.⏎B,⏎y] = 1 }` becomes `[e.B, y]`, in the first pass (FMT-PIPE-004).
 
-The join leaves the element on one line wherever the member access stands in the element's expression, unless a construct between the element and the member access lays out its own lines. Examples are the member access as that expression (`M(e.⏎B, y)`), as the value of an assignment (`M(x = e.⏎B, y)`), inside parentheses, in a lambda's expression body, in a branch of a conditional expression, in an interpolation hole, inside an element access's index (`M(arr[e.⏎B], y)`), in an array initializer written on one line (`M(new[] { e.⏎B }, y)`), in a clause of a query expression (`M(from a in s select a.⏎B, y)`), and inside the argument list of a nested call, at every depth (`M(Id(e.⏎B), y)`, `M(Two(e.⏎B, y), y)`). The lines of a construct that lays out its own lines are decided by that construct's requirement. When the construct spans several lines, the element does too, and FMT-BREAK-013 makes the list multi-line. A collection expression is one such construct: FMT-BREAK-022 judges it on the lines it is written on, so `M([e.⏎B, y], y)` becomes one argument per line, with the collection expression one element per line.
+The join leaves the element on one line wherever the member access stands in the element's expression, unless a construct between the element and the member access lays out its own lines. Examples are the member access as that expression (`M(e.⏎B, y)`), as the value of an assignment (`M(x = e.⏎B, y)`), inside parentheses, in a lambda's expression body, in a branch of a conditional expression, in an interpolation hole, inside an element access's index (`M(arr[e.⏎B], y)`), in an array initializer written on one line (`M(new[] { e.⏎B }, y)`), and inside the argument list of a nested call, at every depth (`M(Id(e.⏎B), y)`, `M(Two(e.⏎B, y), y)`). The lines of a construct that lays out its own lines are decided by that construct's requirement. When the construct spans several lines, the element does too, and FMT-BREAK-013 makes the list multi-line. A collection expression is one such construct: FMT-BREAK-022 judges it on the lines it is written on, so `M([e.⏎B, y], y)` becomes one argument per line, with the collection expression one element per line. A query is another: its clauses stand on lines of their own (FMT-BREAK-104), so `M(from a in s select a.⏎B, y)` becomes one argument per line, with `select a.B` on one line.
 
 The condition is the line break that remains once the join is made, on either side:
 
@@ -4575,7 +5154,7 @@ class C
 }
 ```
 
-Example — a query inside an argument is laid out alike, and its joined line break does not wrap the argument list (FMT-BREAK-063):
+Example — a query inside an argument is laid out alike: the orderings are joined, and every clause starts its own line (FMT-BREAK-104), which gives the list one argument per line (FMT-BREAK-013):
 
 ```csharp
 using System.Linq;
@@ -4601,7 +5180,10 @@ class C
 {
     void M(int[] xs)
     {
-        N(1, from y in xs orderby y, -y select y);
+        N(1,
+          from y in xs
+          orderby y, -y
+          select y);
     }
 
     void N(int a, object b)

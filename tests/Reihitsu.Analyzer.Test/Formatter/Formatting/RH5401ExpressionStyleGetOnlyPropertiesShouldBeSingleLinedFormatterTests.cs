@@ -112,5 +112,43 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedFormatterT
         await VerifyFormatter(input, fixedData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
     }
 
+    /// <summary>
+    /// Verifies that the formatter puts the first clause of a query behind the arrow of a reported property and every other clause on its
+    /// own line, and that the rule does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-104")]
+    public async Task VerifyFormatterGivesAQueryOneClausePerLineBehindTheArrow()
+    {
+        const string input = """
+                             using System.Collections.Generic;
+                             using System.Linq;
+
+                             class C
+                             {
+                                 private int[] _all;
+
+                                 {|RH5401:IEnumerable<int> P
+                                     => from x in _all where x > 0 select x;|}
+                             }
+                             """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     private int[] _all;
+
+                                     IEnumerable<int> P => from x in _all
+                                                           where x > 0
+                                                           select x;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

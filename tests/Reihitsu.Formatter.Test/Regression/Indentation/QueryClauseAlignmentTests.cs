@@ -150,7 +150,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>into</c> that starts its line aligns with the <c>from</c> of the query that holds the continuation,
+    /// Verifies that an <c>into</c> that a comment keeps on its own line aligns with the <c>from</c> of the query that holds the continuation,
     /// and so do the clauses behind it
     /// </summary>
     [TestMethod]
@@ -166,7 +166,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                  void M(int[] arr)
                                  {
                                      var q = from x in arr
-                                     select x
+                                     select x // c
                                      into z
                                      where z > 0
                                      select z;
@@ -181,7 +181,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                     void M(int[] arr)
                                     {
                                         var q = from x in arr
-                                                select x
+                                                select x // c
                                                 into z
                                                 where z > 0
                                                 select z;

@@ -3,11 +3,12 @@
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-009, FMT-BREAK-016, FMT-BREAK-017,
 /// FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to
-/// FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-102), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
+/// FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-102, FMT-BREAK-105), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
 /// declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive,
 /// or disabled text (FMT-UNSUP-017) — in front of a statement's, a declaration's, or a directive's <c>;</c> and of the <c>;</c>
 /// of an expression body only a comment —, except the gaps inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever
-/// the type stands (FMT-UNSUP-024), and the gaps inside a function-pointer type and between the brackets of an array rank
+/// the type stands (FMT-UNSUP-024), the gap in front of a query continuation's <c>into</c> (FMT-BREAK-105), which it refuses
+/// nowhere, and the gaps inside a function-pointer type and between the brackets of an array rank
 /// specifier (FMT-BREAK-102), whose refusal <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states
 /// </summary>
 internal enum JoinedGap
@@ -121,6 +122,12 @@ internal enum JoinedGap
     /// Next to a keyword of the innermost query clause that holds both tokens; joined by FMT-BREAK-048
     /// </summary>
     QueryKeyword,
+
+    /// <summary>
+    /// In front of the <c>into</c> that starts a query continuation; joined by FMT-BREAK-105, apart from an interpolated string
+    /// (FMT-BREAK-106)
+    /// </summary>
+    QueryContinuation,
 
     /// <summary>
     /// Between the operator of a relational pattern and its value; joined by FMT-BREAK-049

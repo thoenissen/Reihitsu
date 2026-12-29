@@ -236,6 +236,47 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
                      scenario.Expected);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query in a branch it keeps
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInABranch(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      object a = b {|RH5308:?|}
+                                          from x in xs where x > 0 select x : xs;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           object a = b
+                                                          ? from x in xs where x > 0 select x
+                                                          : xs;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

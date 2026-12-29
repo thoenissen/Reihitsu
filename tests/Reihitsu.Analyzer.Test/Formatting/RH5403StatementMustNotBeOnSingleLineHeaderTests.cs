@@ -1190,12 +1190,13 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                  {
                                      void M(int[] xs)
                                      {
-                                         foreach (var x in from y in xs orderby y,
-                                                                                xs.Count(z =>
-                                                                                         {
-                                                                                             return true;
-                                                                                         }),
-                                                                                -y
+                                         foreach (var x in from y in xs
+                                                           orderby y,
+                                                                   xs.Count(z =>
+                                                                            {
+                                                                                return true;
+                                                                            }),
+                                                                   -y
                                                            select y)
                                          {
                                              M(xs);

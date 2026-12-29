@@ -186,6 +186,11 @@ internal static class ReihitsuFormatterHelpers
             facts |= RootConstructs.IndexOrSize;
         }
 
+        if (StringInterpolationUtilities.IsInsideInterpolation(target))
+        {
+            facts |= RootConstructs.InterpolatedString;
+        }
+
         return facts;
     }
 

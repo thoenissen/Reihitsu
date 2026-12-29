@@ -39,6 +39,16 @@ internal static class JoinedLineStarts
     }
 
     /// <summary>
+    /// Determines whether a token is marked, so that the join put it on the line of the token in front of it
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token is marked</returns>
+    public static bool IsMarked(SyntaxToken token)
+    {
+        return token.HasAnnotations(AnnotationKind);
+    }
+
+    /// <summary>
     /// Gets the marked tokens of a tree
     /// </summary>
     /// <param name="root">The root of the tree</param>
