@@ -39,6 +39,7 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 | 4 | skeptic | Missing semicolon between two using directives (CS1002) | No requirement and no test; keep today's comparison | Code with a syntax error, nothing in the issues needs it | Output does not change | - |
 | 5 | skeptic | Three amendments (list that ends the file; `Why:` of SHARED-ATTR-031; rule-page text) | Accepted; routed to the spec author together with the answers | Correct against the specs | The page text is asked as question 5; the end-of-file list with question 2 | next spec-author commit |
 | 6 | spec author | `namespace N; /* c */ using System;` (and behind an extern alias directive) was not shown to the maintainer | Follows the answered pattern of answers 1 and 3: RH5114 reports it, no fix. List it in the PR's review notes with before and after | Answer 3's reason is RH5114's existing treatment of a comment between two directives; SHARED-FIX-017 withholds the fix | An answered pattern gives exactly this output | 8e254bb |
+| 7 | test implementer | `using System; [assembly: ...] /** c */ class C`: the fix is offered and breaks only the line in front of the list | Accepted; mention in the PR's review notes | SHARED-FIX-017 counts only comments RH5104 reports, and it names a comment that documents a declaration as one that does not count | An unchanged requirement gives exactly this output | 13f97dd |
 
 ## Follow-up candidates
 
@@ -53,4 +54,4 @@ None.
 
 ## State
 
-Last step: spec accepted (8e254bb). Next: test implementer, then implementer.
+Last step: tests written (13f97dd; 69 fail as expected on the unchanged code). Next: implementer, then cleaner.
