@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH5204-001, RH5204-002 (changed), RH5204-004, RH5204-006 (clarified) |
 
@@ -11,7 +11,7 @@
 RH5204 judged a line by the kind of token it starts with: it reported a member or a statement that starts with a keyword or a modifier, and passed over the same line where it starts with a type, an identifier, or an attribute list. Now what the token starts decides, not what kind of token it is. The rule reports every misindented line that stands at a scope level of its own:
 
 - **Members, accessors, and statements**, whatever token they start with, top-level statements included.
-- **Attribute lists** of a member, an accessor, a local function, and the file (`[assembly: …]`, `[module: …]`), and the line behind the last list of a member, an accessor, or a local function.
+- **Attribute lists** of a type, a member, an accessor, a local function, and the file (`[assembly: …]`, `[module: …]`), and the line behind the last list of a type, a member, an accessor, or a local function.
 - **`using` directives**, in the file and in a namespace, and extern alias directives.
 - **The `while` of a `do` statement** on a line of its own.
 - **Comment lines** above any of these, and a comment line at the end of the file, which belongs in the first column.
@@ -37,7 +37,8 @@ Input:
 ```csharp
 using System;
 
-class C
+  [Obsolete]
+    class C
 {
       int _a;
 
@@ -62,11 +63,12 @@ class C
 
 Before: not reported.
 
-After: each of the nine misindented lines is reported.
+After: each of the eleven misindented lines is reported.
 
 ```csharp
 using System;
 
+[Obsolete]
 class C
 {
     int _a;
@@ -278,7 +280,7 @@ class C
 
 Before: only `return` is reported; the two lines above it with a literal on them are not.
 
-After: `private` and `M` are reported as well.
+After: `private` and `M` are reported as well. Where the literal spans several lines, such as a raw string, only the line it starts on moves; the later lines of the literal keep their columns (RH5204-006).
 
 ```csharp
 class C
@@ -298,7 +300,7 @@ class C
 
 ### A line's indentation does not depend on its first token
 
-The maintainer decided it as a gap of the rule's own construct: RH5204 reports a misindented line that starts with a type, an identifier, an attribute list, or a `///` comment, as it does for one that starts with a keyword. It covers cases 1 and 2. The requirement states the principle instead of a list of token kinds, so a statement that starts with a parenthesis or an operator is covered as well.
+The maintainer decided it as a gap of the rule's own construct: RH5204 reports a misindented line that starts with a type, an identifier, an attribute list, or a `///` comment, as it does for one that starts with a keyword. It covers cases 1 and 2. The requirement states the principle instead of a list of token kinds, so a statement that starts with a parenthesis or an operator is covered as well, and so are the attribute lists of a type. It takes the parts that stand at a scope level from FMT-INDENT-034, which names them for the formatter, and adds only what that requirement does not name, so the list of those parts is stated once.
 
 ### `using` directives, extern aliases, and the attribute lists of the file are lines of the rule
 
