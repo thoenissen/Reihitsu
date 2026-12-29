@@ -41,4 +41,4 @@ The issue's comment carries the agent footer, so it is a proposal and no clarifi
 
 ## Next step
 
-Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amended (86db53d). Tests written (1578827). Implemented (561fefc). Cleaner running, then spec checker.
+Spec author done (41d8a32). Skeptic done (99b798c, proceed, no output question). Spec author amended (86db53d). Tests written (1578827). Implemented (561fefc). Clean (e669c68). Spec checker running, then auditor (full).
