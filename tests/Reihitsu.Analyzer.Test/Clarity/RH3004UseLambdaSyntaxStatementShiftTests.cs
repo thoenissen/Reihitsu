@@ -921,6 +921,55 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
         await VerifyNoCodeFixIsOffered(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix of a delegate inside an interpolated string leaves the clauses of a query in it as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-BREAK-106")]
+    [Requirement("FMT-PIPE-024")]
+    public async Task VerifyFixInsideAnInterpolatedStringKeepsTheClausesOfAQuery(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      var a = $"{F({|RH3004:delegate|}(int i) { return (from x in xs where x > i select x).Count(); })} items";
+                                  }
+
+                                  int F(System.Func<int, int> f)
+                                  {
+                                      return f(1);
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           var a = $"{F((int i) => (from x in xs where x > i select x).Count())} items";
+                                       }
+
+                                       int F(System.Func<int, int> f)
+                                       {
+                                           return f(1);
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

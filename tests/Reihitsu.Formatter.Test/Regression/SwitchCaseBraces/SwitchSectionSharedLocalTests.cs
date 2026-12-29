@@ -960,7 +960,9 @@ public class SwitchSectionSharedLocalTests : FormatterTestsBase
                                         {
                                             case 1:
                                                 {
-                                                    var q = from a in xs where a is int n select n;
+                                                    var q = from a in xs
+                                                            where a is int n
+                                                            select n;
 
                                                     Use(q);
                                                 }

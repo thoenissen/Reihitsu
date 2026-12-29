@@ -295,6 +295,37 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedWrappedHea
         await VerifyEachFix(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which promises one line, is withheld for a query, whose clauses keep the property on several lines, while the
+    /// diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5401-004")]
+    public async Task VerifyFixIsWithheldForAQuery(string endOfLine)
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              class C
+                              {
+                                  private int[] _all;
+
+                                  {|RH5401:IEnumerable<int> P
+                                      => from x in _all where x > 0 select x;|}
+
+                                  {|RH5401:IEnumerable<int> P2 =>
+                                      from x in _all select x;|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

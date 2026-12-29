@@ -3098,7 +3098,9 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  {
                                      int[] M(int[] xs)
                                      {
-                                         return (from y in xs orderby y, -y select y).ToArray();
+                                         return (from y in xs
+                                                 orderby y, -y
+                                                 select y).ToArray();
                                      }
 
                                      int
@@ -3142,12 +3144,14 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  {
                                      int[] M(int[] xs)
                                      {
-                                         return (from y in xs orderby y,
-                                                                      xs.Count(z =>
-                                                                               {
-                                                                                   return true;
-                                                                               }),
-                                                                      -y select y).ToArray();
+                                         return (from y in xs
+                                                 orderby y,
+                                                         xs.Count(z =>
+                                                                  {
+                                                                      return true;
+                                                                  }),
+                                                         -y
+                                                 select y).ToArray();
                                      }
                                  }
                                  """;

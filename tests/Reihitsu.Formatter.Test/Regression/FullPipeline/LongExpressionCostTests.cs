@@ -548,6 +548,19 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that queries on one line, each nested in the first clause of the one around it, cost at most a few times as much as the
+    /// same queries with every clause on its own line already
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-104")]
+    public void NestedQueriesOnOneLineCostAboutAsMuchAsNestedQueriesOverSeveralLines()
+    {
+        AssertCostComparableToControl("queries on one line nested in the first clause of a query",
+                                      CreateQueriesNestedInFromClauses(QueryNestingDepth, " "),
+                                      CreateQueriesNestedInFromClauses(QueryNestingDepth, "\n            "));
+    }
+
+    /// <summary>
     /// Verifies that the growth assertion rejects work whose time grows with the square of the length while it allocates nothing,
     /// so the time guard still catches a cost the memory guard cannot see
     /// </summary>
@@ -714,6 +727,17 @@ public class LongExpressionCostTests : FormatterTestsBase
     private static string CreateNestedQueries(int depth, string front, string behind)
     {
         return CreateMethodReturning($"{string.Concat(Enumerable.Repeat($"(from y in xs {front}", depth))}y{string.Concat(Enumerable.Repeat($"{behind} select y).First()", depth))}");
+    }
+
+    /// <summary>
+    /// Creates a document whose method returns queries nested in the <c>from</c> clause of the one around each
+    /// </summary>
+    /// <param name="depth">The number of queries around the innermost sequence</param>
+    /// <param name="gap">The text between two clauses</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateQueriesNestedInFromClauses(int depth, string gap)
+    {
+        return CreateMethodReturning($"{string.Concat(Enumerable.Repeat("from y in (", depth))}xs{string.Concat(Enumerable.Repeat($"){gap}where y > 0{gap}select y", depth))}");
     }
 
     /// <summary>

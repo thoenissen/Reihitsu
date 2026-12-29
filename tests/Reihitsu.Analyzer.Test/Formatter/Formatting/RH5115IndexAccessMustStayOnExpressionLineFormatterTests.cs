@@ -173,7 +173,8 @@ public class RH5115IndexAccessMustStayOnExpressionLineFormatterTests : Formatter
                                                                             1 => arr[0],
                                                                             _ => 0
                                                                         };
-                                                                var b = from v in arr[0..1] select v;
+                                                                var b = from v in arr[0..1]
+                                                                        select v;
                                                                 Func<int> g = () => arr[0];
                                                                 var h = $"{arr[0]:D2}";
                                                                 var i = $"""

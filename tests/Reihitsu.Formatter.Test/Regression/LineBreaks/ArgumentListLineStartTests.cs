@@ -825,11 +825,12 @@ public class ArgumentListLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the requirement's example of an argument list inside an interpolation hole, a query clause, or an array initializer of a
-    /// list element: the argument list joins its name, in a chain or not, and the list around it is laid out as the one line it becomes
+    /// list element: the argument list joins its name, in a chain or not, and the list around it is judged on the lines this leaves,
+    /// which the clauses of the query make several
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-039")]
-    public void RequirementExampleJudgesListAsTheLineItBecomesAroundArgumentListInNestedConstruct()
+    public void RequirementExampleJudgesListOnTheLinesLeftAroundArgumentListInNestedConstruct()
     {
         // Arrange
         const string input = """
@@ -871,7 +872,9 @@ public class ArgumentListLineStartTests : FormatterTestsBase
                                     {
                                         Baz($"{x.ToString()}", 2);
                                         Baz($"{Bar(1)}", 2);
-                                        Baz(from v in list select Bar(v), 2);
+                                        Baz(from v in list
+                                            select Bar(v),
+                                            2);
                                         Baz(new[] { x.GetHashCode() }, 2);
                                     }
 
@@ -947,12 +950,13 @@ public class ArgumentListLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a chain's argument list below its name inside a query clause after the first joins the name, and the list whose
-    /// only line break it was becomes one line
+    /// Verifies that a chain's argument list below its name inside a query clause after the first joins the name, while the lines
+    /// of the clauses give the list one argument per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-039")]
-    public void ChainArgumentListInQueryClauseLeavesListOnOneLine()
+    [Requirement("FMT-BREAK-104")]
+    public void ChainArgumentListInQueryClauseJoinsItsName()
     {
         // Arrange
         const string input = """
@@ -986,7 +990,9 @@ public class ArgumentListLineStartTests : FormatterTestsBase
                                 {
                                     void M(object x, List<int> list)
                                     {
-                                        Baz(from v in list select v.ToString(), 2);
+                                        Baz(from v in list
+                                            select v.ToString(),
+                                            2);
                                     }
 
                                     void Baz(object a, object b)

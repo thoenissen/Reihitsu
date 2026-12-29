@@ -3336,6 +3336,56 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all or some of
+    /// them share a line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      N{|RH5102:(1, from x in xs select x,
+                                          2)|};
+                                  }
+
+                                  void N(int i, object o, int k)
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           N(1,
+                                             from x in xs select x,
+                                             2);
+                                       }
+
+                                       void N(int i, object o, int k)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

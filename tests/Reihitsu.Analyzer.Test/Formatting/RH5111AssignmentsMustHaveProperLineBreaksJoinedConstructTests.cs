@@ -202,6 +202,51 @@ public class RH5111AssignmentsMustHaveProperLineBreaksJoinedConstructTests : Bat
                      scenario.Expected);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the whole assignment, gives a query on its right one clause per line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-BREAK-104")]
+    public async Task VerifyFixWritesOneClausePerLineForAQueryOnTheRight(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      object a;
+
+                                      {|RH5111:a =
+                                          from x in xs where x > 0 select x|};
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           object a;
+
+                                           a = from x in xs
+                                               where x > 0
+                                               select x;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -718,10 +718,14 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                 {
                                     void M(int[] xs)
                                     {
-                                        N(from x in (xs) select x);
-                                        N(from x in (xs) select x);
-                                        N(from c in "abc" select c);
-                                        N(from c in "abc" select c);
+                                        N(from x in (xs)
+                                          select x);
+                                        N(from x in (xs)
+                                          select x);
+                                        N(from c in "abc"
+                                          select c);
+                                        N(from c in "abc"
+                                          select c);
                                     }
                                 }
                                 """;
@@ -756,7 +760,9 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                 {
                                     void M(int[] xs)
                                     {
-                                        var q = from x in xs join y in (xs) on x equals y select x;
+                                        var q = from x in xs
+                                                join y in (xs) on x equals y
+                                                select x;
                                     }
                                 }
                                 """;

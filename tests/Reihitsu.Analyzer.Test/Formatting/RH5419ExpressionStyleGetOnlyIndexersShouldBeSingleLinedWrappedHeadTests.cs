@@ -330,6 +330,37 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedWrappedHeadT
         await VerifyEachFix(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which promises one line, is withheld for a query, whose clauses keep the indexer on several lines, while the
+    /// diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5419-004")]
+    public async Task VerifyFixIsWithheldForAQuery(string endOfLine)
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              class C
+                              {
+                                  private int[] _all;
+
+                                  {|RH5419:IEnumerable<int> this[int i]
+                                      => from x in _all where x > 0 select x;|}
+
+                                  {|RH5419:IEnumerable<int> this[string s] =>
+                                      from x in _all select x;|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

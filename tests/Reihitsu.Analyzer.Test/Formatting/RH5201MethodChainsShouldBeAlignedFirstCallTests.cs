@@ -858,6 +858,50 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the fix of a chain inside an interpolated string leaves the clauses of the query in front of it as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-BREAK-106")]
+    [Requirement("FMT-PIPE-024")]
+    public async Task VerifyFixInsideAnInterpolatedStringKeepsTheClausesOfAQuery(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      var a = $"{(from x in xs where x > 0 select x).Skip(1)
+                                          {|RH5201:.|}Take(1){|RH5201:.|}Skip(1)
+                                              {|RH5201:.|}Count()} items";
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           var a = $"{(from x in xs where x > 0 select x).Skip(1)
+                                                                                         .Take(1)
+                                                                                         .Skip(1)
+                                                                                         .Count()} items";
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

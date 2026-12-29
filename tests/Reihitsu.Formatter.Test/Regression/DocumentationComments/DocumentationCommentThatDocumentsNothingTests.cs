@@ -78,7 +78,8 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the example of FMT-DOC-014: comments behind a using directive, a field, an accessor list, a parameter's comma,
-    /// a brace, statements, an argument's comma, and a query clause stay, while one that documents a field starts its own line
+    /// a brace, statements, an argument's comma, and a query clause stay, also where the clause
+    /// behind the comment starts a line, while one that documents a field starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-DOC-014")]
@@ -148,7 +149,9 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
 
                                     object Q(int[] xs)
                                     {
-                                        return from x in xs where (x > 0) /** l */ select x;
+                                        return from x in xs
+                                               where (x > 0) /** l */
+                                               select x;
                                     }
                                 }
                                 """;

@@ -497,7 +497,9 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         var b = arr is [1 or (2), _];
                                         var c = (o) is "s";
                                         var d = o is (1) and (2);
-                                        var e = from x in arr let y = x select y;
+                                        var e = from x in arr
+                                                let y = x
+                                                select y;
                                     }
                                 }
                                 """;
@@ -520,7 +522,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     [DataRow("var c = (o)is\"s\";", "var c = (o) is \"s\";", DisplayName = "Is between a parenthesized expression and a literal")]
     [DataRow("var d = o is (1)and(2);", "var d = o is (1) and (2);", DisplayName = "And between parenthesized patterns")]
     [DataRow("var d = o is (1)or(2);", "var d = o is (1) or (2);", DisplayName = "Or between parenthesized patterns")]
-    [DataRow("var e = from x in arr let y=x select y;", "var e = from x in arr let y = x select y;", DisplayName = "Equals of a let clause")]
+    [DataRow("var e = from x in arr let y=x select y;", "var e = from x in arr\n                let y = x\n                select y;", DisplayName = "Equals of a let clause")]
     [DataRow("var f = o is (1) or (2);", "var f = o is (1) or (2);", DisplayName = "Spaced already")]
     public void OneSpaceAroundEachPatternOperatorAndTheEqualsOfALetClause(string statement, string spaced)
     {
@@ -1453,7 +1455,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         {
                                         }
 
-                                        var r = from int? i in new int?[0] select i;
+                                        var r = from int? i in new int?[0]
+                                                select i;
                                     }
                                 }
                                 """;
@@ -1596,7 +1599,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         {
                                         }
 
-                                        var q = from z in (xs) select z;
+                                        var q = from z in (xs)
+                                                select z;
                                     }
 
                                     static unsafe void F(int* p)
