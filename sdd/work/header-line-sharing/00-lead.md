@@ -66,4 +66,4 @@ Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, 
 
 ## State
 
-Repair round 1 of 3: 08-13 done; spec author fixes the wording finding of 13 (14). Then auditor (15, full), validator (16).
+Repair round 1 of 3 done (08-14; last spec commit cedca91). No output question is open. Release build green on 3bf9339, only Markdown since. Running: auditor (15, full audit of the whole diff). Then validator (16), publish.
