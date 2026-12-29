@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** spec checker (09), then fetch main, auditor (10), validator (11).
+- **Next step:** wait for the answers to batch 4; then repair round 1: spec author for findings 1 to 3 of 09-spec-checker.md in one worklist (finding 2: state the one-line layout inside a tuple, FMT-BREAK-100, and check the list pattern there), code and test owners if 4.1 changes the output; cleaner, spec checker, auditor, validator.
 
 ## Intake check (main at d5716cb)
 
@@ -41,6 +41,9 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
    3. An element behind a comma that starts the line, and `]` behind an element also in the column of `[`: reported, fix offered.
    4. A comment behind `]` whose line the fix does not change: reported, fix offered. Where the fix would change that line: no fix.
    5. A comma alone on its line: reported, fix offered.
+4. Batch before the auditor. Open.
+   1. Is the fix withheld when the rule that forbids the comment is turned off? (`main`: offered; the branch withholds.)
+   2. The indentation phrase in both rule pages.
 
 ## Decisions taken
 
@@ -48,7 +51,7 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
 |---|---|---|---|---|---|---|
 | 1 | spec | One shared requirement or one per rule for the withheld fix | SHARED-FIX-019, named by both specs | One statement of one rule | Where a rule is stated is internal | 9be34bc |
 | 2 | spec | Issue goal "no blank line before `///`" | Dropped | The formatter writes that blank line above `//` too, so the kinds are alike (P13) | SHARED-FIX-007, unchanged, demands the output | 9be34bc |
-| 3 | spec | Does a comment count when the rule that forbids it is off | Yes | As SHARED-FIX-017 does | Follows an unchanged principle for the same kind of guard | 9be34bc |
+| 3 | spec | Does a comment count when the rule that forbids it is off | Withdrawn: a visible output that no example decides (09-spec-checker.md, finding 3); asked as question 4.1 | - | It was in question | 9be34bc |
 | 4 | skeptic | Architecture finding: "another rule forbids a comment here" has no owner the fixes can reach | The rules' own verdict stays the one owner and is made readable for the fixes, as RH5104's already is; no second list of places or tokens. If one list of the rules is needed, a test fails when a comment-placement rule is missing from it | A copy would drift (FC-015) | Structure only; what the comment rules report stays | 022e4ef (row 5); row 4: 4e9c31a |
 | 5 | skeptic | Four wording repairs of 02-skeptic.md, *Internal choices* | Taken: 1 (drop the rule list), 2, 3; 4, since question 5 of the batch is answered A | They correct the text, no output | No output changes | 022e4ef (row 5); row 4: 4e9c31a |
 | 6 | implementation | RH5207 held a private copy of the line-start condition and now calls the shared method | Taken in as an adjacent cleanup | Small, in a counterpart of the changed code, covered by RH5207's tests | No output changes; its tests pass unchanged | 4e9c31a |
