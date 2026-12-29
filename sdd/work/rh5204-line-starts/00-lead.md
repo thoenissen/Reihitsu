@@ -45,4 +45,4 @@ _None yet._
 
 ## State
 
-Skeptic: proceed (03). No output question open, so no stop before the tests. Next: a fresh spec author amends by decisions 2 to 5 and sets `Status: Accepted`; then the test implementer.
+Spec amended, change doc accepted (04, 2c0539c); its two internal choices are accepted. Next: test implementer, then implementer (decisions 6 and 7).
