@@ -87,7 +87,10 @@ public static class SyntaxIndentationUtilities
     {
         var childIndentLevel = indentLevel;
 
-        if (IsInsideScopeRange(child.SpanStart, GetIndentingScopeRange(parent)))
+        // Reading the start of a node walks down to its first token, so it is read only where a scope needs it: asking every
+        // node of a long wrapped chain would take quadratic time
+        if (GetIndentingScopeRange(parent) is { } scopeRange
+            && IsInsideScopeRange(child.SpanStart, scopeRange))
         {
             childIndentLevel++;
         }
@@ -122,6 +125,43 @@ public static class SyntaxIndentationUtilities
     public static bool IsIndentingScope(SyntaxNode node)
     {
         return GetIndentingScopeRange(node) != null;
+    }
+
+    /// <summary>
+    /// Determines whether a token begins a part that block indentation places by its scope when a line starts with the token
+    /// (FMT-INDENT-034): it is a brace of a scope or the <c>while</c> of a <c>do</c> statement, it is the first token of a
+    /// statement, a member declaration, or another such part, or it stands directly behind the last attribute list of a
+    /// member, an accessor, or a local function. What the token begins decides, not its kind. This is the one statement of
+    /// those parts for the formatter and RH5204. It does not name the parts only one of them has: the semicolon the
+    /// formatter keeps behind the closing brace of a type, and the attribute lists of the file that RH5204 reports. A token
+    /// of the block body of a lambda or an anonymous method is judged like any other; the caller that gives such a body no
+    /// scope level leaves it out
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token begins such a part</returns>
+    public static bool BeginsPartAtScopeLevel(SyntaxToken token)
+    {
+        if (IsScopeToken(token))
+        {
+            return true;
+        }
+
+        var node = token.Parent;
+
+        // The full spans are compared because reading the start of a node without its trivia walks down to its first token,
+        // which takes quadratic time for the nodes of a long wrapped chain
+        while (node != null
+               && node.FullSpan.Start == token.FullSpan.Start)
+        {
+            if (IsScopePart(node))
+            {
+                return true;
+            }
+
+            node = node.Parent;
+        }
+
+        return IsFirstTokenBehindAttributeLists(node, token);
     }
 
     /// <summary>
@@ -316,6 +356,65 @@ public static class SyntaxIndentationUtilities
 
         return GetIndentationEnd(text, lineStart, lineEnd) == lineEnd
                || KeepsItsColumn(root, text, line, end, keepsInactiveDirectives) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a token is a brace of a scope that block indentation places (<see cref="IsIndentingScope"/>), or the
+    /// <c>while</c> of a <c>do</c> statement
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token is placed by its scope</returns>
+    private static bool IsScopeToken(SyntaxToken token)
+    {
+        return token.Kind() switch
+               {
+                   SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken => IsIndentingScope(token.Parent),
+                   SyntaxKind.WhileKeyword => token.Parent is DoStatementSyntax,
+                   _ => false
+               };
+    }
+
+    /// <summary>
+    /// Determines whether a node is a part that block indentation places by its scope when a line starts with its first
+    /// token: a statement, a member declaration, an accessor, a switch section or label, an <c>else</c>, <c>catch</c>, or
+    /// <c>finally</c> clause, a using directive, an extern alias directive, and an attribute list of a member, an accessor,
+    /// or a local function
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <returns><see langword="true"/> if the node is such a part</returns>
+    private static bool IsScopePart(SyntaxNode node)
+    {
+        return node is StatementSyntax
+                    or MemberDeclarationSyntax
+                    or AccessorDeclarationSyntax
+                    or SwitchSectionSyntax
+                    or SwitchLabelSyntax
+                    or ElseClauseSyntax
+                    or CatchClauseSyntax
+                    or FinallyClauseSyntax
+                    or UsingDirectiveSyntax
+                    or ExternAliasDirectiveSyntax
+                    or AttributeListSyntax { Parent: MemberDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax };
+    }
+
+    /// <summary>
+    /// Determines whether a token is the first token behind the attribute lists of a member, an accessor, or a local function
+    /// </summary>
+    /// <param name="node">Node that may own the attribute lists, or <see langword="null"/></param>
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token stands directly behind the node's last attribute list</returns>
+    private static bool IsFirstTokenBehindAttributeLists(SyntaxNode node, SyntaxToken token)
+    {
+        var attributeLists = node switch
+                             {
+                                 MemberDeclarationSyntax member => member.AttributeLists,
+                                 AccessorDeclarationSyntax accessor => accessor.AttributeLists,
+                                 LocalFunctionStatementSyntax localFunction => localFunction.AttributeLists,
+                                 _ => default
+                             };
+
+        return attributeLists.Count > 0
+               && SyntaxTokenNavigationUtilities.GetNextToken(attributeLists[attributeLists.Count - 1].GetLastToken()) == token;
     }
 
     /// <summary>
