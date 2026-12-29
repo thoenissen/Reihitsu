@@ -7,7 +7,7 @@
 | Pull request | thoenissen/Reihitsu#2534 (draft) |
 | Lane | behavior-change — RH5204 gains new diagnostics; the issue asks for a change doc |
 | Roles | all of the lane; none skipped |
-| Audited SHA | — |
+| Audited SHA | 831f5ec757ae0d95b0f54977c8c6cd80c0a322d5 |
 
 ## Intake check
 
@@ -41,6 +41,7 @@ Batch 1 (shape), answered 2026-12-29, all as recommended (option A):
 | 9 | Test implementer, cost | `main` already takes quadratic time for a statement that starts with a long wrapped chain; must this run make it linear? | Yes, the cost test stays as written | The run touches exactly this decision and would make the cost several times worse; FC-046 asks for it; 05 shows it can be met | Run time only, no output | |
 | 10 | Implementer, scope | `TokenGapAnalysis.StartsLineAtLeadingTriviaIndex` was changed too, a shared helper with other consumers | Take it in as an adjacent fix, with a cost test | The new end-of-file check calls it per comment and would add a quadratic path; a few lines, same results | Run time only | 7da4a6b |
 | 11 | Implementer, test gap | `BeginsPartAtScopeLevel` has no direct Core test | The test implementer checks it coverage first and adds what no test pins | New shared member of Core | Internal | |
+| 12 | Auditor, hint 1 | Comments that each stand directly behind a `///` comment or a directive still take quadratic time | Not in this run; a sighting in the deferred register, `many-separate-comments-in-one-gap-cost.md` | Rare shape, on `main` too; it would add a special case to a helper the formatter runs | Run time only | |
 
 ## Follow-up candidates
 
@@ -48,4 +49,4 @@ _None yet._
 
 ## State
 
-Spec checker: consistent (09). `origin/main` merged. Next: auditor (full), validator, publish.
+Audit: pass, text cleanup (10). Next: cleaner removes the stale sentence (finding 1), proof with `verify-text-only.sh --base <audited>`, validator, publish. Register work at publishing: a sighting (decision 12), and the stale RH5204 mention in `blank-lines-inside-interpolation-hole.md`.
