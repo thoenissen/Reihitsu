@@ -10,7 +10,7 @@
 
 ## State
 
-- Last step: cleaner (9767f8c), clean, Release build without warnings. Next: spec checker, auditor, validator.
+- Last step: spec checker (5d532ff), one wording finding. Repair round 1 of 3: spec author on that finding, then a fresh spec checker on the repair, then auditor and validator.
 
 ## Maintainer answers
 
@@ -27,6 +27,7 @@
 | 3 | Skeptic | Correction 1: does SHARED-DIAG-010 name RH5103 as an exception? | Yes, with RH3102 as the reason, referred to from RH5103-001 | The answer to batch 2, question 1 reports a shape the formatter keeps | The maintainer's answer decides the output | 25aace1 |
 | 4 | Spec author | Is the change doc accepted? | Yes, once the follow-up is written | Every visible change is covered by thoenissen/Reihitsu#1116 or by the answers of batches 1 and 2 | As stated | 25aace1 |
 | 5 | Implementer | Analyzer and code fix each find the predecessor with their own code: change the structure now? | No; cleanup for the deferred register | It predates the run and causes no defect; RH5019, RH5021, and RH5029 hold copies too, so a shared owner reaches beyond the run's components | Structure only, no output differs | none |
+| 6 | Spec checker | Does the cleaner run again after repair round 1? | No | The repair changes only Markdown, so there is nothing to format or build | Wording only | none |
 
 ## Follow-up candidates
 
