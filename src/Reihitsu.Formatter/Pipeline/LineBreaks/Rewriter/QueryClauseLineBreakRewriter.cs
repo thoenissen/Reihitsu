@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
-using Reihitsu.Formatter.Extensions;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -57,24 +56,17 @@ internal sealed class QueryClauseLineBreakRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Determines whether a node lies, at any depth, inside an interpolated string, where the gaps between the clauses of a query
-    /// stay as written (FMT-BREAK-106). The nodes above the formatting root are read from the root's facts (FMT-PIPE-024)
+    /// stay as written (FMT-BREAK-106). <see cref="StringInterpolationUtilities.IsInsideInterpolation"/> decides it inside the
+    /// formatting root. For the code above the root, the root's facts decide it (FMT-PIPE-024), and they hold for every node in
+    /// the root
     /// </summary>
     /// <param name="node">The node</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <returns><see langword="true"/> if the node lies inside an interpolated string</returns>
     internal static bool LiesInInterpolatedString(SyntaxNode node, RootConstructs rootConstruct)
     {
-        while (node.Parent is { } parent)
-        {
-            if (parent is InterpolatedStringExpressionSyntax)
-            {
-                return true;
-            }
-
-            node = parent;
-        }
-
-        return rootConstruct.IsRootIn(node, RootConstructs.InterpolatedString);
+        return rootConstruct.HasFlag(RootConstructs.InterpolatedString)
+               || StringInterpolationUtilities.IsInsideInterpolation(node);
     }
 
     /// <summary>
