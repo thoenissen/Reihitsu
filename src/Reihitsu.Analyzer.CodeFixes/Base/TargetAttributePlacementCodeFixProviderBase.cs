@@ -246,6 +246,18 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether the gap between two neighboring tokens holds nothing but whitespace on one line
+    /// </summary>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="tokenAfter">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the gap holds only whitespace</returns>
+    private static bool HoldsOnlyWhitespace(SyntaxToken tokenBefore, SyntaxToken tokenAfter)
+    {
+        return tokenBefore.TrailingTrivia.Concat(tokenAfter.LeadingTrivia)
+                                         .All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+    }
+
+    /// <summary>
     /// Tries to get a fixable attribute list from a diagnostic
     /// </summary>
     /// <param name="root">Root</param>
@@ -269,25 +281,25 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return false;
         }
 
-        var isPlacedInFront = analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon);
+        var isInFront = analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon);
+        var isBehind = analyzer.HasViolationBehindList(attributeList, out var tokenAfter);
 
-        // The fix replaces the whole gap in front of the list, so it is withheld when anything but whitespace, such as a
-        // comment or text the parser skipped, would be lost with it
-        if (isPlacedInFront
-            && directiveSemicolon.TrailingTrivia.Concat(attributeList.OpenBracketToken.LeadingTrivia)
-                                                .Any(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false))
+        if (isInFront == false
+            && isBehind == false)
         {
             return false;
         }
 
-        if (isPlacedInFront == false
-            && analyzer.HasViolationBehindList(attributeList, out _) == false)
+        if (analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine)
         {
-            return false;
+            return true;
         }
 
-        return analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine
-               || HasUnusableEnclosingScope(attributeList) == false;
+        // The separate-line fix replaces each gap that breaks the rule as a whole, so it is withheld when anything but
+        // whitespace, such as text the parser skipped, would be lost with it (SHARED-ATTR-008, SHARED-ATTR-032)
+        return (isInFront == false || HoldsOnlyWhitespace(directiveSemicolon, attributeList.OpenBracketToken))
+               && (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
+               && HasUnusableEnclosingScope(attributeList) == false;
     }
 
     #endregion // Methods

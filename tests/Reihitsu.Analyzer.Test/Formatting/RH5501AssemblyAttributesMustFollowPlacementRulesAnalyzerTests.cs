@@ -695,6 +695,7 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     /// <param name="testCode">Source with markup for the diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-ATTR-008")]
     [Requirement("SHARED-FIX-003")]
     [DataRow("{|RH5501:[assembly: System.CLSCompliant(true)]|} ) class C;\n", DisplayName = "List at the start of its line")]
     [DataRow("using System; {|RH5501:[assembly: CLSCompliant(true)]|} ) class C;\n", DisplayName = "List behind a directive")]
