@@ -660,6 +660,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow("interface K<T>", "\r\n")]
     [DataRow("record K<T>", "\n")]
     [DataRow("record K<T>", "\r\n")]
+    [DataRow("record struct K<T>", "\n")]
+    [DataRow("record struct K<T>", "\r\n")]
     [DataRow("union K<T>(T, string)", "\n")]
     [DataRow("union K<T>(T, string)", "\r\n")]
     [Requirement("RH5110-003")]

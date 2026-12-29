@@ -234,7 +234,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
     }
 
     /// <summary>
-    /// Analyzes record declarations
+    /// Analyzes record class and record struct declarations
     /// </summary>
     /// <param name="context">Context</param>
     private void OnRecordDeclaration(SyntaxNodeAnalysisContext context)
@@ -287,7 +287,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
         context.RegisterSyntaxNodeAction(OnClassDeclaration, SyntaxKind.ClassDeclaration);
         context.RegisterSyntaxNodeAction(OnStructDeclaration, SyntaxKind.StructDeclaration);
         context.RegisterSyntaxNodeAction(OnInterfaceDeclaration, SyntaxKind.InterfaceDeclaration);
-        context.RegisterSyntaxNodeAction(OnRecordDeclaration, SyntaxKind.RecordDeclaration);
+        context.RegisterSyntaxNodeAction(OnRecordDeclaration, SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration);
         context.RegisterSyntaxNodeAction(OnUnionDeclaration, SyntaxKind.UnionDeclaration);
         context.RegisterSyntaxNodeAction(OnExtensionBlockDeclaration, SyntaxKind.ExtensionBlockDeclaration);
         context.RegisterSyntaxNodeAction(OnMethodDeclaration, SyntaxKind.MethodDeclaration);
