@@ -53,5 +53,5 @@ _None yet._
 ## Status
 
 - Audited SHA: 1a6cd7a1085fea81826d6c1e118f90fb8496db7c (`10-auditor.md`, findings: 1 medium, 2 low; no behavioral defect).
-- Finding 1 repaired (`11-implementer.md`, 8dbce0e). Finding 2 repaired (`12-test-implementer.md`, 63cc508). Worklist empty; the cleaner is next.
+- Finding 1 repaired (`11-implementer.md`, 8dbce0e). Finding 2 repaired (`12-test-implementer.md`, 63cc508). Worklist empty. Cleaner on the repairs: clean (`13-cleaner.md`, 52498db). Next: spec checker (`14`).
 - Then: cleaner (`13`), spec checker (`14`), auditor on the repair only (`15`), validator (`16`), publish.
