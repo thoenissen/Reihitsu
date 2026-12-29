@@ -40,4 +40,4 @@ _None yet._
 
 ## State
 
-Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Spec checker: one minor finding (`07`). Repair round 1 repaired (`ee42532`). Next step: fresh spec checker (`09`), then auditor (`10`).
+Spec author (`3ebe427`, `4748fc9`), skeptic (`48670d6`, proceed), output question 1 (A) done; change doc accepted. Test implementer done (`64d559c`, 22 failing tests). Implementer done (`ccdb4df`). Cleaner clean (`a092630`). Spec checker: one minor finding (`07`). Repair round 1 repaired (`ee42532`). Spec checker consistent (`64e0f39`). Next step: full audit (`10`), then validator (`11`).
