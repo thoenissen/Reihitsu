@@ -5,13 +5,13 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ReihitsuCodeFixProviderBase`, `ReportedCommentLineUtilities`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-PIPE-044, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH5601-005, RH5602-005, RH5604-007, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, RH8402-006, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
+| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-PIPE-044, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH5601-005, RH5602-005, RH5604-007, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, RH8402-006, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-COMMENT-001, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
 ## Non-goals
 
-- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, and SHARED-FIX-018.
+- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, SHARED-FIX-018, and SHARED-FIX-019.
 - Whether a fix leaves diagnostics of other rules in the code it changed. It is a known failure class (`squad/failure-classes.md`), not specified behavior; SHARED-FIX-004 only forbids a fix that undoes the fix of another rule.
 - How the formatter's node-level entry points keep the code around their target — FMT-PIPE-010.
 - The line ending a fix writes into a document that has no line break, or whose line breaks already mix line endings.
@@ -3702,6 +3702,169 @@ class B
 ```
 
 With `return count; // current` in the first document, no code fix is offered, although the comment does not stand on the line of the diagnostic.
+
+### SHARED-FIX-019 — A misplaced comment in front of a construct withholds its fix
+
+Where a rule's spec names this requirement for its fix, the fix MUST NOT be offered when an ordinary comment (SHARED-COMMENT-001) between the first token of the construct the fix lays out and the token in front of it stands at a place where another rule forbids a comment. The diagnostic is still reported. In particular:
+
+- **Which rules forbid a comment at a place.** A rule forbids it when it reports the comment because of the code on both sides of it, whichever line the comment stands on. As explanation only: in front of an opening bracket these are RH5038, RH5039, RH5040, RH5042, RH5043, RH5045, and RH5049. RH5104 is not such a rule: it reports a comment because it shares its line with code, and SHARED-FIX-017 states when such a comment withholds a fix. The verdict is the other rule's own, not a definition of the fix's.
+- **The other rule turned off.** As in SHARED-FIX-017, a comment counts wherever the other rule would report it if it were on.
+- **Every other comment.** A comment in front of the construct that no such rule reports MUST NOT withhold the fix under this requirement; it stays as it stands (SHARED-FIX-006).
+- **Fix All.** A Fix All MUST leave every diagnostic uncorrected whose own fix this requirement withholds, and corrects the others in its scope.
+
+Why: A comment that another rule wants out of its place has to be moved first, by hand; a fix that lays out the code behind it would settle the layout around a comment that is not meant to stay. A comment at a valid place, such as one above a switch arm or above an element, describes the construct and stays above it. A comment behind the end of the line above, such as one behind the previous arm, says nothing about the construct, and the fix does not change its line. The maintainer decided this for the fixes whose specs name this requirement.
+
+Example — RH5306, a comment between `is` and the opening bracket, which RH5049 reports:
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        var a = v is
+                // own line
+                {|RH5306:[1,
+                 2]|};
+        var b = v is // same line
+                {|RH5306:[1,
+                 2]|};
+
+        return a;
+    }
+}
+```
+
+Both are reported. No code fix is offered.
+
+Example — RH5305, a comment behind `=`, which RH5042 reports, and one in front of an argument, which RH5038 reports:
+
+```csharp
+class C
+{
+    void M()
+    {
+        int[] f =
+            // in front
+            {|RH5305:[1,
+             2]|};
+
+        N(
+            // in front
+            {|RH5305:[1,
+             2]|});
+    }
+
+    void N(int[] v)
+    {
+    }
+}
+```
+
+Both are reported. No code fix is offered.
+
+Example — RH5306, a comment above a switch arm, which no rule reports:
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v switch
+               {
+                   // two items
+                   {|RH5306:[1,
+                    2]|} => true,
+                   _ => false
+               };
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v switch
+               {
+                   // two items
+                   [
+                       1,
+                       2
+                   ] => true,
+                   _ => false
+               };
+    }
+}
+```
+
+Example — RH5306, a comment behind the previous switch arm, which only RH5104 reports and whose line the fix does not change:
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v switch
+               {
+                   [] => false, // none
+                   {|RH5306:[1,
+                    2]|} => true,
+                   _ => false
+               };
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v switch
+               {
+                   [] => false, // none
+                   [
+                       1,
+                       2
+                   ] => true,
+                   _ => false
+               };
+    }
+}
+```
+
+Example — RH5305, a comment above an element of a collection expression:
+
+```csharp
+class C
+{
+    void M()
+    {
+        int[][] a = [
+                        // first row
+                        {|RH5305:[1,
+                         2]|}
+                    ];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+        int[][] a = [
+                        // first row
+                        [
+                            1,
+                            2
+                        ]
+                    ];
+    }
+}
+```
 
 ### SHARED-FIX-018 — No fix changes a directive line that can be text of a string in another build
 
