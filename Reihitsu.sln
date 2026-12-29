@@ -186,6 +186,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentat
 		documentation\rules\RH5204.md = documentation\rules\RH5204.md
 		documentation\rules\RH5205.md = documentation\rules\RH5205.md
 		documentation\rules\RH5206.md = documentation\rules\RH5206.md
+		documentation\rules\RH5207.md = documentation\rules\RH5207.md
 		documentation\rules\RH5301.md = documentation\rules\RH5301.md
 		documentation\rules\RH5302.md = documentation\rules\RH5302.md
 		documentation\rules\RH5303.md = documentation\rules\RH5303.md
