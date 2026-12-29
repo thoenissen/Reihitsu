@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** test implementer for the completeness test (07), then cleaner (08), spec checker (09), merge main, auditor (10), validator.
+- **Next step:** spec checker (09), then fetch main, auditor (10), validator (11).
 
 ## Intake check (main at d5716cb)
 
