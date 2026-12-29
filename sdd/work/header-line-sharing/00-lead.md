@@ -59,6 +59,10 @@ Further wish, outside the run's issues: where not there yet, rules for the blank
 
 None.
 
+## Verified on `main`
+
+Decision 13's defect was run on `origin/main` (d5716cb) in a separate worktree, LF: the RH5501 fix gives `[assembly: System.CLSCompliant(true)]` / `class C;` for `[assembly: System.CLSCompliant(true)] ) class C;`, and `using System; [assembly: CLSCompliant(true)]` / `class C;` for the list behind a directive. The `)` is deleted in both. Under CRLF only the reproduction's first ending was reached.
+
 ## State
 
-Repair round 1 of 3: 08 and 09 done (f28777f; two cases of `SkippedTextBehindTheListWithholdsTheFix` fail as intended). Running: implementer (10) and spec author (11) for decision 14. Then cleaner (12), spec checker (13), auditor (14, full), validator.
+Repair round 1 of 3: 08-11 done (code 4420a5f). Running: spec author (change doc note on `main`), cleaner (12). Then spec checker (13), auditor (14, full), validator.
