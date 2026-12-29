@@ -19,7 +19,15 @@ None. The issue comments are agent text (triage only).
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (questions as asked: 01-spec-author with the corrections of 02-skeptic):
+
+1. RH5114 behind an extern alias directive or a file-scoped namespace: A. The maintainer also wants something done for the extern alias directive itself (follow-up).
+2. RH5501/RH5503 behind a directive: A, including a list that ends the file. The maintainer also wants something done for the `[Obsolete]` neighbour (follow-up).
+3. A comment on that line: A (reported, no fix until the comment is moved).
+4. A list that spans lines: A (later lines stay as written).
+5. Rule pages of RH5501 and RH5503: A (the text of 02-skeptic).
+
+Further wish, outside the run's issues: where not there yet, rules for the blank lines around these elements; the using directives, the file attribute list, and the type declaration behind it should each be separated by a blank line (follow-up).
 
 ## Decisions taken
 
@@ -33,13 +41,15 @@ None yet.
 
 ## Follow-up candidates
 
-- `register` (01-spec-author, 02-skeptic) A new rule for an extern alias directive or a member behind another header element on its line. No damage, no corpus hit in `src/`; Scruffy not available.
-- `register` (02-skeptic) The other own-line attribute rules ignore the code in front of the list (confirmed for RH5505, RH5517). No damage, no corpus hit in `src/`; Scruffy not available.
+- `issue` (the maintainer asked for it; 01-spec-author, 02-skeptic) A new rule for an extern alias directive that shares its line with the header element in front of it (`extern alias X; extern alias Y;`, `namespace N; extern alias X;`).
+- `issue` (the maintainer asked for it; 02-skeptic) The other own-line attribute rules ignore the code in front of the list (`using System; [Obsolete]` above `class C`; confirmed for RH5505, RH5517).
+- `issue` (the maintainer asked for it) Blank lines between using directives, file attribute lists, and the first type declaration; what exists today is being checked.
+- `register` (02-skeptic) A member behind another header element on its line (`namespace N; class C`, `using System; class C`). No damage, no corpus hit in `src/`; Scruffy not available.
 
 ## Open output questions
 
-Batch 1, asked in the chat: questions 1-5 of 01-spec-author with the corrections of 02-skeptic (question 2: neighbour RH5505 and the list that ends the file; question 3: neighbour between two lists; question 5: replaced text).
+None.
 
 ## State
 
-Last step: skeptic (proceed, three amendments). Waiting for the maintainer's answers to batch 1. Next: fresh or continued spec author with the answers and the three amendments, status Accepted; then the test implementer.
+Last step: batch 1 answered. Next: spec author follow-up (answers, amendments, status Accepted), then the test implementer.
