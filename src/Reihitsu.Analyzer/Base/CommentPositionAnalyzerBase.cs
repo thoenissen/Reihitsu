@@ -40,6 +40,20 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     protected abstract bool IsMisplaced(SyntaxTrivia comment, SyntaxToken previousToken, SyntaxToken nextToken);
 
     /// <summary>
+    /// Determines whether this rule reports a comment, whatever the configuration of the rule: an ordinary comment in the
+    /// position the rule reports. The analysis and the code fixes that are withheld next to a misplaced comment
+    /// (SHARED-FIX-019) read the same verdict
+    /// </summary>
+    /// <param name="trivia">Trivia outside structured trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a comment this rule reports</returns>
+    internal bool IsReportedComment(SyntaxTrivia trivia)
+    {
+        return DocumentingCommentUtilities.IsOrdinaryComment(trivia)
+               && CommentPositionUtilities.TryGetSurroundingTokens(trivia, out var previousToken, out var nextToken)
+               && IsMisplaced(trivia, previousToken, nextToken);
+    }
+
+    /// <summary>
     /// Analyzes the syntax tree. Comments inside preprocessor directives belong to structured trivia and are not
     /// visited
     /// </summary>
@@ -50,9 +64,7 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
 
         foreach (var trivia in syntaxRoot.DescendantTrivia())
         {
-            if (DocumentingCommentUtilities.IsOrdinaryComment(trivia)
-                && CommentPositionUtilities.TryGetSurroundingTokens(trivia, out var previousToken, out var nextToken)
-                && IsMisplaced(trivia, previousToken, nextToken))
+            if (IsReportedComment(trivia))
             {
                 foreach (var location in CommentPositionUtilities.GetCommentLocations(trivia))
                 {

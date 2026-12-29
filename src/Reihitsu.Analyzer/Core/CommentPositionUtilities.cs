@@ -149,6 +149,21 @@ internal static class CommentPositionUtilities
     }
 
     /// <summary>
+    /// Determines whether a token starts its line in a column. The comment that starts the line in front of the token is
+    /// judged in the token's place (SHARED-COMMENT-011), and a token behind the end of a comment that starts on an earlier
+    /// line does not start its line (SHARED-COMMENT-012)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="column">Column</param>
+    /// <returns><see langword="true"/> if the token starts its line in the column</returns>
+    internal static bool StartsLineInColumn(SyntaxToken token, int column)
+    {
+        return SyntaxTokenPositionUtilities.IsFirstOnLine(token)
+               && SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(token) == false
+               && GetLineStartColumn(token) == column;
+    }
+
+    /// <summary>
     /// Gets the position where a comment starts, at its <c>/*</c>, <c>/**</c>, or <c>///</c>
     /// </summary>
     /// <param name="comment">Comment trivia</param>
