@@ -2657,6 +2657,54 @@ class C␍
 
 The fix changes the whole `if` statement. The two line breaks inside the disabled text stay LF; the one behind `#endif` and the one behind `M(a, b);` are line breaks of the code and become CRLF. The same holds with the two line endings exchanged. The RH4106 fix leaves an LF line break behind `return 0;` in the `#if NEVER` example of SHARED-FIX-003 as it is too, in a document whose other line breaks are CRLF.
 
+Example — disabled text inside code a fix moves without laying it out, for RH7107, in a build that does not define `NEVER`. The move of the `get` accessor crosses the `set` accessor, whose body holds a balanced conditional pair (SHARED-ORDER-006). In a document whose line breaks are CRLF, except the one behind `_a = 1;`, which is LF,
+
+```csharp
+class C
+{
+    private int _a;
+
+    int P
+    {
+        set
+        {
+#if NEVER
+            _a = 1;
+#endif
+            _a = value;
+        }
+        {|RH7107:get|}
+        {
+            return _a;
+        }
+    }
+}
+```
+
+is reported, and no code fix is offered. With every line break CRLF, the fix is offered:
+
+```csharp
+class C
+{
+    private int _a;
+
+    int P
+    {
+        get
+        {
+            return _a;
+        }
+        set
+        {
+#if NEVER
+            _a = 1;
+#endif
+            _a = value;
+        }
+    }
+}
+```
+
 Example — a moved field holds a line break other than the detected one, for RH7109. In a document whose line breaks are CRLF, except the line break behind `=`, which is LF,
 
 ```csharp

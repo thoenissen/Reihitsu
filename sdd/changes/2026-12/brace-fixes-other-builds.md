@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-BRACE-004 (new), SHARED-BRACE-002 (changed: names SHARED-BRACE-004), SHARED-BRACE-003 (changed: conditional directives inside the body move to SHARED-BRACE-004), SHARED-FIX-008 (example only) |
 | Depends on | [The formatter braces the bodies of loops, `using`, `lock`, and `fixed`](brace-embedded-statements.md) |
@@ -189,6 +189,8 @@ Each input is reported before and after the change. *Before* is the output of `m
        }
    }
    ```
+
+   With both `if` statements on one line, `if (a) if (b) M(a, b);`, in front of the same group, *before* is the same as above, reached in two steps. After, no code fix is offered for either body: SHARED-BRACE-004 withholds it for the body of `if (a)`, and SHARED-BRACE-003 for the body of `if (b)`, which has `if (a)` in front of it on its line; until now, the fix for the outer body moved `if (b)` onto its own line first.
 
 4. RH5406 — a conditional group wholly inside the body. In a build with `X`, `M(b, a);` always ran and then depended on `a`:
 

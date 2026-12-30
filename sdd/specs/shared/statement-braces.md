@@ -684,7 +684,7 @@ is not offered, because that LF lies in the code the fix moves. With that LF beh
 
 ### SHARED-BRACE-004 — The fix is withheld where the braces could change another build
 
-A code fix that uses this requirement MUST NOT be offered for a reported body that FMT-STRUCT-003 leaves without braces because of a conditional directive. The diagnostic is still reported. For the body of an `if` or `else`, FMT-STRUCT-003 states three such conditions, in the terms given there:
+A code fix that uses this requirement MUST NOT be offered for a reported body that FMT-STRUCT-003 leaves without braces because of a conditional directive. The diagnostic is still reported. For the body of an `if` or `else`, FMT-STRUCT-003 states three such conditions, in the terms given there, besides the one for a directive between the header and the body, for which SHARED-BRACE-003 already withholds the fix:
 
 - **In the header.** An `#if`, `#elif`, `#else`, or `#endif` stands in the header of the `if` or `else` that owns the body. The header of an `else` is the `else` alone, so a conditional directive in the condition of its `if` does not withhold the fix for the body of the `else`.
 - **Inside the body.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the body, at any depth, wherever its group starts and ends.
