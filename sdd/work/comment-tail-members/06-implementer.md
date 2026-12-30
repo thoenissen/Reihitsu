@@ -44,7 +44,7 @@ All `scripts/test.sh --configuration Debug`.
 | Classes of RH55xx | 2373 passed |
 | `--project architecture` | 368 passed |
 
-The first row after the change ran before `scripts/format.sh` re-wrapped three files and one summary changed; the class runs, on the committed tree, contain those tests except the one in RH6024.
+The first row after the change ran before `scripts/format.sh` re-wrapped three files and one summary changed; the class runs, on the committed tree, contain those tests except the one in RH6024, which was run again on it and passes (2 cases).
 
 `scripts/apply-fix.sh` on inputs with several diagnostics, where the test helper stops at the first offered fix (LF and CRLF endings, both runs the same result):
 
