@@ -382,7 +382,7 @@ The maintainer decided visible output change 5: the texts are those of RH5114 wi
 
 The maintainer decided the first two inputs of visible output change 6. A directive behind a directive without its semicolon is not reported. An `extern` without the `alias` keyword is not reported either, because the code holds no extern alias directive there; `namespace N; extern alias X;` stays reported.
 
-The other inputs of that change follow from the reason of the second answer. An `extern` without the `alias` keyword is not an extern alias directive, so a directive behind it does not stand behind one, and it is not the first directive of the block, whose line gives the indentation. A directive that has the keyword is one, also without a name.
+The other inputs of that change follow from the reason of the second answer. For RH5119 and its fix, an `extern` without the `alias` keyword is not an extern alias directive, so a directive behind it does not stand behind one, and it is not the first directive of the block, whose line gives the indentation. Inside a namespace, where the parser also makes a directive of an incomplete one, a directive that has the keyword is one, also without a name.
 
 ### Skipped text withholds the fix
 
