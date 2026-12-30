@@ -39,6 +39,8 @@ The maintainer was also told that the accessor defect (decision 5 below) is fixe
 | 6 | Skeptic, S2 to S4 | Restate by the causes the skeptic names | Yes; S3 follows the answer to question 5 | Wording by cause, not by list | No output changes | – |
 | 7 | Skeptic | Amend the draft before the output questions, or after them in one pass? | After, in one pass with the answers, by a fresh spec author | Neither question depends on the amendment, and S3 depends on an answer | Order of work only | – |
 | 8 | Spec author (03) | `partial` indexer with accessor bodies, marked only on the bodiless part, parts write a parameter's .NET type in two ways | Its accessors keep showing notes, as on `main` | Answered pattern: answer 6's reason (a rare shape does not justify the download) gives exactly this output. List it in the PR | Covered by answer 6 | 50b5a6e |
+| 9 | Test implementer | Notes of a member whose RH2009 diagnostic the pasted code suppresses | Unchanged: it keeps its notes, pinned by the untagged `SuppressedMemberKeepsItsNotes` | The run does not change it; RH2009 judges a suppressed member, and PLAY-021 puts notes where RH2009 judges | Output stays as on `main` | e5bc80b |
+| 10 | Test implementer | No test that the published site no longer holds the types file | Accept; the auditor reads the project file | A build artifact, not testable in the focused suite | Internal | – |
 
 No output question is open.
 
@@ -48,4 +50,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Test implementer (04), then the implementer.
+Implementer (05), then cleaner, spec checker, auditor, validator.
