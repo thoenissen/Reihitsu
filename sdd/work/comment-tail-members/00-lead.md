@@ -51,4 +51,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Cleaner: clean (1a590bd). Spec checker (08), then section 6 of `squad/lead.md` before the auditor.
+Repair round 1 (handover 08): one finding, spec text of RH5110-006, to the spec author (09). Then the spec checker on the repair and the auditor. The cleaner is skipped in this round: the repair changes no C# file and no build file.
