@@ -20,9 +20,9 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | RH2010-004 states its boundary as a list | State the cause: only a method declaration is judged | The list misses the finalizer and the field-like event | Same output for every listed member; the outputs are shown to the maintainer in question 4 | pending |
-| 2 | Skeptic | RH2010-002 "written on its own declaration" | "that apply to the method", so `[return: ...]` is excluded | Literal reading counts an attribute of the return value | No framework attribute compiles there | pending |
-| 3 | Skeptic | Quoted RH0001 texts leave out the message prefix | The change doc quotes the full text | It is what the user sees | Text of a change doc | pending |
+| 1 | Skeptic | RH2010-004 states its boundary as a list | State the cause: only a method declaration is judged | The list misses the finalizer and the field-like event | Same output for every listed member; the outputs are shown to the maintainer in question 4 | 6eb3ad7 |
+| 2 | Skeptic | RH2010-002 "written on its own declaration" | "that apply to the method", so `[return: ...]` is excluded | Literal reading counts an attribute of the return value | No framework attribute compiles there | 6eb3ad7 |
+| 3 | Skeptic | Quoted RH0001 texts leave out the message prefix | The change doc quotes the full text | It is what the user sees | Text of a change doc | 6eb3ad7 |
 
 ## Follow-up candidates
 
@@ -30,6 +30,6 @@
 
 ## State
 
-- Spec author (01) and skeptic (02) done.
-- Maintainer answered every open question.
-- Next: one spec-author follow-up with the answers and decisions 1 to 3, then the test implementer.
+- Done: 01 spec author, 02 skeptic, 03 spec author (change doc accepted).
+- Open output question, for the batch before the auditor: the partial method with data rows of different frameworks on its two parts whose implementing part stands first (full form in 03). No test pins it until it is answered.
+- Next: test implementer, implementer, cleaner, spec checker, question batch, auditor, validator.
