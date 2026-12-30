@@ -46,4 +46,5 @@
 - Done: 09 spec checker, three findings, for one spec-author follow-up after the answers (repair round 1): RH2010-006 states which row is first for the partial method; the change doc names the CLI change of CLI-027 (run on the branch: the setting is accepted, an unknown one stops with exit and an error); the answer about the rule's basics is recorded under `Decisions`.
 - Answered (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
 - Done: 10 spec author (findings repaired; `origin/main` at 1c61822 merged before it).
-- Next: test implementer (11, third example of RH2010-006), Release build by the lead, spec checker (12), auditor (13), validator.
+- Done: 11 test implementer.
+- Next: spec checker (12), auditor (13), validator.
