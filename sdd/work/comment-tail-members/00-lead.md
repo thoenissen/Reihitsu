@@ -51,4 +51,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Repair round 1 written (857f0d0, handover 09: one sentence of RH5110-006 moved; Markdown only since the cleaner's green Release build, so the cleaner is skipped). Now the spec checker on the repair (10) and the full audit (11), side by side. Then the validator (12).
+Audited SHA: bdd227b, passed (handover 11), no findings. Repair re-check consistent (10). Validator (12), then publish (section 8). The PR states the two dropped goals (row 9) and rows 1, 2, 3, 5, 7 with outputs. Two deferred entries name themselves as settled by #2506 (`line-start-token-behind-multi-line-comment-tail`, `rh5302-rh5308-operator-behind-multiline-comment-tail`); this run does not touch them.
