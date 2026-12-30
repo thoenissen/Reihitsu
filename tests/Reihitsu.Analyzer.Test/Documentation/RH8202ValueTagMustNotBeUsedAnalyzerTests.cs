@@ -2622,8 +2622,9 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies, under both line endings, that one Fix All application removes every reported element of a comment and gives
-    /// the result of the single fixes applied one after another, whatever the elements share a line with or lie in
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a <c>///</c>
+    /// comment and gives the result of the single fixes applied one after another, whatever the elements share a line
+    /// with or lie in
     /// </summary>
     /// <param name="comment">Documentation comment with markup, without its indentation</param>
     /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
@@ -2640,18 +2641,30 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [DataRow("/// {|RH8202:<value>O {|RH8202:<value>M {|RH8202:<value>I</value>|}</value>|}</value>|}", "", 1)]
     [DataRow("/// {|RH8202:<value>\n/// O\n/// {|RH8202:<value>I</value>|}\n/// </value>|}\n/// <remarks>R</remarks>", "/// <remarks>R</remarks>", 1)]
     [DataRow("/// {|RH8202:<value>O <code><value>S</value></code> {|RH8202:<value>I</value>|}</value>|}", "", 1)]
+    [Requirement("SHARED-DOC-018")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllRemovesSeveralElementsOfOneComment(string comment, string fixedComment, int singleFixCount)
+    {
+        await VerifyFixAllMatchesTheSingleFixes(comment, fixedComment, singleFixCount);
+    }
+
+    /// <summary>
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a <c>/**
+    /// */</c> comment and gives the result of the single fixes applied one after another, on one line and on several
+    /// </summary>
+    /// <param name="comment">Documentation comment with markup, without its indentation</param>
+    /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
+    /// <param name="singleFixCount">Number of single fixes that give the same result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/** <summary>S</summary> {|RH8202:<value>A</value>|} {|RH8202:<value>B</value>|} */", "/** <summary>S</summary> */", 2)]
     [DataRow("/**\n * <summary>S</summary>\n * {|RH8202:<value>A</value>|}\n * {|RH8202:<value>B</value>|}\n */", "/**\n * <summary>S</summary>\n */", 2)]
     [DataRow("/** {|RH8202:<value>A</value>|}\n * {|RH8202:<value>B</value>|}\n * <summary>S</summary>\n */", "/**\n * <summary>S</summary>\n */", 2)]
     [Requirement("SHARED-DOC-018")]
     [Requirement("SHARED-FIX-002")]
-    public async Task VerifyFixAllRemovesSeveralElementsOfOneComment(string comment, string fixedComment, int singleFixCount)
+    public async Task VerifyFixAllRemovesSeveralElementsOfOneDelimitedComment(string comment, string fixedComment, int singleFixCount)
     {
-        var source = CreateMethodWithComment(comment);
-        var fixedSource = CreateMethodWithComment(fixedComment);
-
-        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n", singleFixCount);
-        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\r\n", singleFixCount);
+        await VerifyFixAllMatchesTheSingleFixes(comment, fixedComment, singleFixCount);
     }
 
     /// <summary>
@@ -2904,9 +2917,8 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when one of several documentation comments does not document the method or is a delimited
-    /// comment, whichever comment holds the reported element. In the first rows, the removal of one of several reported elements
-    /// would leave an ordinary comment
+    /// Verifies that no fix is offered when several documentation comments hold a reported element and one of them is a
+    /// delimited comment, because the removal of one of the elements would leave an ordinary comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2916,9 +2928,36 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [DataRow("/// <summary>Runs</summary>\n\n/// {|RH8202:<value>Again</value>|}\n\n/**{|RH8202:<value>Nothing</value>|}*/")]
     [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n/**{|RH8202:<value>Nothing</value>|}*/\n/// {|RH8202:<value>Again</value>|}")]
     [DataRow("/// {|RH8202:<value>Nothing</value>|}\n/**{|RH8202:<value>Again</value>|}*/\n/// <summary>Runs</summary>")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixForSeveralElementsNextToDelimitedComment(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedWithLfAndCrlf(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when one of several documentation comments does not document the method
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/// <summary>Old text</summary>\n#pragma warning disable CS1591\n/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}")]
     [DataRow("/** <summary>Old text</summary> */\n/* Ordinary comment */\n/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}")]
     [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n\n/// {|RH8202:<value>Nothing</value>|}")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixNextToIgnoredComment(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedWithLfAndCrlf(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when one of several documentation comments is a delimited comment, whichever
+    /// comment holds the reported element
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/** <summary>Runs</summary> */\n/// <remarks>Remarks</remarks>\n\n/// {|RH8202:<value>Nothing</value>|}")]
     [DataRow("/// <summary>Runs</summary>\n/** <remarks>Remarks</remarks> */\n/// {|RH8202:<value>Nothing</value>|}")]
     [DataRow("/// {|RH8202:<value>Nothing</value>|}\n\n/// <remarks>Remarks</remarks>\n/** <summary>Runs</summary> */")]
@@ -2928,12 +2967,9 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [DataRow("/** <summary>Runs</summary> */\n/** {|RH8202:<value>Nothing</value>|} */")]
     [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
-    public async Task VerifyNoCodeFixNextToIgnoredOrDelimitedComment(string comment)
+    public async Task VerifyNoCodeFixNextToDelimitedComment(string comment)
     {
-        var source = CreateMethodWithComment(comment);
-
-        await VerifyNoCodeFixIsOffered(source);
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+        await VerifyNoCodeFixIsOfferedWithLfAndCrlf(comment);
     }
 
     /// <summary>
@@ -3029,45 +3065,86 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when the first character behind the element on its line, spaces and tabs left out, is a
-    /// `/` or a `*` that does not start the end of the comment, because the removal could join it with the opening of the comment
+    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a <c>///</c> comment,
+    /// because the removal could join it with the opening of the comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|}/\n\n/// <remarks>Slow</remarks>")]
     [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|}*\n\n/// <remarks>Slow</remarks>")]
-    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|} /\n\n/// <remarks>Slow</remarks>")]
-    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|}\t/\n\n/// <remarks>Slow</remarks>")]
-    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|} \t*\n\n/// <remarks>Slow</remarks>")]
     [DataRow("/// <summary>Runs</summary>\n///{|RH8202:<value>Nothing</value>|}/\n/// <remarks>Slow</remarks>")]
-    [DataRow("/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}  *")]
     [DataRow("/// <summary>Runs</summary>\n/// Text {|RH8202:<value>Nothing</value>|}/")]
     [DataRow("/// <summary>Runs</summary>\n///{|RH8202:<value />|}/")]
     [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|}*/")]
     [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>\n/// Nothing\n/// </value>|}/\n\n/// <remarks>Slow</remarks>")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixDirectlyInFrontOfSlashOrAsterisk(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedForComment(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a <c>///</c> comment and
+    /// a `/` or a `*` on its line, because the removal could join it with the opening of the comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|} /\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|}\t/\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8202:<value>Nothing</value>|} \t*\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}  *")]
     [DataRow("/// <summary>Runs</summary>\n///{|RH8202:<value>\n/// Nothing\n/// </value>|}\t*")]
+    [DataRow("/// <summary>Waits</summary>\n/// {|RH8202:<value>Nothing</value>|} /")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixInFrontOfWhitespaceAndSlashOrAsterisk(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedForComment(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a <c>/** */</c>
+    /// comment and does not start the end of the comment, because the removal could join it with the opening of the
+    /// comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/**{|RH8202:<value>Nothing</value>|}* <summary>Runs</summary>*/")]
     [DataRow("/**{|RH8202:<value>Nothing</value>|}/ <summary>Runs</summary>*/")]
-    [DataRow("/**{|RH8202:<value>Nothing</value>|}\t* <summary>Runs</summary>*/")]
-    [DataRow("/**{|RH8202:<value>Nothing</value>|} / <summary>Runs</summary>*/")]
     [DataRow("/**{|RH8202:<value>Nothing</value>|}**/")]
-    [DataRow("/**{|RH8202:<value>Nothing</value>|} **/")]
     [DataRow("/**{|RH8202:<value>Nothing</value>|}/*/")]
     [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8202:<value>Nothing</value>|}/\n */")]
-    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8202:<value>Nothing</value>|} *\n */")]
     [DataRow("/** <summary>Pauses</summary>\n *{|RH8202:<value>Nothing</value>|}/ <remarks>Slow</remarks> */")]
-    [DataRow("/// <summary>Waits</summary>\n/// {|RH8202:<value>Nothing</value>|} /")]
     [DataRow("/**{|RH8202:<value>\n * Nothing\n * </value>|}* <summary>Runs</summary>\n */")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixDirectlyInFrontOfSlashOrAsteriskInDelimitedComment(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedForComment(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a <c>/** */</c> comment
+    /// and a `/` or a `*` on its line that does not start the end of the comment, because the removal could join it
+    /// with the opening of the comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/**{|RH8202:<value>Nothing</value>|}\t* <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8202:<value>Nothing</value>|} / <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8202:<value>Nothing</value>|} **/")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8202:<value>Nothing</value>|} *\n */")]
     [DataRow("/**{|RH8202:<value>\n * Nothing\n * </value>|} /\n * <summary>Runs</summary>\n */")]
     [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
-    public async Task VerifyNoCodeFixInFrontOfSlashOrAsterisk(string comment)
+    public async Task VerifyNoCodeFixInFrontOfWhitespaceAndSlashOrAsteriskInDelimitedComment(string comment)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithComment(comment), endOfLine));
-        }
+        await VerifyNoCodeFixIsOfferedForComment(comment);
     }
 
     /// <summary>
@@ -3487,6 +3564,49 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
         }
 
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies, under both line endings, that one Fix All application gives the result of the single fixes applied one
+    /// after another
+    /// </summary>
+    /// <param name="comment">Documentation comment with markup, without its indentation</param>
+    /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
+    /// <param name="singleFixCount">Number of single fixes that give the same result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixAllMatchesTheSingleFixes(string comment, string fixedComment, int singleFixCount)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n", singleFixCount);
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\r\n", singleFixCount);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a method with the given comments, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixIsOfferedWithLfAndCrlf(string comment)
+    {
+        var source = CreateMethodWithComment(comment);
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for the reported element of a comment, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixIsOfferedForComment(string comment)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithComment(comment), endOfLine));
+        }
     }
 
     #endregion // Methods

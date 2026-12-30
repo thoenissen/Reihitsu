@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -13,6 +14,27 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 [TestClass]
 public class LaterDocumentationCommentTests : DocumentationRulesTestsBase
 {
+    #region Properties
+
+    /// <summary>
+    /// The rules that check a written element
+    /// </summary>
+    private static IEnumerable<string> WrittenElementRules => [
+                                                                  "RH8102",
+                                                                  "RH8103",
+                                                                  "RH8104",
+                                                                  "RH8106",
+                                                                  "RH8107",
+                                                                  "RH8109",
+                                                                  "RH8110",
+                                                                  "RH8111",
+                                                                  "RH8201",
+                                                                  "RH8202",
+                                                                  "RH8306"
+                                                              ];
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -82,17 +104,7 @@ public class LaterDocumentationCommentTests : DocumentationRulesTestsBase
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8102")]
-    [DataRow("RH8103")]
-    [DataRow("RH8104")]
-    [DataRow("RH8106")]
-    [DataRow("RH8107")]
-    [DataRow("RH8109")]
-    [DataRow("RH8110")]
-    [DataRow("RH8111")]
-    [DataRow("RH8201")]
-    [DataRow("RH8202")]
-    [DataRow("RH8306")]
+    [DynamicData(nameof(WrittenElementRules))]
     [Requirement("SHARED-DOC-027")]
     public async Task VerifyEveryRuleChecksTheElementsOfALaterComment(string diagnosticId)
     {

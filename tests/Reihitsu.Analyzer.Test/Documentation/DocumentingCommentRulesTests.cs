@@ -32,6 +32,23 @@ public class DocumentingCommentRulesTests : PartialMemberDocumentationTestsBase
                                                                                                                                         separator
                                                                                                                                     });
 
+    /// <summary>
+    /// The rules that check a written element
+    /// </summary>
+    private static IEnumerable<string> WrittenElementRules => [
+                                                                  "RH8030",
+                                                                  "RH8102",
+                                                                  "RH8103",
+                                                                  "RH8104",
+                                                                  "RH8106",
+                                                                  "RH8109",
+                                                                  "RH8110",
+                                                                  "RH8111",
+                                                                  "RH8202",
+                                                                  "RH8203",
+                                                                  "RH8306"
+                                                              ];
+
     #endregion // Properties
 
     #region Tests
@@ -285,17 +302,7 @@ public class DocumentingCommentRulesTests : PartialMemberDocumentationTestsBase
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8030")]
-    [DataRow("RH8102")]
-    [DataRow("RH8103")]
-    [DataRow("RH8104")]
-    [DataRow("RH8106")]
-    [DataRow("RH8109")]
-    [DataRow("RH8110")]
-    [DataRow("RH8111")]
-    [DataRow("RH8202")]
-    [DataRow("RH8203")]
-    [DataRow("RH8306")]
+    [DynamicData(nameof(WrittenElementRules))]
     [Requirement("SHARED-DOC-004")]
     public async Task VerifyWrittenElementsAreReadBehindTheSeparator(string diagnosticId)
     {

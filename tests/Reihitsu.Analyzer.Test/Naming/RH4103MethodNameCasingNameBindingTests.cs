@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -61,6 +62,39 @@ public class RH4103MethodNameCasingNameBindingTests : BatchCodeFixTestsBase<RH41
                                                 """;
 
     #endregion // Constants
+
+    #region Properties
+
+    /// <summary>
+    /// Reported names whose derived name is a name the compiler looks up
+    /// </summary>
+    private static IEnumerable<string> NamesTheCompilerLooksUp => [
+                                                                      "add",
+                                                                      "appendFormatted",
+                                                                      "appendLiteral",
+                                                                      "cast",
+                                                                      "deconstruct",
+                                                                      "dispose",
+                                                                      "disposeAsync",
+                                                                      "getAsyncEnumerator",
+                                                                      "getAwaiter",
+                                                                      "getEnumerator",
+                                                                      "getPinnableReference",
+                                                                      "groupBy",
+                                                                      "groupJoin",
+                                                                      "join",
+                                                                      "orderBy",
+                                                                      "orderByDescending",
+                                                                      "select",
+                                                                      "selectMany",
+                                                                      "thenBy",
+                                                                      "thenByDescending",
+                                                                      "where",
+                                                                      "get_enumerator",
+                                                                      "GET_ENUMERATOR"
+                                                                  ];
+
+    #endregion // Properties
 
     #region Tests
 
@@ -985,29 +1019,7 @@ public class RH4103MethodNameCasingNameBindingTests : BatchCodeFixTestsBase<RH41
     [TestMethod]
     [Requirement("SHARED-CASING-011")]
     [Requirement("RH4103-003")]
-    [DataRow("add")]
-    [DataRow("appendFormatted")]
-    [DataRow("appendLiteral")]
-    [DataRow("cast")]
-    [DataRow("deconstruct")]
-    [DataRow("dispose")]
-    [DataRow("disposeAsync")]
-    [DataRow("getAsyncEnumerator")]
-    [DataRow("getAwaiter")]
-    [DataRow("getEnumerator")]
-    [DataRow("getPinnableReference")]
-    [DataRow("groupBy")]
-    [DataRow("groupJoin")]
-    [DataRow("join")]
-    [DataRow("orderBy")]
-    [DataRow("orderByDescending")]
-    [DataRow("select")]
-    [DataRow("selectMany")]
-    [DataRow("thenBy")]
-    [DataRow("thenByDescending")]
-    [DataRow("where")]
-    [DataRow("get_enumerator")]
-    [DataRow("GET_ENUMERATOR")]
+    [DynamicData(nameof(NamesTheCompilerLooksUp))]
     public async Task NoFixIsOfferedWhenTheDerivedNameIsANameTheCompilerLooksUp(string oldName)
     {
         var testCode = $$"""

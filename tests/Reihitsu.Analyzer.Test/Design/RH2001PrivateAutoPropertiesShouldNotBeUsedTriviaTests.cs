@@ -3023,10 +3023,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the lines behind the converted property, in the leading trivia of the member behind it, stay as written,
-    /// with the document's line ending: a non-conditional directive and a comment line keep their column, a misindented
-    /// comment line and a misindented member keep their whitespace, and a whitespace-only line keeps its whitespace, under
-    /// LF and CRLF
+    /// Verifies that a non-conditional directive behind the converted property, in the leading trivia of the member
+    /// behind it, keeps its column, also below a blank line or a comment line, under LF and CRLF
     /// </summary>
     /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -3040,26 +3038,53 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [DataRow("    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
     [DataRow("    // c\n    #nullable enable\n", "\n", DisplayName = "Comment line and indented #nullable, LF")]
     [DataRow("    // c\n    #nullable enable\n", "\r\n", DisplayName = "Comment line and indented #nullable, CRLF")]
+    [DataRow("    #region R\n    #endregion\n", "\n", DisplayName = "Region at depth, LF")]
+    [DataRow("    #region R\n    #endregion\n", "\r\n", DisplayName = "Region at depth, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsTheDirectivesBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment line behind the converted property, in the leading trivia of the member behind it, keeps
+    /// its column, also when it is misindented, under LF and CRLF
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("          // c\n", "\n", DisplayName = "Misindented comment line, LF")]
     [DataRow("          // c\n", "\r\n", DisplayName = "Misindented comment line, CRLF")]
+    [DataRow("    // c\n", "\n", DisplayName = "Comment line at depth, LF")]
+    [DataRow("    // c\n", "\r\n", DisplayName = "Comment line at depth, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsTheCommentLineBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace behind the converted property, in the leading trivia of the member behind it, stays
+    /// as written, that of a misindented member, a whitespace-only line, and blank lines, under LF and CRLF
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("      ", "\n", DisplayName = "Misindented member, LF")]
     [DataRow("      ", "\r\n", DisplayName = "Misindented member, CRLF")]
     [DataRow("        \n\n", "\n", DisplayName = "Whitespace-only line and blank line, LF")]
     [DataRow("        \n\n", "\r\n", DisplayName = "Whitespace-only line and blank line, CRLF")]
-    [DataRow("    #region R\n    #endregion\n", "\n", DisplayName = "Region at depth, LF")]
-    [DataRow("    #region R\n    #endregion\n", "\r\n", DisplayName = "Region at depth, CRLF")]
-    [DataRow("    // c\n", "\n", DisplayName = "Comment line at depth, LF")]
-    [DataRow("    // c\n", "\r\n", DisplayName = "Comment line at depth, CRLF")]
     [DataRow("\n\n\n", "\n", DisplayName = "Three blank lines, LF")]
     [DataRow("\n\n\n", "\r\n", DisplayName = "Three blank lines, CRLF")]
     [Requirement("SHARED-FIX-006")]
     [Requirement("SHARED-FIX-008")]
-    public async Task VerifyFixKeepsTheLinesBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    public async Task VerifyFixKeepsTheWhitespaceBehindThePropertyAsWritten(string linesBehind, string endOfLine)
     {
-        var testData = $"class C\n{{\n    private int {{|RH2001:A|}} {{ get; }}\n{linesBehind}    private int _b;\n\n    int Read() => A + _b;\n}}";
-        var fixedData = $"class C\n{{\n    private readonly int _a;\n{linesBehind}    private int _b;\n\n    int Read() => _a + _b;\n}}";
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
     }
 
     /// <summary>
@@ -3223,6 +3248,21 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     private static string WithEndOfLine(string text, string endOfLine)
     {
         return text.Replace("\r\n", "\n").Replace("\n", endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the lines behind the converted property, in the leading trivia of the member behind it, stay as
+    /// written, with the document's line ending
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixKeepsTheLinesBehindTheProperty(string linesBehind, string endOfLine)
+    {
+        var testData = $"class C\n{{\n    private int {{|RH2001:A|}} {{ get; }}\n{linesBehind}    private int _b;\n\n    int Read() => A + _b;\n}}";
+        var fixedData = $"class C\n{{\n    private readonly int _a;\n{linesBehind}    private int _b;\n\n    int Read() => _a + _b;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Methods

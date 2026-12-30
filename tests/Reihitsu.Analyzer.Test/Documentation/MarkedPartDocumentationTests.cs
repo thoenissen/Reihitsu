@@ -129,6 +129,28 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
                                                                           ["RH8033", "<include file='docs.xml' path='doc/casing/*'/>"]
                                                                       ];
 
+    /// <summary>
+    /// The rules for every kind of partial type, and the rule about an empty summary for two of the kinds: the rule
+    /// that is verified, the rules for the non-private and the private types of the kind, the keyword, and the case
+    /// types of a union
+    /// </summary>
+    private static IEnumerable<object[]> KindsOfPartialTypes => [
+                                                                    ["RH8001", "RH8001", "RH8002", "class", string.Empty],
+                                                                    ["RH8002", "RH8001", "RH8002", "class", string.Empty],
+                                                                    ["RH8003", "RH8003", "RH8004", "struct", string.Empty],
+                                                                    ["RH8004", "RH8003", "RH8004", "struct", string.Empty],
+                                                                    ["RH8005", "RH8005", "RH8006", "interface", string.Empty],
+                                                                    ["RH8006", "RH8005", "RH8006", "interface", string.Empty],
+                                                                    ["RH8007", "RH8007", "RH8008", "record", string.Empty],
+                                                                    ["RH8008", "RH8007", "RH8008", "record", string.Empty],
+                                                                    ["RH8009", "RH8009", "RH8010", "record struct", string.Empty],
+                                                                    ["RH8010", "RH8009", "RH8010", "record struct", string.Empty],
+                                                                    ["RH8035", "RH8035", "RH8036", "union", "(int, string)"],
+                                                                    ["RH8036", "RH8035", "RH8036", "union", "(int, string)"],
+                                                                    ["RH8030", "RH8001", "RH8002", "class", string.Empty],
+                                                                    ["RH8030", "RH8035", "RH8036", "union", "(int, string)"]
+                                                                ];
+
     #endregion // Properties
 
     #region Methods
@@ -389,6 +411,81 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
 
                {|RH8031:extension|}(string value) { }
                """;
+    }
+
+    /// <summary>
+    /// Verifies that the parts of a nested type count as hand-written next to the given part of the outer type
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="markedPart">The marked part of the outer type, or an empty text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPartOfNestedTypeCounts(string diagnosticId, string markedPart)
+    {
+        var source = $$"""
+                       public partial class Outer
+                       {
+                           /// <summary>Text</summary>
+                           public partial class Generic<{|RH8108:T|}> { }
+
+                           /// <summary>Text</summary>
+                           public partial class Documented { }
+
+                           public partial class {|RH8001:Undocumented|} { }
+
+                           /// <remarks>a & b</remarks>
+                           public partial class {|RH8001:Malformed|}<{|RH8108:T|}> { }
+
+                           /// <remarks>a & b</remarks>
+                           public partial class {|RH8001:EmptySummary|} { }
+
+                           /// <remarks>a & b</remarks>
+                           public partial class {|RH8001:IncludedSummary|} { }
+
+                           /// <summary>Text</summary>
+                           public partial union Figure { }
+
+                           public partial union {|RH8035:Shape|} { }
+
+                           /// <summary>Text</summary>
+                           private partial union HiddenFigure { }
+
+                           private partial union {|RH8036:HiddenShape|} { }
+                       }
+
+                       {{markedPart}}
+
+                       /// <summary>Outer</summary>
+                       public partial class Outer
+                       {
+                           /// <summary>Text</summary>
+                           public partial class Generic<T> { }
+
+                           public partial class Documented { }
+
+                           public partial class Undocumented { }
+
+                           /// <summary>Text</summary>
+                           /// <typeparam name="T">Element</typeparam>
+                           /// <param name="a">A</param>
+                           public partial class Malformed<T>(int {|RH8101:a|}) { }
+
+                           /// <summary></summary>
+                           public partial class EmptySummary { }
+
+                           /// <include file='docs.xml' path='doc/empty/*'/>
+                           public partial class IncludedSummary { }
+
+                           public partial union Figure(int, string);
+
+                           public partial union Shape(int, string);
+
+                           private partial union HiddenFigure(int, string);
+
+                           private partial union HiddenShape(int, string);
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: "<doc><empty><summary></summary></empty></doc>");
     }
 
     #endregion // Methods
@@ -1920,20 +2017,7 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
     /// <param name="cases">The case types of a union, or an empty text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8001", "RH8001", "RH8002", "class", "")]
-    [DataRow("RH8002", "RH8001", "RH8002", "class", "")]
-    [DataRow("RH8003", "RH8003", "RH8004", "struct", "")]
-    [DataRow("RH8004", "RH8003", "RH8004", "struct", "")]
-    [DataRow("RH8005", "RH8005", "RH8006", "interface", "")]
-    [DataRow("RH8006", "RH8005", "RH8006", "interface", "")]
-    [DataRow("RH8007", "RH8007", "RH8008", "record", "")]
-    [DataRow("RH8008", "RH8007", "RH8008", "record", "")]
-    [DataRow("RH8009", "RH8009", "RH8010", "record struct", "")]
-    [DataRow("RH8010", "RH8009", "RH8010", "record struct", "")]
-    [DataRow("RH8035", "RH8035", "RH8036", "union", "(int, string)")]
-    [DataRow("RH8036", "RH8035", "RH8036", "union", "(int, string)")]
-    [DataRow("RH8030", "RH8001", "RH8002", "class", "")]
-    [DataRow("RH8030", "RH8035", "RH8036", "union", "(int, string)")]
+    [DynamicData(nameof(KindsOfPartialTypes))]
     [Requirement("SHARED-DIAG-001")]
     [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
@@ -2363,96 +2447,49 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that the parts of a nested type count as hand-written when no part of the outer type carries the GeneratedCode attribute,
-    /// and when only a part next to them carries it
+    /// Verifies that the parts of a nested type count as hand-written when no part of the outer type carries the
+    /// GeneratedCode attribute
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="markedPart">The marked part of the outer type, or an empty text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8001", "")]
-    [DataRow("RH8001", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8030", "")]
-    [DataRow("RH8030", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8035", "")]
-    [DataRow("RH8035", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8036", "")]
-    [DataRow("RH8036", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8101", "")]
-    [DataRow("RH8101", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8108", "")]
+    [Requirement("SHARED-DOC-026")]
+    [Requirement("RH8101-001")]
+    [Requirement("RH8030-001")]
+    [Requirement("RH8030-003")]
+    public async Task VerifyPartOfNestedTypeCountsWithoutMarkedOuterPart(string diagnosticId, string markedPart)
+    {
+        await VerifyPartOfNestedTypeCounts(diagnosticId, markedPart);
+    }
+
+    /// <summary>
+    /// Verifies that the parts of a nested type count as hand-written when only a part of the outer type next to them
+    /// carries the GeneratedCode attribute
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="markedPart">The marked part of the outer type, or an empty text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
+    [DataRow("RH8030", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
+    [DataRow("RH8035", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
+    [DataRow("RH8036", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
+    [DataRow("RH8101", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [DataRow("RH8108", "[System.CodeDom.Compiler.GeneratedCode(\"Generator\", \"1.0\")] public partial class Outer { }")]
     [Requirement("SHARED-DOC-026")]
     [Requirement("RH8101-001")]
     [Requirement("RH8030-001")]
     [Requirement("RH8030-003")]
-    public async Task VerifyPartOfNestedTypeInUnmarkedOuterPartCounts(string diagnosticId, string markedPart)
+    public async Task VerifyPartOfNestedTypeCountsNextToMarkedOuterPart(string diagnosticId, string markedPart)
     {
-        var source = $$"""
-                       public partial class Outer
-                       {
-                           /// <summary>Text</summary>
-                           public partial class Generic<{|RH8108:T|}> { }
-
-                           /// <summary>Text</summary>
-                           public partial class Documented { }
-
-                           public partial class {|RH8001:Undocumented|} { }
-
-                           /// <remarks>a & b</remarks>
-                           public partial class {|RH8001:Malformed|}<{|RH8108:T|}> { }
-
-                           /// <remarks>a & b</remarks>
-                           public partial class {|RH8001:EmptySummary|} { }
-
-                           /// <remarks>a & b</remarks>
-                           public partial class {|RH8001:IncludedSummary|} { }
-
-                           /// <summary>Text</summary>
-                           public partial union Figure { }
-
-                           public partial union {|RH8035:Shape|} { }
-
-                           /// <summary>Text</summary>
-                           private partial union HiddenFigure { }
-
-                           private partial union {|RH8036:HiddenShape|} { }
-                       }
-
-                       {{markedPart}}
-
-                       /// <summary>Outer</summary>
-                       public partial class Outer
-                       {
-                           /// <summary>Text</summary>
-                           public partial class Generic<T> { }
-
-                           public partial class Documented { }
-
-                           public partial class Undocumented { }
-
-                           /// <summary>Text</summary>
-                           /// <typeparam name="T">Element</typeparam>
-                           /// <param name="a">A</param>
-                           public partial class Malformed<T>(int {|RH8101:a|}) { }
-
-                           /// <summary></summary>
-                           public partial class EmptySummary { }
-
-                           /// <include file='docs.xml' path='doc/empty/*'/>
-                           public partial class IncludedSummary { }
-
-                           public partial union Figure(int, string);
-
-                           public partial union Shape(int, string);
-
-                           private partial union HiddenFigure(int, string);
-
-                           private partial union HiddenShape(int, string);
-                       }
-                       """;
-
-        await VerifyRule(diagnosticId, source, documentation: "<doc><empty><summary></summary></empty></doc>");
+        await VerifyPartOfNestedTypeCounts(diagnosticId, markedPart);
     }
 
     /// <summary>

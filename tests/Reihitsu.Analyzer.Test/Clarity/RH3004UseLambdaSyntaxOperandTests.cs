@@ -333,9 +333,9 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies each member of the specification example on its own: an anonymous method whose lambda would bind the
-    /// user-defined operator that takes an expression tree, or would make the code around it fail to compile, is reported and
-    /// no code fix is offered, whichever expression stands between it and the operator
+    /// Verifies members of the specification example, each on its own: an anonymous method that is the operand of a
+    /// user-defined operator, also behind parentheses, <c>!</c>, <c>checked</c>, or <c>unchecked</c>, is reported and
+    /// no code fix is offered, because the lambda would bind the operator that takes an expression tree
     /// </summary>
     /// <param name="statement">The statement that holds the anonymous method</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -347,46 +347,29 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     [DataRow("var f = {|RH3004:delegate|} () { return 1; }! - d;")]
     [DataRow("var g = d + checked({|RH3004:delegate|} () { return 1; });")]
     [DataRow("var h = d + unchecked({|RH3004:delegate|} () { return 1; });")]
+    [DataRow("d += {|RH3004:delegate|} () { return 1; };")]
+    public async Task OperandOfAUserDefinedOperatorThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
+    {
+        await VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(statement);
+    }
+
+    /// <summary>
+    /// Verifies members of the specification example, each on its own: an anonymous method inside a collection
+    /// expression, a tuple, a switch expression, or a conditional expression that is the operand of a user-defined
+    /// operator is reported and no code fix is offered, because the lambda would bind the operator that takes an
+    /// expression tree, or would make the code around it fail to compile
+    /// </summary>
+    /// <param name="statement">The statement that holds the anonymous method</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
     [DataRow("var i = d + [{|RH3004:delegate|} () { return 1; }];")]
     [DataRow("var j = d + ({|RH3004:delegate|} () { return 1; }, 1);")]
     [DataRow("var k = d + (x switch { _ => {|RH3004:delegate|} () { return 1; } });")]
     [DataRow("var l = d + (b ? {|RH3004:delegate|} () { return 1; } : null);")]
-    [DataRow("d += {|RH3004:delegate|} () { return 1; };")]
-    public async Task EachOperandOfAUserDefinedOperatorThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
+    public async Task AnonymousMethodInsideAnOperandThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
     {
-        var testCode = $$"""
-                         using System;
-                         using System.Linq.Expressions;
-
-                         class D
-                         {
-                             public static D operator +(D d, Delegate f) => d;
-
-                             public static D operator +(D d, Expression<Func<int>> f) => d;
-
-                             public static D operator -(Delegate f, D d) => d;
-
-                             public static D operator -(Expression<Func<int>> f, D d) => d;
-
-                             public static D operator +(D d, Delegate[] f) => d;
-
-                             public static D operator +(D d, Expression<Func<int>>[] f) => d;
-
-                             public static D operator +(D d, (Delegate, int) f) => d;
-
-                             public static D operator +(D d, (Expression<Func<int>>, int) f) => d;
-                         }
-
-                         class C
-                         {
-                             void M(D d, bool b, int x)
-                             {
-                                 {{statement}}
-                             }
-                         }
-                         """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(statement);
     }
 
     /// <summary>
@@ -2178,6 +2161,53 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that an anonymous method in a statement next to the operators of a class that also take an expression
+    /// tree is reported and no code fix is offered
+    /// </summary>
+    /// <param name="statement">The statement that holds the anonymous method</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(string statement)
+    {
+        var testCode = $$"""
+                         using System;
+                         using System.Linq.Expressions;
+
+                         class D
+                         {
+                             public static D operator +(D d, Delegate f) => d;
+
+                             public static D operator +(D d, Expression<Func<int>> f) => d;
+
+                             public static D operator -(Delegate f, D d) => d;
+
+                             public static D operator -(Expression<Func<int>> f, D d) => d;
+
+                             public static D operator +(D d, Delegate[] f) => d;
+
+                             public static D operator +(D d, Expression<Func<int>>[] f) => d;
+
+                             public static D operator +(D d, (Delegate, int) f) => d;
+
+                             public static D operator +(D d, (Expression<Func<int>>, int) f) => d;
+                         }
+
+                         class C
+                         {
+                             void M(D d, bool b, int x)
+                             {
+                                 {{statement}}
+                             }
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
