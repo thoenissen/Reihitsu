@@ -1360,7 +1360,7 @@ public class RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Creates the expected diagnostic of a method, with the exact text the user sees
+    /// Creates the expected diagnostic of a method, with the message that states the data rows, the limit, and the data source
     /// </summary>
     /// <param name="markupKey">Markup key of the method's identifier</param>
     /// <param name="rows">Number of data rows</param>
@@ -1371,7 +1371,10 @@ public class RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalyzerTests : Anal
     {
         return Diagnostic(RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
                                                                                                              DiagnosticLocationOptions.InterpretAsMarkupKey)
-                                                                                               .WithMessage($"This test method has {rows} data rows, which exceeds the limit of {limit}. Split the test method, or supply its cases with [{dataSource}].");
+                                                                                               .WithMessage(string.Format(MessageFormat,
+                                                                                                                          rows,
+                                                                                                                          limit,
+                                                                                                                          dataSource));
     }
 
     /// <summary>
