@@ -317,8 +317,9 @@ public sealed class ScriptConcurrentBuildTests : IDisposable
     }
 
     /// <summary>
-    /// Verifies that an option of the test run alone, with the value it takes, reaches the test run of <c>test.sh</c> but not
-    /// the build, which would fail on it, and that the MSBuild property next to it still reaches both
+    /// Verifies that an option of the test run alone that takes a value, with that value behind it or attached to it, reaches
+    /// the test run of <c>test.sh</c> but not the build, which would fail on it, and that the MSBuild property next to it
+    /// still reaches both
     /// </summary>
     /// <param name="arguments">Arguments passed to the script, <c>-p:Sample=1</c> the only one the build takes</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -330,12 +331,36 @@ public sealed class ScriptConcurrentBuildTests : IDisposable
     [DataRow(new[] { "--settings:a.runsettings", "--environment=A=1", "--logger:trx", "--diag=a.log", "--collect:coverage", "-p:Sample=1" })]
     [DataRow(new[] { "-s:a.runsettings", "-e=A=1", "-l:trx", "-d=a.log", "-p:Sample=1" })]
     [DataRow(new[] { "--results-directory:results", "--test-adapter-path=adapters", "--blame-hang-timeout:5min", "--filter=Name~A", "-p:Sample=1" })]
+    public async Task TestScriptKeepsTheOptionsWithAValueFromTheBuild(string[] arguments)
+    {
+        await AssertTestRunOptionsDoNotReachTheBuildAsync(arguments);
+    }
+
+    /// <summary>
+    /// Verifies that an option of the test run alone that takes no value or an optional one, and everything behind <c>--</c>,
+    /// reaches the test run of <c>test.sh</c> but not the build, which would fail on it, and that the MSBuild property next to
+    /// it still reaches both
+    /// </summary>
+    /// <param name="arguments">Arguments passed to the script, <c>-p:Sample=1</c> the only one the build takes</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
     [DataRow(new[] { "--blame", "--blame-crash", "--blame-crash-collect-always", "--blame-hang", "-p:Sample=1" })]
     [DataRow(new[] { "--list-tests", "json", "-t", "text", "-p:Sample=1" })]
     [DataRow(new[] { "--list-tests:json", "-t=text", "-p:Sample=1" })]
     [DataRow(new[] { "--list-tests", "-p:Sample=1", "-t" })]
     [DataRow(new[] { "-p:Sample=1", "--", "RunConfiguration.MaxCpuCount=1", "-p:Other=1" })]
-    public async Task TestScriptKeepsTheOptionsOfTheTestRunFromTheBuild(string[] arguments)
+    public async Task TestScriptKeepsTheOptionsWithoutARequiredValueFromTheBuild(string[] arguments)
+    {
+        await AssertTestRunOptionsDoNotReachTheBuildAsync(arguments);
+    }
+
+    /// <summary>
+    /// Runs <c>test.sh</c> with options of the test run alone and asserts that they reach the test run but not the build, and
+    /// that the MSBuild property next to them reaches both
+    /// </summary>
+    /// <param name="arguments">Arguments passed to the script, <c>-p:Sample=1</c> the only one the build takes</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    private async Task AssertTestRunOptionsDoNotReachTheBuildAsync(string[] arguments)
     {
         // Act
         var calls = await GetCallsOfTestScriptAsync(arguments);

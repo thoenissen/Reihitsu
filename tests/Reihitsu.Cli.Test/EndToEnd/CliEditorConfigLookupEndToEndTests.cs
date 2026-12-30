@@ -39,7 +39,8 @@ public class CliEditorConfigLookupEndToEndTests
     #region Methods
 
     /// <summary>
-    /// Verifies the CLI-028 table of a nearer <c>.editorconfig</c> below one that declares every C# file generated
+    /// Verifies the CLI-028 table of a nearer <c>.editorconfig</c> below one that declares every C# file generated, for the
+    /// value of the setting and the section that holds it
     /// </summary>
     /// <param name="nearer">The text of the nearer file</param>
     /// <param name="outcome">The outcome of an unmarked file</param>
@@ -56,6 +57,20 @@ public class CliEditorConfigLookupEndToEndTests
     [DataRow("[Model.cs]\ngenerated_code = false\n\n[*.cs]\ngenerated_code = true\n", SingleFileCheck.Generated, DisplayName = "Later section true")]
     [DataRow("[*.cs]\ngenerated_code = true\ngenerated_code = false\n", SingleFileCheck.NotFormatted, DisplayName = "Later value of one section")]
     [DataRow("generated_code = false\n", SingleFileCheck.Generated, DisplayName = "In front of the first section")]
+    public async Task NearerFileWithOrWithoutTheSettingBelowOneThatDeclaresFilesGenerated(string nearer, string outcome)
+    {
+        await AssertOutcomeOfNearerFile(nearer, outcome);
+    }
+
+    /// <summary>
+    /// Verifies the CLI-028 table of a nearer <c>.editorconfig</c> below one that declares every C# file generated, for
+    /// <c>root</c>, its spellings, its values, and its place
+    /// </summary>
+    /// <param name="nearer">The text of the nearer file</param>
+    /// <param name="outcome">The outcome of an unmarked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-028")]
     [DataRow("root = true\n", SingleFileCheck.NotFormatted, DisplayName = "root = true")]
     [DataRow("root = TRUE\n", SingleFileCheck.NotFormatted, DisplayName = "root = TRUE")]
     [DataRow("ROOT = true\n", SingleFileCheck.NotFormatted, DisplayName = "ROOT = true")]
@@ -64,22 +79,28 @@ public class CliEditorConfigLookupEndToEndTests
     [DataRow("root = yes\n", SingleFileCheck.Generated, DisplayName = "root = yes")]
     [DataRow("root = true\nroot = false\n", SingleFileCheck.Generated, DisplayName = "root true, then false")]
     [DataRow("[*.cs]\nroot = true\n", SingleFileCheck.Generated, DisplayName = "root inside a section")]
+    public async Task NearerFileWithRootBelowOneThatDeclaresFilesGenerated(string nearer, string outcome)
+    {
+        await AssertOutcomeOfNearerFile(nearer, outcome);
+    }
+
+    /// <summary>
+    /// Verifies the CLI-028 table of a nearer <c>.editorconfig</c> below one that declares every C# file generated, for
+    /// <c>is_global</c> next to <c>root</c>
+    /// </summary>
+    /// <param name="nearer">The text of the nearer file</param>
+    /// <param name="outcome">The outcome of an unmarked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-028")]
     [DataRow("is_global = true\nroot = true\n", SingleFileCheck.Generated, DisplayName = "is_global = true and root")]
     [DataRow("is_global = false\nroot = true\n", SingleFileCheck.Generated, DisplayName = "is_global = false and root")]
     [DataRow("is_global =\nroot = true\n", SingleFileCheck.Generated, DisplayName = "Empty is_global and root")]
     [DataRow("IS_GLOBAL = true\nroot = true\n", SingleFileCheck.Generated, DisplayName = "IS_GLOBAL and root")]
     [DataRow("root = true\n\n[*.cs]\nis_global = true\n", SingleFileCheck.NotFormatted, DisplayName = "is_global inside a section")]
-    public async Task NearerFileBelowOneThatDeclaresFilesGenerated(string nearer, string outcome)
+    public async Task NearerFileWithRootAndIsGlobalBelowOneThatDeclaresFilesGenerated(string nearer, string outcome)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile(Path.Combine("src", "Model.cs"), SingleFileCheck.UnformattedSource);
-
-            tempDir.CreateFile(".editorconfig", AllGenerated);
-            tempDir.CreateFile(Path.Combine("src", ".editorconfig"), nearer);
-
-            await SingleFileCheck.AssertOutcome(filePath, outcome);
-        }
+        await AssertOutcomeOfNearerFile(nearer, outcome);
     }
 
     /// <summary>
@@ -312,8 +333,9 @@ public class CliEditorConfigLookupEndToEndTests
     }
 
     /// <summary>
-    /// Verifies that a section header that is odd but can be evaluated does not stop the run and matches what it matches for the
-    /// compiler: behind a section that declares every C# file generated, its own section changes only the files it matches
+    /// Verifies that a section header with braces that is odd but can be evaluated does not stop the run and matches what it
+    /// matches for the compiler: behind a section that declares every C# file generated, its own section changes only the
+    /// files it matches
     /// </summary>
     /// <param name="header">The section header</param>
     /// <param name="outcome">The outcome</param>
@@ -326,6 +348,22 @@ public class CliEditorConfigLookupEndToEndTests
     [DataRow("[{}.cs]", SingleFileCheck.Generated, DisplayName = "Empty braces")]
     [DataRow("[{Model.cs]", SingleFileCheck.Generated, DisplayName = "Unclosed brace")]
     [DataRow("[{Mo{d,x}el,Other}.cs]", SingleFileCheck.NotFormatted, DisplayName = "Nested braces")]
+    public async Task OddBracesInASectionHeaderMatchWhatTheyMatchForTheCompiler(string header, string outcome)
+    {
+        await AssertOutcomeOfSectionHeader(header, outcome);
+    }
+
+    /// <summary>
+    /// Verifies that a section header with brackets or a special character that is odd but can be evaluated does not stop the
+    /// run and matches what it matches for the compiler: behind a section that declares every C# file generated, its own
+    /// section changes only the files it matches
+    /// </summary>
+    /// <param name="header">The section header</param>
+    /// <param name="outcome">The outcome</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-028")]
+    [Requirement("CLI-029")]
     [DataRow("[[z-a.txt]", SingleFileCheck.Generated, DisplayName = "Unclosed inner bracket")]
     [DataRow("[[Model.cs]", SingleFileCheck.Generated, DisplayName = "Unclosed inner bracket in front of the name")]
     [DataRow("[Model.cs", SingleFileCheck.NotFormatted, DisplayName = "Unclosed header")]
@@ -334,16 +372,9 @@ public class CliEditorConfigLookupEndToEndTests
     [DataRow("[]", SingleFileCheck.NotFormatted, DisplayName = "Empty header")]
     [DataRow("[(]", SingleFileCheck.Generated, DisplayName = "Parenthesis")]
     [DataRow("[Mo\0del.cs]", SingleFileCheck.Generated, DisplayName = "NUL character")]
-    public async Task OddSectionHeaderMatchesWhatItMatchesForTheCompiler(string header, string outcome)
+    public async Task OddBracketsOrCharactersInASectionHeaderMatchWhatTheyMatchForTheCompiler(string header, string outcome)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile("Model.cs", SingleFileCheck.UnformattedSource);
-
-            tempDir.CreateFile(".editorconfig", $"{AllGenerated}\n{header}\ngenerated_code = false\n");
-
-            await SingleFileCheck.AssertOutcome(filePath, outcome);
-        }
+        await AssertOutcomeOfSectionHeader(header, outcome);
     }
 
     /// <summary>
@@ -466,6 +497,45 @@ public class CliEditorConfigLookupEndToEndTests
                             output);
             Assert.AreEqual(string.Empty, error);
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
+        }
+    }
+
+    /// <summary>
+    /// Asserts the outcome of an unmarked file whose directory holds a nearer <c>.editorconfig</c> below one that declares
+    /// every C# file generated
+    /// </summary>
+    /// <param name="nearer">The text of the nearer file</param>
+    /// <param name="outcome">The outcome of an unmarked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertOutcomeOfNearerFile(string nearer, string outcome)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile(Path.Combine("src", "Model.cs"), SingleFileCheck.UnformattedSource);
+
+            tempDir.CreateFile(".editorconfig", AllGenerated);
+            tempDir.CreateFile(Path.Combine("src", ".editorconfig"), nearer);
+
+            await SingleFileCheck.AssertOutcome(filePath, outcome);
+        }
+    }
+
+    /// <summary>
+    /// Asserts the outcome of an unmarked file when a section with the given header, which declares its files not generated,
+    /// follows a section that declares every C# file generated
+    /// </summary>
+    /// <param name="header">The section header</param>
+    /// <param name="outcome">The outcome</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertOutcomeOfSectionHeader(string header, string outcome)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("Model.cs", SingleFileCheck.UnformattedSource);
+
+            tempDir.CreateFile(".editorconfig", $"{AllGenerated}\n{header}\ngenerated_code = false\n");
+
+            await SingleFileCheck.AssertOutcome(filePath, outcome);
         }
     }
 
