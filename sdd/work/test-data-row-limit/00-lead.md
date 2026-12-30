@@ -16,6 +16,9 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | RH2010-004 states its boundary as a list | State the cause: only a method declaration is judged | The list misses the finalizer and the field-like event | Same output for every listed member; the outputs are shown to the maintainer in question 4 | pending |
+| 2 | Skeptic | RH2010-002 "written on its own declaration" | "that apply to the method", so `[return: ...]` is excluded | Literal reading counts an attribute of the return value | No framework attribute compiles there | pending |
+| 3 | Skeptic | Quoted RH0001 texts leave out the message prefix | The change doc quotes the full text | It is what the user sees | Text of a change doc | pending |
 
 ## Follow-up candidates
 
@@ -23,4 +26,6 @@ _None yet._
 
 ## State
 
-- Next: spec author.
+- Spec author (01) and skeptic (02) done.
+- Asked, waiting for the maintainer: questions 1 to 4 of 01/02 (default 10/15/20; setting name; message A to D; what counts), and escalation 6 as question 5 (this repository's own tests: bring within the limit in this run, or exempt RH2010 in the self-hosting scan and `.editorconfig` with a follow-up).
+- Next: one spec-author follow-up with the answers and decisions 1 to 3, then the test implementer.
