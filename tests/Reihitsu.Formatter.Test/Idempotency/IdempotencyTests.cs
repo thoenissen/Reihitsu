@@ -1020,8 +1020,8 @@ public class IdempotencyTests : FormatterTestsBase
                                                               """;
 
     /// <summary>
-    /// Input source used to verify that embedded (unbraced) control-flow statement bodies keep a stable,
-    /// one-level-deeper indentation under repeated formatting instead of being de-indented
+    /// Input source used to verify that the braces the unbraced bodies of control-flow statements get are stable under repeated
+    /// formatting
     /// </summary>
     private const string UnbracedEmbeddedStatementTestData = """
                                                              internal class UnbracedEmbeddedStatementTestData

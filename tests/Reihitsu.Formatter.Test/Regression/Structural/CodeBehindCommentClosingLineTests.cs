@@ -340,16 +340,18 @@ public class CodeBehindCommentClosingLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the created closing brace starts the line below the comment where the <c>if</c> is the body of a loop and where it
-    /// stands behind a label
+    /// Verifies that the created closing brace starts the line below the comment where the <c>if</c> is the body of a loop, where the
+    /// comment stands behind the body of a loop itself, and where the <c>if</c> stands behind a label
     /// </summary>
     /// <param name="input">The program</param>
     /// <param name="expected">The formatted program</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-026")]
     [Requirement("FMT-UNSUP-005")]
-    [DataRow("while (args.Length > 0)\n    if (args.Length > 1)\n        System.Console.Write(2); /* a\n           b */", "while (args.Length > 0)\n    if (args.Length > 1)\n    {\n        System.Console.Write(2); /* a\n           b */\n    }", DisplayName = "While")]
-    [DataRow("for (;;)\n    if (args.Length > 1)\n        System.Console.Write(2); /* a\n           b */", "for (;;)\n    if (args.Length > 1)\n    {\n        System.Console.Write(2); /* a\n           b */\n    }", DisplayName = "For")]
+    [DataRow("while (args.Length > 0)\n    if (args.Length > 1)\n        System.Console.Write(2); /* a\n           b */", "while (args.Length > 0)\n{\n    if (args.Length > 1)\n    {\n        System.Console.Write(2); /* a\n           b */\n    }\n}", DisplayName = "While")]
+    [DataRow("while (args.Length > 0)\n    System.Console.Write(2); /* a\n       b */", "while (args.Length > 0)\n{\n    System.Console.Write(2); /* a\n       b */\n}", DisplayName = "Body of a while")]
+    [DataRow("do\n    System.Console.Write(2); /* a\n       b */\nwhile (args.Length > 0);", "do\n{\n    System.Console.Write(2); /* a\n       b */\n}\nwhile (args.Length > 0);", DisplayName = "Body of a do")]
+    [DataRow("for (;;)\n    if (args.Length > 1)\n        System.Console.Write(2); /* a\n           b */", "for (;;)\n{\n    if (args.Length > 1)\n    {\n        System.Console.Write(2); /* a\n           b */\n    }\n}", DisplayName = "For")]
     [DataRow("L: if (args.Length > 0)\n    goto L; /* a\n       b */", "L: if (args.Length > 0)\n{\n    goto L; /* a\n       b */\n}", DisplayName = "Label")]
     public void CreatedClosingBraceInsideAnotherStatementStartsTheLineBelowTheComment(string input, string expected)
     {

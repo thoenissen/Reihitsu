@@ -1,5 +1,3 @@
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
@@ -7,33 +5,23 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// The unbraced embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
-/// <c>do</c> statement that stands on the line on which its owner's header ends starts its own line, one level deeper than its
-/// owner, and the <c>while</c> of a <c>do</c> whose body is not a block starts its own line in the column of its <c>do</c>
+/// The embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or <c>do</c>
+/// statement that gets no braces and stands on the line on which its owner's header ends starts its own line, one level deeper than its
+/// owner, and the <c>while</c> of a <c>do</c> whose body gets no braces starts its own line in the column of its <c>do</c>
 /// </summary>
 [TestClass]
 public class EmbeddedStatementLineBreakTests : FormatterTestsBase
 {
-    #region Fields
-
-    /// <summary>
-    /// Parse options of the documentation mode <c>None</c>, which no known caller passes: under them a <c>/** */</c> comment is
-    /// an ordinary comment
-    /// </summary>
-    private static readonly CSharpParseOptions _documentationModeNone = CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None);
-
-    #endregion // Fields
-
     #region Methods
 
     /// <summary>
-    /// Verifies the first FMT-BREAK-073 example: the embedded statement of each loop, <c>lock</c>, <c>using</c>, and <c>fixed</c>
-    /// starts its own line one level deeper, also without a space behind the header, and a nested <c>using</c> or <c>fixed</c>
-    /// is indented, not stacked
+    /// Verifies the first FMT-BREAK-073 example: a body with a conditional group that ends behind it starts its own line one
+    /// level deeper than its owner, that of a loop, of a <c>using</c> whose body is another <c>using</c>, and behind a <c>/*
+    /// */</c> and a <c>/** */</c> comment that stay behind the header
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementOfEachOwnerStartsItsOwnLineOneLevelDeeper()
+    public void BodyWithAGroupThatEndsBehindItStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -41,14 +29,35 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
 
                              class C
                              {
-                                 unsafe void M(bool x, string s, int[] xs)
+                                 void M(bool a, int b)
                                  {
-                                     while (x)x = false;
-                                     foreach (var c in s) x = false;
-                                     lock (this) x = false;
-                                     using (var m = new MemoryStream()) using (var n = new MemoryStream()) { }
-                                     fixed (int* p = xs) fixed (int* q = xs) { }
-                                     for (;;) x = false;
+                                     while (a) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     using (var m = new MemoryStream()) using (var n = new MemoryStream()) M(a,
+                             #if !X
+                                               b);
+                             #else
+                                               0);
+                             #endif
+
+                                     foreach (var c in "s") /* c */ M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     while (a) /** d */ M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
                                  }
                              }
                              """;
@@ -57,29 +66,40 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    unsafe void M(bool x, string s, int[] xs)
+                                    void M(bool a, int b)
                                     {
-                                        while (x)
-                                            x = false;
-
-                                        foreach (var c in s)
-                                            x = false;
-
-                                        lock (this)
-                                            x = false;
+                                        while (a)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
 
                                         using (var m = new MemoryStream())
                                             using (var n = new MemoryStream())
-                                            {
-                                            }
+                                                M(a,
+                                #if !X
+                                                  b);
+                                #else
+                                                  0);
+                                #endif
 
-                                        fixed (int* p = xs)
-                                            fixed (int* q = xs)
-                                            {
-                                            }
+                                        foreach (var c in "s") /* c */
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
 
-                                        for (;;)
-                                            x = false;
+                                        while (a) /** d */
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
                                     }
                                 }
                                 """;
@@ -89,49 +109,41 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second FMT-BREAK-073 example: an embedded <c>if</c> with its <c>else if</c>, a nested loop, an empty
-    /// statement, and a comment behind the header, which stays there
+    /// Verifies the FMT-BREAK-073 example of a body with a conditional group that starts in the header and ends inside the body
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    public void EmbeddedIfLoopEmptyStatementAndCommentedStatementStartTheirOwnLines()
+    public void BodyInWhichAGroupOfTheHeaderEndsStartsItsOwnLine()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 void M(bool a, bool b, bool x, bool y, string s)
+                                 void M(bool a, int b)
                                  {
-                                     while (b) if (x) { } else if (y) { M(a, b, x, y, s); }
-                                     while (a) while (b) x = false;
-                                     while (a) ;
-                                     foreach (var c in s) /* c */ x = false;
+                                     while (b > (1
+                             #if !X
+                                         + 1)) M(a,
+                             #else
+                                         + 2)) M(!a,
+                             #endif
+                                         b);
                                  }
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    void M(bool a, bool b, bool x, bool y, string s)
+                                    void M(bool a, int b)
                                     {
-                                        while (b)
-                                            if (x)
-                                            {
-                                            }
-                                            else if (y)
-                                            {
-                                                M(a, b, x, y, s);
-                                            }
-
-                                        while (a)
-                                            while (b)
-                                                x = false;
-
-                                        while (a)
-                                            ;
-
-                                        foreach (var c in s) /* c */
-                                            x = false;
+                                        while (b > (1
+                                #if !X
+                                                    + 1))
+                                            M(a,
+                                #else
+                                            + 2)) M(!a,
+                                #endif
+                                              b);
                                     }
                                 }
                                 """;
@@ -141,71 +153,25 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 switch example: the line break makes the section multi-line, so every section of the switch
-    /// is braced
+    /// Verifies the FMT-BREAK-073 label example: behind a label, the statement keeps the label's line and its body stands one
+    /// level deeper than the label, while an empty statement behind a label is the label's statement and stays
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-SWITCH-003")]
-    public void EmbeddedStatementSplitInASwitchSectionBracesTheSwitch()
+    public void UnbracedBodyBehindALabelStandsOneLevelDeeperThanTheLabel()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 void M(bool a, int c)
+                                 void M(bool a, int b)
                                  {
-                                     switch (c)
-                                     {
-                                         case 1: while (a) a = false; break;
-                                         case 2: a = true; break;
-                                     }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, int c)
-                                    {
-                                        switch (c)
-                                        {
-                                            case 1:
-                                                {
-                                                    while (a)
-                                                        a = false;
-                                                }
-                                                break;
-
-                                            case 2:
-                                                {
-                                                    a = true;
-                                                }
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies the FMT-BREAK-073 label example: behind a label, the statement keeps the label's line and its embedded statement
-    /// stands one level deeper than the label, while an empty statement behind a label is the label's statement and stays
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementBehindALabelStandsOneLevelDeeperThanTheLabel()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a)
-                                 {
-                                 W: while (a) a = false;
+                                 W: while (a) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
                                  end: ;
                                  }
                              }
@@ -213,10 +179,15 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void M(bool a)
+                                    void M(bool a, int b)
                                     {
                                         W: while (a)
-                                            a = false;
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
                                         end: ;
                                     }
                                 }
@@ -227,42 +198,64 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 example of the other side: a header that spans lines ends on its closing parenthesis, an
-    /// embedded statement below its header keeps its line, and a block body is FMT-BREAK-002's
+    /// Verifies the FMT-BREAK-073 example of the other side: a header that spans lines ends on its closing parenthesis, a body
+    /// below its header keeps its line, and a body that gets braces is FMT-BREAK-002's
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementOnlyMovesWhenItSharesTheLineOnWhichTheHeaderEnds()
+    public void UnbracedBodyOnlyMovesWhenItSharesTheLineOnWhichTheHeaderEnds()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 void M(int a, bool b)
+                                 void M(bool a, int b)
                                  {
-                                     while (a > 0 &&
-                                         b) a--;
-                                     while (a > 1)
-                                     a--;
-                                     while (a > 2) { a--; }
+                                     while (a &&
+                                         b > 0) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     while (a)
+                                     M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     while (a) b--;
                                  }
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    void M(int a, bool b)
+                                    void M(bool a, int b)
                                     {
-                                        while (a > 0
-                                               && b)
-                                            a--;
+                                        while (a
+                                               && b > 0)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
 
-                                        while (a > 1)
-                                            a--;
+                                        while (a)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
 
-                                        while (a > 2)
+                                        while (a)
                                         {
-                                            a--;
+                                            b--;
                                         }
                                     }
                                 }
@@ -273,7 +266,95 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first FMT-BREAK-074 example: the <c>while</c> of a <c>do</c> whose body is not a block starts its own line in
+    /// Verifies the owners the examples do not show: the body of a <c>for</c>, a deconstructing <c>foreach</c>, a <c>lock</c>,
+    /// and a <c>fixed</c> that holds a conditional group which ends behind it starts its own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    public void UnbracedBodyOfEveryOtherOwnerStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 unsafe void M(bool a, int b, (int, int)[] xs, int[] ys, object o)
+                                 {
+                                     for (;;) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     foreach (var (p, q) in xs) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     lock (o) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+
+                                     fixed (int* r = ys) M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    unsafe void M(bool a, int b, (int, int)[] xs, int[] ys, object o)
+                                    {
+                                        for (;;)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
+
+                                        foreach (var (p, q) in xs)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
+
+                                        lock (o)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
+
+                                        fixed (int* r = ys)
+                                            M(a,
+                                #if !X
+                                              b);
+                                #else
+                                              0);
+                                #endif
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the first FMT-BREAK-074 example: the <c>while</c> of a <c>do</c> whose body gets no braces starts its own line in
     /// the column of its <c>do</c>, a comment behind the body stays on the body's line, and behind a label the <c>while</c>
     /// stands in the label's column
     /// </summary>
@@ -286,28 +367,94 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 void M(bool a, bool x)
+                                 void M(bool a, int b)
                                  {
-                                     do x = false; while (x);
-                                     do x = false; /* d */ while (x);
-                                 D: do a = false; while (a);
+                                     do M(a,
+                             #if !X
+                                           b); while (a);
+                             #else
+                                           0); while (a);
+                             #endif
+
+                                     do
+                             #pragma warning disable CS0618
+                                         a = b > 3; /* d */ while (a);
+                             #pragma warning restore CS0618
+                                 D: do
+                             #pragma warning disable CS0618
+                                         a = b > 4; while (a);
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    void M(bool a, bool x)
+                                    void M(bool a, int b)
                                     {
                                         do
-                                            x = false;
-                                        while (x);
+                                            M(a,
+                                #if !X
+                                              b);
+                                        while (a);
+                                #else
+                                              0); while (a);
+                                #endif
 
                                         do
-                                            x = false; /* d */
-                                        while (x);
+                                #pragma warning disable CS0618
+                                            a = b > 3; /* d */
+                                        while (a);
+                                #pragma warning restore CS0618
                                         D: do
-                                            a = false;
+                                #pragma warning disable CS0618
+                                            a = b > 4;
+                                        while (a);
+                                #pragma warning restore CS0618
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-BREAK-074 example of a body with a conditional group that starts in front of the <c>do</c> and ends
+    /// inside the body
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
+    public void WhileOfADoWhoseBodyEndsAGroupInFrontOfTheDoStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                             #if !X
+                                     do M(a,
+                             #else
+                                     do M(!a,
+                             #endif
+                                         b); while (a);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                #if !X
+                                        do
+                                            M(a,
+                                #else
+                                        do M(!a,
+                                #endif
+                                              b);
                                         while (a);
                                     }
                                 }
@@ -318,13 +465,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-074 example of the other side: a <c>while</c> that already starts its line keeps it, while the
-    /// embedded statement still moves off the <c>do</c>'s line
+    /// Verifies the FMT-BREAK-074 example of the other side: a <c>while</c> that already starts its line keeps it, and the
+    /// <c>while</c> behind a body that gets braces is FMT-BREAK-004's
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
     [Requirement("FMT-BREAK-074")]
-    public void WhileOfADoThatDoesNotShareTheBodysLastLineKeepsItsLine()
+    public void WhileOfADoThatStartsItsLineKeepsItsLine()
     {
         // Arrange
         const string input = """
@@ -332,8 +478,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                              {
                                  void M(int a)
                                  {
-                                     do a++;
+                                     do
+                             #pragma warning disable CS0618
+                                         a++;
+                             #pragma warning restore CS0618
                                      while (a < 4);
+
+                                     do a++; while (a < 5);
                                  }
                              }
                              """;
@@ -343,8 +494,16 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                     void M(int a)
                                     {
                                         do
+                                #pragma warning disable CS0618
                                             a++;
+                                #pragma warning restore CS0618
                                         while (a < 4);
+
+                                        do
+                                        {
+                                            a++;
+                                        }
+                                        while (a < 5);
                                     }
                                 }
                                 """;
@@ -354,13 +513,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-INDENT-004 example: a nested <c>using</c> stands one level deeper than its owner with its block, the
-    /// <c>while</c> of a <c>do</c> stays at the level of its <c>do</c>, and behind a label the embedded statement stands one level
-    /// deeper than the label
+    /// Verifies the second FMT-INDENT-004 example: a nested <c>using</c> stands one level deeper than its owner with its block,
+    /// the <c>while</c> of a <c>do</c> stays at the level of its <c>do</c>, and behind a label the body stands one level deeper
+    /// than the label; a directive in front of each body keeps it unbraced
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-004")]
-    public void EmbeddedStatementsOnTheirOwnLinesAreIndentedOneLevelDeeperThanTheirOwner()
+    public void UnbracedBodiesOnTheirOwnLinesAreIndentedOneLevelDeeperThanTheirOwner()
     {
         // Arrange
         const string input = """
@@ -371,15 +530,21 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                  void M(bool a)
                                  {
                                      using (var m = new MemoryStream())
+                             #pragma warning disable CS0618
                                      using (var n = new MemoryStream())
+                             #pragma warning restore CS0618
                                      {
                                      }
 
                                      do
+                             #pragma warning disable CS0618
                                      a = false;
+                             #pragma warning restore CS0618
                                      while (a);
                                  W: while (a)
+                             #pragma warning disable CS0618
                                  a = false;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -391,15 +556,21 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                     void M(bool a)
                                     {
                                         using (var m = new MemoryStream())
+                                #pragma warning disable CS0618
                                             using (var n = new MemoryStream())
+                                #pragma warning restore CS0618
                                             {
                                             }
 
                                         do
+                                #pragma warning disable CS0618
                                             a = false;
+                                #pragma warning restore CS0618
                                         while (a);
                                         W: while (a)
+                                #pragma warning disable CS0618
                                             a = false;
+                                #pragma warning restore CS0618
                                     }
                                 }
                                 """;
@@ -409,183 +580,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the requirement holds for every owner kind beyond the examples — the deconstructing <c>foreach</c>,
-    /// <c>await foreach</c>, <c>await using</c>, a <c>using</c> and a <c>fixed</c> with an expression statement as body — and for
-    /// owners nested in an owner of the same kind
+    /// Verifies the gaps that already hold a line break: a <c>#pragma</c> and an <c>#if</c> group with disabled text in front of
+    /// the body keep it unbraced on its line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmbeddedStatementOfEveryOwnerKindAndOfNestedOwnersStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-                             using System.Collections.Generic;
-                             using System.Threading.Tasks;
-
-                             class C
-                             {
-                                 async Task M(bool a, bool x, (int, int)[] xs, IAsyncEnumerable<int> ys, IAsyncDisposable d, object o, IDisposable s)
-                                 {
-                                     foreach (var (p, q) in xs) x = false;
-                                     await foreach (var y in ys) x = false;
-                                     await using (d) x = false;
-                                     using (s) x = false;
-                                     for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) x = i == j;
-                                     do do x = false; while (a); while (x);
-                                     lock (o) lock (s) x = false;
-                                 }
-
-                                 unsafe void N(bool x, int[] zs)
-                                 {
-                                     fixed (int* p = zs) x = false;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-                                using System.Collections.Generic;
-                                using System.Threading.Tasks;
-
-                                class C
-                                {
-                                    async Task M(bool a, bool x, (int, int)[] xs, IAsyncEnumerable<int> ys, IAsyncDisposable d, object o, IDisposable s)
-                                    {
-                                        foreach (var (p, q) in xs)
-                                            x = false;
-
-                                        await foreach (var y in ys)
-                                            x = false;
-
-                                        await using (d)
-                                            x = false;
-
-                                        using (s)
-                                            x = false;
-
-                                        for (var i = 0; i < 3; i++)
-                                            for (var j = 0; j < 3; j++)
-                                                x = i == j;
-
-                                        do
-                                            do
-                                                x = false;
-                                            while (a);
-                                        while (x);
-
-                                        lock (o)
-                                            lock (s)
-                                                x = false;
-                                    }
-
-                                    unsafe void N(bool x, int[] zs)
-                                    {
-                                        fixed (int* p = zs)
-                                            x = false;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies the condition "not a block" on the side of statements that take a block themselves: a braced loop as the body
-    /// of a <c>do</c>, and a <c>checked</c>, <c>unchecked</c>, <c>unsafe</c>, <c>try</c>, or <c>switch</c> statement as the
-    /// body of a loop start their own lines, with their braces under their keyword
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmbeddedStatementThatTakesABlockStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, bool x, object o)
-                                 {
-                                     do while (a) { a = false; } while (x);
-                                     while (a) checked { x = false; }
-                                     while (a) unchecked { x = false; }
-                                     while (a) try { x = false; } finally { a = false; }
-                                     while (a) switch (o) { case 1: x = false; break; }
-                                 }
-
-                                 unsafe void N(bool x)
-                                 {
-                                     while (x) unsafe { x = false; }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, bool x, object o)
-                                    {
-                                        do
-                                            while (a)
-                                            {
-                                                a = false;
-                                            }
-                                        while (x);
-
-                                        while (a)
-                                            checked
-                                            {
-                                                x = false;
-                                            }
-
-                                        while (a)
-                                            unchecked
-                                            {
-                                                x = false;
-                                            }
-
-                                        while (a)
-                                            try
-                                            {
-                                                x = false;
-                                            }
-                                            finally
-                                            {
-                                                a = false;
-                                            }
-
-                                        while (a)
-                                            switch (o)
-                                            {
-                                                case 1:
-                                                    x = false;
-                                                    break;
-                                            }
-                                    }
-
-                                    unsafe void N(bool x)
-                                    {
-                                        while (x)
-                                            unsafe
-                                            {
-                                                x = false;
-                                            }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that an empty statement as the body of a <c>for</c> and of a <c>do</c> starts its own line, and that the
-    /// <c>while</c> of the <c>do</c> follows on a line of its own
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmptyStatementAsTheBodyOfAForAndADoStartsItsOwnLine()
+    public void UnbracedBodyBehindADirectiveKeepsItsLine()
     {
         // Arrange
         const string input = """
@@ -593,361 +593,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                              {
                                  void M(bool a, bool x)
                                  {
-                                     for (; a;) ;
-                                     do ; while (x);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, bool x)
-                                    {
-                                        for (; a;)
-                                            ;
-
-                                        do
-                                            ;
-                                        while (x);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that an embedded statement that spans several lines moves as a whole, its wrapped arguments aligned under the
-    /// first argument, and that the <c>while</c> of a <c>do</c> breaks behind the statement's last line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmbeddedStatementThatSpansLinesStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, bool b, bool x)
-                                 {
-                                     while (a) M(a,
-                                         b, x);
-                                     do M(a,
-                                         b, x); while (x);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, bool b, bool x)
-                                    {
-                                        while (a)
-                                            M(a,
-                                              b,
-                                              x);
-
-                                        do
-                                            M(a,
-                                              b,
-                                              x);
-                                        while (x);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that behind several labels on one line, and behind a label in front of a nested <c>using</c>, the embedded
-    /// statement stands one level deeper than the first label
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementBehindSeveralLabelsAndANestedUsingBehindALabelStandOneLevelDeeper()
-    {
-        // Arrange
-        const string input = """
-                             using System.IO;
-
-                             class C
-                             {
-                                 void M(bool a)
-                                 {
-                                 A: B: while (a) a = false;
-                                 L: using (var m = new MemoryStream()) using (var n = new MemoryStream()) { }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System.IO;
-
-                                class C
-                                {
-                                    void M(bool a)
-                                    {
-                                        A: B: while (a)
-                                            a = false;
-                                        L: using (var m = new MemoryStream())
-                                            using (var n = new MemoryStream())
-                                            {
-                                            }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies the parents of the owner beyond a method block: a lambda block, an anonymous-method block, and top-level
-    /// statements
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementInALambdaAndAnAnonymousMethodBlockStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 void M(bool a, List<int> xs)
-                                 {
-                                     xs.ForEach(x => { while (a) a = false; });
-                                     Action f = delegate { while (a) a = false; };
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    void M(bool a, List<int> xs)
-                                    {
-                                        xs.ForEach(x =>
-                                                   {
-                                                       while (a)
-                                                           a = false;
-                                                   });
-
-                                        Action f = delegate
-                                                   {
-                                                       while (a)
-                                                           a = false;
-                                                   };
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the embedded statements of top-level statements start their own lines, one level deeper
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmbeddedStatementOfATopLevelStatementStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             while (x) x = false;
-                             do x = false; while (x);
-                             """;
-        const string expected = """
-                                while (x)
-                                    x = false;
-                                do
-                                    x = false;
-                                while (x);
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a lambda block inside a non-verbatim interpolation, which may hold line breaks from C# 11 on, splits the
-    /// loop in it too
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementInALambdaBlockInsideAnInterpolationStartsItsOwnLineFromCSharp11()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-
-                             class C
-                             {
-                                 string M(bool a)
-                                 {
-                                     return $"a {F(() => { while (a) a = false; return 1; })} b";
-                                 }
-
-                                 int F(Func<int> f)
-                                 {
-                                     return f();
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-
-                                class C
-                                {
-                                    string M(bool a)
-                                    {
-                                        return $"a {F(() =>
-                                                      {
-                                                          while (a)
-                                                              a = false;
-
-                                                          return 1;
-                                                      })} b";
-                                    }
-
-                                    int F(Func<int> f)
-                                    {
-                                        return f();
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11));
-    }
-
-    /// <summary>
-    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments parsed: a
-    /// <c>/** */</c> comment there documents nothing and stays behind the header, while the embedded statement starts the
-    /// next line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void DocumentationCommentInTheGapStaysBehindTheHeaderWhenParsed()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, bool x)
-                                 {
-                                     while (a) /** d */ x = false;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, bool x)
-                                    {
-                                        while (a) /** d */
-                                            x = false;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Characterizes the documentation mode <c>None</c>, which no known caller passes: a <c>/** */</c> comment in the gap is a
-    /// comment like any other and stays behind the header
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void DocumentationCommentInTheGapStaysBehindTheHeaderWhenNotParsed()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, bool x)
-                                 {
-                                     while (a) /** d */ x = false;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, bool x)
-                                    {
-                                        while (a) /** d */
-                                            x = false;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected, _documentationModeNone);
-    }
-
-    /// <summary>
-    /// Verifies that a <c>/** */</c> comment between the body of a <c>do</c> and its <c>while</c> stays on the body's line, with
-    /// documentation comments parsed and not parsed
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-074")]
-    public void DocumentationCommentInFrontOfTheWhileOfADoStaysBehindTheBody()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool x)
-                                 {
-                                     do x = false; /** e */ while (x);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool x)
-                                    {
-                                        do
-                                            x = false; /** e */
-                                        while (x);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-        AssertRuleResult(input, expected, _documentationModeNone);
-    }
-
-    /// <summary>
-    /// Verifies the gaps that already hold a line break: an end-of-line comment behind the header, a <c>#pragma</c>, and an
-    /// <c>#if</c> group with disabled text in front of the embedded statement keep their lines
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void EmbeddedStatementBehindALineCommentOrADirectiveKeepsItsLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, bool x)
-                                 {
-                                     while (a) // c
-                                     x = false;
                                      while (a)
                              #pragma warning disable CS0168
                                      x = false;
@@ -966,9 +611,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                 {
                                     void M(bool a, bool x)
                                     {
-                                        while (a) // c
-                                            x = false;
-
                                         while (a)
                                 #pragma warning disable CS0168
                                             x = false;
@@ -979,52 +621,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                 #else
                                             x = false;
                                 #endif
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies the gaps in front of the <c>while</c> of a <c>do</c>: behind an end-of-line comment and behind a <c>#pragma</c>,
-    /// the <c>while</c> already starts its line and keeps it, while the body moves off the <c>do</c>'s line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void WhileOfADoBehindALineCommentOrADirectiveKeepsItsLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool x)
-                                 {
-                                     do x = false; // d
-                                     while (x);
-                                     do x = false;
-                             #pragma warning disable CS0168
-                                     while (x);
-                             #pragma warning restore CS0168
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool x)
-                                    {
-                                        do
-                                            x = false; // d
-                                        while (x);
-
-                                        do
-                                            x = false;
-                                #pragma warning disable CS0168
-                                        while (x);
-                                #pragma warning restore CS0168
                                     }
                                 }
                                 """;

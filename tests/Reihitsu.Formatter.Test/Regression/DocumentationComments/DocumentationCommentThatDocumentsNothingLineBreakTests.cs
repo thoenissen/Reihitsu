@@ -368,13 +368,11 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-073 and FMT-BREAK-074: a comment behind a header, and behind the embedded statement of
-    /// a <c>do</c>, stays on its line
+    /// Verifies that a comment behind a header, and behind the body of a <c>do</c>, stays on its line when the body gets braces
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void EmbeddedStatementBehindACommentStartsItsOwnLine()
+    [Requirement("FMT-STRUCT-002")]
+    public void CommentNextToABracedBodyStaysOnItsLine()
     {
         // Arrange
         const string input = """
@@ -393,10 +391,14 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                     void M(bool a)
                                     {
                                         while (a) /** c */
+                                        {
                                             a = false;
+                                        }
 
                                         do
+                                        {
                                             a = false; /** d */
+                                        }
                                         while (a);
                                     }
                                 }

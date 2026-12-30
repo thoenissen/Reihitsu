@@ -2510,6 +2510,58 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that the unbraced body of a loop in a lambda that cannot keep its lines is braced, because the lambda is laid out as
+    /// formatting lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-STRUCT-001")]
+    public async Task FixBracesTheBodyOfALoopInALambdaThatCannotKeepItsLines(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Concurrent;
+
+                                class C
+                                {
+                                    int M(ConcurrentDictionary<int, int> d, int key, bool b)
+                                    {
+                                        return d.GetOrAdd{|RH5102:(key, k =>
+                                        {
+                                            while (b) b = false;
+                                            return k;
+                                        })|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Concurrent;
+
+                                 class C
+                                 {
+                                     int M(ConcurrentDictionary<int, int> d, int key, bool b)
+                                     {
+                                         return d.GetOrAdd(key,
+                                                           k =>
+                                                           {
+                                                               while (b)
+                                                               {
+                                                                   b = false;
+                                                               }
+
+                                                               return k;
+                                                           });
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the RH5102-003 boundary example: an argument whose later line lands exactly in the column of the line the list
     /// starts on keeps its code
     /// </summary>

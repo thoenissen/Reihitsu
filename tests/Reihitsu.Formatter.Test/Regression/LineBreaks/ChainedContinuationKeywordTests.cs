@@ -265,13 +265,12 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement gets the body on a line of its own, one
-    /// level deeper, and its glued <c>while</c> keyword on a line of its own in the column of the <c>do</c>
+    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement gets braces around the body and its glued
+    /// <c>while</c> keyword on a line of its own in the column of the <c>do</c>
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
-    public void UnbracedDoWhileBodyAndWhileStartTheirOwnLines()
+    [Requirement("FMT-STRUCT-001")]
+    public void UnbracedDoWhileBodyIsBracedAndWhileStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -289,7 +288,9 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
                                     void M(bool x)
                                     {
                                         do
+                                        {
                                             Foo();
+                                        }
                                         while (x);
                                     }
                                 }

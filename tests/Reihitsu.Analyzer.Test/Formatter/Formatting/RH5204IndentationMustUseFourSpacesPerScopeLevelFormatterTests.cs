@@ -308,9 +308,9 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
     }
 
     /// <summary>
-    /// Verifies that the layout the formatter writes for unbraced embedded statements is stable and not reported: the embedded
-    /// statement one level deeper than its owner, also behind a label, the <c>while</c> of a <c>do</c> in the column of its
-    /// <c>do</c>, a nested <c>using</c> indented with its block, an empty statement as a body, and nested loops
+    /// Verifies that the layout the formatter writes for embedded statements that a directive keeps unbraced is stable and not
+    /// reported: the embedded statement one level deeper than its owner, also behind a label, the <c>while</c> of a <c>do</c> in the
+    /// column of its <c>do</c>, a nested <c>using</c> indented with its block, an empty statement as a body, and nested loops
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -324,25 +324,38 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                                  internal void Method(bool a)
                                  {
                                      W: while (a)
+                             #pragma warning disable CS0618
                                          a = false;
+                             #pragma warning restore CS0618
                                      D: do
+                             #pragma warning disable CS0618
                                          a = false;
+                             #pragma warning restore CS0618
                                      while (a);
 
                                      using (var m = new MemoryStream())
+                             #pragma warning disable CS0618
                                          using (var n = new MemoryStream())
+                             #pragma warning restore CS0618
                                          {
                                          }
 
                                      while (a)
+                             #pragma warning disable CS0618
                                          ;
+                             #pragma warning restore CS0618
 
                                      while (a)
+                             #pragma warning disable CS0618
                                          while (a)
+                             #pragma warning disable CS0618
                                              a = false;
+                             #pragma warning restore CS0618
 
                                      do
+                             #pragma warning disable CS0618
                                          a = false; /* d */
+                             #pragma warning restore CS0618
                                      while (a);
 
                                      goto W;
@@ -351,6 +364,75 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                              """;
 
         await VerifyFormatter(input);
+    }
+
+    /// <summary>
+    /// Verifies that the layout the formatter writes for the bodies it braces is stable and not reported: the braces in the column
+    /// of the owner, or of the label in front of it, and the body one level deeper
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-001")]
+    public async Task VerifyFormatterBracesEmbeddedStatementsAndLeavesThemUnreported()
+    {
+        const string input = """
+                             using System.IO;
+
+                             internal class Example
+                             {
+                                 internal void Method(bool a)
+                                 {
+                                     W: while (a) a = false;
+                                     D: do a = false; while (a);
+                                     using (var m = new MemoryStream()) using (var n = new MemoryStream()) { }
+                                     while (a) ;
+                                     do a = false; /* d */ while (a);
+                                     goto W;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System.IO;
+
+                                internal class Example
+                                {
+                                    internal void Method(bool a)
+                                    {
+                                        W: while (a)
+                                        {
+                                            a = false;
+                                        }
+
+                                        D: do
+                                        {
+                                            a = false;
+                                        }
+                                        while (a);
+
+                                        using (var m = new MemoryStream())
+                                        {
+                                            using (var n = new MemoryStream())
+                                            {
+                                            }
+                                        }
+
+                                        while (a)
+                                        {
+                                            ;
+                                        }
+
+                                        do
+                                        {
+                                            a = false; /* d */
+                                        }
+                                        while (a);
+
+                                        goto W;
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(input, expected);
     }
 
     /// <summary>

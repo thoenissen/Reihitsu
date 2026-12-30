@@ -352,14 +352,122 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an embedded <c>using</c> statement in the interpolation keeps its unbraced body and its line under
-    /// C# 10
+    /// Verifies that the unbraced body of a <c>using</c> statement in the interpolation gets its braces on its line under C# 10
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
-    public void UsingStatementInInterpolationKeepsItsLineInCSharp10()
+    public void UsingStatementInInterpolationGetsBracesOnItsLineInCSharp10()
     {
-        AssertKept("var s = $\"a {F(() => { using (var m = new MemoryStream()) return 1; })} b\";");
+        AssertResult("var s = $\"a {F(() => { using (var m = new MemoryStream()) return 1; })} b\";",
+                     "var s = $\"a {F(() => { using (var m = new MemoryStream()) {return 1; } })} b\";");
+    }
+
+    /// <summary>
+    /// Verifies the FMT-BREAK-044 example of a loop: under C# 10, the body in the interpolation that holds a documentation
+    /// comment stays unbraced, and the bodies in those that hold none, or an ordinary comment, get their braces on the line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void SpecExampleBracesALoopBodyOnlyInAnInterpolationWithoutDocumentationCommentInCSharp10()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 string M(bool b)
+                                 {
+                                     var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+                                     var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+                                     var u = $"a {F(() => { while (b) /* d */ return 1; return 2; })} b";
+
+                                     return y + t + u;
+                                 }
+
+                                 int F(System.Func<int> f)
+                                 {
+                                     return f();
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    string M(bool b)
+                                    {
+                                        var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+                                        var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
+                                        var u = $"a {F(() => { while (b) /* d */ {return 1; }return 2; })} b";
+
+                                        return y + t + u;
+                                    }
+
+                                    int F(System.Func<int> f)
+                                    {
+                                        return f();
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, At(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that the bodies of nested loops in the interpolation get their braces on the line under C# 10
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void NestedLoopBodiesInInterpolationGetBracesOnTheirLineInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { while (b) while (c) return 1; return 2; })} b\";",
+                     "var s = $\"a {F(() => { while (b) {while (c) {return 1; } }return 2; })} b\";",
+                     "bool b, bool c");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a <c>do</c> in the interpolation gets its braces on the line, with the <c>while</c> behind them,
+    /// under C# 10
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void DoBodyInInterpolationGetsBracesOnItsLineInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { do b = false; while (b); return 2; })} b\";",
+                     "var s = $\"a {F(() => { do {b = false; }while (b); return 2; })} b\";",
+                     "bool b");
+    }
+
+    /// <summary>
+    /// Verifies that the bodies of nested loops stay unbraced under C# 10 when a documentation comment stands behind them in the
+    /// interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void LoopBodyFollowedByDocumentationCommentInInterpolationStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { while (b) while (c) return 1; /** d */ return 2; })} b\";", parameters: "bool b, bool c");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a <c>do</c> stays unbraced under C# 10 when a documentation comment stands in front of its
+    /// <c>while</c> in the interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void DoBodyInInterpolationWithDocumentationCommentStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { do b = false; /** d */ while (b); return 2; })} b\";", parameters: "bool b");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a loop stays unbraced under C# 10 when a documentation comment stands elsewhere in the
+    /// interpolation, outside the lambda
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void LoopBodyInInterpolationWithDocumentationCommentElsewhereStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { while (b) return 1; return 2; }) /** d */} b\";", parameters: "bool b");
     }
 
     /// <summary>

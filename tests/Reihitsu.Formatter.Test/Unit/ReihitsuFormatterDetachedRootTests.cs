@@ -622,6 +622,34 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the unbraced body of a labeled loop as target gets its braces under the label, with and without a tab in the
+    /// target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("FMT-STRUCT-001")]
+    public async Task LabeledLoopTargetGetsBracesAroundItsBodyUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        W: while⇥(a) c++;\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        W: while (a)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<WhileStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that the detached node of a loop gets the braces around its body that the loop gets in its document
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-001")]
+    public void FormatNodeOnALoopBracesItsBody()
+    {
+        const string input = "class C\n{\n    void M(bool a)\n    {\n        while⇥(a) Call(1, 2);\n    }\n}";
+
+        AssertFormatNode(input, "        while (a)\n        {\n            Call(1, 2);\n        }", Select<WhileStatementSyntax>(_ => true), 2);
+    }
+
+    /// <summary>
     /// Verifies the first FMT-PIPE-041 example behind two labels on one line: the braces stand under the first label, with and
     /// without a tab in the target
     /// </summary>

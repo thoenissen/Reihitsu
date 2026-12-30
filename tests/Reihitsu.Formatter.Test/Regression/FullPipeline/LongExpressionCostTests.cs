@@ -114,6 +114,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int QueryNestingDepth = 200;
 
     /// <summary>
+    /// The nesting depth of statements in the unbraced body of each other, deep enough that a judgment that walks to the outermost
+    /// statement and back for every body costs many times as much as one that does not
+    /// </summary>
+    private const int StatementNestingDepth = 200;
+
+    /// <summary>
     /// The largest accepted ratio between the memory allocated for an input and for its control input of the same size
     /// </summary>
     private const double MaximumControlAllocationRatio = 4;
@@ -651,6 +657,29 @@ public class LongExpressionCostTests : FormatterTestsBase
         AssertCostGrowsLinearly("switch expressions behind each other",
                                 static count => CreateMethodReturning($"N(k{string.Concat(Enumerable.Repeat("\nswitch\n{\n_ => 1\n}", count))})"),
                                 SwitchExpressionCount);
+    }
+
+    /// <summary>
+    /// Verifies that loops nested in the unbraced bodies of each other, whose bodies all get braces, cost at most a few times as much
+    /// as <c>if</c> statements nested in the same way, whose output has the same lines
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-001")]
+    public void LoopsNestedInUnbracedBodiesCostAboutAsMuchAsNestedIfStatements()
+    {
+        AssertCostComparableToControl("loops nested in unbraced bodies",
+                                      CreateNestedUnbracedBodies("while"),
+                                      CreateNestedUnbracedBodies("if"));
+    }
+
+    /// <summary>
+    /// Creates a document whose method holds statements nested in the unbraced body of each other, on one line
+    /// </summary>
+    /// <param name="keyword">The keyword of the statements</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateNestedUnbracedBodies(string keyword)
+    {
+        return CreateMethodBody($"{string.Concat(Enumerable.Repeat($"{keyword} (k > 0) ", StatementNestingDepth))}k--;\n\n        return k;");
     }
 
     /// <summary>

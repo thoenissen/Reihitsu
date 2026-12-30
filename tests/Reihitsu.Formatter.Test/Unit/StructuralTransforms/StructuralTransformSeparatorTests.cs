@@ -831,6 +831,136 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that no line break stands behind the inserted <c>}</c> in front of the <c>while</c> of a <c>do</c> without a
+    /// comment between them, and that none stands behind the inserted <c>{</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void InsertedCloseBraceInFrontOfTheWhileOfADoIsFollowedByNoLineBreak()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     do
+                                         b = a;
+                                     while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var doStatement = output.DescendantNodes().OfType<DoStatementSyntax>().Single();
+                              var block = (BlockSyntax)doStatement.Statement;
+
+                              AssertNoLineBreak(output.ToFullString()
+                                                      .Substring(block.OpenBraceToken.Span.End, block.OpenBraceToken.TrailingTrivia.Span.Length),
+                                                description);
+                              AssertNoLineBreak(GetGap(output, block.CloseBraceToken, doStatement.WhileKeyword), description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies that a line break stands between the inserted <c>}</c> and a comment that leads the <c>while</c> of a <c>do</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void InsertedCloseBraceInFrontOfACommentLeadingTheWhileOfADoIsFollowedByALineBreak()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     do
+                                         b = a;
+                                     // about the while
+                                     while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var doStatement = output.DescendantNodes().OfType<DoStatementSyntax>().Single();
+                              var block = (BlockSyntax)doStatement.Statement;
+
+                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, doStatement.WhileKeyword),
+                                                    "// about the while",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies the nested-body sentence of FMT-STRUCT-026 across kinds of statements: of the three inserted <c>}</c> of a loop
+    /// in an <c>if</c> in a loop, only the outer one has a line break behind it, in front of the comment that leads the next
+    /// statement
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void NestedInsertedCloseBracesOfDifferentKindsBreakOnlyBehindTheOuterBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     while (a)
+                                         if (b)
+                                             for (;;)
+                                                 b = a;
+                                     // about the next
+                                     b = a;
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var outer = (BlockSyntax)output.DescendantNodes().OfType<WhileStatementSyntax>().Single().Statement;
+                              var middle = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
+                              var inner = (BlockSyntax)output.DescendantNodes().OfType<ForStatementSyntax>().Single().Statement;
+
+                              AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, middle.CloseBraceToken), description);
+                              AssertNoLineBreak(GetGap(output, middle.CloseBraceToken, outer.CloseBraceToken), description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about the next",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies that no token inserted around the body of a loop and of a <c>do</c> carries elastic trivia
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void TokensCreatedForBracedLoopBodiesCarryNoElasticTrivia()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     while (a)
+                                         // leading
+                                         b = a;
+                                     do b = a; while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input, (output, _, description) => AssertNoElasticTrivia(output, description));
+    }
+
+    /// <summary>
     /// Verifies the <c>return</c> example of FMT-STRUCT-026 for an identifier: <c>int A() =&gt; a;</c> gives <c>return a;</c>
     /// </summary>
     [TestMethod]

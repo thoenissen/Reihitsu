@@ -275,7 +275,10 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         E: "a".ToString();
                                         F: $"{x}".ToString();
                                         G: lock (o)
+                                        {
                                             M(x, o, y);
+                                        }
+
                                         H: M(x, o, y);
                                         I: M(x, o, y);
                                         J: M(x, o, y);
@@ -850,11 +853,11 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// <summary>
     /// Verifies the other side of the empty-statement condition: the semicolon of a statement that is not empty behind a label,
     /// and an empty statement behind a token that is no label's colon, get no space in front of the semicolon; the empty
-    /// statement that is the body of a loop starts its own line instead, one level deeper than the loop
+    /// statement that is the body of a loop stands on a line of its own inside the braces the body gets
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-004")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-STRUCT-001")]
     public void SemicolonThatDoesNotFollowALabelsColonGetsNoSpace()
     {
         // Arrange
@@ -880,7 +883,9 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         M(x);;
 
                                         while (x > 0)
+                                        {
                                             ;
+                                        }
                                     }
                                 }
                                 """;
