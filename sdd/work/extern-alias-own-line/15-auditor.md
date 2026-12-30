@@ -10,7 +10,7 @@ Head `f355aa56e0fb56428751baa168258e1877e1004e`, base `a28f32e819c3a01e88d4c496f
 
 Previous findings: none (`09-auditor.md` passed). Its two hints are carried out: the first by batch 3, the second by the corrected sentence of the change doc.
 
-Executed: a harness outside the repository against the Release assemblies built after `473bc81`: the analyzer and each offered fix on 37 RH5119 and 2 RH5114 inputs, the fixes under LF and CRLF. Every fix changed only whitespace. Not re-run: the build and the focused tests of the implementer, the cleaner, and the spec checker.
+Executed: a harness outside the repository against the Release assemblies built after `473bc81`: the analyzer and each offered fix on 39 RH5119 and 2 RH5114 inputs, the fixes under LF and CRLF. Every fix changed only whitespace. Not re-run: the build and the focused tests of the implementer, the cleaner, and the spec checker.
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
