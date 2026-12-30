@@ -43,6 +43,7 @@ The maintainer was also told that the accessor defect (decision 5 below) is fixe
 | 10 | Test implementer | No test that the published site no longer holds the types file | Accept; the auditor reads the project file | A build artifact, not testable in the focused suite | Internal | – |
 | 11 | Implementer | `FluentChainAnalysisHelper.GetConditionalAccess` made internal and widened to a member binding, a file no handover names | Accept | Reuse instead of a second copy; body unchanged; the 16 rules that use its caller pass | Those rules' outputs are unchanged | 03034b1 |
 | 12 | Implementer | With the internal callback constructor, RH2009 reports a diagnostic on every judged member | Accept; the auditor judges the design | The compiler's own filter then says what is generated, as PLAY-021 asks | Only the Playground uses that constructor | 03034b1 |
+| 13 | Spec checker | Repair round 1: two spec sentences (07) | Same requirement; both to the spec author. No cleaner run after it when the repair changes Markdown only | Nothing to format or build | Wording only | – |
 
 No output question is open.
 
@@ -52,4 +53,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Cleaner clean at f8d6f58 (Release build green). Spec checker (07), then auditor (full), validator.
+Repair round 1 of 3: spec author (08) with both findings of 07; then a fresh spec checker (09), auditor (full), validator.
