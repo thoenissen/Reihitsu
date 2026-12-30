@@ -92,7 +92,8 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the shape is refused in every kind of list a statement can hold, separators and trailing commas alike
+    /// Verifies that the shape is refused in an argument list, the arguments of an object creation and of an element access,
+    /// and an expression list of a <c>for</c> header
     /// </summary>
     /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
     /// <param name="comment">The comment that is reported</param>
@@ -103,8 +104,39 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [DataRow("        Foo(1\n            /* c */\n            , 2);", "/* c */", DisplayName = "Argument list, block comment on its own line")]
     [DataRow("        var o = new D(1 // c\n            , 2);", "// c", DisplayName = "Object creation arguments")]
     [DataRow("        var e = x[1 // c\n            , 2];", "// c", DisplayName = "Element access")]
+    [DataRow("        for (i = 0 // c\n            , j = 0; i < 1; i++)\n        {\n        }", "// c", DisplayName = "For expression list")]
+    [DataRow("        Foo(1\n#pragma warning disable CS0168\n            , 2);", "#pragma warning disable CS0168", DisplayName = "Pragma directive in front of an argument comma")]
+    public void ShapeIsUnsupportedInAnArgumentListOrAForHeader(string statement, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in a tuple expression, a tuple type, and a type argument list, also one with
+    /// omitted arguments
+    /// </summary>
+    /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
     [DataRow("        var t = (1 // c\n            , 2);", "// c", DisplayName = "Tuple expression")]
     [DataRow("        (int A // c\n            , int B) t = default;", "// c", DisplayName = "Tuple type")]
+    [DataRow("        var t = typeof(Dictionary<int // c\n            , string>);", "// c", DisplayName = "Type argument list")]
+    [DataRow("        var t = typeof(Dictionary<\n// c\n,>);", "// c", DisplayName = "Omitted type argument behind a comment line")]
+    [DataRow("        var t = typeof(Dictionary< // omitted\n                ,>);", "// omitted", DisplayName = "Omitted type argument behind a comment on the opening line")]
+    public void ShapeIsUnsupportedInATupleOrATypeArgumentList(string statement, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in every initializer of an object, a collection, an array, an anonymous object, and
+    /// a <c>with</c> expression, and in a collection expression
+    /// </summary>
+    /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
     [DataRow("        var k = new List<int> { 1 // c\n            , 2 };", "// c", DisplayName = "Collection initializer")]
     [DataRow("        var n = new D { Items = { 1 // c\n            , 2 } };", "// c", DisplayName = "Collection initializer assigned to a member")]
     [DataRow("        var g = new Dictionary<int, int> { { 1 // c\n            , 2 } };", "// c", DisplayName = "Complex element initializer")]
@@ -114,28 +146,62 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [DataRow("        var h = new { A = 1 // c\n            , B = 2 };", "// c", DisplayName = "Anonymous object")]
     [DataRow("        var q = p with { X = 1 // c\n            , Y = 2 };", "// c", DisplayName = "With initializer")]
     [DataRow("        int[] d = [1 // c\n            , 2];", "// c", DisplayName = "Collection expression")]
-    [DataRow("        var b = o is [1 // c\n            , 2];", "// c", DisplayName = "List pattern")]
-    [DataRow("        var b = o is D { X: 1 // c\n            , Y: 2 };", "// c", DisplayName = "Property pattern")]
-    [DataRow("        var b = o is (1 // c\n            , 2);", "// c", DisplayName = "Positional pattern")]
-    [DataRow("        var s = o switch { 1 => 2 // c\n            , _ => 3 };", "// c", DisplayName = "Switch expression arms")]
-    [DataRow("        for (i = 0 // c\n            , j = 0; i < 1; i++)\n        {\n        }", "// c", DisplayName = "For expression list")]
-    [DataRow("        Func<int, int, int> f = (int a // c\n            , int b) => a;", "// c", DisplayName = "Parenthesized lambda parameters")]
-    [DataRow("        Func<int, int, int> f = (a // c\n            , b) => a;", "// c", DisplayName = "Implicitly typed lambda parameters")]
-    [DataRow("        Func<int, int, int> f = delegate(int a // c\n            , int b) { return a; };", "// c", DisplayName = "Anonymous method parameters")]
-    [DataRow("        void L(int a // c\n            , int b)\n        {\n        }", "// c", DisplayName = "Local function parameters")]
-    [DataRow("        var t = typeof(Dictionary<int // c\n            , string>);", "// c", DisplayName = "Type argument list")]
-    [DataRow("        var t = typeof(Dictionary<\n// c\n,>);", "// c", DisplayName = "Omitted type argument behind a comment line")]
-    [DataRow("        var t = typeof(Dictionary< // omitted\n                ,>);", "// omitted", DisplayName = "Omitted type argument behind a comment on the opening line")]
-    [DataRow("        int[] a = new[] { 1,\n            2 /* two */\n            , };", "/* two */", DisplayName = "Trailing comma of an array initializer")]
-    [DataRow("        var e = new D { X = 3 // k\n            , };", "// k", DisplayName = "Trailing comma of an object initializer")]
-    [DataRow("        Foo(1\n#pragma warning disable CS0168\n            , 2);", "#pragma warning disable CS0168", DisplayName = "Pragma directive in front of an argument comma")]
-    public void ShapeIsUnsupportedInEveryListOfAStatement(string statement, string comment)
+    public void ShapeIsUnsupportedInEveryInitializerAndCollection(string statement, string comment)
     {
         AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
     }
 
     /// <summary>
-    /// Verifies that the shape is refused in every kind of list a member or a type declaration can hold
+    /// Verifies that the shape is refused in front of the trailing comma of an array initializer and of an object initializer
+    /// </summary>
+    /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("        int[] a = new[] { 1,\n            2 /* two */\n            , };", "/* two */", DisplayName = "Trailing comma of an array initializer")]
+    [DataRow("        var e = new D { X = 3 // k\n            , };", "// k", DisplayName = "Trailing comma of an object initializer")]
+    public void ShapeIsUnsupportedInFrontOfATrailingCommaOfAnInitializer(string statement, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in a list pattern, a property pattern, a positional pattern, and the arms of a
+    /// switch expression
+    /// </summary>
+    /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("        var b = o is [1 // c\n            , 2];", "// c", DisplayName = "List pattern")]
+    [DataRow("        var b = o is D { X: 1 // c\n            , Y: 2 };", "// c", DisplayName = "Property pattern")]
+    [DataRow("        var b = o is (1 // c\n            , 2);", "// c", DisplayName = "Positional pattern")]
+    [DataRow("        var s = o switch { 1 => 2 // c\n            , _ => 3 };", "// c", DisplayName = "Switch expression arms")]
+    public void ShapeIsUnsupportedInEveryPatternAndASwitchExpression(string statement, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in the parameter list of a lambda, an anonymous method, and a local function
+    /// </summary>
+    /// <param name="statement">The statement that holds the list, indented by eight spaces</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("        Func<int, int, int> f = (int a // c\n            , int b) => a;", "// c", DisplayName = "Parenthesized lambda parameters")]
+    [DataRow("        Func<int, int, int> f = (a // c\n            , b) => a;", "// c", DisplayName = "Implicitly typed lambda parameters")]
+    [DataRow("        Func<int, int, int> f = delegate(int a // c\n            , int b) { return a; };", "// c", DisplayName = "Anonymous method parameters")]
+    [DataRow("        void L(int a // c\n            , int b)\n        {\n        }", "// c", DisplayName = "Local function parameters")]
+    public void ShapeIsUnsupportedInEveryParameterListOfAStatement(string statement, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in every parameter and argument list a member or a type declaration can hold: the
+    /// parameters of a constructor, an indexer, a primary constructor, and a function pointer, type parameters, and the
+    /// arguments of a constructor initializer and an attribute
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="comment">The comment that is reported</param>
@@ -147,12 +213,25 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [DataRow("class C : B\n{\n    C()\n        : base(1 // c\n               , 2)\n    {\n    }\n}", "// c", DisplayName = "Constructor initializer arguments")]
     [DataRow("class C\n{\n    void M<T // c\n           , U>()\n    {\n    }\n}", "// c", DisplayName = "Type parameter list")]
     [DataRow("class C\n{\n    [A(1 // c\n       , 2)]\n    void M()\n    {\n    }\n}", "// c", DisplayName = "Attribute argument list")]
-    [DataRow("class C\n{\n    [A // c\n     , B]\n    void M()\n    {\n    }\n}", "// c", DisplayName = "Attribute list")]
     [DataRow("unsafe class C\n{\n    delegate*<int // c\n              , void> _f;\n}", "// c", DisplayName = "Function pointer parameters")]
+    public void ShapeIsUnsupportedInEveryParameterAndArgumentListOfADeclaration(string input, string comment)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason, input, comment);
+    }
+
+    /// <summary>
+    /// Verifies that the shape is refused in an attribute list, a base list, and the members of an enum, the trailing comma
+    /// included
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("class C\n{\n    [A // c\n     , B]\n    void M()\n    {\n    }\n}", "// c", DisplayName = "Attribute list")]
     [DataRow("class K : IA // c\n    , IB\n{\n}", "// c", DisplayName = "Base list")]
     [DataRow("enum E\n{\n    A // c\n    , B\n}", "// c", DisplayName = "Enum members")]
     [DataRow("enum E\n{\n    A,\n    B /* about B */\n    ,\n}", "/* about B */", DisplayName = "Trailing comma of an enum")]
-    public void ShapeIsUnsupportedInEveryListOfADeclaration(string input, string comment)
+    public void ShapeIsUnsupportedInAnAttributeListABaseListAndAnEnum(string input, string comment)
     {
         AssertUnsupportedFor(ListSeparatorCommentReason, input, comment);
     }

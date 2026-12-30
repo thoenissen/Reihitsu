@@ -462,10 +462,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that each link operator is checked with its own tokens wherever it stands: a later link of a wrapped chain, an
-    /// invoked link, a link of a chain without calls, the target of a null-conditional assignment, a list element, an interpolation
-    /// hole, a lambda, a switch-expression arm, another link's argument list, a conditional element access's index, a local
-    /// initializer, and a local function in a lambda
+    /// Verifies that each link operator is checked with its own tokens at a later link of a wrapped chain, an invoked link, a
+    /// link of a chain without calls, and the target of a null-conditional assignment
     /// </summary>
     /// <param name="statement">The statement that holds the link operator</param>
     [TestMethod]
@@ -475,6 +473,19 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(c? /* c */ .N(1));", DisplayName = "Invoked link")]
     [DataRow("        Use(c.Next? /* c */ .Next.Name);", DisplayName = "Link of a chain without calls")]
     [DataRow("        c? /* c */ .Name = \"x\";", DisplayName = "Target of a null-conditional assignment")]
+    public void EveryOperatorOfAChainAndAnAssignmentTargetIsCheckedWithItsOwnTokens(string statement)
+    {
+        AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that each link operator is checked with its own tokens inside a list element, an interpolation hole, a
+    /// lambda, a switch-expression arm, another link's argument list, a conditional element access's index, a local
+    /// initializer, and a local function in a lambda
+    /// </summary>
+    /// <param name="statement">The statement that holds the link operator</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(1, s? /* c */ .Length, 2);", DisplayName = "List element")]
     [DataRow("        Use($\"{s? /* c */ .Length}\");", DisplayName = "Interpolation hole")]
     [DataRow("        Func<string?, int?> l = y => y? /* c */ .Length;", DisplayName = "Lambda")]
@@ -483,7 +494,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(n?[s? /* c */ .Length ?? 0]);", DisplayName = "Index of a conditional element access")]
     [DataRow("        var v = s? /* c */ .Length;", DisplayName = "Local initializer")]
     [DataRow("        Func<int?> l = () =>\n        {\n            int? L() => s? /* c */ .Length;\n\n            return L();\n        };", DisplayName = "Local function in a lambda")]
-    public void EveryLinkOperatorIsCheckedWithItsOwnTokens(string statement)
+    public void LinkOperatorIsCheckedWithItsOwnTokensInEveryEnclosingConstruct(string statement)
     {
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod(statement), "/* c */");
     }
@@ -528,9 +539,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link operator's
-    /// first token, inside the link's argument list, behind the link, behind and above the statement, and in front of the token in
-    /// front of the operator does not refuse the input
+    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link
+    /// operator's first token does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
@@ -545,12 +555,24 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(list.Where(z => z != null)\n#pragma warning disable CS0001\n            .FirstOrDefault()?.Trim());", DisplayName = "Directive in front of a later link")]
     [DataRow("        Use(c.N(1) /// d\n            ?.N(2));", DisplayName = "Single-line documentation comment in front of ?.")]
     [DataRow("        Use(c.N(1) /** d */\n            ?.N(2));", DisplayName = "Delimited documentation comment in front of ?.")]
+    public void CommentInFrontOfTheLinkOperatorIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment inside the link's argument list, behind the link, behind and
+    /// above the statement, and in front of the token in front of the operator does not refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(c?.N(/* c */ 1));", DisplayName = "Inside the link's argument list")]
     [DataRow("        Use(c?.N(1) /* c */);", DisplayName = "Behind the link")]
     [DataRow("        Use(s?.Length); // c", DisplayName = "Behind the statement")]
     [DataRow("        // c\n        Use(s?.Length);", DisplayName = "Above the statement")]
     [DataRow("        Use(/* c */ s?.Length);", DisplayName = "In front of the token in front of the operator")]
-    public void CommentOutsideTheLinkOperatorIsSupported(string statement)
+    public void CommentInsideOrAroundTheLinkIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }
@@ -977,9 +999,30 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break phase
-    /// joins, next to comments in front of the operator, inside and behind the link, and above the statement,
-    /// in every documentation mode, are formatted, and their output, formatted again, is neither refused nor changed
+    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break
+    /// phase joins, next to a comment in front of the operator, in every documentation mode, are formatted, and their output,
+    /// formatted again, is neither refused nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the link operator</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-015")]
+    [DataRow("        Use(s // c\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined ?.")]
+    [DataRow("        Use(t /* c */\n            !\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !.")]
+    [DataRow("        Use(u // c\n            !\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !?.")]
+    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a joined ?., mode Parse")]
+    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a joined ?., mode None")]
+    [DataRow("        Use(c.N(1) /** d */\n            !\n            .N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of a joined !., mode Diagnose")]
+    public void OutputOfALinkOperatorWithACommentInFrontOfItIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break
+    /// phase joins, next to a comment inside or behind the link or above the statement are formatted, and their output,
+    /// formatted again, is neither refused nor changed
     /// </summary>
     /// <param name="statement">The statement that holds the link operator</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
@@ -989,39 +1032,12 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(s?\n            .Length); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined ?.")]
     [DataRow("        Use(t!\n            .Length /* c */);", DocumentationMode.Parse, DisplayName = "Comment behind a joined !.")]
     [DataRow("        Use(u!\n            ?\n            .Length); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined !?.")]
-    [DataRow("        Use(s // c\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined ?.")]
-    [DataRow("        Use(t /* c */\n            !\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !.")]
-    [DataRow("        Use(u // c\n            !\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !?.")]
     [DataRow("        Use(c?\n            .N( // c\n                1));", DocumentationMode.Parse, DisplayName = "Comment inside the argument list of a joined link")]
     [DataRow("        Use(list.Where(z => z != null)\n            .FirstOrDefault()?\n            .Trim() // c\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment behind a joined later link")]
     [DataRow("        /// <summary>x</summary>\n        Use(s?\n            .Length);", DocumentationMode.Parse, DisplayName = "Documentation comment above a statement with a joined ?.")]
-    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a joined ?., mode Parse")]
-    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a joined ?., mode None")]
-    [DataRow("        Use(c.N(1) /** d */\n            !\n            .N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of a joined !., mode Diagnose")]
-    public void OutputOfFormattedLinkOperatorsIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    public void OutputOfALinkOperatorWithACommentBehindOrAboveItIsNotUnsupported(string statement, DocumentationMode documentationMode)
     {
-        var input = WrapInMethod(statement);
-        var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
-                                                                                      parseOptions,
-                                                                                      cancellationToken: TestContext.CancellationToken),
-                                                           cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
-
-            var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
-                                                                                       parseOptions,
-                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                            cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
-            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
-        }
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -1113,6 +1129,35 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == name);
+    }
+
+    /// <summary>
+    /// Formats the input, then formats its output again, under LF and CRLF line endings, and verifies that neither pass
+    /// refuses its input and that the second pass changes nothing
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="parseOptions">The parse options</param>
+    private void AssertFormattedOutputIsNotRefused(string input, CSharpParseOptions parseOptions)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
+
+            var output = first.Output.ToString();
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
+            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
+        }
     }
 
     #endregion // Methods

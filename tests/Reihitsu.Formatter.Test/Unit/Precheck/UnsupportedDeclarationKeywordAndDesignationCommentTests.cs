@@ -244,8 +244,8 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     }
 
     /// <summary>
-    /// Verifies that the gap behind the keyword of every type declaration is refused: a class, a struct, an interface, an enum, a
-    /// record, both gaps of a record class and of a record struct, a type with modifiers, and a nested type
+    /// Verifies that the gap behind the keyword of a type declaration that is no record is refused: a class, a struct, an
+    /// interface, an enum, a type with modifiers, a nested type, a generic class, and a class with a primary constructor
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
@@ -254,17 +254,29 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     [DataRow("struct /* c */ S;", DisplayName = "Struct")]
     [DataRow("interface /* c */ I;", DisplayName = "Interface")]
     [DataRow("enum /* c */ E\n{\n    A\n}", DisplayName = "Enum")]
-    [DataRow("record /* c */ R(int X);", DisplayName = "Record")]
-    [DataRow("record /* c */ class R;", DisplayName = "Record keyword of a record class")]
-    [DataRow("record class /* c */ R;", DisplayName = "Class keyword of a record class")]
-    [DataRow("record /* c */ struct R;", DisplayName = "Record keyword of a record struct")]
-    [DataRow("record struct /* c */ R;", DisplayName = "Struct keyword of a record struct")]
     [DataRow("public static partial class /* c */ P;", DisplayName = "Class with modifiers")]
     [DataRow("ref struct /* c */ S;", DisplayName = "Ref struct")]
     [DataRow("class C\n{\n    struct /* c */ S;\n}", DisplayName = "Nested struct")]
     [DataRow("class /* c */ G<T>\n    where T : class;", DisplayName = "Generic class with a constraint")]
     [DataRow("class /* c */ P(int x);", DisplayName = "Class with a primary constructor")]
-    public void GapBehindTheKeywordOfEveryTypeDeclarationIsUnsupported(string input)
+    public void GapBehindTheKeywordOfAClassAStructAnInterfaceAndAnEnumIsUnsupported(string input)
+    {
+        AssertUnsupportedFor(TypeKeywordReason, input, "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that the gap behind the keyword of a record and both gaps of a record class and of a record struct are
+    /// refused
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("record /* c */ R(int X);", DisplayName = "Record")]
+    [DataRow("record /* c */ class R;", DisplayName = "Record keyword of a record class")]
+    [DataRow("record class /* c */ R;", DisplayName = "Class keyword of a record class")]
+    [DataRow("record /* c */ struct R;", DisplayName = "Record keyword of a record struct")]
+    [DataRow("record struct /* c */ R;", DisplayName = "Struct keyword of a record struct")]
+    public void EveryKeywordGapOfARecordIsUnsupported(string input)
     {
         AssertUnsupportedFor(TypeKeywordReason, input, "/* c */");
     }
@@ -373,10 +385,9 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     }
 
     /// <summary>
-    /// Verifies that the gap in front of the designation of every recursive and list pattern is refused wherever the pattern
-    /// stands: behind a property clause, a positional clause, a tuple's positional clause, a typed property pattern, a positional
-    /// pattern with a property clause, a list pattern, in front of a discard, inside an enclosing property pattern and list pattern,
-    /// in front of a combinator, inside an argument, in a <c>case</c> label with a <c>when</c> guard, and in a switch arm
+    /// Verifies that the gap in front of the designation of every recursive and list pattern is refused: behind a property
+    /// clause, a positional clause, a tuple's positional clause, a typed property pattern, a positional pattern with a
+    /// property clause, a list pattern, and in front of a discard
     /// </summary>
     /// <param name="statement">The statement inside the method</param>
     [TestMethod]
@@ -388,13 +399,26 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     [DataRow("        if (o is R(1, 2) { X: 1 } /* c */ u)\n        {\n        }", DisplayName = "Positional pattern with a property clause")]
     [DataRow("        if (a is [1, 2] /* c */ l)\n        {\n        }", DisplayName = "List pattern")]
     [DataRow("        if (o is { } /* c */ _)\n        {\n        }", DisplayName = "Discard designation")]
+    public void GapInFrontOfTheDesignationOfEveryKindOfPatternIsUnsupported(string statement)
+    {
+        AssertUnsupportedFor(PatternDesignationReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that the gap in front of the designation of a pattern is refused inside an enclosing property pattern and
+    /// list pattern, in front of a combinator, inside an argument, in a <c>case</c> label with a <c>when</c> guard, and in a
+    /// switch arm
+    /// </summary>
+    /// <param name="statement">The statement inside the method</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        if (n is { P: { } /* c */ x })\n        {\n        }", DisplayName = "Nested inside a property pattern")]
     [DataRow("        if (a is [1, .. [] /* c */ v])\n        {\n        }", DisplayName = "Nested inside a slice of a list pattern")]
     [DataRow("        if (o is { } /* c */ w and not null)\n        {\n        }", DisplayName = "In front of a combinator")]
     [DataRow("        Use(o is { } /* c */ r);", DisplayName = "Inside an argument")]
     [DataRow("        switch (o)\n        {\n            case { } /* c */ c when c != null:\n                break;\n        }", DisplayName = "Case label with a when guard")]
     [DataRow("        var k = o switch\n                {\n                    [] /* c */ s => 1,\n                    _ => 0,\n                };", DisplayName = "List pattern in a switch arm")]
-    public void GapInFrontOfTheDesignationOfEveryPatternIsUnsupported(string statement)
+    public void GapInFrontOfADesignationIsUnsupportedWhereverThePatternStands(string statement)
     {
         AssertUnsupportedFor(PatternDesignationReason, WrapInMethod(statement), "/* c */");
     }

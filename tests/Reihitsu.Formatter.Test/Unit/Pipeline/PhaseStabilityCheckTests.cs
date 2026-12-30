@@ -398,8 +398,8 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the join of a <c>for</c> header is accepted from the line-break phase alone, and only where the joined line is longer than
-    /// the maximum line length, outside the braces in the header, and with no other change beside it
+    /// Verifies that the join of a <c>for</c> header is accepted from the line-break phase alone, and only where the joined
+    /// line is longer than the maximum line length
     /// </summary>
     /// <param name="statements">The statements of the output</param>
     /// <param name="changedStatements">What the phase returned for them</param>
@@ -411,19 +411,45 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
     [DataRow("for (var i = 0;\n             i < aaaaaa;\n             i++)\n        {\n        }", "for (var i = 0;i < aaaaaa;i++)\n        {\n        }", false, DisplayName = "Header within the maximum with the separators the phase writes")]
     [DataRow("for (;\n             aaaaaaaaaaaaaaaaaaaaaaa;\n             )\n        {\n        }", "for (;aaaaaaaaaaaaaaaaaaaaaaa;)\n        {\n        }", false, DisplayName = "Header with one part that is within the maximum")]
     [DataRow("for (var i = 0;\n             i < aaaaaa;\n             i++)\n        {\n        }", "for (var i = 0; i < aaaaaa; i++)\n        {\n        }", false, DisplayName = "Header within the maximum")]
+    public void JoinOfAForHeaderIsAcceptedOnlyWhenItsLineIsTooLong(string statements, string changedStatements, bool isAccepted)
+    {
+        AssertJoinIsAcceptedOnlyFromTheLineBreakPhase(statements, changedStatements, isAccepted);
+    }
+
+    /// <summary>
+    /// Verifies that the join of a part of a <c>for</c> header that holds a block is accepted from the line-break phase
+    /// alone, and only where the joined line is longer than the maximum line length and stands outside the braces in the
+    /// header
+    /// </summary>
+    /// <param name="statements">The statements of the output</param>
+    /// <param name="changedStatements">What the phase returned for them</param>
+    /// <param name="isAccepted">Whether the change is no failure</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-027")]
     [DataRow("for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", true, DisplayName = "Part over the maximum in a header with a block")]
     [DataRow("for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa\n             && bbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa && bbb;\n             i++)\n        {\n        }", false, DisplayName = "Part within the maximum in a header with a block")]
     [DataRow("for (var i = Get(() =>\n                         {\n                             return cccccccccc\n                                    + dddddddddd;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return cccccccccc + dddddddddd;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", false, DisplayName = "Statement in the block of a lambda in a header")]
+    public void JoinInAForHeaderWithABlockIsAcceptedOnlyOutsideTheBlock(string statements, string changedStatements, bool isAccepted)
+    {
+        AssertJoinIsAcceptedOnlyFromTheLineBreakPhase(statements, changedStatements, isAccepted);
+    }
+
+    /// <summary>
+    /// Verifies that a change is accepted from the line-break phase alone, and only where every join in it is one of a line
+    /// longer than the maximum line length in the header of a <c>for</c> statement or in an <c>orderby</c> clause, with no
+    /// other change beside it
+    /// </summary>
+    /// <param name="statements">The statements of the output</param>
+    /// <param name="changedStatements">What the phase returned for them</param>
+    /// <param name="isAccepted">Whether the change is no failure</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-027")]
     [DataRow("foreach (var i in Get(aaaaaaa,\n                              bbbbbbb))\n        {\n        }", "foreach (var i in Get(aaaaaaa, bbbbbbb))\n        {\n        }", false, DisplayName = "Header of a foreach statement")]
     [DataRow("for (var i = 0;\n             i < aaaaaaa;\n             i++)\n        {\n        }\n        a();", "for (var i = 0; i < aaaaaaa; i++)\n        {\n        }\n         a();", false, DisplayName = "Another change beside the join")]
     [DataRow("for (var i = 0;\n             i < aaaaaaa;\n             i++)\n        {\n        }\n        var q = from y in ys orderby y.Aaaa,\n                                      y.B select y;", "for (var i = 0; i < aaaaaaa; i++)\n        {\n        }\n        var q = from y in ys orderby y.Aaaa, y.B select y;", true, DisplayName = "Header and clause over the maximum")]
-    public void JoinOfAForHeaderIsAcceptedOnlyWhenItsLineIsTooLong(string statements, string changedStatements, bool isAccepted)
+    public void JoinNextToOtherCodeIsAcceptedOnlyWhenEveryChangeIsAnAcceptedJoin(string statements, string changedStatements, bool isAccepted)
     {
-        var text = $"class C\n{{\n    void M()\n    {{\n        {statements}\n    }}\n}}";
-        var changedText = $"class C\n{{\n    void M()\n    {{\n        {changedStatements}\n    }}\n}}";
-
-        Assert.AreEqual(isAccepted, PhaseStabilityCheck.IsAccepted(new PhaseChange("LineBreakPhase", text, changedText), null, 40));
-        Assert.IsFalse(PhaseStabilityCheck.IsAccepted(new PhaseChange("IndentationPhase", text, changedText), null, 40));
+        AssertJoinIsAcceptedOnlyFromTheLineBreakPhase(statements, changedStatements, isAccepted);
     }
 
     /// <summary>
@@ -499,6 +525,21 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
         Assert.HasCount(2, checkedFixtures);
         Assert.AreEqual((NormalizeLineEndings(finalOutput, "\n"), "\n", parseOptions), checkedFixtures[0]);
         Assert.AreEqual((NormalizeLineEndings(finalOutput, "\r\n"), "\r\n", parseOptions), checkedFixtures[1]);
+    }
+
+    /// <summary>
+    /// Verifies whether the change is accepted from the line-break phase, and that it is not accepted from another phase
+    /// </summary>
+    /// <param name="statements">The statements of the output</param>
+    /// <param name="changedStatements">What the phase returned for them</param>
+    /// <param name="isAccepted">Whether the change is no failure</param>
+    private static void AssertJoinIsAcceptedOnlyFromTheLineBreakPhase(string statements, string changedStatements, bool isAccepted)
+    {
+        var text = $"class C\n{{\n    void M()\n    {{\n        {statements}\n    }}\n}}";
+        var changedText = $"class C\n{{\n    void M()\n    {{\n        {changedStatements}\n    }}\n}}";
+
+        Assert.AreEqual(isAccepted, PhaseStabilityCheck.IsAccepted(new PhaseChange("LineBreakPhase", text, changedText), null, 40));
+        Assert.IsFalse(PhaseStabilityCheck.IsAccepted(new PhaseChange("IndentationPhase", text, changedText), null, 40));
     }
 
     #endregion // Methods

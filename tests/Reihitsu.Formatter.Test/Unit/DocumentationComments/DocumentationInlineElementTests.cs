@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
@@ -11,6 +13,27 @@ namespace Reihitsu.Formatter.Test.Unit.DocumentationComments;
 [TestClass]
 public class DocumentationInlineElementTests : FormatterTestsBase
 {
+    #region Properties
+
+    /// <summary>
+    /// The name of every inline element FMT-DOC-017 lists
+    /// </summary>
+    public static IEnumerable<string> InlineElementNames => [
+                                                                "a",
+                                                                "b",
+                                                                "c",
+                                                                "em",
+                                                                "i",
+                                                                "paramref",
+                                                                "see",
+                                                                "strong",
+                                                                "tt",
+                                                                "typeparamref",
+                                                                "u"
+                                                            ];
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -154,17 +177,7 @@ public class DocumentationInlineElementTests : FormatterTestsBase
     /// <param name="name">The name of the element</param>
     [TestMethod]
     [Requirement("FMT-DOC-017")]
-    [DataRow("a")]
-    [DataRow("b")]
-    [DataRow("c")]
-    [DataRow("em")]
-    [DataRow("i")]
-    [DataRow("paramref")]
-    [DataRow("see")]
-    [DataRow("strong")]
-    [DataRow("tt")]
-    [DataRow("typeparamref")]
-    [DataRow("u")]
+    [DynamicData(nameof(InlineElementNames))]
     public void EveryInlineElementNameKeepsItsLineBreaks(string name)
     {
         // Arrange
