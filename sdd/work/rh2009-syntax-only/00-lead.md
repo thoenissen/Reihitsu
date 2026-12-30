@@ -53,4 +53,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Repair round 1 of 3: spec author (08) with both findings of 07; then a fresh spec checker (09), auditor (full), validator.
+Spec checker consistent (09). Full audit (10) of the head, then the validator (11). No open output question.
