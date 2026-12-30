@@ -73,7 +73,8 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
                && kind == OrderingDeclarationUtilities.GetMemberKind(second)
                && OrderingDeclarationUtilities.IsConst(first) == OrderingDeclarationUtilities.IsConst(second)
                && OrderingDeclarationUtilities.IsStatic(first) == OrderingDeclarationUtilities.IsStatic(second)
-               && OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(first) == OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(second);
+               && OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(first)
+                  == OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(second);
     }
 
     /// <summary>
