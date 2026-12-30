@@ -31,7 +31,7 @@ These are a hint to the summarizer, not a guarantee; the safeguard is `sdd/work/
 | Command | Purpose |
 |---|---|
 | `/squad` | Run the squad on one or more GitHub issues, as its lead |
-| `/coordinator` | Steer one release milestone: `start`, `triage`, `batch`, and `finish` (release check and release notes) |
+| `/coordinator` | Steer one release milestone: `start`, `triage`, `batch`, and `finish` (release check and release notes); it starts the squad runs the maintainer approves |
 | `/process-review` | Evaluate the squad's run notes and the deferred register for runtime and cost, propose process changes, and file the accepted ones as issues |
 | `/triage` | Assess open issues without a milestone and assign milestones and labels after the maintainer confirms |
 | `/create-rule-doc` | Write or update rule markdown under `documentation/rules/`; it owns the rule-page format |
