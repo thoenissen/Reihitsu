@@ -22,9 +22,8 @@ namespace Reihitsu.Playground.Test;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The page gets the .NET type information through the <see cref="HttpClient"/> its service provider holds, whose base address
-/// is the page's own, and asks for that service only once the checkbox is ticked. It keeps the type information for as long as
-/// the page or its service provider lives, not in a static member.
+/// The page loads nothing in order to count. The service provider holds an <see cref="HttpClient"/>, whose requests
+/// <see cref="Site"/> records and does not answer with a file.
 /// </description>
 /// </item>
 /// <item><description>The checkbox is the only <c>input[type=checkbox]</c> and reacts to its <c>change</c> event.</description></item>
@@ -57,21 +56,6 @@ namespace Reihitsu.Playground.Test;
 internal sealed class ComplexityPage : IDisposable
 {
     #region Constants
-
-    /// <summary>
-    /// The line shown while the .NET type information is downloaded
-    /// </summary>
-    internal const string LoadingLine = "Loading .NET type information…";
-
-    /// <summary>
-    /// The line shown when the download failed
-    /// </summary>
-    internal const string FailedLine = "The .NET type information could not be loaded, so the complexity is not shown.";
-
-    /// <summary>
-    /// The line shown when an unknown type can change a total
-    /// </summary>
-    internal const string UnknownTypesLine = "Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project.";
 
     /// <summary>
     /// The line shown when no member is judged
@@ -112,7 +96,7 @@ internal sealed class ComplexityPage : IDisposable
     #region Constructor
 
     /// <summary>
-    /// Constructor. Renders the page, served by <see cref="Site"/>
+    /// Constructor. Renders the page
     /// </summary>
     internal ComplexityPage()
     {
@@ -132,7 +116,7 @@ internal sealed class ComplexityPage : IDisposable
     #region Properties
 
     /// <summary>
-    /// The site the page is served from
+    /// Records what the page loads
     /// </summary>
     internal PlaygroundSite Site { get; } = new();
 
@@ -174,7 +158,7 @@ internal sealed class ComplexityPage : IDisposable
     #region Methods
 
     /// <summary>
-    /// Renders the page, formats a source, ticks the checkbox, and waits until the download is done
+    /// Renders the page, formats a source, and ticks the checkbox
     /// </summary>
     /// <param name="source">The source</param>
     /// <returns>The page</returns>
@@ -186,7 +170,6 @@ internal sealed class ComplexityPage : IDisposable
         {
             page.Format(source);
             page.Tick();
-            page.WaitForDownload();
         }
         catch
         {
@@ -359,42 +342,6 @@ internal sealed class ComplexityPage : IDisposable
     }
 
     /// <summary>
-    /// Waits until the page no longer shows the line about a running download
-    /// </summary>
-    internal void WaitForDownload()
-    {
-        Page.WaitForState(() => Line != LoadingLine, _patience);
-    }
-
-    /// <summary>
-    /// Waits until the page shows a line about the complexity
-    /// </summary>
-    /// <param name="line">The line</param>
-    internal void WaitForLine(string line)
-    {
-        Page.WaitForState(() => Line == line, _patience);
-    }
-
-    /// <summary>
-    /// Waits until the site has answered every request, and until the page has finished the work it queued meanwhile
-    /// </summary>
-    internal void WaitForAnswers()
-    {
-        Assert.IsTrue(SpinWait.SpinUntil(() => Site.IsIdle, _patience), "The site must answer every request.");
-
-        PlaygroundMarkup.Settle(Page);
-    }
-
-    /// <summary>
-    /// Waits until the site was asked for at least one file more
-    /// </summary>
-    /// <param name="count">The number of requests before</param>
-    internal void WaitForRequestAfter(int count)
-    {
-        Assert.IsTrue(SpinWait.SpinUntil(() => Site.Requests.Count > count, _patience), "The page must ask the site for the type information.");
-    }
-
-    /// <summary>
     /// Gets the notes of each line of the output, the one of a line without a note empty
     /// </summary>
     /// <returns>The notes; empty when the page shows no margin</returns>
@@ -518,7 +465,7 @@ internal sealed class ComplexityPage : IDisposable
     }
 
     /// <summary>
-    /// Waits until the page is done with what the last action started, as far as the site lets it: the count runs outside the
+    /// Waits until the page is done with what the last action started: the count runs outside the
     /// renderer's dispatcher. The state is read on the dispatcher, so no rendering changes it meanwhile
     /// </summary>
     private void WaitForCount()
@@ -529,8 +476,7 @@ internal sealed class ComplexityPage : IDisposable
 
     /// <summary>
     /// Checks whether the page shows the result of the last "Format" and, with the checkbox ticked, notes or a line, unless the
-    /// output is one without either: code with a syntax error, or marked as generated. The line about the download is final only
-    /// while the site still has to answer
+    /// output is one without either: code with a syntax error, or marked as generated
     /// </summary>
     /// <returns><see langword="true"/> when the page is up to date</returns>
     private bool IsUpToDate()
@@ -548,12 +494,8 @@ internal sealed class ComplexityPage : IDisposable
             return true;
         }
 
-        return Line switch
-               {
-                   LoadingLine => Site.IsIdle == false,
-                   "" => Page.FindAll(".playground-notes").Count > 0,
-                   _ => true
-               };
+        return Line.Length > 0
+               || Page.FindAll(".playground-notes").Count > 0;
     }
 
     #endregion // Methods
