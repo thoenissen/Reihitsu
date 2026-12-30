@@ -45,9 +45,11 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
 | 5 | skeptic | Architecture finding: SHARED-ATTR-032 and SHARED-ATTR-026 both decide the gap in front of a member's list | One owner per gap, in this run: SHARED-ATTR-032 owns the gap in front of the list, SHARED-ATTR-026 the gap behind the declaration, and SHARED-FIX-007 alone says which side a comment stays on; the code follows the same ownership | The run introduces the second statement; both components are the ones it changes | Same outputs either way; a growth above about 100 production lines or a new type is reported back first | |
 | 6 | lead | When to write the skeptic's amendment | After the second batch, in one pass with its answers | Questions 2 and 3 change the same requirement; amending twice would rewrite it twice | Order of work only; the message names what the amendment adds | |
 | 7 | lead | Does the amendment need a second skeptic pass? | Yes, on the formatter part and the empty statement only | The first pass never saw a formatter change | Order of work only | |
+| 8 | skeptic (second pass) | The three wording corrections of 05-skeptic.md (FMT-BREAK-006 last sentence; SHARED-ATTR-032 comment on the line of the first list; SHARED-ATTR-032 skipped text in front of the first list withholds the fix) | Accept all three | They state what the code does or refuse a rare class | 1 and 2 change no output; 3 withholds a fix for code with a syntax error, a rare input class (*Code-fix coverage*) | |
 
 ## Follow-up candidates
 
+- RH3102's fix turns an indented `; i++;` into `i++;` in the first column (05-skeptic.md) — `register`: only whitespace, no corpus hit.
 - The formatter leaves a type on the line of an empty top-level statement, against FMT-BREAK-007 (03-skeptic.md) — taken into the run by the maintainer's answer 4 of the second batch; no follow-up.
 - Register work for the note's commit (04-spec-author.md, *Follow-up candidates*): delete `block-behind-empty-statement-on-its-line.md` and the sentence in `block-open-brace-two-owners.md` that points to it; narrow `member-behind-empty-top-level-statement-or-directive.md` to an empty statement behind a directive.
 - `squad/deferred/rh5517-attributed-enum-member-behind-another.md`: its *Output today* becomes stale with this change (02-spec-author.md) — `register`; the lead updates the entry in the note's commit.
@@ -59,4 +61,4 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
 
 ## State
 
-Last step finished: amendment (04-spec-author.md); its output question on `; ;` waits for the third batch, asked with what the second skeptic pass raises. Running: skeptic on the formatter part (05-skeptic.md). Next: third batch, change doc to Accepted, test implementer.
+Last step finished: second skeptic pass, `proceed` (05-skeptic.md). Waiting for the maintainer's answer to the third batch: the one question of 04-spec-author.md (`; ;`), labels as there; the message also names the outputs that follow from the answers. Next: fresh spec author for that answer, decision 8 and `Status: Accepted` (06-spec-author.md), then the test implementer.
