@@ -787,6 +787,42 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
+    /// Verifies that a comment inside an argument, in the body of a lambda, withholds the fix, although it is not between the
+    /// arguments
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task CommentInTheBodyOfALambdaArgumentWithholdsTheFix()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:() =>
+                                            {
+                                                // note
+                                                Console.WriteLine();
+                                            }|},
+                                            1,
+                                            2);
+                                    }
+
+                                    void M(Action a, int b, int c)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
     /// Verifying the specification example: comments outside the parentheses, on lines the fix does not change, do not withhold
     /// the code fix
     /// </summary>

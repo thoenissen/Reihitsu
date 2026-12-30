@@ -1002,6 +1002,40 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that a comment inside an argument, in the body of a lambda, withholds the fix, although it is not between the
+    /// arguments
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task CommentInTheBodyOfALambdaArgumentWithholdsTheFix()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(() =>
+                                          {
+                                              // note
+                                              Console.WriteLine();
+                                          },
+                                          1, 2)|};
+                                    }
+
+                                    void M(Action a, int b, int c)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
     /// Verifying that a conditional directive with alternatives in front of the first argument does not keep the
     /// argument list from being reported, with and without the symbol defined, and that no code fix is offered
     /// </summary>

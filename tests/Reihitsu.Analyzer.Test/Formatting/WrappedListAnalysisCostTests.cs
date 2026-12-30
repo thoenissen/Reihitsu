@@ -9,8 +9,10 @@ using Reihitsu.Analyzer.Test.Base;
 namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
-/// Tests for the time <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/> and
-/// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/> take on a wrapped list with many elements
+/// Tests for the time <see cref="RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesAnalyzer"/>,
+/// <see cref="RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer"/>,
+/// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>, and
+/// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/> take on a list with many elements
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -24,6 +26,11 @@ public class WrappedListAnalysisCostTests
     /// </summary>
     private const int BaseSize = 2000;
 
+    /// <summary>
+    /// The nesting depth of the base input
+    /// </summary>
+    private const int BaseDepth = 50;
+
     #endregion // Constants
 
     #region Properties
@@ -36,6 +43,60 @@ public class WrappedListAnalysisCostTests
     #endregion // Properties
 
     #region Tests
+
+    /// <summary>
+    /// Verifies that a switch expression with many arms is analyzed in time proportional to their number, with every arm on a line
+    /// of its own and with all of them on one line, where every arm but the first is reported
+    /// </summary>
+    /// <param name="separator">The text behind the comma of each arm</param>
+    /// <param name="isReported">Whether the arms behind the first one are reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", false, DisplayName = "Every arm on its own line")]
+    [DataRow(" ", true, DisplayName = "Every arm on one line")]
+    public async Task ASwitchExpressionWithManyArmsIsAnalyzedInLinearTime(string separator, bool isReported)
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                       DocumentationMode.Parse,
+                                                                                                                                       BaseSize,
+                                                                                                                                       size => $"class C\n{{\nint _a = _b switch\n{{\n{AnalysisCostVerifier.Repeat($"1 => 2,{separator}", size)}_ => 3\n}};\n}}",
+                                                                                                                                       size => isReported
+                                                                                                                                                   ? size
+                                                                                                                                                   : 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list with many arguments is analyzed in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AnArgumentListWithManyArgumentsIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer>(TestContext,
+                                                                                                                                    DocumentationMode.Parse,
+                                                                                                                                    BaseSize,
+                                                                                                                                    size => $"class C\n{{\nobject _a = M({AnalysisCostVerifier.Repeat("1,\n", size)}2\n);\n}}",
+                                                                                                                                    _ => 1)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that argument lists nested in each other, each with a comment that holds its closing parenthesis on a later line,
+    /// are analyzed in time proportional to the nesting depth. None of them is reported, because the time the compiler takes to
+    /// look for a suppression around each reported diagnostic grows with its depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedArgumentListsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer>(TestContext,
+                                                                                                                                    DocumentationMode.Parse,
+                                                                                                                                    BaseDepth,
+                                                                                                                                    depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("M(1, ", depth)}2{AnalysisCostVerifier.Repeat(" /* c */\n)", depth)};\n}}",
+                                                                                                                                    _ => 0)
+                                  .ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Verifies that a collection expression with many elements is analyzed in time proportional to their number
