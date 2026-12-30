@@ -77,6 +77,6 @@ The validator's first default run was stopped by a background time limit after t
 
 ## Suggestions
 
-- The spec author and the lead treated the exemption of a new rule in the self-hosting scan as settled by the answer, but three tests outside the scan's own class depend on it, and one was found only by the cleaner's unfiltered self-hosting run. A new rule that this repository's code violates could name that run as a duty of the implementer.
+- The spec author and the lead treated the exemption of a new rule in the self-hosting scan as settled by the answer, but a test outside the scan's own class requires a row for every analyzer, and only the cleaner's unfiltered self-hosting run found that. A new rule that this repository's code violates could name that run as a duty of the implementer.
 - The first test implementer reported no architecture failure while its message literal broke `ResourceTextLiteralTests`. The run it relied on may have been made before the resource text existed, since that test compares against the resources; this was not checked.
 - The rule's basics (title, severity, enabled, no code fix) were asked only after the first spec check. For a new rule they could belong to the first batch.
