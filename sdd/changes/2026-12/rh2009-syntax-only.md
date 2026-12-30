@@ -161,7 +161,7 @@ class C
 
 Code that holds nothing but such members and unscored ones now shows the line `This code has no member that RH2009 scores.`
 
-**A `partial` member marked only on the part without a body** shows the notes of the part with the body when the two parts write the .NET type of a parameter in two ways. The compiler matches the parts by the types of their parameters, and without the .NET types the page cannot see that both spellings name one type.
+**A `partial` member marked only on the part without a body** shows the notes of the part with the body when the two parts write the .NET type of a parameter in two ways and the page cannot see that both name one type. The compiler matches the parts by the types of their parameters, and the page knows only the few .NET types that PLAY-022 names: it matches `System.Int32` with `int`, but not `System.Collections.Generic.List<int>` with `List<int>`.
 
 ```csharp
 using System.CodeDom.Compiler;
