@@ -13,7 +13,7 @@
 
 ## Output today
 
-The two owners agree wherever a block has an owner that places it. A block behind an empty statement has none, so its brace depends on its content; [block-behind-empty-statement-on-its-line.md](block-behind-empty-statement-on-its-line.md) holds the outputs. `VisitSwitchSection` always rebuilds its section through `NormalizeContainedBlock`, and the tests of a block behind `;` in `SwitchSectionBlockBehindCommentTests` fail when it no longer does. Checked with `scripts/format.sh` on small fixtures against `main`.
+The two owners agree wherever a block has an owner that places it, a block behind an empty statement included. `VisitSwitchSection` always rebuilds its section through `NormalizeContainedBlock`, and the tests of a block behind `;` in `SwitchSectionBlockBehindCommentTests` fail when it no longer does. Checked with `scripts/format.sh` on small fixtures against `main`.
 
 ## Sightings
 

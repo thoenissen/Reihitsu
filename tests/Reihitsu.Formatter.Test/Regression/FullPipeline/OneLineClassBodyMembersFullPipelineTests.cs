@@ -779,17 +779,19 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a top-level statement following an empty top-level statement stays on its line
+    /// Verifies that a top-level statement following an empty top-level statement starts its own line, while the empty one stays on
+    /// the line of the statement in front of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void KeepsStatementAfterEmptyTopLevelStatementOnSharedLine()
+    public void SplitsStatementAfterEmptyTopLevelStatementFromItsLine()
     {
         // Arrange
         const string input = "System.Console.WriteLine();; System.Console.WriteLine();";
+        const string expected = "System.Console.WriteLine();;\nSystem.Console.WriteLine();";
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods
