@@ -22,7 +22,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (18): #2558, #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556).
 
 Runs in progress:
-- #2558 — session_01DjPkKwEfet4G8zPPzF1wmQ, started 2026-12-30 22:37 UTC
+- #2558 — session_01DjPkKwEfet4G8zPPzF1wmQ, started 2026-12-30 22:37 UTC, PR #2560
 
 Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
@@ -34,7 +34,7 @@ After-merge list:
 
 ## Status
 
-Status 2026-12-30 (m): maintainer asked to test another prompt wording; the session for #2558 was created with a prompt that opens with words: "Run the squad on issue #2558: invoke the `squad` skill with the argument `#2558`, exactly as if I had typed `/squad #2558`." Whether it runs as a squad is not confirmed until its claim shows.
+Status 2026-12-30 (m): maintainer asked to test another prompt wording; the session for #2558 was created with a prompt that opens with words: "Run the squad on issue #2558: invoke the `squad` skill with the argument `#2558`, exactly as if I had typed `/squad #2558`." It works: the run claimed the issue with draft PR #2560 one minute later.
 
 Status 2026-12-30 (l): answered 1 `all`, 2A. #1864 closed as not planned, comment posted. Start of `/squad #2558` failed, no session created: `create_session` refuses a prompt that opens with `/`. Not retried; the line was given to the maintainer to start.
 
@@ -60,4 +60,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Check that the session of #2558 claimed the issue (a pull request that links it). After it merges, `/coordinator batch` (next: #2543). The coordinator command (section 4, *Starting runs*, and section 6, *Prompts*) still prescribes the plain `/squad` line, which `create_session` refuses; the maintainer decides on changing it.
+After #2558 (PR #2560) merges, `/coordinator batch` (next: #2543). The coordinator command (section 4, *Starting runs*, and section 6, *Prompts*) still prescribes the plain `/squad` line, which `create_session` refuses; the maintainer decides on changing it.
