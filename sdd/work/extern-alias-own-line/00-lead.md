@@ -22,4 +22,4 @@ None yet.
 
 ## Next step
 
-Spec author (shape questions first).
+Batch 1 asked: the three shape questions of `01-spec-author.md`. Waiting for the answers; then continue the spec author for the full draft.
