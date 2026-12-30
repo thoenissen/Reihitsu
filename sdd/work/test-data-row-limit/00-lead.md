@@ -10,7 +10,11 @@
 
 ## Maintainer answers
 
-_None yet._
+- Question 1 (default limit): open. The maintainer asks for examples of a test with 10, 15, and 20 rows, says a list within the limit should be easy to survey, and says this repository need not move to the default right away.
+- Question 2 (setting name): A, `maximumTestMethodDataRows`.
+- Question 3 (message): A, the data source attribute of the method's framework; with several frameworks, the first data row decides.
+- Question 4 (what counts): A, read as option A for every row 4a to 4g; this reading is stated back to the maintainer together with question 1.
+- Escalation 6 (this repository's own tests): B, exempt RH2010 in the self-hosting scan and `.editorconfig`, with a follow-up issue.
 
 ## Decisions taken
 
@@ -22,7 +26,7 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- `issue` (repository work, the maintainer's answer to escalation 6): bring this repository's test methods within the limit of RH2010 and remove the exemption from the self-hosting scan and `.editorconfig`.
 
 ## State
 
