@@ -51,4 +51,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Change doc accepted (a669788). Test implementer (handover 05), then the implementer.
+Tests written (87f020a, handover 05): 107 red, 34 green. Implementer (handover 06), then the cleaner. A mismatch of only the Fix All iteration count in the two RH5417 tests goes back to a test implementer.
