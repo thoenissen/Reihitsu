@@ -27,11 +27,15 @@ The maintainer took the recommended option of all four questions (2026-12-30). T
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Ask the counting questions together with escalation 4, or after it through the spec author? | Together | The issue names both questions, and the outputs on `main` are known from the intake check, so the maintainer is stopped once | Only the time of asking changes | – |
+| 2 | Spec author | `this.Save(n)` in a local function `Save` | Scores 0, as on `main` | Answered pattern: the reason of answer 4 (can never be recursion, the declaration shows it) gives exactly this output. List it in the PR | Covered by answer 4 | 36baaf8 |
+| 3 | Spec author | Independence from types as a requirement of its own (RH2009-008) | Yes | It has its own reason and the Playground refers to it | Spec structure | 36baaf8 |
+
+Open output questions, held for the batch after the skeptic: `this` written another way; `[GeneratedCode]` on one part of a `partial` method whose parts spell a type differently (both in `01-spec-author.md`).
 
 ## Follow-up candidates
 
-None.
+None for the tracker. Cleanup of this run's own commit in section 8: the deferred entries `playground-unknown-name-in-lambda-rejected-as-a-whole.md` and `bool-or-nullable-bool-check-copies.md` lose (part of) their subject; check and delete or amend them once the implementation is done.
 
 ## Next step
 
-Spec author: change doc, spec diff, documentation. Open for it: the Playground's `[GeneratedCode]` handling without the type download (PLAY-021, PLAY-023); an output question if what the page shows would change.
+Skeptic (02), then the batch of output questions, then the test implementer.
