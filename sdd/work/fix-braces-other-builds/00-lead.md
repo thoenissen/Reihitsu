@@ -35,8 +35,8 @@ Run on `main` (1facd33) with `scripts/apply-fix.sh`, LF and CRLF:
 
 ## Follow-up candidates
 
-None yet.
+- Cleanup, from `09-auditor.md`: the private helper `VerifyRemainingDiagnostics` stands in the three new `RH540x…ConditionalDirectiveTests` classes — `register`.
 
 ## State
 
-Done: 01 to 08 (spec checker: one formal finding, closed by decision 9). Next step: auditor (09, full audit), validator (10), publish.
+Done: 01 to 09 (full audit passed). Audited SHA: 937b5506d72014c83f7c4d8c32c30210accab46a. Next step: validator (10), then publish (section 8). No issue manager: no candidate is marked `issue`.
