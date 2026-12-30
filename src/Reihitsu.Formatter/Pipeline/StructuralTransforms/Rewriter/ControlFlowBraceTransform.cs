@@ -3,6 +3,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -50,6 +51,68 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     #region Methods
 
     /// <summary>
+    /// Determines whether disabled text of a conditional group that starts behind a token stands there, with no code outside such
+    /// groups in between. Disabled text in a later branch of a group that starts in front of the token does not count, because no
+    /// build holds both. Where a node-level root ends first, the given fact about its document decides, and a group still open there
+    /// counts, because its later branches lie outside the root
+    /// </summary>
+    /// <param name="lastToken">The last token of the code whose surroundings are read</param>
+    /// <param name="isRootFollowed">What this method gives for the last token of the tree's root in its document</param>
+    /// <returns><see langword="true"/> if such disabled text stands behind the token; otherwise, <see langword="false"/></returns>
+    public static bool IsFollowedByDisabledTextOfLaterGroup(SyntaxToken lastToken, bool isRootFollowed)
+    {
+        var root = lastToken.SyntaxTree.GetRoot();
+        var openGroups = 0;
+        var isInOtherBranch = false;
+
+        // One enumeration keeps the cost linear in the tokens read; asking each token for the next one searches its siblings again
+        foreach (var token in root.DescendantTokens(TextSpan.FromBounds(lastToken.FullSpan.End, root.FullSpan.End)))
+        {
+            foreach (var trivia in token.LeadingTrivia)
+            {
+                switch (trivia.Kind())
+                {
+                    case SyntaxKind.IfDirectiveTrivia:
+                        {
+                            openGroups++;
+                        }
+                        break;
+
+                    case SyntaxKind.ElifDirectiveTrivia or SyntaxKind.ElseDirectiveTrivia when openGroups == 0:
+                        {
+                            isInOtherBranch = true;
+                        }
+                        break;
+
+                    case SyntaxKind.EndIfDirectiveTrivia when openGroups == 0:
+                        {
+                            isInOtherBranch = false;
+                        }
+                        break;
+
+                    case SyntaxKind.EndIfDirectiveTrivia:
+                        {
+                            openGroups--;
+                        }
+                        break;
+
+                    case SyntaxKind.DisabledTextTrivia when isInOtherBranch == false:
+                        {
+                            return true;
+                        }
+                }
+            }
+
+            if (openGroups == 0)
+            {
+                return false;
+            }
+        }
+
+        return isRootFollowed || openGroups > 0;
+    }
+
+    /// <summary>
     /// Wraps a statement in a block. The block's braces carry only the separators the text needs to parse
     /// back to the block and to hold no shape the formatter refuses (FMT-STRUCT-026): a line break behind the
     /// opening brace when a comment leads the statement, a line break at the end of the statement's trailing trivia when it
@@ -93,69 +156,6 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Determines whether the body of a statement or an <c>else</c> gets braces. A block needs none, and the <c>if</c> of an
-    /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
-    /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
-    /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
-    /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
-    /// lie wholly inside the statement would leave one of the braces in one branch only, so such a statement
-    /// stays unbraced as well (FMT-STRUCT-003)
-    /// </summary>
-    /// <param name="statement">The body of the original tree</param>
-    /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
-    private static bool CanWrap(StatementSyntax statement)
-    {
-        return statement is not BlockSyntax
-               && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
-               && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false;
-    }
-
-    /// <summary>
-    /// Gets the token that follows a body once the transform has braced the bodies around it, read from the original tree:
-    /// the <c>else</c> keyword behind an <c>if</c> body, the <c>while</c> keyword behind a <c>do</c> body, or the token
-    /// behind the whole statement that owns the body
-    /// </summary>
-    /// <param name="body">The body of the original tree</param>
-    /// <returns>The token that follows the body, or <see langword="default"/> when an inserted closing brace follows it</returns>
-    private static SyntaxToken GetTokenBehindBody(StatementSyntax body)
-    {
-        return body.Parent switch
-               {
-                   IfStatementSyntax { Else: not null } ifStatement => ifStatement.Else.ElseKeyword,
-                   DoStatementSyntax doStatement => doStatement.WhileKeyword,
-                   ElseClauseSyntax { Parent: IfStatementSyntax ifStatement } => GetTokenBehindOwner(ifStatement),
-                   StatementSyntax owner => GetTokenBehindOwner(owner),
-                   _ => body.GetLastToken().GetNextToken(includeZeroWidth: true)
-               };
-    }
-
-    /// <summary>
-    /// Gets the token that follows a statement that owns a body, once the transform has braced the bodies around it, read
-    /// from the original tree. A statement that is itself a body is followed by its own inserted closing brace when it gets
-    /// braces, and otherwise, as the <c>if</c> of an <c>else if</c>, by what follows that body. The method recurses once per
-    /// surrounding body without braces, so it checks the execution stack on every level: an <c>else if</c> ladder too long
-    /// for the stack throws a catchable <see cref="InsufficientExecutionStackException"/> instead of terminating the process
-    /// </summary>
-    /// <param name="owner">The statement of the original tree that owns a body</param>
-    /// <returns>The token that follows the statement, or <see langword="default"/> when an inserted closing brace follows it</returns>
-    private static SyntaxToken GetTokenBehindOwner(StatementSyntax owner)
-    {
-        RuntimeHelpers.EnsureSufficientExecutionStack();
-
-        // A statement of a block or behind a label is not a body; every other statement or else clause owns the statement in it
-        if (owner.Parent is not (ElseClauseSyntax or (StatementSyntax and not BlockSyntax and not LabeledStatementSyntax)))
-        {
-            return owner.GetLastToken().GetNextToken(includeZeroWidth: true);
-        }
-
-        return CanWrap(owner)
-                   ? default
-                   : GetTokenBehindBody(owner);
-    }
-
-    /// <summary>
     /// Determines whether a body stays unbraced because an interpolation that contains it
     /// cannot hold a line break in the language version and holds a documentation comment anywhere between its braces
     /// (FMT-BREAK-044). Such a comment can lead a token on the line, and the separator in front of it would be a line break
@@ -194,6 +194,127 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Determines whether a body holds disabled text that can end it in front of its last token in another build: every
+    /// statement ends with a semicolon or a closing brace, so the text counts when it contains one of the two characters and
+    /// stands outside every pair of braces inside the body. What the text means is not read (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="body">The body of the original tree, with no disabled text in front of its first token</param>
+    /// <returns><see langword="true"/> if the body holds such disabled text; otherwise, <see langword="false"/></returns>
+    private static bool ContainsDisabledTextThatCanEndIt(StatementSyntax body)
+    {
+        if (body.ContainsDirectives == false)
+        {
+            return false;
+        }
+
+        var openBraces = 0;
+
+        foreach (var token in body.DescendantTokens())
+        {
+            if (openBraces == 0
+                && token.LeadingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                                                            && trivia.ToString().IndexOfAny([';', '}']) >= 0))
+            {
+                return true;
+            }
+
+            if (token.IsKind(SyntaxKind.OpenBraceToken))
+            {
+                openBraces++;
+            }
+            else if (token.IsKind(SyntaxKind.CloseBraceToken))
+            {
+                openBraces--;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a body ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a
+    /// <c>try</c>, which is the body or lies in it and ends with the body's last token (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="body">The body of the original tree</param>
+    /// <returns><see langword="true"/> if the body ends in such a statement; otherwise, <see langword="false"/></returns>
+    private static bool EndsInContinuableStatement(StatementSyntax body)
+    {
+        // Every node between the last token and the body ends with that token
+        return body.GetLastToken()
+                   .Parent
+                   .AncestorsAndSelf()
+                   .TakeWhile(node => node != body.Parent)
+                   .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
+    }
+
+    /// <summary>
+    /// Determines whether the body of a statement or an <c>else</c> gets braces. A block needs none, and the <c>if</c> of an
+    /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
+    /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
+    /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
+    /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
+    /// lie wholly inside the statement would leave one of the braces in one branch only, so such a statement
+    /// stays unbraced as well. So does a statement that disabled text can end earlier or continue behind its end, because the
+    /// braces would change what belongs to it in the build that compiles that text (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="statement">The body of the original tree</param>
+    /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
+    private bool CanWrap(StatementSyntax statement)
+    {
+        return statement is not BlockSyntax
+               && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
+               && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
+               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
+               && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false
+               && ContainsDisabledTextThatCanEndIt(statement) == false
+               && (IsFollowedByDisabledTextOfLaterGroup(statement.GetLastToken(), _context.IsRootFollowedByDisabledTextOfLaterGroup) == false
+                   || EndsInContinuableStatement(statement) == false);
+    }
+
+    /// <summary>
+    /// Gets the token that follows a body once the transform has braced the bodies around it, read from the original tree:
+    /// the <c>else</c> keyword behind an <c>if</c> body, the <c>while</c> keyword behind a <c>do</c> body, or the token
+    /// behind the whole statement that owns the body
+    /// </summary>
+    /// <param name="body">The body of the original tree</param>
+    /// <returns>The token that follows the body, or <see langword="default"/> when an inserted closing brace follows it</returns>
+    private SyntaxToken GetTokenBehindBody(StatementSyntax body)
+    {
+        return body.Parent switch
+               {
+                   IfStatementSyntax { Else: not null } ifStatement => ifStatement.Else.ElseKeyword,
+                   DoStatementSyntax doStatement => doStatement.WhileKeyword,
+                   ElseClauseSyntax { Parent: IfStatementSyntax ifStatement } => GetTokenBehindOwner(ifStatement),
+                   StatementSyntax owner => GetTokenBehindOwner(owner),
+                   _ => body.GetLastToken().GetNextToken(includeZeroWidth: true)
+               };
+    }
+
+    /// <summary>
+    /// Gets the token that follows a statement that owns a body, once the transform has braced the bodies around it, read
+    /// from the original tree. A statement that is itself a body is followed by its own inserted closing brace when it gets
+    /// braces, and otherwise, as the <c>if</c> of an <c>else if</c>, by what follows that body. The method recurses once per
+    /// surrounding body without braces, so it checks the execution stack on every level: an <c>else if</c> ladder too long
+    /// for the stack throws a catchable <see cref="InsufficientExecutionStackException"/> instead of terminating the process
+    /// </summary>
+    /// <param name="owner">The statement of the original tree that owns a body</param>
+    /// <returns>The token that follows the statement, or <see langword="default"/> when an inserted closing brace follows it</returns>
+    private SyntaxToken GetTokenBehindOwner(StatementSyntax owner)
+    {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
+
+        // A statement of a block or behind a label is not a body; every other statement or else clause owns the statement in it
+        if (owner.Parent is not (ElseClauseSyntax or (StatementSyntax and not BlockSyntax and not LabeledStatementSyntax)))
+        {
+            return owner.GetLastToken().GetNextToken(includeZeroWidth: true);
+        }
+
+        return CanWrap(owner)
+                   ? default
+                   : GetTokenBehindBody(owner);
     }
 
     /// <summary>
