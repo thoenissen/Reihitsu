@@ -22,62 +22,96 @@ internal static class PlaygroundComplexityCounter
     #region Constants
 
     /// <summary>
-    /// The implicit usings of a .NET console project (PLAY-022)
+    /// The types of .NET the page knows (PLAY-022): the attribute that marks code as generated, which the compiler looks up
+    /// by its full name, and the types that have a C# keyword, with the base types they need
     /// </summary>
-    private const string ImplicitUsings = """
-                                          global using System;
-                                          global using System.Collections.Generic;
-                                          global using System.IO;
-                                          global using System.Linq;
-                                          global using System.Net.Http;
-                                          global using System.Threading;
-                                          global using System.Threading.Tasks;
-                                          """;
+    private const string KnownTypes = """
+                                      namespace System
+                                      {
+                                          public class Object;
+                                          public abstract class ValueType;
+                                          public abstract class Attribute;
+                                          public sealed class String;
+                                          public struct Void;
+                                          public struct Boolean;
+                                          public struct Byte;
+                                          public struct SByte;
+                                          public struct Char;
+                                          public struct Decimal;
+                                          public struct Double;
+                                          public struct Single;
+                                          public struct Int16;
+                                          public struct UInt16;
+                                          public struct Int32;
+                                          public struct UInt32;
+                                          public struct Int64;
+                                          public struct UInt64;
+                                          public struct IntPtr;
+                                          public struct UIntPtr;
+                                      }
+
+                                      namespace System.CodeDom.Compiler
+                                      {
+                                          public sealed class GeneratedCodeAttribute(string tool, string version) : Attribute;
+                                      }
+                                      """;
 
     #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The compilation of <see cref="KnownTypes"/>, which the counted code references. It is not part of that code, so
+    /// nothing in it is judged
+    /// </summary>
+    private static readonly MetadataReference _knownTypes = CreateCompilation("KnownTypes",
+                                                                              PlaygroundFormatter.Parse(KnownTypes),
+                                                                              []).ToMetadataReference();
+
+    #endregion // Fields
 
     #region Methods
 
     /// <summary>
-    /// Determines whether a code holds a member that RH2009 scores unless the compiler treats it as generated, which only the
-    /// type information tells (PLAY-023)
+    /// Counts the cognitive complexity of a code compiled as a file of its own. A member that the compiler treats as
+    /// generated is left out: the compiler drops the diagnostic of RH2009 on it, also where it runs the analyzer (PLAY-021)
     /// </summary>
     /// <param name="tree">The syntax tree of the code</param>
-    /// <returns><see langword="true"/> when a member has a body or an initializer to score; otherwise <see langword="false"/></returns>
-    internal static bool HasMemberToScore(SyntaxTree tree)
-    {
-        return tree.GetRoot()
-                   .DescendantNodes()
-                   .Any(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.HasJudgedPart);
-    }
-
-    /// <summary>
-    /// Counts the cognitive complexity of a code compiled as a file of its own
-    /// </summary>
-    /// <param name="tree">The syntax tree of the code</param>
-    /// <param name="types">The .NET type information</param>
     /// <returns>The cognitive complexity</returns>
-    internal static async Task<PlaygroundComplexity> CountAsync(SyntaxTree tree, IReadOnlyList<MetadataReference> types)
+    internal static async Task<PlaygroundComplexity> CountAsync(SyntaxTree tree)
     {
-        // A browser runs the page on one thread, so neither the compiler nor the analysis may wait for another one
-        var compilation = CSharpCompilation.Create("Playground",
-                                                   [tree, PlaygroundFormatter.Parse(ImplicitUsings)],
-                                                   types,
-                                                   new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, concurrentBuild: false));
         var judgments = new List<CognitiveComplexityJudgment>();
 
-        // The filter lets an exception of the analyzer through instead of leaving the member without a total
+        // A diagnostic that the code itself suppresses comes back too, because RH2009 judges the member all the same. The
+        // filter lets an exception of the analyzer through instead of leaving the member without a total
         var options = new CompilationWithAnalyzersOptions(new AnalyzerOptions([]),
                                                           onAnalyzerException: null,
                                                           concurrentAnalysis: false,
                                                           logAnalyzerExecutionTime: false,
-                                                          reportSuppressedDiagnostics: false,
+                                                          reportSuppressedDiagnostics: true,
                                                           analyzerExceptionFilter: static _ => false);
+        var analyzer = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(judgments.Add);
+        var compilation = CreateCompilation("Playground", tree, [_knownTypes]).WithAnalyzers([analyzer], options);
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(CancellationToken.None);
+        var reportedSpans = diagnostics.Select(diagnostic => diagnostic.Location.SourceSpan).ToHashSet();
 
-        await compilation.WithAnalyzers([new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(judgments.Add)], options)
-                         .GetAnalyzerDiagnosticsAsync(CancellationToken.None);
+        return new PlaygroundComplexity(CreateRows(tree.ToString(), judgments.Where(judgment => reportedSpans.Contains(judgment.NameToken.Span))));
+    }
 
-        return new PlaygroundComplexity(CreateRows(tree.ToString(), judgments), PlaygroundUnknownNames.CanTotalDiffer(judgments));
+    /// <summary>
+    /// Creates a compilation of one file
+    /// </summary>
+    /// <param name="name">The name of the assembly</param>
+    /// <param name="tree">The syntax tree of the file</param>
+    /// <param name="references">The references</param>
+    /// <returns>The compilation</returns>
+    private static CSharpCompilation CreateCompilation(string name, SyntaxTree tree, IEnumerable<MetadataReference> references)
+    {
+        // A browser runs the page on one thread, so neither the compiler nor the analysis may wait for another one
+        return CSharpCompilation.Create(name,
+                                        [tree],
+                                        references,
+                                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, concurrentBuild: false));
     }
 
     /// <summary>
@@ -87,7 +121,7 @@ internal static class PlaygroundComplexityCounter
     /// <param name="text">The text of the code</param>
     /// <param name="judgments">The judged members</param>
     /// <returns>The notes of each line, up to the last one that has a note</returns>
-    private static List<IReadOnlyList<PlaygroundComplexityNote>> CreateRows(string text, List<CognitiveComplexityJudgment> judgments)
+    private static List<IReadOnlyList<PlaygroundComplexityNote>> CreateRows(string text, IEnumerable<CognitiveComplexityJudgment> judgments)
     {
         var notes = new List<(int Position, PlaygroundComplexityNote Note)>();
 

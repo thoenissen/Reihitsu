@@ -29,6 +29,25 @@ internal static class FluentChainAnalysisHelper
     }
 
     /// <summary>
+    /// Gets the conditional access whose <c>?</c> stands in front of a member binding or an element binding
+    /// </summary>
+    /// <param name="binding">The member binding or element binding</param>
+    /// <returns>The conditional access, or <see langword="null"/> if there is none</returns>
+    internal static ConditionalAccessExpressionSyntax GetConditionalAccess(ExpressionSyntax binding)
+    {
+        for (SyntaxNode node = binding; node != null; node = node.Parent)
+        {
+            if (node.Parent is ConditionalAccessExpressionSyntax conditionalAccess
+                && conditionalAccess.WhenNotNull == node)
+            {
+                return conditionalAccess;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Gets the expression in front of the link operator that starts with the token
     /// </summary>
     /// <param name="token">Token</param>
@@ -91,25 +110,6 @@ internal static class FluentChainAnalysisHelper
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Gets the conditional access whose <c>?</c> stands in front of an element binding
-    /// </summary>
-    /// <param name="elementBinding">The element binding</param>
-    /// <returns>The conditional access, or <see langword="null"/> if there is none</returns>
-    private static ConditionalAccessExpressionSyntax GetConditionalAccess(ElementBindingExpressionSyntax elementBinding)
-    {
-        for (SyntaxNode node = elementBinding; node != null; node = node.Parent)
-        {
-            if (node.Parent is ConditionalAccessExpressionSyntax conditionalAccess
-                && conditionalAccess.WhenNotNull == node)
-            {
-                return conditionalAccess;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>
