@@ -40,4 +40,6 @@
 - Done: 06 test implementer correction.
 - Done: 07 cleaner (one self-hosting test failure, decision 5; `WorkingDocumentsDirectoryContainsNoFiles` fails only while `sdd/work/` exists).
 - Done: 08 test implementer correction.
-- Next: spec checker, question batch, auditor, validator.
+- Done: 09 spec checker, three findings, for one spec-author follow-up after the answers (repair round 1): RH2010-006 states which row is first for the partial method; the change doc names the CLI change of CLI-027 (run on the branch: the setting is accepted, an unknown one stops with exit and an error); the answer about the rule's basics is recorded under `Decisions`.
+- Asked, waiting for the maintainer (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
+- Next: spec author, test implementer when the answer needs a test, cleaner, spec checker, auditor, validator.
