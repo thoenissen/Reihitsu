@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | `PlaygroundUnknownNames`, the line about unknown types (PLAY-022, PLAY-024) |
+| Component | the Playground's line about unknown types, which no longer exists (PLAY-024, retired) |
 
 ## Input
 
@@ -25,16 +25,15 @@ class A
 
 ## Output today
 
-The Playground with "Show cognitive complexity" ticked, measured on its counting in a Release build:
-
 ```text
 M: total 0
 ```
 
-The line `Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project.` is missing, although RH2009 counts 1 in the project. PLAY-022 states it as a limit: the compiler reports an error for the lambda only as a whole, and none for the name in it. The same happens for a lambda on the right side of `??`, in a tuple that is an argument, and in a `?:` or `switch` expression that is an argument. With any other unknown name in the code, the line shows.
+RH2009 computes the same total in the project, because `&` never counts (RH2009-003), so the missing declaration makes no difference, and the page shows no line about unknown types for any code. Derived from RH2009-003 and PLAY-022. Before, RH2009 counted 1 for a `bool` property `Settings.On`, and the page did not say that its total could differ.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-24 | cognitive-complexity-visualizer | #2481 |
+| 2026-12-30 | rh2009-syntax-only | #2550 |
