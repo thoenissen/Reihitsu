@@ -1335,6 +1335,310 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes a collection expression inside a tuple on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task ListInATupleIsWrittenOnOneLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      (int, int[]) t = (1, {|RH5305:[1,
+                                                            2]|});
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           (int, int[]) t = (1, [1, 2]);
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside a collection expression in a tuple keeps it on several lines, and that the fix then
+    /// gives every element its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task ListWithACommentInATupleGetsOneElementPerLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      (int, int[]) t = (1, {|RH5305:[1,
+                                                            // two
+                                                            2]|});
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           (int, int[]) t = (1, [
+                                                                    1,
+
+                                                                    // two
+                                                                    2
+                                                                ]);
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda block written on one line keeps its code and does not keep a collection expression in a tuple
+    /// on several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task ListWithAOneLineLambdaBlockInATupleIsWrittenOnOneLine(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      (int, Func<int>[]) t = (1, {|RH5305:[() => { return 1; },
+                                                                  () => 2]|});
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           (int, Func<int>[]) t = (1, [() => { return 1; }, () => 2]);
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix gives every element its own line when the braces of a lambda block stand between the tuple and
+    /// the collection expression
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task ListInALambdaBlockInATupleGetsOneElementPerLine(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      (int, Func<int[]>) t = (1, () =>
+                                                                 {
+                                                                     return {|RH5305:[1,
+                                                                             2]|};
+                                                                 });
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           (int, Func<int[]>) t = (1, () =>
+                                                                      {
+                                                                          return [
+                                                                                     1,
+                                                                                     2
+                                                                                 ];
+                                                                      });
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes a collection expression inside a for header on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-099")]
+    public async Task ListInAForHeaderIsWrittenOnOneLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      for (int[] e = {|RH5305:[1,
+                                                      2]|}; e.Length > 0; e = [])
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           for (int[] e = [1, 2]; e.Length > 0; e = [])
+                                           {
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside a collection expression in a for header keeps it on several lines, and that the fix
+    /// then gives every element its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-099")]
+    public async Task ListWithACommentInAForHeaderGetsOneElementPerLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      for (int[] e = {|RH5305:[1,
+                                                      // two
+                                                      2]|}; e.Length > 0; e = [])
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           for (int[] e = [
+                                                              1,
+
+                                                              // two
+                                                              2
+                                                          ]; e.Length > 0; e = [])
+                                           {
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix gives every element its own line when the braces of a lambda block stand between the for
+    /// header and the collection expression
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-099")]
+    public async Task ListInALambdaBlockInAForHeaderGetsOneElementPerLine(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      for (Func<int[]> e = () =>
+                                                           {
+                                                               return {|RH5305:[1,
+                                                                       2]|};
+                                                           }; e != null; e = null)
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           for (Func<int[]> e = () =>
+                                                                {
+                                                                    return [
+                                                                               1,
+                                                                               2
+                                                                           ];
+                                                                }; e != null; e = null)
+                                           {
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
