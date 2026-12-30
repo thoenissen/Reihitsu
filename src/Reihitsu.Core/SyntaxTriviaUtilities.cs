@@ -588,13 +588,33 @@ public static class SyntaxTriviaUtilities
             return true;
         }
 
-        var nextToken = body.GetLastToken().GetNextToken(includeZeroWidth: true);
+        return CanBeContinuedBehindIfDirective(body, isRootFollowedByIfDirective);
+    }
+
+    /// <summary>
+    /// Determines whether code of another build can continue a statement, because an <c>#if</c> stands directly behind it and
+    /// it ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a <c>try</c>, which is the
+    /// statement itself or lies in it and ends with its last token. A closing brace behind the statement would cut off the
+    /// <c>else</c>, <c>catch</c>, or <c>finally</c> that the group can hold; what it holds is not read (FMT-STRUCT-003,
+    /// FMT-SWITCH-010)
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the statement's tree; it decides only where no token follows the statement in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if code behind the <c>#if</c> can continue the statement; otherwise, <see langword="false"/></returns>
+    public static bool CanBeContinuedBehindIfDirective(StatementSyntax statement, bool isRootFollowedByIfDirective)
+    {
+        var lastToken = statement.GetLastToken();
+        var nextToken = lastToken.GetNextToken(includeZeroWidth: true);
         var isFollowedByIfDirective = nextToken.IsKind(SyntaxKind.None)
                                           ? isRootFollowedByIfDirective
                                           : StartsConditionalGroup(nextToken);
 
+        // Every node between the last token and the statement ends with that token
         return isFollowedByIfDirective
-               && EndsInContinuableStatement(body);
+               && lastToken.Parent
+                           .AncestorsAndSelf()
+                           .TakeWhile(node => node != statement.Parent)
+                           .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
     }
 
     /// <summary>
@@ -691,22 +711,6 @@ public static class SyntaxTriviaUtilities
         }
 
         return insertIndex;
-    }
-
-    /// <summary>
-    /// Determines whether a body ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a
-    /// <c>try</c>, which is the body or lies in it and ends with the body's last token (FMT-STRUCT-003)
-    /// </summary>
-    /// <param name="body">The body</param>
-    /// <returns><see langword="true"/> if the body ends in such a statement; otherwise, <see langword="false"/></returns>
-    private static bool EndsInContinuableStatement(StatementSyntax body)
-    {
-        // Every node between the last token and the body ends with that token
-        return body.GetLastToken()
-                   .Parent
-                   .AncestorsAndSelf()
-                   .TakeWhile(node => node != body.Parent)
-                   .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
     }
 
     /// <summary>
