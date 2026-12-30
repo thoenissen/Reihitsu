@@ -35,6 +35,8 @@ Requirements that hold for every slice:
 |---|---|---|---|---|---|---|
 | 1 | claim | One test implementer for 166 files, or several | Five spawns over disjoint paths, in worktrees, at most four at a time | One agent would exceed its context; the slices share no file and no design question | Tests only | – |
 | 2 | claim | Remove the exemption mechanism too (optional in the issue) | Yes | With no exempted analyzer left it is dead code | Tests only | – |
+| 3 | tests | "Done when" asks for a Release build without RH2010, but the build loads the analyzers of `binaries/` (1.11.0), which do not hold the rule | The self-hosting row for RH2010 is the proof; `binaries/` stays as it is, and the PR says so | Only a version bump rebuilds `binaries/`; the bump then applies the rule to a tree the scan already holds to it | Build tooling | – |
+| 4 | tests | Slices A and C dropped requirement tags from split parts whose cases do not verify them | Accept, for the spec checker to confirm; a sibling part keeps each tag | `sdd/README.md`: a test tags what it verifies | Tests only | – |
 
 ## Follow-up candidates
 
@@ -42,4 +44,4 @@ _None._
 
 ## State
 
-Next: test implementer slices, merge, implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
+Slices A to D merged, `main` merged. Next: slice E, merge, implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
