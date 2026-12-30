@@ -53,6 +53,12 @@ Batch 4 (`13-spec-author.md`, *Output questions*); the maintainer answered "as r
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
 
+## Open output questions
+
+Batch 5 (from *Limits of decision 7* in `14-spec-author.md`): decision 7's condition lets rare unsafe members escape and already refuses some expressions, so it is withdrawn. A statement ends in `;` or `}` only, so refusing on either character outside inner braces covers the whole class by its cause without reading the text. It also leaves a body unbraced around an uncompiled expression with braces (`new[] { 1 }`), against the words of batch 4, 2A.
+
+- 1 (A/B) — A: any `;` or `}`. B: braces around an uncompiled expression with braces, which needs the text to be read.
+
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
