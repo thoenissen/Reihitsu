@@ -18,9 +18,11 @@ None needed.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Merge | Two owners of one decision after the merge | `Reihitsu.Core` owns it, as on `main`; the switch phase uses that owner, and this branch's copy goes | `main`'s owner also serves the brace code fixes; two copies would drift | The outputs of both sides stay as their specs and tests state | pending |
+| 1 | Merge | Two owners of one decision after the merge | `Reihitsu.Core` owns it, as on `main`; the switch phase uses that owner, and this branch's copy goes | `main`'s owner also serves the brace code fixes; two copies would drift | The outputs of both sides stay as their specs and tests state | cf9522d |
 | 2 | Merge | Audit after the merge | Yes, of the resolution only, then a full validator run | The merge changes code both sides changed | - | - |
+| 3 | Merge | `CanBeContinuedBehindIfDirective` is a new public member of `Reihitsu.Core` without a direct test | Accepted | The tests of `CouldBracesChangeAnotherBuild` and of the switch sections pin it (coverage first) | Internal | cf9522d |
+| 4 | Merge | Separate cleaner spawn | Skipped | `scripts/format.sh` changed none of the changed files; the validator builds Release and reports warnings | - | - |
 
 ## State
 
-Next: implementer (merge), cleaner, auditor (resolution only), validator.
+Merged (cf9522d). Next: auditor (resolution only) and validator, in parallel in separate trees; then delete this folder, update the PR text, push.
