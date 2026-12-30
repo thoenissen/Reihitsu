@@ -844,6 +844,81 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the fix, which formats the misaligned lambda, leaves a switch section with a conditional directive inside
+    /// a statement unbraced and braces the other section, as whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-SWITCH-010")]
+    public async Task VerifyFixLeavesASwitchSectionWithAConditionalDirectiveInTheLambdaBlockUnbraced(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool a, int x)
+                                    {
+                                        Action f = () =>
+                                            {|RH5205:{|}
+                                                switch (x)
+                                                {
+                                                    case 1:
+                                                        if (a)
+                                                        {
+                                #if DEBUG
+                                                            M(a, 1);
+                                #endif
+                                                            M(a, 2);
+                                                        }
+                                                        break;
+                                                    case 2:
+                                                        M(a, 3);
+                                                        break;
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool a, int x)
+                                     {
+                                         Action f = () =>
+                                                    {
+                                                        switch (x)
+                                                        {
+                                                            case 1:
+                                                                if (a)
+                                                                {
+                                 #if DEBUG
+                                                             M(a, 1);
+                                 #endif
+                                                                    M(a, 2);
+                                                                }
+                                                                break;
+
+                                                            case 2:
+                                                                {
+                                                                    M(a, 3);
+                                                                }
+                                                                break;
+                                                        }
+                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that in the body of a lambda the fix lays out, a directive in front of a switch section behind a section that ends with a
     /// closing brace gets the blank line on the side away from the code it is about
     /// </summary>
