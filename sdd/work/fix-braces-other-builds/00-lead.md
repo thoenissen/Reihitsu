@@ -38,4 +38,4 @@ None yet.
 
 ## State
 
-Done: 01 to 06 (tests corrected, focused runs green). Next step: cleaner (07), spec checker (08), merge of main and Release build, auditor (09), validator (10).
+Done: 01 to 07 (cleaner clean, Release build green on 0a6eb06). Next step: spec checker (08), auditor (09, full audit), validator (10).
