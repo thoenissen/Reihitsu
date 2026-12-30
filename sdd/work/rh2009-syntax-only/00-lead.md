@@ -38,6 +38,7 @@ The maintainer was also told that the accessor defect (decision 5 below) is fixe
 | 5 | Skeptic, S1 | Playground notes on accessor bodies of a marked property, indexer, or event, a defect on `main` | Adjacent fix in this run, one test per failing row of `02-skeptic.md` | The run edits that counter and requirement; small | PLAY-021 on `main` already demands no notes | – |
 | 6 | Skeptic, S2 to S4 | Restate by the causes the skeptic names | Yes; S3 follows the answer to question 5 | Wording by cause, not by list | No output changes | – |
 | 7 | Skeptic | Amend the draft before the output questions, or after them in one pass? | After, in one pass with the answers, by a fresh spec author | Neither question depends on the amendment, and S3 depends on an answer | Order of work only | – |
+| 8 | Spec author (03) | `partial` indexer with accessor bodies, marked only on the bodiless part, parts write a parameter's .NET type in two ways | Its accessors keep showing notes, as on `main` | Answered pattern: answer 6's reason (a rare shape does not justify the download) gives exactly this output. List it in the PR | Covered by answer 6 | 50b5a6e |
 
 No output question is open.
 
@@ -47,4 +48,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Fresh spec author (03): S1 to S4, answers 5 and 6, `Status: Accepted`. Then the test implementer.
+Test implementer (04), then the implementer.
