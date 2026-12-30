@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | the new spec RH5119 (RH5119-001 to RH5119-004); SHARED-USING-010; RH5114 (non-goal and one example's sentence only) |
+| Affected requirements | the new spec RH5119 (RH5119-001 to RH5119-005); SHARED-USING-010; RH5114 (non-goal and one example's sentence only) |
 | Depends on | [RH5114, RH5501, and RH5503 report a header element behind another one on its line](header-element-diagnostics.md) |
 
 ## What
@@ -264,6 +264,96 @@ After: `extern alias Y;` is reported, and no code fix is offered.
 
 The rule is a warning and is enabled by default. It gets a page, `documentation/rules/RH5119.md`, and a row in the package's rule table.
 
+### 6. Incomplete directives inside a namespace
+
+None of these inputs compiles. Unchanged: a directive behind a directive without its semicolon is not reported.
+
+```csharp
+namespace N;
+extern alias X extern alias Y;
+
+class C
+{
+}
+```
+
+Unchanged: an `extern` without the `alias` keyword is not reported.
+
+```csharp
+namespace N; extern class C
+{
+}
+```
+
+Unchanged: neither is a directive behind such an `extern`.
+
+```csharp
+namespace N; extern X; extern alias Y;
+
+class C
+{
+}
+```
+
+With the `alias` keyword, the directive is reported although its name is missing:
+
+```csharp
+// input
+namespace N; extern alias ;
+
+class C
+{
+}
+```
+
+Before: not reported.
+
+```csharp
+// after: reported
+namespace N; {|RH5119:extern alias ;|}
+
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+namespace N;
+extern alias ;
+
+class C
+{
+}
+```
+
+An `extern` without the `alias` keyword does not decide the indentation that the fix writes:
+
+```csharp
+// input
+namespace N;
+extern X;
+  extern alias Y; extern alias Z;
+
+class C
+{
+}
+```
+
+Before: not reported.
+
+```csharp
+// after: Z is reported; the code fix
+namespace N;
+extern X;
+  extern alias Y;
+  extern alias Z;
+
+class C
+{
+}
+```
+
 ## Decisions
 
 ### Behind another directive or a namespace's head, not behind an opening brace
@@ -288,9 +378,15 @@ The maintainer decided visible output change 3: the rule compares a directive on
 
 The maintainer decided visible output change 5: the texts are those of RH5114 with the other directive's name, and the rule is, like RH5114, a warning that is enabled by default.
 
+### Incomplete directives
+
+The maintainer decided the first two inputs of visible output change 6. A directive behind a directive without its semicolon is not reported. An `extern` without the `alias` keyword is not reported either, because the code holds no extern alias directive there; `namespace N; extern alias X;` stays reported.
+
+The other inputs of that change follow from the reason of the second answer. An `extern` without the `alias` keyword is not an extern alias directive, so a directive behind it does not stand behind one, and it is not the first directive of the block, whose line gives the indentation. A directive that has the keyword is one, also without a name.
+
 ### Skipped text withholds the fix
 
-Decided without asking the maintainer: code with a syntax error at this place is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*). The fixes of RH5501 and RH5503 are withheld for the same cause (SHARED-ATTR-032). The requirement names the skipped text and not any syntax error next to the gap: the skipped text is what the fix would drop, and no input was found where the two differ.
+Decided without asking the maintainer: code with a syntax error at this place is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*). The fixes of RH5501 and RH5503 are withheld for the same cause (SHARED-ATTR-032). The requirement names the skipped text and not any syntax error next to the gap: the skipped text is what the fix would drop. The two differ where a name in front of the gap is missing and nothing is skipped, as in `namespace ; extern alias X;`: the fix is offered there and changes only the whitespace of the gap.
 
 ## Alternatives considered
 
@@ -300,4 +396,6 @@ Decided without asking the maintainer: code with a syntax error at this place is
 - **Give the moved directive the indentation of the line that is split** — rejected by the maintainer: extern alias and using directives of the same shape would get different results.
 - **Report nothing where a comment stands between the directives** — rejected by the maintainer: the shared line would stay hidden.
 - **Report a directive that has other code behind it** — rejected by the maintainer: the element that has to move is that code, which is another construct than the one the rule names.
+- **Report a directive behind a directive without its semicolon** — rejected by the maintainer: the compiler reports the missing semicolon, and the directive is reported once the semicolon is written.
+- **Report an `extern` without the `alias` keyword, as the parser's node suggests** — rejected by the maintainer: the code holds no extern alias directive there.
 - **Write a blank line behind the head of a file-scoped namespace, as the formatter does** — rejected: the diagnostic is about the line break only (SHARED-FIX-006), and the RH5114 fix writes none either.
