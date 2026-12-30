@@ -33,6 +33,8 @@
 ## Follow-up candidates
 
 - `issue` (repository work, the maintainer's answer to escalation 6): bring this repository's test methods within the limit of RH2010 and remove the exemption from the self-hosting scan and `.editorconfig`, with the test `EditorConfigSwitchesOffRH2010` and the entry in `_exemptedAnalyzerNames` of `AnalyzerSelfHostingTests` (04).
+  - Facts for the issue: default limit 10; a parser count at the start of the run found 287 of 5,348 methods over it, in 165 files under `tests/`, the largest with 51 rows (01, 02). The scan fails for each once the exemption goes. The maintainer was told the work should land before 1.12.0, so that the default is tried on this repository before the release. The lead's pull request is #2555.
+- `register` (cleanup, 13): `IsWrittenOn` in the RH2010 analyzer repeats the private `IsWrittenOnPart` in `src/Reihitsu.Analyzer/Core/PartialTypeDocumentation.cs`; both agree today.
 
 ## State
 
@@ -48,4 +50,5 @@
 - Done: 10 spec author (findings repaired; `origin/main` at 1c61822 merged before it).
 - Done: 11 test implementer.
 - Done: 12 spec checker, consistent.
-- Next: auditor (13), validator.
+- Done: 13 auditor, pass with text cleanup. Audited SHA: dc8f58bf8d22a074b21bba6496d260fe9d65ea82. The untested hint about a data-row class defined by two assemblies is not taken up: the code handles it and it blocks nothing.
+- Next: spec author fixes `scripts/README.md` lines 102 and 200 (14), proven with `verify-text-only.sh --base <audited SHA>`; issue manager (15); validator (16); publish.
