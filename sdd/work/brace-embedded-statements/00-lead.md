@@ -28,6 +28,10 @@ Batch 1 (questions and options in `01-spec-author.md`); the maintainer answered 
 
 _None yet._
 
+## Open output questions
+
+- For batch 2: change doc item 7 (C# 10 and earlier, a body in a non-verbatim interpolation that holds a documentation comment stays unbraced). Answer 3A gave a complete list of two cases, so this third one is asked, not read into the answer.
+
 ## State
 
-- Last step: batch 1 answered. Next: a fresh spec author (the first one is large and its cache is cold) writes the full draft, `02-spec-author.md`; then the skeptic, `03-skeptic.md`.
+- Last step: full draft (`02-spec-author.md`, c1284233). Next: skeptic (`03-skeptic.md`), then batch 2.
