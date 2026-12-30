@@ -728,7 +728,7 @@ returns the property with the comment in front of it and no line break in front 
 
 ### FMT-PIPE-013 — Wrapping code in a block keeps the comments' layout
 
-When the formatter wraps code in braces or a block — the braces of a switch section (FMT-SWITCH), the braces of an `if` or `else` body, or the block body of an expression-bodied member (FMT-STRUCT) — it MUST keep the layout the author gave the comments that the wrapped code carries:
+When the formatter wraps code in braces or a block — the braces of a switch section (FMT-SWITCH), the braces of an unbraced body, such as that of an `if` or a loop (FMT-STRUCT-001), or the block body of an expression-bodied member (FMT-STRUCT) — it MUST keep the layout the author gave the comments that the wrapped code carries:
 
 - the space between two comments on the same line;
 - a comment's place on the line of its statement, whether the comment stands in front of the statement or behind it;
@@ -3138,10 +3138,12 @@ class C
     void M(bool a, bool b)
     {
         while (b)
+        {
             if (a) // why
             {
                 A();
             }
+        }
     }
 }
 ```

@@ -5,14 +5,15 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-036, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-BREAK-073, FMT-BREAK-074, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-004, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
-This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
+This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for the unbraced bodies of `if`, `else`, `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do`, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
 ## Non-goals
 
-- Line breaks, spacing, and indentation of the rewritten code, apart from the separators and the field split's layout that FMT-STRUCT-026 names. The phase only builds the new shape; later phases lay it out (FMT-PIPE-001). Where FMT-BREAK-044 forbids a line break — inside an interpolation of a non-verbatim interpolated string before C# 11 — the brace transform braces no `if` or `else` body in such an interpolation that holds a documentation comment, and any other transform that would write one there leaves that construct as written; that requirement states this phase's part and takes precedence over the requirements of this spec.
-- Braces for `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do` bodies. The phase braces `if` and `else` bodies only; other unbraced bodies are left as they are.
+- Line breaks, spacing, and indentation of the rewritten code, apart from the separators and the field split's layout that FMT-STRUCT-026 names. The phase only builds the new shape; later phases lay it out (FMT-PIPE-001). Where FMT-BREAK-044 forbids a line break — inside an interpolation of a non-verbatim interpolated string before C# 11 — the brace transform braces no body in such an interpolation that holds a documentation comment, and any other transform that would write one there leaves that construct as written; that requirement states this phase's part and takes precedence over the requirements of this spec.
+- Braces for a statement behind a label. A label holds no body: the statement it labels stands behind it as the author wrote it.
+- Removing braces. A block the author wrote stays a block, whatever it holds.
 - Braces for switch sections — FMT-SWITCH owns them.
 - Expression-bodied properties, indexers, accessors, and lambdas. They are never turned into block bodies.
 - Trailing commas in object initializers, anonymous object creations, collection expressions, switch expressions, and list patterns.
@@ -24,11 +25,17 @@ This spec covers the phase that rewrites syntax shape before any layout is decid
 
 ## Requirements
 
-### FMT-STRUCT-001 — `if` and `else` bodies are braced
+### FMT-STRUCT-001 — Unbraced bodies are braced
 
-The formatter MUST wrap an unbraced body of an `if` statement and an unbraced `else` body in a block. An `else` whose body is another `if` statement MUST NOT be wrapped, so an `else if` chain stays a chain and each `if` in it is braced on its own.
+The formatter MUST wrap the unbraced body of an `if`, `else`, `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement in a block, whatever statement the body is. An `else` whose body is another `if` statement MUST NOT be wrapped, so an `else if` chain stays a chain and each `if` in it is braced on its own. FMT-STRUCT-003 and FMT-BREAK-044 state which bodies stay unbraced.
 
-Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports such a body when it is on one line, and RH5406 when it spans several lines; RH5407 reports it as well when the other branch of the same `if` statement has braces. The three rules also report a body that a directive keeps the formatter from bracing (FMT-STRUCT-003).
+The conditions, each with both sides:
+
+- **The owners.** The statements named are all that hold a body, an `await foreach`, an `await using`, and a `foreach` that deconstructs its element included. The statement behind a label is not a body: `end: ;` stays as it is, while the body of a loop behind a label is braced.
+- **Whatever statement the body is.** A `using` directly in a `using`, a `lock` directly in a `lock`, and a `fixed` directly in a `fixed` are bodies like any other and get braces, and so does an empty statement, whose `;` stays inside the block. The one exception is the `if` of an `else if`; an `if` that is the body of a loop, or a loop that is the body of an `else`, is braced.
+- **Unbraced.** A body that is a block already stays that block.
+
+Why: An unbraced body invites the classic error of adding a second statement that only looks guarded, behind a loop header as behind an `if`. One rule without exceptions gives every body one shape, and a nested `using`, `lock`, or `fixed` stands inside its owner's braces in the column its nesting gives it. An empty statement keeps its `;`, because the formatter removes no code the author wrote. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The maintainer decided each of these. For the body of an `if` or `else`, the analyzer rule RH5405 reports it when it is on one line, and RH5406 when it spans several lines; RH5407 reports it as well when the other branch of the same `if` statement has braces. The three rules also report a body that a directive keeps the formatter from bracing (FMT-STRUCT-003). No rule reports the body of another statement: only the formatter braces it ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -64,15 +71,217 @@ class C
         {
             Baz();
         }
+    }
+}
+```
+
+Example — the bodies of the other statements, a nested `using` and a nested `fixed` included:
+
+```csharp
+using System.IO;
+
+class C
+{
+    unsafe void M(bool x, string s, int[] xs)
+    {
+        while (x)x = false;
+        foreach (var c in s) x = false;
+        lock (this) x = false;
+        using (var m = new MemoryStream()) using (var n = new MemoryStream()) { }
+        fixed (int* p = xs) fixed (int* q = xs) { }
+        for (;;) x = false;
+    }
+}
+```
+
+```csharp
+using System.IO;
+
+class C
+{
+    unsafe void M(bool x, string s, int[] xs)
+    {
+        while (x)
+        {
+            x = false;
+        }
+
+        foreach (var c in s)
+        {
+            x = false;
+        }
+
+        lock (this)
+        {
+            x = false;
+        }
+
+        using (var m = new MemoryStream())
+        {
+            using (var n = new MemoryStream())
+            {
+            }
+        }
+
+        fixed (int* p = xs)
+        {
+            fixed (int* q = xs)
+            {
+            }
+        }
+
+        for (;;)
+        {
+            x = false;
+        }
+    }
+}
+```
+
+Example — a body that is an `if` with its `else if`, another loop, or an empty statement, and the body of a `do`:
+
+```csharp
+class C
+{
+    void M(bool a, bool b, bool x, bool y, string s)
+    {
+        while (b) if (x) { } else if (y) { M(a, b, x, y, s); }
+        while (a) while (b) x = false;
+        while (a) ;
+        do x = false; while (x);
+        do ; while (x);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, bool b, bool x, bool y, string s)
+    {
+        while (b)
+        {
+            if (x)
+            {
+            }
+            else if (y)
+            {
+                M(a, b, x, y, s);
+            }
+        }
+
+        while (a)
+        {
+            while (b)
+            {
+                x = false;
+            }
+        }
+
+        while (a)
+        {
+            ;
+        }
+
+        do
+        {
+            x = false;
+        }
+        while (x);
+
+        do
+        {
+            ;
+        }
+        while (x);
+    }
+}
+```
+
+Example — a loop that is the body of an `else`, and an `if` with an `else` that is the body of a loop:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a) b = a; else while (b) b = false;
+        while (a) if (b) b = false; else a = false;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+        {
+            b = a;
+        }
+        else
+        {
+            while (b)
+            {
+                b = false;
+            }
+        }
+
+        while (a)
+        {
+            if (b)
+            {
+                b = false;
+            }
+            else
+            {
+                a = false;
+            }
+        }
+    }
+}
+```
+
+Example — behind a label, the loop's body is braced, and the empty statement that the label itself labels is not a body:
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+    W: while (a) a = false;
+    D: do a = false; while (a);
+    end: ;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+        W: while (a)
+        {
+            a = false;
+        }
+
+        D: do
+        {
+            a = false;
+        }
+        while (a);
+        end: ;
     }
 }
 ```
 
 ### FMT-STRUCT-002 — Comments of a braced body stay with it
 
-When the formatter braces a body under FMT-STRUCT-001, a comment on its own line above the body MUST move inside the new block in front of the statement, and a comment that trailed the statement MUST stay on the statement's line. The layout of these comments is kept as FMT-PIPE-013 states.
+When the formatter braces a body under FMT-STRUCT-001, a comment on its own line above the body MUST move inside the new block in front of the statement, and a comment that trailed the statement MUST stay on the statement's line. A comment behind the body's header, on its line, is not the body's and MUST stay there (FMT-BREAK-036). A comment on a line of its own between the body of a `do` and its `while`, or between the body of an `if` and its `else`, leads that keyword and MUST stay in front of it, outside the block. No comment keeps a body unbraced, apart from the documentation comment in an interpolation that FMT-BREAK-044 states. The layout of these comments is kept as FMT-PIPE-013 states.
 
-Why: Both comments describe the statement, so they belong inside the block with it. Dropping them would violate FMT-PIPE-002; leaving the leading one outside would make it describe the brace.
+Why: Both comments describe the statement, so they belong inside the block with it. Dropping them would violate FMT-PIPE-002; leaving the leading one outside would make it describe the brace. A comment behind the header describes the condition, the loop, or the resource, and one above the `while` or the `else` describes what follows it.
 
 Example:
 
@@ -108,9 +317,51 @@ class C
 }
 ```
 
+Example — the bodies of a `foreach` and of a `do`:
+
+```csharp
+class C
+{
+    void M(int[] xs, bool a)
+    {
+        foreach (var x in xs) // head
+            // leading
+            M(xs, a); // trailing
+        do
+            M(xs, a); /* block */
+        // footer
+        while (a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] xs, bool a)
+    {
+        foreach (var x in xs) // head
+        {
+            // leading
+            M(xs, a); // trailing
+        }
+
+        do
+        {
+            M(xs, a); /* block */
+        }
+
+        // footer
+        while (a);
+    }
+}
+```
+
 ### FMT-STRUCT-003 — A body with directives is not braced
 
-The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
+The formatter MUST NOT brace a body whose leading or trailing trivia contains a preprocessor directive or disabled text: a directive between the header of the statement that owns the body and the body. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A directive behind the body does not block bracing either: it leads the token behind the body, such as the `while` of a `do`, and stays behind the new closing brace. This holds for every body FMT-STRUCT-001 names, and it decides each body on its own: a body inside or around an unbraced one is braced when neither condition holds for it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
+
+A body left unbraced keeps the layout of an unbraced body: FMT-BREAK-073 and FMT-BREAK-074 decide the lines of the body of a loop, `using`, `lock`, or `fixed`, and FMT-INDENT-004 the column.
 
 Why: Bracing carries the body's leading trivia across the new braces only from its first comment's line on (FMT-PIPE-013): what stands in front of that line, and a leading trivia that holds no comment, is dropped; the body's trailing trivia is kept as written. A directive or disabled text in that leading trivia would be dropped by the carry, or, behind the first comment, end up on the wrong side of a new brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
@@ -176,6 +427,84 @@ class C
     void M(bool a, int b)
     {
         if (a)
+        {
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+        }
+    }
+}
+```
+
+Example — bodies of loops: a directive in front of the body and a conditional group that ends behind it keep the body unbraced, and a directive behind the body of a `do` and a group wholly inside a body do not:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+#pragma warning disable CS0618
+            a = b > 2;
+#pragma warning restore CS0618
+
+        while (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        do
+            a = b > 5;
+#pragma warning disable CS0618
+        while (a);
+#pragma warning restore CS0618
+
+        while (a)
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+#pragma warning disable CS0618
+            a = b > 2;
+#pragma warning restore CS0618
+
+        while (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        do
+        {
+            a = b > 5;
+        }
+#pragma warning disable CS0618
+        while (a);
+#pragma warning restore CS0618
+
+        while (a)
         {
             M(a,
 #if !X
@@ -1680,7 +2009,7 @@ A structural transform MUST NOT write whitespace, a line break, or indentation n
 - a line break between a token the transform creates and a comment behind it that leads the next token, such as an inserted `{` before the comment `// leading` above the braced statement, or an inserted `}` before a comment `// about Bar` that leads the next statement — a comment written on the line of the code in front of the brace is not behind the brace, as stated below;
 - a line break between a token the transform creates and a preprocessor directive behind it, such as an inserted `}` before `#if`.
 
-No other line break follows a token the transform creates: none behind an inserted `{` that the braced statement follows without a leading comment, and none behind an inserted `}` that `else`, a statement without a leading comment, or the enclosing block's `}` follows. The enclosing block's `}` is the `}` that follows in the transform's output, also when the transform inserted it itself, as around a nested unbraced `if`; the comment or directive behind the outer `}` decides the line break behind the outer `}` only.
+No other line break follows a token the transform creates: none behind an inserted `{` that the braced statement follows without a leading comment, and none behind an inserted `}` that `else`, the `while` of a `do`, a statement without a leading comment, or the enclosing block's `}` follows. The enclosing block's `}` is the `}` that follows in the transform's output, also when the transform inserted it itself, as around a nested unbraced `if` or loop; the comment or directive behind the outer `}` decides the line break behind the outer `}` only.
 
 The accessor and get-only-member transforms (FMT-STRUCT-009, FMT-STRUCT-014) write no whitespace next to the `=>` they create, as for every token they create; the spacing phase puts one space on each side of it (FMT-SPACE-017), so the final output reads `get => _value;` and `int P => _value;`.
 

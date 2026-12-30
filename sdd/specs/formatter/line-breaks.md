@@ -229,7 +229,7 @@ One join is a recorded exception: where the phase merges the attribute lists of 
 
 When the language version is C# 10 or earlier (FMT-PIPE-008), the formatter MUST NOT write a line break between two tokens that stand, at any depth, between the braces of an interpolation of an interpolated string that is not verbatim — one whose `InterpolatedStringExpressionSyntax` starts with `$"`, not with `$@"` or `@$"`. This takes precedence over every other requirement of this spec that would break a line there, such as the braces of a lambda or an anonymous method (FMT-BREAK-002), the statements of its block (FMT-BREAK-006), or an object initializer (FMT-BREAK-021). It binds every other phase that writes a line break as well, and takes precedence over that phase's requirements:
 
-- *Structural transforms*: the brace transform of FMT-STRUCT-001 wraps no `if` or `else` body that stands there when an interpolation of a non-verbatim interpolated string that contains the body holds a documentation comment anywhere between its braces; such a body stays as written, at every depth of nesting, also when the comment stands nowhere near it. The condition is the comment in the interpolation, not a brace next to it: the separator FMT-STRUCT-026 writes between an inserted `{` or `}` and a comment behind it that leads the next token is a line break, and for a body nested in another body that next token depends on whether the outer body is wrapped, so the transform does not decide it brace by brace. Where no such interpolation holds a documentation comment, the body is braced as FMT-STRUCT-001 states, so `if (b) return 1;` is still braced there — also when only another interpolation of the same string holds one, and when the interpolation holds only ordinary comments. Any other transform that would write a line break there is not applied to that construct, which stays as written.
+- *Structural transforms*: the brace transform of FMT-STRUCT-001 wraps no body that stands there, neither of an `if` or `else` nor of a loop, `using`, `lock`, `fixed`, or `do`, when an interpolation of a non-verbatim interpolated string that contains the body holds a documentation comment anywhere between its braces; such a body stays as written, at every depth of nesting, also when the comment stands nowhere near it. The condition is the comment in the interpolation, not a brace next to it: the separator FMT-STRUCT-026 writes between an inserted `{` or `}` and a comment behind it that leads the next token is a line break, and for a body nested in another body that next token depends on whether the outer body is wrapped, so the transform does not decide it brace by brace. Where no such interpolation holds a documentation comment, the body is braced as FMT-STRUCT-001 states, so `if (b) return 1;` and `while (b) return 1;` are still braced there — also when only another interpolation of the same string holds one, and when the interpolation holds only ordinary comments. Any other transform that would write a line break there is not applied to that construct, which stays as written.
 - *Documentation-comment phase*: it moves no documentation comment onto a new line there. This follows from FMT-DOC-003 in every language version: a comment in an interpolation documents nothing.
 - *Switch-case brace phase*: it braces no switch there (FMT-SWITCH-017).
 - *Blank-line phase*: since a blank line is written with a line break, it inserts no blank line there, and this takes precedence over every blank-line requirement that would insert one, such as the blank line in front of a `return` that is not the first statement of its block (FMT-BLANK-001), so `F(() => { var a = 1; return a; })` keeps its line.
@@ -344,6 +344,44 @@ class C
                   });
 
         return a + b + c + d + e;
+    }
+}
+```
+
+Example — the body of a loop under C# 10: the interpolation of `y` holds a documentation comment, so the body stays unbraced, and that of `t` holds none, so the body is braced on its line:
+
+```csharp
+class C
+{
+    string M(bool b)
+    {
+        var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+        var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+
+        return y + t;
+    }
+
+    int F(System.Func<int> f)
+    {
+        return f();
+    }
+}
+```
+
+```csharp
+class C
+{
+    string M(bool b)
+    {
+        var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+        var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
+
+        return y + t;
+    }
+
+    int F(System.Func<int> f)
+    {
+        return f();
     }
 }
 ```

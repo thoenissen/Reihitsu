@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-017, FMT-SWITCH-001, FMT-SWITCH-003, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-003, FMT-STRUCT-017, FMT-SWITCH-003, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-STMT-001 |
 
 This spec covers the line breaks of blocks, statements, and switch statements: brace placement, chained keywords, one statement per line, switch braces, the lines that switch sections, their labels, and their first statements start, comments behind a block statement's head, and `case … when` guards. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -1028,7 +1028,7 @@ class C
 
 ### FMT-BREAK-036 — A comment behind the head of a block statement stays there
 
-When the phase puts the opening brace of the body of an `if`, `else if`, `else`, `while`, `for`, `foreach`, `using`, or `lock` statement on its own line, a comment that trails the token in front of that brace — the closing parenthesis of the head, or the `else` keyword — MUST stay behind that token, on its line. This holds whether the brace stood on the next line or on the line of the comment.
+When the phase puts the opening brace of the body of an `if`, `else if`, `else`, `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement on its own line, a comment that trails the token in front of that brace — the closing parenthesis of the head, or the `else` or `do` keyword — MUST stay behind that token, on its line. This holds whether the brace stood on the next line or on the line of the comment, and also when the brace is one FMT-STRUCT-001 inserts.
 
 This requirement specifies the outcome only for the statements it names and leaves every other statement unspecified.
 
@@ -1064,10 +1064,12 @@ class C
     void M(bool a, bool b, int[] xs)
     {
         while (b)
+        {
             if (a) // why
             {
                 Foo();
             }
+        }
 
         if (a) /* m */
         {
@@ -1086,33 +1088,101 @@ class C
 }
 ```
 
+Example — behind the head of a `fixed` and behind `do`, also where the braces are inserted:
+
+```csharp
+class C
+{
+    unsafe void M(bool a, int[] xs)
+    {
+        fixed (int* p = xs) /* f */ { a = false; }
+        do // d
+        { a = false; } while (a);
+        fixed (int* q = xs) // g
+            a = false;
+        do /* e */ a = false; while (a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    unsafe void M(bool a, int[] xs)
+    {
+        fixed (int* p = xs) /* f */
+        {
+            a = false;
+        }
+
+        do // d
+        {
+            a = false;
+        }
+        while (a);
+
+        fixed (int* q = xs) // g
+        {
+            a = false;
+        }
+
+        do /* e */
+        {
+            a = false;
+        }
+        while (a);
+    }
+}
+```
+
 ### FMT-BREAK-073 — The unbraced embedded statement of a loop, `using`, `lock`, or `fixed` starts its own line
 
-The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). A `/** */` comment there documents nothing and stays behind the header as well (FMT-DOC-003). FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label. The line break is one that FMT-SWITCH-003 counts: a switch section that holds such a statement is multi-line once it is added, and FMT-SWITCH-001 braces every section of that switch.
+The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement that FMT-STRUCT-001 leaves without braces MUST start its own line when it stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). A `/** */` comment there documents nothing and stays behind the header as well (FMT-DOC-003). FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label.
 
 The conditions, each with both sides:
 
-- **Not a block.** Every other statement is such an embedded statement, whatever its kind: an expression statement, an empty statement (`;`), another loop, an `if`, a `try`, a `switch`, and a `using`, `lock`, or `fixed` statement, which stands one level deeper than its owner like any other embedded statement and not in its owner's column. The empty statement is not left as written here: FMT-BREAK-006 leaves an empty statement as written only as a statement of a block or a switch section. A block as the body starts its line by FMT-BREAK-002, as in `while (a) { … }`.
-- **The owners named.** The requirement decides the embedded statement of the seven statements it names, an `await foreach` and an `await using` statement included. The other constructs that hold an embedded statement are an `if` statement, its `else` clause, and a labeled statement, and the requirement does not decide them: FMT-STRUCT-001 braces the body of an `if` and an `else`, and a body it leaves without braces keeps the author's line breaks, an `else if` included. A statement behind a label stays on the label's line. Both are non-goals of this spec.
-- **On the line on which the header ends.** The gap between the token that ends the header and the embedded statement's first token holds no line break. A header that spans several lines ends on the line of its closing parenthesis, so `while (a > 0` ⏎ `&& b) a--;` puts `a--;` on a line of its own. An embedded statement that already starts a line below the header keeps that line, and only its column is decided (FMT-INDENT-004).
+- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. An embedded statement refused for a directive in front of it starts its line already, and FMT-BREAK-044 allows no line break in the interpolations it states, so the statement this requirement moves is one that holds a conditional group ending behind it. Its kind does not matter: a `using`, `lock`, or `fixed` statement stands one level deeper than its owner like any other embedded statement and not in its owner's column. A block as the body, inserted or written by the author, starts its line by FMT-BREAK-002.
+- **The owners named.** The requirement decides the embedded statement of the seven statements it names, an `await foreach` and an `await using` statement included. The other constructs that hold an embedded statement are an `if` statement, its `else` clause, and a labeled statement, and the requirement does not decide them: a body of an `if` or an `else` that FMT-STRUCT-001 leaves without braces keeps the author's line breaks, an `else if` included. A statement behind a label stays on the label's line. Both are non-goals of this spec.
+- **On the line on which the header ends.** The gap between the token that ends the header and the embedded statement's first token holds no line break. A header that spans several lines ends on the line of its closing parenthesis. An embedded statement that already starts a line below the header keeps that line, and only its column is decided (FMT-INDENT-004).
 
-Why: Without braces, only the line and the indentation show what a loop or a resource statement controls. On the header's line, the embedded statement reads as part of the header, `while (x)x = false;` even without a space. Input written without trivia, such as generated code, kept that shape, since no requirement gave the gap a line break or a space. An empty statement on a line of its own shows that the loop's body is empty, instead of looking like the loop's terminator. A nested `using`, `lock`, or `fixed` is an embedded statement like any other, and indenting it keeps the indentation a true picture of the nesting, as the repository's own sources write it. The maintainer decided each of these: the line break for every embedded statement of the seven statements, the empty statement included; the indented, not stacked, nested resource statements; the comment that stays behind the header; the label, behind which the statement keeps its line and its body moves one level deeper than the label; and the switch section, which the split statement makes multi-line like any other statement that spans lines, so its switch is braced. No analyzer rule reports an embedded statement on its owner's line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: Without braces, only the line and the indentation show what a loop or a resource statement controls. On the header's line, the embedded statement reads as part of the header. A nested `using`, `lock`, or `fixed` is an embedded statement like any other, and indenting it keeps the indentation a true picture of the nesting. The maintainer decided each of these: the line break for every embedded statement of the seven statements; the indented, not stacked, nested resource statements; the comment that stays behind the header; the label, behind which the statement keeps its line and its body moves one level deeper than the label; and that this layout stays for the bodies that get no braces. No analyzer rule reports an embedded statement on its owner's line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
-Example:
+Example — bodies with a conditional group that ends behind them: of a loop, of a `using` whose body is another `using`, and behind a comment that trails the header:
 
 ```csharp
 using System.IO;
 
 class C
 {
-    unsafe void M(bool x, string s, int[] xs)
+    void M(bool a, int b)
     {
-        while (x)x = false;
-        foreach (var c in s) x = false;
-        lock (this) x = false;
-        using (var m = new MemoryStream()) using (var n = new MemoryStream()) { }
-        fixed (int* p = xs) fixed (int* q = xs) { }
-        for (;;) x = false;
+        while (a) M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        using (var m = new MemoryStream()) using (var n = new MemoryStream()) M(a,
+#if !X
+                  b);
+#else
+                  0);
+#endif
+
+        foreach (var c in "s") /* c */ M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        while (a) /** d */ M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
     }
 }
 ```
@@ -1122,123 +1192,57 @@ using System.IO;
 
 class C
 {
-    unsafe void M(bool x, string s, int[] xs)
+    void M(bool a, int b)
     {
-        while (x)
-            x = false;
-
-        foreach (var c in s)
-            x = false;
-
-        lock (this)
-            x = false;
+        while (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
 
         using (var m = new MemoryStream())
             using (var n = new MemoryStream())
-            {
-            }
+                M(a,
+#if !X
+                  b);
+#else
+                  0);
+#endif
 
-        fixed (int* p = xs)
-            fixed (int* q = xs)
-            {
-            }
+        foreach (var c in "s") /* c */
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
 
-        for (;;)
-            x = false;
+        while (a) /** d */
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
     }
 }
 ```
 
-Example — an embedded `if` with its `else if`, a nested loop, an empty statement, and a comment behind the header:
+Example — behind a label, the statement keeps the label's line, and its embedded statement stands one level deeper than the label:
 
 ```csharp
 class C
 {
-    void M(bool a, bool b, bool x, bool y, string s)
+    void M(bool a, int b)
     {
-        while (b) if (x) { } else if (y) { M(a, b, x, y, s); }
-        while (a) while (b) x = false;
-        while (a) ;
-        foreach (var c in s) /* c */ x = false;
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M(bool a, bool b, bool x, bool y, string s)
-    {
-        while (b)
-            if (x)
-            {
-            }
-            else if (y)
-            {
-                M(a, b, x, y, s);
-            }
-
-        while (a)
-            while (b)
-                x = false;
-
-        while (a)
-            ;
-
-        foreach (var c in s) /* c */
-            x = false;
-    }
-}
-```
-
-Example — in a switch section, the line break makes the section multi-line, so every section of the switch is braced:
-
-```csharp
-class C
-{
-    void M(bool a, int c)
-    {
-        switch (c)
-        {
-            case 1: while (a) a = false; break;
-            case 2: a = true; break;
-        }
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M(bool a, int c)
-    {
-        switch (c)
-        {
-            case 1:
-                {
-                    while (a)
-                        a = false;
-                }
-                break;
-
-            case 2:
-                {
-                    a = true;
-                }
-                break;
-        }
-    }
-}
-```
-
-Example — behind a label, the statement keeps the label's line, and its embedded statement stands one level deeper than the label; an empty statement behind a label is the label's statement, not an embedded statement, and stays:
-
-```csharp
-class C
-{
-    void M(bool a)
-    {
-    W: while (a) a = false;
+    W: while (a) M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
     end: ;
     }
 }
@@ -1247,27 +1251,44 @@ class C
 ```csharp
 class C
 {
-    void M(bool a)
+    void M(bool a, int b)
     {
         W: while (a)
-            a = false;
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
         end: ;
     }
 }
 ```
 
-Example — the other side: a header that spans lines ends on its closing parenthesis, so `a--;` moves; an embedded statement below its header keeps its line; and a block body is FMT-BREAK-002's:
+Example — the other side: a header that spans lines ends on its closing parenthesis, so the body of the first loop moves; an embedded statement below its header keeps its line; and a body that gets braces is FMT-BREAK-002's:
 
 ```csharp
 class C
 {
-    void M(int a, bool b)
+    void M(bool a, int b)
     {
-        while (a > 0 &&
-            b) a--;
-        while (a > 1)
-        a--;
-        while (a > 2) { a--; }
+        while (a &&
+            b > 0) M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        while (a)
+        M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+
+        while (a) b--;
     }
 }
 ```
@@ -1275,72 +1296,66 @@ class C
 ```csharp
 class C
 {
-    void M(int a, bool b)
+    void M(bool a, int b)
     {
-        while (a > 0
-               && b)
-            a--;
+        while (a
+               && b > 0)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
 
-        while (a > 1)
-            a--;
+        while (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
 
-        while (a > 2)
+        while (a)
         {
-            a--;
+            b--;
         }
-    }
-}
-```
-
-Example — a `/** */` comment behind a header, and behind the embedded statement of a `do` (FMT-BREAK-074), stays on its line:
-
-```csharp
-class C
-{
-    void M(bool a)
-    {
-        while (a) /** c */ a = false;
-        do a = false; /** d */ while (a);
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M(bool a)
-    {
-        while (a) /** c */
-            a = false;
-
-        do
-            a = false; /** d */
-        while (a);
     }
 }
 ```
 
 ### FMT-BREAK-074 — The `while` of a `do` whose body is not a block starts its own line
 
-The `while` keyword of a `do` statement whose embedded statement is not a block MUST start its own line when it stands on the line on which the embedded statement ends. The line break MUST go in front of the `while` keyword, so a comment behind the embedded statement stays on that statement's line (FMT-BREAK-001). The `while` takes the column of its `do` (FMT-INDENT-004), also behind a label, where that is the label's column.
+The `while` keyword of a `do` statement whose embedded statement FMT-STRUCT-001 leaves without braces MUST start its own line when it stands on the line on which the embedded statement ends. The line break MUST go in front of the `while` keyword, so a comment behind the embedded statement stays on that statement's line (FMT-BREAK-001). The `while` takes the column of its `do` (FMT-INDENT-004), also behind a label, where that is the label's column.
 
 The conditions, each with both sides:
 
-- **Not a block.** Behind a block, FMT-BREAK-004 gives the `while` its own line.
-- **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own, as in `do` ⏎ `x = false; while (x);`. A `while` that already starts its line keeps it.
+- **Left without braces.** The embedded statement has a directive in front of it or holds a conditional group that ends behind it (FMT-STRUCT-003). Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
+- **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own. A `while` that already starts its line keeps it.
 
 Why: Once the body has a line of its own (FMT-BREAK-073), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-073.
 
-Example:
+Example — a body with a conditional group that ends behind the `do` statement, and bodies behind a directive, the last of them behind a label:
 
 ```csharp
 class C
 {
-    void M(bool a, bool x)
+    void M(bool a, int b)
     {
-        do x = false; while (x);
-        do x = false; /* d */ while (x);
-    D: do a = false; while (a);
+        do M(a,
+#if !X
+              b); while (a);
+#else
+              0); while (a);
+#endif
+
+        do
+#pragma warning disable CS0618
+            a = b > 3; /* d */ while (a);
+#pragma warning restore CS0618
+    D: do
+#pragma warning disable CS0618
+            a = b > 4; while (a);
+#pragma warning restore CS0618
     }
 }
 ```
@@ -1348,31 +1363,45 @@ class C
 ```csharp
 class C
 {
-    void M(bool a, bool x)
+    void M(bool a, int b)
     {
         do
-            x = false;
-        while (x);
-
-        do
-            x = false; /* d */
-        while (x);
-        D: do
-            a = false;
+            M(a,
+#if !X
+              b);
         while (a);
+#else
+              0); while (a);
+#endif
+
+        do
+#pragma warning disable CS0618
+            a = b > 3; /* d */
+        while (a);
+#pragma warning restore CS0618
+        D: do
+#pragma warning disable CS0618
+            a = b > 4;
+        while (a);
+#pragma warning restore CS0618
     }
 }
 ```
 
-Example — the other side: a `while` that already starts its line keeps it; the embedded statement still moves off the `do`'s line:
+Example — the other side: a `while` that already starts its line keeps it, and the `while` behind a body that gets braces is FMT-BREAK-004's:
 
 ```csharp
 class C
 {
     void M(int a)
     {
-        do a++;
+        do
+#pragma warning disable CS0618
+            a++;
+#pragma warning restore CS0618
         while (a < 4);
+
+        do a++; while (a < 5);
     }
 }
 ```
@@ -1383,8 +1412,16 @@ class C
     void M(int a)
     {
         do
+#pragma warning disable CS0618
             a++;
+#pragma warning restore CS0618
         while (a < 4);
+
+        do
+        {
+            a++;
+        }
+        while (a < 5);
     }
 }
 ```
