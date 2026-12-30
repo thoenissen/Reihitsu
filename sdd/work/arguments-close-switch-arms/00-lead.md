@@ -57,5 +57,5 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 
 ## State
 
-- Last step: spec author, amendments (04-spec-author.md, e228878); the change doc is accepted. Next: test implementer (05), then implementer (06), cleaner (07), spec checker (08), auditor (09), validator (10).
-- Audited SHA: none. Open worklist: none.
+- Last step: test implementer (05-test-implementer.md, 6a3eb70). Next: implementer (06), then cleaner (07), spec checker (08), auditor (09), validator (10).
+- Audited SHA: none. Open worklist: decision 3 (implementer; the deferred entry is deleted by the lead with the run's note).
