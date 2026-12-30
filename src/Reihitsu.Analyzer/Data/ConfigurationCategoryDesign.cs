@@ -32,6 +32,11 @@ internal class ConfigurationCategoryDesign
     /// </summary>
     public const string MaximumMethodComplexityPropertyName = "maximumMethodComplexity";
 
+    /// <summary>
+    /// Configuration property name: maximumTestMethodDataRows
+    /// </summary>
+    public const string MaximumTestMethodDataRowsPropertyName = "maximumTestMethodDataRows";
+
     #endregion // Constants
 
     #region Properties
@@ -60,6 +65,11 @@ internal class ConfigurationCategoryDesign
     /// Limit of the cognitive complexity of a member's body, or <see langword="null"/> when the setting has no valid value
     /// </summary>
     public int? MaximumMethodComplexity { get; set; }
+
+    /// <summary>
+    /// Limit of the data rows of a test method, or <see langword="null"/> when the setting has no valid value
+    /// </summary>
+    public int? MaximumTestMethodDataRows { get; set; }
 
     #endregion // Properties
 }

@@ -166,6 +166,20 @@ public sealed class RuleSeverityTests
         Assert.AreEqual("none", entries.GetValueOrDefault("RH8402"), true, "Severity of RH8402 in .editorconfig");
     }
 
+    /// <summary>
+    /// Verifies that the <c>.editorconfig</c> switches RH2010 off as long as the repository's own test methods exceed its
+    /// limit
+    /// </summary>
+    [TestMethod]
+    public void EditorConfigSwitchesOffRH2010()
+    {
+        // Act
+        var entries = LoadReihitsuEntries();
+
+        // Assert
+        Assert.AreEqual("none", entries.GetValueOrDefault("RH2010"), true, "Severity of RH2010 in .editorconfig");
+    }
+
     #endregion // Tests
 
     #region Methods

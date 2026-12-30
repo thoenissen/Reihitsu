@@ -261,6 +261,12 @@
   <data name="RH2009Title" xml:space="preserve">
     <value>Methods should not exceed the complexity limit.</value>
   </data>
+  <data name="RH2010MessageFormat" xml:space="preserve">
+    <value>This test method has {0} data rows, which exceeds the limit of {1}. Split the test method, or supply its cases with [{2}].</value>
+  </data>
+  <data name="RH2010Title" xml:space="preserve">
+    <value>Test methods should not exceed the data row limit.</value>
+  </data>
   <data name="RH3106MessageFormat" xml:space="preserve">
     <value>Unnecessary delegate parentheses should be removed.</value>
   </data>
