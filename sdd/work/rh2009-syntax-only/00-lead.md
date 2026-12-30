@@ -29,8 +29,12 @@ The maintainer took the recommended option of all four questions (2026-12-30). T
 | 1 | Intake | Ask the counting questions together with escalation 4, or after it through the spec author? | Together | The issue names both questions, and the outputs on `main` are known from the intake check, so the maintainer is stopped once | Only the time of asking changes | – |
 | 2 | Spec author | `this.Save(n)` in a local function `Save` | Scores 0, as on `main` | Answered pattern: the reason of answer 4 (can never be recursion, the declaration shows it) gives exactly this output. List it in the PR | Covered by answer 4 | 36baaf8 |
 | 3 | Spec author | Independence from types as a requirement of its own (RH2009-008) | Yes | It has its own reason and the Playground refers to it | Spec structure | 36baaf8 |
+| 4 | Skeptic | `(a && b) & (b && c)`, 6 to 5 in the change doc's table | Two sequences | The unchanged tree rule of RH2009-003: any other expression between two operators starts a new tree | An unchanged requirement gives exactly this output | 36baaf8 |
+| 5 | Skeptic, S1 | Playground notes on accessor bodies of a marked property, indexer, or event, a defect on `main` | Adjacent fix in this run, one test per failing row of `02-skeptic.md` | The run edits that counter and requirement; small | PLAY-021 on `main` already demands no notes | – |
+| 6 | Skeptic, S2 to S4 | Restate by the causes the skeptic names | Yes; S3 follows the answer to question 5 | Wording by cause, not by list | No output changes | – |
+| 7 | Skeptic | Amend the draft before the output questions, or after them in one pass? | After, in one pass with the answers, by a fresh spec author | Neither question depends on the amendment, and S3 depends on an answer | Order of work only | – |
 
-Open output questions, held for the batch after the skeptic: `this` written another way; `[GeneratedCode]` on one part of a `partial` method whose parts spell a type differently (both in `01-spec-author.md`).
+Open output questions, asked as 5 and 6 (`02-skeptic.md`, questions 1 and 2): unusual spellings of the member's own call; `[GeneratedCode]` on the bodiless part of a `partial` member.
 
 ## Follow-up candidates
 
@@ -38,4 +42,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Skeptic (02), then the batch of output questions, then the test implementer.
+Wait for answers 5 and 6. Then a fresh spec author: S1 to S4, the answers, `Status: Accepted`. Then the test implementer.
