@@ -51,4 +51,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Repair round 1 (handover 08): one finding, spec text of RH5110-006, to the spec author (09). Then the spec checker on the repair and the auditor. The cleaner is skipped in this round: the repair changes no C# file and no build file.
+Repair round 1 written (857f0d0, handover 09: one sentence of RH5110-006 moved; Markdown only since the cleaner's green Release build, so the cleaner is skipped). Now the spec checker on the repair (10) and the full audit (11), side by side. Then the validator (12).
