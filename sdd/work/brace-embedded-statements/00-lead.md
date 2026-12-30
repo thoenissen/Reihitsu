@@ -33,6 +33,7 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 | 3 | skeptic | RH3102's fix becomes available on empty loop bodies after formatting | One sentence in the change doc | A consequence a reader should know | RH3102-003 is unchanged, as behind `if` today | |
 | 4 | implementer | `PhaseLineBreakOwnershipTests.CommentBehindIfConditionInLoopBodyIsKeptInOneRun` pins the unbraced loop body | The test implementer changes it to the updated FMT-PIPE-026 example | The spec example shows the loop's braces | 1A decides the output | |
 | 5 | implementer | Six test files in the CLI and tooling tests are formatted besides `DefaultFileSystem.cs` | Accept | The repository's own sources follow the formatter; only braces are added | No visible surface | e74a000 |
+| 6 | spec checker | Which roles repeat after the two text findings | Spec author, then the spec checker on the repair and the first audit side by side; no second cleaner pass | The repair touches two Markdown lines, nothing to format or build | No output changes | |
 
 ## Follow-up candidates
 
@@ -40,5 +41,5 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 
 ## State
 
-- Last step: implementation (`06-implementer.md`, e74a000), one disputed test.
-- Next: test implementer for the disputed test (`07`), cleaner (`08`), spec checker (`09`), auditor (`10`), validator (`11`).
+- Last step: spec checker (`09-spec-checker.md`), two text findings: repair round 1.
+- Next: spec author fixes both (`10`), spec checker on the repair (`11`) and full audit (`12`) in parallel, then validator (`13`).
