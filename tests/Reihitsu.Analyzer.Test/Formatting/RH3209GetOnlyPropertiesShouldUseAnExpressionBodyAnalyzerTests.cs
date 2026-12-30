@@ -2310,6 +2310,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheMemberAndAMemberBehindItWithholdsFix(string endOfLine)
     {
@@ -2333,6 +2334,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheMemberAndAMemberInFrontOfItWithholdsFix(string endOfLine)
     {
@@ -2508,6 +2510,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineDocumentationOfAMemberBehindTheMemberWithholdsFix()
     {
@@ -2528,6 +2531,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineDocumentationOfTheMemberBehindAMemberWithholdsFix()
     {

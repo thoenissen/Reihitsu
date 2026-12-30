@@ -3708,6 +3708,55 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("void M<T>() {|RH5110:where|} T : class\n    {\n    } /** c\n        d */ int _a;")]
+    [DataRow("void M<T>() {|RH5110:where|} T : class\n    {\n    } /* c\n        d */ int _a;")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered where only the closing brace of the type stands behind the comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedInFrontOfACommentOnSeveralLinesAndTheClosingBrace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void N<T>() {|RH5110:where|} T : class
+                                  {
+                                  } /** c
+                                      d */ }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N<T>()
+                                           where T : class
+                                       {
+                                       } /** c
+                                           d */ }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -934,6 +934,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheIndexerAndAMemberBehindItWithholdsFix(string endOfLine)
     {
@@ -957,6 +958,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheIndexerAndAMemberInFrontOfItWithholdsFix(string endOfLine)
     {

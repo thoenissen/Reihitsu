@@ -3378,6 +3378,106 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class {|RH5412:D|} { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    class {|RH5412:D|} { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for types of a file and of a namespace that only a comment on several lines separates,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereACommentOnSeveralLinesSeparatesTypesOfAFileAndOfANamespace()
+    {
+        const string source = """
+                              class {|RH5412:E2|} { } /** c
+                                  d */ class A2 { int _a; }
+
+                              namespace N
+                              {
+                                  class {|RH5412:E3|} { } /** c
+                                      d */ class A3 { int _a; }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a type that only a comment on several lines separates from a top-level statement,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedBehindATopLevelStatementAndACommentOnSeveralLines()
+    {
+        const string source = """
+                              int x = 1; /* c
+                                  d */ [System.Obsolete]
+                              class {|RH5412:E1|} { }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine),
+                                           static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a type that only a comment on several lines separates from a namespace, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedBehindANamespaceAndACommentOnSeveralLines()
+    {
+        const string source = """
+                              namespace M
+                              {
+                              } /* c
+                                  d */ [System.Obsolete]
+                              class {|RH5412:E1|} { }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered behind a comment on several lines whose line starts with a token that belongs to no other
+    /// member of the list, under LF and CRLF
+    /// </summary>
+    /// <param name="front">Code in front of the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("namespace N;")]
+    [DataRow("using System;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedBehindATokenOfNoOtherMemberAndACommentOnSeveralLines(string front)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(front + " /* c\n    d */ [System.Obsolete]\nclass {|RH5412:E1|} { }",
+                                             front + " /* c\n    d */ [System.Obsolete]\n         class E1;",
+                                             endOfLine);
+        }
+    }
+
     #endregion // Tests
 
     #region Methods

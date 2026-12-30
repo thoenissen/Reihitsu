@@ -1417,6 +1417,119 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int _q\n        {|RH5113:;|} /** c\n        d */ int _a;")]
+    [DataRow("int _q\n        {|RH5113:;|} /** c\n        d */ /** e\n        f */ int _a;")]
+    [DataRow("int _a; int _q\n        {|RH5113:;|} /** c\n        d */ int _b;")]
+    [DataRow("int _a; /** c\n        d */ int _q\n        {|RH5113:;|}")]
+    [DataRow("int _a; /** c\n        d */ int _q\n        {|RH5113:;|} int _b;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    int _q\n        {|RH5113:;|}")]
+    [Requirement("RH5113-005")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered behind an opening brace, a comment that starts a line of its own, and a line break
+    /// behind the comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereTheMemberInFrontDoesNotShareTheLineOfTheComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              { /** a
+                                      b */ int _p
+                                      {|RH5113:;|}
+
+                                  int _a;
+                                  /** c
+                                      d */ int _q
+                                      {|RH5113:;|}
+
+                                  int _b; /** e
+                                      f */
+                                  int _r
+                                      {|RH5113:;|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   { /** a
+                                           b */ int _p;
+
+                                       int _a;
+                                       /** c
+                                           d */ int _q;
+
+                                       int _b; /** e
+                                           f */
+                                       int _r;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered where a line comment or a directive stands between the comment and the member behind
+    /// it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereALineCommentOrADirectiveEndsTheLineOfTheComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _q
+                                      {|RH5113:;|} /** c
+                                      d */ // e
+                                  int _b;
+
+                                  int _t
+                                      {|RH5113:;|} /** c
+                                      d */
+                              #pragma warning disable CS0169
+                                  int _e;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _q; /** c
+                                           d */ // e
+                                       int _b;
+
+                                       int _t; /** c
+                                           d */
+                                   #pragma warning disable CS0169
+                                       int _e;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

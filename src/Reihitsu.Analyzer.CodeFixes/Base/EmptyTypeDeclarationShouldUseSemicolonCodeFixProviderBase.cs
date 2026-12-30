@@ -281,6 +281,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
                 && HasRegionDirectiveInFrontOfSemicolon(typeDeclaration) == false
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsContainingClosingBraceAtLineStart(typeDeclaration) == false
                 && PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(sourceText, root, typeDeclaration) == false
+                && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(typeDeclaration) == false
                 && ReihitsuFormatter.FindUnsupportedSyntax(typeDeclaration) == null)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,
