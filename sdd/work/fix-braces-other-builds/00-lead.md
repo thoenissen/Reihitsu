@@ -28,9 +28,9 @@ Run on `main` (1facd33) with `scripts/apply-fix.sh`, LF and CRLF:
 | 3 | spec author | A requirement of its own (SHARED-BRACE-004) instead of a case in SHARED-BRACE-003 | Accepted | The reason differs: another build, not a body that cannot be wrapped as written | Spec structure only | c1a1269 |
 | 4 | spec author | SHARED-BRACE-004 refers to FMT-STRUCT-003; the SHARED-FIX-008 example goes without a replacement | Accepted | One statement of the rule; the example is stale | Spec text only | c1a1269 |
 | 5 | spec author (architecture finding) | The formatter and the brace fixes share the decision which body next to a conditional directive stays unbraced | Change the structure in this run: one owner in `Reihitsu.Core`, inside an existing type, used by the formatter transform and the code-fix base; no second copy, no new type | The narrow fix would itself add a copy. The code is moved, far below 100 added lines, so no escalation 9 | The formatter's output does not change | 58a05a5 |
-| 6 | skeptic | Amendments 1 to 3 of `02-skeptic.md` | All accepted. The SHARED-FIX-008 example is replaced by the RH7107 input, which revises the example half of decision 4; `NoFixIsOfferedForAnotherLineBreakInsideDisabledTextOfTheBody` (RH5406) is removed, because it no longer tests its own reason and RH7107 tests pin both sides | The skeptic ran the inputs | Spec text, change-doc completeness, and a test only; no output beyond row 2 | open |
-| 7 | implementer | `FixIsOfferedInFrontOfTheElifAndTheEndIfDirectiveOfTheOwnGroup` expects a fix where a further `#if` stands directly behind the group's `#endif` | The test is wrong and is corrected so that no further group stands directly behind the first one | SHARED-BRACE-004 (*Directly behind the body*, last sentence) and FMT-STRUCT-003 count that `#if`; a second test asserts it | The requirement gives exactly one output | open |
-| 8 | implementer | The shared check has no direct Core test | Add focused ones to the Core test project | The owner now exists and has two callers | Tests only | open |
+| 6 | skeptic | Amendments 1 to 3 of `02-skeptic.md` | All accepted. The SHARED-FIX-008 example is replaced by the RH7107 input, which revises the example half of decision 4; `NoFixIsOfferedForAnotherLineBreakInsideDisabledTextOfTheBody` (RH5406) is removed, because it no longer tests its own reason and RH7107 tests pin both sides | The skeptic ran the inputs | Spec text, change-doc completeness, and a test only; no output beyond row 2 | bde993b, 1208f37 |
+| 7 | implementer | `FixIsOfferedInFrontOfTheElifAndTheEndIfDirectiveOfTheOwnGroup` expects a fix where a further `#if` stands directly behind the group's `#endif` | The test is wrong and is corrected so that no further group stands directly behind the first one | SHARED-BRACE-004 (*Directly behind the body*, last sentence) and FMT-STRUCT-003 count that `#if`; a second test asserts it | The requirement gives exactly one output | db85b67 |
+| 8 | implementer | The shared check has no direct Core test | Add focused ones to the Core test project | The owner now exists and has two callers | Tests only | db85b67 |
 
 ## Follow-up candidates
 
@@ -38,4 +38,4 @@ None yet.
 
 ## State
 
-Done: 01 spec author, 02 skeptic (proceed), 03 spec amendment, 04 test implementer, 05 implementer (58a05a5; one test disputed, decision 7). Next step: test correction (06), then cleaner, spec checker, auditor, validator.
+Done: 01 to 06 (tests corrected, focused runs green). Next step: cleaner (07), spec checker (08), merge of main and Release build, auditor (09), validator (10).
