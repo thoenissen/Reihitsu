@@ -38,6 +38,15 @@ Batch 5; the maintainer answered "as recommended":
 
 - **1A** — a body stays unbraced, for every owner, when uncompiled code inside it, outside any inner `{ }`, contains a `;` or a `}`, whatever that code is. This replaces the condition of batch 3, 2A and batch 4, 2A: an uncompiled expression that contains a `}`, such as `new[] { 1 }` as an argument, keeps the body unbraced too; an argument without either character, such as `1`, still gets the braces around it.
 
+Batch 6 (audit finding 3, `20-auditor.md`); the maintainer chose **A**; C (escalation 10) is declined. One rule for every owner — loops, `using`, `lock`, `fixed`, `do`, `if`, and `else` — replaces the conditions on conditional groups and uncompiled code of batches 1 (3A), 2 (question 2), 3, and 5. A body stays unbraced when one of these holds:
+
+1. a directive stands between the header and the body (as before);
+2. an `#if`, `#elif`, `#else`, or `#endif` stands anywhere inside the body, an argument list or an inner `{ }` included;
+3. the body ends in an `if` without `else`, or in a `try`, and an `#if` follows directly behind it, whatever that `#if` contains;
+4. the body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of that `while` or inside the statement in front of it, because the `while` could belong to a `do` in another build.
+
+Together with batch 2, 1A (a documentation comment in a C# 10 interpolation) the list is complete. A body that ends in neither an `if` nor a `try` gets braces, also with an `#if` behind it. An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count (batch 4, 1A). Withdrawn: the argument example with `#if` inside a body (it now stays unbraced, for `if` and `else` too), and every reading of what uncompiled code contains.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -62,17 +71,9 @@ Batch 5; the maintainer answered "as recommended":
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
 
-## Open output questions
-
-Batch 6, from finding 3 of `20-auditor.md`:
-
-- 1A — one rule by the cause, for every owner, which replaces the conditions of batches 2, 3, 4, and 5 on conditional groups. A body stays unbraced when (i) an `#if`, `#elif`, `#else`, or `#endif` stands anywhere inside it, inner `{ }` and argument lists included; (ii) it ends in an `if` without `else` or in a `try`, and an `#if` stands between it and the next token, whatever the group holds; (iii) it is the empty statement of a `while`, and a conditional directive stands directly in front of the `while` or in the statement in front of it. The condition on a directive in front of the body stays, and so does batch 4, 1A (`#else` behind the body belongs to a group in front of it).
-- 1B — the present rule plus the auditor's checks 1 to 4; the argument and the inner block keep their braces.
-- 1C — escalation 10: declare a conditional directive inside an unbraced body unsupported, in a change of its own.
-
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
 - Repair round 1 audited on 26673064 (`20-auditor.md`): findings 1 and 2 closed, finding 3 (high, repeats the class of 1). Spec checker (`19`): the two tests of `RH5403StatementMustNotBeOnSingleLineDisabledTextTests` lack `[Requirement("FMT-PIPE-024")]`; it goes into the next test pass.
-- Next, after the answer to batch 6: spec author (`21`), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
+- Batch 6 answered (A). Next: spec author (`21`), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
