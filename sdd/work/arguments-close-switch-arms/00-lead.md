@@ -37,12 +37,19 @@ Batch 1 (questions 1 to 9 of 01-spec-author.md): the maintainer answered "as rec
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Amendment B: add an example with a directive between arms to RH5117-004 | Accepted | Every other gap has an example | Unchanged requirements give the output | |
+| 2 | Skeptic | Amendment C: RH5118-004 says a comment inside an argument never withholds the fix, which is false where a shared requirement withholds it | Accepted: state that it does not withhold the fix under this requirement, reference SHARED-FIX-010 and SHARED-FIX-017, add an example, drop the half on a comment behind the parenthesis | The formatter refuses such an argument | SHARED-FIX-010 and SHARED-FIX-017 are unchanged and decide it | |
+| 3 | Skeptic | Architecture finding: RH5118 would hold a third copy of the argument-list parts | Change the structure in this run: one owner in `ConstructPartsCodeFixUtilities`, used by RH5101, RH5102, and RH5118; delete or reduce the deferred entry `argument-list-parts-and-guard-copies.md` | The narrow fix would add a copy; the change is small and in the counterpart's component | RH5101 and RH5102 keep their output | |
+| 4 | Skeptic | The compliant example of thoenissen/Reihitsu#2145 has the braces in the column of `return` | Follow FMT-BREAK-008; the PR names the difference | RH5206 reports the issue's layout | Unchanged requirements decide it | |
+| 5 | Skeptic | RH5117 reports in a file with a syntax error, RH5118 does not | Keep as drafted | Each follows its neighbours, RH5206 and RH5114, and RH5106 | Such a file does not compile; no fix is offered; the neighbours' requirements set the behavior | |
+| 6 | Skeptic | Fix All of RH5117 is quadratic in the number of arms | Accept; add a sighting to `fix-all-uncached-construct-guard-cost.md` | 0.4 s for the largest corpus case, same as RH5303 | No output changes | |
 
 ## Follow-up candidates
 
-_None yet._
+- RH5101 and RH5102 withhold their fix for a comment inside an argument (03-skeptic.md, thoenissen/Reihitsu#2144); no damage, no corpus hit — `register`, unless the answer to question 10 asks for more.
+- Fix All cost of RH5117 (03-skeptic.md) — `register`, sighting in `fix-all-uncached-construct-guard-cost.md`.
 
 ## State
 
-- Last step: spec author, full draft (02-spec-author.md, 318b2a8). Next: skeptic (03-skeptic.md), then batch 2 with question 10 of 02-spec-author.md and whatever the skeptic adds, before the test implementer.
-- Audited SHA: none. Open worklist: none.
+- Last step: skeptic (03-skeptic.md). Batch 2 is asked in the chat: questions 10, 11, and 12 as labeled in 03-skeptic.md. Next: record the answers, then a fresh spec author writes amendments A, B, C and the answers and sets the change doc to `Accepted`; then the test implementer.
+- Audited SHA: none. Open worklist: amendments A (after question 11), B, C.
