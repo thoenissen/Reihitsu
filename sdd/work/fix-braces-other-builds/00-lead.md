@@ -36,4 +36,4 @@ None yet.
 
 ## State
 
-Done: 01 spec author, 02 skeptic (proceed), 03 spec amendment (bde993b, change doc Accepted). Next step: test implementer (04), then implementer (05, builds decision 5), cleaner, spec checker, auditor, validator.
+Done: 01 spec author, 02 skeptic (proceed), 03 spec amendment, 04 test implementer (1208f37, 36 red methods). Next step: implementer (05, builds decision 5), then cleaner, spec checker, auditor, validator.
