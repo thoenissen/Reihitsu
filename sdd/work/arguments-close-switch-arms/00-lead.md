@@ -44,5 +44,5 @@ _None yet._
 
 ## State
 
-- Last step: batch 1 answered. Next: spec author, full draft (02-spec-author.md), then the skeptic.
+- Last step: spec author, full draft (02-spec-author.md, 318b2a8). Next: skeptic (03-skeptic.md), then batch 2 with question 10 of 02-spec-author.md and whatever the skeptic adds, before the test implementer.
 - Audited SHA: none. Open worklist: none.
