@@ -50,6 +50,8 @@ Batch 5; the maintainer answered "as recommended":
 | 6 | spec checker | Which roles repeat after the two text findings | Spec author, then the spec checker on the repair and the first audit side by side; no second cleaner pass | The repair touches two Markdown lines, nothing to format or build | No output changes | |
 | 7 | repair 1, spec author | The brace condition of batch 4, 2A scans the parentheses of the disabled text | **Withdrawn, replaced by the answer to batch 5.** Replace it by a check without a scan of the text: disabled text that holds a `}` counts when the token behind the text starts a statement, an `else`, a `catch`, or a `finally`, or when the text stands between the parentheses of a statement's header | `sdd/policy.md` rules out parser-like rules over text for a rare class | Leaving a rare construct as written is local; every member the scan refused for safety stays refused. Listed in the PR | |
 | 8 | repair 1, spec author | An `#if` in the owner's header counts like one in front of the owner (batch 4, 1A) | Accept | The reason of 1A gives only this output | Answered pattern; listed in the PR | f7ae41b |
+| 9 | repair 1, test implementer | FMT-STRUCT-026 says its nested-`if` example holds with `#if DEBUG` behind it, which is now true only where that code is compiled | The spec author corrects the sentence | FMT-STRUCT-003 decides the braces | Batch 3, 1A decides the output | |
+| 10 | repair 1, test implementer | An uncompiled `else` behind the statement the RH5403 fix formats: known limit, or refused too | Refused too; the test stays | Braces there break the other build, a safety rail; the formatter already captures whether disabled text follows the target | Batch 3, 1A decides the output | |
 
 ## Follow-up candidates
 
