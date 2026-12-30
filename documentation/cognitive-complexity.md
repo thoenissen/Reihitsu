@@ -2,7 +2,7 @@
 
 Rule [RH2009](rules/RH2009.md) reports a method whose body is harder to follow than its limit allows. It measures how hard a body is to follow as its *cognitive complexity*: a score that adds points for every break in the straight flow of the code, and more points the deeper that break is nested. This page explains how the score is computed, construct by construct, with examples.
 
-To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code. The totals are the ones RH2009 computes in your project, also when the code uses types from other files or packages. The Playground does not know your project's settings, though: it leaves out code behind an `#if` whose symbol only your project defines, and it always compares with the default limit of 15.
+To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code. The totals are the ones RH2009 computes in your project, also when the code uses types from other files or packages. The Playground does not know your project's settings, though: it reads every `#if` with only the symbols that the code itself defines, so it can count another branch than your build compiles, and it always compares with the default limit of 15.
 
 ## What is scored
 
@@ -322,7 +322,7 @@ class LocalFunctions
 
 ## Recursion
 
-A method or local function that calls its own name adds 1, once, however many such calls it holds. A call counts when it has no receiver, `M(…)`, or the receiver `this`, `this.M(…)`. Only the name matters, so a call of another overload counts too. A call on anything else adds nothing: on another object, such as `Left.Depth()` in a tree node, on a type (`C.M(…)`), or on `base`. A method that implements an interface explicitly (`int IOrders.Find(int id)`) adds nothing for calls of `Find`, which can never reach it. A use of the method as a method group and a cycle through several methods (`A` calls `B`, `B` calls `A`) add nothing, and so do a constructor that creates an instance of its own type with `new`, an accessor that uses its own property or indexer, and an operator that uses itself.
+A method or local function that calls its own name adds 1, once, however many such calls it holds. A call counts when it has no receiver, `M(…)`, or the receiver `this`, `this.M(…)`; for a local function, only a call without a receiver counts. Parentheses, `!`, and `?.` make no difference, as in `this?.M(…)`, but a cast does: `((C)this).M(…)` adds nothing. Only the name matters, so a call of another overload counts too. A call on anything else adds nothing: on another object, such as `Left.Depth()` in a tree node, on a type (`C.M(…)`), or on `base`. A method that implements an interface explicitly (`int IOrders.Find(int id)`) adds nothing for calls of `Find`, which can never reach it. A use of the method as a method group and a cycle through several methods (`A` calls `B`, `B` calls `A`) add nothing, and so do a constructor that creates an instance of its own type with `new`, an accessor that uses its own property or indexer, and an operator that uses itself.
 
 ```csharp
 class Recursion

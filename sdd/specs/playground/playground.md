@@ -1029,9 +1029,9 @@ While the checkbox of PLAY-016 is ticked, the output pane MUST show no notes:
 
 - for input with a syntax error (PLAY-006);
 - for input marked as generated (PLAY-015);
-- on code that RH2009 does not judge because the compiler treats it as generated for its `[GeneratedCode]` attribute.
+- on code that RH2009 does not judge because the compiler treats it as generated for its `[GeneratedCode]` attribute, and therefore drops every diagnostic of RH2009 on it. That includes a member for which the analyzer computes a complexity before the compiler drops the diagnostic, such as an accessor of a marked property, indexer, or event, and a local function in that accessor. PLAY-022 names the marks that the page cannot see.
 
-`[GeneratedCode]` is the attribute `System.CodeDom.Compiler.GeneratedCodeAttribute` of .NET, however the code names it: through a `using` directive, by its full name, or by an alias. An attribute of another type with that name, and a `[GeneratedCode]` for which the code lacks the `using` directive, mark nothing, and the code under them MUST show its notes. Code marked with `[GeneratedCode]` that RH2009 judges all the same MUST show its notes. The page MUST take this from what RH2009 does, not from a definition of its own.
+`[GeneratedCode]` is the attribute `System.CodeDom.Compiler.GeneratedCodeAttribute` of .NET, however the code names it: through a `using` directive, by its full name, or by an alias. An attribute of another type with that name, and a `[GeneratedCode]` for which the code lacks the `using` directive, mark nothing, and the code under them MUST show its notes. Code marked with `[GeneratedCode]` that RH2009 judges all the same MUST show its notes. The page MUST take this from what becomes of a diagnostic of RH2009 on the member, not from a definition of its own.
 
 For input that the formatter leaves unchanged because it holds unsupported syntax (PLAY-008) or code hidden in another build configuration (PLAY-009), the output pane MUST show the notes of the unchanged code. The message box MUST be the same as without the checkbox.
 
@@ -1067,6 +1067,69 @@ Second: total 1 |     int Second(int value)
 ```
 
 A marked property or field has no notes either.
+
+Example — a mark on a property, an indexer, or an event covers its accessors and the local functions in them, also when it stands on the other part of a `partial` one; a mark on one accessor covers that accessor alone:
+
+```csharp
+using System;
+using System.CodeDom.Compiler;
+
+partial class C
+{
+    private int _value;
+    private Action _done;
+
+    [GeneratedCode("tool", "1.0")]
+    public int Block
+    {
+        get
+        {
+            return Positive(_value);
+
+            int Positive(int value)
+            {
+                return value > 0 ? value : 0;
+            }
+        }
+        set => _value = value;
+    }
+
+    [GeneratedCode("tool", "1.0")]
+    public int this[int index]
+    {
+        get => index > 0 ? _value : 0;
+        set => _value = value;
+    }
+
+    [GeneratedCode("tool", "1.0")]
+    public event Action Done
+    {
+        add => _done += value;
+        remove => _done -= value;
+    }
+
+    [GeneratedCode("tool", "1.0")]
+    public partial int Split { get; set; }
+
+    public int Half
+    {
+        [GeneratedCode("tool", "1.0")]
+        get => _value > 0 ? 1 : 0;
+        set => _value = value;
+    }
+}
+
+partial class C
+{
+    public partial int Split
+    {
+        get => _value > 0 ? 1 : 0;
+        set => _value = value;
+    }
+}
+```
+
+The only note is `set: total 0`, on the line of the `set` accessor of `Half`. Without `Half`, the page shows no notes and the line "This code has no member that RH2009 scores."
 
 Example — the attribute goes by the type it names; the code the output shows holds no `using System.CodeDom.Compiler;`:
 
@@ -1188,11 +1251,11 @@ shows no notes, and the line "This code has no member that RH2009 scores." So do
 
 The increments and totals MUST be those that RH2009 computes (RH2009-003) for the code the output shows, parsed with the options of PLAY-005. They follow from that code alone (RH2009-008), so they MUST be the same whether or not the code uses types, `using` directives, or parts of a type that it does not hold. The page MUST NOT load anything in order to show them, and MUST NOT say that a type is unknown.
 
-What a project adds to its code can still make RH2009 decide otherwise than the page shows, in three places:
+What a project adds to its code can still make RH2009 decide otherwise than the page shows:
 
-- **Preprocessor symbols.** The page defines none, so code that `#if NET` holds counts as absent.
-- **The limit.** The page compares a total with the default limit (PLAY-020), whatever the project's `reihitsu.json` sets.
-- **Which code is generated.** The page sees neither the project's file names and `generated_code` settings nor a declaration outside the code: another part of a type marked with `[GeneratedCode]`, or a global `using` that makes `[GeneratedCode]` known. Of the types of .NET it knows only the attribute and those that have a C# keyword, such as `int`. A `partial` method, property, or indexer whose defining part alone is marked is not judged as long as the compiler matches its two parts; where the parts write another .NET type in two ways, `System.Collections.Generic.List<int>` and `List<int>`, the page cannot match them and shows the notes of the implementing part.
+- **Preprocessor symbols.** The page reads every `#if` with no symbol but those that the code itself defines. A project that defines further symbols compiles other branches: code that `#if NET` holds counts as absent on the page, and code behind its `#else` counts.
+- **The configuration.** The page compares a total with the default limit (PLAY-020), whatever the project's `reihitsu.json` sets, and does not know when the project switches RH2009 off.
+- **Which code is generated.** The page sees neither the project's file names and `generated_code` settings nor a declaration outside the code: another part of a type marked with `[GeneratedCode]`, or a global `using` that makes `[GeneratedCode]` known. Of the types of .NET it knows only the attribute and those that have a C# keyword, such as `int`. This matters for a `partial` member whose part without a body alone is marked: the mark covers the part with the body when the compiler matches the two parts, and it matches them by the types of their parameters. Where the parts write the type of a parameter in two ways, and the page cannot see that both name one type, as for `System.Collections.Generic.List<int>` and `List<int>`, the page MUST show the notes of the part with the body. How the parts write a return type or the type of a property makes no difference, and neither does an alias that the code declares for the full name.
 
 Why: The notes explain RH2009's number, so they have to show that number. The count needs only the code that is pasted, so the page has it at once, without a download that a visitor waits for, and without a doubt about names from other files.
 
@@ -1238,14 +1301,33 @@ Find: total 0  |     int Find(int id)
 
 RH2009 computes the same totals in a project that declares `Order`.
 
-Example — a preprocessor symbol; `M` has the total 0 on the page, and 1 in a project that defines `NET`, as one for .NET does:
+Example — preprocessor symbols; on the page, `M` has the total 1 with the note `+1 while`, and `N`, whose symbol the code defines, has 1 with `+1 if`. In a project that defines `NET`, as one for .NET does, RH2009 counts the `if` of `M` instead of the `while`:
 
 ```csharp
+#define LOCAL
+
 class C
 {
     int M(int value)
     {
 #if NET
+        if (value > 0)
+        {
+            return 1;
+        }
+#else
+        while (value > 0)
+        {
+            value--;
+        }
+#endif
+
+        return 0;
+    }
+
+    int N(int value)
+    {
+#if LOCAL
         if (value > 0)
         {
             return 1;
@@ -1257,7 +1339,7 @@ class C
 }
 ```
 
-Example — a `partial` method whose defining part alone is marked:
+Example — `partial` members whose part without a body alone is marked:
 
 ```csharp
 using System.CodeDom.Compiler;
@@ -1266,14 +1348,29 @@ using System.Collections.Generic;
 partial class C
 {
     [GeneratedCode("tool", "1.0")]
+    public partial C(System.Collections.Generic.List<int> values);
+
+    [GeneratedCode("tool", "1.0")]
+    public partial int this[System.Collections.Generic.List<int> values] { get; }
+
+    [GeneratedCode("tool", "1.0")]
     public partial int Same(List<int> values);
 
     [GeneratedCode("tool", "1.0")]
     public partial int Other(System.Collections.Generic.List<int> values);
+
+    [GeneratedCode("tool", "1.0")]
+    public partial System.Collections.Generic.List<int> Result(int value);
 }
 
 partial class C
 {
+    public partial C(List<int> values)
+    {
+    }
+
+    public partial int this[List<int> values] => values == null ? 0 : 1;
+
     public partial int Same(List<int> values)
     {
         return values == null ? 0 : 1;
@@ -1283,10 +1380,24 @@ partial class C
     {
         return values == null ? 0 : 1;
     }
+
+    public partial List<int> Result(int value)
+    {
+        return value > 0 ? new List<int>() : null;
+    }
 }
 ```
 
-`Same` has no notes, as RH2009 does not judge it. `Other` shows `Other: total 1` and `+1 ?:`, although RH2009 does not judge it in a project.
+The lines that carry notes; RH2009 judges none of these members in a project:
+
+```text
+C: total 0           |     public partial C(List<int> values)
+this: total 1, +1 ?: |     public partial int this[List<int> values] => values == null ? 0 : 1;
+Other: total 1       |     public partial int Other(List<int> values)
++1 ?:                |         return values == null ? 0 : 1;
+```
+
+`Same` and `Result` have no notes: the parts of `Same` write the type of the parameter alike, and those of `Result` differ in the return type alone. With `get` and `set` accessors in place of the `=>`, the indexer shows the notes of its accessors.
 
 ### PLAY-023 — The .NET types are downloaded when they are first needed
 
