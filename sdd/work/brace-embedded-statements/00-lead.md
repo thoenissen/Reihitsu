@@ -23,6 +23,9 @@ Batch 1 (questions and options in `01-spec-author.md`); the maintainer answered 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Which bodies the code fixes brace (change doc item 8) is a wrong list | State item 8 by its cause (the fix lays the code out as formatting does, FMT-PIPE-035), IDs as examples, RH5102 as second example (skeptic, internal choice 2) | Six fixes observed bracing `if` bodies contrary to the list | FMT-PIPE-035 is unchanged and demands the output; bodies follow 1A to 3A | |
+| 2 | skeptic | `/** d */` example of `do` deleted without a successor | Add it to FMT-STRUCT-002 (skeptic, internal choice 3) | A test pins the shape | FMT-STRUCT-002 and 3A decide the output | |
+| 3 | skeptic | RH3102's fix becomes available on empty loop bodies after formatting | One sentence in the change doc | A consequence a reader should know | RH3102-003 is unchanged, as behind `if` today | |
 
 ## Follow-up candidates
 
@@ -30,8 +33,12 @@ _None yet._
 
 ## Open output questions
 
-- For batch 2: change doc item 7 (C# 10 and earlier, a body in a non-verbatim interpolation that holds a documentation comment stays unbraced). Answer 3A gave a complete list of two cases, so this third one is asked, not read into the answer.
+Batch 2, asked with the labels of `03-skeptic.md`:
+
+- 1 (A/B) — documentation comment in a C# 10 `$"..."` interpolation (change doc item 7); B is escalation 10.
+- 2 — a conditional group that starts in the header and ends inside the body stays unbraced (confirmation, no second output compiles). Asked because 3A was put as a complete list.
 
 ## State
 
-- Last step: full draft (`02-spec-author.md`, c1284233). Next: skeptic (`03-skeptic.md`), then batch 2.
+- Last step: skeptic (`03-skeptic.md`), batch 2 asked, waiting for the answer.
+- Next: a fresh spec author amends the draft in one pass (answers, decisions 1 to 3, the conditional-group boundary by its cause), `04-spec-author.md`; then the test implementer, which reads the skeptic's untested cells.
