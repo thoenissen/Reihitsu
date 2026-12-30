@@ -22,6 +22,18 @@ First batch, asked in the form of 01-spec-author.md, *Output questions*. The mai
 
 The message also named, without a question, the cases 01-spec-author.md lists as settled and the withheld fix inside an initializer (decision 2); the maintainer raised no objection.
 
+Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.md). The first answer's numbering was unclear and was asked back; the maintainer confirmed this reading:
+
+1. **1A** — the new *How to fix it* text on the twelve rule pages.
+2. **2A** — a list behind a namespace's `{` or `}` and behind a top-level statement is reported and fixed.
+3. **3B, against the recommendation** — a list behind an empty statement is reported and fixed too, in every place the question listed; all these lists should be reported, and the formatter is adjusted to match. The list behind a `goto` label stays unreported (first batch).
+4. **Formatter, option A (recommended)** — everything behind an empty statement starts its own line, in a block, in a `case` section, and in top-level code, there also a type (`; class C`). An empty statement behind another statement stays on that statement's line (`i++;;`). Shown outputs, before -> after (the first token behind the `;` goes to the next line, no blank line added):
+   - `; [A]` + line break + `void L()` -> `;` / `[A]` / `void L()`
+   - `; void Q()` -> `;` / `void Q()`
+   - `; i++;` -> `;` / `i++;`
+   - `i++; ;` -> `i++;;` (unchanged from today)
+   The formatter change is made in this run and PR.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -32,10 +44,11 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 | 4 | skeptic | Scope of SHARED-ATTR-033 (finding 3) | Inside an initializer or anonymous object, withhold the fix for every list of a declaration whose first token stands behind code on its line | Refusal by the cause; same reason, no more cost | Rare input class, withheld by *Code-fix coverage*; name it under the PR's review notes | |
 | 5 | skeptic | Architecture finding: SHARED-ATTR-032 and SHARED-ATTR-026 both decide the gap in front of a member's list | One owner per gap, in this run: SHARED-ATTR-032 owns the gap in front of the list, SHARED-ATTR-026 the gap behind the declaration, and SHARED-FIX-007 alone says which side a comment stays on; the code follows the same ownership | The run introduces the second statement; both components are the ones it changes | Same outputs either way; a growth above about 100 production lines or a new type is reported back first | |
 | 6 | lead | When to write the skeptic's amendment | After the second batch, in one pass with its answers | Questions 2 and 3 change the same requirement; amending twice would rewrite it twice | Order of work only; the message names what the amendment adds | |
+| 7 | lead | Does the amendment need a second skeptic pass? | Yes, on the formatter part and the empty statement only | The first pass never saw a formatter change | Order of work only | |
 
 ## Follow-up candidates
 
-- The formatter leaves a type on the line of an empty top-level statement, against FMT-BREAK-007 (03-skeptic.md) — `register`: no damage, no corpus hit.
+- The formatter leaves a type on the line of an empty top-level statement, against FMT-BREAK-007 (03-skeptic.md) — taken into the run by the maintainer's answer 4 of the second batch; no follow-up.
 - `squad/deferred/rh5517-attributed-enum-member-behind-another.md`: its *Output today* becomes stale with this change (02-spec-author.md) — `register`; the lead updates the entry in the note's commit.
 
 ## For the PR review notes
@@ -45,4 +58,4 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 
 ## State
 
-Second batch: the maintainer answered "2A, 3A, 4: they should all be reported; the formatter may have to be adjusted". The batch had no question 4, and 3A does not report all, so the numbering is unclear (most likely shifted by one: page text A, namespace and top-level statement A, empty statement B with a formatter change). Asked back to confirm that reading, together with the formatter's scope behind an empty statement: A = every statement or type behind an empty statement starts its line (recommended), B = only a declaration with an attribute list. Waiting. Next: record the answers, then a fresh spec author for the amendment (answers, decisions 3 to 5, the change doc's *Why*, FMT-BREAK-006/007/035 and SHARED-DIAG-010 where the answer reaches them).
+Last step finished: second batch answered. Next: fresh spec author for the amendment (04-spec-author.md), then a fresh skeptic on the formatter part (05-skeptic.md), then the test implementer.
