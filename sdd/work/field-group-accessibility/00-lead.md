@@ -16,7 +16,13 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (2026-12-30), every question of `01-spec-author.md` answered as recommended:
+
+- 1A — a change of accessibility between two fields of one kind starts a new group; gaps with a comment or a directive are laid out as between two kinds today, as the second input of question 1 shows.
+- 2A — it applies to all five kinds: constants, static fields, instance fields, instance field-like events, static field-like events.
+- 3A — each of the six accessibilities is its own group.
+- 4A — a declaration without an accessibility modifier counts with the accessibility C# gives it: `private` in a class or struct, `public` in an interface.
+- 5A — `readonly` starts no group, nor does any other modifier.
 
 ## Decisions taken
 
@@ -32,4 +38,4 @@ _None yet._
 
 ## State
 
-Waiting for the maintainer: batch 1, the five output questions of `01-spec-author.md`, with its option labels. Then: continue or respawn the spec author with the answers for the full draft; on 1B, close the draft PR and end the run.
+Batch 1 answered. Next: spec author writes the change doc and the spec diff on the answers, then the skeptic.
