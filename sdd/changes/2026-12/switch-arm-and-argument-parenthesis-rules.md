@@ -152,6 +152,48 @@ class A : Attribute
 
 The list of the constructs is complete: the argument list of a call, of `new C(…)` and `new(…)`, of `: this(…)` and `: base(…)`, of the base type of a primary constructor, of `with(…)` in a collection expression, and of an attribute.
 
+### RH5118 — a file with a syntax error
+
+Nothing is reported by RH5118 while the file holds a syntax error, wherever the error is:
+
+```csharp
+class C
+{
+    int _broken = ;
+
+    void N()
+    {
+        M(
+            1, 2
+            );
+    }
+
+    void M(params int[] values)
+    {
+    }
+}
+```
+
+Once the error is corrected, the parenthesis is reported and the fix is offered:
+
+```csharp
+class C
+{
+    int _broken = 0;
+
+    void N()
+    {
+        M(
+            1, 2
+            {|RH5118:)|};
+    }
+
+    void M(params int[] values)
+    {
+    }
+}
+```
+
 ### RH5118 — what the fix writes
 
 Input:
@@ -407,6 +449,10 @@ The maintainer decided that the formatter keeps supporting an argument list with
 
 The maintainer decided that RH5118 covers an attribute's argument list as well: the mistake, the text, and the correction are the same, and a new rule can name both constructs from the start, where P11 keeps an existing rule from being widened. An empty list and a last argument over several lines are reported too, as the rule for parameter lists reports an empty list and the formatter moves the parenthesis in both cases. A parenthesis that a comment holds on its line is not reported.
 
+### RH5118 reports nothing in a file with a syntax error
+
+The maintainer decided that RH5118 does not report in such a file until the error is gone, as RH5106 does not (SHARED-JOIN-002): both rules depend on where the parser ended the list.
+
 ### RH5106 says "parameter"
 
 The maintainer decided it: the rule covers parameters, and RH5118 would otherwise have nearly the same text. The type names of the rule stay, since nobody outside the repository sees them.
@@ -425,3 +471,4 @@ The maintainer confirmed the texts in the table above, the severity Warning, and
 - **Withhold the RH5118 fix for a comment anywhere in the list, as RH5101 and RH5102 do** — rejected: a comment in the body of a lambda is common code and stays with the argument.
 - **Declare a comment in front of the closing parenthesis unsupported** — rejected: it would delete one check of the formatter and one exception of RH5118, and refuse whole files for common code.
 - **Move only the closing parenthesis** — rejected: the arguments would keep columns that RH5203 reports.
+- **Report the closing parenthesis in a file with a syntax error without a fix, as RH5101 reports the first argument** — rejected: the error can make the parser end the list at the wrong token.
