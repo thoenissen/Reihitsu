@@ -209,6 +209,7 @@ internal static class ComplexitySamples
                                     {
                                         private int _count;
                                         private int _step = 2;
+
                                         public Func<int, int> Next = value =>
                                                                      {
                                                                          if (value > 0)
