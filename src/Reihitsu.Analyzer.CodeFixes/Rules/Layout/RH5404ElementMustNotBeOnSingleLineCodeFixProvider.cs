@@ -100,9 +100,11 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
             {
                 // No fix is offered for a declaration with a comment, a directive, or disabled text between its closing brace
                 // and its own semicolon: a fix that removed the semicolon would leave that trivia behind the declaration, outside
-                // the code the fix formats (RH5404-004).
+                // the code the fix formats (RH5404-004). Nor is one offered where a multi-line comment joins the declaration to
+                // another member (SHARED-FIX-020).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
+                    && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(declaration) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

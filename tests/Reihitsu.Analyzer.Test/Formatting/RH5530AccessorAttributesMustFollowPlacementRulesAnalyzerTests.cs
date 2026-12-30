@@ -1373,6 +1373,51 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix stays offered for an accessor, which is no member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAnAccessorBehindACommentOnSeveralLines(string endOfLine)
+    {
+        const string source = """
+                              using System;
+                              using System.Diagnostics;
+
+                              class C
+                              {
+                                  int P
+                                  {
+                                      get => 1; /* e
+                                          f */ [Obsolete]
+                                      {|RH5530:[DebuggerHidden]|} set { }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+                                   using System.Diagnostics;
+
+                                   class C
+                                   {
+                                       int P
+                                       {
+                                           get => 1; /* e
+                                               f */ [Obsolete]
+                                           [DebuggerHidden]
+                                           set { }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

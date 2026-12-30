@@ -434,6 +434,24 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5507:[System.Obsolete]|} struct D { int _x; } /** c\n        d */ int _a;")]
+    [DataRow("{|RH5507:[System.Obsolete]|} struct D\n    {\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5507:[System.Obsolete]|} struct D { int _x; }")]
+    [DataRow("int _a; /* c\n        d */ [System.CLSCompliant(false)]\n    {|RH5507:[System.Obsolete]|} struct D { int _x; }")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

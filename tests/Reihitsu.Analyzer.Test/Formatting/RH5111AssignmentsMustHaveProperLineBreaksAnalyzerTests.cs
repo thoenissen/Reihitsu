@@ -3149,6 +3149,54 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5111:public int Q { get; } =\n        1;|} /** c\n        d */ int _a;")]
+    [DataRow("{|RH5111:public int Q { get; }\n        = System.Math.Max(1,\n                          2);|} /* c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ {|RH5111:[System.Obsolete]\n    public int Q { get; } =\n        1;|}")]
+    [Requirement("RH5111-005")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for a variable declarator of a field, which keeps the members on their lines, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAFieldInFrontOfACommentOnSeveralLinesAndAnotherField(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int {|RH5111:_q =
+                                      1|}; /** c
+                                      d */ int _a;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _q = 1; /** c
+                                           d */ int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

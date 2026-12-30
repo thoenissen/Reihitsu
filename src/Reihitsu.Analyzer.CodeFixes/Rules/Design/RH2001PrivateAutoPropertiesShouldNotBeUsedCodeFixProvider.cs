@@ -845,6 +845,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
             if (root.FindNode(diagnostic.Location.SourceSpan) is PropertyDeclarationSyntax node
                 && TryCreateFieldDeclaration(node, out var fieldDeclaration)
                 && ReihitsuFormatter.FindUnsupportedSyntax(fieldDeclaration) == null
+                && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(node) == false
                 && HasFieldNameCollision(semanticModel, node) == false
                 && semanticModel?.GetDeclaredSymbol(node, context.CancellationToken) is { } symbol
                 && HasValueSafeFieldType(symbol.Type)

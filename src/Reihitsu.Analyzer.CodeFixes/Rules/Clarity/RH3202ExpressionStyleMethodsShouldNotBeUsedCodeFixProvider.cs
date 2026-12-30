@@ -76,11 +76,13 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider : Reihit
                                             .FirstAncestorOrSelf<MethodDeclarationSyntax>();
 
                 // The formatter keeps the expression body of an async method whose task type it cannot see, so a fix that
-                // delegates to it would change nothing there, and the new braces must not split a directive pair
+                // delegates to it would change nothing there, the fix could not separate the method from another member
+                // across a multi-line comment (SHARED-FIX-020), and the new braces must not split a directive pair
                 // (SHARED-BODY-005); the method stays reported without a fix
                 if (methodDeclaration != null
                     && ExpressionBodiedTransformUtilities.RequiresAsyncExpressionBodyPreservation(methodDeclaration) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(methodDeclaration) == null
+                    && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(methodDeclaration) == false
                     && ExpressionBodyCodeFixUtilities.BracesWouldSplitDirectivePair(root, methodDeclaration) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3202Title,

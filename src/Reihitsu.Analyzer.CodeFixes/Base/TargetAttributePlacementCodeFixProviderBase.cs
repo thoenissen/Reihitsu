@@ -138,6 +138,34 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether only a multi-line comment separates the member that carries the attribute list from another member
+    /// in a gap in which the separate-line fix would break the line (SHARED-FIX-020). For the first list of an enum member,
+    /// that includes the gap behind the comma in front of the member (SHARED-ATTR-032); the fix never separates an enum
+    /// member from the one behind it. A declaration that is no member, such as a local function or an accessor, has no such gap
+    /// </summary>
+    /// <param name="attributeList">Attribute list the fix places</param>
+    /// <returns><see langword="true"/> when the fix could not separate the member from the other one</returns>
+    private static bool SharesLineAcrossMultiLineComment(AttributeListSyntax attributeList)
+    {
+        if (attributeList.Parent is not MemberDeclarationSyntax member)
+        {
+            return false;
+        }
+
+        if (BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member))
+        {
+            return true;
+        }
+
+        var tokenBefore = attributeList.OpenBracketToken.GetPreviousToken();
+
+        return member is EnumMemberDeclarationSyntax
+               && attributeList.SpanStart == member.SpanStart
+               && tokenBefore.IsKind(SyntaxKind.CommaToken)
+               && BlankLineCodeFixUtilities.IsMultiLineCommentGap(tokenBefore, attributeList.OpenBracketToken);
+    }
+
+    /// <summary>
     /// Creates the trailing trivia of the placed list's closing bracket: a line break and the indentation of the
     /// declaration for a separate line, or one space for the line of the token behind the list
     /// </summary>
@@ -331,6 +359,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         return (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
                && (TryGetGapInFrontToBreak(attributeList, analyzer, out var tokenBefore, out var firstToken) == false
                    || HoldsSkippedText(tokenBefore, firstToken) == false)
+               && SharesLineAcrossMultiLineComment(attributeList) == false
                && HasUnknownDeclarationColumn(attributeList) == false
                && HasUnusableEnclosingScope(attributeList) == false;
     }
