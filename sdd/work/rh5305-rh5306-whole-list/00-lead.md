@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** wait for the answers to batch 4; then repair round 1: spec author for findings 1 to 3 of 09-spec-checker.md in one worklist (finding 2: state the one-line layout inside a tuple, FMT-BREAK-100, and check the list pattern there), code and test owners if 4.1 changes the output; cleaner, spec checker, auditor, validator.
+- **Next step:** repair round 1: spec author (10) for findings 1 to 3 of 09-spec-checker.md; no code or test changes; then spec checker (11), auditor (12), validator (13).
 
 ## Intake check (main at d5716cb)
 
@@ -41,7 +41,7 @@ RH5305 on the same comment shapes: reported. Its fix is offered for a comment on
    3. An element behind a comma that starts the line, and `]` behind an element also in the column of `[`: reported, fix offered.
    4. A comment behind `]` whose line the fix does not change: reported, fix offered. Where the fix would change that line: no fix.
    5. A comma alone on its line: reported, fix offered.
-4. Batch before the auditor. Open.
+4. Batch before the auditor. Answered "as recommended", A for both: 4.1 the fix is withheld whether the rule that reports the comment is on or off; 4.2 both rule pages name the indentation as the branch has it.
    1. Is the fix withheld when the rule that forbids the comment is turned off? (`main`: offered; the branch withholds.)
    2. The indentation phrase in both rule pages.
 
