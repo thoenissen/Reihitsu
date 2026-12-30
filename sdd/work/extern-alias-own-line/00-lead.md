@@ -11,7 +11,7 @@
 
 Batch 1 (questions of `01-spec-author.md`): the maintainer took the recommended option for all three.
 
-- 1A: a directive behind another extern alias directive or behind `namespace N;` is reported; one behind a namespace's opening brace is not. The fix writes the line break and no blank line, with the indentation of the line it splits.
+- 1A: a directive behind another extern alias directive or behind `namespace N;` is reported; one behind a namespace's opening brace is not. The fix writes the line break and no blank line, as the RH5114 fix does for using directives. The posted question did not name the source of the indentation; where the split line and the block's first line are indented differently, the output is still open (batch 2).
 - 2A: with a comment between the directives on one line, reported without a fix; with a line break inside the comment, not reported.
 - 3A: code behind the directive, such as a class, does not make the directive reported.
 
@@ -24,6 +24,11 @@ Batch 1 (questions of `01-spec-author.md`): the maintainer took the recommended 
 
 None yet.
 
+## Open for batch 2 (before the test implementer)
+
+- Texts and severity of RH5119 (`02-spec-author.md`, question 1).
+- Indentation of the moved directive when the split line is indented differently from the block's first directive line: that of the split line (as drafted) or that of the first directive's line (SHARED-USING-010, RH5114).
+
 ## Next step
 
-Spec author: full draft (continued). Then the skeptic.
+Skeptic running (`03-skeptic.md`). Then batch 2, then the spec author's amendments and `Status: Accepted`.
