@@ -37,4 +37,4 @@ None (the local/label case joined the run, decision 3).
 
 ## State
 
-Spec amended and change doc Accepted (fcbbd8b). Next: test implementer, then implementer (who also updates the `SwitchCaseBracePhase` row in `sdd/formatter-architecture.md`).
+Tests written, 23 fail as expected. Next: implementer, who also shares the check of decision 4 and updates the `SwitchCaseBracePhase` row in `sdd/formatter-architecture.md`.
