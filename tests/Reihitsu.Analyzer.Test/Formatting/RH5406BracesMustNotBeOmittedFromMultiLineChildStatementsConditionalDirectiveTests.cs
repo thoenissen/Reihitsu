@@ -632,6 +632,8 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsConditional
                                       M(b, b);
                               #endif
 
+                                      M(a, b);
+
                               #if !X
                                       if (b)
                                           {|RH5406:while (a)
@@ -656,6 +658,8 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsConditional
                                    #elif Y
                                            M(b, b);
                                    #endif
+
+                                           M(a, b);
 
                                    #if !X
                                            if (b)
