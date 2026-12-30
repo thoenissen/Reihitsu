@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -50,22 +51,22 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
-    /// <param name="placementMode">Placement mode</param>
+    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document,
                                                           AttributeListSyntax attributeList,
-                                                          TargetAttributePlacementMode placementMode,
+                                                          TargetAttributePlacementAnalyzerBase analyzer,
                                                           CancellationToken cancellationToken)
     {
         var listAnnotation = new SyntaxAnnotation();
         var placedDocument = await PlaceAttributeListAsync(document,
                                                            attributeList,
-                                                           placementMode,
+                                                           analyzer,
                                                            listAnnotation,
                                                            cancellationToken).ConfigureAwait(false);
 
-        if (placementMode != TargetAttributePlacementMode.SeparateLine
+        if (analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine
             || attributeList.Parent is not MemberDeclarationSyntax)
         {
             return placedDocument;
@@ -83,25 +84,22 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Places the attribute list on a line of its own or on the line of the token behind it
+    /// Places the attribute list on a line of its own or on the line of the token behind it. Only a gap that breaks the rule
+    /// is rewritten: the one behind the list, the one between the list and the directive in front of it, or both
+    /// (SHARED-ATTR-032)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
-    /// <param name="placementMode">Placement mode</param>
+    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
     /// <param name="listAnnotation">The annotation the closing bracket of the placed list carries in the result</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
     private static async Task<Document> PlaceAttributeListAsync(Document document,
                                                                 AttributeListSyntax attributeList,
-                                                                TargetAttributePlacementMode placementMode,
+                                                                TargetAttributePlacementAnalyzerBase analyzer,
                                                                 SyntaxAnnotation listAnnotation,
                                                                 CancellationToken cancellationToken)
     {
-        if (AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
-        {
-            return document;
-        }
-
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         if (root == null)
@@ -109,16 +107,28 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return document;
         }
 
-        var closeBracket = attributeList.CloseBracketToken;
-        var updatedCloseBracket = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root, attributeList, placementMode))
-                                              .WithAdditionalAnnotations(listAnnotation);
-        var updatedTokenAfter = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
-        var updatedRoot = root.ReplaceTokens([closeBracket, tokenAfter],
-                                             (original, _) => original == closeBracket
-                                                                  ? updatedCloseBracket
-                                                                  : updatedTokenAfter);
+        var updatedTokens = new Dictionary<SyntaxToken, SyntaxToken>();
 
-        return document.WithSyntaxRoot(updatedRoot);
+        if (analyzer.HasViolationBehindList(attributeList, out var tokenAfter))
+        {
+            var closeBracket = attributeList.CloseBracketToken;
+
+            updatedTokens[closeBracket] = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root,
+                                                                                                           attributeList,
+                                                                                                           analyzer.PlacementMode))
+                                                      .WithAdditionalAnnotations(listAnnotation);
+            updatedTokens[tokenAfter] = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        }
+
+        if (analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon))
+        {
+            var openBracket = attributeList.OpenBracketToken;
+
+            updatedTokens[directiveSemicolon] = directiveSemicolon.WithTrailingTrivia(SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root)));
+            updatedTokens[openBracket] = openBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        }
+
+        return document.WithSyntaxRoot(root.ReplaceTokens(updatedTokens.Keys, (original, _) => updatedTokens[original]));
     }
 
     /// <summary>
@@ -236,45 +246,60 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether the gap between two neighboring tokens holds nothing but whitespace on one line
+    /// </summary>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="tokenAfter">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the gap holds only whitespace</returns>
+    private static bool HoldsOnlyWhitespace(SyntaxToken tokenBefore, SyntaxToken tokenAfter)
+    {
+        return tokenBefore.TrailingTrivia.Concat(tokenAfter.LeadingTrivia)
+                                         .All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+    }
+
+    /// <summary>
     /// Tries to get a fixable attribute list from a diagnostic
     /// </summary>
     /// <param name="root">Root</param>
     /// <param name="diagnostic">Diagnostic</param>
     /// <param name="attributeList">Resolved attribute list</param>
-    /// <param name="placementMode">Placement the rule requires</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
     private bool TryGetFixableAttributeList(SyntaxNode root,
                                             Diagnostic diagnostic,
-                                            out AttributeListSyntax attributeList,
-                                            out TargetAttributePlacementMode placementMode)
+                                            out AttributeListSyntax attributeList)
     {
         var analyzer = Analyzer;
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
-        placementMode = analyzer.PlacementMode;
         attributeList = diagnosticNode?.AncestorsAndSelf()
                                       .OfType<AttributeListSyntax>()
                                       .FirstOrDefault();
 
         if (attributeList == null
-            || analyzer.IsAttributeListInScope(attributeList) == false
-            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
+            || analyzer.IsAttributeListInScope(attributeList) == false)
         {
             return false;
         }
 
-        // Both placements rewrite the gap between the closing bracket and the member token: the fix overwrites the
-        // bracket's trailing trivia and clears the member token's leading trivia, so trivia in that gap is destroyed
-        // whichever placement is resolved. Trivia between the list's brackets is outside that gap and stays where it is,
-        // so it does not withhold the fix. The formatter preserves a comment in the gap, so the fix stays unregistered
-        // rather than reshaping the source destructively
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(attributeList.CloseBracketToken, tokenAfter))
+        var isInFront = analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon);
+        var isBehind = analyzer.HasViolationBehindList(attributeList, out var tokenAfter);
+
+        if (isInFront == false
+            && isBehind == false)
         {
             return false;
         }
 
-        return placementMode != TargetAttributePlacementMode.SeparateLine
-               || HasUnusableEnclosingScope(attributeList) == false;
+        if (analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine)
+        {
+            return true;
+        }
+
+        // The separate-line fix replaces each gap that breaks the rule as a whole, so it is withheld when anything but
+        // whitespace, such as text the parser skipped, would be lost with it (SHARED-ATTR-008, SHARED-ATTR-032)
+        return (isInFront == false || HoldsOnlyWhitespace(directiveSemicolon, attributeList.OpenBracketToken))
+               && (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
+               && HasUnusableEnclosingScope(attributeList) == false;
     }
 
     #endregion // Methods
@@ -307,10 +332,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (TryGetFixableAttributeList(root, diagnostic, out var attributeList, out var placementMode))
+            if (TryGetFixableAttributeList(root, diagnostic, out var attributeList))
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,
-                                                          token => ApplyCodeFixAsync(context.Document, attributeList, placementMode, token),
+                                                          token => ApplyCodeFixAsync(context.Document, attributeList, Analyzer, token),
                                                           GetType().Name),
                                         diagnostic);
             }

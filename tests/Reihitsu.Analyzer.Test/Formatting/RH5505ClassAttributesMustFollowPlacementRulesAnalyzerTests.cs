@@ -864,6 +864,25 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the list of a class is not reported for the using directive in front of it on its line, because it is no list of the
+    /// file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    public async Task NoDiagnosticForAListBehindUsingDirective()
+    {
+        const string testCode = """
+                                using System; [Obsolete]
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
