@@ -28,6 +28,10 @@ The issue names diagnostics-only mode alone; the code-fix mode runs in the same 
 
 Both issue comments carry the agent footer (triage, milestone); neither is a clarification.
 
+## State
+
+Audit passed at 18eac251ef1280e705e94c76c75c5594f8731e81. Next: validator, then publish.
+
 ## Maintainer answers
 
 _None._
