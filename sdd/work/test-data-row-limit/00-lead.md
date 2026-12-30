@@ -14,6 +14,9 @@
 - Question 2 (setting name): A, `maximumTestMethodDataRows`.
 - Question 3 (message): A, the data source attribute of the method's framework; with several frameworks, the first data row decides.
 - Question 4 (what counts): A, for every row 4a to 4g of the chat message (derived attribute counts; ignored row counts; a method without a test attribute is judged; the parts of a partial method are added up; judged in every kind of project; rows of an overridden method do not count for the override, in xUnit either; TUnit's `[Arguments]` does not count). The reading `every row` was stated back and not objected to. Shown as fixed next to it: data sources never count, NUnit's generic `TestCase<T>` counts, rows on anything but a method declaration are ignored.
+- Partial method with rows of two frameworks on its two parts: A. The first data row is the first one of the part without a body, wherever the parts stand; the message names that row's data source.
+- The rule's basics: A. Title "Test methods should not exceed the data row limit", Warning, enabled by default, no code fix, one report per method on its name, a rule page, and a package README row, like RH2008 and RH2009.
+- Shown to the maintainer as a consequence of the setting, without objection: `reihitsu-format` accepts the setting, where it stops today with "Unknown configuration setting".
 - Escalation 6 (this repository's own tests): B, exempt RH2010 in the self-hosting scan and `.editorconfig`, with a follow-up issue.
 
 ## Decisions taken
@@ -41,5 +44,5 @@
 - Done: 07 cleaner (one self-hosting test failure, decision 5; `WorkingDocumentsDirectoryContainsNoFiles` fails only while `sdd/work/` exists).
 - Done: 08 test implementer correction.
 - Done: 09 spec checker, three findings, for one spec-author follow-up after the answers (repair round 1): RH2010-006 states which row is first for the partial method; the change doc names the CLI change of CLI-027 (run on the branch: the setting is accepted, an unknown one stops with exit and an error); the answer about the rule's basics is recorded under `Decisions`.
-- Asked, waiting for the maintainer (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
+- Answered (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
 - Next: spec author, test implementer when the answer needs a test, cleaner, spec checker, auditor, validator.
