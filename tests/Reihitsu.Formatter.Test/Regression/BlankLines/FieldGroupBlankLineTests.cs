@@ -5,9 +5,9 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.BlankLines;
 
 /// <summary>
-/// Full-pipeline tests for the field groups — constants, static fields, instance fields, instance field-like events,
-/// and static field-like events: two declarations of one group get no blank line, the author's blank lines between
-/// undocumented ones are removed, and a declaration with a comment in front of it gets the blank line above the comment
+/// Full-pipeline tests for the field groups — the constants, static fields, instance fields, instance field-like events, and
+/// static field-like events of one accessibility: two declarations of one group get no blank line, the author's blank lines
+/// between undocumented ones are removed, and a declaration with a comment in front of it gets the blank line above the comment
 /// </summary>
 [TestClass]
 public class FieldGroupBlankLineTests : FormatterTestsBase
@@ -17,14 +17,14 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
     #region Spec examples
 
     /// <summary>
-    /// Verifies the spec example: constants, static fields, instance fields, instance field-like events, and static field-
-    /// like events are each written together, whatever their accessibility and read-only modifier, and each group is
-    /// separated from the next
+    /// Verifies the spec example: constants, static fields, instance fields, instance field-like events, and static field-like
+    /// events are separated from each other, each of them is split by accessibility, and <c>readonly</c> and <c>volatile</c> start
+    /// no group
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-022")]
     [Requirement("FMT-BLANK-021")]
-    public void FiveFieldGroupsAreEachWrittenTogetherAndSeparated()
+    public void FiveFieldKindsAreSeparatedAndEachIsSplitByAccessibility()
     {
         // Arrange
         const string input = """
@@ -34,13 +34,18 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
                              {
                                  public const int A = 1;
                                  private const int B = 2;
+                                 private const int D = 3;
                                  public static int s_a;
                                  private static readonly int s_b = 1;
+                                 private static int s_c;
                                  public int _c;
                                  private readonly int _d;
+                                 private volatile int _e;
                                  public event EventHandler E1;
                                  private event EventHandler E2;
+                                 private event EventHandler E3;
                                  public static event EventHandler S1;
+                                 private static event EventHandler S2;
                              }
                              """;
         const string expected = """
@@ -49,18 +54,28 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
                                 class C
                                 {
                                     public const int A = 1;
+
                                     private const int B = 2;
+                                    private const int D = 3;
 
                                     public static int s_a;
+
                                     private static readonly int s_b = 1;
+                                    private static int s_c;
 
                                     public int _c;
+
                                     private readonly int _d;
+                                    private volatile int _e;
 
                                     public event EventHandler E1;
+
                                     private event EventHandler E2;
+                                    private event EventHandler E3;
 
                                     public static event EventHandler S1;
+
+                                    private static event EventHandler S2;
                                 }
                                 """;
 
@@ -232,12 +247,45 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: the fields of a split declaration with a comment in front of it are read as written after
-    /// the split, so the author's blank line behind the last of them is removed when the next field is of the same group
+    /// Verifies the spec example: the fields of a split declaration with a comment in front of it are read as written after the
+    /// split, so the author's blank line behind the last of them is removed when the next field is of the same group
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-022")]
     public void BlankLineBehindSplitCommentedDeclarationIsRemovedBeforeFieldOfSameGroup()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 // The coordinates
+                                 private int _x, _y;
+
+                                 private int _first;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    // The coordinates
+                                    private int _x;
+                                    private int _y;
+                                    private int _first;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the author's blank line behind the last field of a split declaration with a comment in front of
+    /// it is kept when the next field has another accessibility
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void BlankLineBehindSplitCommentedDeclarationIsKeptBeforeFieldOfOtherAccessibility()
     {
         // Arrange
         const string input = """
@@ -255,6 +303,7 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
                                     // The coordinates
                                     public int X;
                                     public int Y;
+
                                     private int _first;
                                 }
                                 """;
@@ -265,7 +314,7 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spec example: the author's blank line behind the last field of a split declaration with a comment in
-    /// front of it is kept when the next field is of another group
+    /// front of it is kept when the next field is of another group because it is static
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-022")]
@@ -301,28 +350,68 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
     #region Group boundaries
 
     /// <summary>
-    /// Verifies that instance fields with different accessibility and with the volatile, readonly, required, and new
-    /// modifiers, and a fixed-size buffer, form one group without blank lines
+    /// Verifies that instance fields of one accessibility with the volatile, readonly, required, and new modifiers, and a
+    /// fixed-size buffer, form one group without blank lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-022")]
-    public void AccessibilityVolatileRequiredNewAndFixedSizeBufferStartNoGroup()
+    public void VolatileReadonlyRequiredNewAndFixedSizeBufferStartNoGroup()
     {
         // Arrange
         const string input = """
                              unsafe struct S
                              {
                                  public int _a;
-                                 private volatile int _b;
-                                 private readonly int _c;
+                                 public volatile int _b;
+                                 public readonly int _c;
                                  public required int _d;
                                  public new int _e;
-                                 private fixed int _buf[4];
+                                 public fixed int _buf[4];
                              }
                              """;
 
         // Act & Assert
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that instance fields, instance field-like events, static field-like events, and static fields of one accessibility
+    /// are separated from each other, because the kind decides the group next to the accessibility
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void FieldsAndFieldLikeEventsOfOneAccessibilityAreSeparatedByKind()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 private int _a;
+                                 private event EventHandler E;
+                                 private static event EventHandler S;
+                                 private static int s_b;
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    private int _a;
+
+                                    private event EventHandler E;
+
+                                    private static event EventHandler S;
+
+                                    private static int s_b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

@@ -507,6 +507,7 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     private event Action? E;
+
                                     public event Action<int> F, G;
                                     public event Action H;
                                 }
