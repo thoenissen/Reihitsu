@@ -53,4 +53,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Spec checker consistent (09). Full audit (10) of the head, then the validator (11). No open output question.
+Audited SHA d0f09f3adb5569022dc404633e8ccbc48296ad73: pass, text cleanup (10; one low finding, two test summaries). Cleaner (11) fixes them; then `scripts/verify-text-only.sh --base d0f09f3 --head worktree`; a pass needs no second audit. Then the validator (12) and section 8. Decision 10 settled: the published page holds no types file.
