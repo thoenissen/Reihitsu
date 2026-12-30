@@ -22,6 +22,11 @@ The maintainer took the recommended option of all four questions (2026-12-30). T
 3. **3A** — recursion is a call by the member's own name with no receiver or with `this.`, whatever the number of arguments; +1 once per member. Shown for `void Save(int n)` of `Node`: `Save(n - 1)`, `this.Save(n - 1)` +1; `Left.Save(…)`, `Left?.Save(…)` on another `Node` 0; `Node.Save(…)` with a static `Save` 0; `_store.Save(n)` on another type 0; `base.Save(n)` 0; `Save("x")` and `Save(n, true)`, other overloads, +1; `Save(n)` where a local function or delegate parameter is also named `Save` +1. Reason given: the simplest rule that rarely charges a wrapper or an override for passing a call on.
 4. **4A** — a call by the same name in an explicit interface implementation scores 0, as today. Reason given: it can never be recursion, and the declaration shows that without type information.
 
+5. **5A** — `(this).M(…)`, `this!.M(…)`, `this?.M(…)`, and `(this.M)(…)` keep the recursion point; `((C)this).M(…)` and `(this as C).M(…)` lose it. Reason given: parentheses, `!`, and `?.` do not change what is called, a cast makes a different receiver.
+6. **6A** — the Playground drops the type download. The one shape that changes: `[GeneratedCode]` only on the bodiless part of a `partial` member whose parts write a parameter's .NET type differently (method, constructor, expression-bodied indexer) shows the notes of the part with the body. Reason given: only this rare shape changes, while the download costs every visitor.
+
+The maintainer was also told that the accessor defect (decision 5 below) is fixed in this run.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -34,7 +39,7 @@ The maintainer took the recommended option of all four questions (2026-12-30). T
 | 6 | Skeptic, S2 to S4 | Restate by the causes the skeptic names | Yes; S3 follows the answer to question 5 | Wording by cause, not by list | No output changes | – |
 | 7 | Skeptic | Amend the draft before the output questions, or after them in one pass? | After, in one pass with the answers, by a fresh spec author | Neither question depends on the amendment, and S3 depends on an answer | Order of work only | – |
 
-Open output questions, asked as 5 and 6 (`02-skeptic.md`, questions 1 and 2): unusual spellings of the member's own call; `[GeneratedCode]` on the bodiless part of a `partial` member.
+No output question is open.
 
 ## Follow-up candidates
 
@@ -42,4 +47,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Wait for answers 5 and 6. Then a fresh spec author: S1 to S4, the answers, `Status: Accepted`. Then the test implementer.
+Fresh spec author (03): S1 to S4, answers 5 and 6, `Status: Accepted`. Then the test implementer.
