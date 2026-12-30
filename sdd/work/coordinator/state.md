@@ -31,6 +31,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-30 (h): batch — no merges and no open PR since (g); nothing in progress; start-now set unchanged (six runs).
+
 Status 2026-12-30 (g): answered 1A, 2A; #2493, #2254, #2074, #1864 moved to 1.12.0, comments posted on them and on #2544; #2493 added to the start-now set.
 
 Status 2026-12-30 (f): comments posted on the eight placed issues; start-now set given. Asked: 1 Backlog (1A take all four: #2493 now, `#1864 #2074` after #2542, #2254 alone last; 1B take #2493 and #2254, leave #1864/#2074 in Backlog; 1C leave the Backlog as is) — recommended 1A; 2 #2544 (2A keep in 1.12.0, last in the registry chain; 2B move to vNext) — recommended 2A.
