@@ -24,6 +24,10 @@ Run on `main` (1facd33) with `scripts/apply-fix.sh`, LF and CRLF:
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | claim | Bug fix or behavior change | Behavior change, with a change doc | SHARED-BRACE-002 with SHARED-BRACE-003 demands the fix for these bodies today | The withheld class is rare and unsafe (SHARED-FIX-003; `sdd/policy.md`, *Code-fix coverage*), so withholding is not an output question | claim |
+| 2 | spec author | Withhold for all three conditional-directive conditions of FMT-STRUCT-003, or only for the `#if` behind the body as the issue says | All three | They break another build in the same way; refuse by the cause (`squad/findings.md`) | The recorded answer *What cannot be formatted safely is not formatted* (`sdd/changes/2026-12/brace-embedded-statements.md`) covers every owner and further shapes of this kind; withholding for a rare class is no output question. The cases are listed in the pull request | c1a1269 |
+| 3 | spec author | A requirement of its own (SHARED-BRACE-004) instead of a case in SHARED-BRACE-003 | Accepted | The reason differs: another build, not a body that cannot be wrapped as written | Spec structure only | c1a1269 |
+| 4 | spec author | SHARED-BRACE-004 refers to FMT-STRUCT-003; the SHARED-FIX-008 example goes without a replacement | Accepted | One statement of the rule; the example is stale | Spec text only | c1a1269 |
+| 5 | spec author (architecture finding) | The formatter and the brace fixes share the decision which body next to a conditional directive stays unbraced | Change the structure in this run: one owner in `Reihitsu.Core`, inside an existing type, used by the formatter transform and the code-fix base; no second copy, no new type | The narrow fix would itself add a copy. The code is moved, far below 100 added lines, so no escalation 9 | The formatter's output does not change | open |
 
 ## Follow-up candidates
 
@@ -31,4 +35,4 @@ None yet.
 
 ## State
 
-Next step: spec author.
+Spec author done (01, c1a1269). Next step: skeptic, then set the change doc to Accepted.
