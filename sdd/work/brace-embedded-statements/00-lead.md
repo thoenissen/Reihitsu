@@ -54,6 +54,7 @@ Batch 5; the maintainer answered "as recommended":
 | 10 | repair 1, test implementer | An uncompiled `else` behind the statement the RH5403 fix formats: known limit, or refused too | Refused too; the test stays | Braces there break the other build, a safety rail; the formatter already captures whether disabled text follows the target | Batch 3, 1A decides the output | |
 | 11 | repair 1, implementer | A new document fact, `IsRootFollowedByDisabledTextOfLaterGroup`, beside the existing one; FMT-PIPE-024 lists the facts "and no other" | Accept the flag; the spec author adds it to FMT-PIPE-024; the test implementer pins the two RH5403 shapes that tell the facts apart | The existing fact gives the wrong answer for both shapes, one of them a safety rail | Batches 3 and 4 decide the outputs | 5da08e7 |
 | 12 | repair 1, implementer | A body in front of a group still open at the end of a node-level target stays unbraced unchecked | Accept | A rare class, left as written | `sdd/policy.md`, *Code-fix coverage* | 5da08e7 |
+| 13 | repair 1, audit 2 | Finding 3 repeats the class of finding 1 (an architecture finding, no new repair round) | Refuse the whole class by its cause, a conditional directive that reaches the body, instead of reading disabled text or adding one check per member; the exact rule is batch 6 | Two enumerations missed members, and each new check only closes the cells found | Asked as batch 6 | |
 
 ## Follow-up candidates
 
@@ -61,8 +62,17 @@ Batch 5; the maintainer answered "as recommended":
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
 
+## Open output questions
+
+Batch 6, from finding 3 of `20-auditor.md`:
+
+- 1A — one rule by the cause, for every owner, which replaces the conditions of batches 2, 3, 4, and 5 on conditional groups. A body stays unbraced when (i) an `#if`, `#elif`, `#else`, or `#endif` stands anywhere inside it, inner `{ }` and argument lists included; (ii) it ends in an `if` without `else` or in a `try`, and an `#if` stands between it and the next token, whatever the group holds; (iii) it is the empty statement of a `while`, and a conditional directive stands directly in front of the `while` or in the statement in front of it. The condition on a directive in front of the body stays, and so does batch 4, 1A (`#else` behind the body belongs to a group in front of it).
+- 1B — the present rule plus the auditor's checks 1 to 4; the argument and the inner block keep their braces.
+- 1C — escalation 10: declare a conditional directive inside an unbraced body unsupported, in a change of its own.
+
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Repair round 1 done up to the cleaner (`13` to `18`); `origin/main` merged after it (three commits, no conflict, Release build without warnings). Next: spec checker (`19`) and auditor on the repair (`20`) side by side, then the validator (`21`).
+- Repair round 1 audited on 26673064 (`20-auditor.md`): findings 1 and 2 closed, finding 3 (high, repeats the class of 1). Spec checker (`19`): the two tests of `RH5403StatementMustNotBeOnSingleLineDisabledTextTests` lack `[Requirement("FMT-PIPE-024")]`; it goes into the next test pass.
+- Next, after the answer to batch 6: spec author (`21`), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
