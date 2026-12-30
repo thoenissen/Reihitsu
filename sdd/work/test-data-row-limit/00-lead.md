@@ -10,10 +10,10 @@
 
 ## Maintainer answers
 
-- Question 1 (default limit): open. The maintainer asks for examples of a test with 10, 15, and 20 rows, says a list within the limit should be easy to survey, and says this repository need not move to the default right away.
+- Question 1 (default limit): A, default 10. The maintainer wants a list within the limit to be easy to survey, and this repository need not follow the default right away. They chose it after seeing real tests with 10, 15, and 20 rows.
 - Question 2 (setting name): A, `maximumTestMethodDataRows`.
 - Question 3 (message): A, the data source attribute of the method's framework; with several frameworks, the first data row decides.
-- Question 4 (what counts): A, read as option A for every row 4a to 4g; this reading is stated back to the maintainer together with question 1.
+- Question 4 (what counts): A, for every row 4a to 4g of the chat message (derived attribute counts; ignored row counts; a method without a test attribute is judged; the parts of a partial method are added up; judged in every kind of project; rows of an overridden method do not count for the override, in xUnit either; TUnit's `[Arguments]` does not count). The reading `every row` was stated back and not objected to. Shown as fixed next to it: data sources never count, NUnit's generic `TestCase<T>` counts, rows on anything but a method declaration are ignored.
 - Escalation 6 (this repository's own tests): B, exempt RH2010 in the self-hosting scan and `.editorconfig`, with a follow-up issue.
 
 ## Decisions taken
@@ -31,5 +31,5 @@
 ## State
 
 - Spec author (01) and skeptic (02) done.
-- Asked, waiting for the maintainer: questions 1 to 4 of 01/02 (default 10/15/20; setting name; message A to D; what counts), and escalation 6 as question 5 (this repository's own tests: bring within the limit in this run, or exempt RH2010 in the self-hosting scan and `.editorconfig` with a follow-up).
+- Maintainer answered every open question.
 - Next: one spec-author follow-up with the answers and decisions 1 to 3, then the test implementer.
