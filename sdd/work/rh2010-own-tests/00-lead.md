@@ -45,4 +45,4 @@ _None._
 
 ## State
 
-All slices, the implementer (06), and the three methods slice D missed (07) are done; the RH2010 scan row is green. Next: cleaner and spec checker, auditor, validator, publish.
+All slices, the implementer (06), and the three methods slice D missed (07) are done; the RH2010 scan row is green. Cleaner clean (08). Spec checker: three tag findings (09). Repair round 1 of 3: test implementer, cleaner, spec checker. Then auditor, validator, publish.
