@@ -249,6 +249,70 @@ public class RH5521InterfaceAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5521"));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// type
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5521-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                } {|RH5521:[A]|}
+                                interface I
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5521-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                } {|RH5521:[A]|} interface I
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                 }
+                                 [A]
+                                 interface I
+                                 {
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

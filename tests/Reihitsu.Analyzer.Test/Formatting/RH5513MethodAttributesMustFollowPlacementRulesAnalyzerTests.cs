@@ -1978,6 +1978,120 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// member, a statement, and a <c>case</c> label, and the list behind a <c>goto</c> label is not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; {|RH5513:[A]|}
+                                    void M(int i)
+                                    {
+                                        i++; {|RH5513:[A]|}
+                                        void K()
+                                        {
+                                        }
+
+                                        switch (i)
+                                        {
+                                            case 1: {|RH5513:[A]|}
+                                                void L()
+                                                {
+                                                }
+
+                                                break;
+                                        }
+
+                                        goto x;
+                                        x: [A]
+                                        void N()
+                                        {
+                                        }
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-004")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int i)
+                                    {
+                                        i++; {|RH5513:[A]|}
+                                        void K()
+                                        {
+                                        }
+
+                                        switch (i)
+                                        {
+                                            case 1: {|RH5513:[A]|} void L()
+                                                {
+                                                }
+
+                                                break;
+                                        }
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         i++;
+                                         [A]
+                                         void K()
+                                         {
+                                         }
+
+                                         switch (i)
+                                         {
+                                             case 1:
+                                                 [A]
+                                                 void L()
+                                                 {
+                                                 }
+
+                                                 break;
+                                         }
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -865,22 +865,92 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the list of a class is not reported for the using directive in front of it on its line, because it is no list of the
-    /// file
+    /// Verifies that the list of a class is reported for the using directive in front of it on its line, and that the fix starts it on
+    /// its own line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-031")]
-    public async Task NoDiagnosticForAListBehindUsingDirective()
+    [Requirement("SHARED-ATTR-032")]
+    public async Task ListBehindUsingDirectiveIsReportedAndFixed()
     {
         const string testCode = """
-                                using System; [Obsolete]
+                                using System; {|RH5505:[Obsolete]|}
                                 class C
                                 {
                                 }
                                 """;
+        const string fixedCode = """
+                                 using System;
+                                 [Obsolete]
+                                 class C
+                                 {
+                                 }
+                                 """;
 
-        await Verify(testCode);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// using directive and behind a type
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5505:[A]|}
+                                class C
+                                {
+                                } {|RH5505:[A]|}
+                                class D
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5505:[A]|} class C
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 [A]
+                                 class C
+                                 {
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

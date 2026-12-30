@@ -226,5 +226,49 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter starts the list of an accessor behind another accessor and behind an opening brace on its own line, which clears
+    /// the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("FMT-BREAK-027")]
+    public async Task FormatterStartsAListBehindCodeOnItsOwnLineAndClearsTheDiagnostic()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int P
+                                 { {|RH5530:[A]|}
+                                     get => 1; {|RH5530:[A]|}
+                                     set
+                                     {
+                                     }
+                                 }
+                             }
+
+                             sealed class A : System.Attribute;
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int P
+                                     {
+                                         [A]
+                                         get => 1;
+                                         [A]
+                                         set
+                                         {
+                                         }
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }
