@@ -72,16 +72,19 @@ Batch 7 (`21-spec-author.md`, question 1); the maintainer answered with a princi
 | 14 | repair 1, spec author | Condition 4 behind a further `while (…) ;` (`21-spec-author.md`, question 2) | Its option A: the condition looks past every `while (…) ;` in front to the statement in front of them | The reason of batch 6, condition 4 (the `while` could belong to a `do` in another build) gives only this output | Answered pattern; listed in the PR | |
 | 15 | repair 1, spec author | Condition 4 counts a directive that leads the statement in front of the `while`; condition 3 does not count an `#if` nested in a later branch of a group in front of the body | Accept both | The reasons of batch 6 and of batch 4, 1A give only these outputs | Answered patterns; listed in the PR | 927f498 |
 | 16 | repair 1, spec author | The header of an `else` or a `do` is only the keyword; a `#pragma` in a header does not count | Accept both | No build changes behind a condition that stands elsewhere, and a `#pragma` belongs to no other build | Both keep today's output for `if`, `else` | e9fba06 |
+| 17 | repair 1, test implementer | The document fact on the statement in front of a target that is a `while (…) ;` | Drop it from FMT-PIPE-024, with its tests; condition 4 reads the root's own tree only | No code fix passes such a target, and a case no caller reaches is not supported (`sdd/policy.md`, *Supported inputs*) | No caller reaches the output | |
+| 18 | repair 1, test implementer | The author's blank line between a body that gets braces and a directive behind it moves behind the directive | Same output as behind an `if` today | Batch 1, 3A: the bodies behave as those of `if` and `else` do today | Answered pattern; listed in the PR | |
 
 ## Follow-up candidates
 
 - `LineBreakContainedBlockRewriter` and `SyntaxIndentationUtilities` each keep a private list of the statements that own a body (`06-implementer.md`): `register`, cleanup.
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
+- The author's blank line between an unbraced body and a directive behind it is lost when the body gets braces, and one is written behind the directive (`22-test-implementer.md`; `if` on `main`, every owner now): damages no code, corpus not searched: `register`.
 
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
 - Repair round 1 audited on 26673064 (`20-auditor.md`): findings 1 and 2 closed, finding 3 (high, repeats the class of 1). Spec checker (`19`): the two tests of `RH5403StatementMustNotBeOnSingleLineDisabledTextTests` lack `[Requirement("FMT-PIPE-024")]`; it goes into the next test pass.
-- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Batch 7 answered (A, as a principle) and written (`21a`, e9fba06). Next, test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
+- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Batch 7 answered (A, as a principle) and written (`21a`, e9fba06). Tests written (`22`, cf84bce). Next: decision 17 in spec and tests (`22a`, `22b`) beside the implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
