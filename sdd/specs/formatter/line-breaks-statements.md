@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-003, FMT-STRUCT-017, FMT-SWITCH-003, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-003, FMT-STRUCT-017, FMT-SWITCH-001, FMT-SWITCH-003, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-STMT-001 |
 
 This spec covers the line breaks of blocks, statements, and switch statements: brace placement, chained keywords, one statement per line, switch braces, the lines that switch sections, their labels, and their first statements start, comments behind a block statement's head, and `case … when` guards. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 

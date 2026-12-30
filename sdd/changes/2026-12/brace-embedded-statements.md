@@ -32,6 +32,8 @@ A conditional directive marks a place where another build has other code, and a 
 
 ## Visible output changes
 
+Where items 1, 2, 3, 5, and 6 say that a body gets braces, they mean a body that none of items 4, 7, 9, and 10 keeps unbraced.
+
 1. Formatter — the body of each of the seven statements gets braces, a `using` or `fixed` nested in one of the same kind included:
 
    ```csharp
@@ -225,7 +227,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-   Behind `if (a) ;`, the formatter already gives the `;` a block, and RH3102 then offers its fix, which removes an empty statement from a block (RH3102-003, unchanged). The same now holds behind the seven statements: RH3102 reports the `;` of `while (a) ;` as before, and once the document is formatted, its fix is offered there, unless item 10 leaves the `;` unbraced.
+   Behind `if (a) ;`, the formatter already gives the `;` a block, and RH3102 then offers its fix, which removes an empty statement from a block (RH3102-003, unchanged). The same now holds behind the seven statements: RH3102 reports the `;` of `while (a) ;` as before, and once the document is formatted, its fix is offered there, unless item 4, 7, or 10 leaves the `;` unbraced.
 
 3. Formatter — comments. A comment behind the header stays there, the comments of the body go into the block, and a comment above the `while` of a `do` stays above it. Blank lines between the header and the first comment above the body are removed, as behind the opening brace of every block:
 
@@ -315,7 +317,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-4. Formatter — directives in the header, in front of, behind, and inside a body. A body behind a directive stays unbraced and keeps its layout, and so does a body with a conditional directive inside it, also in an argument list or inside the braces of a statement in the body; the body of an `if` or an `else` loses the braces it gets today there. A body with a directive behind it, and one with another directive inside it, get braces:
+4. Formatter — directives in the header, in front of, behind, and inside a body. A body behind a directive stays unbraced and keeps its layout, and so does a body with a conditional directive inside it, also in an argument list or inside the braces of a statement in the body; the body of an `if` or an `else` loses the braces it gets today there. A directive behind a body does not keep it unbraced, apart from the `#if` of item 9, and neither does another directive inside it, such as a `#pragma`:
 
    ```csharp
    // input
@@ -597,7 +599,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-   A conditional directive in the header keeps the body unbraced, whether its group ends in the header or in the body, because the header can end elsewhere in another build. The body of an `if` loses the braces it gets today there; that of its `else`, whose header is the `else` alone, keeps them. A body whose header holds another directive gets braces:
+   A conditional directive in the header keeps the body unbraced, whether its group ends in the header or in the body, because the header can end elsewhere in another build. The body of an `if` loses the braces it gets today there; that of its `else`, whose header is the `else` alone, keeps them. Another directive in the header, such as a `#pragma`, does not keep the body unbraced:
 
    ```csharp
    // input
@@ -924,7 +926,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-8. Code fixes — a fix braces such a body wherever it lays out the code that holds the body as formatting the document lays it out, as it braces the body of an `if` there today. A fix does so with everything it hands to the formatter, apart from the parts it keeps with their own code; and a part that cannot keep its lines, such as a lambda whose brace would otherwise start left of the statement, is laid out as formatting lays it out too (FMT-PIPE-035, unchanged). Where a fix keeps the code around the body as written, the body stays as written. Examples, not a complete list: RH3202, RH5205, and RH7101 format all of the code they lay out, and RH5102, RH5303, RH5305, and RH5404 brace a body in a part that cannot keep its lines; RH5113, which only moves a semicolon, and RH5405, which moves the body it braces as written, leave a loop's body inside that code alone. A body that formatting leaves unbraced, by items 4, 7, 9, and 10, the fixes leave unbraced too. Example, RH5205:
+8. Code fixes — a fix braces such a body wherever it lays out the code that holds the body as formatting the document lays it out, as it braces the body of an `if` there today. A fix does so with everything it hands to the formatter, apart from the parts it keeps with their own code; and a part that cannot keep its lines, such as a lambda whose brace would otherwise start left of the statement, is laid out as formatting lays it out too (FMT-PIPE-035, unchanged). Where a fix keeps the code around the body as written, the body stays as written. Examples, not a complete list: RH3202, RH5205, and RH7101 format all of the code they lay out, and RH5102, RH5303, RH5305, and RH5404 brace a body in a part that cannot keep its lines; RH5113, which only moves a semicolon, and RH5405, which moves the body it braces as written, leave a loop's body inside that code alone. A body that formatting leaves unbraced, by items 4, 7, 9, and 10, stays unbraced as well where a fix has the formatter lay it out. The fixes of RH5405, RH5406, and RH5407 brace the body of an `if` or `else` themselves, and SHARED-BRACE-003, unchanged, states when they are not offered, so they can brace a body that formatting leaves unbraced. Example, RH5205:
 
    ```csharp
    // input
@@ -1226,7 +1228,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-   The other side: a body that ends in neither statement gets braces, also with an `#if` behind it:
+   The other side: an `#if` behind a body that ends in neither statement does not keep it unbraced:
 
    ```csharp
    // input
@@ -1366,7 +1368,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-   An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count, because no build holds both the body and the other branch. The body gets braces, for every owner; for `if` and `else` this is today's output:
+   An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count, because no build holds both the body and the other branch. It does not keep the body unbraced, whatever statement owns it; for `if` and `else` this is today's output:
 
    ```csharp
    // input
@@ -1465,7 +1467,7 @@ A conditional directive marks a place where another build has other code, and a 
 
    A further group that starts behind the `#endif` of such a group stands behind the body, so the body stays unbraced.
 
-10. Formatter — the `;` of a `while (…) ;` with a conditional directive directly in front of the `while`, or in or in front of the statement that stands in front of it. In another build the `while` can be the footer of a `do`, which takes no body, so the `;` stays unbraced and keeps today's layout. With no such directive, and behind the header of any other statement, the `;` gets braces:
+10. Formatter — the `;` of a `while (…) ;` with a conditional directive directly in front of the `while`, or in or in front of the statement that stands in front of it. In another build the `while` can be the footer of a `do`, which takes no body, so the `;` stays unbraced and keeps today's layout. With no such directive, and behind the header of any other statement, the `;` gets braces unless item 4 or 7 keeps it unbraced:
 
     ```csharp
     // input
@@ -1712,7 +1714,7 @@ The maintainer chose one rule for every statement that owns a body, `if` and `el
 4. The body ends in an `if` without `else`, or in a `try`, and an `#if` follows directly behind it, whatever that `#if` contains. An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count, because no build holds both the body and the other branch.
 5. The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of that `while` or in the statement in front of it, because the `while` could belong to a `do` in another build. A directive that leads that statement counts, since the `do` would stand there, and the condition looks past every `while (…) ;` in front, since each can be the footer of a nested `do`.
 
-Comments never keep a body unbraced, apart from the documentation comment below. A body that ends in neither an `if` nor a `try` gets braces, also with an `#if` behind it.
+Comments never keep a body unbraced, apart from the documentation comment below. An `#if` behind a body that ends in neither an `if` without `else` nor a `try` does not keep it unbraced.
 
 This replaces earlier answers of the same run, which read what the uncompiled code contains: a `;` or a `}` inside the body, and uncompiled code behind it. A conditional group wholly inside a body, such as one around an argument, got braces around it by those answers and today for `if` and `else`; now the body stays unbraced.
 
