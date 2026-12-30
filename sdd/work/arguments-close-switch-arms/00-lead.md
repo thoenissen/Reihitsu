@@ -57,5 +57,5 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 
 ## State
 
-- Last step: implementer (06-implementer.md, 44db592). Next: cleaner (07), spec checker (08), then section 6 of the playbook and the auditor (09), validator (10).
+- Last step: `origin/main` 801420c merged, cleaner twice clean (07, 08). Next: spec checker (09), auditor (10, full audit), validator (11).
 - Audited SHA: none. Open worklist: none. At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`.
