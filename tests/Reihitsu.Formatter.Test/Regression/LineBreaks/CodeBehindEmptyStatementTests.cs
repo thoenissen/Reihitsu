@@ -345,11 +345,13 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the empty statements that are no statement of the list: behind the empty statement of a label and behind the empty body of a
-    /// loop, an empty statement of the list stays and the statement behind it starts its own line
+    /// Verifies the empty statements that are no statement of the list: behind the empty statement of a label, an empty statement of the list
+    /// stays, while the empty body of a loop is braced, so the empty statement of the list behind it starts its own line below a blank line.
+    /// The statement behind either one starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
+    [Requirement("FMT-STRUCT-001")]
     public void EmptyStatementThatEndsAnotherStatementKeepsItsNeighborsAsAnyOtherStatement()
     {
         // Arrange
@@ -375,7 +377,11 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
                                         i++;
 
                                         while (b)
-                                            ;;
+                                        {
+                                            ;
+                                        }
+
+                                        ;
                                         i++;
 
                                         for (;;)
