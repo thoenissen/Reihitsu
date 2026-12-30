@@ -1369,7 +1369,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies, under both line endings, that one Fix All application removes every reported element of a <c>///</c>
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a triple-slash
     /// comment and gives the result of the single fixes applied one after another, whatever the elements share a line
     /// with or lie in
     /// </summary>
@@ -1395,8 +1395,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies, under both line endings, that one Fix All application removes every reported element of a <c>/**
-    /// */</c> comment and gives the result of the single fixes applied one after another, on one line and on several
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a delimited
+    /// comment and gives the result of the single fixes applied one after another, on one line and on several
     /// </summary>
     /// <param name="comment">Documentation comment with markup, without its indentation</param>
     /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
@@ -2076,8 +2076,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a <c>///</c> comment,
-    /// because the removal could join it with the opening of the comment
+    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a triple-slash
+    /// comment, because the removal could join it with the opening of the comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2097,8 +2097,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a <c>///</c> comment and
-    /// a `/` or a `*` on its line, because the removal could join it with the opening of the comment
+    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a triple-slash comment
+    /// and a `/` or a `*` on its line, because the removal could join it with the opening of the comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2117,9 +2117,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a <c>/** */</c>
-    /// comment and does not start the end of the comment, because the removal could join it with the opening of the
-    /// comment
+    /// Verifies that no fix is offered when a `/` or a `*` stands directly behind the element in a delimited comment
+    /// and does not start the end of the comment, because the removal could join it with the opening of the comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2139,9 +2138,9 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a <c>/** */</c> comment
-    /// and a `/` or a `*` on its line that does not start the end of the comment, because the removal could join it
-    /// with the opening of the comment
+    /// Verifies that no fix is offered when only spaces and tabs stand between the element in a delimited comment and a
+    /// `/` or a `*` on its line that does not start the end of the comment, because the removal could join it with the
+    /// opening of the comment
     /// </summary>
     /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
