@@ -557,6 +557,67 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether an <c>#if</c> stands in front of a token of compiled code, behind the token before it. An <c>#if</c>
+    /// nested in a later branch of a group that starts in front of the token before it does not count: that branch is not
+    /// compiled, so its directives are not active (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="token">The token, in its document</param>
+    /// <returns><see langword="true"/> if such an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
+    public static bool StartsConditionalGroup(SyntaxToken token)
+    {
+        return token.LeadingTrivia.Any(static trivia => trivia.GetStructure() is IfDirectiveTriviaSyntax { IsActive: true });
+    }
+
+    /// <summary>
+    /// Determines whether braces around the body of a statement or an <c>else</c> could change or break another build of the
+    /// file, because a conditional directive marks a place where that build has other code: one stands in the owner's header
+    /// behind its first token, in front of the body, or inside the body, or an <c>#if</c> stands directly behind a body that
+    /// ends in a statement code there can continue. This is the one statement of these conditions (FMT-STRUCT-003), for the
+    /// formatter and for the brace fixes (SHARED-BRACE-004). What a conditional group contains is not read
+    /// </summary>
+    /// <param name="body">The body, with the statement or <c>else</c> that owns it as its parent</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the body's tree; it decides only where no token follows the body in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if the braces could change another build; otherwise, <see langword="false"/></returns>
+    public static bool CouldBracesChangeAnotherBuild(StatementSyntax body, bool isRootFollowedByIfDirective)
+    {
+        var owner = body.Parent;
+
+        if (owner.ContainsDirectives
+            && ContainsConditionalCompilationBoundary(owner, TextSpan.FromBounds(owner.GetFirstToken().Span.End, body.Span.End)))
+        {
+            return true;
+        }
+
+        return CanBeContinuedBehindIfDirective(body, isRootFollowedByIfDirective);
+    }
+
+    /// <summary>
+    /// Determines whether code of another build can continue a statement, because an <c>#if</c> stands directly behind it and
+    /// it ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a <c>try</c>, which is the
+    /// statement itself or lies in it and ends with its last token. A closing brace behind the statement would cut off the
+    /// <c>else</c>, <c>catch</c>, or <c>finally</c> that the group can hold; what it holds is not read (FMT-STRUCT-003,
+    /// FMT-SWITCH-010)
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the statement's tree; it decides only where no token follows the statement in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if code behind the <c>#if</c> can continue the statement; otherwise, <see langword="false"/></returns>
+    public static bool CanBeContinuedBehindIfDirective(StatementSyntax statement, bool isRootFollowedByIfDirective)
+    {
+        var lastToken = statement.GetLastToken();
+        var nextToken = lastToken.GetNextToken(includeZeroWidth: true);
+        var isFollowedByIfDirective = nextToken.IsKind(SyntaxKind.None)
+                                          ? isRootFollowedByIfDirective
+                                          : StartsConditionalGroup(nextToken);
+
+        // Every node between the last token and the statement ends with that token
+        return isFollowedByIfDirective
+               && lastToken.Parent
+                           .AncestorsAndSelf()
+                           .TakeWhile(node => node != statement.Parent)
+                           .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
+    }
+
+    /// <summary>
     /// Determines whether inserting a pair of braces at the two positions would split a directive pair across a
     /// brace: one brace lands inside the code between a directive and its partner and the other outside it. A
     /// conditional directive pairs with the next directive of its <c>#if</c> group and a region directive with its

@@ -3,7 +3,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -147,7 +146,8 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
 
         while (statement != null)
         {
-            if (BlockWrapTriviaUtilities.ContainsConditionalDirective(statement, statement.FullSpan))
+            if (statement.ContainsDirectives
+                && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(statement, statement.FullSpan))
             {
                 return true;
             }
@@ -182,10 +182,9 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
     /// such a statement stays unbraced. A conditional directive marks a place where another build has other code, so the
-    /// statement also stays unbraced where the braces could change that build: behind a header with such a directive, with one
-    /// inside the statement, in front of an <c>#if</c> when the statement ends in one that code there can continue, and as the
-    /// <c>;</c> of a <c>while</c> that can be the footer of a <c>do</c>. What a conditional group contains is not read
-    /// (FMT-STRUCT-003)
+    /// statement also stays unbraced where the braces could change that build
+    /// (<see cref="SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild"/>), and as the <c>;</c> of a <c>while</c> that can be the
+    /// footer of a <c>do</c>. What a conditional group contains is not read (FMT-STRUCT-003)
     /// </summary>
     /// <param name="statement">The body of the original tree</param>
     /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
@@ -195,10 +194,7 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
                && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && BlockWrapTriviaUtilities.ContainsConditionalDirective(statement.Parent,
-                                                                        TextSpan.FromBounds(statement.Parent.GetFirstToken().Span.End,
-                                                                                            statement.Span.End)) == false
-               && BlockWrapTriviaUtilities.CanBeContinuedBehindIfDirective(statement, _context.IsRootFollowedByIfDirective) == false
+               && SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(statement, _context.IsRootFollowedByIfDirective) == false
                && (statement is not EmptyStatementSyntax
                    || statement.Parent is not WhileStatementSyntax whileStatement
                    || CanBeFooterOfDo(whileStatement) == false);

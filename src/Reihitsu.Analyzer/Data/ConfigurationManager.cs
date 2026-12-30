@@ -604,6 +604,13 @@ internal static class ConfigurationManager
                     return true;
                 }
 
+            case ConfigurationCategoryDesign.MaximumTestMethodDataRowsPropertyName:
+                {
+                    design.MaximumTestMethodDataRows = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
+
+                    return true;
+                }
+
             default:
                 {
                     return false;

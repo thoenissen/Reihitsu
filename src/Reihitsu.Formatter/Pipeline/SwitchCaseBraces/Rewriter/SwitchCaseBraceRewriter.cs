@@ -498,9 +498,10 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     /// <returns><see langword="true"/> if such a directive stands there; otherwise, <see langword="false"/></returns>
     private static bool HasConditionalDirectiveBetweenBraces(SwitchStatementSyntax node)
     {
-        return BlockWrapTriviaUtilities.ContainsConditionalDirective(node,
-                                                                     TextSpan.FromBounds(node.OpenBraceToken.Span.End,
-                                                                                         node.CloseBraceToken.SpanStart));
+        return node.ContainsDirectives
+               && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(node,
+                                                                               TextSpan.FromBounds(node.OpenBraceToken.Span.End,
+                                                                                                   node.CloseBraceToken.SpanStart));
     }
 
     /// <summary>
@@ -626,8 +627,9 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 
         // The other conditions read conditional directives between the braces of the switch only
         return hasConditionalDirectiveInSwitch
-               && (BlockWrapTriviaUtilities.ContainsConditionalDirective(section, section.Span)
-                   || BlockWrapTriviaUtilities.CanBeContinuedBehindIfDirective(section.Statements.Last(), _context.IsRootFollowedByIfDirective)
+               && ((section.ContainsDirectives
+                    && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(section, section.Span))
+                   || SyntaxTriviaUtilities.CanBeContinuedBehindIfDirective(section.Statements.Last(), _context.IsRootFollowedByIfDirective)
                    || DeclaresLocalOrLabel(section));
     }
 

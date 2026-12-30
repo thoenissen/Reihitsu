@@ -1111,7 +1111,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies the valid example of RH0001-007: the four line limits and the complexity limit as whole numbers
+    /// Verifies the valid example of RH0001-007: the four line limits, the complexity limit, and the data row limit as
+    /// whole numbers
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1126,7 +1127,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
                                          "maximumTestMethodLines": 80,
                                          "maximumTypeLines": 400,
                                          "maximumTestTypeLines": 800,
-                                         "maximumMethodComplexity": 20
+                                         "maximumMethodComplexity": 20,
+                                         "maximumTestMethodDataRows": 15
                                        }
                                      }
                                      """;
@@ -1170,6 +1172,20 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the bounds of the valid range, 1 and 2147483647, for the data row limit
+    /// </summary>
+    /// <param name="value">Valid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
+    [DataRow("1")]
+    [DataRow("2147483647")]
+    public async Task DataRowLimitAtTheBoundsOfTheRangeIsValid(string value)
+    {
+        await VerifyConfiguration($$"""{ "design": { "maximumTestMethodDataRows": {{value}} } }""");
+    }
+
+    /// <summary>
     /// Verifies that the settings are checked one by one: a test limit below the production limit, or above it, is
     /// valid
     /// </summary>
@@ -1187,7 +1203,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies the invalid example of RH0001-007: four invalid values, each reported on the value, and two unknown
+    /// Verifies the invalid example of RH0001-007: five invalid values, each reported on the value, and two unknown
     /// settings, each reported on its property name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1196,7 +1212,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-007")]
     public async Task InvalidDesignSettingsAreReported()
     {
-        const string configuration = """{ "design": { "maximumMethodLines": 50.0, "maximumTypeLines": "500", "maximumTestTypeLines": 0, "maximumFileLines": 900, "maximumMethodComplexity": -1, "maximumTestMethodComplexity": 30 } }""";
+        const string configuration = """{ "design": { "maximumMethodLines": 50.0, "maximumTypeLines": "500", "maximumTestTypeLines": 0, "maximumFileLines": 900, "maximumMethodComplexity": -1, "maximumTestMethodComplexity": 30, "maximumTestMethodDataRows": 2.5 } }""";
 
         await VerifyConfiguration(configuration,
                                   InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37),
@@ -1208,7 +1224,10 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
                                   InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
                                                        1,
                                                        149),
-                                  InvalidConfiguration("Unknown configuration setting 'design.maximumTestMethodComplexity'.", 1, 154));
+                                  InvalidConfiguration("Unknown configuration setting 'design.maximumTestMethodComplexity'.", 1, 154),
+                                  InvalidConfiguration("The 'design.maximumTestMethodDataRows' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       217));
     }
 
     /// <summary>
@@ -1304,7 +1323,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that an invalid value is reported for each of the five settings, with the setting's name in the
+    /// Verifies that an invalid value is reported for each of the six settings, with the setting's name in the
     /// message
     /// </summary>
     /// <param name="settingName">Name of the setting</param>
@@ -1317,6 +1336,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("maximumTypeLines", 35)]
     [DataRow("maximumTestTypeLines", 39)]
     [DataRow("maximumMethodComplexity", 42)]
+    [DataRow("maximumTestMethodDataRows", 44)]
     public async Task InvalidValueIsReportedForEverySetting(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 0 } }""",
@@ -1433,6 +1453,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("maximumTypeLines", 40)]
     [DataRow("maximumTestTypeLines", 44)]
     [DataRow("maximumMethodComplexity", 47)]
+    [DataRow("maximumTestMethodDataRows", 49)]
     public async Task DesignSettingWrittenTwiceIsReportedOnSecondName(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 40, "{{settingName}}": 80 } }""",
