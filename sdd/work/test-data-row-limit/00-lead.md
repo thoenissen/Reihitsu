@@ -47,4 +47,5 @@
 - Answered (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
 - Done: 10 spec author (findings repaired; `origin/main` at 1c61822 merged before it).
 - Done: 11 test implementer.
-- Next: spec checker (12), auditor (13), validator.
+- Done: 12 spec checker, consistent.
+- Next: auditor (13), validator.
