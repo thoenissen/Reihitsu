@@ -25,9 +25,21 @@ Evidence, from a throwaway program outside the repository, with the Release buil
 | The same, tokens joined at random, with comments, a quarter with CRLF; comments, directives, and line endings compared as well | 32,251 | 0 |
 | Many `do` and `while (…) ;`, both forms | 72,251 | 0 |
 | Top-level statements, both forms | 45,096 | 0 |
-| The first shape with switch sections | 72,870 | 101, see below |
+| The first shape with switch sections | 72,870 | 101, none from this run |
 
-A second pass changed no result. The 101 failures come from two runs. All 49 of the second fail with a build of `origin/main` too (replayed). Of the 52 of the first, I read the eight shortest and replayed none; those eight are the braces of a switch section around a conditional group that holds a section boundary, the follow-up candidate below. No shape without a switch section failed. By hand: field lambdas, `await foreach`, `await using`, a deconstructing `foreach`, and `else if` chains, stable in a second run. A directive cannot stand in an interpolation (CS1056).
+A second pass changed no result. *Failures with switch sections* below covers the 101. No shape without a switch section failed. By hand: field lambdas, `await foreach`, `await using`, a deconstructing `foreach`, and `else if` chains, stable in a second run. A directive cannot stand in an interpolation (CS1056).
+
+### Failures with switch sections
+Both runs were replayed completely, against builds of ea3dfd9 and of `origin/main` (a28f32e) in scratch copies. The inputs were gone; the same seeds gave them again, with the same counts: 45,663 valid inputs and 52 failing outputs from 42 inputs, and 27,207 and 49 from 35.
+
+| Run | Failing outputs of the branch | Fails on both | Only on the branch | Only on `main` |
+|---|---|---|---|---|
+| first | 52 | 52 | 0 | 2 |
+| second | 49 | 49 | 0 | 0 |
+
+- In both runs, every build the branch breaks is broken by `main` in the same input too. The two outputs that fail only on `main` are braces around the body of an `if` that the branch now leaves out.
+- To rule out that the section braces hide a body brace this run adds, both seeds ran again with a scratch build of ea3dfd9 that does not brace a section holding a conditional directive: one failure is left in each run. In both, the section braces close behind a `try` or an `if` without `else` that is itself a statement of the section, and cut off the `finally` or `else` of the group behind the section. Both fail on `main` in the same builds. No failure comes from a brace of this run.
+- Two of the 52 outputs, both of one input and the same on `main`, are no defect: the comparison took a block inside the new section block for a changed structure.
 
 ## Guard scope
 | Decision | Inspected span | Counterpart predicate | Agreement | Verdict |
@@ -79,4 +91,4 @@ _None._
 - `squad/deferred/directive-in-unbraced-body-or-switch-section-trivia.md` still says that FMT-STRUCT-003 braces an `if` body whose group lies wholly inside it, and proposes to brace such bodies. Batches 6 and 7 decide the opposite; the update at publishing has to correct both, not only add the owners.
 
 ## Follow-up candidates
-- **Braces of a switch section around a statement with a conditional group that holds a section boundary.** `SwitchCaseBraceRewriter.SectionCarriesDirectives` (FMT-SWITCH-010) reads only the trivia of labels and directly owned statements, so a directive inside a statement is missed. With `case 1:` ⏎ `if (b)` ⏎ `#if !X` ⏎ `N(1);` ⏎ `break;` ⏎ `case 2:` ⏎ `#endif` ⏎ `N(2);` ⏎ `N(3);` ⏎ `break;`, the closing brace of section 1 stands in one branch only, and the build with `X` fails (CS1513). Exists on `main` with the same output, and is neither caused nor newly exposed by the run. It damages user code (the other build no longer compiles); corpus not searched. No structural cause.
+- **Braces of a switch section around a statement with a conditional group that holds a section boundary.** `SwitchCaseBraceRewriter.SectionCarriesDirectives` (FMT-SWITCH-010) reads only the trivia of labels and directly owned statements, so a directive inside a statement is missed. With `case 1:` ⏎ `if (b)` ⏎ `#if !X` ⏎ `N(1);` ⏎ `break;` ⏎ `case 2:` ⏎ `#endif` ⏎ `N(2);` ⏎ `N(3);` ⏎ `break;`, the closing brace of section 1 stands in one branch only, and the build with `X` fails (CS1513). Exists on `main` with the same output, and is neither caused nor newly exposed by the run. It damages user code (the other build no longer compiles); corpus not searched. No structural cause. A second shape of the same guard, also the same on `main`: the group stands behind the section, so its directive leads the label of the next section. With `case 1:` ⏎ `try { return; } catch { return; }` ⏎ `#if X` ⏎ `finally { F(0); }` ⏎ `#endif` ⏎ `case 2:` ⏎ `F(1);` ⏎ `F(2);` ⏎ `break;`, the closing brace of section 1 cuts off the `finally`, and the build with `X` no longer parses.
