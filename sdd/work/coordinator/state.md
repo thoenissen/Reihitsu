@@ -12,20 +12,22 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (18): #2359, #2252, #2251, #2233, #2145, #2144, #2064, #2052, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1272, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, new rule RH5207).
+Open issues (26): #2359, #2233, #2145, #2144, #2064, #2052, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159, #2541, #2542, #2543, #2484, #2446, #2412, #2362, #2026, #2544 (filed 2026-12-30 with the milestone set; not in the maintainer's list — asked). Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540).
 
 Runs in progress: none.
 
-Graph in `inventory/plan-1.12.0.md` (against c2cfb76f). Shared files the old plan missed: `Reihitsu.sln` (registry: lists every rule page) and the formatter specs whose P11 *Why* sentences name analyzer gaps — `line-breaks-lists-expressions.md`, `line-breaks-joins.md`, `line-breaks-statements.md`, `line-breaks-declarations.md`.
+Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
-Start-now set (given 2026-12-29 (d)): `/squad #1272`, `/squad #2252 #2251` (the registry run).
+Start-now set (given 2026-12-30 (f)): `/squad #2145 #2144` (the registry run), `/squad #2412`, `/squad #2542`, `/squad #2362`, `/squad #2484`.
 
-After-merge list (one registry run open at a time; chain order is a priority — when a registry run merges, start the first later one whose other predecessors have merged):
-- registry chain after `#2252 #2251`: `#2145 #2144` (also needs #1272) → `#1827 #1739` → #2001 → `#1271 #2052` (also needs #1272: `line-breaks-lists-expressions.md`) → #1930 → #2233 → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359)
-
-Notes: #2251/#2252 formatter part already done by #2246 (FMT-BREAK-064); the analyzer part remains. #2449 requirements moved to `line-breaks.md` (FMT-BREAK-075, FMT-BREAK-048, FMT-INDENT-035); of the formatter-delegating fixes with query tests, only RH5403 (#2233) is in this milestone, so #2233 follows #2449. #1159's FMT-BREAK-012 claim is moot; #1272 instance 5 may already be met; #1271 names #1244 as closing with it, but #1244 is already closed.
+After-merge list:
+- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): `#2145 #2144` → #2541 → #2446 → #2543 (also needs #2541, #2542, #2362) → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 (also needs #2412) → #1560 (also needs #2412) → #2359 → #1159 → #2064 (also needs #2412) → `#1637 #1638` (also needs #2359) → #2026 → #2544 (tentative, asked)
+- #2446 ships with a default limit (10 data rows): try it on this repository's tests before the release (about 140 test methods exceed it).
+- Backlog candidates (asked, not placed): #2493 (no predecessors, could start at once), `#1864 #2074` (after #2542), #2254 (alone, last).
 
 ## Status
+
+Status 2026-12-30 (f): comments posted on the eight placed issues; start-now set given. Asked: 1 Backlog (1A take all four: #2493 now, `#1864 #2074` after #2542, #2254 alone last; 1B take #2493 and #2254, leave #1864/#2074 in Backlog; 1C leave the Backlog as is) — recommended 1B; 2 #2544 (2A keep in 1.12.0, last in the registry chain; 2B move to vNext) — recommended 2A.
 
 Status 2026-12-30 (e): triage — maintainer placed #2541, #2542, #2543, #2484, #2446, #2412, #2362, #2026 in 1.12.0; milestones set; comments pending until their runs are planned; planning agent placing them (and the Backlog #2493, #2254, #2074, #1864 as candidates) into the graph. Merged since (d): #2539 (#2252 #2251), #2540 (#1272).
 
@@ -37,4 +39,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Read `inventory/plan-1.12.0-additions.md` (re-run the planning agent if missing); post one comment per placed issue (milestone and the run's predecessors); answer the maintainer's Backlog and scope question; then `/coordinator batch`.
+Apply the maintainer's answers to questions 1 and 2 of (f) (milestones, comments, `Decisions`, `Plan`); after merges, `/coordinator batch`.
