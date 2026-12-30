@@ -523,8 +523,8 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies every combination of casings of an unclosed element, an element of the same name in it, and the one end tag, and
-    /// that an unclosed element at any depth around the inner one counts
+    /// Verifies every combination of casings of an unclosed element, an element of the same name in it, and the one end
+    /// tag
     /// </summary>
     /// <param name="comment">Content of the documentation comment, with markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -537,11 +537,23 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     [DataRow("<Value>Option<Value></value>")]
     [DataRow("<Value>Option<value></value>")]
     [DataRow("<value>Option<value></value>")]
+    [Requirement("RH8205-004")]
+    public async Task NoTagIsReportedWhereAnEndTagStandsForTwoStartTags(string comment)
+    {
+        await Verify(CreateField(comment));
+    }
+
+    /// <summary>
+    /// Verifies that an unclosed element at any depth around the inner one of the same name counts
+    /// </summary>
+    /// <param name="comment">Content of the documentation comment, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("<summary>One <para>IList<Summary></summary>")]
     [DataRow("<remarks><list><item>List<Item></item></list></remarks>")]
     [DataRow("<remarks><para>A <para>B <Para>C</Para></para></remarks>")]
     [Requirement("RH8205-004")]
-    public async Task NoTagIsReportedWhereAnEndTagStandsForTwoStartTags(string comment)
+    public async Task NoTagIsReportedWhereAnEndTagStandsForAStartTagAtAnyDepth(string comment)
     {
         await Verify(CreateField(comment));
     }

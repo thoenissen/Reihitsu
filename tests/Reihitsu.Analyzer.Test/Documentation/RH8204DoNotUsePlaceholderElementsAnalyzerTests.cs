@@ -1207,8 +1207,8 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the fix is offered when a slash or an asterisk stands on one side of a removed tag alone, for each side of
-    /// each tag
+    /// Verifies that the fix is offered when a slash or an asterisk stands on one side of a removed start tag alone,
+    /// for each side of the tag
     /// </summary>
     /// <param name="comment">Documentation comment that holds the marked element</param>
     /// <param name="fixedComment">Documentation comment after the fix</param>
@@ -1219,16 +1219,44 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
     [DataRow("/// a{|RH8204:<placeholder>/ b</placeholder>|} c", "/// a/ b c")]
     [DataRow("/// a{|RH8204:<placeholder>*</placeholder>|}b", "/// a*b")]
     [DataRow("///\t{|RH8204:<placeholder>/ text</placeholder>|}", "///\t/ text")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyCodeFixForSlashOrAsteriskOnOneSideOfStartTagAlone(string comment, string fixedComment)
+    {
+        await VerifyCodeFixForElementIn(comment, fixedComment);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when a slash or an asterisk stands on one side of a removed end tag alone, for
+    /// each side of the tag
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/// {|RH8204:<placeholder>a /</placeholder>|} b", "/// a / b")]
     [DataRow("/// {|RH8204:<placeholder>a *</placeholder>|}b", "/// a *b")]
     [DataRow("/// Reads {|RH8204:<placeholder>text</placeholder>|} / writes", "/// Reads text / writes")]
     [DataRow("/// {|RH8204:<placeholder>a</placeholder>|}* b", "/// a* b")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyCodeFixForSlashOrAsteriskOnOneSideOfEndTagAlone(string comment, string fixedComment)
+    {
+        await VerifyCodeFixForElementIn(comment, fixedComment);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when a slash or an asterisk stands on one side of a removed element without
+    /// content alone, for each side of the element
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/// a/{|RH8204:<placeholder/>|}b", "/// a/b")]
     [DataRow("/// a{|RH8204:<placeholder/>|}* b", "/// a* b")]
     [DataRow("/// a*{|RH8204:<placeholder></placeholder>|} / b", "/// a* / b")]
     [DataRow("/// a {|RH8204:<placeholder></placeholder>|}/ b", "/// a / b")]
     [Requirement("RH8204-004")]
-    public async Task VerifyCodeFixForSlashOrAsteriskOnOneSideOfTagAlone(string comment, string fixedComment)
+    public async Task VerifyCodeFixForSlashOrAsteriskOnOneSideOfElementWithoutContentAlone(string comment, string fixedComment)
     {
         await VerifyCodeFixForElementIn(comment, fixedComment);
     }
@@ -1570,8 +1598,8 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that no code fix is offered for further tags whose closing <c>/></c> or <c>></c> is not written: with
-    /// attributes, in front of a reference, at the end of the comment, and in a delimited comment
+    /// Verifies that no code fix is offered for further start tags and empty tags whose closing <c>/></c> or <c>></c>
+    /// is not written: with attributes, in front of a reference, at the end of the comment, and in a delimited comment
     /// </summary>
     /// <param name="comment">Documentation comment that holds the marked element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1581,17 +1609,31 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
     [DataRow("/// <summary>Reads {|RH8204:<placeholder / <![CDATA[x]]> the file</summary>|}")]
     [DataRow("/// <summary>Reads {|RH8204:<placeholder x=\"1\" the file|}</summary>")]
     [DataRow("/// <summary>{|RH8204:<placeholder|}</summary>")]
-    [DataRow("/// <summary>{|RH8204:<placeholder>text</placeholder|}</summary>")]
-    [DataRow("/// <summary>Reads {|RH8204:<placeholder>text</placeholder the file|}</summary>")]
     [DataRow("/// {|RH8204:<placeholder / the file|}")]
     [DataRow("/// <summary>Reads</summary>\n    /// {|RH8204:<placeholder|}")]
     [DataRow("/** <summary>Reads</summary> {|RH8204:<placeholder / the file|} */")]
-    [DataRow("/**\n     * <summary>\n     * Reads {|RH8204:<placeholder>text</placeholder the file\n     * and the folder|}\n     * </summary>\n     */")]
     [DataRow("/// <summary>\n    /// Reads {|RH8204:<placeholder id='1 the file\n    /// it's fine|}</summary>")]
     [DataRow("/// <summary>Reads {|RH8204:<placeholder cref=\"List|}<int>\"/> z</summary>")]
     [Requirement("SHARED-DOC-029")]
     [Requirement("RH8204-003")]
-    public async Task VerifyNoCodeFixWhenClosingTokenOfTagIsMissing(string comment)
+    public async Task VerifyNoCodeFixWhenClosingTokenOfStartTagIsMissing(string comment)
+    {
+        await VerifyNoCodeFixForElementIn(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for an element whose end tag lacks the closing <c>></c>: in front of
+    /// another tag, in front of text, and in a delimited comment
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>{|RH8204:<placeholder>text</placeholder|}</summary>")]
+    [DataRow("/// <summary>Reads {|RH8204:<placeholder>text</placeholder the file|}</summary>")]
+    [DataRow("/**\n     * <summary>\n     * Reads {|RH8204:<placeholder>text</placeholder the file\n     * and the folder|}\n     * </summary>\n     */")]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("RH8204-003")]
+    public async Task VerifyNoCodeFixWhenClosingTokenOfEndTagIsMissing(string comment)
     {
         await VerifyNoCodeFixForElementIn(comment);
     }

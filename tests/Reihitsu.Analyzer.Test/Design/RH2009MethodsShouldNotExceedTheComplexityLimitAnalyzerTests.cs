@@ -275,8 +275,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies the example of RH2009-001 that a setting without a valid value keeps the default of 15, including the
-    /// configurations SHARED-LIMIT-001 names
+    /// Verifies the example of RH2009-001 that a setting without a valid value keeps the default of 15
     /// </summary>
     /// <param name="configuration">Text of <c>reihitsu.json</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -292,14 +291,42 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("""{ "design": { "maximumMethodComplexity": null } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": true } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 2147483648 } }""")]
+    public async Task SettingWithoutValidValueKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
+    /// Verifies that a configuration SHARED-LIMIT-001 names, valid JSON that does not hold the setting, keeps the
+    /// default of 15
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-001")]
+    [Requirement("SHARED-LIMIT-001")]
     [DataRow("""{ "design": { } }""")]
     [DataRow("""{ "design": [ ] }""")]
     [DataRow("""{ }""")]
+    public async Task ConfigurationWithoutTheSettingKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
+    /// Verifies that an empty configuration and one that is not valid JSON, which SHARED-LIMIT-001 names, keep the
+    /// default of 15
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-001")]
+    [Requirement("SHARED-LIMIT-001")]
     [DataRow("")]
     [DataRow("   ")]
     [DataRow("{ } junk")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10 """)]
-    public async Task SettingWithoutValidValueKeepsTheDefaultLimit(string configuration)
+    public async Task InvalidConfigurationTextKeepsTheDefaultLimit(string configuration)
     {
         await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
     }
@@ -1010,8 +1037,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies how the trees and sequences of binary logical operators and pattern combinators are counted, in the
-    /// condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// Verifies how the trees and sequences of <c>&amp;&amp;</c> and <c>||</c> are counted, in the condition of a
+    /// <c>while</c> (2) inside an <c>if</c> (1)
     /// </summary>
     /// <param name="expression">Condition of the <c>while</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -1026,9 +1053,44 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("(_a && _b) == (_c && _d)", 5)]
     [DataRow("(_n ?? _a && _b) && _c", 5)]
     [DataRow("_a && (_b ? _c && _d : _e)", 7)]
+    public async Task LogicalOperatorSequencesAreCountedPerTree(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that <c>&amp;</c>, <c>|</c>, and <c>^</c> are not counted, on <see langword="bool"/>, nullable,
+    /// integer, and enumeration operands, in the condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("_a & _b", 3)]
     [DataRow("_a ^ _b ^ _c", 3)]
     [DataRow("_a | _b & _c", 3)]
+    [DataRow("(_x & 4) != 0 && _b", 4)]
+    [DataRow("(_x | 1) > 0 || (_x ^ 2) > 0", 4)]
+    [DataRow("(_flags & Flags.B) == Flags.B && _a", 4)]
+    [DataRow("(_n & _b) == true", 3)]
+    [DataRow("(_n | _b) == true", 3)]
+    [DataRow("(_n ^ _b) == true", 3)]
+    [DataRow("(_flags & Flags.B) != 0", 3)]
+    public async Task OperatorsWithoutShortCircuitEvaluationAreNotCounted(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies how the sequences of <c>&amp;&amp;</c> and <c>||</c> next to and inside the operands of <c>&amp;</c>,
+    /// <c>|</c>, and <c>^</c> are counted, in the condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("_a && _b & _c", 4)]
     [DataRow("_a && _b | _c", 4)]
     [DataRow("_a && (_b | _c) && _a", 4)]
@@ -1038,20 +1100,27 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("(_a && _b) ^ (_b && _c) ^ (_c && _d)", 6)]
     [DataRow("_a & (_b && _c)", 4)]
     [DataRow("_a && (_b & (_c && _d)) && _e", 5)]
-    [DataRow("(_x & 4) != 0 && _b", 4)]
-    [DataRow("(_x | 1) > 0 || (_x ^ 2) > 0", 4)]
-    [DataRow("(_flags & Flags.B) == Flags.B && _a", 4)]
-    [DataRow("(_n & _b) == true", 3)]
-    [DataRow("(_n | _b) == true", 3)]
-    [DataRow("(_n ^ _b) == true", 3)]
-    [DataRow("(_flags & Flags.B) != 0", 3)]
+    public async Task OperatorsWithoutShortCircuitEvaluationSeparateLogicalOperatorSequences(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies how the trees and sequences of pattern combinators are counted, also next to <c>&amp;&amp;</c>, in the
+    /// condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("_x is 1 or 2 or 3", 4)]
     [DataRow("_x is (1 or 2) or 3", 4)]
     [DataRow("_x is > 0 and < 10 or 20", 5)]
     [DataRow("_x is not (> 0 and < 10) and not 20", 5)]
     [DataRow("_a && _x is 1 or 2", 5)]
     [DataRow("_x is 1 or 2 && _a", 5)]
-    public async Task LogicalOperatorSequencesAreCountedPerTree(string expression, int complexity)
+    public async Task PatternCombinatorSequencesAreCountedPerTree(string expression, int complexity)
     {
         await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
     }
@@ -1684,8 +1753,28 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies that none of the statements RH2009-003 lists as not nesting raises the nesting of an <c>if</c> inside
-    /// it: the outer <c>if</c> 1 and the inner <c>if</c> 2
+    /// Verifies that none of the statements RH2009-003 lists as not nesting that are a plain, labeled, <c>checked</c>,
+    /// <c>unchecked</c>, or <c>unsafe</c> block raises the nesting of an <c>if</c> inside it: the outer <c>if</c> 1 and
+    /// the inner <c>if</c> 2
+    /// </summary>
+    /// <param name="statement">Statement inside the outer <c>if</c> that holds the inner <c>if</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("checked { if (b) { x++; } }")]
+    [DataRow("unchecked { if (b) { x++; } }")]
+    [DataRow("{ if (b) { x++; } }")]
+    [DataRow("label: { if (b) { x++; } }")]
+    [DataRow("unsafe { if (b) { x++; } }")]
+    public async Task BlockThatDoesNotNestLeavesTheNestingUnchanged(string statement)
+    {
+        await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, 3, 1));
+    }
+
+    /// <summary>
+    /// Verifies that none of the statements RH2009-003 lists as not nesting that hold a lock, a resource, or a pinned
+    /// pointer, or that clean up behind a <c>try</c> raises the nesting of an <c>if</c> inside it: the outer <c>if</c>
+    /// 1 and the inner <c>if</c> 2
     /// </summary>
     /// <param name="statement">Statement inside the outer <c>if</c> that holds the inner <c>if</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1694,15 +1783,10 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("lock (_gate) { if (b) { x++; } }")]
     [DataRow("using (var stream = new System.IO.MemoryStream()) { if (b) { x++; } }")]
     [DataRow("using var stream = new System.IO.MemoryStream(); if (b) { x++; }")]
-    [DataRow("checked { if (b) { x++; } }")]
-    [DataRow("unchecked { if (b) { x++; } }")]
-    [DataRow("{ if (b) { x++; } }")]
     [DataRow("try { if (b) { x++; } } finally { }")]
     [DataRow("try { } finally { if (b) { x++; } }")]
-    [DataRow("label: { if (b) { x++; } }")]
-    [DataRow("unsafe { if (b) { x++; } }")]
     [DataRow("fixed (int* p = xs) { if (b) { x++; } }")]
-    public async Task StatementThatDoesNotNestLeavesTheNestingUnchanged(string statement)
+    public async Task StatementThatHoldsAResourceOrCleansUpLeavesTheNestingUnchanged(string statement)
     {
         await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, 3, 1));
     }
@@ -1937,9 +2021,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies that a conditional expression in a condition, a loop header, a governing expression, or an exception
-    /// filter lies outside the nested part of its construct: inside an <c>if</c> (1), the construct scores 2 and the
-    /// conditional expression 2, not 3
+    /// Verifies that a conditional expression in a condition, a governing expression, or an exception filter lies
+    /// outside the nested part of its construct: inside an <c>if</c> (1), the construct scores 2 and the conditional
+    /// expression 2, not 3
     /// </summary>
     /// <param name="statement">Statement inside the outer <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -1948,17 +2032,31 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-003")]
     [DataRow("if (b ? a : x > 0) { }", 5)]
     [DataRow("if (a) { } else if (b ? a : x > 0) { }", 6)]
+    [DataRow("switch (b ? x : 0) { default: break; }", 5)]
+    [DataRow("x = (b ? x : 0) switch { 0 => 1, _ => 2 };", 5)]
+    [DataRow("x = (b ? a : x > 0) ? 1 : 2;", 5)]
+    [DataRow("try { } catch (System.Exception) when (b ? a : x > 0) { }", 5)]
+    public async Task StructureInConditionIsOutsideTheNestedPartOfItsConstruct(string statement, int complexity)
+    {
+        await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional expression in the condition or the header of a loop lies outside the nested part of
+    /// the loop: inside an <c>if</c> (1), the loop scores 2 and the conditional expression 2, not 3
+    /// </summary>
+    /// <param name="statement">Statement inside the outer <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("while (b ? a : x > 0) { }", 5)]
     [DataRow("do { } while (b ? a : x > 0);", 5)]
     [DataRow("for (var i = b ? 1 : 0; i < 3; i++) { }", 5)]
     [DataRow("for (var i = 0; i < (b ? 2 : 3); i++) { }", 5)]
     [DataRow("for (var i = 0; i < 3; i += b ? 1 : 2) { }", 5)]
     [DataRow("foreach (var item in b ? xs : ys) { }", 5)]
-    [DataRow("switch (b ? x : 0) { default: break; }", 5)]
-    [DataRow("x = (b ? x : 0) switch { 0 => 1, _ => 2 };", 5)]
-    [DataRow("x = (b ? a : x > 0) ? 1 : 2;", 5)]
-    [DataRow("try { } catch (System.Exception) when (b ? a : x > 0) { }", 5)]
-    public async Task StructureInConditionIsOutsideTheNestedPartOfItsConstruct(string statement, int complexity)
+    public async Task StructureInLoopHeaderIsOutsideTheNestedPartOfItsLoop(string statement, int complexity)
     {
         await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, complexity, 1));
     }

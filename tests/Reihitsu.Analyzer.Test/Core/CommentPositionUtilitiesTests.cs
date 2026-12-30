@@ -31,15 +31,30 @@ public class CommentPositionUtilitiesTests
         return root.DescendantTrivia().Single(trivia => trivia.ToString() == "/*X*/");
     }
 
+    /// <summary>
+    /// Asserts whether the gap at the marker comment belongs to a nested construct
+    /// </summary>
+    /// <param name="statement">Statement containing the <c>/*X*/</c> marker comment inside an argument</param>
+    /// <param name="isOwned">Whether a nested construct owns the gap</param>
+    private static void AssertOwnershipByNestedConstruct(string statement, bool isOwned)
+    {
+        var comment = GetMarkerComment(statement);
+
+        Assert.IsTrue(CommentPositionUtilities.TryGetSurroundingTokens(comment, out _, out var nextToken));
+
+        var element = nextToken.Parent.AncestorsAndSelf().First(ListElementInteriorUtilities.IsListElement);
+
+        Assert.AreNotEqual(element.GetFirstToken(), nextToken, "The fixture must not place the marker on the boundary before an element.");
+        Assert.AreEqual(isOwned, CommentPositionUtilities.IsOwnedByNestedConstruct(element.Parent, nextToken));
+    }
+
     #endregion // Methods
 
     #region Tests
 
     /// <summary>
-    /// Verifies that a gap inside a list element belongs to a nested construct exactly when it stands between the delimiters of a
-    /// construct that lays out its own lines, or in front of a token of a query's clauses behind the first <c>from</c> clause; the
-    /// gap in front of the opening delimiter, a lambda's expression body, the <c>in</c> of a <c>from</c> clause, a binary operator,
-    /// and a chain link belong to none
+    /// Verifies that the gap in front of the opening delimiter of a construct that lays out its own lines does not
+    /// belong to that construct
     /// </summary>
     /// <param name="statement">Statement containing the <c>/*X*/</c> marker comment inside an argument</param>
     /// <param name="isOwned">Whether a nested construct owns the gap</param>
@@ -51,6 +66,22 @@ public class CommentPositionUtilitiesTests
     [DataRow("Run(o is string\n/*X*/{ Length: 1 });", false, DisplayName = "Property pattern in front of its opening delimiter")]
     [DataRow("Run(o is\n/*X*/(1 or 2));", false, DisplayName = "Parenthesized pattern in front of its opening delimiter")]
     [DataRow("Run(items is\n/*X*/[1]);", false, DisplayName = "List pattern in front of its opening delimiter")]
+    [DataRow("Run(1 +\n/*X*/[2].Length);", false, DisplayName = "Opening bracket of a collection expression")]
+    [DataRow("Run((System.Action)(() =>\n/*X*/{\n}));", false, DisplayName = "Block in front of its opening delimiter")]
+    public void IsOwnedByNestedConstructReturnsFalseInFrontOfTheOpeningDelimiter(string statement, bool isOwned)
+    {
+        AssertOwnershipByNestedConstruct(statement, isOwned);
+    }
+
+    /// <summary>
+    /// Verifies that a gap inside a list element belongs to a nested construct when it stands between the delimiters of
+    /// a construct that lays out its own lines, or in front of a token of a query's clauses behind the first
+    /// <c>from</c> clause
+    /// </summary>
+    /// <param name="statement">Statement containing the <c>/*X*/</c> marker comment inside an argument</param>
+    /// <param name="isOwned">Whether a nested construct owns the gap</param>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Run([1,\n/*X*/2]);", true, DisplayName = "Collection expression after its opening bracket")]
     [DataRow("Run(new { A = 1\n/*X*/});", true, DisplayName = "Anonymous object in front of its closing brace")]
     [DataRow("Run(new System.Collections.Generic.List<int>() {\n/*X*/1 });", true, DisplayName = "Collection initializer behind its opening brace")]
@@ -59,24 +90,28 @@ public class CommentPositionUtilitiesTests
     [DataRow("Run(o is (\n/*X*/1 or 2));", true, DisplayName = "Parenthesized pattern behind its opening parenthesis")]
     [DataRow("Run(items is [\n/*X*/1]);", true, DisplayName = "List pattern behind its opening bracket")]
     [DataRow("Run((System.Action)(() => {\n/*X*/}));", true, DisplayName = "Block in front of its closing brace")]
-    [DataRow("Run(1 +\n/*X*/[2].Length);", false, DisplayName = "Opening bracket of a collection expression")]
-    [DataRow("Run((System.Action)(() =>\n/*X*/{\n}));", false, DisplayName = "Block in front of its opening delimiter")]
-    [DataRow("Run((System.Func<int>)(() =>\n/*X*/1));", false, DisplayName = "Lambda expression body")]
     [DataRow("Run(from item in items\n/*X*/where item > 0 select item);", true, DisplayName = "Query body")]
-    [DataRow("Run(from item\n/*X*/in items select item);", false, DisplayName = "In of a from clause")]
     [DataRow("Run($\"{a /*X*/}\");", true, DisplayName = "Interpolation")]
+    public void IsOwnedByNestedConstructReturnsTrueInsideAConstructThatLaysOutItsOwnLines(string statement, bool isOwned)
+    {
+        AssertOwnershipByNestedConstruct(statement, isOwned);
+    }
+
+    /// <summary>
+    /// Verifies that the gap in front of a lambda's expression body, the <c>in</c> of a <c>from</c> clause, a binary
+    /// operator, and a chain link belongs to no nested construct
+    /// </summary>
+    /// <param name="statement">Statement containing the <c>/*X*/</c> marker comment inside an argument</param>
+    /// <param name="isOwned">Whether a nested construct owns the gap</param>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
+    [DataRow("Run((System.Func<int>)(() =>\n/*X*/1));", false, DisplayName = "Lambda expression body")]
+    [DataRow("Run(from item\n/*X*/in items select item);", false, DisplayName = "In of a from clause")]
     [DataRow("Run(a\n/*X*/&& b);", false, DisplayName = "Binary operator")]
     [DataRow("Run(items.Where(item => item > 0)\n/*X*/.ToList());", false, DisplayName = "Chain link")]
-    public void IsOwnedByNestedConstructReturnsTheOwnershipOfEachConstruct(string statement, bool isOwned)
+    public void IsOwnedByNestedConstructReturnsFalseOutsideTheDelimitersOfAConstruct(string statement, bool isOwned)
     {
-        var comment = GetMarkerComment(statement);
-
-        Assert.IsTrue(CommentPositionUtilities.TryGetSurroundingTokens(comment, out _, out var nextToken));
-
-        var element = nextToken.Parent.AncestorsAndSelf().First(ListElementInteriorUtilities.IsListElement);
-
-        Assert.AreNotEqual(element.GetFirstToken(), nextToken, "The fixture must not place the marker on the boundary before an element.");
-        Assert.AreEqual(isOwned, CommentPositionUtilities.IsOwnedByNestedConstruct(element.Parent, nextToken));
+        AssertOwnershipByNestedConstruct(statement, isOwned);
     }
 
     /// <summary>

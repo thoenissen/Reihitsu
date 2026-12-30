@@ -105,8 +105,7 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     }
 
     /// <summary>
-    /// Verifies the fix is withheld for every form of an empty comment whose line break keeps the directive below valid, and behind every
-    /// kind of comment that makes the line break necessary
+    /// Verifies the fix is withheld for every form of an empty comment whose line break keeps the directive below valid
     /// </summary>
     /// <param name="members">Members of the class</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -115,16 +114,44 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201:/* */|}\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Block comment")]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201:/** */|}\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited documentation comment")]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201:/**\n*/|}\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited documentation comment on two lines")]
+    [Requirement("RH3201-010")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixIsWithheldForEveryFormOfAnEmptyCommentWhoseLineKeepsTheDirectiveBelowValid(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n{members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for an empty comment whose line break keeps the directive below valid, behind every
+    /// kind of comment that makes the line break necessary
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/* b\n*/ /// c\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", DisplayName = "Block comment on two lines in front")]
     [DataRow("/*** x ***/ /// c\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", DisplayName = "Comment that starts with three stars in front")]
     [DataRow("/* b */ /** x */ /// c\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", DisplayName = "Delimited documentation comment between the two comments in front")]
     [DataRow("/* b */ ///\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", DisplayName = "Triple-slash comment without text in front")]
     [DataRow("void M(int a)\n{\na++;\na++; /** a */ /* b */ /// c\n{|RH3201://|}\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Documentation comment, block comment, and triple-slash comment behind code")]
+    [Requirement("RH3201-010")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixIsWithheldBehindEveryCommentThatMakesTheLineBreakInFrontOfTheDirectiveNecessary(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n{members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for an empty comment whose line break keeps the directive below valid when a
+    /// documentation comment ends on the line of the directive
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201://|}\n/** d */ #pragma warning disable CS0618\na--;\n}", DisplayName = "Documentation comment on the line of the directive")]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201://|}\n/** d\n*/ #pragma warning disable CS0618\na--;\n}", DisplayName = "Documentation comment that ends on the line of the directive")]
     [Requirement("RH3201-010")]
     [Requirement("SHARED-FIX-003")]
-    public async Task FixIsWithheldForAnEmptyCommentWhoseLineKeepsTheDirectiveBelowValid(string members)
+    public async Task FixIsWithheldAboveADirectiveBehindADocumentationComment(string members)
     {
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n{members}\n}}");
     }
@@ -240,8 +267,9 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     }
 
     /// <summary>
-    /// Verifies the fix is withheld for each comment between two tokens where the comments together keep excluded code excluded, and that Fix
-    /// All leaves all of them while it removes an empty comment elsewhere in the file, under LF and CRLF
+    /// Verifies the fix is withheld for each empty documentation comment between two tokens where these comments
+    /// together keep excluded code excluded, and that Fix All leaves all of them while it removes an empty comment
+    /// elsewhere in the file, under LF and CRLF
     /// </summary>
     /// <param name="members">Members of the class</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -253,21 +281,28 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [DataRow("void M(int a)\n{\na++;\n#if !NEVER\na++; {|RH3201:/** */|} {|RH3201:/** */|} #else\na--;\n#endif\na--;\n}", DisplayName = "Else of an active branch")]
     [DataRow("void M(int a)\n{\na++;\n#if !NEVER\na++; {|RH3201:/** */|} {|RH3201:/** */|} #elif X\na--;\n#endif\na--;\n}", DisplayName = "Elif of an active branch")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} #pragma warning disable CS0618\n#if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Pragma above the conditional group")]
+    [Requirement("RH3201-010")]
+    public async Task FixIsWithheldForEmptyDocumentationCommentsThatTogetherKeepCodeExcluded(string members)
+    {
+        await VerifyFixIsWithheldWhereCodeStaysExcluded(members);
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for the empty comments next to a block comment or a documentation comment with text
+    /// where the comments together keep excluded code excluded, and that Fix All leaves all of them while it removes an
+    /// empty comment elsewhere in the file, under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/* */|} {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Block comment in front of the documentation comment")]
     [DataRow("void M(int a)\n{\na++;\na++; /** x */ {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Documentation comment with text in front")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /** x */ #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Documentation comment with text behind")]
     [DataRow("void M(int a)\n{\na++;\na++; /** x */ #if NEVER\na--;\n#endif\n{|RH3201://|}\na--;\n}", DisplayName = "Comment behind the conditional group")]
     [Requirement("RH3201-010")]
-    public async Task FixIsWithheldForEveryCommentThatTogetherWithOthersKeepsCodeExcluded(string members)
+    public async Task FixIsWithheldNextToAnotherCommentThatKeepsCodeExcluded(string members)
     {
-        var fixedCode = $"class C\n{{\n{members}\n\nint _a;\n}}";
-
-        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedCode);
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyFixAll($"class C\n{{\n{members}\n\n{{|RH3201://|}}\nint _a;\n}}", fixedCode, 1, endOfLine);
-        }
+        await VerifyFixIsWithheldWhereCodeStaysExcluded(members);
     }
 
     /// <summary>
@@ -434,7 +469,8 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     }
 
     /// <summary>
-    /// Verifies the fix is offered next to a directive that the compiler accepts with and without the empty comment, under LF and CRLF
+    /// Verifies the fix is offered for an empty comment at the start of its line next to a directive that the compiler
+    /// accepts with and without the empty comment, under LF and CRLF
     /// </summary>
     /// <param name="members">Members of the class</param>
     /// <param name="fixedMembers">Members of the class without the empty comment</param>
@@ -445,20 +481,31 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [DataRow("/* b */ /** x */\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", "/* b */ /** x */\n#pragma warning disable CS0169\nint _a;", DisplayName = "Line break outside the comments")]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n\n{|RH3201://|}\n/** d */ #pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\n\n/* b */ /// c\n\n/** d */ #pragma warning disable CS0618\na--;\n}", DisplayName = "Blank line above a documentation comment on the line of the directive")]
     [DataRow("\n/* b */ /// c\n{|RH3201:/* */|} // d\n#pragma warning disable CS0169\nint _a;", "\n/* b */ /// c\n// d\n#pragma warning disable CS0169\nint _a;", DisplayName = "Comment with text behind the empty comment")]
+    [DataRow("void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\n{|RH3201://|}\na--;\n}", "void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Comment behind a conditional group whose directive stands on a line without code")]
+    [Requirement("RH3201-010")]
+    public async Task FixIsOfferedAtTheStartOfALineWhereTheDirectiveStaysValid(string members, string fixedMembers)
+    {
+        await VerifyFixIsOfferedInAClass(members, fixedMembers);
+    }
+
+    /// <summary>
+    /// Verifies the fix is offered for an empty comment behind code next to a directive that the compiler accepts with
+    /// and without the empty comment, under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <param name="fixedMembers">Members of the class without the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /** x */ #pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++; /** x */ #pragma warning disable CS0618\na--;\n}", DisplayName = "Documentation comment with text behind the empty comment")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/* */|} /** x */ #pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++; /** x */ #pragma warning disable CS0618\na--;\n}", DisplayName = "Empty block comment in front of a documentation comment")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|}\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++;\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited comment above the directive")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:///|}\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++;\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Triple-slash comment above the directive")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /// c\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++; /// c\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited comment in front of a triple-slash comment above the directive")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /** x */ #if NEVER\n// d\n#endif\na--;\n}", "void M(int a)\n{\na++;\na++; /** x */ #if NEVER\n// d\n#endif\na--;\n}", DisplayName = "Conditional group with only a comment as disabled text")]
-    [DataRow("void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\n{|RH3201://|}\na--;\n}", "void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Comment behind a conditional group whose directive stands on a line without code")]
     [Requirement("RH3201-010")]
-    public async Task FixIsOfferedWhereTheDirectiveStaysValid(string members, string fixedMembers)
+    public async Task FixIsOfferedBehindCodeWhereTheDirectiveStaysValid(string members, string fixedMembers)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyCodeFixWithEndOfLine($"class C\n{{\n{members}\n}}", $"class C\n{{\n{fixedMembers}\n}}", endOfLine);
-        }
+        await VerifyFixIsOfferedInAClass(members, fixedMembers);
     }
 
     /// <summary>
@@ -784,6 +831,38 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
         await VerifyOfferedFixes(ConvertEndOfLine(source, endOfLine), Enumerable.Repeat(true, GetDiagnosticSpans(source).Count).ToArray());
         await VerifyFixAll(source, fixedSource, fixCount, endOfLine);
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(fixedSource, endOfLine), DocumentationMode.Parse);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for the comments of a class, and that Fix All leaves all of them while it
+    /// removes an empty comment elsewhere in the file, under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixIsWithheldWhereCodeStaysExcluded(string members)
+    {
+        var fixedCode = $"class C\n{{\n{members}\n\nint _a;\n}}";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedCode);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAll($"class C\n{{\n{members}\n\n{{|RH3201://|}}\nint _a;\n}}", fixedCode, 1, endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the fix is offered for an empty comment in a class, under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <param name="fixedMembers">Members of the class without the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixIsOfferedInAClass(string members, string fixedMembers)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine($"class C\n{{\n{members}\n}}", $"class C\n{{\n{fixedMembers}\n}}", endOfLine);
+        }
     }
 
     #endregion // Methods
