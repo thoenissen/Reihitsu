@@ -44,6 +44,8 @@ Batch 4 (`13-spec-author.md`, *Output questions*); the maintainer answered "as r
 | 4 | implementer | `PhaseLineBreakOwnershipTests.CommentBehindIfConditionInLoopBodyIsKeptInOneRun` pins the unbraced loop body | The test implementer changes it to the updated FMT-PIPE-026 example | The spec example shows the loop's braces | 1A decides the output | |
 | 5 | implementer | Six test files in the CLI and tooling tests are formatted besides `DefaultFileSystem.cs` | Accept | The repository's own sources follow the formatter; only braces are added | No visible surface | e74a000 |
 | 6 | spec checker | Which roles repeat after the two text findings | Spec author, then the spec checker on the repair and the first audit side by side; no second cleaner pass | The repair touches two Markdown lines, nothing to format or build | No output changes | |
+| 7 | repair 1, spec author | The brace condition of batch 4, 2A scans the parentheses of the disabled text | Replace it by a check without a scan of the text: disabled text that holds a `}` counts when the token behind the text starts a statement, an `else`, a `catch`, or a `finally`, or when the text stands between the parentheses of a statement's header | `sdd/policy.md` rules out parser-like rules over text for a rare class | Leaving a rare construct as written is local; every member the scan refused for safety stays refused. Listed in the PR | |
+| 8 | repair 1, spec author | An `#if` in the owner's header counts like one in front of the owner (batch 4, 1A) | Accept | The reason of 1A gives only this output | Answered pattern; listed in the PR | f7ae41b |
 
 ## Follow-up candidates
 
