@@ -28,6 +28,7 @@ Run on `main` (1facd33) with `scripts/apply-fix.sh`, LF and CRLF:
 | 3 | spec author | A requirement of its own (SHARED-BRACE-004) instead of a case in SHARED-BRACE-003 | Accepted | The reason differs: another build, not a body that cannot be wrapped as written | Spec structure only | c1a1269 |
 | 4 | spec author | SHARED-BRACE-004 refers to FMT-STRUCT-003; the SHARED-FIX-008 example goes without a replacement | Accepted | One statement of the rule; the example is stale | Spec text only | c1a1269 |
 | 5 | spec author (architecture finding) | The formatter and the brace fixes share the decision which body next to a conditional directive stays unbraced | Change the structure in this run: one owner in `Reihitsu.Core`, inside an existing type, used by the formatter transform and the code-fix base; no second copy, no new type | The narrow fix would itself add a copy. The code is moved, far below 100 added lines, so no escalation 9 | The formatter's output does not change | open |
+| 6 | skeptic | Amendments 1 to 3 of `02-skeptic.md` | All accepted. The SHARED-FIX-008 example is replaced by the RH7107 input, which revises the example half of decision 4; `NoFixIsOfferedForAnotherLineBreakInsideDisabledTextOfTheBody` (RH5406) is removed, because it no longer tests its own reason and RH7107 tests pin both sides | The skeptic ran the inputs | Spec text, change-doc completeness, and a test only; no output beyond row 2 | open |
 
 ## Follow-up candidates
 
@@ -35,4 +36,4 @@ None yet.
 
 ## State
 
-Spec author done (01, c1a1269). Next step: skeptic, then set the change doc to Accepted.
+Spec author done (01, c1a1269). Skeptic done (02, ba56c58: proceed). Next step: spec amendment with status Accepted (03), then test implementer (04), implementer (05).
