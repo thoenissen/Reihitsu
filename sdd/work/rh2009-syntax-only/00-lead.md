@@ -41,6 +41,8 @@ The maintainer was also told that the accessor defect (decision 5 below) is fixe
 | 8 | Spec author (03) | `partial` indexer with accessor bodies, marked only on the bodiless part, parts write a parameter's .NET type in two ways | Its accessors keep showing notes, as on `main` | Answered pattern: answer 6's reason (a rare shape does not justify the download) gives exactly this output. List it in the PR | Covered by answer 6 | 50b5a6e |
 | 9 | Test implementer | Notes of a member whose RH2009 diagnostic the pasted code suppresses | Unchanged: it keeps its notes, pinned by the untagged `SuppressedMemberKeepsItsNotes` | The run does not change it; RH2009 judges a suppressed member, and PLAY-021 puts notes where RH2009 judges | Output stays as on `main` | e5bc80b |
 | 10 | Test implementer | No test that the published site no longer holds the types file | Accept; the auditor reads the project file | A build artifact, not testable in the focused suite | Internal | – |
+| 11 | Implementer | `FluentChainAnalysisHelper.GetConditionalAccess` made internal and widened to a member binding, a file no handover names | Accept | Reuse instead of a second copy; body unchanged; the 16 rules that use its caller pass | Those rules' outputs are unchanged | 03034b1 |
+| 12 | Implementer | With the internal callback constructor, RH2009 reports a diagnostic on every judged member | Accept; the auditor judges the design | The compiler's own filter then says what is generated, as PLAY-021 asks | Only the Playground uses that constructor | 03034b1 |
 
 No output question is open.
 
@@ -50,4 +52,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Implementer (05), then cleaner, spec checker, auditor, validator.
+Cleaner (06), then spec checker, auditor (full), validator.
