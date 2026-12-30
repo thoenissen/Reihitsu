@@ -21,7 +21,17 @@ Both follow from thoenissen/Reihitsu#2143, which gave the formatter the layout, 
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (questions 1 to 9 of 01-spec-author.md): the maintainer answered "as recommended", that is option A for all nine.
+
+1. 1A — RH5117 reports only an arm that starts on the line on which another arm ends; not one behind the opening brace, nor one behind a comma that starts the line. A comment between two arms on one line changes nothing.
+2. 2A — a one-line switch expression is reported by RH5206 as today and by RH5117 as well.
+3. 3A — one diagnostic per arm that shares the line, on the whole arm.
+4. 4A — the RH5117 fix lays out the whole switch expression; the code inside each arm stays as written.
+5. 5A — RH5118 covers attribute argument lists too, next to the complete list the question names.
+6. 6A — RH5118 reports an empty list and a last argument over several lines too; a parenthesis a comment holds on its line is not reported.
+7. 7A — the RH5118 fix lays out the argument list; the code of each argument stays as written.
+8. 8A — RH5106 title and message become `Closing parenthesis or bracket must be on line of last parameter`, also in the rule page heading and the package's rule table.
+9. 9A — texts of column A for both rules; severity warning, enabled by default.
 
 ## Decisions taken
 
@@ -34,5 +44,5 @@ _None yet._
 
 ## State
 
-- Last step: spec author, `shape question` (01-spec-author.md). Its nine questions are asked in the chat as batch 1, numbered and labeled as in the handover. Next: record the answers, then the spec author writes the full draft.
+- Last step: batch 1 answered. Next: spec author, full draft (02-spec-author.md), then the skeptic.
 - Audited SHA: none. Open worklist: none.
