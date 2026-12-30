@@ -37,4 +37,4 @@ None (the local/label case joined the run, decision 3).
 
 ## State
 
-Implementer done (6704036). Next: cleaner, spec checker, then section 6 and the full audit.
+Cleaner clean (Release build green at da37eb3), spec checker consistent (01294ea). Next: full audit, then validator and publishing.
