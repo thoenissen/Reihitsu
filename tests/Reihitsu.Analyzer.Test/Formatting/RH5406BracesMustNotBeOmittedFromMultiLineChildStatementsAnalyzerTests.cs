@@ -1044,7 +1044,7 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-BRACE-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task NoFixIsOfferedForAConditionalGroupThatEndsBehindTheBody(string endOfLine)
@@ -1074,7 +1074,7 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-BRACE-004")]
     public async Task NoFixIsOfferedForAConditionalGroupThatStartsInFrontOfTheBody()
     {
         const string source = """
@@ -1357,16 +1357,16 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies the specification example: a conditional group that lies wholly inside the body keeps the fix, and the braces
-    /// enclose it
+    /// Verifies that a conditional group that lies wholly inside the body withholds the fix, also in an argument list, where the
+    /// braces would do no harm
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-BRACE-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task FixIsOfferedForAConditionalGroupWhollyInsideTheBody(string endOfLine)
+    public async Task NoFixIsOfferedForAConditionalGroupWhollyInsideTheBody(string endOfLine)
     {
         const string source = """
                               class C
@@ -1385,26 +1385,7 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       void M(bool a, int b)
-                                       {
-                                           if (a)
-                                           {
-                                               M(a,
-                                   #if !X
-                                                 b
-                                   #else
-                                                 0
-                                   #endif
-                                                 );
-                                           }
-                                       }
-                                   }
-                                   """;
-
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1535,48 +1516,16 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that a line break inside disabled text of the body below its if that differs from the line ending of the
-    /// document withholds the fix, because it lies in the code the fix moves
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="otherEndOfLine">Line break of the marked lines</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
-    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
-    [Requirement("SHARED-BRACE-003")]
-    [Requirement("SHARED-FIX-008")]
-    public async Task NoFixIsOfferedForAnotherLineBreakInsideDisabledTextOfTheBody(string endOfLine, string otherEndOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(bool a, bool b)
-                                    {
-                                        if (a)
-                                            {|RH5406:M(a,
-                                #if NEVER
-                                              a &&¶
-                                #endif
-                                              b);|}
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that disabled text of the body below its if does not withhold the fix where every line break of the document
-    /// is the same, and that the disabled text stays as written
+    /// Verifies that a conditional group inside the body whose code the build leaves out withholds the fix, also where every line
+    /// break of the document is the same
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-008")]
-    public async Task FixIsOfferedForDisabledTextOfTheBodyWithTheLineEndingOfTheDocument(string endOfLine)
+    [Requirement("SHARED-BRACE-004")]
+    public async Task NoFixIsOfferedForDisabledTextOfTheBody(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1592,24 +1541,8 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
                                     }
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(bool a, bool b)
-                                     {
-                                         if (a)
-                                         {
-                                             M(a,
-                                 #if NEVER
-                                               a &&
-                                 #endif
-                                               b);
-                                         }
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
