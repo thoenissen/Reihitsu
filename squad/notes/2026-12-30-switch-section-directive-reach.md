@@ -57,9 +57,10 @@ The skeptic and the auditor have no line in the log.
 
 5. The maintainer may want to see two, both shown in the pull request: a section with any conditional directive inside it stays unbraced, also where braces would do no harm; and a section that declares a local or a label stays unbraced when a conditional directive stands anywhere in the switch. The second was first kept out of the run and taken in after the skeptic's finding.
 
-`origin/main` moved by one commit after the audit. It shares no file with this change and merges cleanly, so the run relied on CI instead of a second audit.
+`origin/main` moved after the audit. The first merge shared no file with this change and relied on CI. After publishing, a second merge conflicted: another run (#2557) had moved the same check of FMT-STRUCT-003 out of `ControlFlowBraceTransform`, to `Reihitsu.Core`. The maintainer asked for the conflict to be fixed. `Reihitsu.Core` stayed the one owner, this run's copy went, and the merge got an implementer, an audit of the resolution, and a full validator run, side by side. These spawns are not in `Usage` and `Time`.
 
 ## Suggestions
 
 - A maintainer's answer that is recorded as a principle, with its reason, saves whole batches later: here it decided every output question of the run. The earlier run that asked for it needed seven stops.
 - When a guard is widened for one cause, let the spec author list every way the same cause does harm before the draft. The spec author saw the hidden local as a separate question, although the draft's own boundary demanded the damage.
+- Two runs in parallel moved the same private check to two shared places. A look at the open claims of the milestone for the same component, before a shared helper is placed, would show it earlier.
