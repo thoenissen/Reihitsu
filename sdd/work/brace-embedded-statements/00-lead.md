@@ -12,7 +12,12 @@ The accepted change doc `sdd/changes/2026-12/embedded-statement-lines.md`, *Brac
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (questions and options in `01-spec-author.md`); the maintainer answered all four "as recommended":
+
+- **1A** — every unbraced body of the seven statements gets braces, whatever statement it is, a nested `using`, `lock`, or `fixed` of the same kind included.
+- **2A** — an empty statement as the body gets braces like any other body; the `;` stays inside.
+- **3A** — the same as for `if` and `else` today: comments never keep a body unbraced; a body stays unbraced, with today's layout, in exactly two cases: a directive between the header and the body, or an `#if` group that starts inside the body and ends behind it. 3C (escalation 10: declaring a directive between a header and its unbraced body unsupported) is declined.
+- **4A** — RH5405 and RH5406 do not change; only the formatter braces these bodies.
 
 ## Decisions taken
 
@@ -25,5 +30,4 @@ _None yet._
 
 ## State
 
-- Last step: spec author handed over four shape questions (`01-spec-author.md`), asked as batch 1 with its labels (1 nested bodies, 2 empty statement, 3 comments and directives with 3C as escalation 10, 4 RH5405/RH5406 scope). Waiting for the maintainer's answers.
-- Next: record the answers, continue or respawn the spec author for the full draft (its change doc lists the lambda results of RH5205, RH3004, RH5111), then the skeptic.
+- Last step: batch 1 answered. Next: a fresh spec author (the first one is large and its cache is cold) writes the full draft, `02-spec-author.md`; then the skeptic, `03-skeptic.md`.
