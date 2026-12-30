@@ -38,5 +38,5 @@ _None yet._
 
 ## State
 
-- Last step: spec amended and change doc accepted (`04-spec-author.md`, c1226a2).
-- Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
+- Last step: tests written (`05-test-implementer.md`, ccfb964).
+- Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator (`10`).
