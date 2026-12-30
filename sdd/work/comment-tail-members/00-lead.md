@@ -29,6 +29,10 @@ Run at a28f32e with `scripts/format.sh` and `scripts/apply-fix.sh`, LF and CRLF.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Output question 1: `<member> /* c⏎d */ <sibling>` with an ordinary comment, where the fix edits another line of the member | Withheld, as answer 2A | Answered pattern: 2A's reason (all member fixes treat the shape alike, none writes a result the formatter refuses) gives one output; also a rare class withheld by a cheap check (`sdd/policy.md`) | Decided by answer 2A; listed in the PR | spec amendment |
+| 2 | Spec author | Output question 2: the changed member stands behind the `*/`, a sibling in front of the comment | Withheld, as answer 2A. Where the comment starts a line of its own, so no sibling shares it, the fix stays offered as today | As row 1; RH3209 and RH3210 already withhold on both sides (SHARED-GETONLY-008) | Decided by answer 2A; listed in the PR | spec amendment |
+| 3 | Spec author | Do the eleven attribute-placement fixes and members of a type written on one line fall under 2A | Yes | 2A names every fix that puts a member on lines of its own and sets no condition on the line | Decided by answer 2A; listed in the PR | ca6ab00 |
+| 4 | Spec author | SHARED-ATTR-026 holds an example twice, with text pointing to a missing example | Adjacent fix in this run | The run edits that requirement; text only | Spec text | spec amendment |
 
 ## Follow-up candidates
 
@@ -40,4 +44,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Spec author: change doc and spec diff for answer 2A.
+Spec amendment for decisions 1, 2, and 4 (fresh spec author), then the skeptic. No output question is open.
