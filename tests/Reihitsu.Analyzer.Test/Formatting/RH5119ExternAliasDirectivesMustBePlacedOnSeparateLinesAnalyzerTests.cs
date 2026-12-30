@@ -663,6 +663,118 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesAnalyzerTests
                               "extern alias X;\nextern alias Y; )\n\nclass C\n{\n}\n");
     }
 
+    /// <summary>
+    /// Verifies that a directive behind a directive whose semicolon is missing is not reported. Only inside a namespace does the parser
+    /// keep both directives
+    /// </summary>
+    /// <param name="head">Head of the namespace</param>
+    /// <param name="tail">Text that ends the namespace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-001")]
+    [DataRow("namespace N;", "")]
+    [DataRow("namespace N\n{", "}\n")]
+    public async Task NoDiagnosticBehindADirectiveWithoutItsSemicolon(string head, string tail)
+    {
+        await VerifyWithoutCompilerDiagnostics($"{head}\nextern alias X extern alias Y;\n\nclass C\n{{\n}}\n{tail}");
+    }
+
+    /// <summary>
+    /// Verifies that an <c>extern</c> keyword without the <c>alias</c> keyword is not reported: as the modifier of a declaration, with a
+    /// misspelled keyword behind it, and at the end of an unfinished file
+    /// </summary>
+    /// <param name="testCode">Source text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-005")]
+    [DataRow("namespace N; extern class C\n{\n}\n")]
+    [DataRow("namespace N\n{\n    extern alias X; extern class C\n    {\n    }\n}\n")]
+    [DataRow("namespace N; extern alais X;\n\nclass C\n{\n}\n")]
+    [DataRow("namespace N;\nextern alias X; extern")]
+    [DataRow("extern alias X; extern class C\n{\n}\n")]
+    public async Task NoDiagnosticForExternWithoutTheAliasKeyword(string testCode)
+    {
+        await VerifyWithoutCompilerDiagnostics(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a directive behind an <c>extern</c> without the <c>alias</c> keyword is not reported, whether that <c>extern</c>
+    /// stands behind the head of the namespace, on its own line, or behind an extern alias directive
+    /// </summary>
+    /// <param name="testCode">Source text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-005")]
+    [DataRow("namespace N; extern X; extern alias Y;\n\nclass C\n{\n}\n")]
+    [DataRow("namespace N;\nextern X; extern alias Y;\n\nclass C\n{\n}\n")]
+    [DataRow("namespace N\n{\n    extern alias X; extern Y; extern alias Z;\n\n    class C\n    {\n    }\n}\n")]
+    public async Task NoDiagnosticBehindAnExternWithoutTheAliasKeyword(string testCode)
+    {
+        await VerifyWithoutCompilerDiagnostics(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a directive behind an extern alias directive is still reported and moved when an <c>extern</c> without the
+    /// <c>alias</c> keyword stands further in front on the line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-001")]
+    [Requirement("RH5119-005")]
+    public async Task DirectiveBehindADirectiveThatFollowsAnExternWithoutTheAliasKeywordIsMoved()
+    {
+        await VerifySingleFix("namespace N; extern X; extern alias Y; {|RH5119:extern alias Z;|}\n\nclass C\n{\n}\n",
+                              "namespace N; extern X; extern alias Y;\nextern alias Z;\n\nclass C\n{\n}\n");
+    }
+
+    /// <summary>
+    /// Verifies that a directive with the <c>alias</c> keyword is reported and moved although its name or its semicolon is missing.
+    /// Without its semicolon, it ends the file, so the marked text ends where the directive does
+    /// </summary>
+    /// <param name="directive">Incomplete directive</param>
+    /// <param name="tail">Text behind the directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-005")]
+    [DataRow("extern alias ;", "\n\nclass C\n{\n}\n")]
+    [DataRow("extern alias X", "")]
+    public async Task IncompleteDirectiveWithTheAliasKeywordIsMoved(string directive, string tail)
+    {
+        await VerifySingleFix($"// Text\nnamespace N; {{|RH5119:{directive}|}}{tail}",
+                              $"// Text\nnamespace N;\n{directive}{tail}");
+    }
+
+    /// <summary>
+    /// Verifies that a directive behind a directive without a name is reported and moved, because the <c>alias</c> keyword is there
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-005")]
+    public async Task DirectiveBehindADirectiveWithoutANameIsMoved()
+    {
+        await VerifySingleFix("namespace N;\nextern alias ; {|RH5119:extern alias Y;|}\n\nclass C\n{\n}\n",
+                              "namespace N;\nextern alias ;\nextern alias Y;\n\nclass C\n{\n}\n");
+    }
+
+    /// <summary>
+    /// Verifies that the first directive with the <c>alias</c> keyword decides the indentation, not an <c>extern</c> without that
+    /// keyword in front of it; a directive that only misses its name does decide it
+    /// </summary>
+    /// <param name="firstLines">Lines in front of the line that is split</param>
+    /// <param name="indentation">Expected indentation of the moved directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5119-005")]
+    [Requirement("SHARED-USING-010")]
+    [DataRow("extern X;", "  ")]
+    [DataRow("extern W;\n    extern X;", "  ")]
+    [DataRow("extern alias ;", "")]
+    public async Task IndentationIsNotTheOneOfAnExternWithoutTheAliasKeyword(string firstLines, string indentation)
+    {
+        await VerifySingleFix($"namespace N;\n{firstLines}\n  extern alias Y; {{|RH5119:extern alias Z;|}}\n\nclass C\n{{\n}}\n",
+                              $"namespace N;\n{firstLines}\n  extern alias Y;\n{indentation}extern alias Z;\n\nclass C\n{{\n}}\n");
+    }
+
     #endregion // Tests
 
     #region Methods

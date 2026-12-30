@@ -100,7 +100,7 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCostTests
     [TestMethod]
     public async Task RegisteringTheFixOfManyDirectivesGrowsLinearly()
     {
-        await VerifyRegistrationGrowsLinearlyAsync(" ", static size => size - 1);
+        await VerifyRegistrationGrowsLinearlyAsync(static size => CreateSource(size, " "), static size => size - 1);
     }
 
     /// <summary>
@@ -111,7 +111,19 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCostTests
     [TestMethod]
     public async Task WithholdingTheFixOfManyDirectivesBehindSkippedTextGrowsLinearly()
     {
-        await VerifyRegistrationGrowsLinearlyAsync(" ) ", static _ => 0);
+        await VerifyRegistrationGrowsLinearlyAsync(static size => CreateSource(size, " ) "), static _ => 0);
+    }
+
+    /// <summary>
+    /// Verifies that registering the fix for the directives of one line costs time in proportion to their number when as many <c>extern</c>
+    /// keywords without the <c>alias</c> keyword stand in front of the block's first directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixBehindManyExternsWithoutTheAliasKeywordGrowsLinearly()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync(static size => $"namespace N;\n{string.Concat(Enumerable.Repeat("extern X;\n", size))}{CreateSource(size, " ")}",
+                                                   static size => size - 1);
     }
 
     #endregion // Tests
@@ -148,7 +160,10 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCostTests
                                                   "Category",
                                                   DiagnosticSeverity.Warning,
                                                   true);
-        var directives = ((CompilationUnitSyntax)root).Externs;
+        var directives = root.DescendantNodes()
+                             .OfType<ExternAliasDirectiveSyntax>()
+                             .Where(static directive => directive.AliasKeyword.IsMissing == false)
+                             .ToList();
 
         Assert.HasCount(size, directives, "The parser must keep every directive of the input.");
 
@@ -213,18 +228,18 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCostTests
     /// Verifies the number of actions registered for the base and the large input, and that registering them costs time in proportion to
     /// the number of directives, under both line endings
     /// </summary>
-    /// <param name="gap">Text between two directives</param>
+    /// <param name="createSource">Creates the source, with LF line endings, of an input of the given size</param>
     /// <param name="getExpectedCount">Gets the number of actions of an input of the given size</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyRegistrationGrowsLinearlyAsync(string gap, Func<int, int> getExpectedCount)
+    private async Task VerifyRegistrationGrowsLinearlyAsync(Func<int, string> createSource, Func<int, int> getExpectedCount)
     {
         const int largeSize = BaseSize * LinearCostVerifier.GrowthFactor;
 
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
             var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
-            var baseSource = CreateSource(BaseSize, gap).Replace("\n", endOfLine);
-            var largeSource = CreateSource(largeSize, gap).Replace("\n", endOfLine);
+            var baseSource = createSource(BaseSize).Replace("\n", endOfLine);
+            var largeSource = createSource(largeSize).Replace("\n", endOfLine);
 
             using (var workspace = new AdhocWorkspace())
             {
