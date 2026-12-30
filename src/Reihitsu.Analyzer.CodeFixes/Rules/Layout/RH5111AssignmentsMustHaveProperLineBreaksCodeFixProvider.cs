@@ -184,6 +184,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
 
             if (assignmentNode == null
                 || ContainsJoinBlockingTrivia(assignmentNode)
+                || (assignmentNode is PropertyDeclarationSyntax property
+                    && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(property))
                 || ReihitsuFormatter.FindUnsupportedSyntax(GetFormattingContextNode(assignmentNode)) != null)
             {
                 continue;

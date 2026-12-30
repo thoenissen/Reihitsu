@@ -132,9 +132,8 @@ internal static class BlankLineCodeFixUtilities
     /// Determines whether a member shares a line with a sibling member across a multi-line comment: the member's first token
     /// and the token in front of it, or its last token and the token behind it, are separated by a gap to another member of
     /// the same list whose only line breaks lie inside the text of a comment, so that no line break separates the two tokens
-    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, SHARED-GETONLY-008) and yet the gap does not stand on
-    /// one line of the text. Only a multi-line comment can stand in such a gap, because every other trivia that holds a
-    /// line break ends its line
+    /// and yet the gap does not stand on one line of the text (<see cref="IsMultiLineCommentGap"/>). A code fix that gives
+    /// the member lines of its own could not separate the two and is withheld (SHARED-FIX-020)
     /// </summary>
     /// <param name="member">Member</param>
     /// <returns><see langword="true"/> if a multi-line comment joins the member to a sibling</returns>
@@ -145,6 +144,21 @@ internal static class BlankLineCodeFixUtilities
 
         return IsMultiLineCommentGapToSiblingMember(member, firstToken.GetPreviousToken(), firstToken)
                || IsMultiLineCommentGapToSiblingMember(member, lastToken, lastToken.GetNextToken());
+    }
+
+    /// <summary>
+    /// Determines whether the gap between two adjacent tokens holds a line break only inside the text of a comment: no line
+    /// break separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and the gap still does
+    /// not stand on one line of the text (<see cref="TokenGapUtilities.HasLineBreakBetween"/>). Only a multi-line comment
+    /// can stand in such a gap, because every other trivia that holds a line break ends its line
+    /// </summary>
+    /// <param name="left">Token in front of the gap</param>
+    /// <param name="right">Token behind the gap</param>
+    /// <returns><see langword="true"/> if the gap's only line breaks lie inside the text of a comment</returns>
+    public static bool IsMultiLineCommentGap(SyntaxToken left, SyntaxToken right)
+    {
+        return SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false
+               && TokenGapUtilities.HasLineBreakBetween(left, right);
     }
 
     /// <summary>
@@ -446,19 +460,17 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the gap between a member and a sibling member holds a line break only inside the text of a
-    /// comment: no line break separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and
-    /// the gap still does not stand on one line of the text (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
+    /// Determines whether a gap lies between a member and a sibling member and holds a line break only inside the text of a
+    /// comment (<see cref="IsMultiLineCommentGap"/>)
     /// </summary>
     /// <param name="member">Member</param>
     /// <param name="left">Token in front of the gap</param>
     /// <param name="right">Token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap's only line breaks lie inside the text of a comment</returns>
+    /// <returns><see langword="true"/> if a multi-line comment joins the member to a sibling across the gap</returns>
     private static bool IsMultiLineCommentGapToSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
     {
         return IsGapToSiblingMember(member, left, right)
-               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false
-               && TokenGapUtilities.HasLineBreakBetween(left, right);
+               && IsMultiLineCommentGap(left, right);
     }
 
     /// <summary>

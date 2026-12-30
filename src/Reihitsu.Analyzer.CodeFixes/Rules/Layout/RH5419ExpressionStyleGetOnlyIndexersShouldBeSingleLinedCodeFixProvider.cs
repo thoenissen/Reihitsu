@@ -91,12 +91,14 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedCodeFixProvi
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            // Only offer the action when the formatter accepts the indexer, no attribute list holds a blank line, a directive,
-            // disabled text, or an own-line comment between its brackets, and formatting the indexer puts it on one line and
-            // keeps the blank lines behind its attribute lists (RH5419-004); otherwise the fix would move user trivia, leave
-            // the diagnostic unresolved, or change blank lines it does not own
+            // Only offer the action when the formatter accepts the indexer, no multi-line comment joins it to another member
+            // (SHARED-FIX-020), no attribute list holds a blank line, a directive, disabled text, or an own-line comment
+            // between its brackets, and formatting the indexer puts it on one line and keeps the blank lines behind its
+            // attribute lists (RH5419-004); otherwise the fix would leave the other member on the indexer's line, move user
+            // trivia, leave the diagnostic unresolved, or change blank lines it does not own
             if (root.FindNode(diagnostic.Location.SourceSpan) is IndexerDeclarationSyntax { ExpressionBody: not null } indexerDeclaration
                 && ReihitsuFormatter.FindUnsupportedSyntax(indexerDeclaration) == null
+                && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(indexerDeclaration) == false
                 && AttributeListCodeFixUtilities.AnyHoldsBlankLineDirectiveDisabledTextOrOwnLineCommentBetweenBrackets(indexerDeclaration) == false
                 && FormatsOnOneLineKeepingBlankLines(indexerDeclaration, context.CancellationToken))
             {
