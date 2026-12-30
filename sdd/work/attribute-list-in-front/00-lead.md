@@ -64,4 +64,4 @@ Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty sta
 
 ## State
 
-Last step finished: cleaner clean (09-cleaner.md); origin/main 4cc4e05 merged without a conflict, Release build green. Running: spec checker (10-spec-checker.md). Next: auditor (11, full audit), validator (12).
+Last step finished: spec checker, one finding in the change doc (10-spec-checker.md), nothing else open; repair round 1. Running: fresh spec author for it (11-spec-author.md). Next: spec checker on the repair (12) and full audit (13), then validator (14).
