@@ -1,17 +1,17 @@
-# A member behind the closing line of a documentation comment withholds the member fixes
+# The member fixes are withheld where only a comment that spans several lines separates two members
 
 | | |
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-020 (new); SHARED-FIX-007, SHARED-ATTR-026, RH5111-005 (changed: they point to the case in which SHARED-FIX-020 withholds the fix); SHARED-GETONLY-008 (clarified: it names SHARED-FIX-020 beside its own, wider condition) |
+| Affected requirements | SHARED-FIX-020 (new); SHARED-FIX-007, SHARED-ATTR-026, SHARED-ATTR-032, RH5111-005, RH5113-005 (changed: they point to the case in which SHARED-FIX-020 withholds the fix); SHARED-GETONLY-008 (clarified: its own condition of the same content becomes a reference to SHARED-FIX-020) |
 | Depends on | [Code behind the closing line of a comment that spans several lines is unsupported](code-behind-comment-closing-line.md) |
 
 ## What
 
-A code fix that gives the member it changes lines of its own is no longer offered when another member of the same member list stands directly behind the changed member on the closing line of a `/** */` comment that spans several lines, behind the comment's `*/`. The diagnostic stays (SHARED-FIX-020).
+A code fix that gives the member it changes lines of its own is no longer offered when only a comment that spans several lines separates the changed member from another member of the same member list: the comment starts on the line on which the one member ends, and the other member stands on the comment's closing line, behind its `*/`. This holds for `/** */` and `/* */` comments, and whether the changed member stands in front of the comment or behind it. The diagnostic stays (SHARED-FIX-020).
 
-The fixes stay offered, with the output they give today, when the other member stands on the line below the `*/`, and when the comment starts and ends on one line.
+The fixes stay offered, with the output they give today, when the member behind the comment stands on the line below the `*/`, and when the comment starts a line of its own. A comment that starts and ends on one line changes nothing either.
 
 The formatter does not change: it refuses such a file (FMT-UNSUP-026). No diagnostic changes, and no rule page changes: `documentation/rules/general-notes.md` covers a diagnostic without a code fix.
 
@@ -19,7 +19,7 @@ The formatter does not change: it refuses such a file (FMT-UNSUP-026). No diagno
 
 The member fixes put the changed member on lines of its own and move a member behind it to the next line (SHARED-FIX-007). For this shape they did only the first: the fixed member got its lines, and the other member stayed behind the `*/`. No requirement decided the case for them; for RH3209 and RH3210 alone, SHARED-GETONLY-008 withheld the fix.
 
-The same comment written as `/* */` withholds these fixes already where they change its first line (SHARED-FIX-017), and a comment inside the code a fix formats withholds the fix through the formatter's refusal (SHARED-FIX-010). A documentation comment escapes both: it documents the member behind it, so RH5104 does not report it, and it belongs to that member, so it is not part of the code the fix formats.
+Two requirements withhold many of these fixes already, but not all. A `/* */` comment withholds a fix that changes one of its lines (SHARED-FIX-017), so a fix that edits another line of the member escapes. A comment inside the code a fix formats withholds the fix through the formatter's refusal (SHARED-FIX-010); a `/** */` comment behind the changed member belongs to the next member, and a `/* */` comment in front of the changed member belongs to the previous one, so both escape, and so does every comment under a fix that does not use the formatter. A `/** */` comment that documents a member is not one RH5104 reports, so SHARED-FIX-017 does not count it. Which of the fixes were offered therefore followed no rule a user could see.
 
 The shape is rare: no file in this repository's `src/` holds a token behind such a comment's `*/`.
 
@@ -27,7 +27,7 @@ The shape is rare: no file in this repository's `src/` holds a token behind such
 
 Every *before* is the output of `main` at a28f32e, produced with `scripts/apply-fix.sh`, with the same result for LF and CRLF.
 
-### 1. The fixes that lay out a member
+### 1. The fixes that lay out a member, in front of a documentation comment
 
 Each member below is reported by the rule the table names, and today that rule's fix is offered.
 
@@ -222,7 +222,7 @@ After: no fix offered for any of them; the diagnostics stay.
 
 The list is complete for the fixes that lay out a member. RH3209 (`Get-only properties should use an expression body`), RH3210 (`Get-only indexers should use an expression body`), and RH7101 (`Do not combine fields`) offer no fix for this shape before and after.
 
-### 2. The fixes that place an attribute list on its own line
+### 2. The fixes that place an attribute list on its own line, in front of a documentation comment
 
 They separate the member from the member behind it as well (SHARED-ATTR-026). Input:
 
@@ -341,7 +341,732 @@ class D { void N()
 
 After: no fix offered. RH3209 and RH3210 offer none there today.
 
-### 4. Neighbours that stay as they are
+### 4. The changed member in front of an ordinary comment
+
+A `/* */` comment withholds the fix today only where the fix changes the line on which the comment starts. Where the fix edits other lines of the member, it is offered. Input, for RH2001 on `P`, RH5110 on `M`, RH5111 on `Q`, RH5404 on `D`, RH5408 on `R`, and RH5417 on the accessors of `O`:
+
+```csharp
+using System;
+
+class C
+{
+    private int[] P { get; set; } =
+    {
+        1,
+    }; /* a
+        */ int _a;
+
+    void M<T>() where T : class
+    {
+    } /* b
+        */ int _b;
+
+    public int Q { get; }
+        = N(1,
+            2); /* c
+        */ int _c;
+
+    class D { int _x;
+    } /* d
+        */ int _d;
+
+    public int[] R
+    {
+        get; set;
+    } = new[]
+        {
+            1,
+        }; /* e
+        */ int _e;
+
+    public int O
+    {
+        get { return 1; }
+        set { }
+    } /* f
+        */ int _f;
+
+    static int N(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+Before, with these fixes applied:
+
+```csharp
+using System;
+
+class C
+{
+    private int[] _p = {
+                           1
+                       }; /* a
+        */ int _a;
+
+    void M<T>()
+        where T : class
+    {
+    } /* b
+        */ int _b;
+
+    public int Q { get; } = N(1,
+                              2); /* c
+        */ int _c;
+
+    class D
+    {
+        int _x;
+    } /* d
+        */ int _d;
+
+    public int[] R { get; set; } = new[]
+                                   {
+                                       1
+                                   }; /* e
+        */ int _e;
+
+    public int O
+    {
+        get
+        {
+            return 1;
+        }
+        set
+        {
+        }
+    } /* f
+        */ int _f;
+
+    static int N(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+Input, for the attribute-placement fixes of section 2, one for each member from top to bottom:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete] class D
+    {
+    } /* a
+        */ int _a;
+
+    [Obsolete] struct E
+    {
+    } /* b
+        */ int _b;
+
+    [Obsolete] enum F
+    {
+        X
+    } /* c
+        */ int _c;
+
+    [Obsolete] C()
+    {
+    } /* d
+        */ int _d;
+
+    [Obsolete] void M()
+    {
+    } /* e
+        */ int _e;
+
+    [Obsolete] int P
+    {
+        get => 1;
+        set
+        {
+        }
+    } /* f
+        */ int _f;
+
+    [Obsolete] int _p =
+        1; /* g
+        */ int _g;
+
+    [Obsolete] event Action Q
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    } /* h
+        */ int _h;
+
+    [Obsolete] interface G
+    {
+    } /* i
+        */ int _i;
+
+    [Obsolete] delegate void H(int a,
+                               int b); /* j
+        */ int _j;
+
+    [return: CLSCompliant(false)] int O()
+    {
+        return 1;
+    } /* k
+        */ int _k;
+}
+```
+
+Before, with these fixes applied:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete]
+    class D
+    {
+    } /* a
+        */ int _a;
+
+    [Obsolete]
+    struct E
+    {
+    } /* b
+        */ int _b;
+
+    [Obsolete]
+    enum F
+    {
+        X
+    } /* c
+        */ int _c;
+
+    [Obsolete]
+    C()
+    {
+    } /* d
+        */ int _d;
+
+    [Obsolete]
+    void M()
+    {
+    } /* e
+        */ int _e;
+
+    [Obsolete]
+    int P
+    {
+        get => 1;
+        set
+        {
+        }
+    } /* f
+        */ int _f;
+
+    [Obsolete]
+    int _p =
+        1; /* g
+        */ int _g;
+
+    [Obsolete]
+    event Action Q
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    } /* h
+        */ int _h;
+
+    [Obsolete]
+    interface G
+    {
+    } /* i
+        */ int _i;
+
+    [Obsolete]
+    delegate void H(int a,
+                               int b); /* j
+        */ int _j;
+
+    [return: CLSCompliant(false)]
+    int O()
+    {
+        return 1;
+    } /* k
+        */ int _k;
+}
+```
+
+After: no fix offered for any of them; the diagnostics stay. The other fixes of section 1 were offered in no input run.
+
+### 5. The changed member behind the comment
+
+Behind a `/** */` comment, the fixes of section 1 are withheld today because the formatter refuses their code; the fixes that do not use the formatter are offered. Input, for RH5113 on `_q` and the attribute-placement fixes, one for each member below it from top to bottom:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /** a
+        */ int _q
+        ;
+
+    int _b; /** b
+        */ [Obsolete] class D { int _x; }
+
+    int _c; /** c
+        */ [Obsolete] struct E { int _x; }
+
+    int _d; /** d
+        */ [Obsolete] enum F { X }
+
+    int _e; /** e
+        */ [Obsolete] C() { }
+
+    int _f; /** f
+        */ [Obsolete] void M() { }
+
+    int _g; /** g
+        */ [Obsolete] int P { get; set; }
+
+    int _h; /** h
+        */ [Obsolete] int _p;
+
+    int _i; /** i
+        */ [Obsolete] event Action Q;
+
+    int _j; /** j
+        */ [Obsolete] interface G { void N(); }
+
+    int _k; /** k
+        */ [Obsolete] delegate void H();
+
+    int _l; /** l
+        */ [return: CLSCompliant(false)] int O() { return 1; }
+}
+```
+
+Before, with these fixes applied:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /** a
+        */ int _q;
+
+    int _b; /** b
+        */ [Obsolete]
+    class D { int _x; }
+
+    int _c; /** c
+        */ [Obsolete]
+    struct E { int _x; }
+
+    int _d; /** d
+        */ [Obsolete]
+    enum F { X }
+
+    int _e; /** e
+        */ [Obsolete]
+    C() { }
+
+    int _f; /** f
+        */ [Obsolete]
+    void M() { }
+
+    int _g; /** g
+        */ [Obsolete]
+    int P { get; set; }
+
+    int _h; /** h
+        */ [Obsolete]
+    int _p;
+
+    int _i; /** i
+        */ [Obsolete]
+    event Action Q;
+
+    int _j; /** j
+        */ [Obsolete]
+    interface G { void N(); }
+
+    int _k; /** k
+        */ [Obsolete]
+    delegate void H();
+
+    int _l; /** l
+        */ [return: CLSCompliant(false)]
+    int O() { return 1; }
+}
+```
+
+After: no fix offered for any of them; the diagnostics stay.
+
+Behind a `/* */` comment, the code the formatter gets does not hold the comment, so the fixes of section 1 are offered as well, where they leave the comment's closing line as written. Input, for RH3202 on `M`, RH3203 on `C`, RH3205 and RH3206 on the operators, RH3207 on `~C`, RH5111 on `Q`, RH5113 on `_q`, RH5401 on `R`, RH5404 on `D`, RH5408 on `S`, RH5412 on `E`, RH5413 on `F`, RH5414 on `G`, RH5415 on `H`, RH5416 on `I`, RH5417 on `O`, RH5418 on `U`, and RH5419 on the indexer:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /* a
+        */ int M()
+        => 1;
+
+    int _b; /* b
+        */ C()
+        => M();
+
+    int _c; /* c
+        */ public static C operator +(C a, C b)
+        => a;
+
+    int _d; /* d
+        */ public static implicit operator int(C a)
+        => 1;
+
+    int _e; /* e
+        */ ~C()
+        => M();
+
+    int _f; /* f
+        */ [Obsolete]
+    public int Q { get; } =
+        1;
+
+    int _g; /* g
+        */ [Obsolete]
+    int _q
+        ;
+
+    int _h; /* h
+        */ [Obsolete]
+    public int R
+        => 1;
+
+    int _i; /* i
+        */ [Obsolete]
+    class D { int _x; }
+
+    int _j; /* j
+        */ [Obsolete]
+    public int S
+    {
+        get; set;
+    }
+
+    int _k; /* k
+        */ [Obsolete]
+    class E { }
+
+    int _l; /* l
+        */ [Obsolete]
+    struct F { }
+
+    int _m; /* m
+        */ [Obsolete]
+    interface G { }
+
+    int _n; /* n
+        */ [Obsolete]
+    record H(int X) { }
+
+    int _o; /* o
+        */ [Obsolete]
+    record struct I(int X) { }
+
+    int _p; /* p
+        */ void O()
+    { }
+
+    int _r; /* r
+        */ [Obsolete]
+    union U(int, string) { }
+
+    int _s; /* s
+        */ [Obsolete]
+    public int this[int i]
+        => 1;
+}
+```
+
+Before, with these fixes applied:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /* a
+        */ int M()
+           {
+               return 1;
+           }
+
+    int _b; /* b
+        */ C()
+           {
+               M();
+           }
+
+    int _c; /* c
+        */ public static C operator +(C a, C b)
+           {
+               return a;
+           }
+
+    int _d; /* d
+        */ public static implicit operator int(C a)
+           {
+               return 1;
+           }
+
+    int _e; /* e
+        */ ~C()
+           {
+               M();
+           }
+
+    int _f; /* f
+        */ [Obsolete]
+           public int Q { get; } = 1;
+
+    int _g; /* g
+        */ [Obsolete]
+    int _q;
+
+    int _h; /* h
+        */ [Obsolete]
+           public int R => 1;
+
+    int _i; /* i
+        */ [Obsolete]
+           class D
+           {
+               int _x;
+           }
+
+    int _j; /* j
+        */ [Obsolete]
+           public int S { get; set; }
+
+    int _k; /* k
+        */ [Obsolete]
+           class E;
+
+    int _l; /* l
+        */ [Obsolete]
+           struct F;
+
+    int _m; /* m
+        */ [Obsolete]
+           interface G;
+
+    int _n; /* n
+        */ [Obsolete]
+           record H(int X);
+
+    int _o; /* o
+        */ [Obsolete]
+           record struct I(int X);
+
+    int _p; /* p
+        */ void O()
+           {
+           }
+
+    int _r; /* r
+        */ [Obsolete]
+           union U(int, string);
+
+    int _s; /* s
+        */ [Obsolete]
+           public int this[int i] => 1;
+}
+```
+
+RH5404 also reports the empty types and gives the same result for them. Input, for the attribute-placement fixes of the second list of each member:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /* a
+        */ [CLSCompliant(false)]
+    [Obsolete] class D
+    {
+    }
+
+    int _b; /* b
+        */ [CLSCompliant(false)]
+    [Obsolete] struct E
+    {
+    }
+
+    int _c; /* c
+        */ [CLSCompliant(false)]
+    [Obsolete] enum F
+    {
+        X
+    }
+
+    int _d; /* d
+        */ [CLSCompliant(false)]
+    [Obsolete] C()
+    {
+    }
+
+    int _e; /* e
+        */ [CLSCompliant(false)]
+    [Obsolete] void M()
+    {
+    }
+
+    int _f; /* f
+        */ [CLSCompliant(false)]
+    [Obsolete] int P { get; set; }
+
+    int _g; /* g
+        */ [CLSCompliant(false)]
+    [Obsolete] int _p;
+
+    int _h; /* h
+        */ [CLSCompliant(false)]
+    [Obsolete] event Action Q;
+
+    int _i; /* i
+        */ [CLSCompliant(false)]
+    [Obsolete] interface G
+    {
+    }
+
+    int _j; /* j
+        */ [CLSCompliant(false)]
+    [Obsolete] delegate void H();
+
+    int _k; /* k
+        */ [Obsolete]
+    [return: CLSCompliant(false)] int O()
+    {
+        return 1;
+    }
+}
+```
+
+Before, with these fixes applied:
+
+```csharp
+using System;
+
+class C
+{
+    int _a; /* a
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    class D
+    {
+    }
+
+    int _b; /* b
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    struct E
+    {
+    }
+
+    int _c; /* c
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    enum F
+    {
+        X
+    }
+
+    int _d; /* d
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    C()
+    {
+    }
+
+    int _e; /* e
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    void M()
+    {
+    }
+
+    int _f; /* f
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    int P { get; set; }
+
+    int _g; /* g
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    int _p;
+
+    int _h; /* h
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    event Action Q;
+
+    int _i; /* i
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    interface G
+    {
+    }
+
+    int _j; /* j
+        */ [CLSCompliant(false)]
+    [Obsolete]
+    delegate void H();
+
+    int _k; /* k
+        */ [Obsolete]
+    [return: CLSCompliant(false)]
+    int O()
+    {
+        return 1;
+    }
+}
+```
+
+After: no fix offered for any of them; the diagnostics stay. RH2001 was offered in no input run for this position, and RH5110 does not report a declaration directly behind a comment (RH5110-006). RH3209, RH3210, and RH7101 offer no fix in sections 4 and 5 before and after.
+
+A type written on one line is no exception here either. Input, for RH5417:
+
+```csharp
+class C { int _a; /* c
+    d */ void M()
+    { } }
+```
+
+Before:
+
+```csharp
+class C { int _a; /* c
+    d */ void M()
+         {
+         } }
+```
+
+After: no fix offered.
+
+### 6. Neighbours that stay as they are
 
 Input, for RH3202 and, for the last field, RH6024 (`Binary operators must be spaced correctly`):
 
@@ -382,6 +1107,62 @@ class C
 }
 ```
 
+With the changed member behind the comment, for RH5113 and RH5513; the comment starts a line of its own, or the member stands on the line below the `*/`:
+
+```csharp
+class C
+{
+    int _a;
+    /** a
+        b */ int _p
+        ;
+
+    int _b;
+    /** c
+        d */ [A] void N() { }
+
+    int _c; /* e
+        f */
+    int _q
+        ;
+
+    int _d; /** g
+        h */
+    [A] void O() { }
+}
+
+class AAttribute : System.Attribute;
+```
+
+Before and after:
+
+```csharp
+class C
+{
+    int _a;
+    /** a
+        b */ int _p;
+
+    int _b;
+    /** c
+        d */ [A]
+    void N() { }
+
+    int _c; /* e
+        f */
+    int _q;
+
+    int _d; /** g
+        h */
+    [A]
+    void O() { }
+}
+
+class AAttribute : System.Attribute;
+```
+
+The opening brace in front of the comment is no member either, so a first member behind `{ /** c`, a line break, and `d */` keeps its fix as well.
+
 A fix that lays out no member, such as RH6024's, stays offered: it does not put the member on lines of its own.
 
 ## Decisions
@@ -392,12 +1173,20 @@ Asked what the member fixes do with a member that stands behind the `*/` on the 
 
 "Every fix that puts a member on lines of its own" takes in the attribute-placement fixes of section 2: their own requirement separates the member from the one behind it. The answer sets no condition on the line the member starts on, so it takes in section 3 as well.
 
+### Two cases that follow answer 2A
+
+The answer named a `/** */` comment behind the changed member. Two further cases are decided by its reason, not by an answer of their own:
+
+- **An ordinary comment (section 4).** With `/* */` in place of `/** */`, the result would be the same: the other member stays behind the `*/`, in a file the formatter refuses. The fix is withheld, whichever line of the member it edits.
+- **The changed member behind the comment (section 5).** The two members share the same gap, whichever of them the fix changes. The fix is withheld, behind either kind of comment, as RH3209 and RH3210 withhold it on both sides already. Where the comment starts a line of its own, no other member shares its line, and the fix stays offered as today.
+
 ### One requirement for every such fix
 
-The condition is stated once in SHARED-FIX-020, for all fixes that separate members, instead of in the spec of each rule. SHARED-GETONLY-008 keeps its own, wider condition for RH3209 and RH3210.
+The condition is stated once in SHARED-FIX-020, for all fixes that separate members, instead of in the spec of each rule. It is the condition SHARED-GETONLY-008 stated for RH3209 and RH3210: two members on two lines of the text, across a gap that no line break separates. With both cases above it holds for every such fix, so SHARED-GETONLY-008 refers to it; what those two fixes do does not change.
 
 ## Alternatives considered
 
 - **Separate the other member behind the `*/`** — rejected: the fix would have to decide where the lines of the comment go, for a rare shape.
 - **Keep offering the fix and leave the member behind the `*/`** — rejected: the result is not on lines of its own, and the formatter refuses it, so formatting the document does not complete it.
+- **Withhold the fix only for a documentation comment behind the changed member** — rejected: the same result would stay offered for the other comment kind and the other side of the same gap, and SHARED-FIX-020 and SHARED-GETONLY-008 would state two conditions for one shape.
 - **Withhold every fix that touches such a member** — rejected: a spacing fix or a rename does not claim to give the member lines of its own, and its result is correct.
