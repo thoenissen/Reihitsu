@@ -44,9 +44,8 @@ public class CodeFixFormatterAccessTests
     }
 
     /// <summary>
-    /// Verifies that the types the rule bans are the phases, the transforms, the other rewriters the phases run (also the static
-    /// ones and those that derive from no syntax rewriter, such as the brace placer, the layout computer, a spacing rule, or a layout
-    /// contributor), and the pipeline, so the rule would see a code fix that runs one of them
+    /// Verifies that the types the rule bans include the pipeline, the phases, the transforms, and the other syntax rewriters
+    /// the phases run, so the rule would see a code fix that runs one of them
     /// </summary>
     /// <param name="typeName">Full name of a formatter type a code fix must not use</param>
     [TestMethod]
@@ -57,6 +56,19 @@ public class CodeFixFormatterAccessTests
     [DataRow("Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter.FieldDeclarationSplitTransform")]
     [DataRow("Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter.MemberLineStartRewriter")]
     [DataRow("Reihitsu.Formatter.Pipeline.BlankLines.Rewriter.BlankLineCollapser")]
+    public void BannedTypesIncludeThePipelineThePhasesTheTransformsAndTheSyntaxRewriters(string typeName)
+    {
+        Assert.Contains(typeName, GetTypesCodeFixesMustNotUse().Select(type => type.FullName).ToList());
+    }
+
+    /// <summary>
+    /// Verifies that the types the rule bans include the rewriters the phases run that derive from no syntax rewriter, also
+    /// the static ones, such as the brace placer, the layout computer, a spacing rule, or a layout contributor, so the rule
+    /// would see a code fix that runs one of them
+    /// </summary>
+    /// <param name="typeName">Full name of a formatter type a code fix must not use</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-009")]
     [DataRow("Reihitsu.Formatter.Pipeline.Indentation.Utilities.IndentationRewriter")]
     [DataRow("Reihitsu.Formatter.Pipeline.RegionFormatting.Utilities.RegionNamingRewriter")]
     [DataRow("Reihitsu.Formatter.Pipeline.LineBreaks.Utilities.BracePlacer")]
@@ -67,7 +79,7 @@ public class CodeFixFormatterAccessTests
     [DataRow("Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities.ExpressionBodyToBlockConverter")]
     [DataRow("Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules.CommaSpacingRule")]
     [DataRow("Reihitsu.Formatter.Pipeline.Indentation.Contributors.ArgumentAlignmentContributor")]
-    public void BannedTypesIncludeThePhasesTheTransformsAndThePipeline(string typeName)
+    public void BannedTypesIncludeTheRewritersThatDeriveFromNoSyntaxRewriter(string typeName)
     {
         Assert.Contains(typeName, GetTypesCodeFixesMustNotUse().Select(type => type.FullName).ToList());
     }

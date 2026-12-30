@@ -18,7 +18,7 @@ public class CliGeneratedNameAndMarkerEndToEndTests
     #region Methods
 
     /// <summary>
-    /// Verifies that exactly the names of SHARED-GEN-001 mark an unmarked file as generated, in any casing
+    /// Verifies that the names of SHARED-GEN-001 mark an unmarked file as generated, in any casing
     /// </summary>
     /// <param name="fileName">The name of the file</param>
     /// <param name="outcome">The outcome</param>
@@ -35,6 +35,21 @@ public class CliGeneratedNameAndMarkerEndToEndTests
     [DataRow("TemporaryGeneratedFile_Model.cs", SingleFileCheck.Generated)]
     [DataRow("temporarygeneratedfile_model.cs", SingleFileCheck.Generated)]
     [DataRow(".g.cs", SingleFileCheck.Generated)]
+    public async Task NameOfGeneratedCodeMarksAnUnmarkedFileAsGenerated(string fileName, string outcome)
+    {
+        await AssertOutcomeOfName(fileName, outcome);
+    }
+
+    /// <summary>
+    /// Verifies that a name that is none of those of SHARED-GEN-001, also one that only resembles them, does not mark an
+    /// unmarked file as generated
+    /// </summary>
+    /// <param name="fileName">The name of the file</param>
+    /// <param name="outcome">The outcome</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-007")]
+    [Requirement("SHARED-GEN-001")]
     [DataRow("Modelgenerated.cs", SingleFileCheck.NotFormatted)]
     [DataRow("generated.cs", SingleFileCheck.NotFormatted)]
     [DataRow("Model.generated.x.cs", SingleFileCheck.NotFormatted)]
@@ -42,14 +57,9 @@ public class CliGeneratedNameAndMarkerEndToEndTests
     [DataRow("MyTemporaryGeneratedFile_Model.cs", SingleFileCheck.NotFormatted)]
     [DataRow("TemporaryGeneratedFileModel.cs", SingleFileCheck.NotFormatted)]
     [DataRow("Model.cs", SingleFileCheck.NotFormatted)]
-    public async Task NameDecidesWithoutMarkerAndSetting(string fileName, string outcome)
+    public async Task OtherNameDoesNotMarkAnUnmarkedFileAsGenerated(string fileName, string outcome)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile(fileName, SingleFileCheck.UnformattedSource);
-
-            await SingleFileCheck.AssertOutcome(filePath, outcome);
-        }
+        await AssertOutcomeOfName(fileName, outcome);
     }
 
     /// <summary>
@@ -150,6 +160,22 @@ public class CliGeneratedNameAndMarkerEndToEndTests
 
                 await SingleFileCheck.AssertOutcome(filePath, outcome, hasUtf8Bom ? ["--utf8-bom"] : []);
             }
+        }
+    }
+
+    /// <summary>
+    /// Asserts the outcome of an unmarked file of the given name when no setting decides it
+    /// </summary>
+    /// <param name="fileName">The name of the file</param>
+    /// <param name="outcome">The outcome</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertOutcomeOfName(string fileName, string outcome)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile(fileName, SingleFileCheck.UnformattedSource);
+
+            await SingleFileCheck.AssertOutcome(filePath, outcome);
         }
     }
 

@@ -445,8 +445,27 @@ public class FormatCommandHandlerEditorConfigCheckTests
     }
 
     /// <summary>
-    /// Verifies the CLI-029 table of headers that cannot be evaluated: each stops the run with one line and the message of the first
-    /// of them, whatever files it is meant for and whether or not a section sets <c>generated_code</c>
+    /// Verifies the CLI-029 table of headers that cannot be evaluated, for what makes the header invalid: each stops the run
+    /// with one line and its message, whatever files it is meant for
+    /// </summary>
+    /// <param name="text">The text of the file</param>
+    /// <param name="message">The message in the line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-029")]
+    [DataRow("[[z-a].txt]\n", ReversedRangeMessage, DisplayName = "Empty section")]
+    [DataRow("[[z-a].cs]\ngenerated_code = true\n", @"Invalid pattern '^.*/[z-a]\.cs$' at offset 8. [x-y] range in reverse order.", DisplayName = "Meant for C# files")]
+    [DataRow("[[!]]\n", EmptySetMessage, DisplayName = "Empty negated set")]
+    [DataRow("[[a-\\d].cs]\n", @"Invalid pattern '^.*/[a-\d]\.cs$' at offset 9. Cannot include class \d in character range.", DisplayName = "Class in a range")]
+    [DataRow("[[\\p].cs]\n", @"Invalid pattern '^.*/[\p]\.cs$' at offset 8. Malformed \p{X} character escape.", DisplayName = "Incomplete escape")]
+    public async Task HeaderThatCannotBeEvaluatedStopsTheRunWithItsMessage(string text, string message)
+    {
+        await AssertHeaderStopsTheRun(text, message);
+    }
+
+    /// <summary>
+    /// Verifies the CLI-029 table of headers that cannot be evaluated, for what else the file holds: the run stops with one
+    /// line and the message of the first of them, whether or not a section sets <c>generated_code</c>
     /// </summary>
     /// <param name="text">The text of the file</param>
     /// <param name="message">The message in the line</param>
@@ -456,28 +475,13 @@ public class FormatCommandHandlerEditorConfigCheckTests
     [DataRow(ReversedRange, ReversedRangeMessage, DisplayName = "Without the setting")]
     [DataRow("[*.cs]\ngenerated_code = true\n\n" + ReversedRange, ReversedRangeMessage, DisplayName = "Behind the setting true")]
     [DataRow(ReversedRange + "\n[*.cs]\ngenerated_code = true\n", ReversedRangeMessage, DisplayName = "In front of the setting true")]
-    [DataRow("[[z-a].txt]\n", ReversedRangeMessage, DisplayName = "Empty section")]
-    [DataRow("[[z-a].cs]\ngenerated_code = true\n", @"Invalid pattern '^.*/[z-a]\.cs$' at offset 8. [x-y] range in reverse order.", DisplayName = "Meant for C# files")]
-    [DataRow("[[!]]\n", EmptySetMessage, DisplayName = "Empty negated set")]
-    [DataRow("[[a-\\d].cs]\n", @"Invalid pattern '^.*/[a-\d]\.cs$' at offset 9. Cannot include class \d in character range.", DisplayName = "Class in a range")]
-    [DataRow("[[\\p].cs]\n", @"Invalid pattern '^.*/[\p]\.cs$' at offset 8. Malformed \p{X} character escape.", DisplayName = "Incomplete escape")]
     [DataRow("[[!]]\n\n" + ReversedRange, EmptySetMessage, DisplayName = "Two headers")]
     [DataRow(ReversedRange + "\n[[!]]\n", ReversedRangeMessage, DisplayName = "Two headers, the other way round")]
     [DataRow("[{5..1}.cs]\n\n[[!]]\n", EmptySetMessage, DisplayName = "Behind an odd header")]
     [DataRow("[[z-a].txt]\nis_global = true\n", ReversedRangeMessage, DisplayName = "is_global inside the section")]
-    public async Task HeaderThatCannotBeEvaluatedStopsTheRunWithTheFirstMessage(string text, string message)
+    public async Task HeaderThatCannotBeEvaluatedStopsTheRunWhateverStandsNextToIt(string text, string message)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            tempDir.CreateFile("Model.cs", UnformattedSource);
-
-            var configurationPath = tempDir.CreateFile(".editorconfig", text);
-            var fileSystem = new RecordingFileSystem();
-
-            var run = await Run(["--check", tempDir.Path], fileSystem);
-
-            AssertStopped(run, fileSystem, HeaderLine(configurationPath, message));
-        }
+        await AssertHeaderStopsTheRun(text, message);
     }
 
     /// <summary>
@@ -785,6 +789,27 @@ public class FormatCommandHandlerEditorConfigCheckTests
         Assert.AreEqual(ExitCodes.FormattingNeeded, run.ExitCode);
         Assert.AreSequenceEqual(new[] { $"Not formatted: {sourcePath}", string.Empty, "1 of 1 file(s) need formatting." },
                                 run.Console.StandardOutput.ToArray());
+    }
+
+    /// <summary>
+    /// Asserts that an <c>.editorconfig</c> with a header that cannot be evaluated stops the run with one line
+    /// </summary>
+    /// <param name="text">The text of the file</param>
+    /// <param name="message">The message in the line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertHeaderStopsTheRun(string text, string message)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            tempDir.CreateFile("Model.cs", UnformattedSource);
+
+            var configurationPath = tempDir.CreateFile(".editorconfig", text);
+            var fileSystem = new RecordingFileSystem();
+
+            var run = await Run(["--check", tempDir.Path], fileSystem);
+
+            AssertStopped(run, fileSystem, HeaderLine(configurationPath, message));
+        }
     }
 
     /// <summary>

@@ -70,8 +70,8 @@ public class ComplexityCompilationTests
     }
 
     /// <summary>
-    /// Verifies both sides of the match between the parts of a member marked on its part without a body: two ways to write the
-    /// .NET type of a parameter show the notes, and every other difference shows none
+    /// Verifies one side of the match between the parts of a member marked on its part without a body: two ways to write the
+    /// .NET type of a parameter show the notes
     /// </summary>
     /// <param name="definition">The part without a body</param>
     /// <param name="implementation">The part with the body</param>
@@ -87,20 +87,28 @@ public class ComplexityCompilationTests
     [DataRow("C(System.TimeSpan v);", "C(TimeSpan v) { }", "C: total 0", DisplayName = "constructor")]
     [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] => 1;", "this: total 0", DisplayName = "indexer with an arrow")]
     [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] { get { return 1; } }", "get: total 0", DisplayName = "indexer with an accessor")]
+    public void PartsOfAMemberMatchWhenTheyWriteTheTypeOfAParameterInTwoWays(string definition, string implementation, string expected)
+    {
+        AssertNotesOfPartialMember(definition, implementation, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the match between the parts of a member marked on its part without a body: no difference,
+    /// and every difference other than two ways to write the .NET type of a parameter, shows none
+    /// </summary>
+    /// <param name="definition">The part without a body</param>
+    /// <param name="implementation">The part with the body</param>
+    /// <param name="expected">The notes; empty for none</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
     [DataRow("int M(System.DateTime v);", "int M(System.DateTime v) { return 1; }", "", DisplayName = "same type")]
     [DataRow("int M(System.DateTime v);", "int M(D v) { return 1; }", "", DisplayName = "alias of the code")]
     [DataRow("int M();", "int M() { return 1; }", "", DisplayName = "no parameter")]
     [DataRow("System.DateTime M(int v);", "DateTime M(int v) { return default; }", "", DisplayName = "return type")]
     [DataRow("System.DateTime P { get; }", "DateTime P => default;", "", DisplayName = "type of a property")]
-    public void PartsOfAMemberMatchByTheTypesOfTheirParameters(string definition, string implementation, string expected)
+    public void PartsOfAMemberWithoutTwoWaysToWriteTheTypeOfAParameterShowNoNotes(string definition, string implementation, string expected)
     {
-        var source = CreatePartialSource($"[GeneratedCode(\"t\", \"1\")] public partial {definition}", $"public partial {implementation}");
-
-        using (var page = ComplexityPage.Show(source))
-        {
-            Assert.AreEqual(expected, string.Join(", ", page.GetNoteTexts()));
-            Assert.AreEqual(expected.Length > 0 ? string.Empty : ComplexityPage.NoMemberLine, page.Line);
-        }
+        AssertNotesOfPartialMember(definition, implementation, expected);
     }
 
     /// <summary>
@@ -234,6 +242,23 @@ public class ComplexityCompilationTests
 
             Assert.IsNotEmpty(rows);
             Assert.AreSequenceEqual(ComplexityReference.GetReports(page.Output), actual);
+        }
+    }
+
+    /// <summary>
+    /// Asserts the notes of a member marked on its part without a body
+    /// </summary>
+    /// <param name="definition">The part without a body</param>
+    /// <param name="implementation">The part with the body</param>
+    /// <param name="expected">The notes; empty for none</param>
+    private static void AssertNotesOfPartialMember(string definition, string implementation, string expected)
+    {
+        var source = CreatePartialSource($"[GeneratedCode(\"t\", \"1\")] public partial {definition}", $"public partial {implementation}");
+
+        using (var page = ComplexityPage.Show(source))
+        {
+            Assert.AreEqual(expected, string.Join(", ", page.GetNoteTexts()));
+            Assert.AreEqual(expected.Length > 0 ? string.Empty : ComplexityPage.NoMemberLine, page.Line);
         }
     }
 

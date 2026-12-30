@@ -15,8 +15,8 @@ public class DocumentingCommentUtilitiesTests
     #region Tests
 
     /// <summary>
-    /// Verifies that a comment is a documentation comment exactly when the compiler reads it as one while it parses them, and
-    /// that the verdict is the same when it does not parse them
+    /// Verifies that a comment that the compiler reads as a documentation comment while it parses them is one, and that the
+    /// verdict is the same when the compiler does not parse them
     /// </summary>
     /// <param name="comment">Comment</param>
     /// <param name="expected">Whether the comment is a documentation comment</param>
@@ -27,6 +27,19 @@ public class DocumentingCommentUtilitiesTests
     [DataRow("/** x **/", true)]
     [DataRow("/**\n x */", true)]
     [DataRow("/// x", true)]
+    public void IsDocumentationCommentReturnsTrueForDocumentationCommentsInEveryDocumentationMode(string comment, bool expected)
+    {
+        AssertVerdictFollowsTheCompiler(comment, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that the compiler does not read as a documentation comment while it parses them is none, and
+    /// that the verdict is the same when the compiler does not parse them
+    /// </summary>
+    /// <param name="comment">Comment</param>
+    /// <param name="expected">Whether the comment is a documentation comment</param>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-001")]
     [DataRow("/**/", false)]
     [DataRow("/***/", false)]
     [DataRow("/****/", false)]
@@ -35,7 +48,18 @@ public class DocumentingCommentUtilitiesTests
     [DataRow("/***\n x ***/", false)]
     [DataRow("/* x */", false)]
     [DataRow("//// x", false)]
-    public void IsDocumentationCommentFollowsTheCompilerInEveryDocumentationMode(string comment, bool expected)
+    public void IsDocumentationCommentReturnsFalseForOtherCommentsInEveryDocumentationMode(string comment, bool expected)
+    {
+        AssertVerdictFollowsTheCompiler(comment, expected);
+    }
+
+    /// <summary>
+    /// Asserts the verdict on a comment in every documentation mode, and that it is the compiler's where the compiler parses
+    /// documentation comments
+    /// </summary>
+    /// <param name="comment">Comment</param>
+    /// <param name="expected">Whether the comment is a documentation comment</param>
+    private static void AssertVerdictFollowsTheCompiler(string comment, bool expected)
     {
         foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose, DocumentationMode.None })
         {

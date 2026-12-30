@@ -671,9 +671,8 @@ public class ProgramTests
     }
 
     /// <summary>
-    /// Verifies that every value that is not decimal digits from 1 to 2147483647 is invalid and gives the error message of the
-    /// specification; <c>\u0663</c> is ARABIC-INDIC DIGIT THREE, a digit to <see cref="char.IsDigit(char)"/> but not a decimal digit
-    /// <c>0</c>-<c>9</c>
+    /// Verifies that a whole number that is not from 1 to 2147483647 is invalid and gives the error message of the
+    /// specification
     /// </summary>
     /// <param name="value">The value given to the option</param>
     [TestMethod]
@@ -682,6 +681,22 @@ public class ProgramTests
     [DataRow("0")]
     [DataRow("0000")]
     [DataRow("-1")]
+    [DataRow("99999999999")]
+    [DataRow("2147483648")]
+    public void ParseArgumentsMaxParallelismOutOfRangeReturnsArgumentError(string value)
+    {
+        AssertMaxParallelismValueIsInvalid(value);
+    }
+
+    /// <summary>
+    /// Verifies that every value that is not made of decimal digits alone is invalid and gives the error message of the
+    /// specification; <c>\u0663</c> is ARABIC-INDIC DIGIT THREE, a digit to <see cref="char.IsDigit(char)"/> but not a decimal
+    /// digit <c>0</c>-<c>9</c>
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    [Requirement("CLI-023")]
     [DataRow("+2")]
     [DataRow(" 2")]
     [DataRow("2 ")]
@@ -690,16 +705,11 @@ public class ProgramTests
     [DataRow("1,000")]
     [DataRow("1e3")]
     [DataRow("0x10")]
-    [DataRow("99999999999")]
-    [DataRow("2147483648")]
     [DataRow("\u0663")]
     [DataRow("")]
-    public void ParseArgumentsMaxParallelismInvalidValueReturnsArgumentError(string value)
+    public void ParseArgumentsMaxParallelismOtherThanDecimalDigitsReturnsArgumentError(string value)
     {
-        var result = Program.ParseArguments(["--max-parallelism", value, "src"]);
-
-        Assert.AreEqual($"Invalid value for --max-parallelism: '{value}'. Expected a whole number of 1 or more.", result.ArgumentError);
-        Assert.IsNull(result.UnknownOption);
+        AssertMaxParallelismValueIsInvalid(value);
     }
 
     /// <summary>
@@ -822,9 +832,8 @@ public class ProgramTests
     }
 
     /// <summary>
-    /// Verifies that every value that is not decimal digits from 1 to 2147483647 is invalid and gives the error message of the
-    /// specification; <c>\u0663</c> is ARABIC-INDIC DIGIT THREE, a digit to <see cref="char.IsDigit(char)"/> but not a decimal digit
-    /// <c>0</c>-<c>9</c>
+    /// Verifies that a whole number that is not from 1 to 2147483647 is invalid and gives the error message of the
+    /// specification
     /// </summary>
     /// <param name="value">The value given to the option</param>
     [TestMethod]
@@ -833,6 +842,22 @@ public class ProgramTests
     [DataRow("0")]
     [DataRow("0000")]
     [DataRow("-1")]
+    [DataRow("99999999999")]
+    [DataRow("2147483648")]
+    public void ParseArgumentsMaxLineLengthOutOfRangeReturnsArgumentError(string value)
+    {
+        AssertMaxLineLengthValueIsInvalid(value);
+    }
+
+    /// <summary>
+    /// Verifies that every value that is not made of decimal digits alone is invalid and gives the error message of the
+    /// specification; <c>\u0663</c> is ARABIC-INDIC DIGIT THREE, a digit to <see cref="char.IsDigit(char)"/> but not a decimal
+    /// digit <c>0</c>-<c>9</c>
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    [Requirement("CLI-025")]
     [DataRow("+120")]
     [DataRow(" 120")]
     [DataRow("120 ")]
@@ -841,16 +866,11 @@ public class ProgramTests
     [DataRow("1,000")]
     [DataRow("1e3")]
     [DataRow("0x10")]
-    [DataRow("99999999999")]
-    [DataRow("2147483648")]
     [DataRow("\u0663")]
     [DataRow("")]
-    public void ParseArgumentsMaxLineLengthInvalidValueReturnsArgumentError(string value)
+    public void ParseArgumentsMaxLineLengthOtherThanDecimalDigitsReturnsArgumentError(string value)
     {
-        var result = Program.ParseArguments(["--max-line-length", value, "src"]);
-
-        Assert.AreEqual($"Invalid value for --max-line-length: '{value}'. Expected a whole number of 1 or more.", result.ArgumentError);
-        Assert.IsNull(result.UnknownOption);
+        AssertMaxLineLengthValueIsInvalid(value);
     }
 
     /// <summary>
@@ -931,6 +951,30 @@ public class ProgramTests
         Assert.AreEqual(120, result.MaxLineLength);
         Assert.AreEqual(3, result.MaxParallelism);
         Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Asserts that a value of the option gives the error message of the specification
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    private static void AssertMaxParallelismValueIsInvalid(string value)
+    {
+        var result = Program.ParseArguments(["--max-parallelism", value, "src"]);
+
+        Assert.AreEqual($"Invalid value for --max-parallelism: '{value}'. Expected a whole number of 1 or more.", result.ArgumentError);
+        Assert.IsNull(result.UnknownOption);
+    }
+
+    /// <summary>
+    /// Asserts that a value of the option gives the error message of the specification
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    private static void AssertMaxLineLengthValueIsInvalid(string value)
+    {
+        var result = Program.ParseArguments(["--max-line-length", value, "src"]);
+
+        Assert.AreEqual($"Invalid value for --max-line-length: '{value}'. Expected a whole number of 1 or more.", result.ArgumentError);
+        Assert.IsNull(result.UnknownOption);
     }
 
     #endregion // Methods
