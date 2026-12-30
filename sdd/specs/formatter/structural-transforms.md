@@ -2797,7 +2797,7 @@ class C
 }
 ```
 
-The transform's output has no line break between the inner inserted `}` and the outer inserted `}` behind it, and a line break between the outer inserted `}` and `// about Bar`. The same holds when `#if DEBUG` follows instead of the comment, and when the inner `if` has an unbraced `else` body.
+The transform's output has no line break between the inner inserted `}` and the outer inserted `}` behind it, and a line break between the outer inserted `}` and `// about Bar`. The same holds when the inner `if` has an unbraced `else` body, and when a group `#if DEBUG` follows instead of the comment in a build that defines `DEBUG`. In a build that does not, the group's code is disabled text behind a body that ends in an `if` without `else`, so the body of the outer `if` is not braced (FMT-STRUCT-003): the transform inserts only the inner `}`, with a line break between it and `#if DEBUG`.
 
 Example — a created `return` and the expression behind it: `int A() => a;` gives `return a;` in the transform's output, `int B() => \u0061;` gives `return \u0061;`, `int C() => @a;` gives `return@a;`, `int D() => @"s";` gives `return@"s";`, and `int E() => (a);` gives `return(a);`. The final output of each has one space behind `return` (FMT-SPACE-012).
 
