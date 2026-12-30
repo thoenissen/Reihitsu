@@ -52,4 +52,4 @@ None for the tracker. Cleanup of this run's own commit in section 8: the deferre
 
 ## Next step
 
-Cleaner (06), then spec checker, auditor (full), validator.
+Cleaner clean at f8d6f58 (Release build green). Spec checker (07), then auditor (full), validator.
