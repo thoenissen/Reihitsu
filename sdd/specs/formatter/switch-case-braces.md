@@ -1058,11 +1058,12 @@ The formatter MUST NOT brace a section when at least one of these conditions hol
 
 - **A directive in front of a label or a statement.** A preprocessor directive of any kind, or disabled text, stands in the leading or trailing trivia of one of the section's labels or directly owned statements.
 - **A conditional directive inside the section.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the section, from the first token of its first label to its last token, at any depth, a label's pattern or `when` clause, an argument list, and the braces of a block, an initializer, or a lambda inside the section included. Any other directive that stands behind the first token of a label or a directly owned statement, such as a `#pragma` in the block of an `if`, does not count.
-- **An `#if` directly behind a section that ends in an `if` without `else`, or in a `try`.** FMT-STRUCT-003 states for a body when it ends in such a statement and when an `#if` counts as directly behind it; the same holds here for the section's last statement. A section that ends in neither statement, such as one with a terminal `break`, is braced, also with an `#if` behind it.
+- **An `#if` directly behind a section that ends in an `if` without `else`, or in a `try`.** FMT-STRUCT-003 states for a body when it ends in such a statement and when an `#if` counts as directly behind it; the same holds here for the section's last statement. A section that ends in neither statement, such as one with a terminal `break`, does not meet this condition, also with an `#if` behind it.
+- **A local or a label of the section, and a conditional directive in the switch.** The section declares a local directly, as FMT-SWITCH-014 states it, or owns a labeled statement directly, and an `#if`, `#elif`, `#else`, or `#endif` stands anywhere between the opening and the closing brace of the switch, in another section, between two sections, or in front of the closing brace included. A local or a label in a block inside the section does not count, and neither does any other directive, such as a `#pragma`, or a conditional directive in front of or behind the switch.
 
 No condition reads what a group contains, or which of its branches the build compiles. Each section is decided on its own: the other sections of the switch MUST still be braced when the switch is multi-line, and a section left unbraced here still counts for whether it is (FMT-SWITCH-003).
 
-Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace. The first condition refuses a directive anywhere in the trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. The other conditions protect the other builds of the file (FMT-PIPE-003), as FMT-STRUCT-003 does for a body. The formatter reads one build, and a conditional directive marks a place where another one has other code. Inside a statement, that code can end the section and start the next one, so the two braces would stand in different sections, or one of them in one branch only. Inside a label, it can end the label earlier, so the colon in front of the opening brace is part of an expression there. Behind a section that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which the closing brace would cut off its statement. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a section stays unbraced where braces would do no harm instead. Adding braces is a service of the formatter, not a duty, so one unbraced section is the safe outcome, and the rest of the switch still gets the uniform shape. A directive that is not conditional says nothing about another build, so inside a statement it moves with that statement and does not block the section.
+Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace. The first condition refuses a directive anywhere in the trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. The other conditions protect the other builds of the file (FMT-PIPE-003), as FMT-STRUCT-003 does for a body. The formatter reads one build, and a conditional directive marks a place where another one has other code. Inside a statement, that code can end the section and start the next one, so the two braces would stand in different sections, or one of them in one branch only. Inside a label, it can end the label earlier, so the colon in front of the opening brace is part of an expression there. Behind a section that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which the closing brace would cut off its statement. Anywhere else in the switch, it can name a local or a label that the section declares: C# scopes both to the whole switch block, and the new block would hide them. The name is then unknown there, or, without any error, it means a field of the same name instead of the local. A label or local in a block inside the section is hidden from that code already. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a section stays unbraced where braces would do no harm instead. Adding braces is a service of the formatter, not a duty, so one unbraced section is the safe outcome, and the rest of the switch still gets the uniform shape. A directive that is not conditional says nothing about another build, so inside a statement it moves with that statement and does not block the section.
 
 Example — with `DEBUG` undefined, `A();` is disabled text in section 1:
 
@@ -1631,9 +1632,250 @@ class C
 }
 ```
 
+Example — code of another build in a later section: with `X`, section 4 uses the local of section 1 and the label of section 2, so these two are not braced. The local of section 3 stands in a block of its own, so section 3 is braced. Section 5 is not, because the `#endif` leads its label:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+                N(y);
+                break;
+            case 2:
+                again:
+                N(2);
+                break;
+            case 3:
+                if (b)
+                {
+                    int z = 3;
+                    N(z);
+                }
+                break;
+#if X
+            case 4:
+                y = 4;
+                N(y);
+                goto again;
+#endif
+            case 5:
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+
+                N(y);
+                break;
+
+            case 2:
+                again:
+                N(2);
+                break;
+
+            case 3:
+                {
+                    if (b)
+                    {
+                        int z = 3;
+
+                        N(z);
+                    }
+                }
+                break;
+#if X
+            case 4:
+                y = 4;
+                N(y);
+                goto again;
+#endif
+            case 5:
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — code of another build directly behind the section: with `X`, it belongs to section 1 and uses `z`, so section 1 is not braced. Section 3 declares nothing and is braced:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        switch (a)
+        {
+            case 1:
+                if (T(out var z))
+                    N(1);
+                return N(2);
+#if X
+                again:
+                return N(z);
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                N(4);
+                return N(5);
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+
+    bool T(out int i)
+    {
+        i = 0;
+
+        return true;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        switch (a)
+        {
+            case 1:
+                if (T(out var z))
+                {
+                    N(1);
+                }
+
+                return N(2);
+#if X
+                again:
+                return N(z);
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                {
+                    N(4);
+
+                    return N(5);
+                }
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+
+    bool T(out int i)
+    {
+        i = 0;
+
+        return true;
+    }
+}
+```
+
+Example — the other side: a `#pragma` in the switch, and conditional directives only in front of and behind it, do not keep section 1 unbraced, although it declares a local. The `#pragma` in front of its label keeps section 2 unbraced:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+#if X
+        a++;
+#endif
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+                N(y);
+                break;
+#pragma warning disable CS0618
+            case 2:
+                N(2);
+                break;
+#pragma warning restore CS0618
+        }
+#if X
+        N(3);
+#endif
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+#if X
+        a++;
+#endif
+        switch (a)
+        {
+            case 1:
+                {
+                    int y = 1;
+
+                    N(y);
+                }
+                break;
+#pragma warning disable CS0618
+            case 2:
+                N(2);
+                break;
+#pragma warning restore CS0618
+        }
+#if X
+        N(3);
+#endif
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
 ### FMT-SWITCH-011 — A `goto` into another section leaves the switch alone
 
-The formatter MUST NOT brace any section of a switch in which an ordinary `goto` statement in one section targets a label declared in another section of the same switch, including a `goto` inside a switch nested in a section (FMT-PIPE-003). `goto case` and `goto default` MUST NOT trigger this guard.
+The formatter MUST NOT brace any section of a switch in which an ordinary `goto` statement in one section targets a label declared in another section of the same switch, including a `goto` inside a switch nested in a section (FMT-PIPE-003). `goto case` and `goto default` MUST NOT trigger this guard. A `goto` in code the build does not compile is not read and MUST NOT trigger it either; FMT-SWITCH-010 leaves the section of the label alone unbraced when a conditional directive stands in the switch.
 
 Why: A label inside a block is out of scope for a `goto` outside that block, so bracing the target's section would make the code fail to compile. `goto case` and `goto default` target switch labels, which stay outside the new blocks.
 
@@ -1810,6 +2052,8 @@ The formatter MUST NOT brace any section of a switch in which a local declared d
 
 A use anywhere in the other section counts — in its statements, its nested blocks and lambdas, a nested switch, and its labels, such as a constant in `case K:` or a call in a `when` clause — before or after the declaring section. A local that is declared inside a nested block, lambda, anonymous method, local-function body, or query clause (`from a in xs where a is int n select n`) of a section, in a section of a nested switch, in the condition of an `else if`, in an embedded statement of an `if` or `else`, or in the header of a `while`, `do`, `for`, `foreach`, `using`, or `fixed` statement, and a local that is used only in the section that declares it, MUST NOT trigger this guard.
 
+A use in code the build does not compile is not read and MUST NOT trigger this guard; FMT-SWITCH-010 leaves the declaring section alone unbraced when a conditional directive stands in the switch.
+
 This requirement specifies the outcome only for uses by simple name; it leaves a member name behind `.` that only looks like the local's name unspecified.
 
 Why: C# scopes a local declared directly in a switch section to the whole switch block, so another section may assign and read it, use a constant in its `case` label, and call a local function declared in a section below it. C# scopes a variable in a loop, `using`, `fixed`, or `else if` header, or in an embedded statement, to that statement, and a pattern variable in a query clause to that clause, so it never reaches another section. A block around the declaring section limits the local to that block, and the code in the other section no longer compiles (CS0103). Like a `goto` into another section (FMT-SWITCH-011), the shared local ties the sections together, so the whole switch keeps the shape the author wrote. A local declared in a nested block, a lambda, or a local function is already scoped to that body, and a local no other section uses loses nothing in a block.
@@ -1915,7 +2159,7 @@ class C
 }
 ```
 
-A local used only in the section that declares it does not block the braces:
+A local used only in the section that declares it does not block the braces of a switch without a conditional directive:
 
 ```csharp
 class C
