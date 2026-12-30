@@ -30,6 +30,7 @@ None yet.
 | 2 | Spec author | Question 1, option C: declare the shape unsupported? | Not an option, so no escalation 10 | By `sdd/policy.md`, a shape that deletes no special case is not declared, and the handover says this one deletes none | The output stays as decided in row 1 | - |
 | 3 | Spec author, skeptic | Question 2 / finding 1: braces hide a section's own local or label from code another build has elsewhere in the switch. Take it in? | Yes: a section that directly declares a local or label stays unbraced when a conditional directive stands elsewhere in the switch block; only that section, not the switch. (First decided as a follow-up, reversed on the skeptic's evidence.) | Same cause as the issue states, damages user code (also silently, when a field has the local's name); otherwise the changed requirement itself would demand the damage for an `#if` directly behind such a section | The recorded maintainer answer of row 1: a body whose braces could change or break another build stays unbraced, by a cheap check on the cause, without a question per shape. The PR lists it with before and after | fcbbd8b, 6704036 |
 | 4 | Skeptic | Architecture finding: the check for an `#if` behind an open `if`/`try` is private to `ControlFlowBraceTransform` | Share it in this run: one helper used by both phases, no new type, no copy | A copy would be a second owner of one decision; idempotency depends on both agreeing | Internal structure; bodies keep their output | 6704036 |
+| 5 | Auditor | Hint: look up the next token only after the statement's end is checked | Not taken | Not measurable at realistic sizes; the order is the one the body phase had | Internal | - |
 
 ## Follow-up candidates
 
@@ -37,4 +38,4 @@ None (the local/label case joined the run, decision 3).
 
 ## State
 
-Cleaner clean (Release build green at da37eb3), spec checker consistent (01294ea). Next: full audit, then validator and publishing.
+Audit passed, audited SHA 1ae4829ace71be0787360efdcaf76a2e11733a17. Next: validator (running), then section 8 (note, delete work folder, trigger commit, PR text).
