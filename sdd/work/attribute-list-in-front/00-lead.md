@@ -34,6 +34,8 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
    - `i++; ;` -> `i++;;` (unchanged from today)
    The formatter change is made in this run and PR.
 
+Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty statements in a row stay together (`; ;` -> `;;`, `i++; ; ;` -> `i++;;;`); only other code behind them starts a new line. The message also named the outputs that follow from the earlier answers (blank line above a type behind `;`, `case 1: ;` / `break;`, the `{` behind `;`, the code fixes that lay out statements); the maintainer raised no objection.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -61,4 +63,4 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
 
 ## State
 
-Last step finished: second skeptic pass, `proceed` (05-skeptic.md). Waiting for the maintainer's answer to the third batch: the one question of 04-spec-author.md (`; ;`), labels as there; the message also names the outputs that follow from the answers. Next: fresh spec author for that answer, decision 8 and `Status: Accepted` (06-spec-author.md), then the test implementer.
+Last step finished: third batch answered; no output question is open. Next: fresh spec author for that answer, decision 8 and `Status: Accepted` (06-spec-author.md), then the test implementer (07).
