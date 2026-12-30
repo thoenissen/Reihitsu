@@ -22,6 +22,9 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Shape question | Ask the gaps with a comment or directive on their own? | No, shown inside question 1 | FMT-BLANK-021 and FMT-BLANK-026 give one output once the groups differ | the output is shown with question 1 | - |
+| 2 | Shape question | Offer "keep the author's blank line" as an option? | No | `sdd/policy.md`, *Formatter completeness* | no output changes by not offering it | - |
+| 3 | Shape question | Under 4A, restate the accessibility rule? | No, refer to SHARED-ORDACC-001 and SHARED-ORDACC-002 | one statement per rule | spec wording only | - |
 
 ## Follow-up candidates
 
@@ -29,4 +32,4 @@ _None yet._
 
 ## State
 
-Next: spec author, shape questions first.
+Waiting for the maintainer: batch 1, the five output questions of `01-spec-author.md`, with its option labels. Then: continue or respawn the spec author with the answers for the full draft; on 1B, close the draft PR and end the run.
