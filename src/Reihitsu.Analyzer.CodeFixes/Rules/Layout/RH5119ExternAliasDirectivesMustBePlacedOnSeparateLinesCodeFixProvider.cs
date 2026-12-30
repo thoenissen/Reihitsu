@@ -55,18 +55,21 @@ public class RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCodeFixProvid
     }
 
     /// <summary>
-    /// Gets the first extern alias directive of the scope that holds the given directive
+    /// Gets the first extern alias directive of the scope that holds the given directive. An <c>extern</c> without the
+    /// <c>alias</c> keyword is not one (RH5119-005)
     /// </summary>
-    /// <param name="directive">Extern alias directive</param>
+    /// <param name="directive">Reported extern alias directive</param>
     /// <returns>The first extern alias directive of the scope</returns>
     private static ExternAliasDirectiveSyntax GetFirstDirective(ExternAliasDirectiveSyntax directive)
     {
-        return directive.Parent switch
-               {
-                   CompilationUnitSyntax compilationUnit => compilationUnit.Externs[0],
-                   BaseNamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.Externs[0],
-                   _ => directive
-               };
+        var directives = directive.Parent switch
+                         {
+                             CompilationUnitSyntax compilationUnit => compilationUnit.Externs,
+                             BaseNamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.Externs,
+                             _ => [directive]
+                         };
+
+        return directives.First(RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesAnalyzer.HasAliasKeyword);
     }
 
     /// <summary>
