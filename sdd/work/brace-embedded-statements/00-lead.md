@@ -29,6 +29,11 @@ Batch 3 (audit finding 1, `12-auditor.md`); the maintainer answered 1A and 2A. B
 - **1A** — a body that ends in an `if` without `else`, or in a `try`, stays unbraced when uncompiled code stands right behind it, so that an `else`, `catch`, or `finally` there keeps its statement. A body that ends in neither gets braces, also with uncompiled code behind it (`foreach (…) Console.WriteLine(item);` in front of `#if X` ⏎ `Console.WriteLine("done");` ⏎ `#endif`). Example for `if`: in `if (a) if (b) F();` in front of an uncompiled `else`, the body of `if (a)` stays unbraced and the body of `if (b)` is braced.
 - **2A** — a body stays unbraced when uncompiled code inside it, outside any inner `{ }`, contains a `;` (`while (a) lock (this)` ⏎ `#if X` ⏎ `F();` ⏎ `#endif` ⏎ `G();`). Without a `;`, a conditional group wholly inside the body still gets braces around it, as 3A decided (`M(a,` ⏎ `#if X` ⏎ `1` ⏎ `#else` ⏎ `0` ⏎ `#endif` ⏎ `);`).
 
+Batch 4 (`13-spec-author.md`, *Output questions*); the maintainer answered "as recommended":
+
+- **1A** — a body that ends in an `if` or a `try` and stands in one branch of a conditional group whose `#if` stands in front of its owner gets braces, for every owner: no build holds both the body and the other branch. Where the `#if` stands behind the body, batch 3, 1A holds.
+- **2A** — an uncompiled complete statement without a `;`, such as an empty block, inside the body keeps the body unbraced, for every owner. Uncompiled code that is only part of an expression still gets the braces around it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -46,12 +51,8 @@ Batch 3 (audit finding 1, `12-auditor.md`); the maintainer answered 1A and 2A. B
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
 
-## Open output questions
-
-Batch 4 (`13-spec-author.md`, *Output questions*, with its labels): 1 (A/B) a body that ends in an `if` inside one branch of `#if … #else`; 2 (A/B) an uncompiled empty block without a `;` inside a body.
-
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Repair round 1: spec author done (`13-spec-author.md`) except for batch 4. Next, after its answers: spec author amends (`14`), merge `origin/main`, test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
+- Repair round 1: spec author done (`13-spec-author.md`) and batch 4 answered (1A, 2A); `origin/main` merged. Next: spec author amends (`14`), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
