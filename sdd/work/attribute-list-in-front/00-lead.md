@@ -31,8 +31,13 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 
 ## Follow-up candidates
 
-_None yet._
+- `squad/deferred/rh5517-attributed-enum-member-behind-another.md`: its *Output today* becomes stale with this change (02-spec-author.md) — `register`; the lead updates the entry in the note's commit.
+
+## For the PR review notes
+
+- Fix withheld inside an initializer for a list behind code on its line (decision 2).
+- Fix lost for a list that spans lines, shares the line of its `[` with a comment, and has its declaration behind it (02-spec-author.md).
 
 ## State
 
-Last step finished: first batch answered. Next: spec author, full draft (02-spec-author.md), by a fresh agent (the first one is large and its cache is cold).
+Last step finished: spec author, full draft (02-spec-author.md); its two output questions wait for the second batch. Running: skeptic (03-skeptic.md). Next: any amendment, then the second batch, then the test implementer.
