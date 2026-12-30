@@ -36,6 +36,8 @@ Batch 3 (incomplete directives inside a namespace, raised by `09-auditor.md`): t
 | 5 | implementer | The fix's guard refuses a gap that holds anything but whitespace | Accepted | A cheap check on the cause; SHARED-FIX-017 withholds for comments anyway | No output differs | 085cde9 |
 | 6 | after the audit | Whether the skeptic runs again on the amendment for batch 3 | No | The auditor enumerated the shape, and the maintainer answered both sides of it | Answered | none |
 | 7 | spec author | Three cases batch 3 did not show: `namespace N; extern X; extern alias Y;` (Y not reported); a leading `extern X;` does not set the fix's indentation; `namespace N; extern alias ;` stays reported | As the spec author wrote them (RH5119-005) | Answered pattern of batch 3, 2B: its reason, that an `extern` without `alias` is no extern alias directive, gives one output for each. To be listed in the PR | Covered by the answer | e198bb1 |
+| 8 | test implementer | Where the span of a reported directive without a semicolon ends | Stays the whole directive as parsed | RH5119-002 places the diagnostic on the whole directive | The requirement names the span | none |
+| 9 | test implementer | `EndsHeaderElement` is shared with RH5114, RH5501/RH5503, and the formatter | Their outputs stay as on `main` | The answers of batch 3 are about RH5119 only | Nothing else changes | none |
 
 ## Follow-up candidates
 
@@ -48,4 +50,4 @@ Full audit passed on `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a` (`09-auditor.md`
 
 ## Next step
 
-Test implementer (`11-test-implementer.md`), implementer (`12-implementer.md`), cleaner, spec checker, auditor (the change only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Implementer (`12-implementer.md`), cleaner, spec checker, auditor (the change only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
