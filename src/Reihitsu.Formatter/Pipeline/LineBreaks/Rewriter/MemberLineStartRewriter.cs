@@ -134,8 +134,9 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// The preceding token is the member's actual token predecessor, so the first member is also covered when it
     /// follows a using directive, an extern alias, a file attribute list, or a file-scoped namespace header. In namespace
     /// and type bodies whose braces have a brace-placement owner, the first member already starts a line after the opening
-    /// brace, and this rewriter leaves it in place. An empty top-level statement and the member that directly follows one
-    /// are left in place, matching the statement-list rule in <see cref="LineBreakBlockRewriter"/>
+    /// brace, and this rewriter leaves it in place. An empty top-level statement is
+    /// left in place, and the member behind it starts its own line like every other member, matching the statement-list rule
+    /// in <see cref="LineBreakBlockRewriter"/> (FMT-BREAK-006, FMT-BREAK-007)
     /// </remarks>
     private TNode EnsureMembersStartOnSeparateLines<TNode>(TNode node,
                                                            Func<TNode, SyntaxList<MemberDeclarationSyntax>> getMembers,
@@ -144,9 +145,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var modified = false;
         var members = EnsureElementsStartOnSeparateLines(getMembers(node),
-                                                         static (elements, index, _) => IsEmptyGlobalStatement(elements[index]) == false
-                                                                                        && (index == 0
-                                                                                            || IsEmptyGlobalStatement(elements[index - 1]) == false),
+                                                         static (elements, index, _) => IsEmptyGlobalStatement(elements[index]) == false,
                                                          ref modified);
 
         return modified
