@@ -170,7 +170,7 @@ public class QueryInInterpolatedStringTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies each kind of string, and queries of several shapes in a hole, in the latest language version
+    /// Verifies a query in the hole of each kind of string, and in a string inside a string, in the latest language version
     /// </summary>
     /// <param name="statement">The statement, laid out</param>
     [TestMethod]
@@ -179,15 +179,27 @@ public class QueryInInterpolatedStringTests : FormatterTestsBase
     [DataRow("var a = $@\"{(from x in xs where x > 0 select x).Count()}\";", DisplayName = "Verbatim string")]
     [DataRow("var a = $\"\"\"{(from x in xs where x > 0 select x).Count()}\"\"\";", DisplayName = "Raw string")]
     [DataRow("var a = $\"\"\"\n                 {(from x in xs where x > 0 select x).Count()}\n                 \"\"\";", DisplayName = "Raw string over several lines")]
-    [DataRow("var a = $\"{F(() => from x in xs where x > 0 select x)}\";", DisplayName = "Expression lambda")]
     [DataRow("var a = $\"{$\"{(from x in xs where x > 0 select x).Count()}\"}\";", DisplayName = "String in a string")]
+    public void QueryInAStringOfEachKindIsLeftUnchanged(string statement)
+    {
+        AssertRuleResult(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies queries of several shapes in a hole, with line breaks, a blank line, or a comment between their clauses as well, in the latest
+    /// language version
+    /// </summary>
+    /// <param name="statement">The statement, laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-106")]
+    [DataRow("var a = $\"{F(() => from x in xs where x > 0 select x)}\";", DisplayName = "Expression lambda")]
     [DataRow("var a = $\"{(from x in xs where x > 0 select x into y select y).Count()}\";", DisplayName = "Query continuation on one line")]
     [DataRow("var a = $\"{(from x in xs where (from y in ys select y).Any() select x).Count()}\";", DisplayName = "Nested query")]
     [DataRow("var a = $\"{(from x in xs /* c */ where x > 0 select x).Count()}\";", DisplayName = "Comment between two clauses")]
     [DataRow("var a = $\"{N(from x in xs select x, 1)}\";", DisplayName = "Argument in front of another")]
     [DataRow("var a = $\"{(from x in xs\n                    where x > 0 select x into y\n                    select y).Count()}\";", DisplayName = "Some clauses on lines of their own")]
     [DataRow("var a = $\"{(from x in xs\n\n                    where x > 0 select x).Count()}\";", DisplayName = "Blank line between two clauses")]
-    public void QueryInAStringOfEachKindIsLeftUnchanged(string statement)
+    public void QueryOfAnyShapeInAStringIsLeftUnchanged(string statement)
     {
         AssertRuleResult(InMethod(statement));
     }

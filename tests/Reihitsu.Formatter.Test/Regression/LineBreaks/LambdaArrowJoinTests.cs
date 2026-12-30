@@ -76,10 +76,8 @@ public class LambdaArrowJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gap in front of a lambda's <c>=&gt;</c> in every enclosing construct of a statement: a local's initializer,
-    /// also behind a blank line and with both gaps wrapped, an assignment, an argument, an object initializer, a switch arm's
-    /// expression, a nested lambda, a regular and a raw interpolation hole, and a conditional branch; and for every lambda form:
-    /// a <c>static</c> or <c>async</c> lambda, an explicit return type, and a parenthesized parameter list
+    /// Verifies the gap in front of a lambda's <c>=&gt;</c> in a local's initializer: behind a simple parameter and behind an empty parameter
+    /// list, also behind a blank line and with both gaps wrapped
     /// </summary>
     /// <param name="statement">The statement with the <c>=&gt;</c> below the parameter list</param>
     /// <param name="joined">The formatted statement</param>
@@ -89,6 +87,19 @@ public class LambdaArrowJoinTests : FormatterTestsBase
     [DataRow("        Func<int> f = ()\n            => 1;", "        Func<int> f = () => 1;", DisplayName = "Initializer of a local, empty parameter list")]
     [DataRow("        Func<int, int> g = x\n\n            => x + 1;", "        Func<int, int> g = x => x + 1;", DisplayName = "Blank line in the gap")]
     [DataRow("        Func<int, int> g = x\n            =>\n            x + 1;", "        Func<int, int> g = x => x + 1;", DisplayName = "Both gaps of the arrow")]
+    public void ArrowJoinsTheParameterListInTheInitializerOfALocal(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies the gap in front of a lambda's <c>=&gt;</c> in every other enclosing construct of a statement: an assignment, an argument, an
+    /// object initializer, a switch arm's expression, a nested lambda, a regular and a raw interpolation hole, and a conditional branch
+    /// </summary>
+    /// <param name="statement">The statement with the <c>=&gt;</c> below the parameter list</param>
+    /// <param name="joined">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("        Func<int, int> t;\n        t = x\n            => x;", "        Func<int, int> t;\n        t = x => x;", DisplayName = "Assignment")]
     [DataRow("        N(x\n          => x + 1);", "        N(x => x + 1);", DisplayName = "Argument")]
     [DataRow("        var h = new H { F = x\n            => x };", "        var h = new H\n                {\n                    F = x => x\n                };", DisplayName = "Assignment in an object initializer")]
@@ -97,11 +108,24 @@ public class LambdaArrowJoinTests : FormatterTestsBase
     [DataRow("        var i = $\"{Apply(x\n            => x)}\";", "        var i = $\"{Apply(x => x)}\";", DisplayName = "Interpolation hole")]
     [DataRow("        var j = $$\"\"\"{{Apply(x\n            => x)}}\"\"\";", "        var j = $$\"\"\"{{Apply(x => x)}}\"\"\";", DisplayName = "Raw interpolation hole")]
     [DataRow("        Func<int, int> c = b ? x\n            => x : x => -x;", "        Func<int, int> c = b ? x => x : x => -x;", DisplayName = "Conditional branch")]
+    public void ArrowJoinsTheParameterListInEveryEnclosingConstruct(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies the gap in front of a lambda's <c>=&gt;</c> for every lambda form: a <c>static</c> or <c>async</c> lambda, an explicit return
+    /// type, and a parenthesized parameter list
+    /// </summary>
+    /// <param name="statement">The statement with the <c>=&gt;</c> below the parameter list</param>
+    /// <param name="joined">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("        Func<int, int> st = static x\n            => x;", "        Func<int, int> st = static x => x;", DisplayName = "Static simple lambda")]
     [DataRow("        Func<int, int> st = static (int x)\n            => x;", "        Func<int, int> st = static (int x) => x;", DisplayName = "Static parenthesized lambda")]
     [DataRow("        Func<int, Task<int>> a = async x\n            => await Task.FromResult(x);", "        Func<int, Task<int>> a = async x => await Task.FromResult(x);", DisplayName = "Async simple lambda")]
     [DataRow("        Func<int, int> r = int (int x)\n            => x;", "        Func<int, int> r = int (int x) => x;", DisplayName = "Explicit return type")]
-    public void ArrowJoinsTheParameterListInEveryEnclosingConstruct(string statement, string joined)
+    public void ArrowJoinsTheParameterListOfEveryLambdaForm(string statement, string joined)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
     }

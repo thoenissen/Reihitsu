@@ -91,9 +91,7 @@ public class UsingAliasEqualsJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies every gap and form one at a time: the gap in front of the <c>=</c>, the gap behind it, both, a blank line in
-    /// front of the <c>=</c>, a <c>global</c> alias, an <c>unsafe</c> alias of a pointer, and the targets of every kind — a
-    /// predefined type through <c>global::</c>, an array, a nullable type, a generic type, and a tuple
+    /// Verifies every gap one at a time: the gap in front of the <c>=</c>, the gap behind it, both, and a blank line in front of the <c>=</c>
     /// </summary>
     /// <param name="directive">The directive with the wrapped <c>=</c></param>
     /// <param name="joined">The formatted directive</param>
@@ -103,6 +101,19 @@ public class UsingAliasEqualsJoinTests : FormatterTestsBase
     [DataRow("using Alias =\n    System.String;", "using Alias = System.String;", DisplayName = "Target below the equals")]
     [DataRow("using Alias\n    =\n    System.String;", "using Alias = System.String;", DisplayName = "Both gaps")]
     [DataRow("using Alias\n\n    = System.String;", "using Alias = System.String;", DisplayName = "Blank line in front of the equals")]
+    public void EqualsOfAnAliasIsJoinedInEveryGap(string directive, string joined)
+    {
+        AssertRuleResult(directive, joined);
+    }
+
+    /// <summary>
+    /// Verifies every form of an alias: a <c>global</c> alias, an <c>unsafe</c> alias of a pointer, and the targets of every kind — a
+    /// predefined type through <c>global::</c>, an array, a nullable type, a generic type, and a tuple
+    /// </summary>
+    /// <param name="directive">The directive with the wrapped <c>=</c></param>
+    /// <param name="joined">The formatted directive</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-016")]
     [DataRow("global using Alias\n    = System.String;", "global using Alias = System.String;", DisplayName = "Global alias")]
     [DataRow("using unsafe Ptr\n    = int*;", "using unsafe Ptr = int*;", DisplayName = "Unsafe alias of a pointer")]
     [DataRow("using G\n    = global::System.Int32;", "using G = global::System.Int32;", DisplayName = "Target through global")]
@@ -110,7 +121,7 @@ public class UsingAliasEqualsJoinTests : FormatterTestsBase
     [DataRow("using Nullable\n    = int?;", "using Nullable = int?;", DisplayName = "Nullable type")]
     [DataRow("using D\n    = System.Collections.Generic.Dictionary<int,\n        string>;", "using D = System.Collections.Generic.Dictionary<int, string>;", DisplayName = "Generic type over several lines")]
     [DataRow("using P\n    = (int X, int Y);", "using P = (int X, int Y);", DisplayName = "Tuple")]
-    public void EqualsOfEveryAliasJoinsTheAliasName(string directive, string joined)
+    public void EqualsOfEveryFormOfAliasJoinsTheAliasName(string directive, string joined)
     {
         AssertRuleResult(directive, joined);
     }

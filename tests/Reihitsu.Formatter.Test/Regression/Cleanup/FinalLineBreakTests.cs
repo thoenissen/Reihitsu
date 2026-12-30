@@ -39,8 +39,8 @@ public class FinalLineBreakTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a file that ends in a directive ends with the last character of the directive's line, for every kind of
-    /// directive and every place the compiler keeps the end of the line in, behind a class and in a file without code
+    /// Verifies that a file that ends in an <c>#endif</c> or an <c>#endregion</c> ends with the last character of the directive's line,
+    /// whatever the group or the region holds, behind a class and in a file without code
     /// </summary>
     /// <param name="directive">The lines that end the file</param>
     [TestMethod]
@@ -53,6 +53,22 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("#if NEVER\n#if A\nint ignored;\n#endif\n#endif", DisplayName = "End of a nested group")]
     [DataRow("#if NEVER\nint ignored;\n#else\n#endif", DisplayName = "End behind an else")]
     [DataRow("#if NEVER\nint ignored;\n#endif // c", DisplayName = "End with a comment")]
+    [DataRow("#region R\n\n#endregion // R", DisplayName = "End of a region")]
+    [DataRow("#region\n\n#endregion x", DisplayName = "End of a region without a description")]
+    public void FileThatEndsInTheEndOfAGroupOrARegionEndsWithTheDirectivesLine(string directive)
+    {
+        AssertFileEndsWith(directive);
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends in a <c>#pragma</c> ends with the last character of the directive's line, for every place the compiler
+    /// keeps the end of the line in, behind a class and in a file without code
+    /// </summary>
+    /// <param name="directive">The lines that end the file</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("#pragma warning restore CS1591", DisplayName = "Pragma warning with a code")]
     [DataRow("#pragma warning restore CS1591 // end", DisplayName = "Pragma warning with a comment")]
     [DataRow("#pragma warning restore CS1,", DisplayName = "Pragma warning that ends in a comma")]
@@ -62,6 +78,20 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
     [DataRow("#pragma foo \"a", DisplayName = "String that is not closed")]
     [DataRow("# pragma warning restore CS1591", DisplayName = "Space behind the number sign")]
+    public void FileThatEndsInAPragmaEndsWithTheDirectivesLine(string directive)
+    {
+        AssertFileEndsWith(directive);
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends in a <c>#nullable</c>, a <c>#line</c>, or a <c>#warning</c> ends with the last character of the
+    /// directive's line, behind a class and in a file without code
+    /// </summary>
+    /// <param name="directive">The lines that end the file</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("#nullable restore", DisplayName = "Nullable")]
     [DataRow("#nullable disable warnings", DisplayName = "Nullable with a target")]
     [DataRow("#line default", DisplayName = "Line default")]
@@ -70,12 +100,9 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("#line (1, 1) - (2, 2) 3 \"a.cs\"", DisplayName = "Line span")]
     [DataRow("#warning", DisplayName = "Warning without a message")]
     [DataRow("#warning Text  x", DisplayName = "Warning with a message")]
-    [DataRow("#region R\n\n#endregion // R", DisplayName = "End of a region")]
-    [DataRow("#region\n\n#endregion x", DisplayName = "End of a region without a description")]
-    public void FileThatEndsInADirectiveEndsWithTheDirectivesLine(string directive)
+    public void FileThatEndsInANullableLineOrWarningDirectiveEndsWithTheDirectivesLine(string directive)
     {
-        AssertEndsWith(ClassInFront, directive);
-        AssertEndsWith(string.Empty, directive);
+        AssertFileEndsWith(directive);
     }
 
     /// <summary>
@@ -123,10 +150,8 @@ public class FinalLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a file that ends in a <c>///</c> comment ends with the comment's last character and that the line breaks between
-    /// the lines of the comment stay, behind a class and in a file without code. This holds as well where the XML is not closed, so the
-    /// compiler reads the last line break as part of a tag, an attribute, a reference, or another piece of XML, and whitespace behind the
-    /// content of the last line stays, whichever part of the comment holds it
+    /// Verifies that a file that ends in a <c>///</c> comment without XML ends with the comment's last character and that the line breaks
+    /// between the lines of the comment stay, behind a class and in a file without code
     /// </summary>
     /// <param name="comment">The comment that ends the file</param>
     [TestMethod]
@@ -137,6 +162,20 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("/// x\n/// y", DisplayName = "Two lines")]
     [DataRow("/// x\n///", DisplayName = "Last line without content")]
     [DataRow("///", DisplayName = "No content")]
+    public void FileThatEndsInTextOfADocumentationCommentEndsWithTheComment(string comment)
+    {
+        AssertFileEndsWith(comment);
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends in a <c>///</c> comment whose XML is closed ends with the comment's last character and that the line
+    /// breaks between the lines of the comment stay, behind a class and in a file without code
+    /// </summary>
+    /// <param name="comment">The comment that ends the file</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("/// <summary>\n/// a\n/// </summary>", DisplayName = "Summary")]
     [DataRow("/// <inheritdoc/>", DisplayName = "Empty element")]
     [DataRow("/// <see cref=\"C\"/>", DisplayName = "Reference")]
@@ -144,6 +183,21 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("/// <![CDATA[ x ]]>", DisplayName = "CDATA section")]
     [DataRow("/// <!-- x -->", DisplayName = "XML comment")]
     [DataRow("/// <?pi x?>", DisplayName = "Processing instruction")]
+    public void FileThatEndsInClosedXmlOfADocumentationCommentEndsWithTheComment(string comment)
+    {
+        AssertFileEndsWith(comment);
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends in a <c>///</c> comment whose last element is not closed ends with the comment's last character, behind a
+    /// class and in a file without code: the compiler reads the last line break as part of a tag, an attribute, or a reference there, and
+    /// whitespace behind the content of the last line stays, whichever part of the comment holds it
+    /// </summary>
+    /// <param name="comment">The comment that ends the file</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("/// <summary", DisplayName = "Unclosed start tag")]
     [DataRow("/// <summary>", DisplayName = "Unclosed element")]
     [DataRow("/// <a b=", DisplayName = "Attribute without a value")]
@@ -153,14 +207,28 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("/// <paramref name=\"x", DisplayName = "Unclosed parameter name")]
     [DataRow("/// </a", DisplayName = "Unclosed end tag")]
     [DataRow("/// <", DisplayName = "Angle bracket")]
+    public void FileThatEndsInAnUnclosedElementOfADocumentationCommentEndsWithTheComment(string comment)
+    {
+        AssertFileEndsWith(comment);
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends in a <c>///</c> comment with an entity, a CDATA section, an XML comment, or a processing instruction that
+    /// is not closed ends with the comment's last character, behind a class and in a file without code: the compiler reads the last line break
+    /// as part of that piece of XML there
+    /// </summary>
+    /// <param name="comment">The comment that ends the file</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("/// &amp", DisplayName = "Unclosed entity")]
     [DataRow("/// <![CDATA[ x", DisplayName = "Unclosed CDATA section")]
     [DataRow("/// <!-- x", DisplayName = "Unclosed XML comment")]
     [DataRow("/// <?pi x", DisplayName = "Unclosed processing instruction")]
-    public void FileThatEndsInADocumentationCommentEndsWithTheComment(string comment)
+    public void FileThatEndsInOtherUnclosedXmlOfADocumentationCommentEndsWithTheComment(string comment)
     {
-        AssertEndsWith(ClassInFront, comment);
-        AssertEndsWith(string.Empty, comment);
+        AssertFileEndsWith(comment);
     }
 
     /// <summary>
@@ -310,6 +378,16 @@ public class FinalLineBreakTests : FormatterTestsBase
         {
             AssertRuleResult($"{front}{end}{tail}", $"{front}{end}");
         }
+    }
+
+    /// <summary>
+    /// Asserts that the formatter ends a file with its last content, behind a class and in a file without code
+    /// </summary>
+    /// <param name="end">The formatted lines that end the file</param>
+    private static void AssertFileEndsWith(string end)
+    {
+        AssertEndsWith(ClassInFront, end);
+        AssertEndsWith(string.Empty, end);
     }
 
     #endregion // Methods

@@ -394,7 +394,7 @@ public class WrapByWidthConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an argument list breaks in the constructs a statement can hold it in
+    /// Verifies that an argument list breaks directly in a statement and in a statement's header
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -403,15 +403,28 @@ public class WrapByWidthConstructTests : FormatterTestsBase
     [DataRow("return Call(first, second, third);", "return Call(first,\n                    second,\n                    third);", DisplayName = "Return statement")]
     [DataRow("throw Create(first, second, third);", "throw Create(first,\n                     second,\n                     third);", DisplayName = "Throw statement")]
     [DataRow("while (Check(first, second, third))\n        {\n        }", "while (Check(first,\n                     second,\n                     third))\n        {\n        }", DisplayName = "Condition of a while statement")]
-    [DataRow("Outer(Call(first, second, third));", "Outer(Call(first,\n                   second,\n                   third));", DisplayName = "Only argument of a call")]
-    [DataRow("List x = new(first, second, third);", "List x = new(first,\n                     second,\n                     third);", DisplayName = "Object creation without a type")]
     [DataRow("(a, b) = Call(first, second, thr);", "(a, b) = Call(first,\n                      second,\n                      thr);", DisplayName = "Behind a tuple")]
     [DataRow("for (Set(a, b); ready; Next(c, de))\n        {\n        }", "for (Set(a, b);\n             ready;\n             Next(c, de))\n        {\n        }", DisplayName = "Behind the semicolons of a for header, whose lines then fit")]
+    public void ArgumentListBreaksDirectlyInAStatement(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list breaks inside another expression or a clause of a query, and as the list of an object creation without a
+    /// type
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-083")]
+    [DataRow("Outer(Call(first, second, third));", "Outer(Call(first,\n                   second,\n                   third));", DisplayName = "Only argument of a call")]
+    [DataRow("List x = new(first, second, third);", "List x = new(first,\n                     second,\n                     third);", DisplayName = "Object creation without a type")]
     [DataRow("var v = Values[Load(a, 1), Load(b, 2)];", "var v = Values[Load(a,\n                            1), Load(b,\n                                     2)];", DisplayName = "Two elements of an index")]
     [DataRow("var q = from x in Find(first, bc) let y = Get(x, second, c) select Map(y, second, d);", "var q = from x in Find(first,\n                               bc)\n                let y = Get(x,\n                            second,\n                            c)\n                select Map(y,\n                           second,\n                           d);", DisplayName = "Clauses of a query")]
     [DataRow("var v = k switch\n                {\n                    1 => Call(a, b, c, d),\n                    _ => null\n                };", "var v = k switch\n                {\n                    1 => Call(a,\n                              b,\n                              c,\n                              d),\n                    _ => null\n                };", DisplayName = "Arm of a switch expression")]
     [DataRow("var v = new C\n                {\n                    A = Call(a, b, cdefg)\n                };", "var v = new C\n                {\n                    A = Call(a,\n                             b,\n                             cdefg)\n                };", DisplayName = "Member of an object initializer")]
-    public void ArgumentListBreaksWhereverItStands(string input, string expected)
+    public void ArgumentListBreaksInsideAnotherConstruct(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }

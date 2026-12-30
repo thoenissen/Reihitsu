@@ -124,8 +124,8 @@ public class QueryInJoinedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gaps between the clauses of a query in a tuple: the line break is written behind a comment on the line, a gap with a
-    /// comment or a directive keeps its blank line, and every other gap loses it
+    /// Verifies the gaps with a comment or a directive between the clauses of a query in a tuple: the line break is written behind a comment on
+    /// the line, a gap with a comment or a directive keeps its blank line, and every other gap loses it
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -138,8 +138,23 @@ public class QueryInJoinedConstructTests : FormatterTestsBase
     [DataRow("var a = (from x in xs\n\n#pragma warning disable CS0618\n                 where x > 0 select x, 1);", "var a = (from x in xs\n\n#pragma warning disable CS0618\n                 where x > 0\n                 select x,\n                 1);", DisplayName = "Pragma directive below a blank line")]
     [DataRow("var a = (from x in xs\n#pragma warning disable CS0618\n                 where x > 0 select x, 1);", "var a = (from x in xs\n#pragma warning disable CS0618\n                 where x > 0\n                 select x,\n                 1);", DisplayName = "Pragma directive")]
     [DataRow("var a = (from x in xs\n#if DEBUG\n                 where x > 0\n#endif\n                 where x < 9\n\n                 select x, 1);", "var a = (from x in xs\n#if DEBUG\n                 where x > 0\n#endif\n                 where x < 9\n                 select x,\n                 1);", DisplayName = "Disabled clause")]
-    [DataRow("var a = (from x in xs group x by x % 2\n\n                 into y select y, 1);", "var a = (from x in xs\n                 group x by x % 2 into y\n                 select y,\n                 1);", DisplayName = "Blank line in front of the into")]
     [DataRow("var a = (from x in xs group x by x % 2 // c\n                 into y\n\n                 select y, 1);", "var a = (from x in xs\n                 group x by x % 2 // c\n                 into y\n                 select y,\n                 1);", DisplayName = "Comment in front of the into and a blank line behind its name")]
+    public void GapWithACommentOrADirectiveInAQueryInATupleKeepsItsBlankLine(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the gaps without a comment between the clauses of a query in a tuple, wherever the query stands in it: each clause starts its
+    /// own line, and a gap loses its blank line
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-104")]
+    [Requirement("FMT-BREAK-105")]
+    [DataRow("var a = (from x in xs group x by x % 2\n\n                 into y select y, 1);", "var a = (from x in xs\n                 group x by x % 2 into y\n                 select y,\n                 1);", DisplayName = "Blank line in front of the into")]
     [DataRow("var a = (from x in xs where (from y in ys\n\n                 select y).Any() select x, 1);", "var a = (from x in xs\n                 where (from y in ys\n                        select y).Any()\n                 select x,\n                 1);", DisplayName = "Nested query")]
     [DataRow("var a = ((from x in xs where x > 0 select x).Skip(1).Count(), 1);", "var a = ((from x in xs\n                  where x > 0\n                  select x).Skip(1).Count(),\n                 1);", DisplayName = "Chain behind the query, which is not stacked in a tuple")]
     [DataRow("var a = (1, from x in xs select x, 2);", "var a = (1,\n                 from x in xs\n                 select x,\n                 2);", DisplayName = "Middle element of three")]

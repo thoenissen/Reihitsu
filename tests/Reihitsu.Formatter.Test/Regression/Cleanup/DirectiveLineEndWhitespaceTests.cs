@@ -181,8 +181,8 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the whitespace at the end of a string or character literal that is not closed is removed, for every form of
-    /// literal a pragma can hold, and that the whitespace inside the literal in front of the line's last character stays
+    /// Verifies that the whitespace at the end of a regular string literal that is not closed is removed, whatever the literal holds and
+    /// whichever pragma holds it, and that the whitespace inside the literal in front of the line's last character stays
     /// </summary>
     /// <param name="directive">The directive line, without whitespace at its end</param>
     [TestMethod]
@@ -194,26 +194,33 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#pragma foo \"a  b", DisplayName = "String with spaces between two words")]
     [DataRow("#pragma foo \"a   // c", DisplayName = "String that holds slashes")]
     [DataRow("#pragma foo \"a  \"  \"b", DisplayName = "String behind a closed string")]
+    [DataRow("#pragma warning disable \"a", DisplayName = "String behind a pragma warning")]
+    [DataRow("#pragma checksum \"a", DisplayName = "String behind a pragma checksum")]
+    public void WhitespaceAtTheEndOfAStringThatIsNotClosedIsRemoved(string directive)
+    {
+        AssertWhitespaceBehindAPragmaInAClassIsRemoved(directive);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a character literal and of a verbatim, interpolated, or raw string literal that is not closed
+    /// is removed
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
     [DataRow("#pragma foo 'a", DisplayName = "Character literal")]
     [DataRow("#pragma foo @\"a", DisplayName = "Verbatim string")]
     [DataRow("#pragma foo $\"a", DisplayName = "Interpolated string")]
     [DataRow("#pragma foo \"\"\"a", DisplayName = "Raw string")]
-    [DataRow("#pragma warning disable \"a", DisplayName = "String behind a pragma warning")]
-    [DataRow("#pragma checksum \"a", DisplayName = "String behind a pragma checksum")]
-    public void WhitespaceAtTheEndOfALiteralThatIsNotClosedIsRemoved(string directive)
+    public void WhitespaceAtTheEndOfAnotherLiteralThatIsNotClosedIsRemoved(string directive)
     {
-        const string front = "class C\n{\n";
-        const string behind = "\n    int x;\n}";
-
-        foreach (var whitespace in _lineEndWhitespace)
-        {
-            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{behind}");
-        }
+        AssertWhitespaceBehindAPragmaInAClassIsRemoved(directive);
     }
 
     /// <summary>
-    /// Verifies that the whitespace at the end of an active directive's line is removed for every kind of directive and every place
-    /// the compiler keeps the whitespace in, and that the whitespace in front of the line's last character stays
+    /// Verifies that the whitespace at the end of an active directive's line is removed for a <c>#define</c>, an <c>#undef</c>, a
+    /// <c>#nullable</c>, and every form of a <c>#line</c>
     /// </summary>
     /// <param name="directive">The directive line, without whitespace at its end</param>
     [TestMethod]
@@ -221,38 +228,57 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#define X", DisplayName = "Define")]
     [DataRow("#undef Y", DisplayName = "Undef")]
     [DataRow("#nullable enable", DisplayName = "Nullable")]
-    [DataRow("#pragma warning disable CS0169", DisplayName = "Pragma warning with a code")]
-    [DataRow("#pragma warning", DisplayName = "Pragma warning without an action")]
-    [DataRow("#pragma", DisplayName = "Pragma without content")]
-    [DataRow("#pragma checksum \"a.cs\" \"{406EA660-64CF-4C82-B6F0-42D48172A799}\" \"ab\"", DisplayName = "Pragma checksum")]
     [DataRow("#line 5 \"a.cs\"", DisplayName = "Line with a file")]
     [DataRow("#line default", DisplayName = "Line default")]
     [DataRow("#line hidden", DisplayName = "Line hidden")]
     [DataRow("#line (1, 1) - (5, 60) 10 \"p.cs\"", DisplayName = "Line span")]
-    [DataRow("#warning a  b", DisplayName = "Message")]
-    [DataRow("#warning a // c", DisplayName = "Message that holds slashes")]
-    [DataRow("#warning", DisplayName = "Warning without a message")]
+    public void WhitespaceAtTheEndOfAnActiveSymbolNullableOrLineDirectiveIsRemoved(string directive)
+    {
+        AssertWhitespaceBehindADirectiveInFrontOfAClassIsRemoved(directive);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of an active <c>#pragma</c> is removed for every form of it, text the compiler skips included,
+    /// and that the whitespace in front of the line's last character stays
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#pragma warning disable CS0169", DisplayName = "Pragma warning with a code")]
+    [DataRow("#pragma warning", DisplayName = "Pragma warning without an action")]
+    [DataRow("#pragma", DisplayName = "Pragma without content")]
+    [DataRow("#pragma checksum \"a.cs\" \"{406EA660-64CF-4C82-B6F0-42D48172A799}\" \"ab\"", DisplayName = "Pragma checksum")]
     [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
     [DataRow("#pragma foo \"a\"", DisplayName = "Closed string in skipped text")]
     [DataRow("#pragma foo \"a  \"", DisplayName = "Closed string that ends in spaces")]
+    public void WhitespaceAtTheEndOfAnActivePragmaIsRemoved(string directive)
+    {
+        AssertWhitespaceBehindADirectiveInFrontOfAClassIsRemoved(directive);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of an active directive's line is removed where the line ends in a message or in a comment, and
+    /// that the whitespace in front of the line's last character stays
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#warning a  b", DisplayName = "Message")]
+    [DataRow("#warning a // c", DisplayName = "Message that holds slashes")]
+    [DataRow("#warning", DisplayName = "Warning without a message")]
     [DataRow("#pragma warning disable CS0169 /* c */", DisplayName = "Skipped block comment")]
     [DataRow("#nullable enable   // c", DisplayName = "Comment behind several spaces")]
     [DataRow("#nullable enable //", DisplayName = "Empty comment")]
     [DataRow("#nullable enable /// doc", DisplayName = "Comment with three slashes")]
     [DataRow("#pragma foo bar // c", DisplayName = "Comment behind skipped text")]
-    public void WhitespaceAtTheEndOfEveryActiveDirectiveIsRemoved(string directive)
+    public void WhitespaceAtTheEndOfAMessageOrACommentOfAnActiveDirectiveIsRemoved(string directive)
     {
-        const string code = "\n\nclass C\n{\n    int x;\n}";
-
-        foreach (var whitespace in _lineEndWhitespace)
-        {
-            AssertRuleResult($"{directive}{ShowWhitespace(whitespace)}{code}", $"{directive}{code}");
-        }
+        AssertWhitespaceBehindADirectiveInFrontOfAClassIsRemoved(directive);
     }
 
     /// <summary>
-    /// Verifies that the whitespace at the end of a directive's line is removed in a branch the build does not compile, for the
-    /// directives the compiler only reads there as well, together with the whitespace at the end of the disabled text behind it
+    /// Verifies that the whitespace at the end of a directive's line is removed in a branch the build does not compile, for the directives the
+    /// compiler only reads there as well, together with the whitespace at the end of the disabled text behind it
     /// </summary>
     /// <param name="directive">The directive line, without whitespace at its end</param>
     [TestMethod]
@@ -263,27 +289,34 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#error no", DisplayName = "Error with a message")]
     [DataRow("#error", DisplayName = "Error without a message")]
     [DataRow("#warning w", DisplayName = "Warning with a message")]
-    [DataRow("#pragma foo", DisplayName = "Unknown pragma")]
-    [DataRow("#nullable enable x", DisplayName = "Nullable with skipped text")]
-    [DataRow("#line zz", DisplayName = "Line with skipped text")]
     [DataRow("#r \"a\"", DisplayName = "Reference")]
     [DataRow("#load \"a\"", DisplayName = "Load")]
     [DataRow("#!abc", DisplayName = "Shebang")]
     [DataRow("#:", DisplayName = "File-based program directive without content")]
     [DataRow("#:package x", DisplayName = "File-based program directive")]
+    public void WhitespaceAtTheEndOfAnInactiveDirectiveIsRemoved(string directive)
+    {
+        AssertWhitespaceBehindAnInactiveDirectiveIsRemoved(directive);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a directive's line is removed in a branch the build does not compile where the line holds an
+    /// unknown pragma, text the compiler skips, or a string that is not closed, together with the whitespace at the end of the disabled text
+    /// behind it
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
+    [DataRow("#pragma foo", DisplayName = "Unknown pragma")]
+    [DataRow("#nullable enable x", DisplayName = "Nullable with skipped text")]
+    [DataRow("#line zz", DisplayName = "Line with skipped text")]
     [DataRow("#:package  x \"a", DisplayName = "File-based program directive with a string that is not closed")]
     [DataRow("#pragma foo \"a", DisplayName = "String that is not closed")]
     [DataRow("#pragma foo // c", DisplayName = "Comment")]
-    public void WhitespaceAtTheEndOfEveryInactiveDirectiveIsRemoved(string directive)
+    public void WhitespaceAtTheEndOfAnInactiveDirectiveWithTextItsKindDoesNotKnowIsRemoved(string directive)
     {
-        const string front = "class C\n{\n#if NEVER\n";
-        const string behind = "\n    disabled   \n#endif\n    int x;\n}";
-        const string cleanedBehind = "\n    disabled\n#endif\n    int x;\n}";
-
-        foreach (var whitespace in _lineEndWhitespace)
-        {
-            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{cleanedBehind}");
-        }
+        AssertWhitespaceBehindAnInactiveDirectiveIsRemoved(directive);
     }
 
     /// <summary>
@@ -633,6 +666,52 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     {
         return text.Replace(' ', '·')
                    .Replace('\t', '→');
+    }
+
+    /// <summary>
+    /// Asserts that the formatter removes every kind of whitespace at the end of a directive's line inside a class
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    private static void AssertWhitespaceBehindAPragmaInAClassIsRemoved(string directive)
+    {
+        const string front = "class C\n{\n";
+        const string behind = "\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{behind}");
+        }
+    }
+
+    /// <summary>
+    /// Asserts that the formatter removes every kind of whitespace at the end of a directive's line in front of a class
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    private static void AssertWhitespaceBehindADirectiveInFrontOfAClassIsRemoved(string directive)
+    {
+        const string code = "\n\nclass C\n{\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{directive}{ShowWhitespace(whitespace)}{code}", $"{directive}{code}");
+        }
+    }
+
+    /// <summary>
+    /// Asserts that the formatter removes every kind of whitespace at the end of a directive's line in a branch the build does not compile, and
+    /// at the end of the disabled text behind it
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    private static void AssertWhitespaceBehindAnInactiveDirectiveIsRemoved(string directive)
+    {
+        const string front = "class C\n{\n#if NEVER\n";
+        const string behind = "\n    disabled   \n#endif\n    int x;\n}";
+        const string cleanedBehind = "\n    disabled\n#endif\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{cleanedBehind}");
+        }
     }
 
     #endregion // Methods

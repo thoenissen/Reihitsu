@@ -554,7 +554,32 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every line break between two tokens of a header that fits on one line is removed, a blank line included
+    /// Verifies that every line break between two tokens and between two parts of a header that fits on one line is removed, a blank line
+    /// included, and also where a part is empty
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-BREAK-017")]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BREAK-051")]
+    [Requirement("FMT-BREAK-056")]
+    [Requirement("FMT-BLANK-019")]
+    [DataRow("for\n        (\n        var\n        i\n        =\n        0\n        ;\n        i\n        <\n        3\n        ;\n        i\n        ++\n        )\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Between any two tokens of the header")]
+    [DataRow("for (var i = 0;\n             i < 3;\n             i++)\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "One part per line")]
+    [DataRow("for (int i = 0,\n                 j = 9; i < j; i++,\n             j--)\n        {\n        }", "for (int i = 0, j = 9; i < j; i++, j--)\n        {\n        }", DisplayName = "Several initializers and incrementors")]
+    [DataRow("for (var i = 0;\n\n             i < 3;\n\n             i++\n\n             )\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Blank lines")]
+    [DataRow("for (;\n             ;\n             )\n        {\n        }", "for (;;)\n        {\n        }", DisplayName = "Every part empty")]
+    [DataRow("for (;\n             i < 3;\n             )\n        {\n        }", "for (; i < 3;)\n        {\n        }", DisplayName = "Condition only")]
+    public void AuthoredLineBreaksBetweenThePartsOfAHeaderThatFitsAreJoined(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: 80);
+    }
+
+    /// <summary>
+    /// Verifies that every line break inside a list, a chain, an expression, or a pattern in a part of a header that fits on one line is
+    /// removed
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -564,13 +589,7 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-017")]
     [Requirement("FMT-BREAK-018")]
     [Requirement("FMT-BREAK-022")]
-    [Requirement("FMT-BREAK-041")]
-    [Requirement("FMT-BREAK-051")]
-    [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BLANK-019")]
     [Requirement("SHARED-CHAIN-005")]
-    [DataRow("for\n        (\n        var\n        i\n        =\n        0\n        ;\n        i\n        <\n        3\n        ;\n        i\n        ++\n        )\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Between any two tokens of the header")]
-    [DataRow("for (var i = 0;\n             i < 3;\n             i++)\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "One part per line")]
     [DataRow("for (var i = Get(a,\n                         b); i < 3; i++)\n        {\n        }", "for (var i = Get(a, b); i < 3; i++)\n        {\n        }", DisplayName = "Argument list")]
     [DataRow("for (var i = Get(a,\n                         Put(b,\n                             c)); i < 3;)\n        {\n        }", "for (var i = Get(a, Put(b, c)); i < 3;)\n        {\n        }", DisplayName = "Argument list inside an argument list")]
     [DataRow("for (var i = a.B(c)\n                      .D()\n                      .E(); i; i++)\n        {\n        }", "for (var i = a.B(c).D().E(); i; i++)\n        {\n        }", DisplayName = "Chain")]
@@ -580,11 +599,7 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     [DataRow("for (; i is P\n                 {\n                     A: 1,\n                     B: 2\n                 }; i++)\n        {\n        }", "for (; i is P { A: 1, B: 2 }; i++)\n        {\n        }", DisplayName = "Property pattern")]
     [DataRow("for (A i = [\n                        1,\n                        2\n                    ]; i; i++)\n        {\n        }", "for (A i = [1, 2]; i; i++)\n        {\n        }", DisplayName = "Collection expression")]
     [DataRow("for (var i = new[]\n                     {\n                         1,\n                         2\n                     }; i; i++)\n        {\n        }", "for (var i = new[] { 1, 2 }; i; i++)\n        {\n        }", DisplayName = "Array initializer")]
-    [DataRow("for (int i = 0,\n                 j = 9; i < j; i++,\n             j--)\n        {\n        }", "for (int i = 0, j = 9; i < j; i++, j--)\n        {\n        }", DisplayName = "Several initializers and incrementors")]
-    [DataRow("for (var i = 0;\n\n             i < 3;\n\n             i++\n\n             )\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Blank lines")]
-    [DataRow("for (;\n             ;\n             )\n        {\n        }", "for (;;)\n        {\n        }", DisplayName = "Every part empty")]
-    [DataRow("for (;\n             i < 3;\n             )\n        {\n        }", "for (; i < 3;)\n        {\n        }", DisplayName = "Condition only")]
-    public void AuthoredLineBreaksOfAHeaderThatFitsAreJoined(string input, string expected)
+    public void AuthoredLineBreaksInsideAPartOfAHeaderThatFitsAreJoined(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: 80);
     }
@@ -675,7 +690,8 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the constructs that keep a line break in a header, whose parts then start lines of their own however short they are
+    /// Verifies that the parts of a header in which a comment or disabled text keeps a line break start lines of their own however short they
+    /// are
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -689,14 +705,28 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     [DataRow("for (var i = 0; i < 3 /* c */\n             && j; i++)\n        {\n        }", "for (var i = 0;\n             i < 3 /* c */\n             && j;\n             i++)\n        {\n        }", DisplayName = "Comment that ends in its line in front of a line break")]
     [DataRow("for ( // c\n             var i = 0; i < 3; i++)\n        {\n        }", "for ( // c\n            var i = 0;\n            i < 3;\n            i++)\n        {\n        }", DisplayName = "Comment behind the opening parenthesis")]
     [DataRow("for (var i = 0; i < 3\n#if X\n             && j\n#endif\n             && k; i++)\n        {\n        }", "for (var i = 0;\n             i < 3\n#if X\n             && j\n#endif\n             && k;\n             i++)\n        {\n        }", DisplayName = "Disabled text")]
+    [DataRow("for (; a // c\n               && b;)\n        {\n        }", "for (;\n             a // c\n             && b;\n             )\n        {\n        }", DisplayName = "Every part empty but the condition")]
+    public void HeaderWithACommentOrDisabledTextThatKeepsALineBreakGetsOnePartPerLine(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that the parts of a header with a literal or a construct that spans several lines start lines of their own however short they
+    /// are
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-INDENT-042")]
     [DataRow("for (var i = @\"a\nb\"; i; i++)\n        {\n        }", "for (var i = @\"a\nb\";\n             i;\n             i++)\n        {\n        }", DisplayName = "Verbatim string")]
     [DataRow("for (var i = \"\"\"\n                     a\n                     \"\"\"; i; i++)\n        {\n        }", "for (var i = \"\"\"\n                     a\n                     \"\"\";\n             i;\n             i++)\n        {\n        }", DisplayName = "Raw string literal")]
     [DataRow("for (var i = new A { B = 1 }; i; i++)\n        {\n        }", "for (var i = new A\n                     {\n                         B = 1\n                     };\n             i;\n             i++)\n        {\n        }", DisplayName = "Object initializer")]
     [DataRow("for (var i = a switch { _ => 1 }; i; i++)\n        {\n        }", "for (var i = a switch\n                     {\n                         _ => 1\n                     };\n             i;\n             i++)\n        {\n        }", DisplayName = "Switch expression")]
     [DataRow("for (var i = (new A { B = 1 }, 2); i; i++)\n        {\n        }", "for (var i = (new A\n                      {\n                          B = 1\n                      },\n                      2);\n             i;\n             i++)\n        {\n        }", DisplayName = "Tuple with an object initializer")]
     [DataRow("for (var i = C(new A { B = 1 }, 2); i;)\n        {\n        }", "for (var i = C(new A\n                       {\n                           B = 1\n                       },\n                       2);\n             i;\n             )\n        {\n        }", DisplayName = "Argument list around an object initializer")]
-    [DataRow("for (; a // c\n               && b;)\n        {\n        }", "for (;\n             a // c\n             && b;\n             )\n        {\n        }", DisplayName = "Every part empty but the condition")]
-    public void HeaderThatCannotStandOnOneLineGetsOnePartPerLine(string input, string expected)
+    public void HeaderWithAConstructOverSeveralLinesGetsOnePartPerLine(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }

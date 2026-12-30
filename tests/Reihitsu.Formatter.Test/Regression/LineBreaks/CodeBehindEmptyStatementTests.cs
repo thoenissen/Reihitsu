@@ -549,7 +549,7 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the statement behind an empty statement starts its own line in the block of every kind of owner
+    /// Verifies that the statement behind an empty statement starts its own line in the block of every kind of member
     /// </summary>
     /// <param name="member">The member that holds the block</param>
     [TestMethod]
@@ -559,17 +559,40 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     [DataRow("C() { F(); ; G(); }", DisplayName = "Constructor")]
     [DataRow("~C() { F(); ; G(); }", DisplayName = "Finalizer")]
     [DataRow("public static C operator +(C a, C b) { F(); ; G(); return a; }", DisplayName = "Operator")]
-    [DataRow("Action _a = () => { F(); ; G(); };", DisplayName = "Lambda")]
-    [DataRow("Action _a = delegate { F(); ; G(); };", DisplayName = "Anonymous method")]
+    public void StatementBehindAnEmptyStatementStartsItsLineInTheBlockOfAMember(string member)
+    {
+        AssertLineBreakIsKept($"using System;\n\nclass C\n{{\n    {member}\n}}", "F();;", "G();");
+    }
+
+    /// <summary>
+    /// Verifies that the statement behind an empty statement starts its own line in the block of every kind of statement
+    /// </summary>
+    /// <param name="member">The member that holds the block</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     [DataRow("void M() { try { F(); ; G(); } finally { } }", DisplayName = "Try")]
     [DataRow("void M() { try { } catch { F(); ; G(); } }", DisplayName = "Catch")]
     [DataRow("void M() { try { } finally { F(); ; G(); } }", DisplayName = "Finally")]
     [DataRow("void M(bool b) { do { F(); ; G(); } while (b); }", DisplayName = "Do")]
+    public void StatementBehindAnEmptyStatementStartsItsLineInTheBlockOfAStatement(string member)
+    {
+        AssertLineBreakIsKept($"using System;\n\nclass C\n{{\n    {member}\n}}", "F();;", "G();");
+    }
+
+    /// <summary>
+    /// Verifies that the statement behind an empty statement starts its own line in the block of a lambda and of an anonymous method, wherever
+    /// the lambda stands
+    /// </summary>
+    /// <param name="member">The member that holds the block</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("Action _a = () => { F(); ; G(); };", DisplayName = "Lambda")]
+    [DataRow("Action _a = delegate { F(); ; G(); };", DisplayName = "Anonymous method")]
     [DataRow("D _d = new D { X = () => { F(); ; G(); } };", DisplayName = "Object initializer")]
     [DataRow("Action[] _a = { () => { F(); ; G(); } };", DisplayName = "Array initializer")]
     [DataRow("object _o = new { X = (Action)(() => { F(); ; G(); }) };", DisplayName = "Anonymous object")]
     [DataRow("Action M(int i) => i switch { 1 => () => { F(); ; G(); }, _ => null };", DisplayName = "Switch arm")]
-    public void StatementBehindAnEmptyStatementStartsItsLineInEveryBlock(string member)
+    public void StatementBehindAnEmptyStatementStartsItsLineInTheBlockOfAnAnonymousFunction(string member)
     {
         AssertLineBreakIsKept($"using System;\n\nclass C\n{{\n    {member}\n}}", "F();;", "G();");
     }
