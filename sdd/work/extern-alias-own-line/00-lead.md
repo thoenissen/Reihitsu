@@ -20,6 +20,11 @@ Batch 2 (questions of `03-skeptic.md` and `02-spec-author.md`): the maintainer t
 - 1A: the moved directive gets the indentation of the line on which the block's first extern alias directive starts, as the RH5114 fix writes it for using directives. This decides the point batch 1 left open.
 - 2A: title and message `Extern alias directives must be placed on separate lines`, code fix `Move extern alias directive to a new line`; a warning, enabled by default.
 
+Batch 3 (incomplete directives inside a namespace, raised by `09-auditor.md`): the maintainer took the recommended option for both.
+
+- 1A: `extern alias X extern alias Y;` — a directive behind a directive without its semicolon is not reported.
+- 2B: `namespace N; extern class C` — an `extern` without the `alias` keyword is not reported, because there is no extern alias directive; `namespace N; extern alias X;` still is.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -29,6 +34,7 @@ Batch 2 (questions of `03-skeptic.md` and `02-spec-author.md`): the maintainer t
 | 3 | spec author, skeptic | Change doc accepted | Accepted once the amendment is in | All visible output changes are answered | Answered in batches 1 and 2 | spec author's amendment |
 | 4 | implementer | `GetLineIndentation` takes a `SyntaxNode` instead of a using directive | Accepted | Keeps SHARED-USING-010 with one owner (decision 1); its other consumers are unchanged | Internal API | 085cde9 |
 | 5 | implementer | The fix's guard refuses a gap that holds anything but whitespace | Accepted | A cheap check on the cause; SHARED-FIX-017 withholds for comments anyway | No output differs | 085cde9 |
+| 6 | after the audit | Whether the skeptic runs again on the amendment for batch 3 | No | The auditor enumerated the shape, and the maintainer answered both sides of it | Answered | none |
 
 ## Follow-up candidates
 
@@ -41,5 +47,4 @@ Full audit passed on `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a` (`09-auditor.md`
 
 ## Next step
 
-Batch 3 asked (first hint of `09-auditor.md`): incomplete directives inside a namespace — `extern alias X extern alias Y;` (not reported today) and `namespace N; extern class C` (reported today). Waiting for the answers.
-After them: the spec author corrects the change doc's sentence that no input differs between skipped text and a syntax error at the gap (second hint) and records the answers; any code change goes through test implementer, implementer, cleaner, spec checker, auditor. Then the validator and publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Spec author (`10-spec-author.md`) for batch 3 and the change doc's sentence (second hint of `09-auditor.md`); then test implementer, implementer, cleaner, spec checker, auditor (the change only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
