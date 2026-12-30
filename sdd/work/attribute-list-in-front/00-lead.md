@@ -64,4 +64,4 @@ Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty sta
 
 ## State
 
-Last step finished: spec checker, one finding in the change doc (10-spec-checker.md), nothing else open; repair round 1. Running: fresh spec author for it (11-spec-author.md). Next: spec checker on the repair (12) and full audit (13), then validator (14).
+Last step finished: repair round 1, change doc only (11-spec-author.md; 33e4b44). Running: spec checker on that repair (12-spec-checker.md) and full audit (13-auditor.md), at the same time because the repair changed one document. Next: validator (14).
