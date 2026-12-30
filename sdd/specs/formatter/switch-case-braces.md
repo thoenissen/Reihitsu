@@ -5,7 +5,7 @@
 | ID prefix | FMT-SWITCH |
 | Status | Active |
 | Code owners | `SwitchCaseBracePhase`, `SwitchCaseBraceRewriter` |
-| Uses | FMT-DOC-003, FMT-DOC-014, FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-002, FMT-BREAK-021, FMT-STRUCT-001, FMT-SPACE-001, FMT-SPACE-046, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
+| Uses | FMT-DOC-003, FMT-DOC-014, FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-002, FMT-BREAK-021, FMT-STRUCT-001, FMT-STRUCT-003, FMT-SPACE-001, FMT-SPACE-046, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
 
 This spec covers when the formatter wraps the statements of the sections of a `switch` statement in a `{ … }` block: which sections make a switch braced, what goes inside the block, and every guard that leaves a section or a whole switch as it is.
 
@@ -1052,11 +1052,17 @@ class C
 }
 ```
 
-### FMT-SWITCH-010 — A section with a directive is left unbraced
+### FMT-SWITCH-010 — A section whose braces a directive could break is left unbraced
 
-The formatter MUST NOT brace a section when a preprocessor directive or disabled text sits in the leading or trailing trivia of one of its labels or directly owned statements. The other sections of the switch MUST still be braced when the switch is multi-line.
+The formatter MUST NOT brace a section when at least one of these conditions holds:
 
-Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace, and a `#if` region cannot simply be moved into a block without changing which statements it covers. The requirement refuses a directive anywhere in the trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
+- **A directive in front of a label or a statement.** A preprocessor directive of any kind, or disabled text, stands in the leading or trailing trivia of one of the section's labels or directly owned statements.
+- **A conditional directive inside the section.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the section, from the first token of its first label to its last token, at any depth, a label's pattern or `when` clause, an argument list, and the braces of a block, an initializer, or a lambda inside the section included. Any other directive that stands behind the first token of a label or a directly owned statement, such as a `#pragma` in the block of an `if`, does not count.
+- **An `#if` directly behind a section that ends in an `if` without `else`, or in a `try`.** FMT-STRUCT-003 states for a body when it ends in such a statement and when an `#if` counts as directly behind it; the same holds here for the section's last statement. A section that ends in neither statement, such as one with a terminal `break`, is braced, also with an `#if` behind it.
+
+No condition reads what a group contains, or which of its branches the build compiles. Each section is decided on its own: the other sections of the switch MUST still be braced when the switch is multi-line, and a section left unbraced here still counts for whether it is (FMT-SWITCH-003).
+
+Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace. The first condition refuses a directive anywhere in the trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. The other conditions protect the other builds of the file (FMT-PIPE-003), as FMT-STRUCT-003 does for a body. The formatter reads one build, and a conditional directive marks a place where another one has other code. Inside a statement, that code can end the section and start the next one, so the two braces would stand in different sections, or one of them in one branch only. Inside a label, it can end the label earlier, so the colon in front of the opening brace is part of an expression there. Behind a section that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which the closing brace would cut off its statement. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a section stays unbraced where braces would do no harm instead. Adding braces is a service of the formatter, not a duty, so one unbraced section is the safe outcome, and the rest of the switch still gets the uniform shape. A directive that is not conditional says nothing about another build, so inside a statement it moves with that statement and does not block the section.
 
 Example — with `DEBUG` undefined, `A();` is disabled text in section 1:
 
@@ -1114,6 +1120,513 @@ class C
                 }
                 break;
         }
+    }
+}
+```
+
+Example — a conditional directive inside a section, in the block of an `if` and in an argument list: sections 1 and 2 are not braced. The `#pragma` in section 3 does not count:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                {
+#if DEBUG
+                    N(1);
+#endif
+                    N(2);
+                }
+                break;
+            case 2:
+                N(
+#if X
+                  1
+#else
+                  2
+#endif
+                  );
+                break;
+            case 3:
+                if (b)
+                {
+#pragma warning disable CS0618
+                    N(4);
+#pragma warning restore CS0618
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                {
+#if DEBUG
+                    N(1);
+#endif
+                    N(2);
+                }
+                break;
+
+            case 2:
+                N(
+#if X
+                  1
+#else
+                  2
+#endif
+                  );
+                break;
+
+            case 3:
+                {
+                    if (b)
+                    {
+#pragma warning disable CS0618
+                        N(4);
+#pragma warning restore CS0618
+                    }
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — with `X`, `case 2:` is not compiled, and `N(2);` is the body of `if (b)` in section 1, so a closing brace behind `N(1);` would be missing there. Section 1 is not braced; section 2 is not either, because the `#endif` leads its first statement:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+#if !X
+                    N(1);
+                    break;
+            case 2:
+#endif
+                    N(2);
+                N(3);
+                break;
+            case 3:
+                N(4);
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+#if !X
+                    N(1);
+                break;
+
+            case 2:
+#endif
+                N(2);
+                N(3);
+                break;
+
+            case 3:
+                {
+                    N(4);
+                    N(5);
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — a conditional directive inside a label: with `X`, the colon behind the `#endif` belongs to the conditional expression `b ? 3 : N(1)`, so section 1 is not braced. The `#pragma` inside the label of section 3 does not count, while the one in section 2, in front of the `break`, does:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1
+#if X
+                when b: a = b ? 3
+#endif
+                : N(1);
+                N(2);
+                break;
+            case 2
+#pragma warning disable CS0618
+                : N(3);
+#pragma warning restore CS0618
+                break;
+            case 3 when a
+#pragma warning disable CS0618
+                > 2:
+                N(4);
+                break;
+        }
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1
+#if X
+                when b: a = b ? 3
+#endif
+                :
+                N(1);
+                N(2);
+                break;
+
+            case 2
+#pragma warning disable CS0618
+                :
+                N(3);
+#pragma warning restore CS0618
+                break;
+
+            case 3 when a
+#pragma warning disable CS0618
+                        > 2:
+                {
+                    N(4);
+                }
+                break;
+        }
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — an `#if` directly behind a section that ends in a `try`, and behind one whose loop ends in an `if` without `else`: sections 1 and 3 are not braced. Sections 2 and 4 are not either, because a directive leads their label:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                try
+                {
+                    return N(1);
+                }
+                catch
+                {
+                    return 0;
+                }
+#if X
+                finally
+                {
+                    N(2);
+                }
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                while (true)
+                    if (b)
+                        return N(4);
+#if X
+                    else
+                        return N(5);
+#endif
+            case 4:
+                return N(6);
+            case 5:
+                N(7);
+                return N(8);
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                try
+                {
+                    return N(1);
+                }
+                catch
+                {
+                    return 0;
+                }
+
+#if X
+                finally
+                {
+                    N(2);
+                }
+#endif
+
+            case 2:
+                return N(3);
+            case 3:
+                while (true)
+                    if (b)
+                    {
+                        return N(4);
+                    }
+
+#if X
+                    else
+                        return N(5);
+#endif
+
+            case 4:
+                return N(6);
+            case 5:
+                {
+                    N(7);
+
+                    return N(8);
+                }
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — the other side: an `#if` behind a section that ends in an `if` with an `else`, and behind a terminal `break`, whose section holds a `try` in front of it. Sections 1 and 4 are braced:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                    return N(1);
+                else
+                    return N(2);
+#if X
+            case 2:
+                return N(3);
+#endif
+            case 3:
+                return N(4);
+            case 4:
+                try
+                {
+                    N(5);
+                }
+                catch
+                {
+                }
+                break;
+#if X
+            case 5:
+                return N(6);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                {
+                    if (b)
+                    {
+                        return N(1);
+                    }
+                    else
+                    {
+                        return N(2);
+                    }
+                }
+
+#if X
+            case 2:
+                return N(3);
+#endif
+
+            case 3:
+                return N(4);
+            case 4:
+                {
+                    try
+                    {
+                        N(5);
+                    }
+                    catch
+                    {
+                    }
+                }
+                break;
+#if X
+            case 5:
+                return N(6);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — a group that starts in front of section 1: its `#else` behind section 2 is not an `#if`, and no build holds both, so section 2 is braced. The `#if` leads the label of section 1:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+#if !X
+            case 1:
+                return N(1);
+            case 2:
+                while (true)
+                    if (b)
+                        return N(2);
+#else
+            case 1:
+                return N(3);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+#if !X
+            case 1:
+                return N(1);
+            case 2:
+                {
+                    while (true)
+                    {
+                        if (b)
+                        {
+                            return N(2);
+                        }
+                    }
+                }
+#else
+            case 1:
+                return N(3);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
     }
 }
 ```
