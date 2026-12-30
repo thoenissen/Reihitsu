@@ -27,11 +27,14 @@ Batch 2 (questions of `03-skeptic.md` and `02-spec-author.md`): the maintainer t
 | 1 | skeptic | Where the indentation of the moved directive is stated | Extend SHARED-USING-010 to the RH5119 fix and reference it from RH5119-003; one statement, one helper | Avoids stating one decision twice | Output decided by batch 2, 1A | spec author's amendment |
 | 2 | skeptic | Wording of RH5119-004 (skipped text, or any syntax error at the gap) | Keep skipped text | It states the cause; no input was found where the two differ | No output differs | none |
 | 3 | spec author, skeptic | Change doc accepted | Accepted once the amendment is in | All visible output changes are answered | Answered in batches 1 and 2 | spec author's amendment |
+| 4 | implementer | `GetLineIndentation` takes a `SyntaxNode` instead of a using directive | Accepted | Keeps SHARED-USING-010 with one owner (decision 1); its other consumers are unchanged | Internal API | 085cde9 |
+| 5 | implementer | The fix's guard refuses a gap that holds anything but whitespace | Accepted | A cheap check on the cause; SHARED-FIX-017 withholds for comments anyway | No output differs | 085cde9 |
 
 ## Follow-up candidates
 
-None yet.
+- `register` (cleanup): `ApplyCodeFixAsync` is nearly identical in the RH5114 and RH5119 fixes (`06-implementer.md`).
+- `register`: the RH5114 fix reads all diagnostics of the tree for every fix it registers; damages no user code, no corpus hit named (`06-implementer.md`, `05-test-implementer.md`).
 
 ## Next step
 
-Implementer (`06-implementer.md`), then the cleaner. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Cleaner (`07-cleaner.md`), then the spec checker. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
