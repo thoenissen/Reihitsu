@@ -25,7 +25,7 @@ RH2010-001 to RH2010-006; RH0001-007 (both examples changed); RH0001-008 for a r
 
 No RH2010 analyzer exists yet, so no diagnostic was run; reported spans and counts are derived from the statements. Two checks were made on every example, markup removed:
 
-- `scripts/compile-fixture.sh <fixtures>`: every fixture parses, none compiles. Every error printed is an unresolved test-framework name (CS0246, CS0234, CS0103), because the fixture project references no test framework. The test implementer's tests have to supply the framework types.
+- `scripts/compile-fixture.sh <fixtures>`: every fixture parses, none compiles. The fixture project references no test framework: the errors are unresolved framework names (CS0246, CS0234, CS0103) and, where an example derives from or aliases `DataRowAttribute`, what follows from them (CS1729, CS0616). The test implementer's tests have to supply the framework types.
 - A throwaway Roslyn program outside the repository, C# `preview`, with references to MSTest.TestFramework 4.0.2, NUnit 4.4.0, and xunit.extensibility.core 2.9.3: no compile error in any of them. It also printed the attributes of each method symbol, which gives the counts below.
 
 | Example | Attributes on the symbol |
