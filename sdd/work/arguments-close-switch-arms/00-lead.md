@@ -34,5 +34,5 @@ _None yet._
 
 ## State
 
-- Last step: claim. Next: spec author.
+- Last step: spec author, `shape question` (01-spec-author.md). Its nine questions are asked in the chat as batch 1, numbered and labeled as in the handover. Next: record the answers, then the spec author writes the full draft.
 - Audited SHA: none. Open worklist: none.
