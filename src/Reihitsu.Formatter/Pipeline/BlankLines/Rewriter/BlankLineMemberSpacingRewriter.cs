@@ -59,7 +59,8 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Determines whether two declarations are of one field group (FMT-BLANK-022): both fields or both field-like events,
-    /// with the same <see langword="const"/> and <see langword="static"/> modifiers
+    /// with the same <see langword="const"/> and <see langword="static"/> modifiers and the same accessibility, stated or
+    /// by default. No other modifier starts a group
     /// </summary>
     /// <param name="first">The first declaration</param>
     /// <param name="second">The declaration behind it</param>
@@ -71,7 +72,8 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         return kind is OrderingMemberKindGroup.Field or OrderingMemberKindGroup.EventField
                && kind == OrderingDeclarationUtilities.GetMemberKind(second)
                && OrderingDeclarationUtilities.IsConst(first) == OrderingDeclarationUtilities.IsConst(second)
-               && OrderingDeclarationUtilities.IsStatic(first) == OrderingDeclarationUtilities.IsStatic(second);
+               && OrderingDeclarationUtilities.IsStatic(first) == OrderingDeclarationUtilities.IsStatic(second)
+               && OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(first) == OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(second);
     }
 
     /// <summary>
