@@ -5,7 +5,7 @@
 - **Lane:** behavior change. RH5305 and RH5306 report more shapes, so a change doc is required.
 - **Roles:** all of the lane: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager only when a candidate is marked `issue`.
 - **Blockers named by the issue:** #1161 and #1139, both closed as completed.
-- **Next step:** spec checker (13), auditor (14, full), validator (15). Release build green at 86a513d.
+- **Next step:** validator (15), then publish (lead.md, section 8). Audited SHA: 76b7b67f3fadc3a8ebb8fba1b8af52fb943f1daf, pass, no findings.
 
 ## Intake check (main at d5716cb)
 
