@@ -276,20 +276,33 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the keywords inside a clause that a punctuation token stands behind, written on one line: each gets one space in
+    /// Verifies the <c>select</c> of a query written on one line in front of every kind of literal and of an operator: it gets one space in
     /// front of that token
     /// </summary>
     /// <param name="query">The query, written without the space</param>
     /// <param name="spaced">The query with the space</param>
     [TestMethod]
     [Requirement("FMT-SPACE-030")]
-    [DataRow("from x in xs where(x > 0) select x", "from x in xs\n                where (x > 0)\n                select x", DisplayName = "where in front of an opening parenthesis")]
     [DataRow("from x in xs select~x", "from x in xs\n                select ~x", DisplayName = "select in front of a bitwise complement")]
     [DataRow("from x in xs select\"a\"", "from x in xs\n                select \"a\"", DisplayName = "select in front of a string literal")]
     [DataRow("from x in xs select'a'", "from x in xs\n                select 'a'", DisplayName = "select in front of a character literal")]
     [DataRow("from x in xs select@\"a\"", "from x in xs\n                select @\"a\"", DisplayName = "select in front of a verbatim string")]
     [DataRow("from x in xs select$\"a{x}\"", "from x in xs\n                select $\"a{x}\"", DisplayName = "select in front of an interpolated string")]
     [DataRow("from x in xs select\"\"\"a\"\"\"", "from x in xs\n                select \"\"\"a\"\"\"", DisplayName = "select in front of a raw string")]
+    public void SelectInFrontOfPunctuationGetsOneSpace(string query, string spaced)
+    {
+        AssertRuleResult(WrapInMethod($"        var q = {query};"), WrapInMethod($"        var q = {spaced};"));
+    }
+
+    /// <summary>
+    /// Verifies the other keywords inside a clause that a punctuation token stands behind, written on one line: each gets one space in front of
+    /// that token
+    /// </summary>
+    /// <param name="query">The query, written without the space</param>
+    /// <param name="spaced">The query with the space</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-030")]
+    [DataRow("from x in xs where(x > 0) select x", "from x in xs\n                where (x > 0)\n                select x", DisplayName = "where in front of an opening parenthesis")]
     [DataRow("from x in xs orderby(x) select x", "from x in xs\n                orderby (x)\n                select x", DisplayName = "orderby in front of an opening parenthesis")]
     [DataRow("from x in xs orderby-x select x", "from x in xs\n                orderby -x\n                select x", DisplayName = "orderby in front of a unary minus")]
     [DataRow("from x in xs group(x, x) by x", "from x in xs\n                group (x, x) by x", DisplayName = "group in front of an opening parenthesis")]
@@ -323,8 +336,8 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the joined gaps next to punctuation that the specification examples do not show: each gap the join closes gets one
-    /// space, on both sides of the keyword
+    /// Verifies the joined gaps behind a keyword and in front of punctuation that the specification examples do not show: each gap the join
+    /// closes gets one space
     /// </summary>
     /// <param name="query">The query, with the line break in the gap</param>
     /// <param name="joined">The joined query with the space</param>
@@ -333,24 +346,38 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     [Requirement("FMT-BREAK-048")]
     [DataRow("from x in xs where\n            (x > 0) select x", "from x in xs\n                where (x > 0)\n                select x", DisplayName = "Behind where, in front of an opening parenthesis")]
     [DataRow("from x in xs select\n            \"a\"", "from x in xs\n                select \"a\"", DisplayName = "Behind select, in front of a string literal")]
-    [DataRow("from x in xs group F(x)\n            by x", "from x in xs\n                group F(x) by x", DisplayName = "In front of by, behind a closing parenthesis")]
     [DataRow("from x in xs group x by\n            (x, x)", "from x in xs\n                group x by (x, x)", DisplayName = "Behind by, in front of an opening parenthesis")]
-    [DataRow("from x in xs orderby F(x)\n            ascending select x", "from x in xs\n                orderby F(x) ascending\n                select x", DisplayName = "In front of ascending, behind a closing parenthesis")]
     [DataRow("from x in xs join y in ys on\n            (x) equals y select y", "from x in xs\n                join y in ys on (x) equals y\n                select y", DisplayName = "Behind on, in front of an opening parenthesis")]
-    [DataRow("from x in xs join y in ys on (x)\n            equals (y) select y", "from x in xs\n                join y in ys on (x) equals (y)\n                select y", DisplayName = "In front of equals, behind a closing parenthesis")]
     [DataRow("from x in xs join y in ys on x equals\n            (y) select y", "from x in xs\n                join y in ys on x equals (y)\n                select y", DisplayName = "Behind equals, in front of an opening parenthesis")]
-    [DataRow("from x in xs join y in ys on x equals F(y)\n            into g select g", "from x in xs\n                join y in ys on x equals F(y) into g\n                select g", DisplayName = "In front of a join's into, behind a closing parenthesis")]
     [DataRow("from\n            (int, int) t in new[] { (1, 2) } select t", "from (int, int) t in new[] { (1, 2) }\n                select t", DisplayName = "Behind from, in front of a tuple type")]
     [DataRow("from x in xs join\n            (int, int) t in new[] { (1, 2) } on x equals t.Item1 select t", "from x in xs\n                join (int, int) t in new[] { (1, 2) } on x equals t.Item1\n                select t", DisplayName = "Behind join, in front of a tuple type")]
-    public void JoinedGapNextToPunctuationGetsOneSpace(string query, string joined)
+    public void JoinedGapBehindAKeywordInFrontOfPunctuationGetsOneSpace(string query, string joined)
     {
         AssertRuleResult(WrapInMethod($"        var q = {query};"), WrapInMethod($"        var q = {joined};"));
     }
 
     /// <summary>
-    /// Verifies the gaps between two clauses written on one line in an interpolated string, where the clauses share a line: the keyword
-    /// that starts each kind of clause, and a query continuation's <c>into</c>, gets one space behind the last token of the clause in
-    /// front, whatever that token is
+    /// Verifies the joined gaps in front of a keyword and behind punctuation that the specification examples do not show: each gap the join
+    /// closes gets one space
+    /// </summary>
+    /// <param name="query">The query, with the line break in the gap</param>
+    /// <param name="joined">The joined query with the space</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-030")]
+    [Requirement("FMT-BREAK-048")]
+    [DataRow("from x in xs group F(x)\n            by x", "from x in xs\n                group F(x) by x", DisplayName = "In front of by, behind a closing parenthesis")]
+    [DataRow("from x in xs orderby F(x)\n            ascending select x", "from x in xs\n                orderby F(x) ascending\n                select x", DisplayName = "In front of ascending, behind a closing parenthesis")]
+    [DataRow("from x in xs join y in ys on (x)\n            equals (y) select y", "from x in xs\n                join y in ys on (x) equals (y)\n                select y", DisplayName = "In front of equals, behind a closing parenthesis")]
+    [DataRow("from x in xs join y in ys on x equals F(y)\n            into g select g", "from x in xs\n                join y in ys on x equals F(y) into g\n                select g", DisplayName = "In front of a join's into, behind a closing parenthesis")]
+    public void JoinedGapInFrontOfAKeywordBehindPunctuationGetsOneSpace(string query, string joined)
+    {
+        AssertRuleResult(WrapInMethod($"        var q = {query};"), WrapInMethod($"        var q = {joined};"));
+    }
+
+    /// <summary>
+    /// Verifies the gaps between two clauses written on one line in an interpolated string, where the clauses share a line: the keyword that
+    /// starts each kind of clause, and a query continuation's <c>into</c>, gets one space behind a clause that ends in a closing parenthesis or
+    /// bracket
     /// </summary>
     /// <param name="query">The query, written without the space</param>
     /// <param name="spaced">The query with the space</param>
@@ -361,15 +388,29 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     [DataRow("from x in xs where bs[0]let n = x select n", "from x in xs where bs[0] let n = x select n", DisplayName = "let behind a closing bracket")]
     [DataRow("from x in xs.ToArray()join y in ys on x equals y select x", "from x in xs.ToArray() join y in ys on x equals y select x", DisplayName = "join behind a closing parenthesis")]
     [DataRow("from x in xs where (x > 0)from y in ys select y", "from x in xs where (x > 0) from y in ys select y", DisplayName = "A second from behind a closing parenthesis")]
+    [DataRow("from x in xs group x by F(x)into g select g", "from x in xs group x by F(x) into g select g", DisplayName = "Continuation into behind a group clause's closing parenthesis")]
+    [DataRow("from x in from y in ys select F(y)select x", "from x in from y in ys select F(y) select x", DisplayName = "select behind a nested query that ends in a closing parenthesis")]
+    public void KeywordStartingAClauseBehindAClosingBracketGetsOneSpace(string query, string spaced)
+    {
+        AssertRuleResult(WrapInMethod($"        var q = $\"{{{query}}}\";"), WrapInMethod($"        var q = $\"{{{spaced}}}\";"));
+    }
+
+    /// <summary>
+    /// Verifies the gaps between two clauses written on one line in an interpolated string, where the clauses share a line: the keyword that
+    /// starts a clause, and a query continuation's <c>into</c>, gets one space behind a clause that ends in a string or an operator, and
+    /// instead of a tab
+    /// </summary>
+    /// <param name="query">The query, written without the space</param>
+    /// <param name="spaced">The query with the space</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-030")]
     [DataRow("from s in ss where s == \"a\"select s", "from s in ss where s == \"a\" select s", DisplayName = "select behind a string literal")]
     [DataRow("from s in ss where s == $\"{s}\"select s", "from s in ss where s == $\"{s}\" select s", DisplayName = "select behind an interpolated string")]
-    [DataRow("from x in xs group x by F(x)into g select g", "from x in xs group x by F(x) into g select g", DisplayName = "Continuation into behind a group clause's closing parenthesis")]
     [DataRow("from x in xs let n = arr[0]++where n > 0 select n", "from x in xs let n = arr[0]++ where n > 0 select n", DisplayName = "where behind a postfix increment")]
     [DataRow("from x in xs let n = arr[0]--where n > 0 select n", "from x in xs let n = arr[0]-- where n > 0 select n", DisplayName = "where behind a postfix decrement")]
     [DataRow("from s in ss select s!into t select t", "from s in ss select s! into t select t", DisplayName = "Continuation into behind a null-forgiving operator")]
     [DataRow("from x in xs where (x > 0)\tselect x", "from x in xs where (x > 0) select x", DisplayName = "Tab between two clauses")]
-    [DataRow("from x in from y in ys select F(y)select x", "from x in from y in ys select F(y) select x", DisplayName = "select behind a nested query that ends in a closing parenthesis")]
-    public void KeywordStartingAClauseBehindPunctuationGetsOneSpace(string query, string spaced)
+    public void KeywordStartingAClauseBehindOtherPunctuationGetsOneSpace(string query, string spaced)
     {
         AssertRuleResult(WrapInMethod($"        var q = $\"{{{query}}}\";"), WrapInMethod($"        var q = $\"{{{spaced}}}\";"));
     }

@@ -246,10 +246,23 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
     [DataRow("        while (x > 0)\n        {\n            break\n                ;\n        }", "        while (x > 0)\n        {\n            break;\n        }", DisplayName = "Break")]
     [DataRow("        while (x > 0)\n        {\n            continue\n                ;\n        }", "        while (x > 0)\n        {\n            continue;\n        }", DisplayName = "Continue")]
     [DataRow("        do\n        {\n        }\n        while (x > 0)\n            ;", "        do\n        {\n        }\n        while (x > 0);", DisplayName = "Do statement")]
+    public void SemicolonOfEveryStatementJoins(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>;</c> of a statement joins the line of the token in front of it across a blank line and behind the closing brace of
+    /// a lambda's block and of an initializer
+    /// </summary>
+    /// <param name="statement">The statement with the line break in front of its <c>;</c></param>
+    /// <param name="joined">The joined statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-051")]
     [DataRow("        x = 1\n\n            ;", "        x = 1;", DisplayName = "Across a blank line")]
     [DataRow("        Action f = () =>\n        {\n        }\n        ;", "        Action f = () =>\n                   {\n                   };", DisplayName = "Behind the closing brace of a lambda's block")]
     [DataRow("        var l = new List<int>\n                {\n                    1\n                }\n                ;", "        var l = new List<int>\n                {\n                    1\n                };", DisplayName = "Behind the closing brace of an initializer")]
-    public void SemicolonOfEveryStatementJoins(string statement, string joined)
+    public void SemicolonBehindABlankLineOrAClosingBraceJoins(string statement, string joined)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
     }

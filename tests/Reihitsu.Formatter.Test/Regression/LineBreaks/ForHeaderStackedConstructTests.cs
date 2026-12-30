@@ -626,38 +626,74 @@ public class ForHeaderStackedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the constructs nested in each other and in the list of another construct: each that holds the code between braces is stacked,
-    /// and one beside it that can stand on one line stays there
+    /// Verifies the operator chains nested in each other and in the list of another construct: each that holds the code between braces is
+    /// stacked
     /// </summary>
     /// <param name="input">The construct</param>
     /// <param name="expected">The expected construct</param>
     [TestMethod]
     [Requirement("FMT-BREAK-099")]
     [DataRow("Get(a, b && d && Get(§))", "Get(a,\n    b\n    && d\n    && Get(§))", DisplayName = "Operator chain in an argument list")]
-    [DataRow("Get(a, b.C(1).D(§))", "Get(a,\n    b.C(1)\n     .D(§))", DisplayName = "Method chain in an argument list")]
-    [DataRow("Get(a, new[] { b, d, § })", "Get(a,\n    new[]\n    {\n        b,\n        d,\n        §\n    })", DisplayName = "Array initializer in an argument list")]
     [DataRow("Get(b && d && Get(§))", "Get(b\n    && d\n    && Get(§))", DisplayName = "Operator chain in an argument list with one argument")]
     [DataRow("[a, b && d && Get(§)]", "[\n    a,\n    b\n    && d\n    && Get(§)\n]", DisplayName = "Operator chain in a collection expression")]
-    [DataRow("[a, b.C(1).D(§)]", "[\n    a,\n    b.C(1)\n     .D(§)\n]", DisplayName = "Method chain in a collection expression")]
     [DataRow("new[] { a, b && d && Get(§) }", "new[]\n{\n    a,\n    b\n    && d\n    && Get(§)\n}", DisplayName = "Operator chain in an array initializer")]
     [DataRow("a ? b && d && Get(§) : e", "a\n    ? b\n      && d\n      && Get(§)\n    : e", DisplayName = "Operator chain in a branch")]
     [DataRow("a.B(b && d && Get(§)).C()", "a.B(b\n    && d\n    && Get(§))\n .C()", DisplayName = "Operator chain in the argument of a method chain")]
-    [DataRow("a && b.C(1).D(§).E() && d", "a\n&& b.C(1)\n    .D(§)\n    .E()\n&& d", DisplayName = "Method chain in an operator chain")]
-    [DataRow("new A { B = 1 }.C(1).D(§)", "new A\n{\n    B = 1\n}.C(1)\n .D(§)", DisplayName = "Method chain behind an object initializer")]
     [DataRow("a + b < d && e && f < g + Get(§) + h", "a + b < d\n&& e\n&& f\n   < g\n     + Get(§)\n     + h", DisplayName = "Operator chains of three ranks")]
     [DataRow("(a && b && Get(§)) || d", "(a\n && b\n && Get(§))\n|| d", DisplayName = "Operator chain in parentheses")]
-    [DataRow("new[,] { { 1, 2 }, { 3, Get(§) } }", "new[,]\n{\n    { 1, 2 },\n    {\n        3,\n        Get(§)\n    }\n}", DisplayName = "Rows of an array")]
     [DataRow("(a && b && Get(§), d)", "(a\n && b\n && Get(§),\n d)", DisplayName = "Operator chain in a tuple")]
-    [DataRow("(a.B(1).C(§), d)", "(a.B(1)\n  .C(§),\n d)", DisplayName = "Method chain in a tuple")]
     [DataRow("$\"{a + b + Get(§)}\"", "$\"{a\n   + b\n   + Get(§)}\"", DisplayName = "Operator chain in an interpolation")]
+    public void NestedOperatorChainAroundCodeBetweenBracesIsStacked(string input, string expected)
+    {
+        AssertLaidOutInConditionAndIncrementor(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the method chains and array initializers nested in another construct: each that holds the code between braces is stacked, and a
+    /// row of an array beside it that can stand on one line stays there
+    /// </summary>
+    /// <param name="input">The construct</param>
+    /// <param name="expected">The expected construct</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [DataRow("Get(a, b.C(1).D(§))", "Get(a,\n    b.C(1)\n     .D(§))", DisplayName = "Method chain in an argument list")]
+    [DataRow("Get(a, new[] { b, d, § })", "Get(a,\n    new[]\n    {\n        b,\n        d,\n        §\n    })", DisplayName = "Array initializer in an argument list")]
+    [DataRow("[a, b.C(1).D(§)]", "[\n    a,\n    b.C(1)\n     .D(§)\n]", DisplayName = "Method chain in a collection expression")]
+    [DataRow("a && b.C(1).D(§).E() && d", "a\n&& b.C(1)\n    .D(§)\n    .E()\n&& d", DisplayName = "Method chain in an operator chain")]
+    [DataRow("new A { B = 1 }.C(1).D(§)", "new A\n{\n    B = 1\n}.C(1)\n .D(§)", DisplayName = "Method chain behind an object initializer")]
+    [DataRow("new[,] { { 1, 2 }, { 3, Get(§) } }", "new[,]\n{\n    { 1, 2 },\n    {\n        3,\n        Get(§)\n    }\n}", DisplayName = "Rows of an array")]
+    [DataRow("(a.B(1).C(§), d)", "(a.B(1)\n  .C(§),\n d)", DisplayName = "Method chain in a tuple")]
+    public void NestedMethodChainOrArrayInitializerAroundCodeBetweenBracesIsStacked(string input, string expected)
+    {
+        AssertLaidOutInConditionAndIncrementor(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an operator chain, a method chain, and an array initializer around a nested conditional expression are stacked
+    /// </summary>
+    /// <param name="input">The construct</param>
+    /// <param name="expected">The expected construct</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
     [DataRow("a && b && Get(d ? e : f ? g : h)", "a\n&& b\n&& Get(d\n           ? e\n           : f\n               ? g\n               : h)", DisplayName = "Operator chain around a nested conditional expression")]
     [DataRow("a.B(1).C(d ? e : f ? g : h).D()", "a.B(1)\n .C(d\n        ? e\n        : f\n            ? g\n            : h)\n .D()", DisplayName = "Method chain around a nested conditional expression")]
     [DataRow("new[] { a, b, d ? e : f ? g : h }", "new[]\n{\n    a,\n    b,\n    d\n        ? e\n        : f\n            ? g\n            : h\n}", DisplayName = "Array initializer around a nested conditional expression")]
-    [DataRow("Get(a && b && d, a.B(1).C(2).D(), new[] { 1, 2 }, §)", "Get(a && b && d,\n    a.B(1).C(2).D(),\n    new[] { 1, 2 },\n    §)", DisplayName = "Constructs beside the code between braces")]
-    public void NestedConstructAroundCodeBetweenBracesIsStacked(string input, string expected)
+    public void ConstructAroundANestedConditionalExpressionIsStacked(string input, string expected)
     {
-        AssertLaidOut("Condition", "Lambda", input, expected);
-        AssertLaidOut("Incrementor", "Object initializer", input, expected);
+        AssertLaidOutInConditionAndIncrementor(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a construct beside the code between braces that can stand on one line stays there
+    /// </summary>
+    /// <param name="input">The construct</param>
+    /// <param name="expected">The expected construct</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [DataRow("Get(a && b && d, a.B(1).C(2).D(), new[] { 1, 2 }, §)", "Get(a && b && d,\n    a.B(1).C(2).D(),\n    new[] { 1, 2 },\n    §)", DisplayName = "Constructs beside the code between braces")]
+    public void ConstructBesideCodeBetweenBracesStaysOnOneLine(string input, string expected)
+    {
+        AssertLaidOutInConditionAndIncrementor(input, expected);
     }
 
     /// <summary>
@@ -928,6 +964,17 @@ public class ForHeaderStackedConstructTests : FormatterTestsBase
     private static string InMethod(string statement)
     {
         return Fill("class C\n{\n    void M()\n    {\n        ¤\n    }\n}", PartPlaceholder, statement);
+    }
+
+    /// <summary>
+    /// Asserts the layout of a construct around a lambda in the condition and around an object initializer in the incrementor of a header
+    /// </summary>
+    /// <param name="input">The construct</param>
+    /// <param name="expected">The expected construct</param>
+    private static void AssertLaidOutInConditionAndIncrementor(string input, string expected)
+    {
+        AssertLaidOut("Condition", "Lambda", input, expected);
+        AssertLaidOut("Incrementor", "Object initializer", input, expected);
     }
 
     #endregion // Methods

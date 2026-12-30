@@ -273,8 +273,8 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the comment behind the <c>(</c> of every construct in a statement is followed by exactly one space, also where
-    /// the author wrote none or several
+    /// Verifies that the comment behind the <c>(</c> of an argument list, a tuple, a tuple type, a cast, a parenthesized expression, and
+    /// collection arguments is followed by exactly one space, also where the author wrote none or several
     /// </summary>
     /// <param name="code">The formatted statement</param>
     [TestMethod]
@@ -284,35 +284,83 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [DataRow("Use(((/* c */ int A, int B))o);", DisplayName = "Tuple type")]
     [DataRow("Use((/* c */ int)o);", DisplayName = "Cast")]
     [DataRow("Use((/* c */ a + 1) * 2);", DisplayName = "Parenthesized expression")]
+    [DataRow("List<int> l = [with(/* c */ 4), 1];", DisplayName = "Collection arguments")]
+    public void CommentBehindTheParenthesisOfAListTypeOrExpressionIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind the <c>(</c> of an <c>if</c> statement and of every loop is followed by exactly one space, also where
+    /// the author wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
     [DataRow("if (/* c */ a > 1)\n        {\n        }", DisplayName = "if")]
     [DataRow("while (/* c */ a > 1)\n        {\n        }", DisplayName = "while")]
     [DataRow("do\n        {\n        }\n        while (/* c */ a > 1);", DisplayName = "do")]
     [DataRow("for (/* c */ a = 0; a < 3; a++)\n        {\n        }", DisplayName = "for")]
     [DataRow("for (/* c */ int i = 0; i < 3; i++)\n        {\n        }", DisplayName = "for with a declaration")]
     [DataRow("foreach (/* c */ var x in b)\n        {\n        }", DisplayName = "foreach")]
-    [DataRow("lock (/* c */ o)\n        {\n        }", DisplayName = "lock")]
-    [DataRow("using (/* c */ Open())\n        {\n        }", DisplayName = "using")]
-    [DataRow("switch (/* c */ a)\n        {\n            default:\n                break;\n        }", DisplayName = "switch")]
-    [DataRow("try\n        {\n        }\n        catch (/* c */ Exception)\n        {\n        }", DisplayName = "catch")]
-    [DataRow("try\n        {\n        }\n        catch (Exception) when (/* c */ a > 1)\n        {\n        }", DisplayName = "when")]
-    [DataRow("Use(typeof(/* c */ int));", DisplayName = "typeof")]
-    [DataRow("Use(default(/* c */ int));", DisplayName = "default")]
-    [DataRow("Use(nameof(/* c */ a));", DisplayName = "nameof")]
-    [DataRow("Use(sizeof(/* c */ int));", DisplayName = "sizeof")]
-    [DataRow("Use(checked(/* c */ a + 1));", DisplayName = "checked")]
-    [DataRow("Func<int, int> f = (/* c */ int x) => x;", DisplayName = "Lambda parameters")]
-    [DataRow("Action<int> f = delegate(/* c */ int x)\n                        {\n                        };", DisplayName = "Anonymous method parameters")]
-    [DataRow("Use(o is (/* c */ 1, 2));", DisplayName = "Positional pattern")]
-    [DataRow("Use(a is not (/* c */ 1 or 2));", DisplayName = "Parenthesized pattern")]
-    [DataRow("List<int> l = [with(/* c */ 4), 1];", DisplayName = "Collection arguments")]
-    public void CommentBehindAParenthesisInAStatementIsFollowedByOneSpace(string code)
+    public void CommentBehindTheParenthesisOfAConditionOrALoopIsFollowedByOneSpace(string code)
     {
         AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
     }
 
     /// <summary>
-    /// Verifies that the comment behind every <c>[</c>, <c>&lt;</c>, and <c>-&gt;</c> in a statement is followed by exactly one space,
-    /// also where the author wrote none or several
+    /// Verifies that the comment behind the <c>(</c> of a <c>lock</c>, <c>using</c>, or <c>switch</c> statement and of a catch clause is
+    /// followed by exactly one space, also where the author wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [DataRow("lock (/* c */ o)\n        {\n        }", DisplayName = "lock")]
+    [DataRow("using (/* c */ Open())\n        {\n        }", DisplayName = "using")]
+    [DataRow("switch (/* c */ a)\n        {\n            default:\n                break;\n        }", DisplayName = "switch")]
+    [DataRow("try\n        {\n        }\n        catch (/* c */ Exception)\n        {\n        }", DisplayName = "catch")]
+    [DataRow("try\n        {\n        }\n        catch (Exception) when (/* c */ a > 1)\n        {\n        }", DisplayName = "when")]
+    public void CommentBehindTheParenthesisOfAnotherStatementHeaderIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind the <c>(</c> of an operator that is a keyword is followed by exactly one space, also where the author
+    /// wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [DataRow("Use(typeof(/* c */ int));", DisplayName = "typeof")]
+    [DataRow("Use(default(/* c */ int));", DisplayName = "default")]
+    [DataRow("Use(nameof(/* c */ a));", DisplayName = "nameof")]
+    [DataRow("Use(sizeof(/* c */ int));", DisplayName = "sizeof")]
+    [DataRow("Use(checked(/* c */ a + 1));", DisplayName = "checked")]
+    public void CommentBehindTheParenthesisOfAKeywordOperatorIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind the <c>(</c> of a lambda, an anonymous method, and a pattern is followed by exactly one space, also
+    /// where the author wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [DataRow("Func<int, int> f = (/* c */ int x) => x;", DisplayName = "Lambda parameters")]
+    [DataRow("Action<int> f = delegate(/* c */ int x)\n                        {\n                        };", DisplayName = "Anonymous method parameters")]
+    [DataRow("Use(o is (/* c */ 1, 2));", DisplayName = "Positional pattern")]
+    [DataRow("Use(a is not (/* c */ 1 or 2));", DisplayName = "Parenthesized pattern")]
+    public void CommentBehindTheParenthesisOfAnAnonymousFunctionOrAPatternIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind every <c>[</c> in a statement is followed by exactly one space, also where the author wrote none or
+    /// several
     /// </summary>
     /// <param name="code">The formatted statement</param>
     [TestMethod]
@@ -325,18 +373,30 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [DataRow("Use(b is [/* c */ 1, 2]);", DisplayName = "List pattern")]
     [DataRow("var e = new Dictionary<int, int>\n                {\n                    [/* c */ 1] = 2\n                };", DisplayName = "Dictionary initializer key")]
     [DataRow("var f = (delegate* unmanaged[/* c */ Cdecl]<int, void>)p;", DisplayName = "Calling convention")]
-    [DataRow("O</* c */ int>();", DisplayName = "Type arguments of a method")]
-    [DataRow("Use(new List</* c */ int>());", DisplayName = "Type arguments of a type")]
-    [DataRow("var f = (delegate*</* c */ int, void>)p;", DisplayName = "Function pointer")]
-    [DataRow("Use(p->/* c */ V);", DisplayName = "Pointer member access")]
-    public void CommentBehindABracketOrAnArrowInAStatementIsFollowedByOneSpace(string code)
+    public void CommentBehindABracketInAStatementIsFollowedByOneSpace(string code)
     {
         AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
     }
 
     /// <summary>
-    /// Verifies that a token behind the comment that has a spacing rule of its own gets the one space too, the <c>..</c> of a range
-    /// without a left operand included
+    /// Verifies that the comment behind every <c>&lt;</c> and <c>-&gt;</c> in a statement is followed by exactly one space, also where the
+    /// author wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [DataRow("O</* c */ int>();", DisplayName = "Type arguments of a method")]
+    [DataRow("Use(new List</* c */ int>());", DisplayName = "Type arguments of a type")]
+    [DataRow("var f = (delegate*</* c */ int, void>)p;", DisplayName = "Function pointer")]
+    [DataRow("Use(p->/* c */ V);", DisplayName = "Pointer member access")]
+    public void CommentBehindAnAngleBracketOrAnArrowInAStatementIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that a token behind the comment that has a spacing rule of its own, such as a prefix operator, an opening bracket, or a
+    /// relational operator, gets the one space too
     /// </summary>
     /// <param name="code">The formatted statement</param>
     [TestMethod]
@@ -349,12 +409,6 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [DataRow("Use(o is (/* c */ > 1, 2));", DisplayName = "Relational pattern")]
     [DataRow("Use(o is (/* c */ { }));", DisplayName = "Property pattern behind a parenthesis")]
     [DataRow("Use(b is [/* c */ { }, 1]);", DisplayName = "Property pattern behind a bracket")]
-    [DataRow("Use(b[/* c */ ^1]);", DisplayName = "Index from the end")]
-    [DataRow("Use(b[/* c */ ..2]);", DisplayName = "Range without a left operand")]
-    [DataRow("Use(b[/* c */ ..]);", DisplayName = "Range without operands")]
-    [DataRow("Use(b[/* c */ ..^1]);", DisplayName = "Range up to an index from the end")]
-    [DataRow("Use(b is [/* c */ .., 1]);", DisplayName = "Slice pattern")]
-    [DataRow("int[] e = [/* c */ .. b];", DisplayName = "Spread element")]
     [DataRow("Use(/* c */ $\"{a}\");", DisplayName = "Interpolated string")]
     public void TokenWithARuleOfItsOwnBehindTheCommentGetsOneSpace(string code)
     {
@@ -362,8 +416,26 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the comment behind every opening bracket of a member is followed by exactly one space, also where the author
-    /// wrote none or several
+    /// Verifies that a <c>^</c> or a <c>..</c> behind the comment, which has a spacing rule of its own, gets the one space too, the <c>..</c>
+    /// of a range without a left operand included
+    /// </summary>
+    /// <param name="code">The formatted statement</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [DataRow("Use(b[/* c */ ^1]);", DisplayName = "Index from the end")]
+    [DataRow("Use(b[/* c */ ..2]);", DisplayName = "Range without a left operand")]
+    [DataRow("Use(b[/* c */ ..]);", DisplayName = "Range without operands")]
+    [DataRow("Use(b[/* c */ ..^1]);", DisplayName = "Range up to an index from the end")]
+    [DataRow("Use(b is [/* c */ .., 1]);", DisplayName = "Slice pattern")]
+    [DataRow("int[] e = [/* c */ .. b];", DisplayName = "Spread element")]
+    public void IndexOrRangeOperatorBehindTheCommentGetsOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInMethod(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind the opening bracket of an attribute list or its arguments, and behind the bracket in front of an
+    /// attribute list, is followed by exactly one space, also where the author wrote none or several
     /// </summary>
     /// <param name="code">The formatted member</param>
     [TestMethod]
@@ -375,11 +447,23 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [DataRow("int this[/* c */ [A] int i] => i;", DisplayName = "In front of the attribute list of an indexer's parameter")]
     [DataRow("void N<[/* c */ A] T>()\n    {\n    }", DisplayName = "Attribute list of a type parameter")]
     [DataRow("void N</* c */ [A] T>()\n    {\n    }", DisplayName = "In front of the attribute list of a type parameter")]
+    public void CommentBehindABracketOfAnAttributeListIsFollowedByOneSpace(string code)
+    {
+        AssertOneSpaceBehindTheComment(WrapInClass(code), _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind the opening bracket of a member's parameters or type parameters is followed by exactly one space, also
+    /// where the author wrote none or several
+    /// </summary>
+    /// <param name="code">The formatted member</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
     [DataRow("C(/* c */ int a)\n    {\n    }", DisplayName = "Constructor parameters")]
     [DataRow("public static C operator +(/* c */ C a, C b)\n    {\n        return a;\n    }", DisplayName = "Operator parameters")]
     [DataRow("delegate void D(/* c */ int a);", DisplayName = "Delegate parameters")]
     [DataRow("delegate void D</* c */ in T>(T a);", DisplayName = "Variant type parameter")]
-    public void CommentBehindABracketOfAMemberIsFollowedByOneSpace(string code)
+    public void CommentBehindABracketOfAParameterListIsFollowedByOneSpace(string code)
     {
         AssertOneSpaceBehindTheComment(WrapInClass(code), _cSharp15);
     }

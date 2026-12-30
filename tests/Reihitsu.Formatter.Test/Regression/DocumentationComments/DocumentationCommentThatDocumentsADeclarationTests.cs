@@ -469,7 +469,8 @@ public class DocumentationCommentThatDocumentsADeclarationTests : FormatterTests
     }
 
     /// <summary>
-    /// Verifies that both forms of a comment behind a field start their own line in front of every kind of member they document
+    /// Verifies that both forms of a comment behind a field start their own line in front of every kind of member on one line they document,
+    /// and of one behind an attribute or a modifier
     /// </summary>
     /// <param name="member">The documented member, formatted</param>
     [TestMethod]
@@ -482,17 +483,38 @@ public class DocumentationCommentThatDocumentsADeclarationTests : FormatterTests
     [DataRow("int this[int i] => i;")]
     [DataRow("event System.Action B;")]
     [DataRow("delegate void B();")]
+    [DataRow("[System.Obsolete]\n    int _b;")]
+    [DataRow("public int _b;")]
+    public void CommentBehindAFieldStartsItsOwnLineInFrontOfAMemberWithoutABlock(string member)
+    {
+        AssertCommentBehindAFieldStartsItsOwnLine(member);
+    }
+
+    /// <summary>
+    /// Verifies that both forms of a comment behind a field start their own line in front of every kind of member over several lines they
+    /// document
+    /// </summary>
+    /// <param name="member">The documented member, formatted</param>
+    [TestMethod]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-BLANK-012")]
     [DataRow("void B()\n    {\n        B();\n    }")]
     [DataRow("C()\n    {\n        _a = 1;\n    }")]
     [DataRow("~C()\n    {\n        _a = 1;\n    }")]
     [DataRow("public static C operator +(C a, C b)\n    {\n        return a;\n    }")]
     [DataRow("class D\n    {\n        int _d;\n    }")]
     [DataRow("enum D\n    {\n        A\n    }")]
-    [DataRow("[System.Obsolete]\n    int _b;")]
-    [DataRow("public int _b;")]
-    public void CommentBehindAFieldStartsItsOwnLineInFrontOfEveryKindOfMember(string member)
+    public void CommentBehindAFieldStartsItsOwnLineInFrontOfAMemberWithABlock(string member)
     {
-        // Act & Assert
+        AssertCommentBehindAFieldStartsItsOwnLine(member);
+    }
+
+    /// <summary>
+    /// Asserts that both forms of a comment behind a field start their own line in front of the member
+    /// </summary>
+    /// <param name="member">The documented member, formatted</param>
+    private static void AssertCommentBehindAFieldStartsItsOwnLine(string member)
+    {
         foreach (var comment in new[] { "/** d */", "/// d" })
         {
             AssertRuleResult($"class C\n{{\n    int _a; {comment}\n    {member}\n}}", $"class C\n{{\n    int _a;\n\n    {comment}\n    {member}\n}}");

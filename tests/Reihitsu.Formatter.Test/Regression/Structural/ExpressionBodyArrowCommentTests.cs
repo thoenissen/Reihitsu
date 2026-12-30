@@ -15,9 +15,9 @@ public class ExpressionBodyArrowCommentTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the inputs whose comments FMT-STRUCT-006 moved from in front of the arrow into the block of a member the
-    /// formatter converts are refused as unsupported: the input is returned unchanged, and the first comment in front of the arrow is
-    /// reported
+    /// Verifies that the inputs whose comment lines FMT-STRUCT-006 moved from in front of the arrow into the block of a member the formatter
+    /// converts are refused as unsupported: the input is returned unchanged, and the first comment in front of the arrow is reported, also with
+    /// a comment behind the member's code
     /// </summary>
     /// <param name="members">The members of the class</param>
     /// <param name="comment">The comment that is reported</param>
@@ -27,18 +27,46 @@ public class ExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    void Run() // run\n        // first\n        => Foo();\n\n    void Foo()\n    {\n    }", "// run", DisplayName = "Comment behind the signature and a comment line in front of the arrow")]
     [DataRow("    int Two()\n        // a\n\n        // b\n        => 42;", "// a", DisplayName = "Two comment lines with a blank line between them")]
     [DataRow("    int Multi()\n        /* first\n           second */\n        => 1;", "/* first\n           second */", DisplayName = "Multi-line block comment")]
+    [DataRow("    int M()\n    // a\n    => 42 /* t */;", "// a", DisplayName = "Comment line in front of the arrow and a comment in front of the semicolon")]
+    [DataRow("    int N()\n    // b\n    => 42; // t", "// b", DisplayName = "Comment line in front of the arrow and a comment behind the semicolon")]
+    public void CommentLinesInFrontOfTheArrowOfAConvertedMemberAreUnsupported(string members, string comment)
+    {
+        // Act & Assert
+        AssertUnsupportedFor(ExpressionBodyArrowLeadingCommentReason, $"class C\n{{\n{members}\n}}", comment);
+    }
+
+    /// <summary>
+    /// Verifies that a comment line in front of the arrow is refused as unsupported for every other kind of member the formatter converts, and
+    /// behind a constraint clause: the input is returned unchanged, and the comment is reported
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-013")]
     [DataRow("    void M()\n    {\n        int Local()\n            // note\n            => 1;\n    }", "// note", DisplayName = "Local function")]
     [DataRow("    ~C()\n        // note\n        => Release();\n\n    void Release()\n    {\n    }", "// note", DisplayName = "Finalizer")]
     [DataRow("    public static C operator +(C a, C b)\n        // note\n        => a;", "// note", DisplayName = "Operator")]
     [DataRow("    public static implicit operator int(C c)\n        // note\n        => 1;", "// note", DisplayName = "Conversion operator")]
     [DataRow("    T Get<T>()\n        where T : new()\n        // note\n        => new T();", "// note", DisplayName = "Method with a constraint clause")]
+    public void CommentInFrontOfTheArrowOfEveryKindOfConvertedMemberIsUnsupported(string members, string comment)
+    {
+        // Act & Assert
+        AssertUnsupportedFor(ExpressionBodyArrowLeadingCommentReason, $"class C\n{{\n{members}\n}}", comment);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment in front of the arrow on the line of the arrow or of the signature is refused as unsupported, also next to
+    /// a comment line: the input is returned unchanged, and the first comment in front of the arrow is reported
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-013")]
     [DataRow("    int A4()\n    // a\n    /* c */ => 42;", "// a", DisplayName = "Comment line and a block comment in front of the arrow on its line")]
     [DataRow("    int B()\n        /* c */ => 1;", "/* c */", DisplayName = "Block comment in front of the arrow on its line")]
     [DataRow("    int M() /* c */ => 1;", "/* c */", DisplayName = "Block comment in front of the arrow on one line")]
-    [DataRow("    int M()\n    // a\n    => 42 /* t */;", "// a", DisplayName = "Comment line in front of the arrow and a comment in front of the semicolon")]
-    [DataRow("    int N()\n    // b\n    => 42; // t", "// b", DisplayName = "Comment line in front of the arrow and a comment behind the semicolon")]
     [DataRow("    int M() /* c */\n    // a\n    => 42;", "/* c */", DisplayName = "Block comment behind the signature and a comment line in front of the arrow")]
-    public void CommentsInFrontOfTheArrowOfAConvertedMemberAreUnsupported(string members, string comment)
+    public void BlockCommentOnALineOfCodeInFrontOfTheArrowIsUnsupported(string members, string comment)
     {
         // Act & Assert
         AssertUnsupportedFor(ExpressionBodyArrowLeadingCommentReason, $"class C\n{{\n{members}\n}}", comment);

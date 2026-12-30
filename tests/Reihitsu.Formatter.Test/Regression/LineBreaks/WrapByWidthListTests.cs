@@ -405,7 +405,8 @@ public class WrapByWidthListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies both sides of the limit and the elements that count
+    /// Verifies both sides of the limit for a collection expression with several elements, a spread element and a nested collection expression
+    /// included
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -417,13 +418,26 @@ public class WrapByWidthListTests : FormatterTestsBase
     [DataRow("int[] x = [aaaaaaa, bbbbbbb, ccccccc];", "int[] x = [\n                      aaaaaaa,\n                      bbbbbbb,\n                      ccccccc\n                  ];", DisplayName = "Three elements")]
     [DataRow("int[] x = [aaaaaaaaa, bbbbbbbbb,];", "int[] x = [\n                      aaaaaaaaa,\n                      bbbbbbbbb,\n                  ];", DisplayName = "Comma behind the last element")]
     [DataRow("int[] x = [aaaaaaaaa, .. bbbbbbbb];", "int[] x = [\n                      aaaaaaaaa,\n                      .. bbbbbbbb\n                  ];", DisplayName = "Spread element")]
+    [DataRow("int[][] x = [[aaaaa, bbbbb], [cccccc]];", "int[][] x = [\n                        [aaaaa, bbbbb],\n                        [cccccc]\n                    ];", DisplayName = "Collection expression as an element")]
+    [DataRow("int[][] x = [[aaaaaaaa, bbbbbbbb], [c]];", "int[][] x = [\n                        [\n                            aaaaaaaa,\n                            bbbbbbbb\n                        ],\n                        [c]\n                    ];", DisplayName = "Collection expression as an element that is still too long")]
+    public void CollectionExpressionBreaksBetweenItsElements(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a collection expression with one element or none stays on its line, a comma behind the element included
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-093")]
+    [Requirement("FMT-BREAK-022")]
     [DataRow("int[] x = [aaaaaaaaaaaaaaaaaaaaaaaaaa];", "int[] x = [aaaaaaaaaaaaaaaaaaaaaaaaaa];", DisplayName = "One element")]
     [DataRow("int[] x = [aaaaaaaaaaaaaaaaaaaaaaaaa,];", "int[] x = [aaaaaaaaaaaaaaaaaaaaaaaaa,];", DisplayName = "One element and a comma")]
     [DataRow("int[] x = [.. aaaaaaaaaaaaaaaaaaaaaaa];", "int[] x = [.. aaaaaaaaaaaaaaaaaaaaaaa];", DisplayName = "One spread element")]
     [DataRow("Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x = [];", "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x = [];", DisplayName = "No element")]
-    [DataRow("int[][] x = [[aaaaa, bbbbb], [cccccc]];", "int[][] x = [\n                        [aaaaa, bbbbb],\n                        [cccccc]\n                    ];", DisplayName = "Collection expression as an element")]
-    [DataRow("int[][] x = [[aaaaaaaa, bbbbbbbb], [c]];", "int[][] x = [\n                        [\n                            aaaaaaaa,\n                            bbbbbbbb\n                        ],\n                        [c]\n                    ];", DisplayName = "Collection expression as an element that is still too long")]
-    public void CollectionExpressionBreaksBetweenItsElements(string input, string expected)
+    public void CollectionExpressionWithoutASecondElementIsNotBroken(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }

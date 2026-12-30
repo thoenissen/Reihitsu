@@ -131,9 +131,8 @@ public class ArgumentListSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the tokens in front of an argument list or an element access that the specification examples do not show: the
-    /// <c>)</c> of an invocation, the null-forgiving <c>!</c>, a literal, an interpolated string, the <c>}</c> of an array
-    /// initializer, <c>base</c>, the <c>)</c> of an object creation, and a run of several spaces each lose the gap
+    /// Verifies the tokens in front of an argument list that the specification examples do not show: the <c>)</c> of an invocation, the
+    /// null-forgiving <c>!</c>, a generic name with a run of several spaces behind it, and the names of nested invocations each lose the gap
     /// </summary>
     /// <param name="statement">The statement, written with the gap</param>
     /// <param name="tight">The statement without the gap</param>
@@ -141,16 +140,30 @@ public class ArgumentListSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-034")]
     [DataRow("        var a = G() (1);", "        var a = G()(1);", DisplayName = "Invocation of an invocation's result")]
     [DataRow("        var b = h! (1);", "        var b = h!(1);", DisplayName = "Invocation behind a null-forgiving operator")]
+    [DataRow("        var i = G<int>  (1);", "        var i = G<int>(1);", DisplayName = "Several spaces behind a generic name")]
+    [DataRow("        Use(Use (Use (1)));", "        Use(Use(Use(1)));", DisplayName = "Nested invocations")]
+    public void TokenInFrontOfAnArgumentListLosesTheGap(string statement, string tight)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies the tokens in front of an element access that the specification examples do not show: the null-forgiving <c>!</c>, a literal,
+    /// an interpolated string, the <c>}</c> of an array initializer, the <c>)</c> of an object creation and of an invocation, and a name with a
+    /// tab behind it each lose the gap
+    /// </summary>
+    /// <param name="statement">The statement, written with the gap</param>
+    /// <param name="tight">The statement without the gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-034")]
     [DataRow("        var c = arr! [0];", "        var c = arr![0];", DisplayName = "Element access behind a null-forgiving operator")]
     [DataRow("        var d = \"abc\" [0];", "        var d = \"abc\"[0];", DisplayName = "Element access of a string literal")]
     [DataRow("        var e = $\"abc\" [0];", "        var e = $\"abc\"[0];", DisplayName = "Element access of an interpolated string")]
     [DataRow("        var f = new[] { 1 } [0];", "        var f = new[] { 1 }[0];", DisplayName = "Element access of an array creation")]
     [DataRow("        var g = new C () [0];", "        var g = new C()[0];", DisplayName = "Element access of an object creation")]
     [DataRow("        var h = s?.Length.ToString () [0];", "        var h = s?.Length.ToString()[0];", DisplayName = "Element access of a conditional invocation")]
-    [DataRow("        var i = G<int>  (1);", "        var i = G<int>(1);", DisplayName = "Several spaces behind a generic name")]
     [DataRow("        var k = arr\t[0];", "        var k = arr[0];", DisplayName = "Tab in front of an element access")]
-    [DataRow("        Use(Use (Use (1)));", "        Use(Use(Use(1)));", DisplayName = "Nested invocations")]
-    public void TokenInFrontOfAnArgumentListOrAnElementAccessLosesTheGap(string statement, string tight)
+    public void TokenInFrontOfAnElementAccessLosesTheGap(string statement, string tight)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(tight));
     }

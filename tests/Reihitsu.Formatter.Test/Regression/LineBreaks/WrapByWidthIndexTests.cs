@@ -141,7 +141,7 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an operator directly in an index stays, whatever stands around it without delimiters of its own
+    /// Verifies that an operator of every kind directly in an index stays, whatever the number of elements
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -156,6 +156,17 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     [DataRow("var x = y?[aaaaaaaaaaa + bbbbbbbbbbb];", DisplayName = "Conditional element access")]
     [DataRow("var x = y[aaaaaa ? bbbbbbb : ccccccc];", DisplayName = "Conditional expression")]
     [DataRow("var x = y[aaaaa is bbbbbb or ccccccc];", DisplayName = "Pattern chain")]
+    public void OperatorOfEveryKindDirectlyInAnIndexStays(string statement)
+    {
+        AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator in an index stays, whatever stands around it without delimiters of its own
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
     [DataRow("var x = y[aaaa is (bbbbb or cccccc)];", DisplayName = "Pattern chain in parentheses")]
     [DataRow("var x = y[(aaaaaa + bbbbbb) * cccccc];", DisplayName = "In parentheses")]
     [DataRow("var x = y[-(aaaaaaaaaa + bbbbbbbbbb)];", DisplayName = "Behind a unary operator")]
@@ -164,11 +175,33 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     [DataRow("var x = y[aaaaa + bbbbb..ccccc + ddd];", DisplayName = "Next to a range")]
     [DataRow("var x = y[checked(aaaaaaa + bbbbbbb)];", DisplayName = "In a checked expression")]
     [DataRow("var x = y[aaa => bbbbbbbbb + ccccccc];", DisplayName = "Body of a lambda without braces")]
+    public void OperatorInAnIndexWithoutDelimitersOfItsOwnStays(string statement)
+    {
+        AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator directly in an index stays when that index stands in another one
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
     [DataRow("var x = y[z[aaaaaaaaaa + bbbbb] + cc];", DisplayName = "Index in an index")]
     [DataRow("var x = y[Get(z[aaaaaaaa + bbbbbbb])];", DisplayName = "Index in the argument of a call in an index")]
+    public void OperatorDirectlyInANestedIndexStays(string statement)
+    {
+        AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator directly in an index stays behind a comment and in front of a directive
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
     [DataRow("var x = y[aaaaaaaaa /* c */ + bbbbbb];", DisplayName = "Behind a comment")]
     [DataRow("var x = y[aaaaa + bbbbbbbbbb + cccccccccc\n#if X\n                  + dddd\n#endif\n                  + eeee];", DisplayName = "In front of a directive")]
-    public void OperatorDirectlyInAnIndexStays(string statement)
+    public void OperatorDirectlyInAnIndexNextToACommentOrADirectiveStays(string statement)
     {
         AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
     }
@@ -310,7 +343,7 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an operator directly in the size of an array stays, whatever stands around it without delimiters of its own
+    /// Verifies that an operator of every kind directly in the size of an array stays, whatever the number of dimensions, and behind a comment
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -323,11 +356,22 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     [DataRow("var x = new int[aaaaaaaaaaaa.Count - 1];", DisplayName = "Number on the right")]
     [DataRow("var x = new int[aaaaa ? bbbbbb : ccccc];", DisplayName = "Conditional expression")]
     [DataRow("var x = new int[a is (bb or cc) ? dd : e];", DisplayName = "Pattern chain")]
+    [DataRow("var x = new int[aaaaaaa /* c */ + bbbb];", DisplayName = "Behind a comment")]
+    public void OperatorDirectlyInAnArraySizeStays(string statement)
+    {
+        AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator in the size of an array stays in parentheses, and where the size and an index stand in each other
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
     [DataRow("var x = new int[(aaaaa + bbbbb) * ccccc];", DisplayName = "In parentheses")]
     [DataRow("var x = y[new int[aaaaa + bbbbb].Length];", DisplayName = "Size in an index")]
     [DataRow("var x = new int[y[aaaaaa + bbbbbb] + cc];", DisplayName = "Index in a size")]
-    [DataRow("var x = new int[aaaaaaa /* c */ + bbbb];", DisplayName = "Behind a comment")]
-    public void OperatorDirectlyInAnArraySizeStays(string statement)
+    public void OperatorDeeperInAnArraySizeOrInANestedIndexStays(string statement)
     {
         AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
     }
