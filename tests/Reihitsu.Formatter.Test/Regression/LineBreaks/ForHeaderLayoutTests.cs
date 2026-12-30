@@ -563,7 +563,6 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-017")]
     [Requirement("FMT-BREAK-041")]
-    [Requirement("FMT-BREAK-051")]
     [Requirement("FMT-BREAK-056")]
     [Requirement("FMT-BLANK-019")]
     [DataRow("for\n        (\n        var\n        i\n        =\n        0\n        ;\n        i\n        <\n        3\n        ;\n        i\n        ++\n        )\n        {\n        }", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Between any two tokens of the header")]

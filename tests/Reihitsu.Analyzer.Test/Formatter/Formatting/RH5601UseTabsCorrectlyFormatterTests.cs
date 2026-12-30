@@ -432,7 +432,6 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
-    [Requirement("FMT-CLEAN-011")]
     public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirectiveWithoutATextOfItsOwn(string directives)
     {
         await VerifyReportedTabsOfActiveDirectives(directives);
@@ -456,7 +455,6 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
-    [Requirement("FMT-CLEAN-011")]
     public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirectiveWithATextOfItsOwn(string directives)
     {
         await VerifyReportedTabsOfActiveDirectives(directives);
@@ -492,7 +490,6 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [TestMethod]
     [DataRow("#»region»\"a»b\"»//»c\n#»endregion»//»d»/*»e»*/»", DisplayName = "Region with a quote and slashes")]
     [Requirement("RH5601-001")]
-    [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
     [Requirement("FMT-CLEAN-011")]
@@ -516,7 +513,6 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
-    [Requirement("FMT-CLEAN-011")]
     public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveDirectiveWithoutATextOfItsOwn(string directives)
     {
         await VerifyReportedTabsOfInactiveDirectives(directives);
