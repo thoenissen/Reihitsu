@@ -19,6 +19,11 @@ Batch 1 (questions and options in `01-spec-author.md`); the maintainer answered 
 - **3A** — the same as for `if` and `else` today: comments never keep a body unbraced; a body stays unbraced, with today's layout, in exactly two cases: a directive between the header and the body, or an `#if` group that starts inside the body and ends behind it. 3C (escalation 10: declaring a directive between a header and its unbraced body unsupported) is declined.
 - **4A** — RH5405 and RH5406 do not change; only the formatter braces these bodies.
 
+Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices* 1); the maintainer answered "as recommended":
+
+- **1A** — in an interpolation that cannot hold a line break (non-verbatim, C# 10 and earlier), a body stays unbraced when the interpolation holds a documentation comment, and gets its braces on the line otherwise, both as for `if` and `else` today. 1B (escalation 10: declaring such a documentation comment unsupported) is declined.
+- **2** — confirmed: a body also stays unbraced, with today's layout, when a conditional group starts in the header and ends inside the body. The rule: a body stays unbraced when a directive stands between the header and the body, or when a conditional group that reaches into the body does not lie wholly inside it; the case of 1A is the only other exception.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -31,14 +36,7 @@ Batch 1 (questions and options in `01-spec-author.md`); the maintainer answered 
 
 _None yet._
 
-## Open output questions
-
-Batch 2, asked with the labels of `03-skeptic.md`:
-
-- 1 (A/B) — documentation comment in a C# 10 `$"..."` interpolation (change doc item 7); B is escalation 10.
-- 2 — a conditional group that starts in the header and ends inside the body stays unbraced (confirmation, no second output compiles). Asked because 3A was put as a complete list.
-
 ## State
 
-- Last step: skeptic (`03-skeptic.md`), batch 2 asked, waiting for the answer.
-- Next: a fresh spec author amends the draft in one pass (answers, decisions 1 to 3, the conditional-group boundary by its cause), `04-spec-author.md`; then the test implementer, which reads the skeptic's untested cells.
+- Last step: batch 2 answered; no output question is open.
+- Next: a fresh spec author amends the draft in one pass (batch 2 answers, decisions 1 to 3) and sets the change doc to `Accepted`, `04-spec-author.md`; then the test implementer, `05-test-implementer.md`.
