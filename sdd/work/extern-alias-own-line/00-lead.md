@@ -34,4 +34,4 @@ None yet.
 
 ## Next step
 
-Test implementer (`05-test-implementer.md`), then the implementer. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Implementer (`06-implementer.md`), then the cleaner. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
