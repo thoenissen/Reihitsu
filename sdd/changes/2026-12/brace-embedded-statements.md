@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body: next to or around a conditional directive, whatever its group holds; `if` and `else` included), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-024 (changed: two more facts, whether an `#if` stands directly behind the root and whether the statement in front of it holds a conditional directive, for FMT-STRUCT-003), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
+| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body: next to or around a conditional directive, whatever its group holds; `if` and `else` included), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-024 (changed: two more facts, whether an `#if` stands directly behind the root and whether the statement in front of it, past every `while (…) ;`, holds a conditional directive, for FMT-STRUCT-003), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md) |
 
 ## What
@@ -14,12 +14,13 @@ The formatter wraps the unbraced body of a `while`, `for`, `foreach`, `using`, `
 Comments never keep such a body unbraced, apart from the documentation comment of the last case below: a comment behind the header stays behind it, one above the body or behind it goes into the block with the body, and one on its own line above the `while` of a `do` stays above the `while`. A body stays unbraced, whatever statement owns it, an `if` or `else` included, in these cases:
 
 - A directive of any kind stands between the header and the body (item 4).
-- A conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands anywhere inside the body, an argument list or inner braces included (item 4).
+- A conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands in the header of the statement that owns the body (item 4).
+- A conditional directive stands anywhere inside the body, an argument list or inner braces included (item 4).
 - The body ends in an `if` without `else`, or in a `try`, and an `#if` stands directly behind it, whatever the group contains (item 9).
-- The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of the `while`, or in or in front of the statement in front of it (item 10).
+- The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of the `while`, or in or in front of the statement in front of it, looking past every `while (…) ;` (item 10).
 - The body stands in an interpolation that cannot hold a line break and that holds a documentation comment (item 7); it stays on its line.
 
-For `if` and `else`, the first and the last case hold today, and the second holds only for a group that does not lie wholly inside the body. The rest is new for them, so some of their bodies lose the braces the formatter inserts today. Apart from the last case, an unbraced body of an `if` or `else` keeps the line breaks the author wrote in front of it, and every other one keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
+For `if` and `else`, the first and the last case hold today, and the second and the third hold only for a group that lies partly inside the body and partly outside it. The rest is new for them, so some of their bodies lose the braces the formatter inserts today. Apart from the last case, an unbraced body of an `if` or `else` keeps the line breaks the author wrote in front of it, and every other one keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
 
 No analyzer rule changes. RH5405 and RH5406 still report only the bodies of `if` and `else`, also those the formatter leaves unbraced: a body of an `if` or `else` that items 4 and 9 leave unbraced stays reported after formatting.
 
@@ -27,7 +28,7 @@ No analyzer rule changes. RH5405 and RH5406 still report only the bodies of `if`
 
 An unbraced body invites the same error behind a loop header as behind an `if`: a second statement is added that only looks as if the header controlled it. The formatter braced the one and only indented the other, so two bodies with the same risk had two shapes (thoenissen/Reihitsu#2412). [The change that gave these bodies a line of their own](embedded-statement-lines.md) left the braces to this change and asked that its layout keep working for bodies that cannot be braced.
 
-A conditional directive marks a place where another build has other code, and a body can end elsewhere there. With the `else` of a loop's inner `if` in an uncompiled branch, braces around the loop's body cut the `else` off its `if`, and the other build no longer compiles. The formatter does the same to the bodies of `if` and `else` today: there the `else` goes to the outer `if`, or the other build fails.
+A conditional directive marks a place where another build has other code, and a body can end elsewhere there. With the `else` of a loop's inner `if` in an uncompiled branch, braces around the loop's body cut the `else` off its `if`, and the other build no longer compiles. The formatter does the same to the bodies of `if` and `else` today: there the `else` goes to the outer `if`, or the other build fails. Braces are a service of the formatter, not a duty, so where they are not safe in every build, the formatter does not add them.
 
 ## Visible output changes
 
@@ -314,7 +315,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-4. Formatter — directives in front of, behind, and inside a body. A body behind a directive stays unbraced and keeps its layout, and so does a body with a conditional directive inside it, also in an argument list or inside the braces of a statement in the body; the body of an `if` or an `else` loses the braces it gets today there. A body with a directive behind it, and one with another directive inside it, get braces:
+4. Formatter — directives in the header, in front of, behind, and inside a body. A body behind a directive stays unbraced and keeps its layout, and so does a body with a conditional directive inside it, also in an argument list or inside the braces of a statement in the body; the body of an `if` or an `else` loses the braces it gets today there. A body with a directive behind it, and one with another directive inside it, get braces:
 
    ```csharp
    // input
@@ -596,7 +597,7 @@ A conditional directive marks a place where another build has other code, and a 
    }
    ```
 
-   The body in which a conditional group ends that starts in the header stays unbraced as well; the body behind a group that ends in the header gets braces:
+   A conditional directive in the header keeps the body unbraced, whether its group ends in the header or in the body, because the header can end elsewhere in another build. The body of an `if` loses the braces it gets today there; that of its `else`, whose header is the `else` alone, keeps them. A body whose header holds another directive gets braces:
 
    ```csharp
    // input
@@ -619,6 +620,19 @@ A conditional directive marks a place where another build has other code, and a 
                + 2
    #endif
                )) M(a, b);
+
+           if (a
+   #if X
+               && b > 4
+   #endif
+               ) M(a, b);
+           else M(!a, b);
+
+           while (a
+   #pragma warning disable CS0618
+               && b > 5
+   #pragma warning restore CS0618
+               ) M(a, b);
        }
    }
    ```
@@ -646,6 +660,26 @@ A conditional directive marks a place where another build has other code, and a 
    #endif
                ))
                M(a, b);
+
+           if (a
+   #if X
+               && b > 4
+   #endif
+               )
+           {
+               M(a, b);
+           }
+           else
+           {
+               M(!a, b);
+           }
+
+           while (a
+   #pragma warning disable CS0618
+                  && b > 5
+   #pragma warning restore CS0618
+               )
+               M(a, b);
        }
    }
    ```
@@ -672,6 +706,23 @@ A conditional directive marks a place where another build has other code, and a 
                + 2
    #endif
                ))
+               M(a, b);
+
+           if (a
+   #if X
+               && b > 4
+   #endif
+               ) M(a, b);
+           else
+           {
+               M(!a, b);
+           }
+
+           while (a
+   #pragma warning disable CS0618
+                  && b > 5
+   #pragma warning restore CS0618
+               )
            {
                M(a, b);
            }
@@ -1475,6 +1526,118 @@ A conditional directive marks a place where another build has other code, and a 
     }
     ```
 
+    A further `while (…) ;` in front does not hide the statement with the directive, since nested `do` have their footers one behind the other. Both `while` below keep today's layout; behind a statement without a directive, both get braces:
+
+    ```csharp
+    // input
+    class C
+    {
+        bool Next()
+        {
+            return false;
+        }
+
+        void Step()
+        {
+        }
+
+        void M()
+        {
+    #if X
+            do
+                do
+    #endif
+                    Step();
+            while (Next());
+            while (Next());
+
+            Step();
+            while (Next()) ;
+            while (Next()) ;
+        }
+    }
+    ```
+
+    ```csharp
+    // before
+    class C
+    {
+        bool Next()
+        {
+            return false;
+        }
+
+        void Step()
+        {
+        }
+
+        void M()
+        {
+    #if X
+            do
+                do
+    #endif
+            Step();
+
+            while (Next())
+                ;
+
+            while (Next())
+                ;
+
+            Step();
+
+            while (Next())
+                ;
+
+            while (Next())
+                ;
+        }
+    }
+    ```
+
+    ```csharp
+    // after
+    class C
+    {
+        bool Next()
+        {
+            return false;
+        }
+
+        void Step()
+        {
+        }
+
+        void M()
+        {
+    #if X
+            do
+                do
+    #endif
+            Step();
+
+            while (Next())
+                ;
+
+            while (Next())
+                ;
+
+            Step();
+
+            while (Next())
+            {
+                ;
+            }
+
+            while (Next())
+            {
+                ;
+            }
+        }
+    }
+    ```
+
 ## Decisions
 
 ### Every unbraced body gets braces, whatever statement it is
@@ -1487,16 +1650,21 @@ The maintainer chose what `if (a) ;` already gives. Replacing the `;` by the bra
 
 ### A body stays unbraced where a directive can break its braces
 
-The maintainer chose one rule for every statement that owns a body, `if` and `else` included, although it changes today's output for these two. A body stays unbraced when one of these holds, and together with the next decision the list is complete:
+The maintainer chose one rule for every statement that owns a body, `if` and `else` included, although it changes today's output for these two. A body stays unbraced when one of these holds, and together with the decision on documentation comments below the list is complete:
 
 1. A directive stands between the header and the body.
-2. An `#if`, `#elif`, `#else`, or `#endif` stands anywhere inside the body, an argument list or an inner `{ }` included.
-3. The body ends in an `if` without `else`, or in a `try`, and an `#if` follows directly behind it, whatever that `#if` contains. An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count, because no build holds both the body and the other branch.
-4. The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of that `while` or in the statement in front of it, because the `while` could belong to a `do` in another build. A directive that leads that statement counts, since the `do` would stand there.
+2. An `#if`, `#elif`, `#else`, or `#endif` stands in the header of the statement that owns the body.
+3. An `#if`, `#elif`, `#else`, or `#endif` stands anywhere inside the body, an argument list or an inner `{ }` included.
+4. The body ends in an `if` without `else`, or in a `try`, and an `#if` follows directly behind it, whatever that `#if` contains. An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count, because no build holds both the body and the other branch.
+5. The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of that `while` or in the statement in front of it, because the `while` could belong to a `do` in another build. A directive that leads that statement counts, since the `do` would stand there, and the condition looks past every `while (…) ;` in front, since each can be the footer of a nested `do`.
 
 Comments never keep a body unbraced, apart from the documentation comment below. A body that ends in neither an `if` nor a `try` gets braces, also with an `#if` behind it.
 
 This replaces earlier answers of the same run, which read what the uncompiled code contains: a `;` or a `}` inside the body, and uncompiled code behind it. A conditional group wholly inside a body, such as one around an argument, got braces around it by those answers and today for `if` and `else`; now the body stays unbraced.
+
+### What cannot be formatted safely is not formatted
+
+The maintainer answered the question about a directive in the header with a principle: adding braces is a service of the formatter, not a duty. A body whose braces could change or break another build stays unbraced, for every owner, and a further shape of this kind needs no question of its own. It is refused by a cheap check on its cause, also where the braces would do no harm in some of the refused bodies, as behind a header whose conditional group only adds an operand.
 
 ### A documentation comment in an interpolation that cannot hold a line break keeps its bodies unbraced
 
@@ -1522,6 +1690,7 @@ FMT-STRUCT-001 to FMT-STRUCT-003 are widened instead of being repeated for the s
 - **Declare a directive between a header and its unbraced body unsupported** — declined by the maintainer: a file with such a directive is still formatted, and the fixes on it are still offered.
 - **Declare a documentation comment in an interpolation that cannot hold a line break unsupported** — declined by the maintainer: such a file is still formatted, and only the bodies in that interpolation stay unbraced.
 - **Leave the bodies next to a conditional directive unbraced for the seven statements only** — declined by the maintainer: braces around the body of an `if` or `else` change the other build in the same way.
+- **Brace a body behind a header with a conditional directive, or leave only an empty body unbraced there** — rejected: the first breaks another build whose header ends earlier, and the second misses the case where that build has another statement in place of the header.
 - **Read the uncompiled code, and refuse only where it can end or continue the body** — rejected: every such check missed bodies that end elsewhere in another build, and a safe one would have to parse that build.
 - **Declare a conditional group inside an unbraced body unsupported** — declined by the maintainer: such a file is still formatted, and only the body stays unbraced.
 - **Brace these bodies and accept the other build** — rejected: the formatter must not change what any build compiles.

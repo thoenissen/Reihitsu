@@ -388,15 +388,16 @@ class C
 The formatter MUST NOT brace a body when at least one of these conditions holds:
 
 - **A directive in front of the body.** A preprocessor directive of any kind stands between the header of the statement that owns the body, or its `else` or `do`, and the body's first token. A directive behind the body does not count here: it leads the token behind the body, such as the `while` of a `do`, and stays behind the new closing brace.
+- **A conditional directive in the header.** An `#if`, `#elif`, `#else`, or `#endif` stands in the header of the statement that owns the body, behind the statement's first token, wherever its group starts and ends. The header of a body behind an `else` is the `else` alone, and that of the body of a `do` the `do` alone, so a conditional directive in the condition of the `if`, or in the condition behind the `do`, does not count for these bodies. Any other directive in the header, such as a `#pragma`, does not count.
 - **A conditional directive inside the body.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the body, at any depth, an argument list and the braces of a block, an initializer, or a lambda inside the body included. Any other directive there, such as a `#pragma`, does not count.
 - **An `#if` directly behind a body that ends in an `if` without `else`, or in a `try`.** The body ends in such a statement when that statement is the body or lies in it and its last token is the body's last token, whether or not it has braces of its own; a `try` counts whatever clauses it has. The `#if` is directly behind the body when it stands between the body's last token and the next token. An `#elif`, `#else`, or `#endif` there, of a group that starts in front of the body, does not count, and neither does an `#if` nested in such a later branch; an `#if` behind the `#endif` of such a group counts. A body that ends in neither statement is braced, also with an `#if` behind it.
-- **A conditional directive in front of a `while` whose body is an empty statement.** The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of the `while` keyword, or in the statement that ends directly in front of it: in front of that statement's first token or between two of its tokens. The `;` of any other owner is braced, and so is that of a `while` without such a directive.
+- **A conditional directive in front of a `while` whose body is an empty statement.** The body is the `;` of a `while (…) ;`, and a conditional directive stands directly in front of the `while` keyword, or in the statement that ends directly in front of it: in front of that statement's first token or between two of its tokens. When that statement is itself a `while (…) ;`, the statement in front of it counts in the same way, and so on up to and including the first statement that is not a `while (…) ;`. The `;` of any other owner does not count here, and neither does that of a `while` without such a directive.
 
 No condition reads what a group contains, or which of its branches the build compiles. The conditions hold for every body FMT-STRUCT-001 names, and each body is decided on its own: a body inside or around an unbraced one is braced when no condition holds for it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
 FMT-BREAK-073 and FMT-BREAK-074 decide the lines of an unbraced body of a loop, `using`, `lock`, or `fixed`, and FMT-INDENT-004 decides the column of every unbraced body.
 
-Why: Bracing carries the body's leading trivia across the new brace only from its first comment's line on (FMT-PIPE-013), so a directive there would be dropped or end up on the wrong side of the brace. The other three conditions protect the other builds of the file (FMT-PIPE-003, FMT-STRUCT-024). The formatter reads one build, and a conditional directive marks a place where another one has other code. Inside the body, that code can move the body's end, so a brace would stand in one branch only, or enclose a statement that stands behind the body there. Behind a body that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which a closing brace would cut off its statement. In front of a `while (…) ;`, it can be a `do` whose footer the `while` is, and a footer takes no body. Where the group starts in front of the body and goes on behind it, no build holds both the body and the later branch. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a body stays unbraced where braces would do no harm instead. The maintainer decided the conditions, for every owner.
+Why: Bracing carries the body's leading trivia across the new brace only from its first comment's line on (FMT-PIPE-013), so a directive there would be dropped or end up on the wrong side of the brace. The other conditions protect the other builds of the file (FMT-PIPE-003, FMT-STRUCT-024): what cannot be formatted safely is not formatted. Adding braces is a service of the formatter, not a duty, so a body whose braces could change or break another build stays unbraced, whatever statement owns it. The formatter reads one build, and a conditional directive marks a place where another one has other code. In the header, that code can end the header earlier, or stand in place of the header's keyword, so the tokens of the body can be the rest of an expression there, which a brace would break. Inside the body, it can move the body's end, so a brace would stand in one branch only, or enclose a statement that stands behind the body there. Behind a body that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which a closing brace would cut off its statement. In front of a `while (…) ;`, it can be a `do` whose footer the `while` is, and a footer takes no body; several nested `do` have their footers one behind the other, so each `while (…) ;` in such a row can be one. Where the group starts in front of the body and goes on behind it, no build holds both the body and the later branch. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a body stays unbraced where braces would do no harm instead. The maintainer decided this principle and the conditions, for every owner.
 
 Example — a directive in front of the body: the first two bodies are not braced, and the body of the `do`, with a directive behind it, is:
 
@@ -547,7 +548,7 @@ class C
 }
 ```
 
-Example — a group that starts in the header: the body in which it ends is not braced, and the body behind a group that ends in the header is:
+Example — a conditional directive in the header: the first three bodies are not braced, whether the group ends in the body or in the header. The bodies of the `else` and the `do`, whose headers hold no directive, are braced, and so is the last one, whose header holds only a `#pragma`:
 
 ```csharp
 class C
@@ -569,6 +570,25 @@ class C
             + 2
 #endif
             )) M(a, b);
+
+        if (a
+#if X
+            && b > 4
+#endif
+            ) M(a, b);
+        else M(!a, b);
+
+        do M(a, b); while (a
+#if X
+            && b > 5
+#endif
+            );
+
+        while (a
+#pragma warning disable CS0618
+            && b > 6
+#pragma warning restore CS0618
+            ) M(a, b);
     }
 }
 ```
@@ -594,9 +614,87 @@ class C
             + 2
 #endif
             ))
+            M(a, b);
+
+        if (a
+#if X
+            && b > 4
+#endif
+            ) M(a, b);
+        else
+        {
+            M(!a, b);
+        }
+
+        do
         {
             M(a, b);
         }
+        while (a
+#if X
+            && b > 5
+#endif
+            );
+
+        while (a
+#pragma warning disable CS0618
+               && b > 6
+#pragma warning restore CS0618
+            )
+        {
+            M(a, b);
+        }
+    }
+}
+```
+
+Example — with `X`, the `)` behind the `#endif` ends the call of `Log`, and the `;` its statement, so braces around the `;` would leave the call without one:
+
+```csharp
+class C
+{
+    bool Next()
+    {
+        return false;
+    }
+
+    bool Log(int a)
+    {
+        return a > 0;
+    }
+
+    void M(int a)
+    {
+        while (Next()
+#if X
+            ) Log(a
+#endif
+            );
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool Next()
+    {
+        return false;
+    }
+
+    bool Log(int a)
+    {
+        return a > 0;
+    }
+
+    void M(int a)
+    {
+        while (Next()
+#if X
+            ) Log(a
+#endif
+            )
+            ;
     }
 }
 ```
@@ -859,6 +957,78 @@ class C
         }
 
         Next();
+
+        while (Next())
+        {
+            ;
+        }
+    }
+}
+```
+
+Example — two `while (…) ;` in a row: with `X`, both are footers of the nested `do`, so neither `;` is braced. The last two, behind a statement without a directive, are braced:
+
+```csharp
+class C
+{
+    bool Next()
+    {
+        return false;
+    }
+
+    void Step()
+    {
+    }
+
+    void M()
+    {
+#if X
+        do
+            do
+#endif
+                Step();
+        while (Next());
+        while (Next());
+
+        Step();
+        while (Next()) ;
+        while (Next()) ;
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool Next()
+    {
+        return false;
+    }
+
+    void Step()
+    {
+    }
+
+    void M()
+    {
+#if X
+        do
+            do
+#endif
+        Step();
+
+        while (Next())
+            ;
+
+        while (Next())
+            ;
+
+        Step();
+
+        while (Next())
+        {
+            ;
+        }
 
         while (Next())
         {
