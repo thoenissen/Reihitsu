@@ -79,18 +79,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the element must start its own line behind that token; otherwise, <see langword="false"/></returns>
     private static bool FollowsHeaderSemicolon(SyntaxNode element, SyntaxToken previousToken)
     {
-        if (previousToken.IsKind(SyntaxKind.SemicolonToken) == false)
-        {
-            return false;
-        }
-
-        return previousToken.Parent switch
-               {
-                   ExternAliasDirectiveSyntax => true,
-                   FileScopedNamespaceDeclarationSyntax => true,
-                   UsingDirectiveSyntax => element is not UsingDirectiveSyntax,
-                   _ => false
-               };
+        return SyntaxTokenPositionUtilities.EndsHeaderElement(previousToken)
+               && (element is UsingDirectiveSyntax && previousToken.Parent is UsingDirectiveSyntax) == false;
     }
 
     /// <summary>

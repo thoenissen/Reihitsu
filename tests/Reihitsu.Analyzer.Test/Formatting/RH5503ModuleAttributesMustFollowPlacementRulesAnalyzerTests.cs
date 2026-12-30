@@ -182,6 +182,132 @@ public class RH5503ModuleAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a list on the line of a using directive is reported although a line break follows it, and that the fix starts it on
+    /// its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5503-001")]
+    [Requirement("RH5503-003")]
+    [Requirement("SHARED-ATTR-031")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task ListBehindUsingDirectiveIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5503:[module: CLSCompliant(true)]|}
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 [module: CLSCompliant(true)]
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a list with a using directive in front of it and code behind it on its line gets one diagnostic, and that one
+    /// application of the fix breaks the line on both sides
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5503-003")]
+    [Requirement("SHARED-ATTR-007")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task ListBetweenUsingDirectiveAndCodeGetsBothLineBreaksInOneApplication(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5503:[module: CLSCompliant(true)]|} class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 [module: CLSCompliant(true)]
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a module list behind an assembly list is reported for the code behind it, and that its fix leaves the gaps in front of
+    /// it to RH5501
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task ModuleListBehindAnAssemblyListIsFixedOnlyBehindIt(string endOfLine)
+    {
+        const string testCode = """
+                                using System; [assembly: CLSCompliant(true)] {|RH5503:[module: CLSCompliant(true)]|} class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System; [assembly: CLSCompliant(true)] [module: CLSCompliant(true)]
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a module list is not reported for the assembly list in front of it on its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    public async Task NoDiagnosticForAListBehindAnotherList()
+    {
+        const string testCode = """
+                                using System;
+                                [assembly: CLSCompliant(true)] [module: CLSCompliant(true)]
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a module list is not reported for the comment and the assembly list in front of it on its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    public async Task NoDiagnosticForAListBehindACommentAndAnotherList()
+    {
+        const string testCode = """
+                                [assembly: System.CLSCompliant(true)] /* c */ [module: System.CLSCompliant(true)]
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

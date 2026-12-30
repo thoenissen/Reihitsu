@@ -450,14 +450,16 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that extern alias directives sharing a line with each other or with a using directive are not reported
+    /// Verifies that an extern alias directive sharing a line with another one is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5114-001")]
     public async Task NoDiagnosticForExternAliasDirectives()
     {
         const string testData = """
-                                extern alias First; extern alias Second; using System;
+                                extern alias First; extern alias Second;
+                                using System;
 
                                 internal class TestClass
                                 {
@@ -782,9 +784,405 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that a using directive behind an extern alias directive is reported and moved, in the file and in a block namespace,
+    /// and that Fix All moves both in one iteration, while the extern alias directive behind another one is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("RH5114-002")]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-USING-010")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task DirectiveBehindExternAliasDirectiveIsDetectedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                extern alias X; extern alias Y; {|RH5114:using System;|}
+
+                                namespace N
+                                {
+                                    extern alias Z; {|RH5114:using System.IO;|}
+
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 extern alias X; extern alias Y;
+                                 using System;
+
+                                 namespace N
+                                 {
+                                     extern alias Z;
+                                     using System.IO;
+
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode,
+                                             fixedCode,
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the extern alias directives in front of the moved directive on their line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-USING-010")]
+    public async Task ExternAliasDirectivesInFrontOfTheMovedDirectiveStayWhereTheyAre()
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    extern alias X; extern alias Y; {|RH5114:using System;|}
+
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     extern alias X; extern alias Y;
+                                     using System;
+
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithoutCompilerDiagnostics(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that every one of three using directives behind an extern alias directive is reported, the first one included, and that
+    /// one Fix All iteration moves all of them to the indentation of the scope
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-002")]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-USING-010")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task ChainOfDirectivesBehindExternAliasDirectiveIsSplitInOneFixAllIteration(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    extern alias X; {|RH5114:using System;|} {|RH5114:using System.IO;|} {|RH5114:using System.Linq;|}
+
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     extern alias X;
+                                     using System;
+                                     using System.IO;
+                                     using System.Linq;
+
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode,
+                                             fixedCode,
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
+    }
+
+    /// <summary>
+    /// Verifies that a <c>global</c>, <c>static</c>, or alias directive behind an extern alias directive is reported and moved
+    /// </summary>
+    /// <param name="directive">Using directive behind the extern alias directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("RH5114-003")]
+    [DataRow("global using System;")]
+    [DataRow("using static System.Math;")]
+    [DataRow("using IO = System.IO;")]
+    public async Task EveryKindOfDirectiveBehindExternAliasDirectiveIsDetectedAndFixed(string directive)
+    {
+        var testCode = $$"""
+                         extern alias X; {|RH5114:{{directive}}|}
+
+                         class C
+                         {
+                         }
+                         """;
+        var fixedCode = $$"""
+                          extern alias X;
+                          {{directive}}
+
+                          class C
+                          {
+                          }
+                          """;
+
+        await VerifyCodeFixWithoutCompilerDiagnostics(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the first using directive behind a file-scoped namespace's head is reported like the one behind it, and that one Fix
+    /// All iteration moves both without inserting a blank line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("RH5114-002")]
+    [Requirement("RH5114-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task DirectivesBehindFileScopedNamespaceHeadAreDetectedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N; {|RH5114:using System;|} {|RH5114:using System.Linq;|}
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace N;
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a directive that touches the semicolon of an extern alias directive or of a file-scoped namespace's head is reported
+    /// and moved
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("RH5114-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task ZeroGapBehindExternAliasDirectiveAndFileScopedNamespaceHeadIsDetectedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                extern alias X;{|RH5114:using System;|}
+
+                                namespace N;{|RH5114:using System.IO;|}
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 extern alias X;
+                                 using System;
+
+                                 namespace N;
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode,
+                                             fixedCode,
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
+    }
+
+    /// <summary>
+    /// Verifies that a directive behind the wrapped head of a file-scoped namespace takes the indentation of the line it stood on, which
+    /// begins with the namespace's name
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-USING-010")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task DirectiveBehindWrappedFileScopedNamespaceHeadTakesTheIndentationOfItsLine(string endOfLine)
+    {
+        const string testCode = """
+                                namespace
+                                    N; {|RH5114:using System;|}
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace
+                                     N;
+                                     using System;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between a file-scoped namespace's head and the directive does not hide the diagnostic but withholds the
+    /// fix, because the fix would split the line that the comment shares with code
+    /// </summary>
+    /// <param name="comment">Comment between the two</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("/* text */")]
+    [DataRow("/** text */")]
+    public async Task CommentBehindFileScopedNamespaceHeadWithholdsTheFix(string comment)
+    {
+        var testCode = $$"""
+                         namespace N; {{comment}} {|RH5114:using System;|}
+
+                         class C
+                         {
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between an extern alias directive and the using directive does not hide the diagnostic but withholds the fix
+    /// </summary>
+    /// <param name="comment">Comment between the two</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("/* text */")]
+    [DataRow("/** text */")]
+    public async Task CommentBehindExternAliasDirectiveWithholdsTheFix(string comment)
+    {
+        var testCode = $$"""
+                         extern alias X; {{comment}} {|RH5114:using System;|}
+
+                         class C
+                         {
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(testCode, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a using directive on a later line than the semicolon of an extern alias directive or of a file-scoped namespace's head
+    /// is not reported, whatever the gap holds and whether or not documentation comments are parsed
+    /// </summary>
+    /// <param name="gap">Text between the semicolon and the directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    [DataRow("\n")]
+    [DataRow(" // c\n")]
+    [DataRow(" /// c\n")]
+    [DataRow(" /* a\nb */ ")]
+    [DataRow(" /** a\nb */ ")]
+    [DataRow("\n#pragma warning disable CS8019\n")]
+    [DataRow("\n#if NEVER\nusing System.Text;\n#endif\n")]
+    public async Task NoDiagnosticWhenALineBreakSeparatesTheDirectiveFromTheElementInFront(string gap)
+    {
+        var testCode = $"extern alias X;{gap}using System;\n\nnamespace N;{gap}using System.IO;\n\nclass C\n{{\n}}\n";
+
+        foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.None })
+        {
+            await Verify(testCode,
+                         test =>
+                         {
+                             test.CompilerDiagnostics = CompilerDiagnostics.None;
+                             test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode));
+                         });
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an extern alias directive on the line of a file-scoped namespace's head is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-001")]
+    public async Task NoDiagnosticForExternAliasDirectiveBehindFileScopedNamespaceHead()
+    {
+        const string testCode = """
+                                namespace N; extern alias X;
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testCode, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Verifies the single diagnostic marked in the source and the exact result of its code fix, under LF and CRLF, without comparing
+    /// compiler diagnostics, because no reference provides the extern alias of the source
+    /// </summary>
+    /// <param name="source">The source text with markup for the expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixWithoutCompilerDiagnostics(string source, string fixedSource)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+            var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+            await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+
+            Assert.AreEqual(fixedSourceWithEndOfLine, await ApplyCodeFixAsync(RemoveMarkup(sourceWithEndOfLine)));
+        }
+    }
 
     /// <summary>
     /// Parses the source and reports how many using directives the compilation unit holds and whether the

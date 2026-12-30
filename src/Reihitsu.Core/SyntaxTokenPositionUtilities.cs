@@ -38,6 +38,19 @@ public static class SyntaxTokenPositionUtilities
     }
 
     /// <summary>
+    /// Determines whether a token is the <c>;</c> that ends an extern alias directive, a using directive, or the head of a
+    /// file-scoped namespace, behind which the next extern alias directive, using directive, or file attribute list starts
+    /// a line of its own (FMT-BREAK-064, RH5114-001, SHARED-ATTR-031)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token ends such an element; otherwise, <see langword="false"/></returns>
+    public static bool EndsHeaderElement(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.SemicolonToken)
+               && token.Parent is ExternAliasDirectiveSyntax or UsingDirectiveSyntax or FileScopedNamespaceDeclarationSyntax;
+    }
+
+    /// <summary>
     /// Gets the token under which the braces of an anonymous function's block stand (FMT-INDENT-028, FMT-INDENT-031): the
     /// <c>async</c> keyword of an async function, otherwise the parameter of a simple lambda, the opening parenthesis of a
     /// parenthesized lambda's parameter list, or the <c>delegate</c> keyword of an anonymous method. What stands in front of
