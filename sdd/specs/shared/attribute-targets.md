@@ -441,7 +441,7 @@ class C
 
 ### SHARED-ATTR-005 — A comment or directive after the list blocks the report
 
-A rule MUST NOT report an attribute list for the token after it (SHARED-ATTR-004) when a comment, a preprocessor directive, or disabled text lies between its closing bracket and that token, and the code fix MUST NOT change that gap. A list that SHARED-ATTR-031 reports for the directive in front of it is reported all the same.
+A rule MUST NOT report an attribute list for the token after it (SHARED-ATTR-004) when a comment, a preprocessor directive, or disabled text lies between its closing bracket and that token, and the code fix MUST NOT change that gap. A list that SHARED-ATTR-031 reports for the token in front of it is reported all the same.
 
 Why: The fix of either placement replaces that whole gap (SHARED-ATTR-008, SHARED-ATTR-010), so it would drop the comment, directive, or disabled text in it. For a list that belongs on the line of what follows, the formatter does not join across them either (FMT-BREAK-001), so neither the fix nor the formatter could clear a diagnostic there. For a list that belongs on its own line, only a comment can share the line with both the closing bracket and the token after it. There the formatter does more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)): it keeps the comment behind the bracket and starts a new line behind it, so `[A] /* c */ class C` becomes `[A] /* c */⏎class C` (FMT-BREAK-001, FMT-BREAK-027), except on a field or an event field, where it refuses the input (FMT-UNSUP-004).
 
@@ -473,13 +473,137 @@ class C
 
 is not reported by RH5523.
 
-### SHARED-ATTR-031 — A list of the file is also compared with the directive in front of it
+### SHARED-ATTR-031 — The first list is also compared with the token in front of it
 
-A rule that requires the list on its own line MUST also report an attribute list of the compilation unit — an `AttributeListSyntax` whose parent is the compilation unit, which only an `assembly:` or `module:` list is — when its opening bracket is on the line of the token in front of it and that token is the semicolon that ends a using directive or an extern alias directive. Whatever stands in the gap between the two, a comment in it does not keep the list from being reported, unless the comment holds a line break: the two are then on different lines, and the list MUST NOT be reported for that directive. What stands behind the list decides nothing here, so a list that ends the file is reported too, and a list that SHARED-ATTR-004 reports as well gets one diagnostic (SHARED-ATTR-007).
+A rule that requires the list on its own line MUST also report an attribute list when its opening bracket is on the line of the token in front of it and that token ends what stands in front of the list's owner in the sequence that holds the owner, or opens that sequence. The sequences are the header of a file, the members of a file, a namespace, a type, an extension block, or an enum, the accessors of an accessor list, and the statements of a file, a block, or a switch section. The tokens are:
 
-When the token in front of the list is the closing bracket of another list, this requirement reports nothing: SHARED-ATTR-004 and SHARED-ATTR-005 decide that gap for the list in front.
+- **A list of the file** — an `AttributeListSyntax` whose parent is the compilation unit, which only an `assembly:` or `module:` list is: the semicolon that ends a using directive or an extern alias directive.
+- **The list of a type, a member, an accessor, or an enum member:** the semicolon that ends a using directive, an extern alias directive, or the head of a file-scoped namespace; the last token of the type, the member, or the accessor in front; the comma behind the enum member in front; and the opening brace of the type, the extension block, the enum, or the accessor list that holds the declaration.
+- **The list of a local function:** the last token of the statement in front, the colon of the switch section's last label, and the opening brace of the block that holds the local function.
 
-Why: Such a list shares its line as much with the directive in front of it as with the code behind it, and the formatter starts it on a line of its own (FMT-BREAK-064). A gap between two lists belongs to the list in front: where SHARED-ATTR-004 reports that list, reporting the second one too would name one shared line twice, and where a comment in the gap keeps it from being reported (SHARED-ATTR-005), neither list is reported for the gap until the comment is gone, which RH5104 reports and its fix moves away. A comment in the gap does not hide the diagnostic, because RH5104 reports the comment and its fix moves it away, after which the list's fix is offered (SHARED-FIX-017).
+This requirement specifies the outcome only for the tokens it names. Two tokens in front of a list are decided otherwise:
+
+- **The closing bracket of another list.** This requirement reports nothing for it: SHARED-ATTR-004 and SHARED-ATTR-005 decide that gap for the list in front.
+- **The colon of a labeled statement.** The local function is then the label's statement and stands in no sequence itself, so its list MUST NOT be reported for the label in front of it.
+
+A list that SHARED-ATTR-006, SHARED-ATTR-024, or SHARED-ATTR-027 exempts is not reported for the token in front of it either.
+
+Whatever stands in the gap between the token and the list, a comment in it does not keep the list from being reported, unless the comment holds a line break: the two are then on different lines, and the list MUST NOT be reported for that token. What stands behind the list decides nothing here, so a list that ends its line or the file is reported too, and a list that SHARED-ATTR-004 reports as well gets one diagnostic (SHARED-ATTR-007).
+
+Why: A list that must stand on its own line shares that line as much with the code in front of it as with the code behind it, and the formatter starts it on a line of its own (FMT-BREAK-027, FMT-BREAK-064). The maintainer decided that the element in front, the opening brace, and the statement or `case` label in front count alike, so the rules give one answer for every declaration, also where RH5103 reports the line of a local function. A gap between two lists belongs to the list in front: where SHARED-ATTR-004 reports that list, reporting the second one too would name one shared line twice, and where a comment in the gap keeps it from being reported (SHARED-ATTR-005), neither list is reported for the gap until the comment is gone, which RH5104 reports and its fix moves away. The formatter keeps the statement of a label on the label's line, so a rule that asked for a line break there would ask for a layout the formatter takes back (SHARED-DIAG-010). A comment in the gap does not hide the diagnostic, because RH5104 reports the comment and its fix moves it away, after which the list's fix is offered (SHARED-FIX-017).
+
+Example — RH5505, RH5517, and RH5530, behind the element in front:
+
+```csharp
+using System; {|RH5505:[A]|}
+class B
+{
+} {|RH5505:[A]|}
+class D
+{
+    int _a; {|RH5517:[A]|}
+    int _b;
+
+    int P
+    {
+        get => 1; {|RH5530:[A]|}
+        set
+        {
+        }
+    }
+}
+
+enum E
+{
+    V, {|RH5517:[A]|}
+    W
+}
+```
+
+Example — RH5505, behind the head of a file-scoped namespace:
+
+```csharp
+namespace N; {|RH5505:[A]|}
+class C
+{
+}
+```
+
+Example — RH5513, RH5517, and RH5530, behind the opening brace of a block, a type, an enum, an extension block, and an accessor list; the lists of the auto-property on one line are exempt (SHARED-ATTR-006):
+
+```csharp
+class D { {|RH5517:[A]|}
+    int _a;
+
+    int Q { {|RH5530:[A]|}
+        get => 1;
+    }
+
+    int R { [A] get; [A] set; }
+
+    void M()
+    { {|RH5513:[A]|}
+        void L()
+        {
+        }
+    }
+}
+
+enum E { {|RH5517:[A]|}
+    V
+}
+
+static class S
+{
+    extension(int i) { {|RH5513:[A]|}
+        public int N() => i;
+    }
+}
+```
+
+Example — RH5513, behind a statement, a `case` label, and a `goto` label; the list behind the `goto` label is not reported:
+
+```csharp
+class C
+{
+    void M(int i)
+    {
+        i++; {|RH5513:[A]|}
+        void K()
+        {
+        }
+
+        switch (i)
+        {
+            case 1: {|RH5513:[A]|}
+                void L()
+                {
+                }
+
+                break;
+        }
+
+        goto x;
+        x: [A]
+        void N()
+        {
+        }
+    }
+}
+```
+
+Example — RH5513 and RH5517, the second of two lists, and a comment in the gap:
+
+```csharp
+class C
+{
+    int _a; {|RH5517:[A]|} [B]
+    int _b; /* c */ {|RH5513:[A]|}
+    void M()
+    {
+    }
+}
+```
 
 Example — RH5501 and RH5503:
 
@@ -600,7 +724,7 @@ Example: see SHARED-ATTR-004.
 
 For a list that SHARED-ATTR-004 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the list's closing bracket and the first token after it with a line break and indent that token with spaces: four for each scope level that encloses the list. A scope level is each namespace, type, enum, block, switch statement, or accessor list whose braces enclose the list, and one more inside the statements of a switch section. The indentation MUST NOT depend on the column of the list or on the indentation of other lines. The inserted line break MUST use the line ending SHARED-FIX-008 specifies. For a list that only SHARED-ATTR-031 reports, that gap stays as written (SHARED-ATTR-032).
 
-The indentation by scope levels applies to a list outside every initializer and anonymous object that no scope level encloses, or whose innermost enclosing opening brace stands on a line indented four spaces for each scope level, as counted above, that encloses that brace. For any other list outside them, SHARED-ATTR-021 withholds the fix; for a list inside one, SHARED-ATTR-009 gives the indentation.
+The indentation by scope levels applies to a list outside every initializer and anonymous object that no scope level encloses, or whose innermost enclosing opening brace stands on a line indented four spaces for each scope level, as counted above, that encloses that brace. For any other list outside them, SHARED-ATTR-021 withholds the fix; for a list inside one, SHARED-ATTR-009 gives the indentation, and SHARED-ATTR-033 withholds the fix where code stands in front of the list on its line.
 
 For every list that SHARED-ATTR-004 reports, one inside an initializer or anonymous object included, the code fix of a rule that requires the list on its own line MUST NOT be offered when the gap behind the list, which the fix would replace, holds text the parser skipped because of a syntax error. It is then withheld as a whole, also where it would break the line in front of the list too (SHARED-ATTR-032). The diagnostic is still reported. Skipped text in a gap the fix leaves as written does not withhold it.
 
@@ -692,15 +816,186 @@ using System;
 }
 ```
 
-### SHARED-ATTR-032 — The separate-line fix breaks the line in front of a list behind a directive
+### SHARED-ATTR-032 — The separate-line fix breaks the line in front of the list
 
-For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST replace the gap between the semicolon of the directive in front of the list and the list's opening bracket with a line break, without indentation and without a blank line. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, whatever stands behind the list MUST stay as written, and behind a list that ends the file the fix MUST NOT write anything. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
+For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires the list on its own line MUST break the line between the token in front of the list and the list's opening bracket, without a blank line, and indent the new line with spaces as SHARED-ATTR-008 states: four for each scope level that encloses the list, and none for a list of the file. The line in front MUST NOT end in whitespace the gap held. Where SHARED-ATTR-004 reports the list as well, the same application MUST also break the line behind the list, as SHARED-ATTR-008 states; where it does not, whatever stands behind the list MUST stay as written, apart from the member SHARED-ATTR-026 separates, and behind a list that ends the file the fix MUST NOT write anything. The later lines of a list that spans several lines MUST stay as written. The inserted line break MUST use the line ending SHARED-FIX-008 specifies.
 
-The fix MUST NOT be offered when the gap in front of the list holds anything but whitespace, such as a comment or text the parser skipped because of a syntax error. The diagnostic is still reported. For skipped text in the gap behind the list, SHARED-ATTR-008 states when the fix is withheld.
+The fix MUST NOT be offered when the gap in front of the list holds text the parser skipped because of a syntax error. The diagnostic is still reported. For skipped text in the gap behind the list, SHARED-ATTR-008 states when the fix is withheld.
 
-A comment that SHARED-FIX-017 counts also withholds the fix when it stands elsewhere on a line the fix changes: on the line of the list's opening bracket and, where the fix also breaks the line behind the list, on the line of its closing bracket. A comment that SHARED-FIX-017 does not count, such as a documentation comment behind the list that documents the declaration there, does not withhold it.
+A comment that SHARED-FIX-017 counts withholds the fix when it stands on a line the fix changes: on the line of the list's opening bracket, in the gap in front of the list or elsewhere, and, where the fix also breaks the line behind the list, on the line of its closing bracket. A comment that SHARED-FIX-017 does not count, such as a documentation comment that documents the declaration, does not withhold it. Such a comment in the gap in front of the list stays with the token that owns it, as SHARED-FIX-007 (*Shared line*) states: a documentation comment that the list's opening bracket owns starts the new line in front of the list, behind the indentation.
 
-Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. A list of the file stands at nesting depth zero, so it starts in the first column, as the declaration behind it does under SHARED-ATTR-008. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's. It replaces the whole gap in front of the list, so it would delete whatever else than whitespace stands there (SHARED-FIX-003).
+Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. The list gets the indentation its declaration gets under SHARED-ATTR-008, so the two line up; a list of the file stands at nesting depth zero and starts in the first column. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's, and so is the place of an opening brace in front of it. It would have to delete skipped text or guess the line it belongs to (SHARED-FIX-003).
+
+Example — RH5505, RH5517, and RH5530, applied to every diagnostic:
+
+```csharp
+using System; {|RH5505:[A]|} class B
+{
+} {|RH5505:[A]|}
+class D
+{
+    int _a; {|RH5517:[A]|}
+    int _b;
+
+    int P
+    {
+        get => 1; {|RH5530:[A]|}
+        set
+        {
+        }
+    }
+}
+
+enum E
+{
+    V, {|RH5517:[A]|} W
+}
+```
+
+```csharp
+using System;
+[A]
+class B
+{
+}
+[A]
+class D
+{
+    int _a;
+    [A]
+    int _b;
+
+    int P
+    {
+        get => 1;
+        [A]
+        set
+        {
+        }
+    }
+}
+
+enum E
+{
+    V,
+    [A]
+    W
+}
+```
+
+Example — RH5517 and RH5530, an opening brace in front of the list; the brace stays where it is:
+
+```csharp
+class D { {|RH5517:[A]|}
+    int _a;
+
+    int Q { {|RH5530:[A]|}
+        get => 1;
+    }
+}
+
+class F { {|RH5517:[A]|} int _b; }
+```
+
+```csharp
+class D {
+    [A]
+    int _a;
+
+    int Q {
+        [A]
+        get => 1;
+    }
+}
+
+class F {
+    [A]
+    int _b; }
+```
+
+Example — RH5513, a statement and a `case` label in front of the list, applied to both diagnostics:
+
+```csharp
+class C
+{
+    void M(int i)
+    {
+        i++; {|RH5513:[A]|}
+        void K()
+        {
+        }
+
+        switch (i)
+        {
+            case 1: {|RH5513:[A]|}
+                void L()
+                {
+                }
+
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int i)
+    {
+        i++;
+        [A]
+        void K()
+        {
+        }
+
+        switch (i)
+        {
+            case 1:
+                [A]
+                void L()
+                {
+                }
+
+                break;
+        }
+    }
+}
+```
+
+Example — RH5517, a documentation comment in the gap that documents the member, so SHARED-FIX-017 does not count it:
+
+```csharp
+enum E
+{
+    V, /** <summary>W</summary> */ {|RH5517:[A]|}
+    W
+}
+```
+
+```csharp
+enum E
+{
+    V,
+    /** <summary>W</summary> */ [A]
+    W
+}
+```
+
+Example — RH5517, comments on the line the fix would split:
+
+```csharp
+class C
+{
+    int _a; /* c */ {|RH5517:[A]|}
+    int _b;
+
+    int _c; {|RH5517:[A]|} // c
+    int _d;
+}
+```
+
+Both are reported, and no code fix is offered (SHARED-FIX-017).
 
 Example — RH5501, applied to the one diagnostic:
 
@@ -857,7 +1152,7 @@ class AAttribute : System.Attribute
 
 `_x` and the list of `D` start lines the fix does not start, so they keep their eight spaces; the list of `C`, both declarations, and `_y` start lines the fix writes, at the depth of the class body.
 
-Example — RH5511, a type written on one line; its line begins with the type's header, and the members are separated all the same:
+Example — RH5511, a type written on one line; its line begins with the type's header, and the members are separated all the same; the line break in front of the list of `D` is that of SHARED-ATTR-032:
 
 ```csharp
 namespace N
@@ -879,7 +1174,8 @@ namespace N
         [A]
         C() { } }
 
-    class D { [A]
+    class D {
+        [A]
         D() { }
         int _y; }
 
@@ -945,7 +1241,27 @@ class AAttribute : System.Attribute
 
 Where the document is parsed without documentation comments, both comments stay behind the token in front of them, as `/* c */` and `/* d */` do in the example above.
 
-Example — RH5517, enum members: the comma between two members belongs to no member, so `A` and `B` do not share a line as SHARED-FIX-007 (*Shared line*) defines it, and only the list is placed on its own line:
+Example — RH5513, a list that shares its line only with the member in front of it; the member behind the declaration is separated as well:
+
+```csharp
+class C
+{
+    int _x; {|RH5513:[A]|}
+    int M() { return 1; } int _y;
+}
+```
+
+```csharp
+class C
+{
+    int _x;
+    [A]
+    int M() { return 1; }
+    int _y;
+}
+```
+
+Example — RH5517, enum members: the comma between two members belongs to no member, so `B` and `C` do not share a line as SHARED-FIX-007 (*Shared line*) defines it. Only the list is placed on its own line, with the line break of SHARED-ATTR-032 in front of it:
 
 ```csharp
 enum E
@@ -961,7 +1277,8 @@ class XAttribute : System.Attribute
 ```csharp
 enum E
 {
-    A, [X]
+    A,
+    [X]
     B, C
 }
 
@@ -1042,6 +1359,43 @@ class C
 }
 ```
 
+### SHARED-ATTR-033 — Inside an initializer, the fix is withheld for a list behind code on its line
+
+The code fix of a rule that requires the list on its own line MUST NOT be offered for a list that SHARED-ATTR-031 reports when an initializer or anonymous object, as SHARED-ATTR-009 names them, encloses the list. The diagnostic is still reported, once, also where SHARED-ATTR-004 reports the list as well.
+
+Why: Inside an initializer, the fix takes the column of the declaration from its own first token (SHARED-ATTR-009), and here that token is the list's opening bracket behind other code on its line. Its column says where that code ends, not where the declaration belongs, and the nesting depth gives no column either, so the fix would have to repeat the formatter's alignment. A declaration with attributes behind other code inside an initializer is rare.
+
+Example — RH5513, a list behind an opening brace, without and with its declaration on the line, and a list behind a statement:
+
+```csharp
+class C
+{
+    System.Action[] _a =
+    {
+        () =>
+        { {|RH5513:[A]|}
+            void L()
+            {
+            }
+        },
+        () =>
+        { {|RH5513:[A]|} void L()
+            {
+            }
+        },
+        () =>
+        {
+            int i = 0; {|RH5513:[A]|}
+            void L()
+            {
+            }
+        }
+    };
+}
+```
+
+is reported, and no code fix is offered. A list that starts its line is fixed as the examples of SHARED-ATTR-009 show.
+
 ### SHARED-ATTR-010 — The same-line fix joins the list and what follows
 
 The code fix of a rule that requires the list on the line of what follows MUST replace the gap between the list's closing bracket and the first token after it, line breaks and blank lines included, with a single space.
@@ -1077,7 +1431,7 @@ Status: Retired — the formatter places a list with a comment, a directive, or 
 
 ### SHARED-ATTR-029 — A comment or directive inside the list does not withhold the placement fix
 
-The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010) and, for a list behind a directive on its line, the gap in front of the `[` (SHARED-ATTR-032). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix, unless it stands on a line the fix changes (SHARED-FIX-017). The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
+The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010) and, for a list that SHARED-ATTR-031 reports, the gap in front of the `[` (SHARED-ATTR-032). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix, unless it stands on a line the fix changes (SHARED-FIX-017). The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
 
 Why: The formatter places such a list like every other list (FMT-BREAK-069), so the fix writes what the formatter writes, and the gap it rewrites holds none of the trivia between the brackets: the comment stays between the same two tokens (SHARED-FIX-003). The maintainer decided that the fix is offered. The list-shape fixes rewrite the inside of the list and stay withheld for such a list (SHARED-ATTR-019, SHARED-ATTR-020).
 
@@ -2125,9 +2479,9 @@ In a document whose line breaks are all a lone `\r`, no fix is offered for this 
 
 ### SHARED-ATTR-024 — A list inside a non-verbatim interpolation is not required on its own line before C# 11
 
-A rule that uses this requirement and requires the list on its own line MUST NOT report an attribute list that stands, at any depth, inside an interpolation of an interpolated string that is not verbatim — one that starts with `$"`, not with `$@"` or `@$"` — when the code is compiled with C# 10 or earlier, such as the list of a local function in a lambda's block inside the interpolation; a lambda's own list is not reported anywhere (SHARED-ATTR-027). This holds also when a verbatim interpolated string lies between the list and that interpolation. A list inside an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains, the list of a declaration that only contains an interpolated string, and every list when the code is compiled with C# 11 or later MUST be judged as SHARED-ATTR-004 states.
+A rule that uses this requirement and requires the list on its own line MUST NOT report an attribute list that stands, at any depth, inside an interpolation of an interpolated string that is not verbatim — one that starts with `$"`, not with `$@"` or `@$"` — when the code is compiled with C# 10 or earlier, such as the list of a local function in a lambda's block inside the interpolation; a lambda's own list is not reported anywhere (SHARED-ATTR-027). This holds also when a verbatim interpolated string lies between the list and that interpolation. A list inside an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains, the list of a declaration that only contains an interpolated string, and every list when the code is compiled with C# 11 or later MUST be judged as SHARED-ATTR-004 and SHARED-ATTR-031 state.
 
-Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break (CS8967), so the token after the list cannot start a new line inside it, and the change the rule asks for cannot be written there (SHARED-DIAG-011). An interpolation of a verbatim interpolated string accepts line breaks in every language version, and an interpolated string inside the declaration lies behind the gap the rule checks.
+Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break (CS8967), so neither the list nor the token after it can start a new line inside it, and the change the rule asks for cannot be written there (SHARED-DIAG-011). An interpolation of a verbatim interpolated string accepts line breaks in every language version, and an interpolated string inside the declaration lies behind the gap the rule checks.
 
 Example — RH5513 and RH5527:
 
