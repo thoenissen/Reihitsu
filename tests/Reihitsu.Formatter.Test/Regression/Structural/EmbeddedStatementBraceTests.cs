@@ -1452,6 +1452,68 @@ public class EmbeddedStatementBraceTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a blank line between the body of a loop and a directive behind it moves behind the directive when the body
+    /// gets braces, as it does behind the body of an <c>if</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("FMT-BLANK-005")]
+    public void BlankLineBetweenALoopBodyAndADirectiveMovesBehindTheDirective()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool x)
+                                 {
+                                     if (a) x = false;
+
+                             #if X
+                                     x = true;
+                             #endif
+                                     x = false;
+                                     while (a) x = false;
+
+                             #if X
+                                     x = true;
+                             #endif
+                                     x = false;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool x)
+                                    {
+                                        if (a)
+                                        {
+                                            x = false;
+                                        }
+                                #if X
+                                        x = true;
+                                #endif
+
+                                        x = false;
+
+                                        while (a)
+                                        {
+                                            x = false;
+                                        }
+                                #if X
+                                        x = true;
+                                #endif
+
+                                        x = false;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that each body is decided on its own: the inner of two nested bodies stands behind a <c>#pragma</c> and stays
     /// unbraced, the outer one is braced, and the inserted closing brace stands in front of the <c>#pragma</c> behind the body
     /// </summary>

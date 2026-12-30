@@ -12,7 +12,7 @@ namespace Reihitsu.Formatter.Test.Unit;
 /// <summary>
 /// Tests that a node-level entry point places the braces of a member body, a block, or an event's accessor list it is given as
 /// target, whether the declaration that owns it lies inside the formatted node or not (FMT-BREAK-002), and that it braces the
-/// unbraced body of a loop from what stands around the target in the document (FMT-PIPE-024)
+/// unbraced body of a loop from what stands behind the target in the document (FMT-PIPE-024)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
@@ -162,42 +162,6 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>;</c> of a <c>while</c> given as target stays unbraced when the statement in front of it, or in front
-    /// of a further such <c>while</c>, has a conditional directive in front of it, and that <see cref="ReihitsuFormatter.FormatNode"/>,
-    /// which gets no fact about the document, braces it
-    /// </summary>
-    /// <param name="codeInFront">The code in front of the target</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [DataRow("#if X\n        do\n#endif\n        Foo();", DisplayName = "statement in front")]
-    [DataRow("#if X\n        do\n            do\n#endif\n        Foo();\n\n        while (a)\n            ;", DisplayName = "row of while")]
-    [Requirement("FMT-PIPE-024")]
-    [Requirement("FMT-STRUCT-003")]
-    public async Task WhileTargetKeepsItsSemicolonUnbracedBehindAStatementWithAConditionalDirective(string codeInFront)
-    {
-        await AssertFormatsTarget($"class C\n{{\n    void M(bool a)\n    {{\n{codeInFront}\n        while (a) ;\n    }}\n}}",
-                                  $"class C\n{{\n    void M(bool a)\n    {{\n{codeInFront}\n        while (a)\n            ;\n    }}\n}}",
-                                  "        while (a)\n        {\n            ;\n        }",
-                                  root => root.DescendantNodes().OfType<WhileStatementSyntax>().Last());
-    }
-
-    /// <summary>
-    /// Verifies the other side: the <c>;</c> of a <c>while</c> given as target is braced when only an earlier statement has a
-    /// conditional directive in front of it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-024")]
-    [Requirement("FMT-STRUCT-003")]
-    public async Task WhileTargetGetsItsSemicolonBracedBehindAStatementWithoutAConditionalDirective()
-    {
-        await AssertFormatsTarget("class C\n{\n    void M(bool a)\n    {\n#if X\n        Foo();\n#endif\n        Foo();\n        Foo();\n        while (a) ;\n    }\n}",
-                                  "class C\n{\n    void M(bool a)\n    {\n#if X\n        Foo();\n#endif\n        Foo();\n        Foo();\n        while (a)\n        {\n            ;\n        }\n    }\n}",
-                                  "        while (a)\n        {\n            ;\n        }",
-                                  root => root.DescendantNodes().OfType<WhileStatementSyntax>().Single());
-    }
-
-    /// <summary>
     /// Verifies that the body of a loop given as target, which ends in an <c>if</c>, is braced when the only <c>#if</c> behind the
     /// target is nested in a later branch of a group that starts in front of it
     /// </summary>
@@ -209,8 +173,10 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     {
         const string behind = "\n#else\n#if Y\n        Foo();\n#endif\n#endif\n    }\n}";
 
-        await AssertFormatsTarget("class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n            if (a)\n                Foo();" + behind,
-                                  "class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }" + behind,
+        await AssertFormatsTarget("class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n            if (a)\n                Foo();"
+                                  + behind,
+                                  "class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }"
+                                  + behind,
                                   "#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }",
                                   root => root.DescendantNodes().OfType<WhileStatementSyntax>().Single());
     }
