@@ -11,7 +11,8 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests that a node-level entry point places the braces of a member body, a block, or an event's accessor list it is given as
-/// target, whether the declaration that owns it lies inside the formatted node or not (FMT-BREAK-002)
+/// target, whether the declaration that owns it lies inside the formatted node or not (FMT-BREAK-002), and that it braces the
+/// unbraced body of a loop from what stands behind the target in the document (FMT-PIPE-024)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
@@ -158,6 +159,26 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
                                   "static class E\n{\n    extension(int value)\n    {\n        public int D => value;\n    }\n}",
                                   "    extension(int value)\n    {\n        public int D => value;\n    }",
                                   root => root.DescendantNodes().OfType<ExtensionBlockDeclarationSyntax>().Single());
+    }
+
+    /// <summary>
+    /// Verifies that the body of a loop given as target, which ends in an <c>if</c>, is braced when the only <c>#if</c> behind the
+    /// target is nested in a later branch of a group that starts in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-STRUCT-003")]
+    public async Task LoopTargetGetsItsBodyBracedInFrontOfAnIfDirectiveNestedInALaterBranch()
+    {
+        const string behind = "\n#else\n#if Y\n        Foo();\n#endif\n#endif\n    }\n}";
+
+        await AssertFormatsTarget("class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n            if (a)\n                Foo();"
+                                  + behind,
+                                  "class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }"
+                                  + behind,
+                                  "#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }",
+                                  root => root.DescendantNodes().OfType<WhileStatementSyntax>().Single());
     }
 
     #endregion // Tests

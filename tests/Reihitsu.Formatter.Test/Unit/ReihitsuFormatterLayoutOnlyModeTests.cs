@@ -414,6 +414,57 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the unbraced bodies of a loop, a <c>do</c>, and an <c>if</c> inside a part that keeps its code stay as written,
+    /// without braces, while the part moves
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    public async Task UnbracedBodiesInsideAKeptPartStayAsWritten()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 static string Outer(string a, Action b) => a;
+
+                                 static string Use(bool a)
+                                 {
+                                     return Outer("a",
+                                       () =>
+                                         {
+                                             while (a) a = false;
+                                             do a = false; while (a);
+                                             if (a) a = false;
+                                         });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Outer(string a, Action b) => a;
+
+                                    static string Use(bool a)
+                                    {
+                                        return Outer("a",
+                                                     () =>
+                                                       {
+                                                           while (a) a = false;
+                                                           do a = false; while (a);
+                                                           if (a) a = false;
+                                                       });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
     /// Formats the argument list of the invocation of <c>Outer</c> in the layout-only mode, with its arguments as parts, under
     /// LF and CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>

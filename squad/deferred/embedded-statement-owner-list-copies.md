@@ -18,3 +18,4 @@ They agree on `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do`; the
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | embedded-statement-lines | #2383 |
+| 2026-12-30 | brace-embedded-statements | #2546 |
