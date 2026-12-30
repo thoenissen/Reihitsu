@@ -109,50 +109,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 example of a body with a conditional group that starts in the header and ends inside the body
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    public void BodyInWhichAGroupOfTheHeaderEndsStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, int b)
-                                 {
-                                     while (b > (1
-                             #if !X
-                                         + 1)) M(a,
-                             #else
-                                         + 2)) M(!a,
-                             #endif
-                                         b);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, int b)
-                                    {
-                                        while (b > (1
-                                #if !X
-                                                    + 1))
-                                            M(a,
-                                #else
-                                            + 2)) M(!a,
-                                #endif
-                                              b);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies the FMT-BREAK-073 label example: behind a label, the statement keeps the label's line and its body stands one
     /// level deeper than the label, while an empty statement behind a label is the label's statement and stays
     /// </summary>
@@ -630,12 +586,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 example of a body that holds disabled text with a <c>;</c> and of a body that ends in an <c>if</c>
-    /// with disabled text behind it: both stay unbraced and start their own line
+    /// Verifies the FMT-BREAK-073 example of a body that holds a conditional directive and of a body that ends in an <c>if</c>
+    /// with an <c>#if</c> behind it: both stay unbraced and start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    public void BodyNextToDisabledTextStartsItsOwnLine()
+    public void BodyNextToAConditionalDirectiveStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -685,13 +641,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the body of a <c>do</c> that disabled text with a <c>;</c> inside it keeps unbraced starts its own line, and that the
+    /// Verifies that the body of a <c>do</c> that a conditional directive inside it keeps unbraced starts its own line, and that the
     /// <c>while</c> behind it does as well
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
     [Requirement("FMT-BREAK-074")]
-    public void WhileOfADoWhoseBodyHoldsDisabledTextStartsItsOwnLine()
+    public void WhileOfADoWhoseBodyHoldsAConditionalDirectiveStartsItsOwnLine()
     {
         // Arrange
         const string input = """

@@ -713,8 +713,8 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the directive variant of the nested-<c>if</c> example of FMT-STRUCT-026 where the group's code is compiled: no line
-    /// break between the two inserted <c>}</c>, and a line break between the outer one and <c>#if DEBUG</c>
+    /// Verifies the directive variant of the nested-<c>if</c> example of FMT-STRUCT-026: no line break between the two inserted
+    /// <c>}</c>, and a line break between the outer one and the <c>#pragma</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-026")]
@@ -728,14 +728,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                                      if (a)
                                          if (b)
                                              Foo();
-                             #if DEBUG
+                             #pragma warning disable CS0618
                                      Bar();
-                             #endif
                                  }
                              }
                              """;
-
-        var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG");
 
         ForEachLineEnding(input,
                           (output, _, description) =>
@@ -744,21 +741,24 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
 
                               AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
                               AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
-                                                    "#if DEBUG",
+                                                    "#pragma",
                                                     description);
-                              AssertSameTree(output, description, parseOptions);
-                          },
-                          parseOptions);
+                              AssertSameTree(output, description);
+                          });
     }
 
     /// <summary>
-    /// Verifies the same input where the group's code is disabled text: the outer body ends in an <c>if</c> without <c>else</c> and
-    /// stays unbraced (FMT-STRUCT-003), so the line break stands between the inner inserted <c>}</c> and <c>#if DEBUG</c>
+    /// Verifies the <c>#if</c> variant of the same example, whether or not the group's code is compiled: the outer body ends in an
+    /// <c>if</c> without <c>else</c> and stays unbraced (FMT-STRUCT-003), so the line break stands between the inner inserted
+    /// <c>}</c> and <c>#if DEBUG</c>
     /// </summary>
+    /// <param name="symbols">Preprocessor symbols the input is parsed with</param>
     [TestMethod]
+    [DataRow(new string[0], DisplayName = "disabled")]
+    [DataRow(new[] { "DEBUG" }, DisplayName = "compiled")]
     [Requirement("FMT-STRUCT-003")]
     [Requirement("FMT-STRUCT-026")]
-    public void InnerInsertedCloseBraceInFrontOfDisabledTextIsFollowedByALineBreakWhereTheOuterBodyStaysUnbraced()
+    public void InnerInsertedCloseBraceInFrontOfAnIfDirectiveIsFollowedByALineBreakWhereTheOuterBodyStaysUnbraced(string[] symbols)
     {
         const string input = """
                              class C
@@ -774,6 +774,8 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                                  }
                              }
                              """;
+
+        var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
 
         ForEachLineEnding(input,
                           (output, _, description) =>
@@ -788,8 +790,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               AssertLineBreakBefore(GetGap(output, inner.CloseBraceToken, inner.CloseBraceToken.GetNextToken()),
                                                     "#if DEBUG",
                                                     description);
-                              AssertSameTree(output, description);
-                          });
+                              AssertSameTree(output, description, parseOptions);
+                          },
+                          parseOptions);
     }
 
     /// <summary>
