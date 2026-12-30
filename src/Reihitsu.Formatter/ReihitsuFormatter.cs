@@ -628,8 +628,8 @@ public static partial class ReihitsuFormatter
                           RootLineStartColumn = rootLineStartColumn,
                           RootDepthAnchorColumn = ReihitsuFormatterHelpers.ComputeDepthAnchorColumn(targetNode),
                           IsRootFollowedByDisabledText = ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
-                          IsRootFollowedByDisabledTextOfLaterGroup = ControlFlowBraceTransform.IsFollowedByDisabledTextOfLaterGroup(targetNode.GetLastToken(includeZeroWidth: true),
-                                                                                                                                    isRootFollowed: false),
+                          IsRootFollowedByIfDirective = ReihitsuFormatterHelpers.StartsConditionalGroup(targetNode.GetLastToken(includeZeroWidth: true)
+                                                                                                                  .GetNextToken(includeZeroWidth: true)),
                           MaximumLineLength = maximumLineLength
                       };
         var lastTokenAnnotation = new SyntaxAnnotation();
@@ -891,8 +891,8 @@ public static partial class ReihitsuFormatter
                           TargetFirstTokenColumn = targetFirstTokenColumn,
                           RootLineStartColumn = rootLineStartColumn,
                           IsRootFollowedByDisabledText = ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(contextNode),
-                          IsRootFollowedByDisabledTextOfLaterGroup = ControlFlowBraceTransform.IsFollowedByDisabledTextOfLaterGroup(contextNode.GetLastToken(includeZeroWidth: true),
-                                                                                                                                    isRootFollowed: false),
+                          IsRootFollowedByIfDirective = ReihitsuFormatterHelpers.StartsConditionalGroup(contextNode.GetLastToken(includeZeroWidth: true)
+                                                                                                                   .GetNextToken(includeZeroWidth: true)),
                           MaximumLineLength = maximumLineLength
                       };
         var originalFirstToken = targetNode.GetFirstToken();

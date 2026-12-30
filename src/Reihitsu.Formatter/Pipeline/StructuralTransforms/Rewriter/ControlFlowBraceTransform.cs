@@ -9,6 +9,7 @@ using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -49,68 +50,6 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     #endregion // Constructor
 
     #region Methods
-
-    /// <summary>
-    /// Determines whether disabled text of a conditional group that starts behind a token stands there, with no code outside such
-    /// groups in between. Disabled text in a later branch of a group that starts in front of the token does not count, because no
-    /// build holds both. Where a node-level root ends first, the given fact about its document decides, and a group still open there
-    /// counts, because its later branches lie outside the root
-    /// </summary>
-    /// <param name="lastToken">The last token of the code whose surroundings are read</param>
-    /// <param name="isRootFollowed">What this method gives for the last token of the tree's root in its document</param>
-    /// <returns><see langword="true"/> if such disabled text stands behind the token; otherwise, <see langword="false"/></returns>
-    public static bool IsFollowedByDisabledTextOfLaterGroup(SyntaxToken lastToken, bool isRootFollowed)
-    {
-        var root = lastToken.SyntaxTree.GetRoot();
-        var openGroups = 0;
-        var isInOtherBranch = false;
-
-        // One enumeration keeps the cost linear in the tokens read; asking each token for the next one searches its siblings again
-        foreach (var token in root.DescendantTokens(TextSpan.FromBounds(lastToken.FullSpan.End, root.FullSpan.End)))
-        {
-            foreach (var trivia in token.LeadingTrivia)
-            {
-                switch (trivia.Kind())
-                {
-                    case SyntaxKind.IfDirectiveTrivia:
-                        {
-                            openGroups++;
-                        }
-                        break;
-
-                    case SyntaxKind.ElifDirectiveTrivia or SyntaxKind.ElseDirectiveTrivia when openGroups == 0:
-                        {
-                            isInOtherBranch = true;
-                        }
-                        break;
-
-                    case SyntaxKind.EndIfDirectiveTrivia when openGroups == 0:
-                        {
-                            isInOtherBranch = false;
-                        }
-                        break;
-
-                    case SyntaxKind.EndIfDirectiveTrivia:
-                        {
-                            openGroups--;
-                        }
-                        break;
-
-                    case SyntaxKind.DisabledTextTrivia when isInOtherBranch == false:
-                        {
-                            return true;
-                        }
-                }
-            }
-
-            if (openGroups == 0)
-            {
-                return false;
-            }
-        }
-
-        return isRootFollowed || openGroups > 0;
-    }
 
     /// <summary>
     /// Wraps a statement in a block. The block's braces carry only the separators the text needs to parse
@@ -197,41 +136,57 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Determines whether a body holds disabled text that can end it in front of its last token in another build: every
-    /// statement ends with a semicolon or a closing brace, so the text counts when it contains one of the two characters and
-    /// stands outside every pair of braces inside the body. What the text means is not read (FMT-STRUCT-003)
+    /// Determines whether a <c>while (…) ;</c> can be the footer of a <c>do</c> in another build, because a conditional directive
+    /// stands directly in front of it or in the statement in front of it. Where that statement is a <c>while (…) ;</c> as well, it
+    /// can be the footer of a nested <c>do</c>, so the statement in front of it is read too (FMT-STRUCT-003)
     /// </summary>
-    /// <param name="body">The body of the original tree, with no disabled text in front of its first token</param>
-    /// <returns><see langword="true"/> if the body holds such disabled text; otherwise, <see langword="false"/></returns>
-    private static bool ContainsDisabledTextThatCanEndIt(StatementSyntax body)
+    /// <param name="whileStatement">The statement of the original tree, whose body is an empty statement and holds no conditional directive, like its header</param>
+    /// <returns><see langword="true"/> if such a directive stands there; otherwise, <see langword="false"/></returns>
+    private static bool CanBeFooterOfDo(WhileStatementSyntax whileStatement)
     {
-        if (body.ContainsDirectives == false)
-        {
-            return false;
-        }
+        StatementSyntax statement = whileStatement;
 
-        var openBraces = 0;
-
-        foreach (var token in body.DescendantTokens())
+        while (statement != null)
         {
-            if (openBraces == 0
-                && token.LeadingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                                                            && trivia.ToString().IndexOfAny([';', '}']) >= 0))
+            if (ContainsConditionalDirective(statement, statement.FullSpan))
             {
                 return true;
             }
 
-            if (token.IsKind(SyntaxKind.OpenBraceToken))
-            {
-                openBraces++;
-            }
-            else if (token.IsKind(SyntaxKind.CloseBraceToken))
-            {
-                openBraces--;
-            }
+            statement = statement is WhileStatementSyntax { Statement: EmptyStatementSyntax }
+                            ? GetStatementInFront(statement)
+                            : null;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Gets the outermost statement that ends with the token in front of another statement
+    /// </summary>
+    /// <param name="statement">The statement of the original tree</param>
+    /// <returns>The statement in front, or <see langword="null"/> when none ends there</returns>
+    private static StatementSyntax GetStatementInFront(StatementSyntax statement)
+    {
+        var previousToken = statement.GetFirstToken().GetPreviousToken();
+
+        return previousToken.Parent
+                            ?.AncestorsAndSelf()
+                            .TakeWhile(node => node.Span.End == previousToken.Span.End)
+                            .OfType<StatementSyntax>()
+                            .LastOrDefault();
+    }
+
+    /// <summary>
+    /// Determines whether a conditional directive stands in a span of a node. A node without any directive is not searched
+    /// </summary>
+    /// <param name="node">The node of the original tree</param>
+    /// <param name="span">The span of the node to search</param>
+    /// <returns><see langword="true"/> if the span holds a conditional directive; otherwise, <see langword="false"/></returns>
+    private static bool ContainsConditionalDirective(SyntaxNode node, TextSpan span)
+    {
+        return node.ContainsDirectives
+               && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(node, span);
     }
 
     /// <summary>
@@ -255,10 +210,11 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
-    /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
-    /// lie wholly inside the statement would leave one of the braces in one branch only, so such a statement
-    /// stays unbraced as well. So does a statement that disabled text can end earlier or continue behind its end, because the
-    /// braces would change what belongs to it in the build that compiles that text (FMT-STRUCT-003)
+    /// such a statement stays unbraced. A conditional directive marks a place where another build has other code, so the
+    /// statement also stays unbraced where the braces could change that build: behind a header with such a directive, with one
+    /// inside the statement, in front of an <c>#if</c> when the statement ends in one that code there can continue, and as the
+    /// <c>;</c> of a <c>while</c> that can be the footer of a <c>do</c>. What a conditional group contains is not read
+    /// (FMT-STRUCT-003)
     /// </summary>
     /// <param name="statement">The body of the original tree</param>
     /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
@@ -268,10 +224,27 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
                && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false
-               && ContainsDisabledTextThatCanEndIt(statement) == false
-               && (IsFollowedByDisabledTextOfLaterGroup(statement.GetLastToken(), _context.IsRootFollowedByDisabledTextOfLaterGroup) == false
-                   || EndsInContinuableStatement(statement) == false);
+               && ContainsConditionalDirective(statement.Parent,
+                                               TextSpan.FromBounds(statement.Parent.GetFirstToken().Span.End, statement.Span.End)) == false
+               && (IsFollowedByIfDirective(statement) == false || EndsInContinuableStatement(statement) == false)
+               && (statement is not EmptyStatementSyntax
+                   || statement.Parent is not WhileStatementSyntax whileStatement
+                   || CanBeFooterOfDo(whileStatement) == false);
+    }
+
+    /// <summary>
+    /// Determines whether an <c>#if</c> stands directly behind a body. Where the tree's root ends with the body, the fact about
+    /// its document decides
+    /// </summary>
+    /// <param name="body">The body of the original tree</param>
+    /// <returns><see langword="true"/> if an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
+    private bool IsFollowedByIfDirective(StatementSyntax body)
+    {
+        var nextToken = body.GetLastToken().GetNextToken(includeZeroWidth: true);
+
+        return nextToken.IsKind(SyntaxKind.None)
+                   ? _context.IsRootFollowedByIfDirective
+                   : ReihitsuFormatterHelpers.StartsConditionalGroup(nextToken);
     }
 
     /// <summary>

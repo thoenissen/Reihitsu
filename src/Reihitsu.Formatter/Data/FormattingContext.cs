@@ -181,14 +181,13 @@ internal record FormattingContext
     public bool IsRootFollowedByDisabledText { get; init; }
 
     /// <summary>
-    /// Whether disabled text of a conditional group that starts behind the formatting root stands, in the document, behind the
-    /// root's last token with no code outside such groups in between. The brace transform reads it for an unbraced body at the end
-    /// of the root, so such a body is decided as in the whole document (FMT-STRUCT-003). It differs from
-    /// <see cref="IsRootFollowedByDisabledText"/>: a later branch of a group that starts in front of the root does not count, and
-    /// a branch behind compiled code of the group does. The same entry points supply it; every other one leaves it at
-    /// <see langword="false"/>
+    /// Whether an <c>#if</c> stands, in the document, between the formatting root's last token and the next token. The brace
+    /// transform reads it for an unbraced body at the end of the root, so such a body is decided as in the whole document
+    /// (FMT-STRUCT-003). It differs from <see cref="IsRootFollowedByDisabledText"/>: a later branch of a group that starts in
+    /// front of the root does not count, and an <c>#if</c> whose code is compiled does. The same entry points supply it; every
+    /// other one leaves it at <see langword="false"/>
     /// </summary>
-    public bool IsRootFollowedByDisabledTextOfLaterGroup { get; init; }
+    public bool IsRootFollowedByIfDirective { get; init; }
 
     /// <summary>
     /// The parts of the target that keep their code in the layout-only mode of
