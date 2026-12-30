@@ -45,4 +45,4 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 
 ## State
 
-Last step finished: skeptic (03-skeptic.md). Waiting for the maintainer's answers to the second batch: questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.md, labels as there. Next: fresh spec author for the amendment (answers, decisions 3 to 5, and the change doc's *Why*), then the test implementer.
+Second batch: the maintainer answered "2A, 3A, 4: they should all be reported; the formatter may have to be adjusted". The batch had no question 4, and 3A does not report all, so the numbering is unclear (most likely shifted by one: page text A, namespace and top-level statement A, empty statement B with a formatter change). Asked back to confirm that reading, together with the formatter's scope behind an empty statement: A = every statement or type behind an empty statement starts its line (recommended), B = only a declaration with an attribute list. Waiting. Next: record the answers, then a fresh spec author for the amendment (answers, decisions 3 to 5, the change doc's *Why*, FMT-BREAK-006/007/035 and SHARED-DIAG-010 where the answer reaches them).
