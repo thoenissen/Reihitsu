@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,13 +7,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
-using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -28,7 +24,8 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider : ReihitsuCode
     #region Methods
 
     /// <summary>
-    /// Applying code fix by delegating the layout to the shared formatter
+    /// Applying code fix by delegating the layout to the shared formatter, with the arguments as the parts that
+    /// keep their own code (RH5101-003, SHARED-FIX-013)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="argumentList">Argument list with diagnostics</param>
@@ -38,20 +35,10 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider : ReihitsuCode
     {
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
                                                                            argumentList,
-                                                                           GetParts,
+                                                                           ConstructPartsCodeFixUtilities.GetArgumentParts,
                                                                            keepsLinesAboveParts: true,
                                                                            cancellationToken)
                                                    .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Gets the parts of the argument list, its arguments (RH5101-003, SHARED-FIX-013)
-    /// </summary>
-    /// <param name="argumentList">The construct</param>
-    /// <returns>The spans of the parts</returns>
-    private static IEnumerable<TextSpan> GetParts(SyntaxNode argumentList)
-    {
-        return ((ArgumentListSyntax)argumentList).Arguments.Select(static argument => argument.Span);
     }
 
     #endregion // Methods
@@ -86,13 +73,8 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider : ReihitsuCode
                 var node = root.FindNode(diagnostic.Location.SourceSpan);
                 var argumentList = node.FirstAncestorOrSelf<ArgumentListSyntax>();
 
-                // The trailing side is released because the shared formatter restores the last token's trailing
-                // trivia unconditionally, so a comment behind the closing parenthesis is never crossed. The leading
-                // side stays guarded because that same entry point restores the first token's leading trivia only
-                // when the token does not start a line.
                 if (argumentList != null
-                    && SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(argumentList) == false
-                    && ReihitsuFormatter.FindUnsupportedSyntax(argumentList) == null)
+                    && ConstructPartsCodeFixUtilities.MayLayOutArgumentList(argumentList))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5101Title,
                                                               cancellationToken => ApplyCodeFixAsync(context.Document,

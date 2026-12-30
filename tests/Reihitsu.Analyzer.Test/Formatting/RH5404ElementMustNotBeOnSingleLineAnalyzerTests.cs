@@ -3183,6 +3183,112 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies the RH5404-003 example: behind a field that does not keep its code, the fix writes the blank line formatting the
+    /// document writes in front of a field of another accessibility, and none between two fields that keep their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task FixSeparatesFieldsOfTwoAccessibilitiesBehindAFieldThatDoesNotKeepItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:H|} { public int[] A = {
+                                    1,
+                                  2
+                                }; private int _b;
+                                  private int  _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 class H
+                                 {
+                                     public int[] A = {
+                                                          1,
+                                                          2
+                                                      };
+
+                                     private int _b;
+                                     private int  _c;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix separates two fields of different accessibility in a nested type that does not keep its code, while two
+    /// fields of the reported type that keep their code get no blank line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task FixSeparatesFieldsOfTwoAccessibilitiesInALaidOutNestedType(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:Outer|} { public int A; private int  _b; class {|RH5404:Inner|} { public int[] A = {
+                                    1,
+                                  2
+                                }; private int _b; }; private int _d; }
+                                """;
+        const string fixedData = """
+                                 class Outer
+                                 {
+                                     public int A;
+                                     private int  _b;
+
+                                     class Inner
+                                     {
+                                         public int[] A = {
+                                                              1,
+                                                              2
+                                                          };
+
+                                         private int _b;
+                                     }
+
+                                     private int _d;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix inserts no blank line between two fields of different accessibility that both keep their code. The
+    /// document ends with a line break, so the line ending the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task FixInsertsNoBlankLineBetweenFieldsOfTwoAccessibilitiesThatKeepTheirCode(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { public int A; private int  _b; private int  _c; }
+
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     public int A;
+                                     private int  _b;
+                                     private int  _c;
+                                 }
+
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a line break formatting would join inside a member is joined, and that the rest of the member keeps its code
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>

@@ -647,6 +647,40 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
+    /// Verifies that the fix inserts no blank line in front of a field of another accessibility behind the declaration, on its
+    /// line or on the next one
+    /// </summary>
+    /// <param name="gap">The text between the declaration and the field behind it</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" ", "\n", DisplayName = "one line, LF")]
+    [DataRow(" ", "\r\n", DisplayName = "one line, CRLF")]
+    [DataRow("\n    ", "\n", DisplayName = "next line, LF")]
+    [DataRow("\n    ", "\r\n", DisplayName = "next line, CRLF")]
+    [Requirement("RH7101-004")]
+    public async Task FixInsertsNoBlankLineInFrontOfAFieldOfAnotherAccessibility(string gap, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           public int A, {|RH7101:B|};{{gap}}private int _c;
+                       }
+                       """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A;
+                                       public int B;
+                                       private int _c;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a method in front of the declaration on its line keeps its own layout, and the first field starts
     /// the next line
     /// </summary>

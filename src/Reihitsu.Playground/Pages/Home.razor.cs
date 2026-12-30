@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Threading.Tasks;
 
-using Microsoft.AspNetCore.Components;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-using Microsoft.Extensions.DependencyInjection;
 
 using Reihitsu.Formatter;
 
@@ -76,52 +71,16 @@ public partial class Home
     private bool _isOutputScored;
 
     /// <summary>
-    /// Whether the output holds a member to score, as far as the code tells without the type information (PLAY-023)
-    /// </summary>
-    private bool _hasMemberToScore;
-
-    /// <summary>
     /// The cognitive complexity of the output; <see langword="null"/> while it is not counted
     /// </summary>
     private PlaygroundComplexity _complexity;
-
-    /// <summary>
-    /// The .NET type information; <see langword="null"/> until it is downloaded (PLAY-023)
-    /// </summary>
-    private IReadOnlyList<MetadataReference> _typeInformation;
-
-    /// <summary>
-    /// Whether the type information is being downloaded
-    /// </summary>
-    private bool _isDownloading;
-
-    /// <summary>
-    /// Whether the last download of the type information failed
-    /// </summary>
-    private bool _hasDownloadFailed;
 
     /// <summary>
     /// Whether the cognitive complexity is being counted
     /// </summary>
     private bool _isCounting;
 
-    /// <summary>
-    /// Whether a count was finished before, so that the next one is short and the page waits for it with its rendering
-    /// </summary>
-    private bool _hasCounted;
-
     #endregion // Fields
-
-    #region Properties
-
-    /// <summary>
-    /// The services of the page. The client for the type information is taken from them only for the download, so the page
-    /// formats without it
-    /// </summary>
-    [Inject]
-    private IServiceProvider Services { get; set; }
-
-    #endregion // Properties
 
     #region Methods
 
@@ -173,7 +132,6 @@ public partial class Home
 
         _outputHighlighting = PlaygroundHighlighter.Highlight(result.Text, []);
         _isOutputScored = errors.Count == 0 && result.IsGenerated == false;
-        _hasMemberToScore = PlaygroundComplexityCounter.HasMemberToScore(_outputHighlighting.Tree);
         _complexity = null;
 
         if (result.Formatted)
@@ -223,42 +181,6 @@ public partial class Home
     }
 
     /// <summary>
-    /// Shows the cognitive complexity of the output after the checkbox was ticked. The first tick, and a tick after a failed
-    /// download, downloads the type information (PLAY-023)
-    /// </summary>
-    /// <returns>A task that completes when the notes are there or the download failed</returns>
-    private async Task OnComplexityToggled()
-    {
-        _hasDownloadFailed = false;
-
-        if (_isComplexityShown == false
-            || _isDownloading)
-        {
-            return;
-        }
-
-        if (_typeInformation == null)
-        {
-            _isDownloading = true;
-
-            try
-            {
-                _typeInformation = await PlaygroundTypeInformation.DownloadAsync(Services.GetRequiredService<HttpClient>());
-            }
-            catch (Exception exception) when (exception is HttpRequestException or InvalidDataException or OperationCanceledException)
-            {
-                _hasDownloadFailed = true;
-            }
-            finally
-            {
-                _isDownloading = false;
-            }
-        }
-
-        await CountComplexity();
-    }
-
-    /// <summary>
     /// Counts the cognitive complexity of the output when the page shows it and has not counted it yet, and again when
     /// another output replaces it meanwhile. A call during a count leaves the new output to that count
     /// </summary>
@@ -275,18 +197,15 @@ public partial class Home
         try
         {
             while (_isComplexityShown
-                   && _typeInformation != null
                    && _isOutputScored
-                   && _hasMemberToScore
                    && _complexity == null)
             {
                 var output = _outputHighlighting;
-                var complexity = await PlaygroundComplexityCounter.CountAsync(output.Tree, _typeInformation);
+                var complexity = await PlaygroundComplexityCounter.CountAsync(output.Tree);
 
                 if (ReferenceEquals(output, _outputHighlighting))
                 {
                     _complexity = complexity;
-                    _hasCounted = true;
                 }
             }
         }
@@ -297,34 +216,14 @@ public partial class Home
     }
 
     /// <summary>
-    /// Gets the line about the cognitive complexity: why the output has no notes, or that a total can differ (PLAY-021,
-    /// PLAY-023, PLAY-024)
+    /// Gets the line about the cognitive complexity, which says why code that RH2009 would score has no notes (PLAY-021)
     /// </summary>
     /// <returns>The line, or <see langword="null"/> when there is nothing to say</returns>
     private string GetComplexityLine()
     {
-        if (_isComplexityShown == false
-            || _isOutputScored == false)
-        {
-            return null;
-        }
-
-        if (_hasMemberToScore == false
-            || _complexity?.Rows.Count == 0)
-        {
-            return "This code has no member that RH2009 scores.";
-        }
-
-        if (_complexity != null)
-        {
-            return _complexity.CanDiffer
-                       ? "Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project."
-                       : null;
-        }
-
-        return _hasDownloadFailed
-                   ? "The .NET type information could not be loaded, so the complexity is not shown."
-                   : "Loading .NET type information…";
+        return _isComplexityShown && _complexity?.Rows.Count == 0
+                   ? "This code has no member that RH2009 scores."
+                   : null;
     }
 
     /// <summary>
@@ -391,10 +290,8 @@ public partial class Home
     /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        // The notes appear together with the output they belong to, so the page keeps what it shows while it counts. Before
-        // the first count, which takes longer, it shows the line that says why there are no notes yet
+        // The notes appear together with the output they belong to, so the page keeps what it shows while it counts
         if (_isCounting
-            && _hasCounted
             && _isComplexityShown)
         {
             return false;
