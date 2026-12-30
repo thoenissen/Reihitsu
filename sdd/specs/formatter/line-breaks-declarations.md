@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
-| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-UNSUP-026, FMT-USING-003, FMT-USING-013, RH5110-001, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-012, FMT-BLANK-021, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-UNSUP-026, FMT-USING-003, FMT-USING-013, RH5110-001, SHARED-BLANK-008 |
 
 This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, the base list behind a primary constructor, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -18,7 +18,7 @@ This spec covers the line breaks of declarations: one member per line, one enum 
 
 ### FMT-BREAK-007 — One member per line
 
-Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line. An empty top-level statement (`;`) and the top-level statement next to it are left as FMT-BREAK-006 states.
+Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line. An empty top-level statement (`;`) and the top-level statement behind it are laid out as FMT-BREAK-006 states. A type, a delegate, or a namespace behind an empty top-level statement is no statement and MUST start its own line like every other member, and the blank-line phase puts the blank line above it (FMT-BLANK-021).
 
 Why: As with statements, a member that shares a line with another is easily overlooked when reading or reviewing a type.
 
@@ -49,6 +49,25 @@ class C
     void N()
     {
     }
+}
+```
+
+Example — a type behind an empty top-level statement; the empty statement stays behind the statement in front of it (FMT-BREAK-006):
+
+```csharp
+using System;
+
+Console.WriteLine("a"); ; class C { int _a; }
+```
+
+```csharp
+using System;
+
+Console.WriteLine("a");;
+
+class C
+{
+    int _a;
 }
 ```
 

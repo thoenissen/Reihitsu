@@ -1,31 +1,29 @@
-# The own-line attribute rules report a list behind code on its line
+# The own-line attribute rules report a list behind code on its line, and code behind an empty statement starts its own line
 
 | | |
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | SHARED-ATTR-005, SHARED-ATTR-024, SHARED-ATTR-026, SHARED-ATTR-031, SHARED-ATTR-032 and, of RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525, RH5527, and RH5530, the requirement on what is reported (`-001`) and the one on what the fix writes (RH5513-004, RH5530-004, otherwise `-003`) (changed); RH5513-005, RH5527-004 (changed); SHARED-ATTR-033 (added); clarified: SHARED-ATTR-008, SHARED-ATTR-029, FMT-BREAK-027, FMT-BREAK-069 |
+| Affected requirements | SHARED-ATTR-005, SHARED-ATTR-024, SHARED-ATTR-026, SHARED-ATTR-031, SHARED-ATTR-032 and, of RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525, RH5527, and RH5530, the requirement on what is reported (`-001`) and the one on what the fix writes (RH5513-004, RH5530-004, otherwise `-003`) (changed); RH5513-005, RH5527-004 (changed); FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-035, SHARED-DIAG-010 (changed); SHARED-ATTR-033 (added); clarified: SHARED-ATTR-008, SHARED-ATTR-029, SHARED-FIX-007, FMT-BREAK-027, FMT-BREAK-069, FMT-SPACE-042, RH5103-001, RH5103-004 |
 | Depends on | [RH5114, RH5501, and RH5503 report a header element behind another one on its line](header-element-diagnostics.md) |
 
 ## What
 
-The twelve rules that require the attribute list of a declaration on its own line — RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525, RH5527, and RH5530 — compared the list only with the code behind it. They now also report the first list of a declaration that shares its line with the code in front of it:
-
-- behind the element in front: a using or extern alias directive, the head of a file-scoped namespace, a type, a member, an accessor, or an enum member with its comma;
-- behind the opening brace of a type, an enum, an extension block, an accessor list, or a block;
-- for a local function, behind a statement and behind a `case` or `default` label.
+The twelve rules that require the attribute list of a declaration on its own line — RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525, RH5527, and RH5530 — compared the list only with the code behind it. They now also report the first list of a declaration that shares its line with the code in front of it, whatever that code is: a directive, a namespace's head, brace, or end, a type, a member, an accessor, an enum member with its comma, an opening brace, a statement, an empty statement (`;`) included, or a `case` or `default` label. The list of a local function behind a `goto` label and the lists of an auto-property on one line are not reported.
 
 The fix starts the list on its own line, at the indentation of its declaration, and where the declaration shares the line of the list as well, starts it on the next line in the same application.
 
 As for RH5501 and RH5503, a comment between the code in front and the list does not hide the diagnostic, and the fix is withheld until the comment is moved (SHARED-FIX-017).
 
-Inside an initializer or an anonymous object, the list is reported, and no fix is offered (SHARED-ATTR-033).
+Inside an initializer or an anonymous object, the list is reported, and no fix is offered for any list of a declaration that stands behind code on its line (SHARED-ATTR-033).
 
-The formatter's output does not change. RH5523, which asks for the attribute list of a parameter on the parameter's line, does not change.
+The formatter now starts a new line behind an empty statement: in a block, in a switch section, and in top-level code, there also for a type, a delegate, and a namespace. An empty statement behind another statement stays on that statement's line, as before. The formatter thus no longer keeps a line on which RH5103 reports a statement behind an empty one, so RH5103 is no exception of SHARED-DIAG-010 any more; what RH5103 reports and fixes does not change.
+
+RH5523, which asks for the attribute list of a parameter on the parameter's line, does not change.
 
 ## Why
 
-The rules ask for a line of the list's own, and a list behind other code does not have one. The formatter already starts every such list on its own line (FMT-BREAK-027), so the silence was the rules' own gap ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). RH5501 and RH5503 already compare both sides, and the maintainer asked for the same in the other rules. The issue is thoenissen/Reihitsu#2542.
+The rules ask for a line of the list's own, and a list behind other code does not have one. The formatter already starts every such list on its own line (FMT-BREAK-027), except behind an empty statement, so the silence was the rules' own gap ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). Behind an empty statement, the formatter left whatever followed on the line. The maintainer wants the list reported there too, so the formatter has to write what the rules ask for (SHARED-DIAG-010). RH5501 and RH5503 already compare both sides, and the maintainer asked for the same in the other rules. The issue is thoenissen/Reihitsu#2542.
 
 ## Visible output changes
 
@@ -242,7 +240,201 @@ class C
 
 RH5527 gives the same outputs for a `return:` list.
 
-### 4. The fix for a list that shares its line on both sides
+### 4. A list behind a namespace's brace and behind a top-level statement is reported
+
+```csharp
+// input
+namespace N { [A]
+    class C
+    {
+    }
+}
+
+namespace M
+{
+} [A]
+class D
+{
+}
+```
+
+```csharp
+// input: another file
+int i = 0;
+i++; [A]
+class C
+{
+}
+```
+
+Before: not reported.
+
+```csharp
+// after: reported
+namespace N { {|RH5505:[A]|}
+    class C
+    {
+    }
+}
+
+namespace M
+{
+} {|RH5505:[A]|}
+class D
+{
+}
+```
+
+```csharp
+// after: reported
+int i = 0;
+i++; {|RH5505:[A]|}
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+namespace N {
+    [A]
+    class C
+    {
+    }
+}
+
+namespace M
+{
+}
+[A]
+class D
+{
+}
+```
+
+```csharp
+// after: the code fix
+int i = 0;
+i++;
+[A]
+class C
+{
+}
+```
+
+### 5. A list behind an empty statement is reported
+
+```csharp
+// input
+class C
+{
+    void M(int i)
+    {
+        ; [A]
+        void L()
+        {
+        }
+
+        i++; ; [A]
+        void N()
+        {
+        }
+
+        while (i > 9) ; [A]
+        void O()
+        {
+        }
+
+        switch (i)
+        {
+            case 1: ; [A]
+                void P()
+                {
+                }
+
+                break;
+        }
+    }
+}
+```
+
+Before: not reported by the attribute rules.
+
+```csharp
+// after: reported
+class C
+{
+    void M(int i)
+    {
+        ; {|RH5513:[A]|}
+        void L()
+        {
+        }
+
+        i++; ; {|RH5513:[A]|}
+        void N()
+        {
+        }
+
+        while (i > 9) ; {|RH5513:[A]|}
+        void O()
+        {
+        }
+
+        switch (i)
+        {
+            case 1: ; {|RH5513:[A]|}
+                void P()
+                {
+                }
+
+                break;
+        }
+    }
+}
+```
+
+```csharp
+// after: the code fix, applied to every diagnostic
+class C
+{
+    void M(int i)
+    {
+        ;
+        [A]
+        void L()
+        {
+        }
+
+        i++; ;
+        [A]
+        void N()
+        {
+        }
+
+        while (i > 9) ;
+        [A]
+        void O()
+        {
+        }
+
+        switch (i)
+        {
+            case 1: ;
+                [A]
+                void P()
+                {
+                }
+
+                break;
+        }
+    }
+}
+```
+
+The same holds in top-level code, there also in front of a type: `; [A]` above `class C` is reported by RH5505.
+
+### 6. The fix for a list that shares its line on both sides
 
 Before and after, each list is reported once.
 
@@ -254,6 +446,11 @@ enum E
 }
 
 class F { [A] int _b; }
+
+namespace N { [A] class G
+    {
+    }
+}
 ```
 
 ```csharp
@@ -266,6 +463,12 @@ enum E
 
 class F { [A]
     int _b; }
+
+namespace N { [A]
+    class G
+    {
+    }
+}
 ```
 
 ```csharp
@@ -280,9 +483,18 @@ enum E
 class F {
     [A]
     int _b; }
+
+namespace N {
+    [A]
+    class G
+    {
+    }
+}
 ```
 
-### 5. A comment on the line
+Behind an empty statement, `; [A] void P()` gave `; [A]` above `void P()` and now gives `;`, `[A]`, and `void P()`, each on its own line.
+
+### 7. A comment on the line
 
 ```csharp
 // input
@@ -323,7 +535,7 @@ enum E
 
 Where a list behind an opening brace, an enum member's comma, an accessor, a statement, or a `case` label spans lines, has its declaration behind its closing bracket, and shares the line of its opening bracket with a comment, the fix is no longer offered, because it would now split the comment's line.
 
-### 6. No fix inside an initializer
+### 8. No fix inside an initializer
 
 ```csharp
 // input
@@ -360,7 +572,261 @@ class C
 
 After: no code fix is offered. With the declaration on the next line, the list was not reported before; it is now reported, without a fix.
 
-### 7. The rule pages
+The fix is also withheld for a second list of such a declaration and behind a `goto` label:
+
+```csharp
+// input
+class C
+{
+    System.Action[] _a =
+    {
+        () =>
+        { [A]
+          [B] void L()
+            {
+            }
+        },
+        () =>
+        {
+            goto x;
+            x: [A] void L()
+            {
+            }
+        }
+    };
+}
+```
+
+Before, RH5513 reported `[B]` and the list behind `x:`; after, it also reports the first `[A]`.
+
+```csharp
+// before: the code fix
+class C
+{
+    System.Action[] _a =
+    {
+        () =>
+        { [A]
+          [B]
+          void L()
+            {
+            }
+        },
+        () =>
+        {
+            goto x;
+            x: [A]
+               void L()
+            {
+            }
+        }
+    };
+}
+```
+
+After: no code fix is offered.
+
+### 9. The formatter starts a new line behind an empty statement
+
+```csharp
+// input
+class C
+{
+    void M(int i)
+    {
+        ; [A]
+        void L()
+        {
+        }
+
+        ; void Q()
+        {
+        }
+
+        ; i++;
+        i++; ;
+        i++; ; i--;
+        ; /* c */ i++;
+        ; { if (i == 1) { i--; } }
+
+        switch (i)
+        {
+            case 1: ; break;
+        }
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    void M(int i)
+    {
+        ; [A]
+        void L()
+        {
+        }
+
+        ; void Q()
+        {
+        }
+
+        ; i++;
+        i++;;
+        i++;; i--;
+        ; /* c */ i++;
+        ; {
+            if (i == 1)
+            {
+                i--;
+            }
+        }
+
+        switch (i)
+        {
+            case 1: ; break;
+        }
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    void M(int i)
+    {
+        ;
+        [A]
+        void L()
+        {
+        }
+
+        ;
+        void Q()
+        {
+        }
+
+        ;
+        i++;
+        i++;;
+        i++;;
+        i--;
+        ; /* c */
+        i++;
+        ;
+        {
+            if (i == 1)
+            {
+                i--;
+            }
+        }
+
+        switch (i)
+        {
+            case 1: ;
+                break;
+        }
+    }
+}
+```
+
+The `{` of a block behind an empty statement started its own line before only for some contents, and for others only in a second run; it now always does.
+
+A type, a delegate, or a namespace behind an empty top-level statement also gets the blank line that every declaration behind the top-level statements gets (FMT-BLANK-021):
+
+```csharp
+// input
+using System;
+
+Console.WriteLine("a"); ; class C { int _a; }
+```
+
+```csharp
+// before
+using System;
+
+Console.WriteLine("a");; class C
+{
+    int _a;
+}
+```
+
+```csharp
+// after
+using System;
+
+Console.WriteLine("a");;
+
+class C
+{
+    int _a;
+}
+```
+
+Unchanged: a pair for which a requirement of FMT-BLANK asks for a blank line, such as `; return 1;`, was already split, and the empty first statement of a switch section stays on the label's line (FMT-BREAK-035).
+
+### 10. The code fixes that format code around an empty statement
+
+Every code fix that lays out a node through the formatter writes the new line for each empty statement between the tokens it lays out. The fixes of RH5417 and RH5403 lay out the statements of a body:
+
+```csharp
+// input
+class C
+{
+    void M(int i) { ; i++; }
+
+    void N(int i)
+    {
+        if (i > 0) { ; i++; }
+    }
+}
+```
+
+```csharp
+// before: the code fixes
+class C
+{
+    void M(int i)
+    {
+        ; i++;
+    }
+
+    void N(int i)
+    {
+        if (i > 0)
+        {
+            ; i++;
+        }
+    }
+}
+```
+
+```csharp
+// after: the code fixes
+class C
+{
+    void M(int i)
+    {
+        ;
+        i++;
+    }
+
+    void N(int i)
+    {
+        if (i > 0)
+        {
+            ;
+            i++;
+        }
+    }
+}
+```
+
+A fix that keeps the code inside a construct as written, such as that of RH5404 for the members of a type, keeps the line there.
+
+### 11. The rule pages
 
 *How to fix it* on the pages of the twelve rules names both sides of the list. RH5505, before:
 
@@ -378,23 +844,51 @@ The other eleven pages differ only in what moves: "the struct declaration", "the
 
 ## Decisions
 
-The maintainer answered three output questions, each with its recommended option.
+The maintainer answered three output questions with their recommended option, and then four more; the answer to the one about the empty statement departs from the recommendation.
 
 ### A list behind the element in front of it is reported (maintainer, question 1)
 
-The outputs of visible output change 1, and of change 4 for the enum member.
+The outputs of visible output change 1, and of change 6 for the enum member. A directive in front of a top-level local function counts as well.
 
 ### The first list behind an opening brace is reported (maintainer, question 2)
 
-The outputs of visible output change 2, and of change 4 for the type on one line. The question of where the brace belongs stays with the rules that report it, such as RH5404: the fix moves the list and leaves the brace.
+The outputs of visible output change 2, and of change 6 for the type on one line. The question of where the brace belongs stays with the rules that report it, such as RH5404: the fix moves the list and leaves the brace.
 
 ### The list of a local function is reported behind a statement and a `case` label (maintainer, question 3)
 
 The outputs of visible output change 3. A local function behind a statement gets two diagnostics, RH5103 and that of the attribute rule, because the attribute rule must not depend on RH5103 being turned on.
 
+### A list behind a namespace's brace and a top-level statement is reported (maintainer)
+
+The outputs of visible output change 4, and of change 6 for the namespace on one line. Every place in front of a declaration then gets the same answer.
+
+### A list behind an empty statement is reported, and the formatter follows (maintainer)
+
+The outputs of visible output change 5. The recommendation was to leave these lists unreported, because the formatter kept them on the line. The maintainer decided that all these lists are reported and that the formatter is adjusted. The list behind a `goto` label stays unreported.
+
+### Everything behind an empty statement starts its own line (maintainer)
+
+The outputs of visible output change 9, in a block, in a switch section, and in top-level code, there also for a type. An empty statement behind another statement stays on that statement's line, as in `i++;;`. The answer covers every statement and every declaration behind the `;`, not only one with an attribute list, so the changed code-fix results of change 10 follow from it. The line break itself carries no blank line; where an unchanged requirement asks for one, as FMT-BLANK-021 does above a type, it is added.
+
+### The rule pages name both sides of the list (maintainer)
+
+The texts of visible output change 11.
+
+### RH5103 is no exception of SHARED-DIAG-010 any more
+
+The exception existed because the formatter kept `M(); ; M();` on its line, which RH5103 reports. The formatter now splits it, so the statement about the exception is removed. RH5103 reports the same statements as before, and its fix stays withheld behind an empty statement (RH5103-004), because RH3102 asks for the `;` to be removed.
+
+### RH5501 and RH5503 stay as they are
+
+They compare only a list of the file with the directive in front of it, as before. An `assembly:` list on a type, which does not compile, is not reported for the code in front of it.
+
+### One requirement owns each gap
+
+SHARED-ATTR-032 states the line break in front of a declaration's first list, also behind another member, and SHARED-ATTR-026 the one behind the member. Before, both would have decided the gap between two members. SHARED-FIX-007 alone says on which side of a line break a comment stays.
+
 ### A comment on the line is reported without a fix
 
-Visible output change 5 follows the maintainer's answer for RH5501 and RH5503 in [the change before this one](header-element-diagnostics.md#a-comment-on-the-line-is-reported-without-a-fix-maintainer-question-3). The fix lost for a list that spans lines is withheld for a rare input class, as decided there.
+Visible output change 7 follows the maintainer's answer for RH5501 and RH5503 in [the change before this one](header-element-diagnostics.md#a-comment-on-the-line-is-reported-without-a-fix-maintainer-question-3). The fix lost for a list that spans lines is withheld for a rare input class, as decided there.
 
 ### The gap between two attribute lists stays with the list in front
 
@@ -402,7 +896,7 @@ In `int _a; [A] [B]`, only the first list is compared with the code in front, as
 
 ### The fix is withheld inside an initializer
 
-Visible output change 6 was decided without asking the maintainer: an initializer is aligned to its anchor, so no nesting depth gives the declaration's column, and the list's own column is only the end of the code in front of it. Such a declaration is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
+Visible output change 8 was decided without asking the maintainer: an initializer is aligned to its anchor, so no nesting depth gives the declaration's column, and the column of its first token is only the end of the code in front of it. That holds for every list of the declaration, not only for the first. Such a declaration is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
 
 ### The fix separates the member behind the declaration as before
 
@@ -413,6 +907,9 @@ SHARED-ATTR-026 already separates a member whose list is fixed from the members 
 - **Leave the rules silent behind the element in front** — rejected by the maintainer (question 1): no other rule reports these lines, and the list has no line of its own.
 - **Leave a list behind an opening brace to the brace rules**, as RH5114 does for a using directive behind a namespace's brace — rejected by the maintainer (question 2): the fix for a declaration on one line would leave the list behind the brace.
 - **Report the list of a local function only behind a `case` label**, because RH5103 reports the statement line — rejected by the maintainer (question 3): the outcome would depend on another rule being turned on.
+- **Leave a list behind an empty statement unreported**, as the formatter kept it on the line — rejected by the maintainer: every such list is reported, and the formatter is changed.
+- **Keep the new-line rule to attribute lists behind an empty statement** and leave other statements on the line — not taken: by the maintainer's answer, everything behind an empty statement starts its own line.
+- **Offer the RH5103 fix behind an empty statement**, now that the formatter splits the line — not taken: nothing asks for it, and removing the `;` clears the way for the fix (RH5103-004).
 - **Report a list behind a `goto` label** — rejected: the formatter keeps the labeled statement on the label's line, so its output would be reported (SHARED-DIAG-010).
 - **Compute the declaration's column inside an initializer** — rejected: it repeats the formatter's alignment in the fix, for a rare input (`sdd/policy.md`, *Special cases do not grow the source*).
 - **Keep the fix inside an initializer that breaks only behind the list** — rejected: the list would stay reported for the code in front of it after its own fix (SHARED-FIX-001).
