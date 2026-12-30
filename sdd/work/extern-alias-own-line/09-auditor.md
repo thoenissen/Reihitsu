@@ -10,7 +10,7 @@ Head `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a`, base `a28f32e819c3a01e88d4c496f
 
 Traced: the whole diff, and the counterparts `RH5114` (analyzer and fix), `SyntaxTokenNavigationUtilities.GetPreviousToken`, `ReihitsuCodeFixProviderBase`, `FormattingTextAnalysisUtilities`, FMT-BREAK-064. Not re-run: the build and the focused tests of the implementer, the cleaner, and the spec checker.
 
-Executed: `scripts/apply-fix.sh RH5119` over 10 fixtures under LF and CRLF, of which 2 parse and 8 are refused as `parse-error`; those shapes and further ones ran in a harness outside the repository against the Release assemblies the cleaner's and later runs left under `tests/Reihitsu.Analyzer.Test/bin` (24 inputs with a syntax error or an unusual element in front). In every input the fix, where offered, changed only the whitespace of the gap.
+Executed: `scripts/apply-fix.sh RH5119` over 10 fixtures under LF and CRLF, of which 2 parse and 8 are refused as `parse-error`; those shapes and further ones ran in a harness outside the repository against the Release assemblies the cleaner's and later runs left under `tests/Reihitsu.Analyzer.Test/bin` (the analyzer on 19 inputs with a syntax error or an unusual element in front, the fix on 8 of them). Wherever a fix was offered, it changed only the whitespace of the gap.
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
@@ -43,7 +43,7 @@ _None._
 | `CommentOnTheLineWithholdsTheFix`, `TabBetween…`, `SkippedText…` | SHARED-FIX-017, SHARED-FIX-015, RH5119-004, with both sides of the boundary | An offered action, or a withheld one in the neighboring gap | `VerifyNoCodeFixIsOffered`, `TryApplyCodeFixAtAsync` at a named directive | adequate |
 | `DirectiveAtTheEndOfTheFile…`, `FileWithoutALineBreak…` | SHARED-FIX-008 | Another line ending | Exact text | adequate |
 | The three formatter tests | FMT-BREAK-064, FC-013 | A diagnostic on the formatter's output, or a change in the second pass | `VerifyFormatter`, LF and CRLF | adequate |
-| The three cost tests | FC-046 | A ratio above 20 for ten times the input | `LinearCostVerifier`; asserts the number of actions; `05-test-implementer.md` records the regressions they detect (ratios 30 to 74) | adequate |
+| The three cost tests | FC-046 | A ratio above 20 for eight times the input (quadratic: 64) | `LinearCostVerifier`; asserts the number of actions; `05-test-implementer.md` records the regressions they detect (ratios 30 to 74) | adequate |
 
 Visible output (check 10): every expected value follows an example of RH5119-001 to -004 or a recorded answer (batch 1: 1A, 2A, 3A; batch 2: 1A, 2A). The values without an example of their own — the comment clause and the wrapped namespace head — follow from SHARED-USING-010 and batch 2, 1A. The rule page repeats the decided title.
 
