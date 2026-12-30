@@ -16,7 +16,7 @@ Comments never keep such a body unbraced, apart from the documentation comment o
 - A directive stands between the header and the body (item 4).
 - A conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body: the group ends behind the body, or starts in front of it, for example in the header, and ends inside it (item 4).
 - The body ends in an `if` without `else`, or in a `try`, and uncompiled code stands right behind it, unless that code is another branch of a conditional group whose `#if` stands in front of the body (item 9).
-- Uncompiled code inside the body, outside any braces inside it, contains a `;`, or a pair of braces where a statement can end (item 10).
+- Uncompiled code inside the body, outside any braces inside it, contains a `;`, or a `}` where a statement can end (item 10).
 - The body stands in an interpolation that cannot hold a line break and that holds a documentation comment (item 7); it stays on its line.
 
 The first, second, and last case hold for `if` and `else` today. The third and the fourth are new for them too, so some of their bodies lose the braces the formatter inserts today. Apart from the last case, an unbraced body of an `if` or `else` keeps the line breaks the author wrote in front of it, and every other one keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
@@ -1345,7 +1345,7 @@ Uncompiled code is code of another build, in which a body can end elsewhere. Wit
     }
     ```
 
-    The `;` counts wherever it stands in the uncompiled code, such as in the block of an uncompiled `catch` between a `try` and its `finally`. A pair of braces counts only where a statement can end: behind the header of a statement or the end of one, or where the uncompiled code closes the header it stands in. There the formatter does not read what the braces belong to, so an uncompiled `else if (b > 2) { }` or `catch (IOException) { }` between two parts of a body, or an expression with an initializer that starts there, keeps it unbraced as well. Braces between the parts of an expression, such as in an argument, do not:
+    The `;` counts wherever it stands in the uncompiled code, such as in the block of an uncompiled `catch` between a `try` and its `finally`. A `}` counts only when a statement, an `else`, a `catch`, or a `finally` follows the uncompiled code, or when that code stands between the parentheses of a statement's header or of a `catch` clause. The formatter does not read what the `}` closes. So an uncompiled `else if (b > 2) { }` or `catch (IOException) { }` between two parts of a body, a lone `}` in front of an `else`, and an initializer in a header keep the body unbraced as well. In an argument of a call, a `}` does not:
 
     ```csharp
     // input
@@ -1403,7 +1403,7 @@ Uncompiled code is code of another build, in which a body can end elsewhere. Wit
     }
     ```
 
-    The other side: without a `;` or such braces, or inside braces inside the body, the uncompiled code does not keep the body unbraced:
+    The other side: without a `;` or such a `}`, or inside braces inside the body, the uncompiled code does not keep the body unbraced:
 
     ```csharp
     // input
@@ -1511,7 +1511,7 @@ The maintainer chose two further conditions, for every statement that owns a bod
 - A body that ends in an `if` without `else`, or in a `try`, stays unbraced when uncompiled code stands right behind it, so that an `else`, a `catch`, or a `finally` there keeps its statement. A body that ends in neither gets braces, also with uncompiled code behind it. The reason also decides a group whose compiled branch stands right behind the body: in the build that compiles the other branch, that branch stands there, so its uncompiled code counts. A body in one branch of a group whose `#if` stands in front of the statement that owns it gets braces: no build holds both the body and the other branch. The same reason decides a group whose `#if` stands in the header.
 - A body stays unbraced when uncompiled code inside it, outside any braces inside it, contains a `;`, or is a complete statement without one, such as an empty block. Otherwise, also when the uncompiled code is only part of an expression, such as an argument, a conditional group wholly inside the body still gets braces around it.
 
-The formatter looks only for the uncompiled code, the `;`, and a pair of braces where a statement can end, not for what the other build makes of them, so a few bodies stay unbraced that braces would not harm.
+The formatter looks only for the uncompiled code, the `;`, and a `}` in one of the places item 10 names, not for what the other build makes of them, so a few bodies stay unbraced that braces would not harm, such as one with an initializer in an uncompiled part of a header.
 
 ### A documentation comment in an interpolation that cannot hold a line break keeps its bodies unbraced
 
