@@ -1,5 +1,5 @@
 Role: skeptic
-Commit: 8d9b94bebda7a3a73a09d3acbcaca0a2e44a72bf
+Commit: 8d9b94b616c24c071f9119ff68b3c50b0cf65bc4
 Verdict: output question
 
 The rule is worth making and the draft holds in its main lines. Before tests are written: question 1 needs evidence the spec author's text leaves out and a different recommendation, questions 3 and 4 miss cases, one requirement states its boundary as a list, and the lead has to decide what happens to this repository's own tests, because the pull request's CI fails without that decision.
@@ -19,7 +19,7 @@ _N/A._ (new rule)
 
 ## Breaking inputs
 
-Framework facts, read from the assemblies of the newest releases (MSTest.TestFramework 4.5.3, NUnit 5.1.0, xunit.v3.extensibility.core 4.0.4) and xunit.core 2.9.3: the three attribute classes keep their full names; `TestCaseAttribute<T>` to `<T1..T5>` still derive from `TestCaseAttribute`; `InlineDataAttribute` is sealed; no framework has another attribute that writes one row. The repository's tests reference MSTest 4.5.3 and no NUnit or xUnit, so the test implementer supplies those types.
+Framework facts, read from the assemblies of the newest releases (MSTest.TestFramework 4.5.3, NUnit 5.1.0, xunit.v3.extensibility.core 4.0.4) and xunit.core 2.9.3: the three attribute classes keep their full names; `TestCaseAttribute<T>` to `<T1..T5>` still derive from `TestCaseAttribute`; `InlineDataAttribute` is sealed; among the attributes whose name holds "Data", "Case", "Row", or "Argument", no other writes a single row on a method. The repository's tests reference MSTest 4.5.3 and no NUnit or xUnit, so the test implementer supplies those types.
 
 Which declarations accept the attribute was decided by compiling (Roslyn, C# preview, MSTest 4.5.3; no compile error in the first two rows):
 
