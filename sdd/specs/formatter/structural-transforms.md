@@ -389,8 +389,12 @@ The formatter MUST NOT brace a body when at least one of these conditions holds:
 
 - **A directive in front of the body.** The body's leading or trailing trivia contains a preprocessor directive or disabled text: a directive between the header of the statement that owns the body and the body. A directive behind the body does not block bracing by itself: it leads the token behind the body, such as the `while` of a `do`, and stays behind the new closing brace.
 - **A conditional group that does not lie wholly inside the body.** A conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body: the group ends behind the body, or it starts in front of the body, in the header or in front of the statement that owns the body, and ends inside it.
-- **Disabled text inside the body that holds a `;`.** The disabled text stands between two tokens of the body and outside every pair of braces inside the body, such as a block or the braces of an initializer, and one of its characters is a `;`, wherever it stands in that text: the text is not parsed, so a `;` in a block, a comment, or a literal there counts too. Disabled text without a `;` between the parts of an expression, such as an argument, does not block bracing, and neither does disabled text inside a pair of braces inside the body; the new braces enclose the group.
-- **Disabled text behind a body that ends in an `if` without `else`, or in a `try`.** The body ends in such a statement when the statement is the body or lies in it and its last token is the body's last token, also below further unbraced bodies and when the statement's own body or its blocks have braces. A `try` counts whatever clauses it has. The condition holds for the disabled text of a conditional group that starts right behind the body, in whichever branch of the group it stands, also behind a compiled branch, and for the disabled text of a further group when only conditional groups that start behind the body stand between the two. What the disabled text holds is not read: it need not be an `else`, a `catch`, or a `finally`. A body that ends in neither statement is braced, also with disabled text behind it, and so is a body that ends in one with only compiled code or a directive such as `#pragma` behind it.
+- **Disabled text inside the body that can end a statement.** The disabled text stands between two tokens of the body and outside every pair of braces inside the body, such as a block or the braces of an initializer, and it holds one of these, read as characters, because the text is not parsed, so that one in a block, a comment, or a literal there counts too:
+  - a `;`, wherever it stands in that text;
+  - a `{` with a `}` behind it, where a statement of the body can end with that `}`. This is decided by the token in front of the `#if` of the text's group. The first case is that this token closes the parentheses of a statement's header or of a `catch` clause, is the keyword `else`, `do`, `try`, `catch`, or `finally`, or is the last token of a statement, a block of a `try` included and the block of a lambda or an anonymous method not. The second case is that the `#if` stands between the parentheses of such a header and the text holds a `)` that no `(` in front of it in the text opens, so that the text closes the header itself. What the braces belong to is not read: those of an `else if`, a `catch`, or an expression that starts in that place count too.
+
+  Disabled text that holds neither, or that holds braces only between the parts of an expression, such as an argument with an initializer, does not block bracing, and neither does disabled text inside a pair of braces inside the body; the new braces enclose the group.
+- **Disabled text behind a body that ends in an `if` without `else`, or in a `try`.** The body ends in such a statement when the statement is the body or lies in it and its last token is the body's last token, also below further unbraced bodies and when the statement's own body or its blocks have braces. A `try` counts whatever clauses it has. The condition holds for the disabled text of a conditional group that starts right behind the body, in whichever branch of the group it stands, also behind a compiled branch, and for the disabled text of a further group when only conditional groups that start behind the body stand between the two. Disabled text in a later branch (`#elif`, `#else`) of a group whose `#if` stands in front of the body does not count, a group nested in that branch included: it is the alternative to the body, and no build holds both. A group that starts behind that group's `#endif` counts again. What the disabled text holds is not read: it need not be an `else`, a `catch`, or a `finally`. A body that ends in neither statement is braced, also with disabled text behind it, and so is a body that ends in one with only compiled code or a directive such as `#pragma` behind it.
 
 This holds for every body FMT-STRUCT-001 names, the bodies of `if` and `else` included, and it decides each body on its own: a body inside or around an unbraced one is braced when no condition holds for it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
@@ -398,7 +402,7 @@ A body left unbraced keeps the layout of an unbraced body: FMT-BREAK-073 and FMT
 
 Why: Bracing carries the body's leading trivia across the new braces only from its first comment's line on (FMT-PIPE-013): what stands in front of that line, and a leading trivia that holds no comment, is dropped; the body's trailing trivia is kept as written. A directive or disabled text in that leading trivia would be dropped by the carry, or, behind the first comment, end up on the wrong side of a new brace, which changes what compiles under which configuration. A group that reaches into the body without lying wholly inside it would hold one of the two braces in one branch only — the closing brace when the group ends behind the body, the opening brace when it starts in front of it —, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
-Disabled text is code of another build, and there the body can end elsewhere than in the build the formatter reads. A `;` in disabled text inside the body can end the body in front of its last statement, so new braces would pull that statement into the body there. An `else`, a `catch`, or a `finally` in disabled text behind the body continues the `if` or the `try` the body ends in; a closing brace in front of it would cut it off, so that the other build fails, or give an `else` to an outer `if`. The two conditions read only that a `;` or disabled text is there, not what the other build makes of it, which would need a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*). The maintainer decided both, for every body, those of `if` and `else` included.
+Disabled text is code of another build, and there the body can end elsewhere than in the build the formatter reads. Disabled text inside the body can end the body in front of its last statement, so new braces would pull that statement into the body there. Every statement ends with a `;` or a `}`: a `;` ends one wherever it stands, while a `}` also closes an initializer or a lambda, so it counts only where the code in front of the group leaves room for a whole statement. An `else`, a `catch`, or a `finally` in disabled text behind the body continues the `if` or the `try` the body ends in; a closing brace in front of it would cut it off, so that the other build fails, or give an `else` to an outer `if`. Where the body stands in one branch of a group and the disabled text in another, the braces stand in the body's branch with it, and nothing in the other branch can continue it. The two conditions read only that such a character or disabled text is there, not what the other build makes of it, which would need a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*). The maintainer decided both, with their other sides, for every body, those of `if` and `else` included.
 
 Example:
 
@@ -809,6 +813,108 @@ class C
 }
 ```
 
+Example — a body in one branch of a group whose `#if` stands in front of the statement that owns it: the other branch is disabled text, and the body is braced:
+
+```csharp
+class C
+{
+    void M(bool a, int[] xs)
+    {
+#if !X
+        foreach (var x in xs)
+            if (x > 0)
+                M(a, xs);
+#else
+        M(a, xs);
+#endif
+
+        a = xs.Length > 0;
+
+#if !X
+        if (a)
+            if (xs.Length > 1)
+                M(a, xs);
+#else
+        M(a, xs);
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int[] xs)
+    {
+#if !X
+        foreach (var x in xs)
+        {
+            if (x > 0)
+            {
+                M(a, xs);
+            }
+        }
+#else
+        M(a, xs);
+#endif
+
+        a = xs.Length > 0;
+
+#if !X
+        if (a)
+        {
+            if (xs.Length > 1)
+            {
+                M(a, xs);
+            }
+        }
+#else
+        M(a, xs);
+#endif
+    }
+}
+```
+
+Example — a further group behind the `#endif` of such a group: its `#if` stands behind the body, so the body is not braced:
+
+```csharp
+class C
+{
+    void M(bool a, int[] xs)
+    {
+#if !X
+        while (a)
+            if (xs.Length > 1)
+                M(a, xs);
+#endif
+#if Y
+            else
+                a = false;
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int[] xs)
+    {
+#if !X
+        while (a)
+            if (xs.Length > 1)
+            {
+                M(a, xs);
+            }
+#endif
+#if Y
+            else
+                a = false;
+#endif
+    }
+}
+```
+
 Example — disabled text with a `;` inside a body, outside any braces inside it, keeps the body unbraced:
 
 ```csharp
@@ -877,6 +983,164 @@ class C
             {
                 M(a, 3);
             }
+    }
+}
+```
+
+Example — a complete statement without a `;` in disabled text, an empty block, keeps the body unbraced:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+            lock (this)
+#if X
+            {
+            }
+#endif
+            M(a, 1);
+
+        if (a)
+            lock (this)
+#if X
+            {
+            }
+#endif
+            M(a, 2);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+            lock (this)
+#if X
+            {
+            }
+#endif
+                M(a, 1);
+
+        if (a)
+            lock (this)
+#if X
+            {
+            }
+#endif
+                M(a, 2);
+    }
+}
+```
+
+Example — so do an `if` with an empty block behind the end of a statement, and disabled text that closes the header it stands in; with `X`, the first `if` with its block is the whole body of the loop in both cases:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+            if (b > 1)
+            {
+            }
+#if X
+            if (b > 2)
+            {
+            }
+#endif
+            else
+                M(a, 3);
+
+        while (a)
+            if (b > 3
+#if X
+                )
+            {
+            }
+
+            if (b > 4
+#endif
+                )
+                M(a, 4);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+            if (b > 1)
+            {
+            }
+#if X
+            if (b > 2)
+            {
+            }
+#endif
+            else
+            {
+                M(a, 3);
+            }
+
+        while (a)
+            if (b > 3
+#if X
+                )
+            {
+            }
+
+            if (b > 4
+#endif
+                )
+            {
+                M(a, 4);
+            }
+    }
+}
+```
+
+Example — the other side: braces between the parts of an expression do not keep the body unbraced:
+
+```csharp
+class C
+{
+    void M(int[] v, bool a = true)
+    {
+        while (a)
+            M(
+#if X
+              new[] { 1 }
+#else
+              v
+#endif
+              );
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] v, bool a = true)
+    {
+        while (a)
+        {
+            M(
+#if X
+              new[] { 1 }
+#else
+              v
+#endif
+              );
+        }
     }
 }
 ```
