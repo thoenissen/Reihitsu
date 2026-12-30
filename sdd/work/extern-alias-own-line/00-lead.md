@@ -35,6 +35,11 @@ Batch 2 (questions of `03-skeptic.md` and `02-spec-author.md`): the maintainer t
 - `register` (cleanup): `ApplyCodeFixAsync` is nearly identical in the RH5114 and RH5119 fixes (`06-implementer.md`).
 - `register`: the RH5114 fix reads all diagnostics of the tree for every fix it registers; damages no user code, no corpus hit named (`06-implementer.md`, `05-test-implementer.md`).
 
+## Audit
+
+Full audit passed on `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a` (`09-auditor.md`), no findings, two hints.
+
 ## Next step
 
-Cleaner (`07-cleaner.md`), then the spec checker. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Batch 3 asked (first hint of `09-auditor.md`): incomplete directives inside a namespace — `extern alias X extern alias Y;` (not reported today) and `namespace N; extern class C` (reported today). Waiting for the answers.
+After them: the spec author corrects the change doc's sentence that no input differs between skipped text and a syntax error at the gap (second hint) and records the answers; any code change goes through test implementer, implementer, cleaner, spec checker, auditor. Then the validator and publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
