@@ -25,9 +25,9 @@ Evidence, from a throwaway program outside the repository, with the Release buil
 | The same, tokens joined at random, with comments, a quarter with CRLF; comments, directives, and line endings compared as well | 32,251 | 0 |
 | Many `do` and `while (…) ;`, both forms | 72,251 | 0 |
 | Top-level statements, both forms | 45,096 | 0 |
-| The first shape with switch sections | 72,870 | 101, all from the braces of a switch section |
+| The first shape with switch sections | 72,870 | 101, see below |
 
-A second pass changed no result. The 49 switch failures of the second run fail in the same way with a build of `origin/main` (replayed); the 52 of the first run were not replayed, and all hold a `case` in a group. They are the follow-up candidate below. By hand: field lambdas, `await foreach`, `await using`, a deconstructing `foreach`, and `else if` chains, stable in a second run. A directive cannot stand in an interpolation (CS1056).
+A second pass changed no result. The 101 failures come from two runs. All 49 of the second fail with a build of `origin/main` too (replayed). Of the 52 of the first, I read the eight shortest and replayed none; those eight are the braces of a switch section around a conditional group that holds a section boundary, the follow-up candidate below. No shape without a switch section failed. By hand: field lambdas, `await foreach`, `await using`, a deconstructing `foreach`, and `else if` chains, stable in a second run. A directive cannot stand in an interpolation (CS1056).
 
 ## Guard scope
 | Decision | Inspected span | Counterpart predicate | Agreement | Verdict |
