@@ -1498,8 +1498,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies the example of RH2009-003 on recursion: a method that calls itself scores 1 once, however many calls it
-    /// holds, and a member that calls it back scores nothing for recursion
+    /// Verifies the example of RH2009-003 on recursion: calls by the own name score 1 once, however many the method holds,
+    /// and two methods that call each other score nothing for it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

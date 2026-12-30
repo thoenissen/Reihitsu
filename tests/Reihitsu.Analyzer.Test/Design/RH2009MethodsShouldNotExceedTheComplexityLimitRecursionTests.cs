@@ -265,7 +265,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     }
 
     /// <summary>
-    /// Verifies the example of RH2009-003 on calls by the own name: each method has 3, and 4 with the point for recursion
+    /// Verifies the example of RH2009-003 on calls by the own name: each method that holds the <c>if</c> and the <c>while</c>
+    /// has 3, and 4 with the point for recursion where it calls its own name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -432,7 +433,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
 
     /// <summary>
     /// Verifies that a property and an accessor that invoke the delegate their own property holds are not recursion, because
-    /// only a method or a local function is called by its name: 3 each. The implementing part of a <c>partial</c> method and a
+    /// only a method or a local function is called by its name: 6 and 3. The implementing part of a <c>partial</c> method and a
     /// method with an expression body are: 4 each
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -756,8 +757,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a call by the own name counts whatever the compiler makes of it: with an undeclared name in its arguments,
-    /// with a <c>dynamic</c> argument, with a wrong number of arguments, and on an undeclared receiver, which is not the member
+    /// Verifies that code that does not compile is counted like any other: a call by the own name counts with an undeclared
+    /// name in its arguments, with a <c>dynamic</c> argument, and with a wrong number of arguments, a call on an undeclared
+    /// receiver does not count, and of <c>&amp;&amp;</c> and <c>&amp;</c> between undeclared names only <c>&amp;&amp;</c> scores
     /// </summary>
     /// <param name="call">Statement inside the inner <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
