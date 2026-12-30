@@ -30,7 +30,7 @@ Batch 3 (incomplete directives inside a namespace, raised by `09-auditor.md`): t
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | skeptic | Where the indentation of the moved directive is stated | Extend SHARED-USING-010 to the RH5119 fix and reference it from RH5119-003; one statement, one helper | Avoids stating one decision twice | Output decided by batch 2, 1A | spec author's amendment |
-| 2 | skeptic | Wording of RH5119-004 (skipped text, or any syntax error at the gap) | Keep skipped text | It states the cause; no input was found where the two differ | No output differs | none |
+| 2 | skeptic | Wording of RH5119-004 (skipped text, or any syntax error at the gap) | Keep skipped text | It states the cause; where the two differ (`namespace ; extern alias X;`), the offered fix is correct (`09-auditor.md`) | No output differs | none |
 | 3 | spec author, skeptic | Change doc accepted | Accepted once the amendment is in | All visible output changes are answered | Answered in batches 1 and 2 | spec author's amendment |
 | 4 | implementer | `GetLineIndentation` takes a `SyntaxNode` instead of a using directive | Accepted | Keeps SHARED-USING-010 with one owner (decision 1); its other consumers are unchanged | Internal API | 085cde9 |
 | 5 | implementer | The fix's guard refuses a gap that holds anything but whitespace | Accepted | A cheap check on the cause; SHARED-FIX-017 withholds for comments anyway | No output differs | 085cde9 |
@@ -50,4 +50,4 @@ Full audit passed on `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a` (`09-auditor.md`
 
 ## Next step
 
-Implementer (`12-implementer.md`), cleaner, spec checker, auditor (the change only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Auditor (`15-auditor.md`, the change since `3ceef1c` only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
