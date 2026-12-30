@@ -214,6 +214,7 @@ dotnet_diagnostic.RH2006.severity = warning
 dotnet_diagnostic.RH2007.severity = warning
 dotnet_diagnostic.RH2008.severity = warning
 dotnet_diagnostic.RH2009.severity = warning
+dotnet_diagnostic.RH2010.severity = none
 dotnet_diagnostic.RH2101.severity = warning
 dotnet_diagnostic.RH2102.severity = warning
 dotnet_diagnostic.RH2103.severity = warning
