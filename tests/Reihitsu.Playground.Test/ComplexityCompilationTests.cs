@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Reihitsu.Playground.Test;
 
 /// <summary>
-/// Contains tests for the compilation the page counts in, and for the agreement of its totals with RH2009
+/// Contains tests for what the page knows about the code it counts, and for the agreement of its totals with RH2009
 /// </summary>
 [TestClass]
 public class ComplexityCompilationTests
@@ -15,101 +15,153 @@ public class ComplexityCompilationTests
     #region Methods
 
     /// <summary>
-    /// Verifies the specification example: an operator and a call count where the code or the .NET types declare what they bind
-    /// to, and an operator on an unknown type does not count
+    /// Verifies the specification example: the notes are there for code whose types and <c>using</c> directives are missing, and no
+    /// line speaks of them; under LF and CRLF line endings
     /// </summary>
+    /// <param name="endOfLine">The line ending of the input</param>
     [TestMethod]
     [Requirement("PLAY-022")]
-    [Requirement("PLAY-024")]
-    public void SpecExampleTypesOfTheCodeAndOfDotNetAreKnown()
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public void SpecExampleUnknownTypesChangeNothing(string endOfLine)
     {
-        using (var page = ComplexityPage.Show(ComplexitySamples.Types))
+        using (var page = ComplexityPage.Show(ComplexitySamples.Unknown.Replace("\n", endOfLine, StringComparison.Ordinal)))
         {
-            Assert.AreEqual("Simple: total 1, +1 &, Framework: total 1, +1 &, Package: total 0, Own: total 1, +1 recursion, OwnFramework: total 1, +1 recursion",
-                            string.Join(", ", page.GetNoteTexts()));
-            Assert.AreEqual(ComplexityPage.UnknownTypesLine, page.Line);
-        }
-    }
-
-    /// <summary>
-    /// Verifies the specification example: the implicit usings of a .NET console project stand in for missing directives
-    /// </summary>
-    [TestMethod]
-    [Requirement("PLAY-022")]
-    public void SpecExampleImplicitUsingsCountAsPresent()
-    {
-        using (var page = ComplexityPage.Show(ComplexitySamples.ImplicitUsings))
-        {
-            Assert.AreSequenceEqual(new[] { "Framework: total 1", "+1 &" }, page.GetNoteTexts());
+            Assert.AreEqual(ComplexitySamples.UnknownNotes, page.GetNotes());
             Assert.AreEqual(string.Empty, page.Line);
         }
     }
 
     /// <summary>
-    /// Verifies the specification example: a name that an implicit using makes ambiguous is unknown
+    /// Verifies that the notes stay the same when the code holds the types and directives it lacked
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-022")]
-    [Requirement("PLAY-024")]
-    public void SpecExampleAmbiguousNameIsUnknown()
+    public void DeclaredTypesChangeNothing()
     {
-        using (var page = ComplexityPage.Show(ComplexitySamples.Ambiguous))
-        {
-            Assert.AreSequenceEqual(new[] { "Tick: total 0" }, page.GetNoteTexts());
-            Assert.AreEqual(ComplexityPage.UnknownTypesLine, page.Line);
-        }
+        const string directives = "using System.Collections.Generic;\nusing System.Linq;\n\n";
+        const string order = "\n\nabstract class Order\n{\n    public bool IsPaid { get; set; }\n\n    public abstract int Find(int id);\n}";
+
+        Assert.AreEqual(ComplexitySamples.UnknownNotes, ComplexityPage.ShowNotes(directives + ComplexitySamples.Unknown + order));
     }
 
     /// <summary>
-    /// Verifies each implicit using: a type of its namespace is known without a directive
+    /// Verifies the specification example: a symbol the code does not define leaves its <c>#if</c> out and its <c>#else</c> in, and
+    /// one that the code defines counts
     /// </summary>
-    /// <param name="type">A type of the namespace</param>
-    /// <param name="member">A member of the type that gives a <c>bool</c></param>
     [TestMethod]
     [Requirement("PLAY-022")]
-    [DataRow("Uri", "IsFile", DisplayName = "System")]
-    [DataRow("HashSet<int>", "Add(1)", DisplayName = "System.Collections.Generic")]
-    [DataRow("FileInfo", "Exists", DisplayName = "System.IO")]
-    [DataRow("int[]", "Any()", DisplayName = "System.Linq")]
-    [DataRow("HttpResponseMessage", "IsSuccessStatusCode", DisplayName = "System.Net.Http")]
-    [DataRow("CancellationToken", "IsCancellationRequested", DisplayName = "System.Threading")]
-    [DataRow("Task", "IsCompleted", DisplayName = "System.Threading.Tasks")]
-    public void EveryImplicitUsingCountsAsPresent(string type, string member)
+    public void SpecExampleOnlySymbolsOfTheCodeAreDefined()
     {
-        using (var page = ComplexityPage.Show($"class C{{bool M({type} item, bool strict){{return item.{member} & strict;}}}}"))
-        {
-            Assert.AreSequenceEqual(new[] { "M: total 1", "+1 &" }, page.GetNoteTexts());
-            Assert.AreEqual(string.Empty, page.Line);
-        }
+        Assert.AreSequenceEqual(new[] { "M: total 1", "+1 while", "N: total 1", "+1 if" }, ComplexityPage.ShowNoteTexts(ComplexitySamples.Symbols));
     }
 
     /// <summary>
-    /// Verifies that no other namespace counts as imported, and that its types are known with their directive: the page brings
-    /// along the whole base class library
+    /// Verifies the specification example: a <c>partial</c> member marked only on its part without a body shows its notes when the
+    /// parts write the .NET type of a parameter in two ways; under LF and CRLF line endings
     /// </summary>
-    /// <param name="name">The namespace</param>
-    /// <param name="type">A type of the namespace</param>
-    /// <param name="member">A <c>bool</c> member of the type</param>
     [TestMethod]
     [Requirement("PLAY-022")]
-    [Requirement("PLAY-024")]
-    [DataRow("System.Text.RegularExpressions", "Regex", "RightToLeft")]
-    [DataRow("System.Xml.Linq", "XElement", "IsEmpty")]
-    [DataRow("System.Data", "DataTable", "HasErrors")]
-    [DataRow("System.Collections.Immutable", "ImmutableArray<int>", "IsDefault")]
-    public void OtherNamespacesNeedTheirDirective(string name, string type, string member)
+    public void SpecExamplePartialMembersMarkedOnThePartWithoutABody()
     {
-        var source = $"class C{{bool M({type} item, bool strict){{return item.{member} & strict;}}}}";
+        Assert.AreEqual(ComplexitySamples.PartialMembersNotes, ComplexityPage.ShowNotes(ComplexitySamples.PartialMembers));
+        Assert.AreEqual(ComplexitySamples.PartialMembersNotes,
+                        ComplexityPage.ShowNotes(ComplexitySamples.PartialMembers.Replace("\n", "\r\n", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// Verifies both sides of the match between the parts of a member marked on its part without a body: two ways to write the
+    /// .NET type of a parameter show the notes, and every other difference shows none
+    /// </summary>
+    /// <param name="definition">The part without a body</param>
+    /// <param name="implementation">The part with the body</param>
+    /// <param name="expected">The notes; empty for none</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [DataRow("int M(System.Collections.Generic.List<int> v);", "int M(List<int> v) { return 1; }", "M: total 0", DisplayName = "type argument")]
+    [DataRow("int M(global::System.DateTime v);", "int M(DateTime v) { return 1; }", "M: total 0", DisplayName = "struct behind global::")]
+    [DataRow("int M(ref DateTime v);", "int M(ref System.DateTime v) { return 1; }", "M: total 0", DisplayName = "ref parameter")]
+    [DataRow("int M(int a, System.TimeSpan b);", "int M(int a, TimeSpan b) { return 1; }", "M: total 0", DisplayName = "second parameter")]
+    [DataRow("int M(int? v);", "int M(Nullable<int> v) { return 1; }", "M: total 0", DisplayName = "nullable value type")]
+    [DataRow("int M((int, int) v);", "int M(ValueTuple<int, int> v) { return 1; }", "M: total 0", DisplayName = "tuple")]
+    [DataRow("C(System.TimeSpan v);", "C(TimeSpan v) { }", "C: total 0", DisplayName = "constructor")]
+    [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] => 1;", "this: total 0", DisplayName = "indexer with an arrow")]
+    [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] { get { return 1; } }", "get: total 0", DisplayName = "indexer with an accessor")]
+    [DataRow("int M(System.DateTime v);", "int M(System.DateTime v) { return 1; }", "", DisplayName = "same type")]
+    [DataRow("int M(System.DateTime v);", "int M(D v) { return 1; }", "", DisplayName = "alias of the code")]
+    [DataRow("int M();", "int M() { return 1; }", "", DisplayName = "no parameter")]
+    [DataRow("System.DateTime M(int v);", "DateTime M(int v) { return default; }", "", DisplayName = "return type")]
+    [DataRow("System.DateTime P { get; }", "DateTime P => default;", "", DisplayName = "type of a property")]
+    public void PartsOfAMemberMatchByTheTypesOfTheirParameters(string definition, string implementation, string expected)
+    {
+        var source = CreatePartialSource($"[GeneratedCode(\"t\", \"1\")] public partial {definition}", $"public partial {implementation}");
 
         using (var page = ComplexityPage.Show(source))
         {
-            Assert.AreSequenceEqual(new[] { "M: total 0" }, page.GetNoteTexts());
-            Assert.AreEqual(ComplexityPage.UnknownTypesLine, page.Line);
+            Assert.AreEqual(expected, string.Join(", ", page.GetNoteTexts()));
+            Assert.AreEqual(expected.Length > 0 ? string.Empty : ComplexityPage.NoMemberLine, page.Line);
+        }
+    }
 
-            page.Format($"using {name};\n\n{source}");
+    /// <summary>
+    /// Verifies that a mark on the part with the body leaves no notes, also where the parts write the type of a parameter in two
+    /// ways
+    /// </summary>
+    /// <param name="definition">The part without a body</param>
+    /// <param name="implementation">The part with the body</param>
+    [TestMethod]
+    [Requirement("PLAY-021")]
+    [Requirement("PLAY-022")]
+    [DataRow("int M(System.TimeSpan v);", "int M(TimeSpan v) { return 1; }", DisplayName = "method")]
+    [DataRow("C(System.TimeSpan v);", "C(TimeSpan v) { }", DisplayName = "constructor")]
+    [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] => 1;", DisplayName = "indexer with an arrow")]
+    [DataRow("int this[System.TimeSpan v] { get; }", "int this[TimeSpan v] { get { return 1; } }", DisplayName = "indexer with an accessor")]
+    public void MarkOnThePartWithTheBodyLeavesNoNotes(string definition, string implementation)
+    {
+        var source = CreatePartialSource($"public partial {definition}", $"[GeneratedCode(\"t\", \"1\")] public partial {implementation}");
 
-            Assert.AreSequenceEqual(new[] { "M: total 1", "+1 &" }, page.GetNoteTexts());
-            Assert.AreEqual(string.Empty, page.Line);
+        using (var page = ComplexityPage.Show(source))
+        {
+            Assert.IsEmpty(page.GetNoteTexts());
+            Assert.AreEqual(ComplexityPage.NoMemberLine, page.Line);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the page knows every type that has a C# keyword: the parts of a member match when one writes the keyword and
+    /// the other the name of the type
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    public void TypesWithAKeywordAreKnown()
+    {
+        var types = new[]
+                    {
+                        ("bool", "Boolean"),
+                        ("byte", "Byte"),
+                        ("sbyte", "SByte"),
+                        ("char", "Char"),
+                        ("decimal", "Decimal"),
+                        ("double", "Double"),
+                        ("float", "Single"),
+                        ("int", "Int32"),
+                        ("uint", "UInt32"),
+                        ("nint", "IntPtr"),
+                        ("nuint", "UIntPtr"),
+                        ("long", "Int64"),
+                        ("ulong", "UInt64"),
+                        ("short", "Int16"),
+                        ("ushort", "UInt16"),
+                        ("object", "Object"),
+                        ("string", "String")
+                    };
+        var definitions = types.Select(type => $"[GeneratedCode(\"t\", \"1\")] public partial int With_{type.Item1}(System.{type.Item2} v);");
+        var implementations = types.Select(type => $"public partial int With_{type.Item1}({type.Item1} v) {{ return 1; }}");
+
+        using (var page = ComplexityPage.Show(CreatePartialSource(string.Join(" ", definitions), string.Join(" ", implementations))))
+        {
+            Assert.AreEqual(string.Empty, string.Join(", ", page.GetNoteTexts()));
+            Assert.AreEqual(ComplexityPage.NoMemberLine, page.Line);
         }
     }
 
@@ -139,9 +191,8 @@ public class ComplexityCompilationTests
     [DataRow(ComplexitySamples.Flat, DisplayName = "flat")]
     [DataRow(ComplexitySamples.Lambdas, DisplayName = "lambdas")]
     [DataRow(ComplexitySamples.MarkedButJudged, DisplayName = "marked code")]
-    [DataRow(ComplexitySamples.Types, DisplayName = "types")]
-    [DataRow(ComplexitySamples.Ambiguous, DisplayName = "ambiguous name")]
-    [DataRow(ComplexitySamples.PartialType, DisplayName = "partial type")]
+    [DataRow(ComplexitySamples.Unknown, DisplayName = "unknown types")]
+    [DataRow(ComplexitySamples.Symbols, DisplayName = "preprocessor symbols")]
     public void TotalsAreTheNumbersOfRH2009(string source)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
@@ -184,6 +235,17 @@ public class ComplexityCompilationTests
             Assert.IsNotEmpty(rows);
             Assert.AreSequenceEqual(ComplexityReference.GetReports(page.Output), actual);
         }
+    }
+
+    /// <summary>
+    /// Creates a code whose class has two parts and that the formatter leaves unchanged
+    /// </summary>
+    /// <param name="first">The members of the first part</param>
+    /// <param name="second">The members of the second part</param>
+    /// <returns>The code</returns>
+    private static string CreatePartialSource(string first, string second)
+    {
+        return $"using System; using System.CodeDom.Compiler; using System.Collections.Generic; using D = System.DateTime; partial class C {{ int /* c */ _c; {first} }} partial class C {{ {second} }}";
     }
 
     /// <summary>

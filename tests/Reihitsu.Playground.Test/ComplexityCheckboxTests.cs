@@ -16,25 +16,6 @@ namespace Reihitsu.Playground.Test;
 [TestClass]
 public class ComplexityCheckboxTests
 {
-    #region Constants
-
-    /// <summary>
-    /// The PLAY-025 example: the input of the PLAY-008 example with a further method whose total an unknown type can change
-    /// </summary>
-    private const string UnsupportedWithUnknownTypeSource = """
-                                                            class C
-                                                            {
-                                                                void M()
-                                                                {
-                                                                    int /* c */ a = 1;
-                                                                }
-
-                                                                bool Package(Order order, bool strict) { return order.IsPaid & strict; }
-                                                            }
-                                                            """;
-
-    #endregion // Constants
-
     #region Methods
 
     /// <summary>
@@ -78,7 +59,6 @@ public class ComplexityCheckboxTests
             Assert.AreEqual(string.Empty, page.Line);
 
             page.Tick();
-            page.WaitForDownload();
 
             Assert.AreEqual("Add: total 0 |     public int Add(int a, int b)", page.GetNotes());
             Assert.AreEqual(string.Empty, page.Line);
@@ -90,6 +70,52 @@ public class ComplexityCheckboxTests
             page.Tick();
 
             Assert.AreEqual("Add: total 0 |     public int Add(int a, int b)", page.GetNotes(), "The notes must appear at once.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the page loads nothing in order to show the notes, neither at the first tick nor later, also for marked code
+    /// and for names it does not know, and that it shows no line on the way to them
+    /// </summary>
+    /// <param name="source">The input</param>
+    /// <param name="expected">The lines that carry notes</param>
+    [TestMethod]
+    [Requirement("PLAY-016")]
+    [Requirement("PLAY-022")]
+    [DataRow(ComplexitySamples.Sum, ComplexitySamples.SumNotes, DisplayName = "known names")]
+    [DataRow(ComplexitySamples.Marked, ComplexitySamples.MarkedNotes, DisplayName = "marked code")]
+    [DataRow(ComplexitySamples.Unknown, ComplexitySamples.UnknownNotes, DisplayName = "unknown names")]
+    public void NotesAppearWithoutALoadAndWithoutALine(string source, string expected)
+    {
+        using (var page = new ComplexityPage())
+        {
+            var lines = new List<string>();
+
+            page.Page.OnMarkupUpdated += (_, _) =>
+                                         {
+                                             lock (lines)
+                                             {
+                                                 lines.Add(page.Line);
+                                             }
+                                         };
+
+            page.Format(source);
+            page.Tick();
+
+            Assert.AreEqual(expected, page.GetNotes());
+
+            page.Untick();
+            page.Tick();
+            page.Format(ComplexitySamples.Limit);
+
+            Assert.IsNotEmpty(page.GetRows());
+            Assert.IsEmpty(page.Site.Requests, "The page must not load anything.");
+
+            lock (lines)
+            {
+                Assert.IsNotEmpty(lines);
+                Assert.IsTrue(lines.TrueForAll(line => line.Length == 0), $"The page must show no line: {string.Join(" | ", lines)}");
+            }
         }
     }
 
@@ -111,7 +137,6 @@ public class ComplexityCheckboxTests
             var before = Read(page);
 
             page.Tick();
-            page.WaitForDownload();
 
             Assert.AreEqual(before, Read(page));
 
@@ -180,16 +205,16 @@ public class ComplexityCheckboxTests
     }
 
     /// <summary>
-    /// Verifies the specification example: the line about unknown types is announced as a status below the button, not as an
+    /// Verifies the specification example: the line that no member is scored is announced as a status below the button, not as an
     /// alert and without a message box, and unticking the checkbox removes it
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-025")]
     public void SpecExampleLineIsAStatusBelowTheButton()
     {
-        using (var page = ComplexityPage.Show(ComplexitySamples.Types))
+        using (var page = ComplexityPage.Show(ComplexitySamples.NoMember))
         {
-            Assert.AreEqual(ComplexityPage.UnknownTypesLine, page.Line);
+            Assert.AreEqual(ComplexityPage.NoMemberLine, page.Line);
             Assert.IsEmpty(page.Page.FindAll(".playground-message"));
             Assert.IsEmpty(page.Page.FindAll("[role='alert']"));
 
@@ -208,7 +233,7 @@ public class ComplexityCheckboxTests
     [Requirement("PLAY-025")]
     public void SpecExampleLineStandsBelowTheMessageBox()
     {
-        using (var page = ComplexityPage.Show(UnsupportedWithUnknownTypeSource))
+        using (var page = ComplexityPage.Show(ComplexitySamples.UnsupportedWithoutMember))
         {
             var box = page.Page.Find(".playground-message");
 
@@ -216,7 +241,7 @@ public class ComplexityCheckboxTests
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
             Assert.HasCount(1, PlaygroundMarkup.GetMessageLines(page.Page));
-            Assert.AreEqual(ComplexityPage.UnknownTypesLine, page.Line);
+            Assert.AreEqual(ComplexityPage.NoMemberLine, page.Line);
             Assert.IsNull(GetStatus(page).Closest(".playground-message"), "The line must stand outside the message box.");
 
             AssertLineFollows(page, ".playground-message", "The line must stand below the message box.");

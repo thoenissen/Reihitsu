@@ -158,43 +158,6 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                                  }
                                                  """;
 
-    /// <summary>
-    /// Template whose method <c>M</c> holds two nested <c>if</c> statements (1 and 2) and the placeholder
-    /// <c>CALL</c> inside the inner one
-    /// </summary>
-    private const string RecursionTemplate = """
-                                             class C
-                                             {
-                                                 int {|#0:M|}(int n)
-                                                 {
-                                                     if (n > 0)
-                                                     {
-                                                         if (n > 1)
-                                                         {
-                                                             CALL
-                                                         }
-                                                     }
-
-                                                     return n;
-                                                 }
-
-                                                 int M(string text)
-                                                 {
-                                                     return text.Length;
-                                                 }
-
-                                                 static int S(int n)
-                                                 {
-                                                     return n;
-                                                 }
-
-                                                 int G<T>(int n)
-                                                 {
-                                                     return n;
-                                                 }
-                                             }
-                                             """;
-
     #endregion // Constants
 
     #region Tests — limit (RH2009-001, SHARED-LIMIT)
@@ -1027,10 +990,12 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                   void {|#2:E|}() { if (_a) { while (!(_a && _b) && _c) { } } }
                                   void F(int x) { if (_a) { while (x is 1 or 2 or 3) { } } }
                                   void {|#3:G|}(int x) { if (_a) { while (x is (1 or 2) and not 3) { } } }
-                                  void {|#4:H|}() { if (_a) { while (_a & _b | _c) { } } }
+                                  void H() { if (_a) { while (_a & _b | _c) { } } }
                                   void I(int x) { if (_a) { while ((x & 4) != 0 && _b) { } } }
-                                  void {|#5:J|}(int x) { if (_a) { while (_a && x is 1 or 2) { } } }
+                                  void {|#4:J|}(int x) { if (_a) { while (_a && x is 1 or 2) { } } }
                                   void K(bool? x) { if (_a) { while ((x & _b) == true) { } } }
+                                  void L() { if (_a) { while (_a && (_b | _c) && _a) { } } }
+                                  void {|#5:N|}() { if (_a) { while ((_a && _b) & (_b && _c)) { } } }
                               }
                               """;
 
@@ -1061,13 +1026,25 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("(_a && _b) == (_c && _d)", 5)]
     [DataRow("(_n ?? _a && _b) && _c", 5)]
     [DataRow("_a && (_b ? _c && _d : _e)", 7)]
-    [DataRow("_a ^ _b ^ _c", 4)]
-    [DataRow("_a | _b & _c", 5)]
+    [DataRow("_a & _b", 3)]
+    [DataRow("_a ^ _b ^ _c", 3)]
+    [DataRow("_a | _b & _c", 3)]
+    [DataRow("_a && _b & _c", 4)]
+    [DataRow("_a && _b | _c", 4)]
+    [DataRow("_a && (_b | _c) && _a", 4)]
+    [DataRow("_a && (_b ^ _c) || _a", 5)]
+    [DataRow("(_a && _b) & (_b && _c)", 5)]
+    [DataRow("(_a && _b) | (_b || _c)", 5)]
+    [DataRow("(_a && _b) ^ (_b && _c) ^ (_c && _d)", 6)]
+    [DataRow("_a & (_b && _c)", 4)]
+    [DataRow("_a && (_b & (_c && _d)) && _e", 5)]
     [DataRow("(_x & 4) != 0 && _b", 4)]
     [DataRow("(_x | 1) > 0 || (_x ^ 2) > 0", 4)]
     [DataRow("(_flags & Flags.B) == Flags.B && _a", 4)]
-    [DataRow("(_n & _b) == true", 4)]
-    [DataRow("(_n | _b) == true", 4)]
+    [DataRow("(_n & _b) == true", 3)]
+    [DataRow("(_n | _b) == true", 3)]
+    [DataRow("(_n ^ _b) == true", 3)]
+    [DataRow("(_flags & Flags.B) != 0", 3)]
     [DataRow("_x is 1 or 2 or 3", 4)]
     [DataRow("_x is (1 or 2) or 3", 4)]
     [DataRow("_x is > 0 and < 10 or 20", 5)]
@@ -1559,114 +1536,6 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                   }
 
                                   bool IsOdd(int n) => n != 0 && IsEven(n - 1);
-                              }
-                              """;
-
-        await VerifyComplexity(source, Limit(3), Complexity(0, 4, 3));
-    }
-
-    /// <summary>
-    /// Verifies which uses of the method count as recursion, in a method with two nested <c>if</c> statements (3): an
-    /// invocation of the method itself, also through <c>this</c>, on another instance, and inside a lambda, adds 1 once,
-    /// also when a call on another instance and a direct call stand together; a call of another overload, also on
-    /// another instance, or of another method, a method group, and a self-call inside a local function add nothing
-    /// </summary>
-    /// <param name="call">Statements inside the inner <c>if</c></param>
-    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    [DataRow("M(n - 1);", 4)]
-    [DataRow("this.M(n - 1);", 4)]
-    [DataRow("M(n - 1); M(n - 2);", 4)]
-    [DataRow("new C().M(n - 1);", 4)]
-    [DataRow("new C().M(n - 1); M(n - 2);", 4)]
-    [DataRow("new C().M(\"text\");", 3)]
-    [DataRow("System.Func<int> f = () => M(n - 1);", 4)]
-    [DataRow("M(\"text\");", 3)]
-    [DataRow("S(n);", 3)]
-    [DataRow("G<int>(n);", 3)]
-    [DataRow("System.Func<int, int> f = M;", 3)]
-    [DataRow("Local(n); int Local(int value) { return M(value); }", 3)]
-    public async Task OnlyAnInvocationOfTheMemberItselfIsRecursion(string call, int complexity)
-    {
-        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
-    }
-
-    /// <summary>
-    /// Verifies that a static method called through its type name and a generic method called with type arguments
-    /// score 1 for recursion: 3 and 1
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    public async Task QualifiedAndGenericSelfCallsAreRecursion()
-    {
-        const string source = """
-                              class C
-                              {
-                                  static int {|#0:S|}(int n)
-                                  {
-                                      if (n > 0)
-                                      {
-                                          if (n > 1)
-                                          {
-                                              return C.S(n - 1);
-                                          }
-                                      }
-
-                                      return n;
-                                  }
-
-                                  int {|#1:G|}<T>(int n)
-                                  {
-                                      if (n > 0)
-                                      {
-                                          if (n > 1)
-                                          {
-                                              return G<T>(n - 1);
-                                          }
-                                      }
-
-                                      return n;
-                                  }
-                              }
-                              """;
-
-        await VerifyComplexity(source, Limit(1), Complexity(0, 4, 1), Complexity(1, 4, 1));
-    }
-
-    /// <summary>
-    /// Verifies the example of RH2009-003 on recursion on another instance: <c>Depth</c> calls itself on
-    /// <c>Left</c> and <c>Right</c> and has a cognitive complexity of 4 — <c>if</c> 1, <c>if</c> 2 (nesting 1),
-    /// recursion 1, once for both calls — and is reported at a limit of 3
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    public async Task RecursionOnAnotherInstanceExample()
-    {
-        const string source = """
-                              using System;
-
-                              class Node
-                              {
-                                  public Node Left;
-
-                                  public Node Right;
-
-                                  public int {|#0:Depth|}()
-                                  {
-                                      if (Left != null)
-                                      {
-                                          if (Right != null)
-                                          {
-                                              return 1 + Math.Max(Left.Depth(), Right.Depth());
-                                          }
-                                      }
-
-                                      return 1;
-                                  }
                               }
                               """;
 

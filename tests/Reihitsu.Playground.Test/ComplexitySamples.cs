@@ -117,6 +117,8 @@ internal static class ComplexitySamples
     /// The code of the second PLAY-018 example, whose structures start on another line than their token
     /// </summary>
     internal const string Wrapped = """
+                                    using System;
+
                                     class Node
                                     {
                                         public Node Parent;
@@ -128,9 +130,8 @@ internal static class ComplexitySamples
 
                                         public int Depth(int start)
                                         {
-                                            return Parent.Next()
-                                                         .Next()
-                                                         .Depth(start + 1);
+                                            return Math.Max(start,
+                                                            Depth(start + 1));
                                         }
 
                                         public int Kind(bool first, bool second, bool third)
@@ -142,7 +143,12 @@ internal static class ComplexitySamples
                                                        : 0;
                                         }
 
-                                        public int Choose(int value)
+                                        public Node Choose(Node first, Node second)
+                                        {
+                                            return first ?? second;
+                                        }
+
+                                        public int Pick(int value)
                                         {
                                             return Parent.Next()
                                                          .Next()
@@ -165,8 +171,8 @@ internal static class ComplexitySamples
 
                                         public Node Walk(int steps)
                                         {
-                                            return Parent.Walk(1)
-                                                         .Walk(steps);
+                                            return Choose(Walk(1),
+                                                          Walk(steps));
                                         }
                                     }
                                     """;
@@ -177,19 +183,20 @@ internal static class ComplexitySamples
     internal const string WrappedNotes = """
                                          Next: total 0       |     public Node Next()
                                          Depth: total 1      |     public int Depth(int start)
-                                         +1 recursion        |                      .Depth(start + 1);
+                                         +1 recursion        |                         Depth(start + 1));
                                          Kind: total 3       |     public int Kind(bool first, bool second, bool third)
                                          +1 &&               |                && second
                                          +1 ||               |                || third
                                          +1 ?:               |                    ? 1
-                                         Choose: total 1     |     public int Choose(int value)
+                                         Choose: total 0     |     public Node Choose(Node first, Node second)
+                                         Pick: total 1       |     public int Pick(int value)
                                          +1 switch           |                      .Kind(true, false, true) switch
                                          Fib: total 2        |     public int Fib(int n)
                                          +1 recursion, +1 ?: |         return Fib(n - 1) > 0 ? 1 : 0;
                                          Any: total 2        |     public bool Any(bool first, bool second, bool third)
                                          +1 ||, +1 &&        |         return (first || second) && third;
                                          Walk: total 1       |     public Node Walk(int steps)
-                                         +1 recursion        |         return Parent.Walk(1)
+                                         +1 recursion        |         return Choose(Walk(1),
                                          """;
 
     /// <summary>
@@ -456,7 +463,7 @@ internal static class ComplexitySamples
                                              return "age";
                                          }
 
-                                         if (age < 18 & country == "US")
+                                         if (age < 18 && country == "US")
                                          {
                                              return "minor";
                                          }
@@ -670,81 +677,253 @@ internal static class ComplexitySamples
                                      """;
 
     /// <summary>
-    /// The code of the first PLAY-022 example, in which <c>Order</c> is not declared
+    /// The PLAY-021 example of marked properties, indexers, and events, whose accessors have no notes
     /// </summary>
-    internal const string Types = """
-                                  using System.Collections.Generic;
-                                  using System.Linq;
+    internal const string MarkedAccessors = """
+                                            using System;
+                                            using System.CodeDom.Compiler;
 
-                                  class C
-                                  {
-                                      bool Simple(bool first, bool second)
-                                      {
-                                          return first & second;
-                                      }
+                                            partial class C
+                                            {
+                                                private int _value;
+                                                private Action _done;
 
-                                      bool Framework(List<int> values, bool strict)
-                                      {
-                                          return values.Any() & strict;
-                                      }
+                                                [GeneratedCode("tool", "1.0")]
+                                                public int Block
+                                                {
+                                                    get
+                                                    {
+                                                        return Positive(_value);
 
-                                      bool Package(Order order, bool strict)
-                                      {
-                                          return order.IsPaid & strict;
-                                      }
+                                                        int Positive(int value)
+                                                        {
+                                                            return value > 0 ? value : 0;
+                                                        }
+                                                    }
+                                                    set => _value = value;
+                                                }
 
-                                      int Own(int depth)
-                                      {
-                                          return Own(depth - 1);
-                                      }
+                                                [GeneratedCode("tool", "1.0")]
+                                                public int this[int index]
+                                                {
+                                                    get => index > 0 ? _value : 0;
+                                                    set => _value = value;
+                                                }
 
-                                      int OwnFramework(List<int> values)
-                                      {
-                                          return OwnFramework(values.Skip(1).ToList());
-                                      }
-                                  }
-                                  """;
+                                                [GeneratedCode("tool", "1.0")]
+                                                public event Action Done
+                                                {
+                                                    add => _done += value;
+                                                    remove => _done -= value;
+                                                }
+
+                                                [GeneratedCode("tool", "1.0")]
+                                                public partial int Split { get; set; }
+
+                                                public int Half
+                                                {
+                                                    [GeneratedCode("tool", "1.0")]
+                                                    get => _value > 0 ? 1 : 0;
+                                                    set => _value = value;
+                                                }
+                                            }
+
+                                            partial class C
+                                            {
+                                                public partial int Split
+                                                {
+                                                    get => _value > 0 ? 1 : 0;
+                                                    set => _value = value;
+                                                }
+                                            }
+                                            """;
 
     /// <summary>
-    /// The code of the second PLAY-022 example, without any <c>using</c> directive
+    /// The PLAY-021 example of the names of the attribute, whose last method lacks the <c>using</c> directive
     /// </summary>
-    internal const string ImplicitUsings = """
+    internal const string AttributeNames = """
+                                           using Tool = System.CodeDom.Compiler.GeneratedCodeAttribute;
+
                                            class C
                                            {
-                                               bool Framework(List<int> values, bool strict)
+                                               [Tool("tool", "1.0")]
+                                               int Alias(int value)
                                                {
-                                                   return values.Any() & strict;
+                                                   return value > 0 ? 1 : 0;
+                                               }
+
+                                               [System.CodeDom.Compiler.GeneratedCode("tool", "1.0")]
+                                               int Full(int value)
+                                               {
+                                                   return value > 0 ? 1 : 0;
+                                               }
+
+                                               [GeneratedCode("tool", "1.0")]
+                                               int Missing(int value)
+                                               {
+                                                   return value > 0 ? 1 : 0;
                                                }
                                            }
                                            """;
 
     /// <summary>
-    /// The code of the third PLAY-022 example, whose <c>Timer</c> is ambiguous
+    /// The notes of <see cref="AttributeNames"/>
     /// </summary>
-    internal const string Ambiguous = """
-                                      using System.Timers;
-
-                                      class C
-                                      {
-                                          bool Tick(Timer timer, bool strict)
-                                          {
-                                              return timer.Enabled & strict;
-                                          }
-                                      }
-                                      """;
+    internal const string AttributeNamesNotes = """
+                                                Missing: total 1 |     int Missing(int value)
+                                                +1 ?:            |         return value > 0 ? 1 : 0;
+                                                """;
 
     /// <summary>
-    /// The code of the third PLAY-024 example, a partial type whose other part is in another file
+    /// The code of the first PLAY-022 example, in which <c>Order</c> is not declared and <c>using</c> directives are missing
     /// </summary>
-    internal const string PartialType = """
-                                        partial class C
+    internal const string Unknown = """
+                                    class C
+                                    {
+                                        private Order _order;
+
+                                        bool Flags(Order order, bool strict)
                                         {
-                                            int Get(object value)
-                                            {
-                                                return Get("a");
-                                            }
+                                            return order.IsPaid & strict;
                                         }
-                                        """;
+
+                                        bool Both(Order order, bool strict)
+                                        {
+                                            return order.IsPaid && strict;
+                                        }
+
+                                        int Own(List<int> values)
+                                        {
+                                            return Own(values.Skip(1).ToList());
+                                        }
+
+                                        int Find(int id)
+                                        {
+                                            return _order.Find(id);
+                                        }
+                                    }
+                                    """;
+
+    /// <summary>
+    /// The notes of <see cref="Unknown"/>
+    /// </summary>
+    internal const string UnknownNotes = """
+                                         Flags: total 0 |     bool Flags(Order order, bool strict)
+                                         Both: total 1  |     bool Both(Order order, bool strict)
+                                         +1 &&          |         return order.IsPaid && strict;
+                                         Own: total 1   |     int Own(List<int> values)
+                                         +1 recursion   |         return Own(values.Skip(1).ToList());
+                                         Find: total 0  |     int Find(int id)
+                                         """;
+
+    /// <summary>
+    /// The code of the second PLAY-022 example, whose preprocessor symbols the code defines or does not define
+    /// </summary>
+    internal const string Symbols = """
+                                    #define LOCAL
+
+                                    class C
+                                    {
+                                        int M(int value)
+                                        {
+                                    #if NET
+                                            if (value > 0)
+                                            {
+                                                return 1;
+                                            }
+                                    #else
+                                            while (value > 0)
+                                            {
+                                                value--;
+                                            }
+                                    #endif
+
+                                            return 0;
+                                        }
+
+                                        int N(int value)
+                                        {
+                                    #if LOCAL
+                                            if (value > 0)
+                                            {
+                                                return 1;
+                                            }
+                                    #endif
+
+                                            return 0;
+                                        }
+                                    }
+                                    """;
+
+    /// <summary>
+    /// The code of the third PLAY-022 example, <c>partial</c> members whose part without a body alone is marked
+    /// </summary>
+    internal const string PartialMembers = """
+                                           using System.CodeDom.Compiler;
+                                           using System.Collections.Generic;
+
+                                           partial class C
+                                           {
+                                               [GeneratedCode("tool", "1.0")]
+                                               public partial C(System.Collections.Generic.List<int> values);
+
+                                               [GeneratedCode("tool", "1.0")]
+                                               public partial int this[System.Collections.Generic.List<int> values] { get; }
+
+                                               [GeneratedCode("tool", "1.0")]
+                                               public partial int Same(List<int> values);
+
+                                               [GeneratedCode("tool", "1.0")]
+                                               public partial int Other(System.Collections.Generic.List<int> values);
+
+                                               [GeneratedCode("tool", "1.0")]
+                                               public partial System.Collections.Generic.List<int> Result(int value);
+                                           }
+
+                                           partial class C
+                                           {
+                                               public partial C(List<int> values)
+                                               {
+                                               }
+
+                                               public partial int this[List<int> values] => values == null ? 0 : 1;
+
+                                               public partial int Same(List<int> values)
+                                               {
+                                                   return values == null ? 0 : 1;
+                                               }
+
+                                               public partial int Other(List<int> values)
+                                               {
+                                                   return values == null ? 0 : 1;
+                                               }
+
+                                               public partial List<int> Result(int value)
+                                               {
+                                                   return value > 0 ? new List<int>() : null;
+                                               }
+                                           }
+                                           """;
+
+    /// <summary>
+    /// The notes of <see cref="PartialMembers"/>
+    /// </summary>
+    internal const string PartialMembersNotes = """
+                                                C: total 0           |     public partial C(List<int> values)
+                                                this: total 1, +1 ?: |     public partial int this[List<int> values] => values == null ? 0 : 1;
+                                                Other: total 1       |     public partial int Other(List<int> values)
+                                                +1 ?:                |         return values == null ? 0 : 1;
+                                                """;
+
+    /// <summary>
+    /// The PLAY-025 example, input that the formatter leaves unchanged and that holds no member RH2009 judges
+    /// </summary>
+    internal const string UnsupportedWithoutMember = """
+                                                     class C
+                                                     {
+                                                         private int /* c */ _value;
+                                                     }
+                                                     """;
 
     #endregion // Constants
 }

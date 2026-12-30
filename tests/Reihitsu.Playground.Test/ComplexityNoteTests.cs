@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -96,16 +97,18 @@ public class ComplexityNoteTests
                                                {
                                                    int /* c */ a = 1;
 
-                                                   return this.Parent
+                                                   return this
                                                        ?.Same<int>
                                                        (a);
                                                }
 
                                                public Node Walk(object value)
                                                {
-                                                   return Other(
+                                                   return Parent.Walk(
                                                        Walk(1))
-                                                       .Walk(2);
+                                                       .Walk(
+                                                       this.Walk(2)).Other(
+                                                       Walk(3));
                                                }
 
                                                public Node Other(Node node)
@@ -192,8 +195,8 @@ public class ComplexityNoteTests
 
     /// <summary>
     /// Verifies that the note of a structure of each remaining kind names its keyword or operator, that each sequence of
-    /// operators has one note, and that a lambda expression, an anonymous method, a compound assignment, and an operator on
-    /// numbers have none
+    /// operators has one note, and that a lambda expression, an anonymous method, a compound assignment, and the operators
+    /// <c>&amp;</c>, <c>|</c>, and <c>^</c> have none
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-018")]
@@ -201,7 +204,7 @@ public class ComplexityNoteTests
     {
         var expected = new[]
                        {
-                           "M: total 19, not reported: nothing is nested",
+                           "M: total 16, not reported: nothing is nested",
                            "+1 for",
                            "+1 foreach",
                            "+1 do",
@@ -209,9 +212,6 @@ public class ComplexityNoteTests
                            "+1 goto",
                            "+1 goto",
                            "+1 catch",
-                           "+1 ^",
-                           "+1 |",
-                           "+1 &",
                            "+1 and",
                            "+1 or, +1 and",
                            "+1 &&",
@@ -224,8 +224,9 @@ public class ComplexityNoteTests
     }
 
     /// <summary>
-    /// Verifies that the note for recursion stands at the name of the called method, of the call whose name comes first, also
-    /// for a conditional access, a type argument list, a call inside the arguments of another one, and a call in a lambda
+    /// Verifies that the note for recursion stands at the name of the called method, of the counted call whose name comes first,
+    /// also for a conditional access on <c>this</c>, a type argument list, a call inside the arguments of one on another
+    /// receiver, and a call in a lambda
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-018")]
@@ -245,17 +246,17 @@ public class ComplexityNoteTests
     }
 
     /// <summary>
-    /// Verifies that a long sequence of operators and deep parentheses are counted as one sequence each
+    /// Verifies that a long sequence of operators and deep parentheses are counted as one sequence each, and that operators that never count have no note in them
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-018")]
     public void LongAndDeepSequencesHaveOneNote()
     {
         var chain = string.Join(" && ", Enumerable.Repeat("a", 400));
-        var deep = $"{string.Concat(Enumerable.Repeat("(a | ", 100))}a{new string(')', 100)}";
-        var source = $"class C{{bool M(bool a){{int /* c */ x = 1;\nreturn {chain};}}\nbool N(bool a){{return {deep};}}}}";
+        var deep = $"{string.Concat(Enumerable.Repeat("(a || ", 100))}a{new string(')', 100)}";
+        var source = $"class C{{bool M(bool a){{int /* c */ x = 1;\nreturn {chain};}}\nbool N(bool a){{return {deep};}}\nbool O(bool a){{return {deep.Replace("||", "|", StringComparison.Ordinal)};}}}}";
 
-        Assert.AreSequenceEqual(new[] { "M: total 1", "+1 &&", "N: total 1, +1 |" }, ComplexityPage.ShowNoteTexts(source));
+        Assert.AreSequenceEqual(new[] { "M: total 1", "+1 &&", "N: total 1, +1 ||", "O: total 0" }, ComplexityPage.ShowNoteTexts(source));
     }
 
     #endregion // Methods
