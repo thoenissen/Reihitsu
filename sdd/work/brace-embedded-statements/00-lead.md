@@ -24,6 +24,11 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 - **1A** — in an interpolation that cannot hold a line break (non-verbatim, C# 10 and earlier), a body stays unbraced when the interpolation holds a documentation comment, and gets its braces on the line otherwise, both as for `if` and `else` today. 1B (escalation 10: declaring such a documentation comment unsupported) is declined.
 - **2** — confirmed: a body also stays unbraced, with today's layout, when a conditional group starts in the header and ends inside the body. The rule: a body stays unbraced when a directive stands between the header and the body, or when a conditional group that reaches into the body does not lie wholly inside it; the case of 1A is the only other exception.
 
+Batch 3 (audit finding 1, `12-auditor.md`); the maintainer answered 1A and 2A. Both hold for every owner, `if` and `else` included, and both change today's output for `if` and `else`:
+
+- **1A** — a body that ends in an `if` without `else`, or in a `try`, stays unbraced when uncompiled code stands right behind it, so that an `else`, `catch`, or `finally` there keeps its statement. A body that ends in neither gets braces, also with uncompiled code behind it (`foreach (…) Console.WriteLine(item);` in front of `#if X` ⏎ `Console.WriteLine("done");` ⏎ `#endif`). Example for `if`: in `if (a) if (b) F();` in front of an uncompiled `else`, the body of `if (a)` stays unbraced and the body of `if (b)` is braced.
+- **2A** — a body stays unbraced when uncompiled code inside it, outside any inner `{ }`, contains a `;` (`while (a) lock (this)` ⏎ `#if X` ⏎ `F();` ⏎ `#endif` ⏎ `G();`). Without a `;`, a conditional group wholly inside the body still gets braces around it, as 3A decided (`M(a,` ⏎ `#if X` ⏎ `1` ⏎ `#else` ⏎ `0` ⏎ `#endif` ⏎ `);`).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -39,17 +44,8 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 
 - `LineBreakContainedBlockRewriter` and `SyntaxIndentationUtilities` each keep a private list of the statements that own a body (`06-implementer.md`): `register`, cleanup.
 
-## Open output questions
-
-Batch 3, from audit finding 1 (`12-auditor.md`), asked because both add exceptions to the list the maintainer confirmed as complete (3A, batch 2). Real outputs of `main` and of the branch were compared.
-
-- 1 (A/B) — a body that ends in an `if` without `else`, or in a `try`, with uncompiled code behind it: A leaves it unbraced for every owner, `if` and `else` included; B only for the seven statements.
-- 2 (A/B) — uncompiled code inside the body, outside any inner braces, that holds a `;`: A leaves the body unbraced for every owner; B braces it.
-
-Declaring either shape unsupported is no option: it would delete no special case (`sdd/policy.md`).
-
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Next, after the answers: repair round 1 — spec author (FMT-STRUCT-003, change doc, finding 2), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
+- Batch 3 answered (1A, 2A). Next: repair round 1 — spec author (FMT-STRUCT-003, change doc, finding 2), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
