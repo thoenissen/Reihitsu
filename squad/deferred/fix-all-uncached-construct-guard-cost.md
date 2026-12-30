@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | code fixes registered with `DocumentOrderFixAllProvider.Create` whose analyzer reports several diagnostics in one construct (measured: RH5303; also named by the issue: RH5101, RH5111, RH5113, RH5305, RH5306, RH5307, RH5308) |
+| Component | code fixes registered with `DocumentOrderFixAllProvider.Create` whose analyzer reports several diagnostics in one construct (measured: RH5303 and RH5117; also named by the issue: RH5101, RH5111, RH5113, RH5305, RH5306, RH5307, RH5308) |
 
 ## Input
 
@@ -43,8 +43,11 @@ Doubling from 1,600 to 3,200 elements multiplies the time by about 3.3. Which st
 
 Measured on `main` at `e2e198d0` with a file-based harness that references `Reihitsu.Tooling`, reports RH5303 through `CompilationWithAnalyzers`, and runs the provider's `GetFixAllProvider()` with a `FixAllContext` over all diagnostics; the diagnostics and the fix on a 4-element initializer were checked with `scripts/apply-fix.sh --diagnostics-only RH5303 <fixture-dir>` and `scripts/apply-fix.sh RH5303 <fixture-dir>`.
 
+RH5117 reports every arm but the first of a switch expression on one line, so it has the same shape. One Fix All over N arms took 0.4 s for 83 arms, the largest switch expression in the corpus, 4 s for 800, 15 s for 1,600, and 70 s for 3,200. This was measured in Debug, before the rule existed, with a trial fix that calls the same shared layout code.
+
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2267 | #2255 |
+| 2026-12-30 | issues #2145, #2144 | #2545 |

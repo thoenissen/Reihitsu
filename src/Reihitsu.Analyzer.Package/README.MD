@@ -180,7 +180,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5103.md)| Code must not contain multiple statements on one line.| ✔| ✔| ✔|
 | [RH5104](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5104.md)| Comments must be on their own line.| ✔| ✔| ✔|
 | [RH5105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5105.md)| Opening parenthesis or bracket must be on declaration line.| ✔| ✔| ✔|
-| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis or bracket must be on line of last argument.| ✔| ✔| ✔|
+| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis or bracket must be on line of last parameter.| ✔| ✔| ✔|
 | [RH5107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5107.md)| Comma must be on same line as previous parameter.| ✔| ✔| ✔|
 | [RH5108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5108.md)| Parameter list must follow declaration.| ✔| ✔| ✔|
 | [RH5109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5109.md)| Parameters must be on same line or separate lines.| ✔| ✔| ✔|
@@ -191,6 +191,8 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5114](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5114.md)| Using directives must be placed on separate lines.| ✔| ✔| ✔|
 | [RH5115](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5115.md)| Index access must stay on the line of its expression.| ✔| ✔| ✔|
 | [RH5116](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5116.md)| Null-forgiving operator must stay on the line of its expression.| ✔| ✔| ✔|
+| [RH5117](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5117.md)| Switch expression arms must be placed on separate lines.| ✔| ✔| ✔|
+| [RH5118](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5118.md)| Closing parenthesis must be on line of last argument.| ✔| ✔| ✔|
 | [RH5201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5201.md)| Member-access chains should be aligned.| ✔| ✔| ✔|
 | [RH5202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5202.md)| Raw string literals should be formatted correctly.| ✔| ✔| ✔|
 | [RH5203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5203.md)| Multi-line arguments should be aligned.| ✔| ✔| ✔|
