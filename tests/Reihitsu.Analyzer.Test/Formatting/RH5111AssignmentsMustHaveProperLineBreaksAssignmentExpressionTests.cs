@@ -310,8 +310,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     }
 
     /// <summary>
-    /// Verifies for every assignment operator that an assignment is reported and joined whichever side of the operator holds the line break, as a statement and as
-    /// the value of a declaration's <c>=</c>, and that the one-line forms next to it are not reported, under LF and CRLF
+    /// Verifies for the simple and every arithmetic assignment operator that an assignment is reported and joined whichever side of
+    /// the operator holds the line break, as a statement and as the value of a declaration's <c>=</c>, and that the one-line forms
+    /// next to it are not reported, under LF and CRLF
     /// </summary>
     /// <param name="assignmentOperator">The assignment operator</param>
     /// <param name="type">The type of the target</param>
@@ -326,62 +327,55 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("*=", "int")]
     [DataRow("/=", "int")]
     [DataRow("%=", "int")]
+    public async Task SimpleAndEveryArithmeticAssignmentIsReportedAndJoined(string assignmentOperator, string type)
+    {
+        await VerifyOperatorIsReportedAndJoined(assignmentOperator, type);
+    }
+
+    /// <summary>
+    /// Verifies for every bitwise and shift assignment operator that an assignment is reported and joined whichever side of the
+    /// operator holds the line break, as a statement and as the value of a declaration's <c>=</c>, and that the one-line forms next
+    /// to it are not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="assignmentOperator">The assignment operator</param>
+    /// <param name="type">The type of the target</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("&=", "int")]
     [DataRow("|=", "int")]
     [DataRow("^=", "int")]
     [DataRow("<<=", "int")]
     [DataRow(">>=", "int")]
     [DataRow(">>>=", "int")]
-    [DataRow("??=", "int?")]
-    public async Task EveryOperatorIsReportedAndJoined(string assignmentOperator, string type)
+    public async Task EveryBitwiseAndShiftAssignmentIsReportedAndJoined(string assignmentOperator, string type)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             void M({{type}} x)
-                             {
-                                 {|RH5111:x
-                                     {{assignmentOperator}} 1|};
-                                 {|RH5111:x {{assignmentOperator}}
-                                     1|};
-                                 {|RH5111:x
-                                     {{assignmentOperator}}
-                                     1|};
-                                 x {{assignmentOperator}} 1;
-                                 var a = {|RH5111:x
-                                     {{assignmentOperator}} 1|};
-                                 var b = {|RH5111:x {{assignmentOperator}}
-                                     1|};
-                                 var c = {|RH5111:x
-                                     {{assignmentOperator}}
-                                     1|};
-                                 var d = x {{assignmentOperator}} 1;
-                             }
-                         }
-                         """;
-        var fixedData = $$"""
-                          class C
-                          {
-                              void M({{type}} x)
-                              {
-                                  x {{assignmentOperator}} 1;
-                                  x {{assignmentOperator}} 1;
-                                  x {{assignmentOperator}} 1;
-                                  x {{assignmentOperator}} 1;
-                                  var a = x {{assignmentOperator}} 1;
-                                  var b = x {{assignmentOperator}} 1;
-                                  var c = x {{assignmentOperator}} 1;
-                                  var d = x {{assignmentOperator}} 1;
-                              }
-                          }
-                          """;
-
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\n");
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\r\n");
+        await VerifyOperatorIsReportedAndJoined(assignmentOperator, type);
     }
 
     /// <summary>
-    /// Verifies that a simple and a compound assignment are reported and joined in every place of a statement, and that the code around them stays as written, under LF and CRLF
+    /// Verifies for the null-coalescing assignment operator that an assignment is reported and joined whichever side of the operator
+    /// holds the line break, as a statement and as the value of a declaration's <c>=</c>, and that the one-line forms next to it are
+    /// not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="assignmentOperator">The assignment operator</param>
+    /// <param name="type">The type of the target</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
+    [DataRow("??=", "int?")]
+    public async Task NullCoalescingAssignmentIsReportedAndJoined(string assignmentOperator, string type)
+    {
+        await VerifyOperatorIsReportedAndJoined(assignmentOperator, type);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined as a statement, as the value of an assignment or a
+    /// declaration, and as the operand of <c>throw</c>, and that the code around them stays as written, under LF and CRLF
     /// </summary>
     /// <param name="position">The statement with the place of the assignment</param>
     /// <param name="target">The target of the assignment</param>
@@ -399,33 +393,151 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("int a = 2, b = {0};", "x", "+=", "1", DisplayName = "Value of a second declarator")]
     [DataRow("using var b = {0};", "d", "??=", "stream", DisplayName = "Value of a using declaration")]
     [DataRow("using (var b = {0}) { }", "d", "??=", "stream", DisplayName = "Value of a using statement's declaration")]
+    [DataRow("throw {0};", "e", "??=", "error", DisplayName = "Operand of a throw statement")]
+    public async Task AssignmentAsAStatementOrTheValueOfOneIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in every place of the header of a loop, and that the
+    /// code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("for (var i = {0}; i < 1; i++) { }", "x", "+=", "1", DisplayName = "Value of a for declaration")]
     [DataRow("for ({0}; y < 1; y++) { }", "x", "+=", "1", DisplayName = "Initializer of a for header")]
     [DataRow("for (; {0};) { }", "f", "|=", "true", DisplayName = "Condition of a for header")]
     [DataRow("for (; y < 1; {0}) { }", "x", "+=", "1", DisplayName = "Incrementor of a for header")]
-    [DataRow("if ({0}) { }", "f", "|=", "true", DisplayName = "Condition of an if statement")]
     [DataRow("while ({0}) { }", "f", "|=", "true", DisplayName = "Condition of a while statement")]
     [DataRow("do { } while ({0});", "f", "|=", "true", DisplayName = "Condition of a do statement")]
+    [DataRow("foreach (var i in {0}) { }", "v", "??=", "values", DisplayName = "Expression of a foreach statement")]
+    public async Task AssignmentInTheHeaderOfALoopIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the header of a statement that is no loop, a case
+    /// label and a catch clause included, and that the code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
+    [DataRow("if ({0}) { }", "f", "|=", "true", DisplayName = "Condition of an if statement")]
     [DataRow("switch ({0}) { default: break; }", "x", "+=", "1", DisplayName = "Expression of a switch statement")]
     [DataRow("switch (y) { case 1 when {0}: break; }", "f", "|=", "true", DisplayName = "Guard of a case label")]
     [DataRow("lock ({0}) { }", "o", "??=", "other", DisplayName = "Expression of a lock statement")]
     [DataRow("using ({0}) { }", "d", "??=", "stream", DisplayName = "Expression of a using statement")]
-    [DataRow("foreach (var i in {0}) { }", "v", "??=", "values", DisplayName = "Expression of a foreach statement")]
     [DataRow("try { } catch (Exception) when ({0}) { }", "f", "|=", "true", DisplayName = "Filter of a catch clause")]
-    [DataRow("throw {0};", "e", "??=", "error", DisplayName = "Operand of a throw statement")]
+    public async Task AssignmentInTheHeaderOfAnotherStatementIsReportedAndJoined(string position,
+                                                                                 string target,
+                                                                                 string compoundOperator,
+                                                                                 string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the body of a local function, a lambda, and an
+    /// anonymous method, and that the code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("int L() => {0};", "x", "+=", "1", DisplayName = "Arrow body of a local function")]
     [DataRow("Func<int> g = () => {0};", "x", "+=", "1", DisplayName = "Arrow body of a lambda")]
     [DataRow("Action g = () => { {0}; };", "x", "+=", "1", DisplayName = "Block of a lambda")]
     [DataRow("Action g = delegate { {0}; };", "x", "+=", "1", DisplayName = "Block of an anonymous method")]
+    public async Task AssignmentInTheBodyOfAFunctionInAStatementIsReportedAndJoined(string position,
+                                                                                    string target,
+                                                                                    string compoundOperator,
+                                                                                    string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined as an argument and in parentheses, and that the code
+    /// around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("N({0}, 2);", "x", "+=", "1", DisplayName = "Argument")]
     [DataRow("N(v: {0}, w: 2);", "x", "+=", "1", DisplayName = "Named argument")]
     [DataRow("y = values[{0}];", "x", "+=", "1", DisplayName = "Argument of an element access")]
     [DataRow("var c = new C({0});", "x", "+=", "1", DisplayName = "Argument of an object creation")]
     [DataRow("y = ({0}) + 2;", "x", "+=", "1", DisplayName = "Parentheses")]
     [DataRow("var s = ({0}).ToString();", "x", "+=", "1", DisplayName = "Parentheses in front of a member access")]
+    public async Task AssignmentAsAnArgumentOrInParenthesesIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in an arm of a switch expression, a branch of a
+    /// conditional expression, an interpolation, and <c>checked</c>, and that the code around them stays as written, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("var s = y switch { _ => {0} };", "x", "+=", "1", DisplayName = "Arm of a switch expression")]
     [DataRow("var s = flag ? {0} : 2;", "x", "+=", "1", DisplayName = "First branch of a conditional expression")]
     [DataRow("var s = flag ? 2 : {0};", "x", "+=", "1", DisplayName = "Second branch of a conditional expression")]
+    [DataRow("var s = $\"{{0}}\";", "x", "+=", "1", DisplayName = "Interpolation")]
+    [DataRow("var s = $\"\"\"\n                a {{0}} b\n                \"\"\";", "x", "+=", "1", DisplayName = "Interpolation of a raw string")]
+    [DataRow("var s = checked({0});", "x", "+=", "1", DisplayName = "Operand of checked")]
+    public async Task AssignmentInsideAnotherExpressionIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in an element of a tuple or a collection, in the
+    /// size of an array, and in an object initializer, and that the code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("var s = ({0}, 1);", "x", "+=", "1", DisplayName = "Tuple element")]
     [DataRow("int[] s = [{0}, 2];", "x", "+=", "1", DisplayName = "Element of a collection expression")]
     [DataRow("int[] s = [.. {0}];", "v", "??=", "values", DisplayName = "Spread element")]
@@ -436,21 +548,39 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("var s = new C(1) { P = {0} };", "x", "+=", "1", DisplayName = "Value of a member in an object initializer")]
     [DataRow("var s = new C(1) { [{0}] = 2 };", "x", "+=", "1", DisplayName = "Index in an object initializer")]
     [DataRow("var s = record with { P = {0} };", "x", "+=", "1", DisplayName = "Value of a member in a with expression")]
-    [DataRow("var s = $\"{{0}}\";", "x", "+=", "1", DisplayName = "Interpolation")]
-    [DataRow("var s = $\"\"\"\n                a {{0}} b\n                \"\"\";", "x", "+=", "1", DisplayName = "Interpolation of a raw string")]
-    [DataRow("var s = checked({0});", "x", "+=", "1", DisplayName = "Operand of checked")]
+    public async Task AssignmentInAnElementASizeOrAnInitializerIsReportedAndJoined(string position,
+                                                                                   string target,
+                                                                                   string compoundOperator,
+                                                                                   string value)
+    {
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in every clause of a query, and that the code around
+    /// them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("var s = from i in values where {0} select i;", "f", "|=", "true", DisplayName = "Where clause")]
     [DataRow("var s = from i in values orderby {0} select i;", "x", "+=", "1", DisplayName = "Orderby clause")]
     [DataRow("var s = from i in values let w = {0} select w;", "x", "+=", "1", DisplayName = "Let clause")]
     [DataRow("var s = from i in values select {0};", "x", "+=", "1", DisplayName = "Select clause")]
-    public async Task AssignmentInEveryPlaceOfAStatementIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInAQueryClauseIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
-    /// Verifies that a simple and a compound assignment are reported and joined in every place of a member outside its statements, and that the code around them stays as written, under LF and CRLF
+    /// Verifies that a simple and a compound assignment are reported and joined as the initial value of a field, an event, and a
+    /// property, and that the code around them stays as written, under LF and CRLF
     /// </summary>
     /// <param name="position">The member with the place of the assignment</param>
     /// <param name="target">The target of the assignment</param>
@@ -465,18 +595,56 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("static int F = 2, G = {0};", "x", "+=", "1", DisplayName = "Value of a second field declarator")]
     [DataRow("static event Action E = {0};", "h", "+=", "handler", DisplayName = "Value of an event field")]
     [DataRow("int Q { get; } = {0};", "x", "+=", "1", DisplayName = "Value of a property")]
+    public async Task AssignmentAsTheInitialValueOfAMemberIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the arrow body of every kind of member, and that
+    /// the code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The member with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("int Q() => {0};", "x", "+=", "1", DisplayName = "Arrow body of a method")]
     [DataRow("int Q => {0};", "x", "+=", "1", DisplayName = "Arrow body of a property")]
     [DataRow("int Q { get => {0}; }", "x", "+=", "1", DisplayName = "Arrow body of an accessor")]
     [DataRow("public static int operator +(C c) => {0};", "x", "+=", "1", DisplayName = "Arrow body of an operator")]
     [DataRow("C() => {0};", "x", "+=", "1", DisplayName = "Arrow body of a constructor")]
+    public async Task AssignmentInTheArrowBodyOfAMemberIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in a constructor initializer and as the operand of
+    /// <c>return</c> and <c>yield return</c>, and that the code around them stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The member with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("RH5111-004")]
     [DataRow("C() : this({0}) { }", "x", "+=", "1", DisplayName = "Argument of a constructor initializer")]
     [DataRow("int Q() { return {0}; }", "x", "+=", "1", DisplayName = "Return statement")]
     [DataRow("IEnumerable<int> Q() { yield return {0}; }", "x", "+=", "1", DisplayName = "Yield return statement")]
-    public async Task AssignmentInEveryPlaceOfAMemberIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInAConstructorInitializerOrAReturnIsReportedAndJoined(string position,
+                                                                                      string target,
+                                                                                      string compoundOperator,
+                                                                                      string value)
     {
-        await VerifyPosition(InClass(position), target, "=", value);
-        await VerifyPosition(InClass(position), target, compoundOperator, value);
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -777,6 +945,89 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
                             });
 
         Assert.AreEqual(fixedSourceWithEndOfLine, await ApplyCodeFixAsync(RemoveMarkup(sourceWithEndOfLine)));
+    }
+
+    /// <summary>
+    /// Verifies for an assignment operator that an assignment is reported and joined whichever side of the operator holds the line
+    /// break, as a statement and as the value of a declaration's <c>=</c>, and that the one-line forms next to it are not reported,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="assignmentOperator">The assignment operator</param>
+    /// <param name="type">The type of the target</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyOperatorIsReportedAndJoined(string assignmentOperator, string type)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M({{type}} x)
+                             {
+                                 {|RH5111:x
+                                     {{assignmentOperator}} 1|};
+                                 {|RH5111:x {{assignmentOperator}}
+                                     1|};
+                                 {|RH5111:x
+                                     {{assignmentOperator}}
+                                     1|};
+                                 x {{assignmentOperator}} 1;
+                                 var a = {|RH5111:x
+                                     {{assignmentOperator}} 1|};
+                                 var b = {|RH5111:x {{assignmentOperator}}
+                                     1|};
+                                 var c = {|RH5111:x
+                                     {{assignmentOperator}}
+                                     1|};
+                                 var d = x {{assignmentOperator}} 1;
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              void M({{type}} x)
+                              {
+                                  x {{assignmentOperator}} 1;
+                                  x {{assignmentOperator}} 1;
+                                  x {{assignmentOperator}} 1;
+                                  x {{assignmentOperator}} 1;
+                                  var a = x {{assignmentOperator}} 1;
+                                  var b = x {{assignmentOperator}} 1;
+                                  var c = x {{assignmentOperator}} 1;
+                                  var d = x {{assignmentOperator}} 1;
+                              }
+                          }
+                          """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\n");
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the given statement, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPositionInAStatement(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPosition(InMethod(position), target, "=", value);
+        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the given member, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The member with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPositionInAMember(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPosition(InClass(position), target, "=", value);
+        await VerifyPosition(InClass(position), target, compoundOperator, value);
     }
 
     #endregion // Methods

@@ -355,7 +355,7 @@ public class RH5038NestedConstructDelimiterAnalyzerTests : AnalyzerTestsBase<RH5
     }
 
     /// <summary>
-    /// Verifies that a comment on a token of a construct outside its delimiters is reported
+    /// Verifies that a comment in front of the opening brace of an initializer or a block is reported
     /// </summary>
     /// <param name="statement">Statement whose comment is marked when it is reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -371,10 +371,34 @@ public class RH5038NestedConstructDelimiterAnalyzerTests : AnalyzerTestsBase<RH5
     [DataRow("Use((Action)(delegate {|RH5038:/*c*/|} { }));")]
     [DataRow("Use((Action)(delegate () {|RH5038:/*c*/|} { }));")]
     [DataRow("Use((Func<int, int>)(x => {|RH5038:/*c*/|} { return x; }));")]
+    public async Task VerifyCommentInFrontOfTheBracesOfAnInitializerOrABlockIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a token of a switch expression outside its delimiters is reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use((a + {|RH5038:/*c*/|} b) switch { _ => 1 });")]
     [DataRow("Use(o switch {|RH5038:/*c*/|} { _ => 1 } switch { _ => 2 });")]
     [DataRow("Use(o switch { _ => 1 } {|RH5038:/*c*/|} switch { _ => 2 });")]
     [DataRow("Use(o switch { _ => 1 } switch {|RH5038:/*c*/|} { _ => 2 });")]
+    public async Task VerifyCommentOutsideTheDelimitersOfASwitchExpressionIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a token of a pattern outside its delimiters is reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use(o is {|RH5038:/*c*/|} { });")]
     [DataRow("Use(o is not {|RH5038:/*c*/|} { });")]
     [DataRow("Use(o is { } and {|RH5038:/*c*/|} { });")]
@@ -385,10 +409,23 @@ public class RH5038NestedConstructDelimiterAnalyzerTests : AnalyzerTestsBase<RH5
     [DataRow("Use(o is Outer {|RH5038:/*c*/|} .Inner { });")]
     [DataRow("Use(o is List< {|RH5038:/*c*/|} int> { });")]
     [DataRow("Use(q is Point {|RH5038:/*c*/|} (1, 2));")]
+    public async Task VerifyCommentOutsideTheDelimitersOfAPatternIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a token of a construct inside a query, a tuple, or a member access outside its delimiters is
+    /// reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use(from i in new[] {|RH5038:/*c*/|} { 1 } select i);")]
     [DataRow("Use((1, {|RH5038:/*c*/|} new { A = 1 }));")]
     [DataRow("Use(new { A = 1 } {|RH5038:/*c*/|} .A);")]
-    public async Task VerifyCommentOutsideTheDelimitersIsReported(string statement)
+    public async Task VerifyCommentOutsideTheDelimitersOfAConstructInsideAnotherExpressionIsReported(string statement)
     {
         await Verify(InMethod(statement));
     }
@@ -412,8 +449,7 @@ public class RH5038NestedConstructDelimiterAnalyzerTests : AnalyzerTestsBase<RH5
     }
 
     /// <summary>
-    /// Verifies that a comment between the delimiters of a construct, in a query clause, or kept valid by a binary operator is
-    /// not reported
+    /// Verifies that a comment between the braces of an initializer or a block is not reported
     /// </summary>
     /// <param name="statement">Statement whose comment is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -427,20 +463,57 @@ public class RH5038NestedConstructDelimiterAnalyzerTests : AnalyzerTestsBase<RH5
     [DataRow("Use(new D { L = /*c*/ { 1 } });")]
     [DataRow("Use(new { A = new /*c*/ int[] { 1 } });")]
     [DataRow("Use(new { A = new int[] /*c*/ { 1 } });")]
+    public async Task VerifyCommentBetweenTheBracesOfAnInitializerOrABlockIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the delimiters of a pattern or a collection expression is not reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use(items is [1, .. /*c*/ [2]]);")]
     [DataRow("Use(items is [1 /*c*/ ]);")]
     [DataRow("Use(o is Point { X /*c*/ : 1 });")]
     [DataRow("Use(q is Point(1, 2 /*c*/ ));")]
     [DataRow("Use(o is (int /*c*/ or long));")]
     [DataRow("UseSpan([1, 2 /*c*/ ]);")]
+    public async Task VerifyCommentBetweenTheDelimitersOfAPatternOrACollectionExpressionIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment in an interpolation hole or in a query clause is not reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use($\"{ /*c*/ a }\");")]
     [DataRow("Use($\"{ a /*c*/ }\");")]
     [DataRow("Use(from i in items select new /*c*/ { A = i });")]
     [DataRow("Use(from i in items join j in items /*c*/ on i equals j select i);")]
+    public async Task VerifyCommentInAnInterpolationHoleOrAQueryClauseIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the braces of a switch expression, or kept valid by a binary operator in its operand, is not
+    /// reported
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-006")]
     [DataRow("Use((a /*c*/ + b) switch { _ => 1 });")]
     [DataRow("Use(o switch { _ => 1 /*c*/ });")]
     [DataRow("Use(o switch { string /*c*/ { Length: 1 } => 1, _ => 2 });")]
-    public async Task VerifyCommentBetweenTheDelimitersIsNotReported(string statement)
+    public async Task VerifyCommentInASwitchExpressionIsNotReported(string statement)
     {
         await Verify(InMethod(statement));
     }

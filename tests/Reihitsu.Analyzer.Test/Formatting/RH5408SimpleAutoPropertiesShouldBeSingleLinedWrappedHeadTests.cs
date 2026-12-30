@@ -624,8 +624,8 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     }
 
     /// <summary>
-    /// Verifies for every kind of value that spans several lines that a wrapped accessor list in front of it is reported, and that the fix
-    /// gives the layout of the formatter
+    /// Verifies for every kind of value that spans several lines between braces or brackets that a wrapped accessor list in front of
+    /// it is reported, and that the fix gives the layout of the formatter
     /// </summary>
     /// <param name="type">The type of the property</param>
     /// <param name="value">The value of the initializer</param>
@@ -635,29 +635,41 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     [DataRow("object", "new List<int>\n    {\n        1,\n        2\n    }", DisplayName = "Collection initializer")]
     [DataRow("int[]", "new[]\n    {\n        1,\n        2\n    }", DisplayName = "Array initializer")]
     [DataRow("int[]", "[\n        1,\n        2\n    ]", DisplayName = "Collection expression")]
+    [DataRow("Func<int>", "() =>\n    {\n        return 1;\n    }", DisplayName = "Lambda with a block")]
+    [DataRow("int", "S switch\n    {\n        1 => 2,\n        _ => 3\n    }", DisplayName = "Switch expression")]
+    [Requirement("RH5408-001")]
+    [Requirement("RH5408-002")]
+    [Requirement("RH5408-005")]
+    public async Task VerifyAccessorListInFrontOfAWrappedValueWithBracesOrBracketsIsJoinedAsTheFormatterJoinsIt(string type, string value)
+    {
+        await VerifyAccessorListInFrontOfAValueIsJoined(type, value);
+    }
+
+    /// <summary>
+    /// Verifies for every kind of value that spans several lines without braces or brackets around them that a wrapped accessor list
+    /// in front of it is reported, and that the fix gives the layout of the formatter
+    /// </summary>
+    /// <param name="type">The type of the property</param>
+    /// <param name="value">The value of the initializer</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("string", "\"\"\"\n    a\n    \"\"\"", DisplayName = "Raw string")]
     [DataRow("string", "$\"\"\"\n    a{1}\n    \"\"\"", DisplayName = "Interpolated raw string")]
     [DataRow("string", "@\"a\nb\"", DisplayName = "Verbatim string")]
-    [DataRow("Func<int>", "() =>\n    {\n        return 1;\n    }", DisplayName = "Lambda with a block")]
     [DataRow("IEnumerable<int>", "from x in new[] { 1 }\n    where x > 0\n    select x", DisplayName = "Query")]
-    [DataRow("int", "S switch\n    {\n        1 => 2,\n        _ => 3\n    }", DisplayName = "Switch expression")]
     [DataRow("int", "S > 0\n        ? 1\n        : 2", DisplayName = "Conditional expression")]
     [DataRow("string", "\"a\".Trim()\n       .Trim()", DisplayName = "Chain")]
     [Requirement("RH5408-001")]
     [Requirement("RH5408-002")]
     [Requirement("RH5408-005")]
-    public async Task VerifyAccessorListInFrontOfAWrappedValueIsJoinedAsTheFormatterJoinsIt(string type, string value)
+    public async Task VerifyAccessorListInFrontOfAWrappedValueWithoutBracesIsJoinedAsTheFormatterJoinsIt(string type, string value)
     {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var source = $"using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{{\n    public static int S;\n\n    public int P;\n\n    {{|RH5408:{type} A\n    {{\n        get;\n        set;\n    }} = {value};|}}\n}}";
-
-            await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(source, endOfLine));
-        }
+        await VerifyAccessorListInFrontOfAValueIsJoined(type, value);
     }
 
     /// <summary>
-    /// Verifies for every kind of value that spans several lines that the property is not reported when nothing else does
+    /// Verifies for every kind of value that spans several lines between braces or brackets that the property is not reported when
+    /// nothing else does
     /// </summary>
     /// <param name="type">The type of the property</param>
     /// <param name="value">The value of the initializer</param>
@@ -667,18 +679,32 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     [DataRow("object", "new List<int>\n    {\n        1,\n        2\n    }", DisplayName = "Collection initializer")]
     [DataRow("int[]", "new[]\n    {\n        1,\n        2\n    }", DisplayName = "Array initializer")]
     [DataRow("int[]", "[\n        1,\n        2\n    ]", DisplayName = "Collection expression")]
+    [DataRow("Func<int>", "() =>\n    {\n        return 1;\n    }", DisplayName = "Lambda with a block")]
+    [DataRow("int", "S switch\n    {\n        1 => 2,\n        _ => 3\n    }", DisplayName = "Switch expression")]
+    [Requirement("RH5408-002")]
+    public async Task VerifyPropertyOnTheLineOfAWrappedValueWithBracesOrBracketsIsNotReported(string type, string value)
+    {
+        await VerifyPropertyOnTheLineOfAValueIsNotReported(type, value);
+    }
+
+    /// <summary>
+    /// Verifies for every kind of value that spans several lines without braces or brackets around them that the property is not
+    /// reported when nothing else does
+    /// </summary>
+    /// <param name="type">The type of the property</param>
+    /// <param name="value">The value of the initializer</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("string", "\"\"\"\n    a\n    \"\"\"", DisplayName = "Raw string")]
     [DataRow("string", "$\"\"\"\n    a{1}\n    \"\"\"", DisplayName = "Interpolated raw string")]
     [DataRow("string", "@\"a\nb\"", DisplayName = "Verbatim string")]
-    [DataRow("Func<int>", "() =>\n    {\n        return 1;\n    }", DisplayName = "Lambda with a block")]
     [DataRow("IEnumerable<int>", "from x in new[] { 1 }\n    where x > 0\n    select x", DisplayName = "Query")]
-    [DataRow("int", "S switch\n    {\n        1 => 2,\n        _ => 3\n    }", DisplayName = "Switch expression")]
     [DataRow("int", "S > 0\n        ? 1\n        : 2", DisplayName = "Conditional expression")]
     [DataRow("string", "\"a\".Trim()\n       .Trim()", DisplayName = "Chain")]
     [Requirement("RH5408-002")]
-    public async Task VerifyPropertyOnTheLineOfAWrappedValueIsNotReported(string type, string value)
+    public async Task VerifyPropertyOnTheLineOfAWrappedValueWithoutBracesIsNotReported(string type, string value)
     {
-        await Verify($"using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{{\n    public static int S;\n\n    public int P;\n\n    {type} A {{ get; set; }} = {value};\n}}");
+        await VerifyPropertyOnTheLineOfAValueIsNotReported(type, value);
     }
 
     /// <summary>
@@ -799,6 +825,34 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     private static void AllowUnsafe(CSharpAnalyzerVerifierTest<RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer> test)
     {
         test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies that a wrapped accessor list in front of the given value is reported, and that the fix gives the layout of the
+    /// formatter
+    /// </summary>
+    /// <param name="type">The type of the property</param>
+    /// <param name="value">The value of the initializer</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyAccessorListInFrontOfAValueIsJoined(string type, string value)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var source = $"using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{{\n    public static int S;\n\n    public int P;\n\n    {{|RH5408:{type} A\n    {{\n        get;\n        set;\n    }} = {value};|}}\n}}";
+
+            await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(source, endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a property on one line in front of the given value is not reported
+    /// </summary>
+    /// <param name="type">The type of the property</param>
+    /// <param name="value">The value of the initializer</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPropertyOnTheLineOfAValueIsNotReported(string type, string value)
+    {
+        await Verify($"using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{{\n    public static int S;\n\n    public int P;\n\n    {type} A {{ get; set; }} = {value};\n}}");
     }
 
     #endregion // Methods

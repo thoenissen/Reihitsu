@@ -85,6 +85,20 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
         return Location.Create(root.SyntaxTree, new TextSpan(root.ToFullString().IndexOf(text, StringComparison.Ordinal), text.Length));
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for the given lines around the <c>#endregion</c>, under LF and CRLF
+    /// </summary>
+    /// <param name="above">Lines between the enclosed statement and the <c>#endregion</c></param>
+    /// <param name="below">Lines below the <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoFixIsOfferedAboveTheEndRegion(string above, string below)
+    {
+        var source = $"class C\n{{\n    void M()\n    {{\n        M();\n        {{|RH7303:#region Work|}}\n        M();\n{above}        {{|RH7303:#endregion|}}\n{below}    }}\n}}";
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -256,8 +270,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that both directives of a region behind the first and in front of the last token of each kind of element, or in
-    /// front of its opening brace, are reported, and that the fix removes both lines and nothing else
+    /// Verifies that both directives of a region behind the first and in front of the last token of a field, an event, or an enum
+    /// member are reported, and that the fix removes both lines and nothing else
     /// </summary>
     /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -268,6 +282,22 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("class C\n{\n    [System.Obsolete][R] [System.CLSCompliant(false)][E] int _a;\n}", DisplayName = "Between the attribute lists of a field")]
     [DataRow("class C\n{\n    event[R] System.Action E[E];\n}", DisplayName = "Event field")]
     [DataRow("class C\n{\n    event[R] System.Action E { add { } remove { } [E]}\n}", DisplayName = "Event with accessors")]
+    [DataRow("enum E\n{\n    A[R] =[E] 1,\n    B\n}", DisplayName = "Enum member")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionInsideAFieldAnEventOrAnEnumMemberIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region behind the first and in front of the last token of a property or a member with a
+    /// parameter list, or in front of its opening brace, are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C\n{\n    int[R] P { get; set; [E]}\n}", DisplayName = "Property")]
     [DataRow("class C\n{\n    int P { get; } =[R] 1[E];\n}", DisplayName = "Property initializer")]
     [DataRow("class C\n{\n    int[R] this[int i] => i[E];\n}", DisplayName = "Indexer")]
@@ -278,26 +308,86 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("class C\n{\n    ~[R]C() { [E]}\n}", DisplayName = "Finalizer")]
     [DataRow("class C\n{\n    public[R] static C operator +(C a, C b) => a[E];\n}", DisplayName = "Operator")]
     [DataRow("class C\n{\n    public[R] static implicit operator int(C a) => 1[E];\n}", DisplayName = "Conversion operator")]
-    [DataRow("delegate[R] void D()[E];", DisplayName = "Delegate")]
-    [DataRow("enum E\n{\n    A[R] =[E] 1,\n    B\n}", DisplayName = "Enum member")]
-    [DataRow("static class X\n{\n    extension(int value)\n    {\n        public[R] int Twice() => value * 2[E];\n    }\n}", DisplayName = "Method of an extension block")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionInsideAPropertyAMethodOrAnOperatorIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region behind the first and in front of the last token of a using directive, an extern
+    /// alias directive, or an attribute list of the file are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("using[R] System[E];", DisplayName = "Using directive")]
     [DataRow("global[R] using System[E];", DisplayName = "Global using directive")]
     [DataRow("using[R] A = System.Int32[E];", DisplayName = "Using alias")]
     [DataRow("namespace N\n{\n    using[R] System[E];\n}", DisplayName = "Using directive of a namespace")]
     [DataRow("extern[R] alias {|CS0430:A|}[E];", DisplayName = "Extern alias directive")]
     [DataRow("[assembly:[R] System.CLSCompliant(false)[E]]", DisplayName = "Attribute list of the file")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionInsideAUsingDirectiveOrAnAttributeListOfTheFileIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region behind the first and in front of the last token of the header of a class are
+    /// reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class[R] C[E]\n{\n}", DisplayName = "Header of a class")]
     [DataRow("class[R] C[E];", DisplayName = "Class without a body")]
     [DataRow("[System.Obsolete][R] class C[E]\n{\n}", DisplayName = "Attributes of a class")]
     [DataRow("class C<[R]T[E]>\n{\n}", DisplayName = "Type parameters of a class")]
     [DataRow("class C([R]int a[E])\n{\n    int B => a;\n}", DisplayName = "Primary-constructor parameters of a class")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionInsideTheHeaderOfAClassIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region behind the first and in front of the last token of the header of a type other than
+    /// a class, or of a delegate, are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("delegate[R] void D()[E];", DisplayName = "Delegate")]
     [DataRow("struct[R] S[E]\n{\n}", DisplayName = "Header of a struct")]
     [DataRow("interface[R] I[E]\n{\n}", DisplayName = "Header of an interface")]
     [DataRow("record[R] R[E];", DisplayName = "Header of a record")]
     [DataRow("record[R] struct R[E];", DisplayName = "Header of a record struct")]
     [DataRow("union[R] U(int, string)[E];", DisplayName = "Header of a union")]
     [DataRow("enum E :[R] byte[E]\n{\n    A\n}", DisplayName = "Header of an enum")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionInsideTheHeaderOfAnotherTypeIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region behind the first and in front of the last token of the header of an extension
+    /// block, or in front of its opening brace, of a method of one, or of the header of a namespace are reported, and that the fix
+    /// removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("static class X\n{\n    extension(int value)\n    {\n        public[R] int Twice() => value * 2[E];\n    }\n}", DisplayName = "Method of an extension block")]
     [DataRow("static class X\n{\n    extension([R]int value[E])\n    {\n    }\n}", DisplayName = "Header of an extension block")]
     [DataRow("static class X\n{\n    extension(int value)[R] [E]{\n    }\n}", DisplayName = "Header of an extension block in front of its opening brace")]
     [DataRow("namespace[R] N[E]\n{\n}", DisplayName = "Header of a namespace")]
@@ -305,7 +395,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [Requirement("SHARED-TYPEREGION-005")]
     [Requirement("RH7303-001")]
     [Requirement("RH7303-004")]
-    public async Task RegionInsideAnElementIsReportedAndRemoved(string source)
+    public async Task RegionInsideAnExtensionBlockOrTheHeaderOfANamespaceIsReportedAndRemoved(string source)
     {
         await VerifyRegionIsReportedAndRemoved(source);
     }
@@ -479,8 +569,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that both directives of a region that starts in an element and ends directly behind it are reported, and that the
-    /// fix removes both lines and nothing else
+    /// Verifies that both directives of a region that starts in a member of a type and ends directly behind it are reported, and
+    /// that the fix removes both lines and nothing else
     /// </summary>
     /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -492,6 +582,21 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("enum E\n{\n    A =[R] 1[E]    ,\n    B\n}", DisplayName = "Enum member with the end in front of its comma")]
     [DataRow("enum E\n{\n    A =[R] 1[E]}", DisplayName = "Last enum member without a comma")]
     [DataRow("enum E\n{\n    A =[R] 1,[E]}", DisplayName = "Last enum member with a comma")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionThatEndsDirectlyBehindItsMemberIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region that starts in the header of a type, an extension block, or a namespace and ends
+    /// directly behind it are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C\n{\n    class D[R]    {\n        int _a;\n    }[E]\n    int _b;\n}", DisplayName = "Header of a nested type")]
     [DataRow("class C[R]{\n    int _a;\n}[E]", DisplayName = "Header of the last type of the file")]
     [DataRow("static class X\n{\n    extension(int value)[R]    {\n        public int Twice() => value * 2;\n    }[E]}", DisplayName = "Header of an extension block")]
@@ -499,13 +604,28 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("namespace N[R]{\n    class C\n    {\n    }\n}[E]namespace O\n{\n}", DisplayName = "Header of a namespace")]
     [DataRow("namespace[R] N;\nclass C\n{\n}[E]", DisplayName = "File-scoped namespace that ends with the file")]
     [DataRow("delegate void D([R]int a);[E]class C\n{\n}", DisplayName = "Delegate")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionThatEndsDirectlyBehindItsTypeOrNamespaceIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region that starts in a using directive, an extern alias directive, or an attribute list
+    /// of the file and ends directly behind it are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("using[R] System;[E]class C\n{\n}", DisplayName = "Using directive")]
     [DataRow("extern[R] alias {|CS0430:A|};[E]class C\n{\n}", DisplayName = "Extern alias directive")]
     [DataRow("[assembly:[R] System.CLSCompliant(false)][E]class C\n{\n}", DisplayName = "Attribute list of the file")]
     [Requirement("SHARED-TYPEREGION-007")]
     [Requirement("RH7303-001")]
     [Requirement("RH7303-004")]
-    public async Task RegionThatEndsDirectlyBehindItsElementIsReportedAndRemoved(string source)
+    public async Task RegionThatEndsDirectlyBehindItsDirectiveOrAttributeListOfTheFileIsReportedAndRemoved(string source)
     {
         await VerifyRegionIsReportedAndRemoved(source);
     }
@@ -832,8 +952,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that no fix is offered for each kind of comment that starts the line directly above the <c>#endregion</c>, with
-    /// code, a comment, or a directive directly below
+    /// Verifies that no fix is offered for each kind of comment that starts and ends on the line directly above the
+    /// <c>#endregion</c>, with code, a comment, or a directive directly below
     /// </summary>
     /// <param name="above">Lines between the enclosed statement and the <c>#endregion</c></param>
     /// <param name="below">Lines below the <c>#endregion</c></param>
@@ -845,18 +965,29 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("        /// a\n", "        M();\n", DisplayName = "Documentation comment")]
     [DataRow("        // a\n", "        // b\n        M();\n", DisplayName = "Comment below")]
     [DataRow("        // a\n", "#pragma warning disable CS0168\n        M();\n", DisplayName = "Directive below")]
+    [Requirement("RH7303-006")]
+    public async Task NoCodeFixForACommentOnTheLineAboveTheEndRegionInFrontOfALineThatIsNoClosingBrace(string above, string below)
+    {
+        await VerifyNoFixIsOfferedAboveTheEndRegion(above, below);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for several comments, or a comment over two lines, directly above the <c>#endregion</c>, with
+    /// code directly below
+    /// </summary>
+    /// <param name="above">Lines between the enclosed statement and the <c>#endregion</c></param>
+    /// <param name="below">Lines below the <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("        // a\n        // b\n", "        M();\n", DisplayName = "Two comment lines above")]
     [DataRow("        /* a\n           b */\n", "        M();\n", DisplayName = "Delimited comment over two lines")]
     [DataRow("        /** a\n            b */\n", "        M();\n", DisplayName = "Delimited documentation comment over two lines")]
     [DataRow("        /* a */ // b\n", "        M();\n", DisplayName = "Two comments on the line above")]
     [DataRow("        /* a\n           b */ // c\n", "        M();\n", DisplayName = "Comment behind the end of a comment over two lines")]
     [Requirement("RH7303-006")]
-    public async Task NoCodeFixForACommentDirectlyAboveTheEndRegionInFrontOfALineThatIsNoClosingBrace(string above, string below)
+    public async Task NoCodeFixForSeveralCommentsOrCommentLinesAboveTheEndRegionInFrontOfALineThatIsNoClosingBrace(string above, string below)
     {
-        var source = $"class C\n{{\n    void M()\n    {{\n        M();\n        {{|RH7303:#region Work|}}\n        M();\n{above}        {{|RH7303:#endregion|}}\n{below}    }}\n}}";
-
-        await VerifyNoCodeFixIsOffered(source);
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+        await VerifyNoFixIsOfferedAboveTheEndRegion(above, below);
     }
 
     /// <summary>

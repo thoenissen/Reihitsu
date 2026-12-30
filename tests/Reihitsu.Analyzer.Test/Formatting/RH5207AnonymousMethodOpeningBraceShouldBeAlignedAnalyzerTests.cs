@@ -44,6 +44,20 @@ public class RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         }
     }
 
+    /// <summary>
+    /// Verifies that the brace of an anonymous method in the given member is reported and its block is laid out under
+    /// <c>delegate</c>
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyBlockIsPutUnderDelegate(string prefix, string suffix)
+    {
+        const string start = "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{\n    event Func<int> E;\n\n    C(Func<int> f) { }\n\n    static int F(Func<int> f) => f();\n\n    C Then(Func<int> f) => this;\n\n    ";
+
+        await VerifyFixOfBothCauses(start + prefix, "delegate", suffix + "\n}", 0, "return 1;");
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -1297,7 +1311,8 @@ public class RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> whatever holds the anonymous method
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when the initializer, the expression
+    /// body, or the constructor initializer of a declaration holds the anonymous method
     /// </summary>
     /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
     /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
@@ -1308,37 +1323,110 @@ public class RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     [DataRow("Func<int> _f = ", ";", DisplayName = "field")]
     [DataRow("Func<int> P { get; } = ", ";", DisplayName = "property initializer")]
     [DataRow("Func<int> P => ", ";", DisplayName = "expression body")]
-    [DataRow("void M() { E += ", "; }", DisplayName = "compound assignment")]
+    [DataRow("C(int x) : this(", ") { }", DisplayName = "constructor initializer")]
+    [DataRow("class D() : C(", ");", DisplayName = "primary constructor base argument")]
+    public async Task FixPutsTheBlockUnderDelegateInADeclaration(string prefix, string suffix)
+    {
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
+    }
+
+    /// <summary>
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when a call, a cast, or a pair of
+    /// parentheses holds the anonymous method
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5207-001")]
+    [Requirement("RH5207-004")]
     [DataRow("Lazy<int> M() => new Lazy<int>(", ");", DisplayName = "constructor argument")]
     [DataRow("int M() => F(", ");", DisplayName = "argument")]
     [DataRow("C M() => Then(null).Then(", ").Then(null);", DisplayName = "chain link")]
-    [DataRow("Func<int> M(bool x) => x ? ", " : null;", DisplayName = "conditional branch")]
-    [DataRow("Func<int> M(int x) => x switch { 1 => ", ", _ => null };", DisplayName = "switch expression arm")]
     [DataRow("int M() => ((Func<int>)", ")();", DisplayName = "cast operand")]
     [DataRow("int M() => ((Func<int>)(", "))();", DisplayName = "parenthesized")]
-    [DataRow("List<Func<int>> M() => [", "];", DisplayName = "collection element")]
-    [DataRow("Func<int>[] M() => new Func<int>[] { ", " };", DisplayName = "array initializer element")]
+    public async Task FixPutsTheBlockUnderDelegateInACallOrInParentheses(string prefix, string suffix)
+    {
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
+    }
+
+    /// <summary>
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when an operator or another expression
+    /// holds the anonymous method
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5207-001")]
+    [Requirement("RH5207-004")]
+    [DataRow("void M() { E += ", "; }", DisplayName = "compound assignment")]
+    [DataRow("Func<int> M(bool x) => x ? ", " : null;", DisplayName = "conditional branch")]
+    [DataRow("Func<int> M(int x) => x switch { 1 => ", ", _ => null };", DisplayName = "switch expression arm")]
     [DataRow("object M(int[] v) => from i in v where F(", ") > i select i;", DisplayName = "query clause")]
     [DataRow("Func<Func<int>> M() => () => ", ";", DisplayName = "lambda body")]
     [DataRow("Func<int> M(Func<int> g) => g ?? ", ";", DisplayName = "null-coalescing operand")]
     [DataRow("void M(Func<int> g) { g ??= ", "; }", DisplayName = "null-coalescing assignment")]
+    public async Task FixPutsTheBlockUnderDelegateAsAnOperandOrAPartOfAnotherExpression(string prefix, string suffix)
+    {
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
+    }
+
+    /// <summary>
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when a collection expression, an array
+    /// initializer, or a tuple holds the anonymous method
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5207-001")]
+    [Requirement("RH5207-004")]
+    [DataRow("List<Func<int>> M() => [", "];", DisplayName = "collection element")]
+    [DataRow("Func<int>[] M() => new Func<int>[] { ", " };", DisplayName = "array initializer element")]
     [DataRow("(int, Func<int>) M() => (1, ", ");", DisplayName = "tuple element")]
+    public async Task FixPutsTheBlockUnderDelegateAsAnElement(string prefix, string suffix)
+    {
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
+    }
+
+    /// <summary>
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when the header or the operand of a
+    /// statement holds the anonymous method
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5207-001")]
+    [Requirement("RH5207-004")]
     [DataRow("void M() { foreach (var c in $\"{F(", ")}\") { } }", DisplayName = "foreach header")]
     [DataRow("void M() { while (F(", ") > 1) { } }", DisplayName = "while header")]
     [DataRow("Func<int> M() { return ", "; }", DisplayName = "return")]
     [DataRow("IEnumerable<Func<int>> M() { yield return ", "; }", DisplayName = "yield return")]
     [DataRow("Func<int> M(int x) { switch (x) { default: return ", "; } }", DisplayName = "switch section")]
-    [DataRow("C(int x) : this(", ") { }", DisplayName = "constructor initializer")]
-    [DataRow("class D() : C(", ");", DisplayName = "primary constructor base argument")]
+    public async Task FixPutsTheBlockUnderDelegateInAStatement(string prefix, string suffix)
+    {
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
+    }
+
+    /// <summary>
+    /// Verifies that the brace is reported and the block is laid out under <c>delegate</c> when the hole of an interpolated string
+    /// holds the anonymous method
+    /// </summary>
+    /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
+    /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5207-001")]
+    [Requirement("RH5207-004")]
     [DataRow("string M() => $\"{F(", ")}\";", DisplayName = "regular string hole")]
     [DataRow("string M() => $@\"{F(", ")}\";", DisplayName = "verbatim string hole")]
     [DataRow("string M() => $\"\"\"{F(", ")}\"\"\";", DisplayName = "single-line raw string hole")]
     [DataRow("string M() => $\"\"\"\n                  {F(", ")}\n                  \"\"\";", DisplayName = "multi-line raw string hole")]
-    public async Task FixPutsTheBlockUnderDelegateInEveryParent(string prefix, string suffix)
+    public async Task FixPutsTheBlockUnderDelegateInAnInterpolationHole(string prefix, string suffix)
     {
-        const string start = "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{\n    event Func<int> E;\n\n    C(Func<int> f) { }\n\n    static int F(Func<int> f) => f();\n\n    C Then(Func<int> f) => this;\n\n    ";
-
-        await VerifyFixOfBothCauses(start + prefix, "delegate", suffix + "\n}", 0, "return 1;");
+        await VerifyBlockIsPutUnderDelegate(prefix, suffix);
     }
 
     /// <summary>

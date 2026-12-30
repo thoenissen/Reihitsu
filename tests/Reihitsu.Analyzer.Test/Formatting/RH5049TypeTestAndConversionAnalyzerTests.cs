@@ -92,7 +92,8 @@ public class RH5049TypeTestAndConversionAnalyzerTests : AnalyzerTestsBase<RH5049
     }
 
     /// <summary>
-    /// Verifies that a comment directly behind <c>is</c> or <c>as</c> is reported whatever stands behind it
+    /// Verifies that a comment directly behind <c>is</c> or <c>as</c> is reported in front of a type or <c>var</c>, with or without
+    /// a name behind it
     /// </summary>
     /// <param name="expression">Expression whose comment is marked</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -100,19 +101,43 @@ public class RH5049TypeTestAndConversionAnalyzerTests : AnalyzerTestsBase<RH5049
     [Requirement("RH5049-001")]
     [DataRow("o is {|RH5049:/*c*/|} string")]
     [DataRow("o is {|RH5049:/*c*/|} string text")]
+    [DataRow("o is {|RH5049:/*c*/|} var value")]
+    [DataRow("o as {|RH5049:/*c*/|} string")]
+    public async Task VerifyCommentInFrontOfATypeIsReported(string expression)
+    {
+        await Verify(InMethod(expression));
+    }
+
+    /// <summary>
+    /// Verifies that a comment directly behind <c>is</c> is reported in front of a constant, a relational, or a negated pattern
+    /// </summary>
+    /// <param name="expression">Expression whose comment is marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5049-001")]
     [DataRow("o is {|RH5049:/*c*/|} null")]
     [DataRow("o is {|RH5049:/*c*/|} 1")]
     [DataRow("o is {|RH5049:/*c*/|} Color.Red")]
+    [DataRow("i is {|RH5049:/*c*/|} > 1")]
+    [DataRow("o is {|RH5049:/*c*/|} not null")]
+    public async Task VerifyCommentInFrontOfAConstantRelationalOrNegatedPatternIsReported(string expression)
+    {
+        await Verify(InMethod(expression));
+    }
+
+    /// <summary>
+    /// Verifies that a comment directly behind <c>is</c> is reported in front of a pattern with braces, brackets, or parentheses
+    /// </summary>
+    /// <param name="expression">Expression whose comment is marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5049-001")]
     [DataRow("o is {|RH5049:/*c*/|} { }")]
     [DataRow("o is {|RH5049:/*c*/|} Point { }")]
     [DataRow("o is {|RH5049:/*c*/|} Point(1, 2)")]
     [DataRow("items is {|RH5049:/*c*/|} [1]")]
     [DataRow("o is {|RH5049:/*c*/|} (int or long)")]
-    [DataRow("i is {|RH5049:/*c*/|} > 1")]
-    [DataRow("o is {|RH5049:/*c*/|} not null")]
-    [DataRow("o is {|RH5049:/*c*/|} var value")]
-    [DataRow("o as {|RH5049:/*c*/|} string")]
-    public async Task VerifyCommentBehindEveryFormOfIsAndAsIsReported(string expression)
+    public async Task VerifyCommentInFrontOfAPatternWithDelimitersIsReported(string expression)
     {
         await Verify(InMethod(expression));
     }

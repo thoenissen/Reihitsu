@@ -625,8 +625,9 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix joins an <c>orderby</c> clause in the header whose orderings each stand on one line, also when formatting
-    /// would break one of them over several lines: the ordering keeps its line, so it wraps nothing
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header whose orderings each stand on one line, also when
+    /// formatting would break the block of a lambda or an anonymous method in one of them over several lines: the ordering keeps its
+    /// line, so it wraps nothing
     /// </summary>
     /// <param name="ordering">Ordering that formatting would break over several lines</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -640,6 +641,24 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
     [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
     [DataRow("xs.Count(delegate(int z) { return true; })", "\r\n", DisplayName = "Block of an anonymous method, CRLF")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAOneLineBlockThatFormattingWouldBreak(string ordering, string endOfLine)
+    {
+        await VerifyFixJoinsOrderByClauseInTheHeader(ordering, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header whose orderings each stand on one line, also when
+    /// formatting would break a conditional expression, a switch expression, or an initializer in one of them over several lines:
+    /// the ordering keeps its line, so it wraps nothing
+    /// </summary>
+    /// <param name="ordering">Ordering that formatting would break over several lines</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\n", DisplayName = "Nested conditional expression, LF")]
     [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\r\n", DisplayName = "Nested conditional expression, CRLF")]
     [DataRow("y switch { 1 => 2, _ => 3 }", "\n", DisplayName = "Switch expression, LF")]
@@ -648,51 +667,14 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [DataRow("new R { A = y }.A", "\r\n", DisplayName = "Object initializer, CRLF")]
     [DataRow("(new R() with { A = y }).A", "\n", DisplayName = "With expression, LF")]
     [DataRow("(new R() with { A = y }).A", "\r\n", DisplayName = "With expression, CRLF")]
-    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAOneLineOrderingThatFormattingWouldBreak(string ordering, string endOfLine)
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAOneLineExpressionThatFormattingWouldBreak(string ordering, string endOfLine)
     {
-        var testCode = $$"""
-                         using System.Linq;
-
-                         class C
-                         {
-                             void M(int[] xs)
-                             {
-                                 foreach (var x in from y in xs orderby y, {{ordering}},
-                                     -y select y) {|RH5403:{|} M(xs); }
-                             }
-                         }
-
-                         struct R
-                         {
-                             public int A;
-                         }
-                         """;
-        var fixedCode = $$"""
-                          using System.Linq;
-
-                          class C
-                          {
-                              void M(int[] xs)
-                              {
-                                  foreach (var x in from y in xs orderby y, {{ordering}}, -y select y)
-                                  {
-                                      M(xs);
-                                  }
-                              }
-                          }
-
-                          struct R
-                          {
-                              public int A;
-                          }
-                          """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyFixJoinsOrderByClauseInTheHeader(ordering, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix joins every line break around the commas of an <c>orderby</c> clause in the header, blank lines included,
-    /// wherever the ordering that formatting would break over several lines stands
+    /// Verifies that the fix joins every line break around the commas of an <c>orderby</c> clause in the header, blank lines
+    /// included
     /// </summary>
     /// <param name="orderings">Orderings of the clause as written</param>
     /// <param name="expected">Orderings of the clause as the fix leaves them</param>
@@ -705,10 +687,6 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("FMT-BREAK-075")]
     [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Behind both commas, LF")]
     [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Behind both commas, CRLF")]
-    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\n", DisplayName = "Ordering that formatting would break first, LF")]
-    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\r\n", DisplayName = "Ordering that formatting would break first, CRLF")]
-    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\n", DisplayName = "Ordering that formatting would break last, LF")]
-    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\r\n", DisplayName = "Ordering that formatting would break last, CRLF")]
     [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "In front of a comma, LF")]
     [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "In front of a comma, CRLF")]
     [DataRow("y, xs.Count(z => { return true; })\n            ,\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "On both sides of a comma, LF")]
@@ -719,33 +697,31 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [DataRow("y, xs\n            .Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Ordering on one line once its own line break is joined, CRLF")]
     public async Task VerifyFixJoinsEveryLineBreakAroundTheCommasOfAnOrderByClauseInTheHeader(string orderings, string expected, string endOfLine)
     {
-        var testCode = $$"""
-                         using System.Linq;
+        await VerifyFixJoinsTheOrderingsInTheHeader(orderings, expected, endOfLine);
+    }
 
-                         class C
-                         {
-                             void M(int[] xs)
-                             {
-                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
-                             }
-                         }
-                         """;
-        var fixedCode = $$"""
-                          using System.Linq;
-
-                          class C
-                          {
-                              void M(int[] xs)
-                              {
-                                  foreach (var x in from y in xs orderby {{expected}} select y)
-                                  {
-                                      M(xs);
-                                  }
-                              }
-                          }
-                          """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    /// <summary>
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header when the ordering that formatting would break over several
+    /// lines is the first or the last one
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause as written</param>
+    /// <param name="expected">Orderings of the clause as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\n", DisplayName = "Ordering that formatting would break first, LF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\r\n", DisplayName = "Ordering that formatting would break first, CRLF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\n", DisplayName = "Ordering that formatting would break last, LF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\r\n", DisplayName = "Ordering that formatting would break last, CRLF")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWhoseFirstOrLastOrderingFormattingWouldBreak(string orderings,
+                                                                                                           string expected,
+                                                                                                           string endOfLine)
+    {
+        await VerifyFixJoinsTheOrderingsInTheHeader(orderings, expected, endOfLine);
     }
 
     /// <summary>
@@ -1309,6 +1285,96 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header that has the given ordering
+    /// </summary>
+    /// <param name="ordering">Ordering that formatting would break over several lines</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixJoinsOrderByClauseInTheHeader(string ordering, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby y, {{ordering}},
+                                     -y select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+
+                         struct R
+                         {
+                             public int A;
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby y, {{ordering}}, -y select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+
+                          struct R
+                          {
+                              public int A;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins the orderings of an <c>orderby</c> clause in the header
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause as written</param>
+    /// <param name="expected">Orderings of the clause as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixJoinsTheOrderingsInTheHeader(string orderings, string expected, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby {{expected}} select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

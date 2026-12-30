@@ -1720,8 +1720,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment that touches code in front of the assignment stays as written and takes no part in the layout:
-    /// the wrapped member stands under the <c>?</c> of the written line, not one column right of it for each missing space
+    /// Verifies that a comment that touches code next to a link or at the end of the receiver in front of the assignment stays as
+    /// written and takes no part in the layout: the wrapped member stands under the <c>?</c> of the written line, not one column
+    /// right of it for each missing space
     /// </summary>
     /// <param name="receiver">The code in front of the <c>?</c></param>
     /// <param name="link">The link behind the <c>?</c></param>
@@ -1734,23 +1735,41 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     [Requirement("FMT-SPACE-046")]
     [DataRow("a/* c */", ".B", ".C", DisplayName = "Behind the receiver")]
     [DataRow("a/** d */", ".B", ".C", DisplayName = "Documentation comment behind the receiver")]
-    [DataRow("v[0/* c */]", ".B", ".C", DisplayName = "Inside the receiver's brackets")]
-    [DataRow("v[/* c */0]", ".B", ".C", DisplayName = "Behind the opening bracket of the receiver")]
     [DataRow("a.B/* c */", ".B", ".C", DisplayName = "Behind a member access")]
     [DataRow("a?.B/* c */", ".B", ".C", DisplayName = "Behind the outer conditional access")]
     [DataRow("a/* c */.B", ".B", ".C", DisplayName = "In front of a member access")]
     [DataRow("a/* c */", ".B[0]", ".B.C", DisplayName = "In front of an element access")]
     [DataRow("a/* c *//* d */", ".B", ".C", DisplayName = "Two comments in one gap")]
-    [DataRow("v[0/* c */]/* d */", ".B", ".C", DisplayName = "Two missing spaces")]
     [DataRow("a/* c */ ", ".B", ".C", DisplayName = "Missing space in front of the comment and extra space behind it")]
+    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesALink(string receiver, string link, string wrappedLink)
+    {
+        await VerifyFixAlignsAWrappedMemberUnderTheAnchor(receiver, link, wrappedLink);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that touches code inside the brackets or the parentheses of the receiver in front of the assignment
+    /// stays as written and takes no part in the layout: the wrapped member stands under the <c>?</c> of the written line, not one
+    /// column right of it for each missing space
+    /// </summary>
+    /// <param name="receiver">The code in front of the <c>?</c></param>
+    /// <param name="link">The link behind the <c>?</c></param>
+    /// <param name="wrappedLink">The assigned member on its own line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("v[0/* c */]", ".B", ".C", DisplayName = "Inside the receiver's brackets")]
+    [DataRow("v[/* c */0]", ".B", ".C", DisplayName = "Behind the opening bracket of the receiver")]
+    [DataRow("v[0/* c */]/* d */", ".B", ".C", DisplayName = "Two missing spaces")]
     [DataRow("a[0,/* c */1]", ".B", ".C", DisplayName = "Behind a comma of the receiver")]
     [DataRow("(a/* c */+ a)", ".B", ".C", DisplayName = "In front of an operator of the receiver")]
-    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCode(string receiver, string link, string wrappedLink)
+    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCodeInsideTheReceiver(string receiver,
+                                                                                                                string link,
+                                                                                                                string wrappedLink)
     {
-        var anchorColumn = new string(' ', 8 + receiver.Length);
-
-        await VerifyStatementUnderBothLineEndings($"{receiver}?{{|RH5111:{link}\n          {wrappedLink} =\n            5|}};",
-                                                  $"{receiver}?{link}\n{anchorColumn}{wrappedLink} = 5;");
+        await VerifyFixAlignsAWrappedMemberUnderTheAnchor(receiver, link, wrappedLink);
     }
 
     /// <summary>
@@ -2025,6 +2044,25 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the fix puts the wrapped member under the <c>?</c> of the written line, under both line endings
+    /// </summary>
+    /// <param name="receiver">The code in front of the <c>?</c></param>
+    /// <param name="link">The link behind the <c>?</c></param>
+    /// <param name="wrappedLink">The assigned member on its own line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixAlignsAWrappedMemberUnderTheAnchor(string receiver, string link, string wrappedLink)
+    {
+        var anchorColumn = new string(' ', 8 + receiver.Length);
+
+        await VerifyStatementUnderBothLineEndings($"{receiver}?{{|RH5111:{link}\n          {wrappedLink} =\n            5|}};",
+                                                  $"{receiver}?{link}\n{anchorColumn}{wrappedLink} = 5;");
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

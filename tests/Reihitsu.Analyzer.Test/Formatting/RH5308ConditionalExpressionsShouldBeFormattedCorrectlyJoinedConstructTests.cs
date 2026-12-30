@@ -52,7 +52,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
     #region Tests
 
     /// <summary>
-    /// Verifies that a conditional with a branch in parentheses is reported once in each part of a header and in a tuple, on the outer or on the inner operator, and that its one fix spreads it with the branch
+    /// Verifies that a conditional with a branch in parentheses is reported once in each part of a header and in a tuple, on the
+    /// outer operator, and that its one fix spreads it with the branch
     /// </summary>
     /// <param name="construct">The construct, its later lines indented from its first column; the fix of its first marked operator is applied</param>
     /// <param name="expected">The construct after the fix, indented in the same way</param>
@@ -66,22 +67,49 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
     [DataRow("a ‹?› limit : ((b\n ? count : limit))", "a\n    ? limit\n    : ((b\n            ? count\n            : limit))", DisplayName = "Several pairs of parentheses")]
     [DataRow("a ‹?› limit : (b ? count : (c\n ? limit : count))", "a\n    ? limit\n    : (b\n           ? count\n           : (c\n                  ? limit\n                  : count))", DisplayName = "Branch of a branch")]
     [DataRow("a ‹?› limit : (b\n ? count : c ? limit : count)", "a\n    ? limit\n    : (b\n           ? count\n           : c\n               ? limit\n               : count)", DisplayName = "Conditional without parentheses inside the branch")]
+    public async Task FixSpreadsAConditionalWithABranchInParentheses(string construct, string expected)
+    {
+        await VerifyFixSpreadsAConditional(construct, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional with a branch in parentheses, inside another expression, is reported once in each part of a
+    /// header and in a tuple, on the outer operator, and that its one fix spreads it with the branch
+    /// </summary>
+    /// <param name="construct">The construct, its later lines indented from its first column; the fix of its first marked operator is applied</param>
+    /// <param name="expected">The construct after the fix, indented in the same way</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
     [DataRow("Get(a ‹?› limit : (b\n ? count : limit))", "Get(a\n        ? limit\n        : (b\n               ? count\n               : limit))", DisplayName = "In an argument")]
     [DataRow("Run(() => a ‹?› limit : (b\n ? count : limit))", "Run(() => a\n              ? limit\n              : (b\n                     ? count\n                     : limit))", DisplayName = "In the expression body of a lambda")]
     [DataRow("values[a ‹?› limit : (b\n ? count : limit)]", "values[a\n           ? limit\n           : (b\n                  ? count\n                  : limit)]", DisplayName = "In an index")]
     [DataRow("new[] { a ‹?› limit : (b\n ? count : limit) }[0]", "new[] { a\n            ? limit\n            : (b\n                   ? count\n                   : limit) }[0]", DisplayName = "In an array initializer")]
     [DataRow("(a ‹?› limit : (b\n ? count : limit)) switch { _ => 1 }", "(a\n     ? limit\n     : (b\n            ? count\n            : limit)) switch { _ => 1 }", DisplayName = "In front of the braces of a switch expression")]
+    public async Task FixSpreadsAConditionalWithABranchInParenthesesInsideAnotherExpression(string construct, string expected)
+    {
+        await VerifyFixSpreadsAConditional(construct, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional with a branch in parentheses that has a report of its own is reported once in each part of a
+    /// header and in a tuple, on the outer or on the inner operator, and that its one fix spreads it with the branch
+    /// </summary>
+    /// <param name="construct">The construct, its later lines indented from its first column; the fix of its first marked operator is applied</param>
+    /// <param name="expected">The construct after the fix, indented in the same way</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
     [DataRow("a ‹?› limit : ((b\n ‹?› true : c) ? count : limit)", "a\n    ? limit\n    : ((b ? true : c)\n           ? count\n           : limit)", DisplayName = "Condition of the branch has its own diagnostic")]
     [DataRow("a\n    ? limit\n    : (b\n           ? count ‹:› limit)", "a\n    ? limit\n    : (b\n           ? count\n           : limit)", DisplayName = "Colon of the branch is reported")]
     [DataRow("a\n    ? limit\n    : ((b\n            ? count ‹:› limit))", "a\n    ? limit\n    : ((b\n            ? count\n            : limit))", DisplayName = "Colon in several pairs of parentheses is reported")]
     [DataRow("a\n    ? limit\n    : (b\n           ? count\n           : c ‹?› limit : count)", "a\n    ? limit\n    : (b\n           ? count\n           : c\n               ? limit\n               : count)", DisplayName = "Conditional without parentheses inside the branch is reported")]
     [DataRow("a\n    ? limit\n    : (b ‹?› count : limit)", "a\n    ? limit\n    : (b\n           ? count\n           : limit)", DisplayName = "Branch on one line is reported")]
-    public async Task FixSpreadsAConditionalWithABranchInParentheses(string construct, string expected)
+    public async Task FixSpreadsAConditionalWhoseBranchInParenthesesHasItsOwnReport(string construct, string expected)
     {
-        foreach (var position in _positions)
-        {
-            await VerifyFirstFix(PutInto(position, construct), PutInto(position, expected));
-        }
+        await VerifyFixSpreadsAConditional(construct, expected);
     }
 
     /// <summary>
@@ -427,6 +455,21 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
                                         .Replace("›", "|}", StringComparison.Ordinal);
 
         await Verify(ConvertEndOfLine(markup, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the conditional of the given construct is reported once in each part of a header and in a tuple, and that its
+    /// one fix spreads it with its branch
+    /// </summary>
+    /// <param name="construct">The construct, its later lines indented from its first column; the fix of its first marked operator is applied</param>
+    /// <param name="expected">The construct after the fix, indented in the same way</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixSpreadsAConditional(string construct, string expected)
+    {
+        foreach (var position in _positions)
+        {
+            await VerifyFirstFix(PutInto(position, construct), PutInto(position, expected));
+        }
     }
 
     #endregion // Methods
