@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-020 (new); SHARED-FIX-007, SHARED-ATTR-026, SHARED-ATTR-032, RH5111-005, RH5113-005 (changed: they point to the case in which SHARED-FIX-020 withholds the fix); SHARED-GETONLY-008 (clarified: its own condition of the same content becomes a reference to SHARED-FIX-020) |
+| Affected requirements | SHARED-FIX-020 (new); SHARED-FIX-007, SHARED-ATTR-026, SHARED-ATTR-032, RH2001-007, RH5110-006, RH5111-005, RH5113-005 (changed: they point to the case in which SHARED-FIX-020 withholds the fix); SHARED-GETONLY-008 (clarified: its own condition of the same content becomes a reference to SHARED-FIX-020) |
 | Depends on | [Code behind the closing line of a comment that spans several lines is unsupported](code-behind-comment-closing-line.md) |
 
 ## What
 
-A code fix that gives the member it changes lines of its own is no longer offered when only a comment that spans several lines separates the changed member from another member of the same member list: the comment starts on the line on which the one member ends, and the other member stands on the comment's closing line, behind its `*/`. This holds for `/** */` and `/* */` comments, and whether the changed member stands in front of the comment or behind it. The diagnostic stays (SHARED-FIX-020).
+A code fix that gives the member it changes lines of its own is no longer offered when only a comment that spans several lines separates the changed member from another member of the same member list: the comment starts on the line on which the one member ends, and the other member stands on the comment's closing line, behind its `*/`. This holds for `/** */` and `/* */` comments, and whether the changed member stands in front of the comment or behind it. What decides is the gap between the two members, in which the fix would write the line break that separates them if the gap stood on one line; for an enum member, that is the gap behind the comma in front of it, not the one behind it. The diagnostic stays (SHARED-FIX-020).
 
 The fixes stay offered, with the output they give today, when the member behind the comment stands on the line below the `*/`, and when the comment starts a line of its own. A comment that starts and ends on one line changes nothing either.
 
@@ -319,7 +319,7 @@ class C
 }
 ```
 
-After: no fix offered for any of them; the diagnostics stay. The list is complete: the other rules of this kind place the lists of an assembly, a module, or an accessor, which are no members.
+After: no fix offered for any of them; the diagnostics stay. The list is complete: the other rules of this kind place the lists of an assembly, a module, or an accessor, which are no members. The lists of a local function, which RH5513 and RH5527 place as well, are no lists of a member either; section 7 shows them. Section 6 holds the enum members of RH5517.
 
 ### 3. A type written on one line
 
@@ -1066,7 +1066,174 @@ class C { int _a; /* c
 
 After: no fix offered.
 
-### 6. Neighbours that stay as they are
+### 6. Enum members behind a comma
+
+The fix of RH5517 (`Field attributes must be on their own line`) breaks the line between a comma and the first attribute list of the enum member behind it (SHARED-ATTR-032), so on one line it separates that member from the one in front. Across a comment that spans several lines, it left the member behind the `*/`. Behind an ordinary comment, the fix is offered today only where it leaves the comment's lines as written, such as for a list that spans several lines. Input:
+
+```csharp
+using System;
+
+enum E
+{
+    V, /** a
+        b */ [Obsolete] W
+}
+
+enum F
+{
+    V, /* c
+        d */ [Obsolete(
+            "e")] W
+}
+
+enum G
+{
+    V
+    , /** f
+        g */ [Obsolete] W
+}
+```
+
+Before, with the fix applied to each:
+
+```csharp
+using System;
+
+enum E
+{
+    V, /** a
+        b */ [Obsolete]
+    W
+}
+
+enum F
+{
+    V, /* c
+        d */ [Obsolete(
+            "e")]
+    W
+}
+
+enum G
+{
+    V
+    , /** f
+        g */ [Obsolete]
+    W
+}
+```
+
+After: no fix offered for any of them; the diagnostics stay.
+
+The other enum members keep the fix. The fix leaves the enum member behind a changed one on its line also without a comment (SHARED-ATTR-026), so `H` and `N` stay as they are, and the fix of a later list leaves the gap in front of the first list as written (SHARED-ATTR-032), so `J` does. Input:
+
+```csharp
+using System;
+
+enum H
+{
+    [Obsolete] V, /** h
+        i */ W
+}
+
+enum I
+{
+    V, /** j
+        k */
+    [Obsolete] W
+}
+
+enum J
+{
+    V, /* l
+        m */ [CLSCompliant(false)]
+    [Obsolete] W
+}
+
+enum K
+{
+    V,
+    /** n
+        o */ [Obsolete] W
+}
+
+enum L
+{ /** p
+        q */ [Obsolete] V
+}
+
+enum M
+{
+    V, /** r */ [Obsolete] W
+}
+
+enum N
+{
+    [Obsolete] V =
+        1, /* s
+        t */ W
+}
+```
+
+Before and after:
+
+```csharp
+using System;
+
+enum H
+{
+    [Obsolete]
+    V, /** h
+        i */ W
+}
+
+enum I
+{
+    V, /** j
+        k */
+    [Obsolete]
+    W
+}
+
+enum J
+{
+    V, /* l
+        m */ [CLSCompliant(false)]
+    [Obsolete]
+    W
+}
+
+enum K
+{
+    V,
+    /** n
+        o */ [Obsolete]
+    W
+}
+
+enum L
+{ /** p
+        q */ [Obsolete]
+    V
+}
+
+enum M
+{
+    V,
+    /** r */ [Obsolete]
+    W
+}
+
+enum N
+{
+    [Obsolete]
+    V =
+        1, /* s
+        t */ W
+}
+```
+
+### 7. Neighbours that stay as they are
 
 Input, for RH3202 and, for the last field, RH6024 (`Binary operators must be spaced correctly`):
 
@@ -1161,7 +1328,83 @@ class C
 class AAttribute : System.Attribute;
 ```
 
-The opening brace in front of the comment is no member either, so a first member behind `{ /** c`, a line break, and `d */` keeps its fix as well.
+A token in front of the comment that belongs to no other member of the list does not withhold the fix either: the opening brace of the list, so a first member behind `{ /** c`, a line break, and `d */` keeps its fix, the end of a `using` or an extern alias directive, the `;` of a file-scoped namespace's head, and the `]` of a file attribute list. A top-level statement there is a member of the file's list and withholds it. Input, for RH5505:
+
+```csharp
+using System; /** c
+    d */ [Obsolete] class C;
+```
+
+Before and after:
+
+```csharp
+using System; /** c
+    d */ [Obsolete]
+class C;
+```
+
+With the top-level statement `int x = 1;` in place of the `using` directive, and `System.Obsolete` as the attribute, the fix gives the same layout today and is not offered after the change.
+
+A local function and an accessor are no members, so the fixes that place their attribute lists stay offered. Input, for RH5513 on `F` and `G` and RH5530 (`Accessor attributes must follow placement rules`) on the last accessor:
+
+```csharp
+using System;
+using System.Diagnostics;
+
+class C
+{
+    void M()
+    {
+        int x = 1; /* a
+            b */ [CLSCompliant(false)]
+        [Obsolete] void F() { }
+
+        [Obsolete] void G()
+        {
+        } /* c
+            d */ int y = 2;
+    }
+
+    int P
+    {
+        get => 1; /* e
+            f */ [Obsolete]
+        [DebuggerHidden] set { }
+    }
+}
+```
+
+Before and after:
+
+```csharp
+using System;
+using System.Diagnostics;
+
+class C
+{
+    void M()
+    {
+        int x = 1; /* a
+            b */ [CLSCompliant(false)]
+        [Obsolete]
+        void F() { }
+
+        [Obsolete]
+        void G()
+        {
+        } /* c
+            d */ int y = 2;
+    }
+
+    int P
+    {
+        get => 1; /* e
+            f */ [Obsolete]
+        [DebuggerHidden]
+        set { }
+    }
+}
+```
 
 A fix that lays out no member, such as RH6024's, stays offered: it does not put the member on lines of its own.
 
@@ -1173,16 +1416,17 @@ Asked what the member fixes do with a member that stands behind the `*/` on the 
 
 "Every fix that puts a member on lines of its own" takes in the attribute-placement fixes of section 2: their own requirement separates the member from the one behind it. The answer sets no condition on the line the member starts on, so it takes in section 3 as well.
 
-### Two cases that follow answer 2A
+### Three cases that follow answer 2A
 
-The answer named a `/** */` comment behind the changed member. Two further cases are decided by its reason, not by an answer of their own:
+The answer named a `/** */` comment behind the changed member. Three further cases are decided by its reason, not by an answer of their own:
 
 - **An ordinary comment (section 4).** With `/* */` in place of `/** */`, the result would be the same: the other member stays behind the `*/`, in a file the formatter refuses. The fix is withheld, whichever line of the member it edits.
 - **The changed member behind the comment (section 5).** The two members share the same gap, whichever of them the fix changes. The fix is withheld, behind either kind of comment, as RH3209 and RH3210 withhold it on both sides already. Where the comment starts a line of its own, no other member shares its line, and the fix stays offered as today.
+- **An enum member behind a comma (section 6).** On one line, the RH5517 fix gives such a member lines of its own as it does for a field, so the answer for the field fits it, behind either kind of comment and wherever the member in front of the comma ends. An enum member in front of the comma keeps its fix: the fix leaves the next enum member behind the comma on one line too, so there is no separation the comment could prevent.
 
 ### One requirement for every such fix
 
-The condition is stated once in SHARED-FIX-020, for all fixes that separate members, instead of in the spec of each rule. It is the condition SHARED-GETONLY-008 stated for RH3209 and RH3210: two members on two lines of the text, across a gap that no line break separates. With both cases above it holds for every such fix, so SHARED-GETONLY-008 refers to it; what those two fixes do does not change.
+The condition is stated once in SHARED-FIX-020, for all fixes that separate members, instead of in the spec of each rule. It is the condition SHARED-GETONLY-008 stated for RH3209 and RH3210: two members on two lines of the text, across a gap that no line break separates. SHARED-FIX-020 states which gaps count by their cause — a gap in which the fix separates the changed member from another one — so the comma of an enum and the tokens that belong to no member need no rule of their own. With the cases above it holds for every such fix, so SHARED-GETONLY-008 refers to it; what those two fixes do does not change.
 
 ## Alternatives considered
 

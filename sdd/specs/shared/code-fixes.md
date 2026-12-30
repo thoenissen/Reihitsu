@@ -4152,16 +4152,21 @@ class C
 
 ### SHARED-FIX-020 — Where only a comment that spans several lines separates two members, the member fixes are withheld
 
-A code fix that gives the member it changes lines of its own MUST NOT be offered when the changed member and another member of the same member list stand on two lines of the text across a gap that no line break separates. The diagnostic is still reported. As explanation only: in such a gap, a `/* */` or `/** */` comment that spans several lines starts on the line on which the member in front ends, and the member behind stands on the comment's closing line, behind its `*/`. The conditions, each with both sides:
+A code fix that gives the member it changes lines of its own MUST NOT be offered when a gap in which it separates the changed member from another member of the same member list reaches over two lines of the text and holds no line break that separates the two. The diagnostic is still reported. As explanation only: in such a gap, a `/* */` or `/** */` comment that spans several lines starts on the line of the token in front, and the token behind stands on the comment's closing line, behind its `*/`. The conditions, each with both sides:
 
-- **The fixes.** The requirement applies to every fix that separates the changed member from another member on its line: the fixes SHARED-FIX-007 names under *The fixes it applies to*, and the fix of every rule that requires an attribute list on its own line, for a list of a member (SHARED-ATTR-026, SHARED-ATTR-032). It does not apply to a fix that keeps the members on their lines, such as a spacing fix, a rename, or the RH5111 fix on a variable declarator of a field. The RH7101 fix, which separates the member as well, formats the comment and the members around it together with the field, so SHARED-FIX-010 withholds it.
-- **The gap, on either side of the changed member.** The gap is the trivia between the changed member's first token and the token in front of it, or between its last token and the token behind it, where that other token belongs to another member of the list. For a member with attributes, the first token is the `[` of its first attribute list, whichever list the fix is about. The opening brace of the list or a `using` directive in front of the changed member does not withhold the fix under this requirement, and neither does the closing brace of the list, or a member of a list around, behind it: SHARED-FIX-007 (*The closing brace of the list*) states what happens to the brace. A gap between two other members does not withhold it either, also where the changed member shares a line with one of them: SHARED-FIX-007 (*Shared line*) states what happens to that member.
-- **No line break separates the two.** The gap holds no line break as SHARED-BLANK-008 defines one: no end-of-line trivia, and no line break that ends a single-line comment (`//` or `///`), a directive, or disabled text. A line break inside the text of a comment that spans several lines does not separate the two (SHARED-BLANK-002). Whitespace and further comments in the gap do not matter. A line break behind the `*/` does not withhold the fix: the member behind then starts a line of its own. A line break in front of the comment does not withhold it either: no other member shares a line with the comment then.
+- **The fixes.** The requirement applies to every fix that separates the changed member from another member on its line: the fixes SHARED-FIX-007 names under *The fixes it applies to*, and the fix of every rule that requires an attribute list on its own line, for a list of a member (SHARED-ATTR-026, SHARED-ATTR-032). It does not apply to a fix that keeps the members on their lines, such as a spacing fix, a rename, or the RH5111 fix on a variable declarator of a field or on an enum member. Nor does it apply where the declaration the fix changes is no member of a type, an extension block, an enum, a namespace, or a file, such as a local function, also one that is a top-level statement, or an accessor whose attribute list RH5530 reports. The RH7101 fix, which separates the member as well, formats the comment and the members around it together with the field, so SHARED-FIX-010 withholds it.
+- **The gap, on either side of the changed member.** The gap is the trivia between the changed member's first token and the token in front of it, or between its last token and the token behind it. For a member with attributes, the first token is the `[` of its first attribute list, whichever list the fix is about. A gap counts when SHARED-FIX-007 (*Shared line*), SHARED-ATTR-026, or SHARED-ATTR-032 has the fix write a line break in it that separates the changed member from another member of the list, if the gap stands on one line of the text and the line where the changed member's chain starts begins with a member. The token at the other end of the gap decides this:
+  - *A token of another member of the list.* The gap counts, on either side. A top-level statement is a member of the file's list.
+  - *The comma between two enum members.* In front of the changed member, the gap counts for the fix of the member's first attribute list, which breaks the line behind the comma (SHARED-ATTR-032), wherever the enum member in front of the comma ends. It does not count for the fix of a later list, which leaves the gap in front of the first list as written (SHARED-ATTR-032). Behind the changed member, neither the gap in front of the comma nor the one behind it counts, because the fix leaves the next enum member behind the comma (SHARED-ATTR-026).
+  - *A token that belongs to no other member of the list.* The gap does not count, also where the fix breaks a line in it: no other member stands there. As explanation only, such a token in front is the opening brace of the list, the end of a `using` or an extern alias directive, the `;` of a file-scoped namespace's head, or the `]` of a file attribute list; behind, it is the closing brace of the list, for which SHARED-FIX-007 (*The closing brace of the list*) states what happens to the brace.
+
+  A gap between two other members does not count either, also where the changed member shares a line with one of them: SHARED-FIX-007 (*Shared line*) states what happens to that member.
+- **No line break separates the two.** The gap holds no line break as SHARED-BLANK-008 defines one: no end-of-line trivia, and no line break that ends a single-line comment (`//` or `///`), a directive, or disabled text. A line break inside the text of a comment that spans several lines does not separate the two (SHARED-BLANK-002). Whitespace and further comments in the gap do not matter. A line break behind the `*/` does not withhold the fix: the member behind then starts a line of its own. A line break in front of the comment does not withhold it either: the comment then starts a line of its own, which no other member shares.
 - **Two lines of the text.** The two tokens at the ends of the gap stand on different lines. A gap on one line of the text, whose comments start and end on that line, does not withhold the fix under this requirement; SHARED-FIX-007 (*Shared line*) decides it.
 
 Neither the kind of the comment matters, nor whether the document is parsed with documentation comments. The requirement holds whichever line the fix edits, also where it leaves every line of the comment as written, and whether or not the line where the changed member's chain starts begins with a member (SHARED-FIX-007). It applies in addition to every requirement that states that a fix is offered or that a comment does not withhold it, and to those that withhold the fix for a reason of their own, such as SHARED-FIX-010 and SHARED-FIX-017. The fix MUST decide this when it registers, before it offers an action. A Fix All leaves the diagnostic uncorrected and corrects the others in its scope (SHARED-FIX-002).
 
-Why: The fix gives the changed member lines of its own, and another member on its line goes to the next line (SHARED-FIX-007). Across such a comment, that would not happen: the comment belongs to the line it starts on (SHARED-COMMENT-012), behind the member in front, and the member behind stands on its last line. The result would leave that member behind the `*/`, a shape the formatter refuses with the whole file (FMT-UNSUP-026), so formatting the document would not finish what the fix began. Separating the two would have to decide where the lines of the comment go. The two members share the same gap, whichever of them the fix changes, and whichever kind of comment stands in it, so every fix that separates members treats it alike. The shape is rare, a cheap check of the gap's trivia finds it (`sdd/policy.md`, *Code-fix coverage*), and one line break behind the `*/`, or in front of the comment, brings the fix back. The maintainer decided this. SHARED-FIX-010 and SHARED-FIX-017 do not reach every such gap: a comment outside the code the fix formats is not seen by the formatter's refusal, and a comment that documents a member, or whose lines the fix leaves as written, does not count for SHARED-FIX-017.
+Why: The fix gives the changed member lines of its own, and another member on its line goes to the next line (SHARED-FIX-007). Across such a comment, that would not happen: the comment belongs to the line it starts on (SHARED-COMMENT-012), behind the member in front, and the member behind stands on its last line. The result would leave that member behind the `*/`, a shape the formatter refuses with the whole file (FMT-UNSUP-026), so formatting the document would not finish what the fix began. Separating the two would have to decide where the lines of the comment go. The two members share the same gap, whichever of them the fix changes, and whichever kind of comment stands in it, so every fix that separates members treats it alike. An enum member behind a comma is separated from the member in front as a field is, so it is treated as a field; the next enum member is not separated from it, with or without a comment, so a comment there prevents nothing. The shape is rare, a cheap check of the gap's trivia finds it (`sdd/policy.md`, *Code-fix coverage*), and one line break behind the `*/`, or in front of the comment, brings the fix back. The maintainer decided this. SHARED-FIX-010 and SHARED-FIX-017 do not reach every such gap: a comment outside the code the fix formats is not seen by the formatter's refusal, and a comment that documents a member, or whose lines the fix leaves as written, does not count for SHARED-FIX-017.
 
 Example — a method, an auto-property, an empty type, and an attribute list, each in front of a documentation comment, for RH3202, RH2001, RH5412, and RH5513:
 
@@ -4228,6 +4233,149 @@ class AAttribute : System.Attribute;
 ```
 
 Both are reported, and no code fix is offered.
+
+Example — enum members behind a comma, for RH5517: a documentation comment; an ordinary comment in front of a list that spans two lines, where the fix would leave both lines of the comment as written; and a comma on a line below the member in front of it:
+
+```csharp
+using System;
+
+enum E
+{
+    V, /** c
+        d */ {|RH5517:[Obsolete]|} W
+}
+
+enum F
+{
+    V, /* e
+        f */ {|RH5517:[Obsolete(
+            "g")]|} W
+}
+
+enum G
+{
+    V
+    , /** h
+        i */ {|RH5517:[Obsolete]|} W
+}
+```
+
+All three are reported, and no code fix is offered for any of them.
+
+Example — the other side, for RH5517: an enum member in front of the comma and the comment, an enum member on the line below the `*/`, and a later list, whose fix leaves the gap in front of the first list as written:
+
+```csharp
+using System;
+
+enum E
+{
+    {|RH5517:[Obsolete]|} V, /** c
+        d */ W
+}
+
+enum F
+{
+    V, /** e
+        f */
+    {|RH5517:[Obsolete]|} W
+}
+
+enum G
+{
+    V, /* g
+        h */ [CLSCompliant(false)]
+    {|RH5517:[Obsolete]|} W
+}
+```
+
+```csharp
+using System;
+
+enum E
+{
+    [Obsolete]
+    V, /** c
+        d */ W
+}
+
+enum F
+{
+    V, /** e
+        f */
+    [Obsolete]
+    W
+}
+
+enum G
+{
+    V, /* g
+        h */ [CLSCompliant(false)]
+    [Obsolete]
+    W
+}
+```
+
+Example — a top-level statement in front of the changed member, for RH5505:
+
+```csharp
+int x = 1; /** c
+    d */ {|RH5505:[System.Obsolete]|} class C;
+```
+
+is reported, and no code fix is offered. A `using` directive there belongs to no member:
+
+```csharp
+using System; /** c
+    d */ {|RH5505:[Obsolete]|} class C;
+```
+
+```csharp
+using System; /** c
+    d */ [Obsolete]
+class C;
+```
+
+Example — a local function is no member, for RH5513:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        int x = 1; /* c
+            d */ [CLSCompliant(false)]
+        {|RH5513:[Obsolete]|} void F() { }
+
+        {|RH5513:[Obsolete]|} void G()
+        {
+        } /* e
+            f */ int y = 2;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        int x = 1; /* c
+            d */ [CLSCompliant(false)]
+        [Obsolete]
+        void F() { }
+
+        [Obsolete]
+        void G()
+        {
+        } /* e
+            f */ int y = 2;
+    }
+}
+```
 
 Example — the other side, with the changed member in front: a member on the line below the `*/`, a comment that starts and ends on one line, and a comment on the line below the changed member, for RH3202:
 
