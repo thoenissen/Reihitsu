@@ -44,4 +44,4 @@ _None._
 
 ## State
 
-Slices A to D merged, `main` merged. Next: slice E, merge, implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
+All slices and `main` merged. Next: implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
