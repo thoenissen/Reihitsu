@@ -48,6 +48,8 @@ Batch 3 (incomplete directives inside a namespace, raised by `09-auditor.md`): t
 
 Full audit passed on `3ceef1ce8fba660cf4dfab9ec934ad27760e1d2a` (`09-auditor.md`), no findings, two hints.
 
+The change since then passed on `f355aa56e0fb56428751baa168258e1877e1004e` (`15-auditor.md`) with two low wording findings in RH5119-005. **Audited SHA: f355aa5.**
+
 ## Next step
 
-Auditor (`15-auditor.md`, the change since `3ceef1c` only), validator, publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
+Spec author (`16-spec-author.md`) for the two wording findings, proven text-only against f355aa5; then the validator and publishing. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
