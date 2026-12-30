@@ -3509,6 +3509,78 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int M() {|RH3202:=> 1|}; /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ int M()\n        {|RH3202:=> 1|};")]
+    [DataRow("int _a; /** c\n        d */ int M()\n        {|RH3202:=> 1|};")]
+    [DataRow("int M() {|RH3202:=> 1|}; /** c\u2028d */ int _a;")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for a member on the line below the comment, a comment on one line, and a comment on
+    /// the line below the method, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereALineBreakOrAOneLineCommentSeparatesTheMemberFromTheOneBehindIt(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M() {|RH3202:=> 1|}; /** c
+                                      d */
+                                  int _a;
+
+                                  int N() {|RH3202:=> 2|}; /** e */ int _b;
+
+                                  int O() {|RH3202:=> 3|};
+                                  /** f
+                                      g */ int _c;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M()
+                                       {
+                                           return 1;
+                                       } /** c
+                                           d */
+                                       int _a;
+
+                                       int N()
+                                       {
+                                           return 2;
+                                       }
+                                       /** e */ int _b;
+
+                                       int O()
+                                       {
+                                           return 3;
+                                       }
+                                       /** f
+                                           g */ int _c;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

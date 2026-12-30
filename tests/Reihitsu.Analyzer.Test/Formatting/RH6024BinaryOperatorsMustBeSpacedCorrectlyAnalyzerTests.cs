@@ -1357,6 +1357,37 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
     }
 
     /// <summary>
+    /// Verifies that the fix stays offered for a field that only a comment on several lines separates from the next one, because
+    /// it lays out no member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedInAFieldInFrontOfACommentOnSeveralLinesAndAnotherField(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a = 1{|RH6024:+|}2; /** c
+                                      d */ int _b;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a = 1 + 2; /** c
+                                           d */ int _b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
