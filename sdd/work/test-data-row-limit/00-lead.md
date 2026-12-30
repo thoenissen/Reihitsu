@@ -28,7 +28,7 @@
 | 3 | Skeptic | Quoted RH0001 texts leave out the message prefix | The change doc quotes the full text | It is what the user sees | Text of a change doc | 6eb3ad7 |
 | 4 | Implementer | `ResourceTextLiteralTests` fails on the message literal in the RH2010 test class | The test implementer replaces the literal as that architecture test asks; the asserted text stays | The architecture test is a standing convention; the RH2010 test breaks it | Test source only; the asserted message is unchanged | 1cc640e |
 | 5 | Cleaner | `AnalyzerRowsMatchTheAnalyzersTheCompilerLoadsFromTheAnalyzerAssembly` fails because the exemption of escalation 6 removes the RH2010 row | The test implementer makes the test account for the exempted analyzers, still failing for any other analyzer without a row | It follows from the maintainer's answer to escalation 6 | Test of the repository's own scan only | 991ee74 |
-| 6 | Cleaner | A second cleaner pass after that correction | None; the test implementer formats its file and the lead runs the Release build before the auditor | One test file changes, and the first pass left nothing to clean | No output involved | - |
+| 6 | Cleaner | A second cleaner pass after that correction and after the test of repair round 1 | None; the test implementer formats its file and the lead runs the Release build before the auditor | Only test files change, and the first pass left nothing to clean | No output involved | - |
 
 ## Follow-up candidates
 
@@ -45,4 +45,5 @@
 - Done: 08 test implementer correction.
 - Done: 09 spec checker, three findings, for one spec-author follow-up after the answers (repair round 1): RH2010-006 states which row is first for the partial method; the change doc names the CLI change of CLI-027 (run on the branch: the setting is accepted, an unknown one stops with exit and an error); the answer about the rule's basics is recorded under `Decisions`.
 - Answered (batch before the auditor): the partial method with rows of two frameworks (options A and B of 03), and the rule's basics (title, Warning, enabled, no code fix, one report per method on its name, rule page).
-- Next: spec author, test implementer when the answer needs a test, cleaner, spec checker, auditor, validator.
+- Done: 10 spec author (findings repaired; `origin/main` at 1c61822 merged before it).
+- Next: test implementer (11, third example of RH2010-006), Release build by the lead, spec checker (12), auditor (13), validator.
