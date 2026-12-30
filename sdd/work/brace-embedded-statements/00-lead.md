@@ -52,6 +52,8 @@ Batch 5; the maintainer answered "as recommended":
 | 8 | repair 1, spec author | An `#if` in the owner's header counts like one in front of the owner (batch 4, 1A) | Accept | The reason of 1A gives only this output | Answered pattern; listed in the PR | f7ae41b |
 | 9 | repair 1, test implementer | FMT-STRUCT-026 says its nested-`if` example holds with `#if DEBUG` behind it, which is now true only where that code is compiled | The spec author corrects the sentence | FMT-STRUCT-003 decides the braces | Batch 3, 1A decides the output | |
 | 10 | repair 1, test implementer | An uncompiled `else` behind the statement the RH5403 fix formats: known limit, or refused too | Refused too; the test stays | Braces there break the other build, a safety rail; the formatter already captures whether disabled text follows the target | Batch 3, 1A decides the output | |
+| 11 | repair 1, implementer | A new document fact, `IsRootFollowedByDisabledTextOfLaterGroup`, beside the existing one; FMT-PIPE-024 lists the facts "and no other" | Accept the flag; the spec author adds it to FMT-PIPE-024; the test implementer pins the two RH5403 shapes that tell the facts apart | The existing fact gives the wrong answer for both shapes, one of them a safety rail | Batches 3 and 4 decide the outputs | 5da08e7 |
+| 12 | repair 1, implementer | A body in front of a group still open at the end of a node-level target stays unbraced unchecked | Accept | A rare class, left as written | `sdd/policy.md`, *Code-fix coverage* | 5da08e7 |
 
 ## Follow-up candidates
 
@@ -62,5 +64,5 @@ Batch 5; the maintainer answered "as recommended":
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Repair round 1: spec author done (`13` to `15`, aacd448); `origin/main` merged. Next: test implementer (`16`), implementer (`17`), cleaner (`18`), spec checker (`19`), auditor on the repair (`20`), validator (`21`).
+- Repair round 1: spec author done (`13` to `15`, aacd448); `origin/main` merged. Tests (`16`) and code (`17`, 5da08e7) done. Next: FMT-PIPE-024 (`17b`) and two RH5403 tests (`17c`) side by side, cleaner (`18`), spec checker (`19`), auditor on the repair (`20`), validator (`21`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
