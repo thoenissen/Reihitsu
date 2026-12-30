@@ -10,7 +10,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Rules.Layout;
 
 /// <summary>
-/// RH5106: Closing parenthesis or bracket must be on line of last argument
+/// RH5106: Closing parenthesis or bracket must be on line of last parameter
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : DiagnosticAnalyzerBase

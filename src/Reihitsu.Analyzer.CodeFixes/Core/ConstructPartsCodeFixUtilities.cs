@@ -16,7 +16,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// Shared helpers for the code fixes that lay out a construct whose parts keep their own code (SHARED-FIX-013): the fix
 /// hands the construct and its parts to the layout-only mode of the formatter's node-level entry point (FMT-PIPE-035),
 /// which keeps the lines above each part with the part unless the rule's spec has the formatter lay them out
-/// (FMT-PIPE-037). Each rule names its construct and its parts; the parts every initializer shares are named here once
+/// (FMT-PIPE-037). Each rule names its construct and its parts; the parts of a list or an initializer that
+/// several rules share are named here once
 /// </summary>
 internal static class ConstructPartsCodeFixUtilities
 {
@@ -80,19 +81,41 @@ internal static class ConstructPartsCodeFixUtilities
     }
 
     /// <summary>
+    /// Gets the parts of an argument list or an attribute argument list that a fix lays out, its arguments (RH5101-003,
+    /// RH5102-003, RH5118-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="argumentList">The argument list or attribute argument list</param>
+    /// <returns>The spans of the parts</returns>
+    public static IEnumerable<TextSpan> GetArgumentParts(SyntaxNode argumentList)
+    {
+        return argumentList is AttributeArgumentListSyntax attributeArgumentList
+                   ? attributeArgumentList.Arguments.Select(static argument => argument.Span)
+                   : ((ArgumentListSyntax)argumentList).Arguments.Select(static argument => argument.Span);
+    }
+
+    /// <summary>
     /// Determines whether a fix may lay out a parameter list through the formatter: not when a comment, a preprocessor
     /// directive, or disabled text sits in the list (RH5107-004, RH5108-004, RH5109-004), or when the list holds syntax the
-    /// formatter does not support (SHARED-FIX-010). The trailing side of the closing token is not checked, because the
-    /// formatter restores the last token's trailing trivia unconditionally, so a comment behind the closing token is
-    /// never crossed. The leading side of the opening token is checked, because the same entry point restores the first
-    /// token's leading trivia only when the token does not start a line
+    /// formatter does not support (SHARED-FIX-010)
     /// </summary>
     /// <param name="parameterList">The parameter list</param>
     /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>
     public static bool MayLayOutParameterList(BaseParameterListSyntax parameterList)
     {
-        return SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList) == false
-               && ReihitsuFormatter.FindUnsupportedSyntax(parameterList) == null;
+        return MayLayOutList(parameterList);
+    }
+
+    /// <summary>
+    /// Determines whether the RH5101 or RH5102 fix may lay out an argument list through the formatter: not when a comment, a
+    /// preprocessor directive, or disabled text sits in the list, one inside an argument included (RH5101-004, RH5102-004),
+    /// or when the list holds syntax the formatter does not support (SHARED-FIX-010). The RH5118 fix does not use it, because
+    /// a comment inside an argument does not withhold that fix (RH5118-004)
+    /// </summary>
+    /// <param name="argumentList">The argument list</param>
+    /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>
+    public static bool MayLayOutArgumentList(ArgumentListSyntax argumentList)
+    {
+        return MayLayOutList(argumentList);
     }
 
     /// <summary>
@@ -151,6 +174,21 @@ internal static class ConstructPartsCodeFixUtilities
     {
         return blocks.SelectMany(static block => block.Statements)
                      .Select(static statement => statement.Span);
+    }
+
+    /// <summary>
+    /// Determines whether a list holds no comment, preprocessor directive, or disabled text, and no syntax the formatter does
+    /// not support. The trailing side of the closing token is not checked, because the formatter restores the last token's
+    /// trailing trivia unconditionally, so a comment behind the closing token is never crossed. The leading side of the
+    /// opening token is checked, because the same entry point restores the first token's leading trivia only when the token
+    /// does not start a line
+    /// </summary>
+    /// <param name="list">The list</param>
+    /// <returns><see langword="true"/> if the formatter may lay out the list; otherwise, <see langword="false"/></returns>
+    private static bool MayLayOutList(SyntaxNode list)
+    {
+        return SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(list) == false
+               && ReihitsuFormatter.FindUnsupportedSyntax(list) == null;
     }
 
     #endregion // Methods
