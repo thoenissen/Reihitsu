@@ -37,6 +37,7 @@ Requirements that hold for every slice:
 | 2 | claim | Remove the exemption mechanism too (optional in the issue) | Yes | With no exempted analyzer left it is dead code | Tests only | – |
 | 3 | tests | "Done when" asks for a Release build without RH2010, but the build loads the analyzers of `binaries/` (1.11.0), which do not hold the rule | The self-hosting row for RH2010 is the proof; `binaries/` stays as it is, and the PR says so | Only a version bump rebuilds `binaries/`; the bump then applies the rule to a tree the scan already holds to it | Build tooling | – |
 | 4 | tests | Slices A and C dropped requirement tags from split parts whose cases do not verify them | Accept, for the spec checker to confirm; a sibling part keeps each tag | `sdd/README.md`: a test tags what it verifies | Tests only | – |
+| 5 | cleaner | Cleaner and spec checker one after the other, or together | Together, the spec checker's test runs in a worktree of its own | Every slice was formatted and built clean, so the cleaner is expected to change nothing; when it changes a file, the spec checker runs again on it | Order of the run | – |
 
 ## Follow-up candidates
 
@@ -44,4 +45,4 @@ _None._
 
 ## State
 
-All slices and `main` merged. Next: implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
+All slices, the implementer (06), and the three methods slice D missed (07) are done; the RH2010 scan row is green. Next: cleaner and spec checker, auditor, validator, publish.
