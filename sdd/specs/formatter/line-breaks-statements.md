@@ -1141,7 +1141,7 @@ The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`,
 
 The conditions, each with both sides:
 
-- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. An embedded statement refused for a directive in front of it starts its line already, and FMT-BREAK-044 allows no line break in the interpolations it states, so the statement this requirement moves is one that holds a conditional group ending behind it. Its kind does not matter: a `using`, `lock`, or `fixed` statement stands one level deeper than its owner like any other embedded statement and not in its owner's column. A block as the body, inserted or written by the author, starts its line by FMT-BREAK-002.
+- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. An embedded statement refused for a directive in front of it starts its line already, and FMT-BREAK-044 allows no line break in the interpolations it states, so the statement this requirement moves is one that holds a conditional directive whose group does not lie wholly inside it: the group ends behind the statement, or it starts in front of it and ends inside it. Its kind does not matter: a `using`, `lock`, or `fixed` statement stands one level deeper than its owner like any other embedded statement and not in its owner's column. A block as the body, inserted or written by the author, starts its line by FMT-BREAK-002.
 - **The owners named.** The requirement decides the embedded statement of the seven statements it names, an `await foreach` and an `await using` statement included. The other constructs that hold an embedded statement are an `if` statement, its `else` clause, and a labeled statement, and the requirement does not decide them: a body of an `if` or an `else` that FMT-STRUCT-001 leaves without braces keeps the author's line breaks, an `else if` included. A statement behind a label stays on the label's line. Both are non-goals of this spec.
 - **On the line on which the header ends.** The gap between the token that ends the header and the embedded statement's first token holds no line break. A header that spans several lines ends on the line of its closing parenthesis. An embedded statement that already starts a line below the header keeps that line, and only its column is decided (FMT-INDENT-004).
 
@@ -1226,6 +1226,41 @@ class C
 #else
               0);
 #endif
+    }
+}
+```
+
+Example — a body with a conditional group that starts in the header and ends inside it:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (b > (1
+#if !X
+            + 1)) M(a,
+#else
+            + 2)) M(!a,
+#endif
+            b);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (b > (1
+#if !X
+                    + 1))
+            M(a,
+#else
+            + 2)) M(!a,
+#endif
+              b);
     }
 }
 ```
@@ -1329,7 +1364,7 @@ The `while` keyword of a `do` statement whose embedded statement FMT-STRUCT-001 
 
 The conditions, each with both sides:
 
-- **Left without braces.** The embedded statement has a directive in front of it or holds a conditional group that ends behind it (FMT-STRUCT-003). Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
+- **Left without braces.** The embedded statement has a directive in front of it or holds a conditional directive whose group does not lie wholly inside it (FMT-STRUCT-003). Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
 - **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own. A `while` that already starts its line keeps it.
 
 Why: Once the body has a line of its own (FMT-BREAK-073), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-073.
@@ -1384,6 +1419,40 @@ class C
             a = b > 4;
         while (a);
 #pragma warning restore CS0618
+    }
+}
+```
+
+Example — a body with a conditional group that starts in front of the `do` and ends inside the body:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+#if !X
+        do M(a,
+#else
+        do M(!a,
+#endif
+            b); while (a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+#if !X
+        do
+            M(a,
+#else
+        do M(!a,
+#endif
+              b);
+        while (a);
     }
 }
 ```

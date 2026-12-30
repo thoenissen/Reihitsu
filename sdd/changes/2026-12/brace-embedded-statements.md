@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-026 (example only), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md) |
@@ -11,7 +11,7 @@
 
 The formatter wraps the unbraced body of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement in a block, as it already does for `if` and `else`. This holds whatever statement the body is: an `if`, another loop, an empty statement, whose `;` stays inside the block, and a `using`, `lock`, or `fixed` directly in one of the same kind.
 
-Comments never keep such a body unbraced: a comment behind the header stays behind it, one above the body or behind it goes into the block with the body, and one on its own line above the `while` of a `do` stays above the `while`. A body stays unbraced in the two cases in which the body of an `if` does: a directive stands between the header and the body, or an `#if` group starts inside the body and ends behind it. Such a body keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
+Comments never keep such a body unbraced: a comment behind the header stays behind it, one above the body or behind it goes into the block with the body, and one on its own line above the `while` of a `do` stays above the `while`. A body stays unbraced where the body of an `if` does: a directive stands between the header and the body, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body. Such a group ends behind the body, or starts in front of it, for example in the header, and ends inside it. The only other body that stays unbraced stands in an interpolation that cannot hold a line break and that holds a documentation comment (item 7); it stays on its line. Every other unbraced body keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
 
 No analyzer rule changes. RH5405 and RH5406 still report only the bodies of `if` and `else`.
 
@@ -214,6 +214,8 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
+   Behind `if (a) ;`, the formatter already gives the `;` a block, and RH3102 then offers its fix, which removes an empty statement from a block (RH3102-003, unchanged). The same now holds behind the seven statements: RH3102 reports the `;` of `while (a) ;` as before, and once the document is formatted, its fix is offered there.
+
 3. Formatter — comments. A comment behind the header stays there, the comments of the body go into the block, and a comment above the `while` of a `do` stays above it. Blank lines between the header and the first comment above the body are removed, as behind the opening brace of every block:
 
    ```csharp
@@ -302,7 +304,7 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
-4. Formatter — directives. The first two bodies stay unbraced and keep their layout; the third, with a directive behind it, and the fourth, with a conditional group wholly inside it, get braces:
+4. Formatter — directives. The first two bodies, behind a directive and with a conditional group that does not lie wholly inside them, stay unbraced and keep their layout; the third, with a directive behind it, and the fourth, with a conditional group wholly inside it, get braces:
 
    ```csharp
    // input
@@ -414,6 +416,89 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
                  0
    #endif
                  );
+           }
+       }
+   }
+   ```
+
+   The body in which a conditional group ends that starts in the header stays unbraced as well; the body behind a group that ends in the header gets braces:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool a, int b)
+       {
+           while (b > (1
+#if !X
+               + 1)) M(a,
+#else
+               + 2)) M(!a,
+#endif
+               b);
+
+           while (b > (3
+#if !X
+               + 1
+#else
+               + 2
+#endif
+               )) M(a, b);
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool a, int b)
+       {
+           while (b > (1
+#if !X
+                       + 1))
+               M(a,
+#else
+               + 2)) M(!a,
+#endif
+                 b);
+
+           while (b > (3
+#if !X
+                       + 1
+#else
+               + 2
+#endif
+               ))
+               M(a, b);
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool a, int b)
+       {
+           while (b > (1
+#if !X
+                       + 1))
+               M(a,
+#else
+               + 2)) M(!a,
+#endif
+                 b);
+
+           while (b > (3
+#if !X
+                       + 1
+#else
+               + 2
+#endif
+               ))
+           {
+               M(a, b);
            }
        }
    }
@@ -561,8 +646,9 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        {
            var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
            var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+           var u = $"a {F(() => { while (b) /* d */ return 1; return 2; })} b";
 
-           return y + t;
+           return y + t + u;
        }
 
        int F(System.Func<int> f)
@@ -580,8 +666,9 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        {
            var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
            var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+           var u = $"a {F(() => { while (b) /* d */ return 1; return 2; })} b";
 
-           return y + t;
+           return y + t + u;
        }
 
        int F(System.Func<int> f)
@@ -599,8 +686,9 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        {
            var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
            var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
+           var u = $"a {F(() => { while (b) /* d */ {return 1; }return 2; })} b";
 
-           return y + t;
+           return y + t + u;
        }
 
        int F(System.Func<int> f)
@@ -610,7 +698,7 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
-8. Code fixes — a fix that lays out code holding such a body through the formatter braces the body, as it braces that of an `if` today. The affected fixes are RH2001, RH3004, RH3202, RH3203, RH3205, RH3206, RH3207, RH3208, RH3209, RH3210, RH5111, RH5112, RH5115, RH5116, RH5201, RH5205, RH5206, RH5207, RH5301, RH5302, RH5408, and RH7101, where the code they lay out holds a lambda or an anonymous method with a block. RH3004 leaves the statements of the block it converts as written and braces only a body nested deeper, in a lambda in the expression it converts. Fixes that keep each part of the construct with its own code do not brace such a body: RH5102, RH5110, RH5403, RH5404, and RH5417 were checked. Neither do RH5113, which only moves the semicolon, and the brace fixes of RH5405, RH5406, and RH5407, which move the body as written. Example, RH5205:
+8. Code fixes — a fix braces such a body wherever it lays out the code that holds the body as formatting the document lays it out, as it braces the body of an `if` there today. A fix does so with everything it hands to the formatter, apart from the parts it keeps with their own code; and a part that cannot keep its lines, such as a lambda whose brace would otherwise start left of the statement, is laid out as formatting lays it out too (FMT-PIPE-035, unchanged). Where a fix keeps the code around the body as written, the body stays as written. Examples, not a complete list: RH3202, RH5205, and RH7101 format all of the code they lay out, and RH5102, RH5303, RH5305, and RH5404 brace a body in a part that cannot keep its lines; RH5113, which only moves a semicolon, and RH5405, which moves the body it braces as written, leave a loop's body inside that code alone. Example, RH5205:
 
    ```csharp
    // input
@@ -664,6 +752,67 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
+   Example, RH5102, whose lambda cannot keep its lines:
+
+   ```csharp
+   // input
+   using System.Collections.Concurrent;
+
+   class C
+   {
+       int M(ConcurrentDictionary<int, int> d, int key, bool b)
+       {
+           return d.GetOrAdd(key, k =>
+           {
+               while (b) b = false;
+               return k;
+           });
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   using System.Collections.Concurrent;
+
+   class C
+   {
+       int M(ConcurrentDictionary<int, int> d, int key, bool b)
+       {
+           return d.GetOrAdd(key,
+                             k =>
+                             {
+                                 while (b)
+                                     b = false;
+
+                                 return k;
+                             });
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   using System.Collections.Concurrent;
+
+   class C
+   {
+       int M(ConcurrentDictionary<int, int> d, int key, bool b)
+       {
+           return d.GetOrAdd(key,
+                             k =>
+                             {
+                                 while (b)
+                                 {
+                                     b = false;
+                                 }
+
+                                 return k;
+                             });
+       }
+   }
+   ```
+
 ## Decisions
 
 ### Every unbraced body gets braces, whatever statement it is
@@ -676,11 +825,15 @@ The maintainer chose what `if (a) ;` already gives. Replacing the `;` by the bra
 
 ### A body stays unbraced exactly where the body of an `if` does
 
-The maintainer chose the same two cases as for `if` and `else`: a directive between the header and the body, and an `#if` group that starts inside the body and ends behind it. Comments never keep a body unbraced. An interpolation that cannot hold a line break and holds a documentation comment keeps the bodies of `if` and `else` unbraced under FMT-BREAK-044, because a separator next to the comment would be a line break and the code would no longer compile; the same reason keeps every other body unbraced there.
+The maintainer chose the same conditions as for `if` and `else`: a directive stands between the header and the body, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body. Comments never keep a body unbraced, with the one exception below. The maintainer confirmed that the second condition also covers a group that starts in front of the body, such as in the header, and ends inside it: one of the braces would stand in one branch only, and the build that compiles the other branch would fail.
+
+### A documentation comment in an interpolation that cannot hold a line break keeps its bodies unbraced
+
+The maintainer chose what `if` and `else` do today: in an interpolation of a non-verbatim interpolated string, in C# 10 and earlier, a body stays unbraced when the interpolation holds a documentation comment, because a separator next to the comment would be a line break and the code would no longer compile (FMT-BREAK-044). Otherwise the body gets its braces on the line, also next to an ordinary comment. This is the only exception beside the two conditions above.
 
 ### The layout of a body without braces stays
 
-FMT-BREAK-073, FMT-BREAK-074, and FMT-INDENT-004 stay for the bodies that get no braces. They are narrowed to those bodies, not retired: a body with a conditional group that ends behind it can still stand on its header's line, and the `while` of a `do` on the body's.
+FMT-BREAK-073, FMT-BREAK-074, and FMT-INDENT-004 stay for the bodies that get no braces. They are narrowed to those bodies, not retired: a body with a conditional directive whose group does not lie wholly inside it can still stand on its header's line, and the `while` of a `do` on the body's.
 
 ### No rule reports the bodies the formatter braces
 
@@ -696,5 +849,6 @@ FMT-STRUCT-001 to FMT-STRUCT-003 are widened instead of being repeated for the s
 - **Leave an empty statement unbraced, or replace its `;` by the braces** — rejected: the maintainer chose the result `if (a) ;` has, and the second option removes code.
 - **Leave a body with a comment between the header and the body unbraced** — rejected: the comment keeps its place, so nothing is gained.
 - **Declare a directive between a header and its unbraced body unsupported** — declined by the maintainer: a file with such a directive is still formatted, and the fixes on it are still offered.
+- **Declare a documentation comment in an interpolation that cannot hold a line break unsupported** — declined by the maintainer: such a file is still formatted, and only the bodies in that interpolation stay unbraced.
 - **Report the bodies with RH5405 and RH5406, or with rules of their own** — rejected: the maintainer decided that only the formatter braces them.
 - **Retire FMT-BREAK-073 and FMT-BREAK-074** — rejected: bodies that get no braces still need the layout.

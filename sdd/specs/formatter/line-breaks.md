@@ -348,7 +348,7 @@ class C
 }
 ```
 
-Example — the body of a loop under C# 10: the interpolation of `y` holds a documentation comment, so the body stays unbraced, and that of `t` holds none, so the body is braced on its line:
+Example — the body of a loop under C# 10: the interpolation of `y` holds a documentation comment, so the body stays unbraced, and those of `t` and `u` hold none, or only an ordinary comment, so the body is braced on its line:
 
 ```csharp
 class C
@@ -357,8 +357,9 @@ class C
     {
         var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
         var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+        var u = $"a {F(() => { while (b) /* d */ return 1; return 2; })} b";
 
-        return y + t;
+        return y + t + u;
     }
 
     int F(System.Func<int> f)
@@ -375,8 +376,9 @@ class C
     {
         var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
         var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
+        var u = $"a {F(() => { while (b) /* d */ {return 1; }return 2; })} b";
 
-        return y + t;
+        return y + t + u;
     }
 
     int F(System.Func<int> f)

@@ -357,13 +357,39 @@ class C
 }
 ```
 
+Example — a `/** */` comment behind the body of a `do` documents nothing and stays behind the body as an ordinary comment does (FMT-STRUCT-026):
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+        do a = false; /** d */ while (a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+        do
+        {
+            a = false; /** d */
+        }
+        while (a);
+    }
+}
+```
+
 ### FMT-STRUCT-003 — A body with directives is not braced
 
-The formatter MUST NOT brace a body whose leading or trailing trivia contains a preprocessor directive or disabled text: a directive between the header of the statement that owns the body and the body. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A directive behind the body does not block bracing either: it leads the token behind the body, such as the `while` of a `do`, and stays behind the new closing brace. This holds for every body FMT-STRUCT-001 names, and it decides each body on its own: a body inside or around an unbraced one is braced when neither condition holds for it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
+The formatter MUST NOT brace a body whose leading or trailing trivia contains a preprocessor directive or disabled text: a directive between the header of the statement that owns the body and the body. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body: the group ends behind the body, or it starts in front of the body, in the header or in front of the statement that owns the body, and ends inside it. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A directive behind the body does not block bracing either: it leads the token behind the body, such as the `while` of a `do`, and stays behind the new closing brace. This holds for every body FMT-STRUCT-001 names, and it decides each body on its own: a body inside or around an unbraced one is braced when neither condition holds for it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
 A body left unbraced keeps the layout of an unbraced body: FMT-BREAK-073 and FMT-BREAK-074 decide the lines of the body of a loop, `using`, `lock`, or `fixed`, and FMT-INDENT-004 the column.
 
-Why: Bracing carries the body's leading trivia across the new braces only from its first comment's line on (FMT-PIPE-013): what stands in front of that line, and a leading trivia that holds no comment, is dropped; the body's trailing trivia is kept as written. A directive or disabled text in that leading trivia would be dropped by the carry, or, behind the first comment, end up on the wrong side of a new brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
+Why: Bracing carries the body's leading trivia across the new braces only from its first comment's line on (FMT-PIPE-013): what stands in front of that line, and a leading trivia that holds no comment, is dropped; the body's trailing trivia is kept as written. A directive or disabled text in that leading trivia would be dropped by the carry, or, behind the first comment, end up on the wrong side of a new brace, which changes what compiles under which configuration. A group that reaches into the body without lying wholly inside it would hold one of the two braces in one branch only — the closing brace when the group ends behind the body, the opening brace when it starts in front of it —, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
 Example:
 
@@ -439,6 +465,62 @@ class C
     }
 }
 ```
+
+Example — a conditional group that starts in the header: the body in which it ends is not braced, and the body behind a group that ends in the header is:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (b > (1
+#if !X
+            + 1)) M(a,
+#else
+            + 2)) M(!a,
+#endif
+            b);
+
+        while (b > (3
+#if !X
+            + 1
+#else
+            + 2
+#endif
+            )) M(a, b);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (b > (1
+#if !X
+                    + 1))
+            M(a,
+#else
+            + 2)) M(!a,
+#endif
+              b);
+
+        while (b > (3
+#if !X
+                    + 1
+#else
+            + 2
+#endif
+            ))
+        {
+            M(a, b);
+        }
+    }
+}
+```
+
+The body of an `if` with the first header stays unbraced as well.
 
 Example — bodies of loops: a directive in front of the body and a conditional group that ends behind it keep the body unbraced, and a directive behind the body of a `do` and a group wholly inside a body do not:
 
