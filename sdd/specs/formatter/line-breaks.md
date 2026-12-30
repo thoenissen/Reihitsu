@@ -15,7 +15,7 @@ The requirements of the phase are divided by area between this spec and five are
 
 - Indentation and alignment of the lines this phase produces — FMT-INDENT. Examples here show the final output, so they include its alignment.
 - How many blank lines separate statements, members, comments, and directives — FMT-BLANK. This phase keeps the blank lines it finds (FMT-BREAK-030).
-- Whether an `if`/`else` body gets braces, whether a member is expression-bodied, and whether an empty type becomes a semicolon declaration — FMT-STRUCT. Braces of switch sections — FMT-SWITCH.
+- Whether an unbraced body gets braces, whether a member is expression-bodied, and whether an empty type becomes a semicolon declaration — FMT-STRUCT. Braces of switch sections — FMT-SWITCH.
 - Starting a wrap because a line is long at any construct other than the break points FMT-BREAK-077 names. Everywhere else the phase only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, switch-expression arms, query clauses, nested conditionals).
 
 ## Requirements

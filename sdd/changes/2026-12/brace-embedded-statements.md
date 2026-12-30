@@ -4,20 +4,30 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
+| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body; disabled text inside or behind a body as two new conditions, also for `if` and `else`), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md) |
 
 ## What
 
 The formatter wraps the unbraced body of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement in a block, as it already does for `if` and `else`. This holds whatever statement the body is: an `if`, another loop, an empty statement, whose `;` stays inside the block, and a `using`, `lock`, or `fixed` directly in one of the same kind.
 
-Comments never keep such a body unbraced: a comment behind the header stays behind it, one above the body or behind it goes into the block with the body, and one on its own line above the `while` of a `do` stays above the `while`. A body stays unbraced where the body of an `if` does: a directive stands between the header and the body, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body. Such a group ends behind the body, or starts in front of it, for example in the header, and ends inside it. The only other body that stays unbraced stands in an interpolation that cannot hold a line break and that holds a documentation comment (item 7); it stays on its line. Every other unbraced body keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
+Comments never keep such a body unbraced, apart from the documentation comment of the last case below: a comment behind the header stays behind it, one above the body or behind it goes into the block with the body, and one on its own line above the `while` of a `do` stays above the `while`. A body stays unbraced, whatever statement owns it, an `if` or `else` included, in these cases:
 
-No analyzer rule changes. RH5405 and RH5406 still report only the bodies of `if` and `else`.
+- A directive stands between the header and the body (item 4).
+- A conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body: the group ends behind the body, or starts in front of it, for example in the header, and ends inside it (item 4).
+- The body ends in an `if` without `else`, or in a `try`, and uncompiled code stands right behind it (item 9).
+- Uncompiled code inside the body, outside any braces inside it, contains a `;` (item 10).
+- The body stands in an interpolation that cannot hold a line break and that holds a documentation comment (item 7); it stays on its line.
+
+The first, second, and last case hold for `if` and `else` today. The third and the fourth are new for them too, so some of their bodies lose the braces the formatter inserts today. Apart from the last case, an unbraced body of an `if` or `else` keeps the line breaks the author wrote in front of it, and every other one keeps the layout it has today: a line of its own, one level deeper than its owner, and the `while` of a `do` on a line of its own.
+
+No analyzer rule changes. RH5405 and RH5406 still report only the bodies of `if` and `else`, also those the formatter leaves unbraced: a body of an `if` or `else` that items 9 and 10 leave unbraced stays reported after formatting.
 
 ## Why
 
 An unbraced body invites the same error behind a loop header as behind an `if`: a second statement is added that only looks as if the header controlled it. The formatter braced the one and only indented the other, so two bodies with the same risk had two shapes (thoenissen/Reihitsu#2412). [The change that gave these bodies a line of their own](embedded-statement-lines.md) left the braces to this change and asked that its layout keep working for bodies that cannot be braced.
+
+Uncompiled code is code of another build, in which a body can end elsewhere. With the `else` of a loop's inner `if` in an uncompiled branch, braces around the loop's body cut the `else` off its `if`, and the other build no longer compiles. The formatter does the same to the bodies of `if` and `else` today: there the `else` goes to the outer `if`, or the other build fails.
 
 ## Visible output changes
 
@@ -430,19 +440,19 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        void M(bool a, int b)
        {
            while (b > (1
-#if !X
+   #if !X
                + 1)) M(a,
-#else
+   #else
                + 2)) M(!a,
-#endif
+   #endif
                b);
 
            while (b > (3
-#if !X
+   #if !X
                + 1
-#else
+   #else
                + 2
-#endif
+   #endif
                )) M(a, b);
        }
    }
@@ -455,20 +465,20 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        void M(bool a, int b)
        {
            while (b > (1
-#if !X
+   #if !X
                        + 1))
                M(a,
-#else
+   #else
                + 2)) M(!a,
-#endif
+   #endif
                  b);
 
            while (b > (3
-#if !X
+   #if !X
                        + 1
-#else
+   #else
                + 2
-#endif
+   #endif
                ))
                M(a, b);
        }
@@ -482,20 +492,20 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
        void M(bool a, int b)
        {
            while (b > (1
-#if !X
+   #if !X
                        + 1))
                M(a,
-#else
+   #else
                + 2)) M(!a,
-#endif
+   #endif
                  b);
 
            while (b > (3
-#if !X
+   #if !X
                        + 1
-#else
+   #else
                + 2
-#endif
+   #endif
                ))
            {
                M(a, b);
@@ -698,7 +708,7 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
-8. Code fixes — a fix braces such a body wherever it lays out the code that holds the body as formatting the document lays it out, as it braces the body of an `if` there today. A fix does so with everything it hands to the formatter, apart from the parts it keeps with their own code; and a part that cannot keep its lines, such as a lambda whose brace would otherwise start left of the statement, is laid out as formatting lays it out too (FMT-PIPE-035, unchanged). Where a fix keeps the code around the body as written, the body stays as written. Examples, not a complete list: RH3202, RH5205, and RH7101 format all of the code they lay out, and RH5102, RH5303, RH5305, and RH5404 brace a body in a part that cannot keep its lines; RH5113, which only moves a semicolon, and RH5405, which moves the body it braces as written, leave a loop's body inside that code alone. Example, RH5205:
+8. Code fixes — a fix braces such a body wherever it lays out the code that holds the body as formatting the document lays it out, as it braces the body of an `if` there today. A fix does so with everything it hands to the formatter, apart from the parts it keeps with their own code; and a part that cannot keep its lines, such as a lambda whose brace would otherwise start left of the statement, is laid out as formatting lays it out too (FMT-PIPE-035, unchanged). Where a fix keeps the code around the body as written, the body stays as written. Examples, not a complete list: RH3202, RH5205, and RH7101 format all of the code they lay out, and RH5102, RH5303, RH5305, and RH5404 brace a body in a part that cannot keep its lines; RH5113, which only moves a semicolon, and RH5405, which moves the body it braces as written, leave a loop's body inside that code alone. A body that formatting leaves unbraced, by items 4, 7, 9, and 10, the fixes leave unbraced too. Example, RH5205:
 
    ```csharp
    // input
@@ -813,6 +823,437 @@ An unbraced body invites the same error behind a loop header as behind an `if`: 
    }
    ```
 
+9. Formatter — uncompiled code behind a body that ends in an `if` without `else`, or in a `try`. The body stays unbraced, so that an `else`, a `catch`, or a `finally` there keeps its statement. For the seven statements this is today's output; the body of an `if` or an `else` loses the braces it gets today. The body of the inner `if` ends in neither statement and is braced as before:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+               if (x > 0)
+                   M(xs, a);
+   #if X
+               else
+                   a = false;
+   #endif
+
+           if (a)
+               if (xs.Length > 1)
+                   M(xs, a);
+   #if X
+               else
+                   a = false;
+   #endif
+
+           while (a)
+               try
+               {
+                   M(xs, a);
+               }
+               catch (System.IO.IOException)
+               {
+               }
+   #if X
+               finally
+               {
+                   a = false;
+               }
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+               if (x > 0)
+               {
+                   M(xs, a);
+               }
+   #if X
+               else
+                   a = false;
+   #endif
+
+           if (a)
+           {
+               if (xs.Length > 1)
+               {
+                   M(xs, a);
+               }
+           }
+   #if X
+               else
+                   a = false;
+   #endif
+
+           while (a)
+               try
+               {
+                   M(xs, a);
+               }
+               catch (System.IO.IOException)
+               {
+               }
+   #if X
+               finally
+               {
+                   a = false;
+               }
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+               if (x > 0)
+               {
+                   M(xs, a);
+               }
+   #if X
+               else
+                   a = false;
+   #endif
+
+           if (a)
+               if (xs.Length > 1)
+               {
+                   M(xs, a);
+               }
+   #if X
+               else
+                   a = false;
+   #endif
+
+           while (a)
+               try
+               {
+                   M(xs, a);
+               }
+               catch (System.IO.IOException)
+               {
+               }
+   #if X
+               finally
+               {
+                   a = false;
+               }
+   #endif
+       }
+   }
+   ```
+
+   Where the inner `if` stands on the line of an `if`, it stays there, because the formatter keeps the line breaks in front of an unbraced body of an `if` or `else`:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool a, bool b)
+       {
+           if (a) if (b) b = false;
+   #if X
+           else a = b;
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool a, bool b)
+       {
+           if (a)
+           {
+               if (b)
+               {
+                   b = false;
+               }
+           }
+   #if X
+           else a = b;
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool a, bool b)
+       {
+           if (a) if (b)
+               {
+                   b = false;
+               }
+   #if X
+           else a = b;
+   #endif
+       }
+   }
+   ```
+
+   What the uncompiled code holds does not matter, and it also counts in a later branch behind a compiled one. The other side: a body that ends in neither statement gets braces, also with uncompiled code behind it:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+               M(xs, a);
+   #if X
+           a = false;
+   #endif
+
+           while (a)
+               if (xs.Length > 1)
+                   M(xs, a);
+               else
+                   a = false;
+   #if X
+           M(xs, a);
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+               M(xs, a);
+   #if X
+           a = false;
+   #endif
+
+           while (a)
+               if (xs.Length > 1)
+               {
+                   M(xs, a);
+               }
+               else
+               {
+                   a = false;
+               }
+   #if X
+           M(xs, a);
+   #endif
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(int[] xs, bool a)
+       {
+           foreach (var x in xs)
+           {
+               M(xs, a);
+           }
+   #if X
+           a = false;
+   #endif
+
+           while (a)
+           {
+               if (xs.Length > 1)
+               {
+                   M(xs, a);
+               }
+               else
+               {
+                   a = false;
+               }
+           }
+   #if X
+           M(xs, a);
+   #endif
+       }
+   }
+   ```
+
+10. Formatter — uncompiled code with a `;` inside a body, outside any braces inside it. The `;` can end the body earlier in the other build, so the body stays unbraced. For the seven statements this is today's output; the body of an `if` or an `else` loses the braces it gets today:
+
+    ```csharp
+    // input
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+
+            if (a)
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+        }
+    }
+    ```
+
+    ```csharp
+    // before
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+
+            if (a)
+            {
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+            }
+        }
+    }
+    ```
+
+    ```csharp
+    // after
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+
+            if (a)
+                lock (this)
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+        }
+    }
+    ```
+
+    The `;` counts wherever it stands in the uncompiled code, such as in the block of an uncompiled `catch` between a `try` and its `finally`. The other side: without a `;`, or inside braces inside the body, the uncompiled code does not keep the body unbraced:
+
+    ```csharp
+    // input
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+                M(a,
+    #if X
+                  1
+    #else
+                  0
+    #endif
+                  );
+
+            while (a)
+                lock (this)
+                {
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+                }
+        }
+    }
+    ```
+
+    ```csharp
+    // before
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+                M(a,
+    #if X
+                  1
+    #else
+                  0
+    #endif
+                  );
+
+            while (a)
+                lock (this)
+                {
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+                }
+        }
+    }
+    ```
+
+    ```csharp
+    // after
+    class C
+    {
+        void M(bool a, int b)
+        {
+            while (a)
+            {
+                M(a,
+    #if X
+                  1
+    #else
+                  0
+    #endif
+                  );
+            }
+
+            while (a)
+            {
+                lock (this)
+                {
+    #if X
+                    M(a, 1);
+    #endif
+                    M(a, 2);
+                }
+            }
+        }
+    }
+    ```
+
 ## Decisions
 
 ### Every unbraced body gets braces, whatever statement it is
@@ -823,17 +1264,26 @@ The maintainer chose one rule without exceptions, as for `if` and `else`. A `usi
 
 The maintainer chose what `if (a) ;` already gives. Replacing the `;` by the braces would remove code the author wrote.
 
-### A body stays unbraced exactly where the body of an `if` does
+### A body stays unbraced where the body of an `if` does
 
-The maintainer chose the same conditions as for `if` and `else`: a directive stands between the header and the body, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body. Comments never keep a body unbraced, with the one exception below. The maintainer confirmed that the second condition also covers a group that starts in front of the body, such as in the header, and ends inside it: one of the braces would stand in one branch only, and the build that compiles the other branch would fail.
+The maintainer chose the same conditions for every body. Two of them hold for `if` and `else` today: a directive stands between the header and the body, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside the body and its group does not lie wholly inside the body. Comments never keep a body unbraced, with the exception of the documentation comment in an interpolation below. The maintainer confirmed that the second condition also covers a group that starts in front of the body, such as in the header, and ends inside it: one of the braces would stand in one branch only, and the build that compiles the other branch would fail. The next decision adds two conditions, for `if` and `else` as well.
+
+### Uncompiled code that can end or continue a body keeps it unbraced
+
+The maintainer chose two further conditions, for every statement that owns a body, `if` and `else` included, although both change today's output for these two:
+
+- A body that ends in an `if` without `else`, or in a `try`, stays unbraced when uncompiled code stands right behind it, so that an `else`, a `catch`, or a `finally` there keeps its statement. A body that ends in neither gets braces, also with uncompiled code behind it. The reason also decides a group whose compiled branch stands right behind the body: in the build that compiles the other branch, that branch stands there, so its uncompiled code counts.
+- A body stays unbraced when uncompiled code inside it, outside any braces inside it, contains a `;`. Without a `;`, a conditional group wholly inside the body still gets braces around it.
+
+The formatter looks only for the uncompiled code and the `;`, not for what the other build makes of them, so a few bodies stay unbraced that braces would not harm.
 
 ### A documentation comment in an interpolation that cannot hold a line break keeps its bodies unbraced
 
-The maintainer chose what `if` and `else` do today: in an interpolation of a non-verbatim interpolated string, in C# 10 and earlier, a body stays unbraced when the interpolation holds a documentation comment, because a separator next to the comment would be a line break and the code would no longer compile (FMT-BREAK-044). Otherwise the body gets its braces on the line, also next to an ordinary comment. This is the only exception beside the two conditions above.
+The maintainer chose what `if` and `else` do today: in an interpolation of a non-verbatim interpolated string, in C# 10 and earlier, a body stays unbraced when the interpolation holds a documentation comment, because a separator next to the comment would be a line break and the code would no longer compile (FMT-BREAK-044). Otherwise the body gets its braces on the line, also next to an ordinary comment. No other comment keeps a body unbraced.
 
 ### The layout of a body without braces stays
 
-FMT-BREAK-073, FMT-BREAK-074, and FMT-INDENT-004 stay for the bodies that get no braces. They are narrowed to those bodies, not retired: a body with a conditional directive whose group does not lie wholly inside it can still stand on its header's line, and the `while` of a `do` on the body's.
+FMT-BREAK-073, FMT-BREAK-074, and FMT-INDENT-004 stay for the bodies that get no braces. They are narrowed to those bodies, not retired: a body that a conditional directive or uncompiled code keeps unbraced can still stand on its header's line, and the `while` of a `do` on the body's.
 
 ### No rule reports the bodies the formatter braces
 
@@ -850,5 +1300,7 @@ FMT-STRUCT-001 to FMT-STRUCT-003 are widened instead of being repeated for the s
 - **Leave a body with a comment between the header and the body unbraced** — rejected: the comment keeps its place, so nothing is gained.
 - **Declare a directive between a header and its unbraced body unsupported** — declined by the maintainer: a file with such a directive is still formatted, and the fixes on it are still offered.
 - **Declare a documentation comment in an interpolation that cannot hold a line break unsupported** — declined by the maintainer: such a file is still formatted, and only the bodies in that interpolation stay unbraced.
+- **Leave the bodies of items 9 and 10 unbraced for the seven statements only** — declined by the maintainer: braces around the body of an `if` or `else` change the other build in the same way.
+- **Brace these bodies and accept the other build** — rejected: the formatter must not change what any build compiles.
 - **Report the bodies with RH5405 and RH5406, or with rules of their own** — rejected: the maintainer decided that only the formatter braces them.
 - **Retire FMT-BREAK-073 and FMT-BREAK-074** — rejected: bodies that get no braces still need the layout.

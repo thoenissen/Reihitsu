@@ -1141,7 +1141,7 @@ The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`,
 
 The conditions, each with both sides:
 
-- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. An embedded statement refused for a directive in front of it starts its line already, and FMT-BREAK-044 allows no line break in the interpolations it states, so the statement this requirement moves is one that holds a conditional directive whose group does not lie wholly inside it: the group ends behind the statement, or it starts in front of it and ends inside it. Its kind does not matter: a `using`, `lock`, or `fixed` statement stands one level deeper than its owner like any other embedded statement and not in its owner's column. A block as the body, inserted or written by the author, starts its line by FMT-BREAK-002.
+- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. An embedded statement refused for a directive in front of it starts its line already, and FMT-BREAK-044 allows no line break in the interpolations it states, so the statement this requirement moves is one that FMT-STRUCT-003 refuses for a conditional group that does not lie wholly inside it, or for disabled text inside it or behind it. Its kind does not matter: a `using`, `lock`, or `fixed` statement stands one level deeper than its owner like any other embedded statement and not in its owner's column. A block as the body, inserted or written by the author, starts its line by FMT-BREAK-002.
 - **The owners named.** The requirement decides the embedded statement of the seven statements it names, an `await foreach` and an `await using` statement included. The other constructs that hold an embedded statement are an `if` statement, its `else` clause, and a labeled statement, and the requirement does not decide them: a body of an `if` or an `else` that FMT-STRUCT-001 leaves without braces keeps the author's line breaks, an `else if` included. A statement behind a label stays on the label's line. Both are non-goals of this spec.
 - **On the line on which the header ends.** The gap between the token that ends the header and the embedded statement's first token holds no line break. A header that spans several lines ends on the line of its closing parenthesis. An embedded statement that already starts a line below the header keeps that line, and only its column is decided (FMT-INDENT-004).
 
@@ -1265,6 +1265,51 @@ class C
 }
 ```
 
+Example — a body that holds disabled text with a `;`, and a body that ends in an `if` with disabled text behind it (FMT-STRUCT-003):
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a) lock (this)
+#if X
+                M(a, 1);
+#endif
+                M(a, 2);
+
+        foreach (var c in "s") if (a) M(a, b);
+#if X
+            else M(a, 1);
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        while (a)
+            lock (this)
+#if X
+                M(a, 1);
+#endif
+                M(a, 2);
+
+        foreach (var c in "s")
+            if (a)
+            {
+                M(a, b);
+            }
+#if X
+            else M(a, 1);
+#endif
+    }
+}
+```
+
 Example — behind a label, the statement keeps the label's line, and its embedded statement stands one level deeper than the label:
 
 ```csharp
@@ -1364,7 +1409,7 @@ The `while` keyword of a `do` statement whose embedded statement FMT-STRUCT-001 
 
 The conditions, each with both sides:
 
-- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. FMT-BREAK-044 allows no line break in the interpolations it states, so the `while` this requirement moves is one behind an embedded statement FMT-STRUCT-003 refuses: it has a directive in front of it or holds a conditional directive whose group does not lie wholly inside it. Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
+- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. FMT-BREAK-044 allows no line break in the interpolations it states, so the `while` this requirement moves is one behind an embedded statement FMT-STRUCT-003 refuses, whichever of its conditions holds. Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
 - **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own. A `while` that already starts its line keeps it.
 
 Why: Once the body has a line of its own (FMT-BREAK-073), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-073.
