@@ -31,6 +31,7 @@ Run on `main` (1facd33) with `scripts/apply-fix.sh`, LF and CRLF:
 | 6 | skeptic | Amendments 1 to 3 of `02-skeptic.md` | All accepted. The SHARED-FIX-008 example is replaced by the RH7107 input, which revises the example half of decision 4; `NoFixIsOfferedForAnotherLineBreakInsideDisabledTextOfTheBody` (RH5406) is removed, because it no longer tests its own reason and RH7107 tests pin both sides | The skeptic ran the inputs | Spec text, change-doc completeness, and a test only; no output beyond row 2 | bde993b, 1208f37 |
 | 7 | implementer | `FixIsOfferedInFrontOfTheElifAndTheEndIfDirectiveOfTheOwnGroup` expects a fix where a further `#if` stands directly behind the group's `#endif` | The test is wrong and is corrected so that no further group stands directly behind the first one | SHARED-BRACE-004 (*Directly behind the body*, last sentence) and FMT-STRUCT-003 count that `#if`; a second test asserts it | The requirement gives exactly one output | db85b67 |
 | 8 | implementer | The shared check has no direct Core test | Add focused ones to the Core test project | The owner now exists and has two callers | Tests only | db85b67 |
+| 9 | spec checker | The new SHARED-FIX-008 example has no new test | Closed without a change | Two existing RH7107 tests tagged SHARED-FIX-008 pin both variants (`squad/coverage-first.md`) | No output changes | none |
 
 ## Follow-up candidates
 
@@ -38,4 +39,4 @@ None yet.
 
 ## State
 
-Done: 01 to 07 (cleaner clean, Release build green on 0a6eb06). Next step: spec checker (08), auditor (09, full audit), validator (10).
+Done: 01 to 08 (spec checker: one formal finding, closed by decision 9). Next step: auditor (09, full audit), validator (10), publish.
