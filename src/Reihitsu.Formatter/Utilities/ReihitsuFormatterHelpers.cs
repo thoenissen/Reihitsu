@@ -294,18 +294,6 @@ internal static class ReihitsuFormatterHelpers
                    .Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
     }
 
-    /// <summary>
-    /// Determines whether an <c>#if</c> stands in front of a token of compiled code, behind the token before it. An <c>#if</c>
-    /// nested in a later branch of a group that starts in front of the token before it does not count: that branch is not
-    /// compiled, so its directives are not active (FMT-STRUCT-003)
-    /// </summary>
-    /// <param name="token">The token, in its document</param>
-    /// <returns><see langword="true"/> if such an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
-    internal static bool StartsConditionalGroup(SyntaxToken token)
-    {
-        return token.LeadingTrivia.Any(static trivia => trivia.GetStructure() is IfDirectiveTriviaSyntax { IsActive: true });
-    }
-
     #endregion // Methods
 
     #region Private methods
