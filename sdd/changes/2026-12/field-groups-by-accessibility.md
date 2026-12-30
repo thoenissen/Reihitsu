@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BLANK-022 |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md) |
@@ -17,7 +17,7 @@ A gap between two fields of one kind and different accessibility is no longer a 
 
 ## Why
 
-The formatter wrote `public` and `private` fields of one kind as one block, and removed a blank line the author had written between them. The change that introduced the field groups left open whether accessibility should separate them as well (thoenissen/Reihitsu#2362 took that up), and the maintainer decided that it does: the fields other code can reach are set apart from the type's own state. RH7110 already asks for the members of a type in the order of the six accessibilities, so each step of that order becomes one block.
+The formatter wrote `public` and `private` fields of one kind as one block, and removed a blank line the author had written between them. The change that introduced the field groups left open whether accessibility should separate them as well (thoenissen/Reihitsu#2362 took that up), and the maintainer decided that it does: the fields other code can reach are set apart from the type's own state. RH7110 already asks for the members of a type in the order of the six accessibilities, so each step of that order becomes one block per kind, where the declarations of that kind stand together.
 
 No analyzer rule reports a missing blank line here. The formatter does more than the analyzers, which `sdd/README.md` (*The formatter may do more than the analyzers*) allows.
 
