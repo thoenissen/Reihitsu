@@ -59,6 +59,11 @@ public sealed class AnalyzerSelfHostingTests
     /// </summary>
     public TestContext TestContext { get; set; }
 
+    /// <summary>
+    /// The analyzers that have no row because they are exempted, by type name
+    /// </summary>
+    internal static IEnumerable<string> ExemptedAnalyzerNames => _exemptedAnalyzerNames;
+
     #endregion // Properties
 
     #region Methods
