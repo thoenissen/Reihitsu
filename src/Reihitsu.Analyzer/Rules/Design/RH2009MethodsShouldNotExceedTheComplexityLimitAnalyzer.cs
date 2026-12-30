@@ -32,7 +32,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     #region Fields
 
     /// <summary>
-    /// Receives each judged member, reported or not, or <see langword="null"/>
+    /// Receives each judged member, above the limit or not, or <see langword="null"/>
     /// </summary>
     private readonly Action<CognitiveComplexityJudgment> _onJudged;
 
@@ -49,10 +49,12 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     }
 
     /// <summary>
-    /// Constructor. The analyzer also hands over each member it judges, so a caller that shows the cognitive complexity
-    /// takes from the rule itself which members it judges and what it decides about them
+    /// Constructor for a caller that shows the cognitive complexity of every judged member. The analyzer hands over each
+    /// member it judges and reports a diagnostic on each, above the limit or not, so the caller takes from the rule itself
+    /// what it decides, and from the diagnostics that come back which members the compiler lets it report: the compiler
+    /// also runs the analyzer on some code it treats as generated and drops the diagnostics afterwards
     /// </summary>
-    /// <param name="onJudged">Receives each judged member, reported or not</param>
+    /// <param name="onJudged">Receives each judged member, above the limit or not</param>
     internal RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(Action<CognitiveComplexityJudgment> onJudged)
         : this()
     {
@@ -62,18 +64,6 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     #endregion // Constructor
 
     #region Methods
-
-    /// <summary>
-    /// Determines whether a node is a member that has a body or an initializer to judge (RH2009-002, RH2009-005,
-    /// RH2009-007). The compiler can still keep the analyzer from judging it, as code it treats as generated
-    /// </summary>
-    /// <param name="node">Node</param>
-    /// <returns><see langword="true"/> when the member has a body or an initializer to judge; otherwise <see langword="false"/></returns>
-    internal static bool HasJudgedPart(SyntaxNode node)
-    {
-        return MemberBodyUtilities.TryGetBody(node, out _, out _, out _)
-               || TryGetInitializer(node, out _, out _);
-    }
 
     /// <summary>
     /// Tries to get the initializer of a field (a <c>const</c> field included), of a field-like event, or of a property,
@@ -117,19 +107,20 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     }
 
     /// <summary>
-    /// Judges a body, reports the member when its cognitive complexity exceeds the limit, and hands the judgment over
+    /// Judges a body, reports the member when RH2009 objects to it or a caller receives every judgment, and hands the
+    /// judgment over
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="body">Block body, the expression of an expression body, or the value of an initializer</param>
-    /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
     /// <param name="nameToken">Token that names the member</param>
     /// <param name="limit">Limit that applies</param>
-    private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, IMethodSymbol member, SyntaxToken nameToken, int limit)
+    private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, SyntaxToken nameToken, int limit)
     {
-        var complexity = CognitiveComplexityWalker.Compute(body, context.SemanticModel, member, context.CancellationToken);
-        var judgment = new CognitiveComplexityJudgment(nameToken, body, member, context.SemanticModel, complexity, limit);
+        var complexity = CognitiveComplexityWalker.Compute(body, context.Node, context.CancellationToken);
+        var judgment = new CognitiveComplexityJudgment(nameToken, complexity, limit);
 
-        if (judgment.IsReported)
+        if (judgment.IsReported
+            || _onJudged != null)
         {
             context.ReportDiagnostic(CreateDiagnostic(nameToken.GetLocation(), complexity.Total, limit));
         }
@@ -149,11 +140,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
             return;
         }
 
-        var member = context.Node is MethodDeclarationSyntax or LocalFunctionStatementSyntax
-                         ? context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken) as IMethodSymbol
-                         : null;
-
-        Judge(context, (SyntaxNode)body ?? expressionBody.Expression, member, nameToken, limit);
+        Judge(context, (SyntaxNode)body ?? expressionBody.Expression, nameToken, limit);
     }
 
     /// <summary>
@@ -169,7 +156,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
             return;
         }
 
-        Judge(context, initializer.Value, null, nameToken, limit);
+        Judge(context, initializer.Value, nameToken, limit);
     }
 
     #endregion // Methods
