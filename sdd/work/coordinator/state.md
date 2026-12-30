@@ -17,22 +17,22 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (22): #2554, #2553, #2544, #2543, #2446, #2359, #2254, #2233, #2074, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119). Closed without a PR of its own: #1864.
+Open issues (22): #2554, #2553, #2544, #2543, #2446, #2359, #2254, #2233, #2074, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159, #1864. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119).
 
-Runs in progress: `/squad #1864 #2074` (PR #2552, #2074 still open).
+Runs in progress: `/squad #1864 #2074` (PR #2552).
 
 Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
 Start-now set (given 2026-12-30 (j)): `/squad #2446` (the registry run), `/squad #2553`, `/squad #2554`.
 
 After-merge list:
-- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2446 → #2543 (also needs #2074: `BlankLineCodeFixUtilities`) → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 (also needs #2553: `shared/statement-braces.md`, RH5405–RH5407) → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
+- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2446 → #2543 (also needs `#1864 #2074`: `BlankLineCodeFixUtilities`) → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 (also needs #2553: `shared/statement-braces.md`, RH5405–RH5407) → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
 - #2446 ships with a default limit (10 data rows): try it on this repository's tests before the release (about 140 test methods exceed it).
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
 
-Status 2026-12-30 (j): #2553, #2554 moved to 1.12.0 (maintainer). Batch — merges since (i): #2546 (#2412), #2551 (#2541); #1864 closed; #2074 in progress (PR #2552); start-now set given: #2446, #2553, #2554.
+Status 2026-12-30 (j): #2553, #2554 moved to 1.12.0 (maintainer). Batch — merges since (i): #2546 (#2412), #2551 (#2541); `#1864 #2074` in progress (PR #2552); start-now set given: #2446, #2553, #2554.
 
 Status 2026-12-30 (i): batch — merges since (h): #2545 (#2145 #2144), #2547 (#2493), #2548 (#2362), #2549 (#2542), #2550 (#2484); #2412 in progress (PR #2546); start-now set given: #2541, #1864 #2074.
 
