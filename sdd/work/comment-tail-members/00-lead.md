@@ -2,7 +2,7 @@
 
 - Issues: thoenissen/Reihitsu#1864 (`agent-filed`), thoenissen/Reihitsu#2074 (`agent-filed`)
 - Branch `claude/awesome-bell-ibw6kq` (designated by the session), PR #2552 (draft), base `main` at a28f32e
-- Lane: provisional bug-fix; the member-fix part of #2074 changes a requirement (SHARED-FIX-007 leaves the gap unspecified), so behavior-change if answer 2A. No role has run.
+- Lane: behavior-change. Answer 2A changes what SHARED-FIX-007 leaves unspecified, so a change doc is required. The run covers #2074 only; #1864 left it before any role ran.
 
 ## Intake check
 
@@ -22,7 +22,8 @@ Run at a28f32e with `scripts/format.sh` and `scripts/apply-fix.sh`, LF and CRLF.
 
 ## Maintainer answers
 
-None yet. Open, asked in the chat: 1 close #1864 (escalation 4); 2 the remaining member-fix shape of #2074, or close it.
+- **1A** (escalation 4) — thoenissen/Reihitsu#1864 is to be closed without a run: its goal contradicts `sdd/changes/2026-12/code-behind-comment-closing-line.md`. It leaves this run.
+- **2A** (output question, thoenissen/Reihitsu#2074) — for `<member> /** c⏎d */ <sibling>`, where the sibling stands behind the `*/` on the comment's closing line, the member code fixes are not offered; the diagnostic stays. Every fix that puts a member on lines of its own follows the same rule. As the question showed: the fix stays offered when the sibling stands on the line below the `*/`, and when the comment starts and ends on one line (`/** c */ int _b;`).
 
 ## Decisions taken
 
@@ -33,6 +34,10 @@ None yet. Open, asked in the chat: 1 close #1864 (escalation 4); 2 the remaining
 
 None.
 
+## Roles
+
+Behavior-change lane, every role runs: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator.
+
 ## Next step
 
-Wait for answers. 1 close: drop `Closes #1864` from PR #2552. 2A: claim behavior-change, spawn the spec author. 1 and 2B: close PR #2552 and end the run.
+Spec author: change doc and spec diff for answer 2A.
