@@ -1364,7 +1364,7 @@ The `while` keyword of a `do` statement whose embedded statement FMT-STRUCT-001 
 
 The conditions, each with both sides:
 
-- **Left without braces.** The embedded statement has a directive in front of it or holds a conditional directive whose group does not lie wholly inside it (FMT-STRUCT-003). Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
+- **Left without braces.** FMT-STRUCT-001 braces every embedded statement except those FMT-STRUCT-003 and FMT-BREAK-044 refuse. FMT-BREAK-044 allows no line break in the interpolations it states, so the `while` this requirement moves is one behind an embedded statement FMT-STRUCT-003 refuses: it has a directive in front of it or holds a conditional directive whose group does not lie wholly inside it. Behind a block, inserted or written by the author, FMT-BREAK-004 gives the `while` its own line.
 - **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own. A `while` that already starts its line keeps it.
 
 Why: Once the body has a line of its own (FMT-BREAK-073), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-073.
