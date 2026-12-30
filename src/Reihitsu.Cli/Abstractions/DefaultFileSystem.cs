@@ -145,6 +145,7 @@ internal sealed class DefaultFileSystem : IFileSystem
                                                FileShare.ReadWrite | FileShare.Delete,
                                                SourceHeaderBufferSize,
                                                FileOptions.Asynchronous | FileOptions.SequentialScan))
+        {
             using (var reader = new StreamReader(fileStream,
                                                  new UTF8Encoding(encoderShouldEmitUTF8Identifier: false,
                                                                   throwOnInvalidBytes: true),
@@ -183,6 +184,7 @@ internal sealed class DefaultFileSystem : IFileSystem
                                                : int.MaxValue;
                 }
             }
+        }
     }
 
     /// <inheritdoc/>

@@ -254,6 +254,7 @@ public class CliMaxParallelismEndToEndTests
     public async Task WriteModeWritesTheSameFilesForEveryDegree()
     {
         using (var oneDir = new TemporaryDirectoryFixture())
+        {
             using (var fourDir = new TemporaryDirectoryFixture())
             {
                 CreateMixedTree(oneDir);
@@ -288,6 +289,7 @@ public class CliMaxParallelismEndToEndTests
                     Assert.AreSequenceEqual(oneBytes, fourBytes, $"Bytes of {relativePath} differ.");
                 }
             }
+        }
     }
 
     /// <summary>

@@ -99,6 +99,7 @@ public sealed class TriviaFreeCommandArgumentTests
     {
         // Arrange
         using (var first = new TemporaryDirectoryFixture())
+        {
             using (var second = new TemporaryDirectoryFixture())
             {
                 first.CreateFile("A.cs", PassingSource);
@@ -114,6 +115,7 @@ public sealed class TriviaFreeCommandArgumentTests
                 Assert.Contains("measured: 2", output);
                 Assert.Contains("TRIVIA-FREE: 3 / 3 passed (100.0 %)", output);
             }
+        }
     }
 
     /// <summary>

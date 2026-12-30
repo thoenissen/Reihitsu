@@ -12,7 +12,8 @@ using Reihitsu.Formatter.Pipeline.Core.Utilities;
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
 /// <summary>
-/// Inserts missing braces for control-flow statements handled by the formatter
+/// Inserts the missing braces of the unbraced bodies of <c>if</c>, <c>else</c>, <c>while</c>, <c>for</c>, <c>foreach</c>,
+/// <c>using</c>, <c>lock</c>, <c>fixed</c>, and <c>do</c> statements (FMT-STRUCT-001)
 /// </summary>
 internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
 {
@@ -49,26 +50,21 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     #region Methods
 
     /// <summary>
-    /// Wraps a statement in a block when it is not already braced. The block's braces carry only the separators the text
-    /// needs to parse back to the block and to hold no shape the formatter refuses (FMT-STRUCT-026): a line break behind the
+    /// Wraps a statement in a block. The block's braces carry only the separators the text needs to parse
+    /// back to the block and to hold no shape the formatter refuses (FMT-STRUCT-026): a line break behind the
     /// opening brace when a comment leads the statement, a line break at the end of the statement's trailing trivia when it
     /// ends without one behind a single-line comment or behind a comment that spans several lines (FMT-UNSUP-005), and a line
     /// break behind the closing brace when a comment or a directive leads the token that follows it. The statement keeps the
     /// comments around it together with the whitespace and line breaks the author wrote in front of and between them
     /// </summary>
-    /// <param name="statement">The statement to inspect</param>
+    /// <param name="statement">The statement to wrap</param>
     /// <param name="nextToken">The token that follows the inserted closing brace, read from the original tree, whose leading trivia decides whether the closing brace needs a line break behind it; <see langword="default"/> when another inserted closing brace follows it</param>
     /// <param name="endOfLine">The end-of-line sequence of a separator line break</param>
-    /// <returns>The braced statement, or the statement as written when it is not wrapped</returns>
-    private static StatementSyntax WrapWithBraces(StatementSyntax statement,
-                                                  SyntaxToken nextToken,
-                                                  string endOfLine)
+    /// <returns>The block that holds the statement</returns>
+    private static BlockSyntax WrapWithBraces(StatementSyntax statement,
+                                              SyntaxToken nextToken,
+                                              string endOfLine)
     {
-        if (CanWrap(statement) == false)
-        {
-            return statement;
-        }
-
         // The statement carries its comments as written; the later phases lay out the line breaks in front of the first
         // comment's line, and the closing brace starts a new line exactly when the author ended the statement's line or a
         // comment at its end needs the line break
@@ -97,83 +93,85 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Determines whether a statement gets braces. A block needs none. A preprocessor directive or disabled text in the
+    /// Determines whether the body of a statement or an <c>else</c> gets braces. A block needs none, and the <c>if</c> of an
+    /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
     /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
-    /// lie wholly inside the statement would leave the closing brace in one branch only, so such a statement stays
-    /// unbraced as well (FMT-STRUCT-003)
+    /// lie wholly inside the statement would leave one of the braces in one branch only, so such a statement
+    /// stays unbraced as well (FMT-STRUCT-003)
     /// </summary>
-    /// <param name="statement">The statement</param>
+    /// <param name="statement">The body of the original tree</param>
     /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
     private static bool CanWrap(StatementSyntax statement)
     {
-        return statement is not null and not BlockSyntax
+        return statement is not BlockSyntax
+               && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false;
     }
 
     /// <summary>
-    /// Gets the token that follows the closing brace inserted behind an <c>if</c> or <c>else</c> body, read from the
-    /// original tree: the <c>else</c> keyword behind an <c>if</c> body, or the token behind the whole <c>if</c> statement.
-    /// When that statement is itself a body this transform braces, its own inserted closing brace follows, so no token of
-    /// the original tree does
+    /// Gets the token that follows a body once the transform has braced the bodies around it, read from the original tree:
+    /// the <c>else</c> keyword behind an <c>if</c> body, the <c>while</c> keyword behind a <c>do</c> body, or the token
+    /// behind the whole statement that owns the body
     /// </summary>
     /// <param name="body">The body of the original tree</param>
-    /// <returns>The token that follows the inserted closing brace, or <see langword="default"/> when another inserted closing brace follows it</returns>
-    private static SyntaxToken GetTokenBehindInsertedCloseBrace(StatementSyntax body)
+    /// <returns>The token that follows the body, or <see langword="default"/> when an inserted closing brace follows it</returns>
+    private static SyntaxToken GetTokenBehindBody(StatementSyntax body)
     {
         return body.Parent switch
                {
-                   IfStatementSyntax { Else: not null } ifStatement when ifStatement.Statement == body => ifStatement.Else.ElseKeyword,
-                   IfStatementSyntax ifStatement => GetTokenBehindIfStatement(ifStatement),
-                   ElseClauseSyntax { Parent: IfStatementSyntax ifStatement } => GetTokenBehindIfStatement(ifStatement),
+                   IfStatementSyntax { Else: not null } ifStatement => ifStatement.Else.ElseKeyword,
+                   DoStatementSyntax doStatement => doStatement.WhileKeyword,
+                   ElseClauseSyntax { Parent: IfStatementSyntax ifStatement } => GetTokenBehindOwner(ifStatement),
+                   StatementSyntax owner => GetTokenBehindOwner(owner),
                    _ => body.GetLastToken().GetNextToken(includeZeroWidth: true)
                };
     }
 
     /// <summary>
-    /// Gets the token that follows an <c>if</c> statement once the transform has braced the bodies around it, read from the
-    /// original tree. An <c>else if</c> stays unbraced, so what follows it is what follows the <c>if</c> statement it
-    /// belongs to; an <c>if</c> that is the body of another <c>if</c> or <c>else</c> is followed by that body's inserted
-    /// closing brace when the body gets braces. The method recurses once per <c>else if</c>, so it checks the execution
-    /// stack on every level: a ladder too long for the stack throws a catchable <see cref="InsufficientExecutionStackException"/>
-    /// instead of terminating the process
+    /// Gets the token that follows a statement that owns a body, once the transform has braced the bodies around it, read
+    /// from the original tree. A statement that is itself a body is followed by its own inserted closing brace when it gets
+    /// braces, and otherwise, as the <c>if</c> of an <c>else if</c>, by what follows that body. The method recurses once per
+    /// surrounding body without braces, so it checks the execution stack on every level: an <c>else if</c> ladder too long
+    /// for the stack throws a catchable <see cref="InsufficientExecutionStackException"/> instead of terminating the process
     /// </summary>
-    /// <param name="ifStatement">The <c>if</c> statement of the original tree</param>
+    /// <param name="owner">The statement of the original tree that owns a body</param>
     /// <returns>The token that follows the statement, or <see langword="default"/> when an inserted closing brace follows it</returns>
-    private static SyntaxToken GetTokenBehindIfStatement(IfStatementSyntax ifStatement)
+    private static SyntaxToken GetTokenBehindOwner(StatementSyntax owner)
     {
         RuntimeHelpers.EnsureSufficientExecutionStack();
 
-        return ifStatement.Parent switch
-               {
-                   ElseClauseSyntax { Parent: IfStatementSyntax outerIfStatement } => GetTokenBehindIfStatement(outerIfStatement),
-                   IfStatementSyntax outerIfStatement when outerIfStatement.Statement == ifStatement => CanWrap(ifStatement)
-                                                                                                            ? default
-                                                                                                            : GetTokenBehindInsertedCloseBrace(ifStatement),
-                   _ => ifStatement.GetLastToken().GetNextToken(includeZeroWidth: true)
-               };
+        // A statement of a block or behind a label is not a body; every other statement or else clause owns the statement in it
+        if (owner.Parent is not (ElseClauseSyntax or (StatementSyntax and not BlockSyntax and not LabeledStatementSyntax)))
+        {
+            return owner.GetLastToken().GetNextToken(includeZeroWidth: true);
+        }
+
+        return CanWrap(owner)
+                   ? default
+                   : GetTokenBehindBody(owner);
     }
 
     /// <summary>
-    /// Determines whether the bodies of an <c>if</c> statement stay unbraced because an interpolation that contains it
+    /// Determines whether a body stays unbraced because an interpolation that contains it
     /// cannot hold a line break in the language version and holds a documentation comment anywhere between its braces
     /// (FMT-BREAK-044). Such a comment can lead a token on the line, and the separator in front of it would be a line break
     /// (FMT-STRUCT-026), so the whole interpolation is refused instead of deciding each brace. An interpolation that holds the
     /// comment and stands inside one that cannot hold a line break counts as well, since that one holds the comment too
     /// </summary>
-    /// <param name="ifStatement">The <c>if</c> statement of the original tree</param>
+    /// <param name="body">The body of the original tree</param>
     /// <param name="languageVersion">Effective language version the code is compiled with</param>
-    /// <returns><see langword="true"/> if the bodies stay unbraced; otherwise, <see langword="false"/></returns>
-    private static bool IsInSingleLineInterpolationWithDocumentationComment(IfStatementSyntax ifStatement, LanguageVersion languageVersion)
+    /// <returns><see langword="true"/> if the body stays unbraced; otherwise, <see langword="false"/></returns>
+    private static bool IsInSingleLineInterpolationWithDocumentationComment(StatementSyntax body, LanguageVersion languageVersion)
     {
-        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(ifStatement, languageVersion)
-               && ifStatement.Ancestors()
-                             .OfType<InterpolationSyntax>()
-                             .Any(interpolation => interpolation.DescendantTrivia().Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
-                                                   && StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation, languageVersion));
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(body, languageVersion)
+               && body.Ancestors()
+                      .OfType<InterpolationSyntax>()
+                      .Any(interpolation => interpolation.DescendantTrivia().Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
+                                            && StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation, languageVersion));
     }
 
     /// <summary>
@@ -198,6 +196,30 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
         return false;
     }
 
+    /// <summary>
+    /// Braces the body of a statement or an <c>else</c> unless it stays unbraced. Whether it does, and which token follows
+    /// the inserted closing brace, is read from the original tree, because the visited body is detached from it. In an
+    /// interpolation that cannot hold a line break and holds a documentation comment, no body is braced, at any depth
+    /// (FMT-BREAK-044), and neither is a body that belongs to a part that keeps its code in the layout-only mode, also where
+    /// the part is a run of the target's own tokens, such as the header of the target (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="body">The body of the original tree</param>
+    /// <param name="visitedBody">The same body with the bodies inside it already braced</param>
+    /// <returns>The braced body, or <paramref name="visitedBody"/> when it stays as it is</returns>
+    private StatementSyntax BraceBody(StatementSyntax body, StatementSyntax visitedBody)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        if (CanWrap(body) == false
+            || KeptParts.IsInKeptNode(body)
+            || IsInSingleLineInterpolationWithDocumentationComment(body, _context.LanguageVersion))
+        {
+            return visitedBody;
+        }
+
+        return WrapWithBraces(visitedBody, GetTokenBehindBody(body), _context.EndOfLine);
+    }
+
     #endregion // Methods
 
     #region CSharpSyntaxVisitor
@@ -205,45 +227,81 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     /// <inheritdoc/>
     public override SyntaxNode VisitIfStatement(IfStatementSyntax node)
     {
-        _cancellationToken.ThrowIfCancellationRequested();
+        var visited = (IfStatementSyntax)base.VisitIfStatement(node);
 
-        // The token behind each inserted closing brace is read from the original tree, because the visited node is
-        // detached from it
-        var statementNextToken = GetTokenBehindInsertedCloseBrace(node.Statement);
-        var elseNextToken = node.Else != null
-                                ? GetTokenBehindInsertedCloseBrace(node.Else.Statement)
-                                : default;
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
 
-        // The interpolations are read from the original tree as well; in an interpolation that cannot hold a line break and
-        // holds a documentation comment, no body is braced, at any depth (FMT-BREAK-044)
-        var keepsBodiesUnbraced = IsInSingleLineInterpolationWithDocumentationComment(node, _context.LanguageVersion);
+    /// <inheritdoc/>
+    public override SyntaxNode VisitElseClause(ElseClauseSyntax node)
+    {
+        var visited = (ElseClauseSyntax)base.VisitElseClause(node);
 
-        node = (IfStatementSyntax)base.VisitIfStatement(node);
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
 
-        if (node == null)
-        {
-            return null;
-        }
+    /// <inheritdoc/>
+    public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node)
+    {
+        var visited = (WhileStatementSyntax)base.VisitWhileStatement(node);
 
-        if (keepsBodiesUnbraced)
-        {
-            return node;
-        }
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
 
-        // A body that belongs to a part that keeps its code in the layout-only mode stays unbraced, also where the part is
-        // a run of the target's own tokens, such as the header of the target (FMT-PIPE-035)
-        if (KeptParts.IsInKeptNode(node.Statement) == false)
-        {
-            node = node.WithStatement(WrapWithBraces(node.Statement, statementNextToken, _context.EndOfLine));
-        }
+    /// <inheritdoc/>
+    public override SyntaxNode VisitDoStatement(DoStatementSyntax node)
+    {
+        var visited = (DoStatementSyntax)base.VisitDoStatement(node);
 
-        if (node.Else is { Statement: not null and not BlockSyntax and not IfStatementSyntax } elseClause
-            && KeptParts.IsInKeptNode(elseClause.Statement) == false)
-        {
-            node = node.WithElse(elseClause.WithStatement(WrapWithBraces(elseClause.Statement, elseNextToken, _context.EndOfLine)));
-        }
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
 
-        return node;
+    /// <inheritdoc/>
+    public override SyntaxNode VisitForStatement(ForStatementSyntax node)
+    {
+        var visited = (ForStatementSyntax)base.VisitForStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node)
+    {
+        var visited = (ForEachStatementSyntax)base.VisitForEachStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node)
+    {
+        var visited = (ForEachVariableStatementSyntax)base.VisitForEachVariableStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitUsingStatement(UsingStatementSyntax node)
+    {
+        var visited = (UsingStatementSyntax)base.VisitUsingStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitLockStatement(LockStatementSyntax node)
+    {
+        var visited = (LockStatementSyntax)base.VisitLockStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitFixedStatement(FixedStatementSyntax node)
+    {
+        var visited = (FixedStatementSyntax)base.VisitFixedStatement(node);
+
+        return visited.WithStatement(BraceBody(node.Statement, visited.Statement));
     }
 
     #endregion // CSharpSyntaxVisitor
