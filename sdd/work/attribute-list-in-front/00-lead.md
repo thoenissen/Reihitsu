@@ -60,7 +60,8 @@ Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty sta
 
 - Fix withheld inside an initializer for a list behind code on its line (decision 2).
 - Fix lost for a list that spans lines, shares the line of its `[` with a comment, and has its declaration behind it (02-spec-author.md).
+- Fix withheld where text the parser skipped stands in front of a declaration's first list; offered today (decision 8, 06-spec-author.md).
 
 ## State
 
-Last step finished: third batch answered; no output question is open. Next: fresh spec author for that answer, decision 8 and `Status: Accepted` (06-spec-author.md), then the test implementer (07).
+Last step finished: change doc accepted (06-spec-author.md). Running: test implementer (07-test-implementer.md). Next: implementer (08), cleaner, spec checker, auditor, validator.
