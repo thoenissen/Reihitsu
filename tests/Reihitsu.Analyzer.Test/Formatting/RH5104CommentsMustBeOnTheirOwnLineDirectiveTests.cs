@@ -87,18 +87,30 @@ public class RH5104CommentsMustBeOnTheirOwnLineDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that no fix is offered whichever directive stands behind the comment on its line
+    /// Verifies that no fix is offered whichever conditional directive stands behind the comment on its line
+    /// </summary>
+    /// <param name="statements">Statements of the method, with the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("a++; {|RH5104:/** x */|} #if NEVER\na--;\n#endif", DisplayName = "If with disabled text")]
+    [DataRow("a++; {|RH5104:/** x */|} #if !NEVER\na--;\n#endif", DisplayName = "If with active code")]
+    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #elif X\na--;\n#endif", DisplayName = "Elif")]
+    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #else\na--;\n#endif", DisplayName = "Else")]
+    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #endif", DisplayName = "Endif")]
+    [Requirement("RH5104-011")]
+    public async Task NoFixIsOfferedInFrontOfAConditionalDirectiveOnTheLineOfTheComment(string statements)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\nvoid M(int a)\n{{\n{statements}\n}}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered whichever directive other than a conditional one stands behind the comment on its line
     /// </summary>
     /// <param name="statements">Statements of the method, with the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("a++; {|RH5104:/** x */|} # pragma warning disable CS0618", DisplayName = "Pragma with a space behind the hash")]
     [DataRow("a++; {|RH5104:/** x */|} #pragma checksum \"a.cs\" \"{406EA660-64CF-4C82-B6F0-42D48172A799}\" \"00\"", DisplayName = "Pragma checksum")]
-    [DataRow("a++; {|RH5104:/** x */|} #if NEVER\na--;\n#endif", DisplayName = "If with disabled text")]
-    [DataRow("a++; {|RH5104:/** x */|} #if !NEVER\na--;\n#endif", DisplayName = "If with active code")]
-    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #elif X\na--;\n#endif", DisplayName = "Elif")]
-    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #else\na--;\n#endif", DisplayName = "Else")]
-    [DataRow("#if !NEVER\na++; {|RH5104:/** x */|} #endif", DisplayName = "Endif")]
     [DataRow("a++; {|RH5104:/** x */|} #region R\n#endregion", DisplayName = "Region")]
     [DataRow("#region R\na++; {|RH5104:/** x */|} #endregion", DisplayName = "End of a region")]
     [DataRow("a++; {|RH5104:/** x */|} #nullable enable", DisplayName = "Nullable")]
@@ -106,7 +118,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineDirectiveTests : BatchCodeFixTest
     [DataRow("a++; {|RH5104:/** x */|} #line default", DisplayName = "Line default")]
     [DataRow("a++; {|RH5104:/** x */|} #warning W", DisplayName = "Warning")]
     [Requirement("RH5104-011")]
-    public async Task NoFixIsOfferedInFrontOfAnyDirectiveOnTheLineOfTheComment(string statements)
+    public async Task NoFixIsOfferedInFrontOfAnotherDirectiveOnTheLineOfTheComment(string statements)
     {
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\nvoid M(int a)\n{{\n{statements}\n}}\n}}");
     }

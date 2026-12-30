@@ -94,8 +94,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
     }
 
     /// <summary>
-    /// Verifies for every kind of trivia in the wrapped gap in front of the operator or behind it that a compound assignment and an assignment that is the value of a
-    /// declaration's <c>=</c> are reported without a fix, under LF and CRLF
+    /// Verifies for every kind of comment in the wrapped gap in front of the operator or behind it that a compound assignment and an
+    /// assignment that is the value of a declaration's <c>=</c> are reported without a fix, under LF and CRLF
     /// </summary>
     /// <param name="trivia">The trivia of the gap, its line breaks included</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -110,29 +110,28 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
     [DataRow("\n            // c\n            ", DisplayName = "Comment on its own line")]
     [DataRow("\n            /* c */\n            ", DisplayName = "Delimited comment on its own line")]
     [DataRow("\n            /// c\n            ", DisplayName = "Documentation comment on its own line")]
+    public async Task CommentInAWrappedGapKeepsTheReportAndWithholdsTheFix(string trivia)
+    {
+        await VerifyTriviaInAWrappedGapWithholdsTheFix(trivia);
+    }
+
+    /// <summary>
+    /// Verifies for every kind of directive in the wrapped gap in front of the operator or behind it that a compound assignment and
+    /// an assignment that is the value of a declaration's <c>=</c> are reported without a fix, under LF and CRLF
+    /// </summary>
+    /// <param name="trivia">The trivia of the gap, its line breaks included</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-005")]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n#if NEVER\n#endif\n            ", DisplayName = "Empty conditional directive")]
     [DataRow("\n#if NEVER\n            + 5\n#endif\n            ", DisplayName = "Conditional directive with disabled text")]
     [DataRow("\n#pragma warning disable CS0168\n            ", DisplayName = "Pragma directive")]
     [DataRow("\n#region c\n#endregion\n            ", DisplayName = "Region directives")]
-    public async Task TriviaInAWrappedGapKeepsTheReportAndWithholdsTheFix(string trivia)
+    public async Task DirectiveInAWrappedGapKeepsTheReportAndWithholdsTheFix(string trivia)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             void M(int x)
-                             {
-                                 {|RH5111:x{{trivia}}+= 1|};
-                                 {|RH5111:x +={{trivia}}1|};
-                                 var a = {|RH5111:x{{trivia}}= 1|};
-                                 var b = {|RH5111:x ={{trivia}}1|};
-                                 var c = {|RH5111:x{{trivia}}+= 1|};
-                                 var d = {|RH5111:x +={{trivia}}1|};
-                             }
-                         }
-                         """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
+        await VerifyTriviaInAWrappedGapWithholdsTheFix(trivia);
     }
 
     /// <summary>
@@ -462,6 +461,33 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                             });
 
         await VerifyNoCodeFixIsOffered(fixedSourceWithEndOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the trivia in the wrapped gap in front of the operator or behind it keeps the report and withholds the fix,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="trivia">The trivia of the gap, its line breaks included</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTriviaInAWrappedGapWithholdsTheFix(string trivia)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M(int x)
+                             {
+                                 {|RH5111:x{{trivia}}+= 1|};
+                                 {|RH5111:x +={{trivia}}1|};
+                                 var a = {|RH5111:x{{trivia}}= 1|};
+                                 var b = {|RH5111:x ={{trivia}}1|};
+                                 var c = {|RH5111:x{{trivia}}+= 1|};
+                                 var d = {|RH5111:x +={{trivia}}1|};
+                             }
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     #endregion // Methods

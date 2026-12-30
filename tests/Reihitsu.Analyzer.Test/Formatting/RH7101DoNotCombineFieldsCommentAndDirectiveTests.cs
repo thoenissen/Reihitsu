@@ -2847,10 +2847,9 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment in a gap the line-break phase joins, a comment inside a list of omitted type arguments, and a
-    /// comment or a directive behind an assignment operator, behind the <c>=</c> of a property, a parameter's default value, a
-    /// variable declarator, or an enum member, behind the <c>=&gt;</c> of a switch arm, or behind the <c>=</c> of an attribute
-    /// argument, in a member on lines of its own, do not withhold the fix, which splits the declaration and leaves the member as
+    /// Verifies that a comment in a gap the line-break phase joins, a comment inside a list of omitted type arguments, and a comment
+    /// or a directive behind an assignment operator, behind the <c>=</c> of a variable declarator, or behind the <c>=&gt;</c> of a
+    /// switch arm, in a member on lines of its own, does not withhold the fix, which splits the declaration and leaves the member as
     /// it stands
     /// </summary>
     /// <param name="member">The member that holds the refused shape</param>
@@ -2864,16 +2863,36 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     [DataRow("    object M()\n    {\n        return new /* c */ object();\n    }", "\r\n", DisplayName = "Gap behind new, CRLF")]
     [DataRow("    System.Type M()\n    {\n        return typeof(System.Collections.Generic.Dictionary</* c */,>);\n    }", "\n", DisplayName = "Omitted type arguments, LF")]
     [DataRow("    object M(int x)\n    {\n        return new { A = x += /* c */ 3 };\n    }", "\n", DisplayName = "Assignment in an anonymous-object member, LF")]
+    [DataRow("    int M(int x)\n    {\n        x += // add\n            3;\n\n        return x;\n    }", "\n", DisplayName = "Compound assignment, LF")]
+    [DataRow("    int M()\n    {\n        int x =\n#if DEBUG\n            1;\n#else\n            2;\n#endif\n\n        return x;\n    }", "\n", DisplayName = "Directive behind a local declarator, LF")]
+    [DataRow("    int M(int v)\n    {\n        return v switch\n               {\n                   1 => // one\n                       2,\n                   _ => 0\n               };\n    }", "\n", DisplayName = "Switch arm, LF")]
+    public async Task FixIsOfferedForAShapeTheFormatterRefusesInTheCodeOfAMemberOnLinesOfItsOwn(string member, string endOfLine)
+    {
+        var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
+        var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the <c>=</c> of a property, a parameter's default value, an enum member, or an attribute
+    /// argument, in a member on lines of its own, does not withhold the fix, which splits the declaration and leaves the member as
+    /// it stands
+    /// </summary>
+    /// <param name="member">The member that holds the refused shape</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("    int[] G { get; } = // values\n        { 1, 2 };", "\n", DisplayName = "Property initializer, LF")]
     [DataRow("    int[] G { get; } = // values\n        { 1, 2 };", "\r\n", DisplayName = "Property initializer, CRLF")]
     [DataRow("    int M(int y = /* default */ 1)\n    {\n        return y + _a + _b;\n    }", "\n", DisplayName = "Parameter default, LF")]
-    [DataRow("    int M(int x)\n    {\n        x += // add\n            3;\n\n        return x;\n    }", "\n", DisplayName = "Compound assignment, LF")]
-    [DataRow("    int M()\n    {\n        int x =\n#if DEBUG\n            1;\n#else\n            2;\n#endif\n\n        return x;\n    }", "\n", DisplayName = "Directive behind a local declarator, LF")]
     [DataRow("    enum E\n    {\n        A = // one\n            1\n    }", "\n", DisplayName = "Enum member in a nested type, LF")]
-    [DataRow("    int M(int v)\n    {\n        return v switch\n               {\n                   1 => // one\n                       2,\n                   _ => 0\n               };\n    }", "\n", DisplayName = "Switch arm, LF")]
     [DataRow("    [System.Obsolete(DiagnosticId = // name\n                     \"X\")]\n    int M()\n    {\n        return _a + _b;\n    }", "\n", DisplayName = "Attribute argument, LF")]
     [DataRow("    [System.Obsolete(DiagnosticId = // name\n                     \"X\")]\n    int M()\n    {\n        return _a + _b;\n    }", "\r\n", DisplayName = "Attribute argument, CRLF")]
-    public async Task FixIsOfferedForAShapeTheFormatterRefusesInAMemberOnLinesOfItsOwn(string member, string endOfLine)
+    public async Task FixIsOfferedForAShapeTheFormatterRefusesInTheDeclarationOfAMemberOnLinesOfItsOwn(string member, string endOfLine)
     {
         var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
         var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";

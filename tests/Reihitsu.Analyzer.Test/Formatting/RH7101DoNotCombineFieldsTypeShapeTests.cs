@@ -651,9 +651,9 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     }
 
     /// <summary>
-    /// Verifies that a member off the declaration's lines does not withhold the fix when it holds the line break behind a comment that
-    /// spans several lines, and that the fix changes nothing in front of the declaration, under LF and CRLF. The last rows hold a line
-    /// break of the declaration's own, or no code behind the comment without the member
+    /// Verifies that a member off the declaration's lines does not withhold the fix when it holds the line break behind a comment
+    /// that spans several lines, and that the fix changes nothing in front of the declaration, under LF and CRLF. The last rows hold
+    /// no code behind the comment without the member
     /// </summary>
     /// <param name="front">The text between the type's name and the declaration</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -663,21 +663,30 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     [DataRow("{ /* p\n   q */ /* r */ /** e */\n    int a;\n    ", DisplayName = "Another comment between the two")]
     [DataRow("{ /* p\n   q */ int a;\n    ", DisplayName = "Code of the member left out")]
     [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int b;\n    ", DisplayName = "Two members left out")]
-    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n\n    ", DisplayName = "Blank line in front of the declaration")]
-    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    // k\n    ", DisplayName = "Line comment in front of the declaration")]
-    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n#pragma warning disable CS0169\n    ", DisplayName = "Directive in front of the declaration")]
     [DataRow("{ /* p\n   q */ /* d */\n    int a;\n    ", DisplayName = "Ordinary comment instead of the documentation comment")]
     [DataRow("{ /* p */ /** e */\n    int a;\n    ", DisplayName = "First comment on one line")]
     [DataRow("{ /** p\n    q */ /** e */\n    int a;\n    ", DisplayName = "Both comments on the member left out")]
     [DataRow("{\n    int a; /* p\n   q */ /** e */\n    int b;\n    ", DisplayName = "Comment of a member left out")]
     public async Task MemberBehindACommentOverSeveralLinesDoesNotWithholdTheFix(string front)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyCodeFixWithEndOfLine($"class C\n{front}int c, {{|RH7101:d|}};\n}}",
-                                             $"class C\n{front}int c;\n    int d;\n}}",
-                                             endOfLine);
-        }
+        await VerifyMemberInFrontDoesNotWithholdTheFix(front);
+    }
+
+    /// <summary>
+    /// Verifies that a member off the declaration's lines and behind a comment that spans several lines does not withhold the fix
+    /// when the declaration has a line break of its own in front of it, and that the fix changes nothing in front of the
+    /// declaration, under LF and CRLF
+    /// </summary>
+    /// <param name="front">The text between the type's name and the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n\n    ", DisplayName = "Blank line in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    // k\n    ", DisplayName = "Line comment in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n#pragma warning disable CS0169\n    ", DisplayName = "Directive in front of the declaration")]
+    public async Task MemberBehindACommentOverSeveralLinesInFrontOfALineBreakOfTheDeclarationDoesNotWithholdTheFix(string front)
+    {
+        await VerifyMemberInFrontDoesNotWithholdTheFix(front);
     }
 
     /// <summary>
@@ -814,6 +823,22 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
                                         .Single();
 
         return (await changedDocument.GetTextAsync(CancellationToken.None)).ToString();
+    }
+
+    /// <summary>
+    /// Verifies that the text in front of the declaration does not withhold the fix, and that the fix changes nothing in it, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="front">The text between the type's name and the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyMemberInFrontDoesNotWithholdTheFix(string front)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine($"class C\n{front}int c, {{|RH7101:d|}};\n}}",
+                                             $"class C\n{front}int c;\n    int d;\n}}",
+                                             endOfLine);
+        }
     }
 
     #endregion // Methods

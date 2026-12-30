@@ -337,8 +337,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     }
 
     /// <summary>
-    /// Verifies that a comment on a line of its own behind a blank line, in front of the semicolon, keeps its line and the blank line,
-    /// and that the semicolon stays, when the body is laid out as formatting the declaration lays it out, under LF and CRLF
+    /// Verifies that a line comment on a line of its own behind a blank line, in front of the semicolon, keeps its line and the
+    /// blank line, and that the semicolon stays, when the body is laid out as formatting the declaration lays it out, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
     /// <param name="fixedGap">The expected text behind the closing brace</param>
@@ -347,19 +348,53 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [TestMethod]
     [DataRow("\n\n    // c\n    ;", "\n\n    // c\n    ;", "\n")]
     [DataRow("\n\n    // c\n    ;", "\n\n    // c\n    ;", "\r\n")]
-    [DataRow("\n\n    /* c */\n    ;", "\n\n    /* c */\n    ;", "\n")]
-    [DataRow("\n\n    /* c */\n    ;", "\n\n    /* c */\n    ;", "\r\n")]
-    [DataRow("\n\n    /* c */ ;", "\n\n    /* c */ ;", "\n")]
-    [DataRow("\n\n    /* c */ ;", "\n\n    /* c */ ;", "\r\n")]
-    [DataRow("\n\n    /// d\n    ;", "\n\n    /// d\n    ;", "\n")]
-    [DataRow("\n\n    /// d\n    ;", "\n\n    /// d\n    ;", "\r\n")]
     [DataRow(" // c\n\n    // d\n    ;", " // c\n\n    // d\n    ;", "\n")]
     [DataRow(" // c\n\n    // d\n    ;", " // c\n\n    // d\n    ;", "\r\n")]
     [DataRow("\n\n    // c\n\n    ;", "\n\n    // c\n\n    ;", "\n")]
     [DataRow("\n\n    // c\n\n    ;", "\n\n    // c\n\n    ;", "\r\n")]
     [Requirement("RH5110-003")]
     [Requirement("FMT-STRUCT-031")]
-    public async Task CommentOnItsOwnLineStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
+    public async Task LineCommentOnItsOwnLineStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
+    {
+        await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment on a line of its own behind a blank line, in front of the semicolon, keeps its line and the
+    /// blank line, and that the semicolon stays, when the body is laid out as formatting the declaration lays it out, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
+    /// <param name="fixedGap">The expected text behind the closing brace</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n\n    /* c */\n    ;", "\n\n    /* c */\n    ;", "\n")]
+    [DataRow("\n\n    /* c */\n    ;", "\n\n    /* c */\n    ;", "\r\n")]
+    [DataRow("\n\n    /* c */ ;", "\n\n    /* c */ ;", "\n")]
+    [DataRow("\n\n    /* c */ ;", "\n\n    /* c */ ;", "\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task DelimitedCommentOnItsOwnLineStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
+    {
+        await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment on a line of its own behind a blank line, in front of the semicolon, keeps its line and
+    /// the blank line, and that the semicolon stays, when the body is laid out as formatting the declaration lays it out, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
+    /// <param name="fixedGap">The expected text behind the closing brace</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n\n    /// d\n    ;", "\n\n    /// d\n    ;", "\n")]
+    [DataRow("\n\n    /// d\n    ;", "\n\n    /// d\n    ;", "\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task DocumentationCommentOnItsOwnLineStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
     {
         await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
     }
@@ -420,9 +455,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     }
 
     /// <summary>
-    /// Verifies that a directive between the closing brace and the semicolon keeps its line, and that the semicolon stays below it or
-    /// inside the conditional group that holds it, in the column of the closing brace, when the body is laid out as formatting the
-    /// declaration lays it out, under LF and CRLF
+    /// Verifies that a pragma between the closing brace and the semicolon keeps its line, and that the semicolon stays below it, in
+    /// the column of the closing brace, when the body is laid out as formatting the declaration lays it out, under LF and CRLF
     /// </summary>
     /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
     /// <param name="fixedGap">The expected text behind the closing brace</param>
@@ -435,18 +469,36 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow(" // c\n#pragma warning disable CS0169\n    ;", " // c\n#pragma warning disable CS0169\n    ;", "\r\n")]
     [DataRow("\n#pragma warning disable CS0169\n    // c\n    ;", "\n#pragma warning disable CS0169\n    // c\n    ;", "\n")]
     [DataRow("\n#pragma warning disable CS0169\n    // c\n    ;", "\n#pragma warning disable CS0169\n    // c\n    ;", "\r\n")]
+    [DataRow("\n#pragma warning disable CS0169\n        ;", "\n#pragma warning disable CS0169\n    ;", "\n")]
+    [DataRow("\n#pragma warning disable CS0169\n        ;", "\n#pragma warning disable CS0169\n    ;", "\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-INDENT-040")]
+    public async Task PragmaInFrontOfTheSemicolonStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
+    {
+        await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive between the closing brace and the semicolon keeps its line, and that the semicolon
+    /// stays below it or inside the conditional group that holds it, in the column of the closing brace, when the body is laid out
+    /// as formatting the declaration lays it out, under LF and CRLF
+    /// </summary>
+    /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
+    /// <param name="fixedGap">The expected text behind the closing brace</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("\n#if X\n#endif\n    ;", "\n#if X\n#endif\n    ;", "\n")]
     [DataRow("\n#if X\n#endif\n    ;", "\n#if X\n#endif\n    ;", "\r\n")]
     [DataRow("\n#if !X\n    ;\n#endif", "\n#if !X\n    ;\n#endif", "\n")]
     [DataRow("\n#if !X\n    ;\n#endif", "\n#if !X\n    ;\n#endif", "\r\n")]
-    [DataRow("\n#pragma warning disable CS0169\n        ;", "\n#pragma warning disable CS0169\n    ;", "\n")]
-    [DataRow("\n#pragma warning disable CS0169\n        ;", "\n#pragma warning disable CS0169\n    ;", "\r\n")]
     [DataRow("\n#if !X\n;\n#endif", "\n#if !X\n    ;\n#endif", "\n")]
     [DataRow("\n#if !X\n;\n#endif", "\n#if !X\n    ;\n#endif", "\r\n")]
     [Requirement("RH5110-003")]
     [Requirement("FMT-STRUCT-031")]
     [Requirement("FMT-INDENT-040")]
-    public async Task DirectiveInFrontOfTheSemicolonStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
+    public async Task ConditionalDirectiveInFrontOfTheSemicolonStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
     {
         await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
     }
@@ -914,7 +966,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
 
     /// <summary>
     /// Verifies the other side of the boundary: where every line of a raw string literal starts in exactly the indentation of the
-    /// declaration's line, the body keeps its code and its lines, and so do the semicolon and the text around it, under LF and CRLF
+    /// declaration's line, the body keeps its code and its lines, and so do the semicolon and the comments around it, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
     /// <param name="fixedGap">The expected text behind the closing brace</param>
@@ -931,6 +984,24 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow(" // c\n    ; // d", " // c\n    ; // d", "\r\n")]
     [DataRow("\n    // c\n    ;", "\n    // c\n    ;", "\n")]
     [DataRow("\n    // c\n    ;", "\n    // c\n    ;", "\r\n")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5110-003")]
+    public async Task CommentAroundTheSemicolonStaysWithTheSemicolonWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
+    {
+        await VerifyTextBehindTheClosingBraceWhenTheBodyKeepsItsLines(gap, fixedGap, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the boundary: where every line of a raw string literal starts in exactly the indentation of the
+    /// declaration's line, the body keeps its code and its lines, and so do the semicolon and the directives around it, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
+    /// <param name="fixedGap">The expected text behind the closing brace</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("\n#pragma warning disable CS0169\n    ;", "\n#pragma warning disable CS0169\n    ;", "\n")]
     [DataRow("\n#pragma warning disable CS0169\n    ;", "\n#pragma warning disable CS0169\n    ;", "\r\n")]
     [DataRow("\n#if !X\n    ;\n#endif", "\n#if !X\n    ;\n#endif", "\n")]
@@ -938,35 +1009,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [Requirement("FMT-PIPE-010")]
     [Requirement("FMT-PIPE-035")]
     [Requirement("RH5110-003")]
-    public async Task TextAroundTheSemicolonStaysWithTheSemicolonWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
+    public async Task DirectiveAroundTheSemicolonStaysWithTheSemicolonWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
     {
-        const string source = """"
-                              namespace N
-                              {
-                                  class K<T> {|RH5110:where|} T : class
-                                  {
-                                      int  _x;
-                                      string _s = """
-                              →→→→a
-                              →→→→""";
-                                  }GAP
-                              }
-                              """";
-        const string fixedSource = """"
-                                   namespace N
-                                   {
-                                       class K<T>
-                                           where T : class
-                                       {
-                                           int  _x;
-                                           string _s = """
-                                       a
-                                       """;
-                                       }GAP
-                                   }
-                                   """";
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source).Replace("GAP", gap), fixedSource.Replace("GAP", fixedGap), endOfLine);
+        await VerifyTextBehindTheClosingBraceWhenTheBodyKeepsItsLines(gap, fixedGap, endOfLine);
     }
 
     #endregion // Tests
@@ -1003,6 +1048,45 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
                                            const string S = """
                                                             a
                                                             """;
+                                       }GAP
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source).Replace("GAP", gap), fixedSource.Replace("GAP", fixedGap), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the text behind the closing brace after the fix, where every line of a raw string literal of the body starts in
+    /// exactly the indentation of the declaration's line
+    /// </summary>
+    /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
+    /// <param name="fixedGap">The expected text behind the closing brace</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTextBehindTheClosingBraceWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
+    {
+        const string source = """"
+                              namespace N
+                              {
+                                  class K<T> {|RH5110:where|} T : class
+                                  {
+                                      int  _x;
+                                      string _s = """
+                              →→→→a
+                              →→→→""";
+                                  }GAP
+                              }
+                              """";
+        const string fixedSource = """"
+                                   namespace N
+                                   {
+                                       class K<T>
+                                           where T : class
+                                       {
+                                           int  _x;
+                                           string _s = """
+                                       a
+                                       """;
                                        }GAP
                                    }
                                    """";

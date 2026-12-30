@@ -159,8 +159,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab in code withholds the fix wherever RH5601 reports it: in the whitespace of the code, next to a
-    /// literal or a comment, in an interpolation hole, and anywhere on the line of a directive
+    /// Verifies that a tab withholds the fix wherever RH5601 reports it in code: in its whitespace, next to a literal, and in an
+    /// interpolation hole
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -169,24 +169,60 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    int→_x;", DisplayName = "Between two tokens")]
     [DataRow("    int _x;→", DisplayName = "At the end of a line")]
     [DataRow("    int _x;\n→\n    int _y;", DisplayName = "On a blank line")]
+    [DataRow("    string _x =→\"a\";", DisplayName = "In front of a literal")]
+    [DataRow("    string _x = $\"{→1}\";", DisplayName = "In an interpolation hole")]
+    [DataRow("    string _x = $\"\"\"\n        {1\n→+ 2}\n        \"\"\";", DisplayName = "In a hole of a raw string")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabRH5601ReportsInCode(string lines)
+    {
+        await VerifyTabWithholdsTheFix(lines);
+    }
+
+    /// <summary>
+    /// Verifies that a tab withholds the fix wherever RH5601 reports it next to a comment
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("    int _x;→// c", DisplayName = "In front of a trailing comment")]
     [DataRow("→// c\n    int _x;", DisplayName = "In front of a comment line")]
     [DataRow("    /* c */→int _x;", DisplayName = "Behind a comment on its line")]
-    [DataRow("    string _x =→\"a\";", DisplayName = "In front of a literal")]
     [DataRow("    string _x = /** c */→\"a\";", DisplayName = "Behind a delimited documentation comment")]
     [DataRow("→/// <summary>x</summary>\n    int _x;", DisplayName = "In front of the first documentation comment line")]
     [DataRow("    /// <summary>\n→/// x</summary>\n    int _x;", DisplayName = "In front of a later documentation comment line")]
     [DataRow("    int _x; /// <summary>S</summary>\n→/// <remarks>R</remarks>\n    int _y;", DisplayName = "In front of a later line of a documentation comment behind code that documents the next member")]
     [DataRow("    int _x; /// one\n→/// two\n\n    // x\n    /// <summary>S</summary>\n    int _y;", DisplayName = "In front of a later line of a documentation comment behind code that documents nothing")]
-    [DataRow("    string _x = $\"{→1}\";", DisplayName = "In an interpolation hole")]
-    [DataRow("    string _x = $\"\"\"\n        {1\n→+ 2}\n        \"\"\";", DisplayName = "In a hole of a raw string")]
-    [DataRow("#pragma→warning disable CS0169\n    int _x;", DisplayName = "Between the tokens of a directive")]
-    [DataRow("→#pragma warning disable CS0169\n    int _x;", DisplayName = "In front of a directive")]
-    [DataRow("#pragma warning disable CS0169→// a\n    int _x;", DisplayName = "In front of a comment behind a directive")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabRH5601ReportsNextToAComment(string lines)
+    {
+        await VerifyTabWithholdsTheFix(lines);
+    }
+
+    /// <summary>
+    /// Verifies that a tab withholds the fix wherever RH5601 reports it on the line of a region directive
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("    #region A→B\n\n    int _x;\n\n    #endregion", DisplayName = "In a region name")]
     [DataRow("    #region\n\n    int _x;\n\n    #endregion // A→B", DisplayName = "In the text behind the end of a region without a name")]
     [DataRow("    #region A→\n\n    int _x;\n\n    #endregion", DisplayName = "At the end of a region name")]
     [DataRow("#if NEVER\n    #region A→B\n    #endregion\n#endif", DisplayName = "In a region name in a branch the build does not compile")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabRH5601ReportsOnTheLineOfARegionDirective(string lines)
+    {
+        await VerifyTabWithholdsTheFix(lines);
+    }
+
+    /// <summary>
+    /// Verifies that a tab withholds the fix wherever RH5601 reports it on the line of a directive other than a region
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("#pragma→warning disable CS0169\n    int _x;", DisplayName = "Between the tokens of a directive")]
+    [DataRow("→#pragma warning disable CS0169\n    int _x;", DisplayName = "In front of a directive")]
+    [DataRow("#pragma warning disable CS0169→// a\n    int _x;", DisplayName = "In front of a comment behind a directive")]
     [DataRow("#warning→a", DisplayName = "In front of the message of a warning")]
     [DataRow("#line 5→\"a\"\n#line default", DisplayName = "In front of the file name of a line directive")]
     [DataRow("#pragma→foo a", DisplayName = "In front of the text of an unknown pragma")]
@@ -194,25 +230,9 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("#if NEVER\n#!→/usr/bin/env dotnet\n#endif", DisplayName = "Directly behind the marker of a shebang")]
     [DataRow("#if !NEVER→\n    int _x;\n#endif", DisplayName = "Behind the condition of an active branch")]
     [Requirement("SHARED-FIX-015")]
-    public async Task NoFixIsOfferedForATabRH5601ReportsWhereverItStands(string lines)
+    public async Task NoFixIsOfferedForATabRH5601ReportsOnTheLineOfAnotherDirective(string lines)
     {
-        const string source = """
-                              class C
-                              {
-                              {LINES}
-
-                                  void M(int a, int b)
-                                  {
-                                      a++; {|RH5103:b++;|}
-                                  }
-                              }
-                              """;
-
-        var expandedLines = ExpandWhitespaceMarkers(lines);
-        var sourceWithLines = source.Replace("{LINES}", expandedLines);
-
-        await VerifyNoCodeFixIsOffered(sourceWithLines);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(sourceWithLines));
+        await VerifyTabWithholdsTheFix(lines);
     }
 
     /// <summary>
@@ -387,8 +407,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab in the text of a literal, in the text of a comment, in disabled text, or in the text of a directive
-    /// other than a region does not withhold the fix, and stays as written
+    /// Verifies that a tab in the text of a literal does not withhold the fix, and stays as written
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -403,11 +422,36 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    string _x = $\"\"\"\n→→a{1}\n→→\"\"\";", DisplayName = "Interpolated raw string")]
     [DataRow("    static System.ReadOnlySpan<byte> X => \"\"\"\n→→a\n→→\"\"\"u8;", DisplayName = "UTF-8 raw string")]
     [DataRow("    string _x = \"\"\"→\n        a\n        \"\"\";", DisplayName = "Behind the opening quotes of a raw string")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixIsOfferedForATabInTheTextOfALiteral(string lines)
+    {
+        await VerifyTabDoesNotWithholdTheFix(lines);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in the text of a comment or in disabled text does not withhold the fix, and stays as written
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("    // a→b", DisplayName = "Line comment")]
     [DataRow("    /* a\n→b */", DisplayName = "Comment that spans lines")]
     [DataRow("    /// <summary>a→b\n    ///→</summary>\n    int _x;", DisplayName = "Text of a documentation comment")]
     [DataRow("    /**\n→<summary>a→b</summary> */\n    int _x;", DisplayName = "Delimited documentation comment")]
     [DataRow("#if NEVER\n→int→_x;→// a→b\n#endif", DisplayName = "Disabled text")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixIsOfferedForATabInACommentOrInDisabledText(string lines)
+    {
+        await VerifyTabDoesNotWithholdTheFix(lines);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in the text of a directive other than a region, or in the comment behind it, does not withhold the fix,
+    /// and stays as written
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#pragma warning disable CS0169 // a→b\n    int _x;", DisplayName = "Comment behind a directive")]
     [DataRow("#pragma warning disable CS0169 // a→\n    int _x;", DisplayName = "End of a comment behind a directive")]
     [DataRow("#warning a→b\n    int _x;", DisplayName = "Message of a warning")]
@@ -419,38 +463,9 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("#if NEVER\n#:property A=1→2\n#endif", DisplayName = "Value in a file-based program directive")]
     [DataRow("#if NEVER\n#!/usr/bin/env→dotnet\n#endif", DisplayName = "Text of a shebang")]
     [Requirement("SHARED-FIX-015")]
-    public async Task FixIsOfferedForATabRH5601DoesNotReport(string lines)
+    public async Task FixIsOfferedForATabInTheTextOfADirective(string lines)
     {
-        const string source = """
-                              class C
-                              {
-                              {LINES}
-
-                                  void M(int a, int b)
-                                  {
-                                      a++; {|RH5103:b++;|}
-                                  }
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                   {LINES}
-
-                                       void M(int a, int b)
-                                       {
-                                           a++;
-                                           b++;
-                                       }
-                                   }
-                                   """;
-
-        var expandedLines = ExpandWhitespaceMarkers(lines);
-        var sourceWithLines = source.Replace("{LINES}", expandedLines);
-        var fixedSourceWithLines = fixedSource.Replace("{LINES}", expandedLines);
-
-        await VerifyCodeFixWithEndOfLine(sourceWithLines, fixedSourceWithLines, "\n");
-        await VerifyCodeFixWithEndOfLine(sourceWithLines, fixedSourceWithLines, "\r\n");
+        await VerifyTabDoesNotWithholdTheFix(lines);
     }
 
     /// <summary>
@@ -664,6 +679,75 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that no fix is offered in a class with the given lines, under LF and CRLF
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTabWithholdsTheFix(string lines)
+    {
+        const string source = """
+                              class C
+                              {
+                              {LINES}
+
+                                  void M(int a, int b)
+                                  {
+                                      a++; {|RH5103:b++;|}
+                                  }
+                              }
+                              """;
+
+        var expandedLines = ExpandWhitespaceMarkers(lines);
+        var sourceWithLines = source.Replace("{LINES}", expandedLines);
+
+        await VerifyNoCodeFixIsOffered(sourceWithLines);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(sourceWithLines));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered in a class with the given lines, and leaves them as written, under LF and CRLF
+    /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTabDoesNotWithholdTheFix(string lines)
+    {
+        const string source = """
+                              class C
+                              {
+                              {LINES}
+
+                                  void M(int a, int b)
+                                  {
+                                      a++; {|RH5103:b++;|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   {LINES}
+
+                                       void M(int a, int b)
+                                       {
+                                           a++;
+                                           b++;
+                                       }
+                                   }
+                                   """;
+
+        var expandedLines = ExpandWhitespaceMarkers(lines);
+        var sourceWithLines = source.Replace("{LINES}", expandedLines);
+        var fixedSourceWithLines = fixedSource.Replace("{LINES}", expandedLines);
+
+        await VerifyCodeFixWithEndOfLine(sourceWithLines, fixedSourceWithLines, "\n");
+        await VerifyCodeFixWithEndOfLine(sourceWithLines, fixedSourceWithLines, "\r\n");
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

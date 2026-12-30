@@ -1318,18 +1318,7 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("abc", "\n")]
-    [DataRow("abc", "\r\n")]
-    [DataRow("acb", "\n")]
-    [DataRow("acb", "\r\n")]
-    [DataRow("bac", "\n")]
-    [DataRow("bac", "\r\n")]
-    [DataRow("bca", "\n")]
-    [DataRow("bca", "\r\n")]
-    [DataRow("cab", "\n")]
-    [DataRow("cab", "\r\n")]
-    [DataRow("cba", "\n")]
-    [DataRow("cba", "\r\n")]
+    [DynamicData(nameof(ChainedFixRows.OrdersAndLineEndings), typeof(ChainedFixRows), "abc")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-007")]
     public async Task EveryOrderOfTheSingleFixesOfFieldsChainedBehindTheirSemicolonsGivesTheResultOfFixAll(string order, string endOfLine)

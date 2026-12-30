@@ -27,13 +27,30 @@ public abstract class IndexerParameterListGapTestsBase<TAnalyzer, TCodeFix> : In
     /// <returns>The indexer, indented by four columns, with <c>\n</c> as line break</returns>
     protected abstract string WriteIndexerWithGap(string gap);
 
+    /// <summary>
+    /// Verifies that a gap that holds only a line break is reported, and that the given gap is not, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="gap">Text of the gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyGapIsNotReported(string gap)
+    {
+        var reportedSource = $"interface I\n{{\n{WriteIndexerWithGap("\n        ")}\n}}";
+        var source = RemoveMarkup($"interface I\n{{\n{WriteIndexerWithGap(gap)}\n}}");
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(reportedSource, endOfLine));
+            await Verify(ConvertEndOfLine(source, endOfLine));
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
 
     /// <summary>
-    /// Verifies that a gap that holds only a line break is reported, and that the same gap with a comment, a directive, or disabled
-    /// text is not, under LF and CRLF line endings
+    /// Verifies that a gap that holds only a line break is reported, and that the same gap with a comment is not, under LF and CRLF
+    /// line endings
     /// </summary>
     /// <param name="gap">Text of the gap</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -47,21 +64,28 @@ public abstract class IndexerParameterListGapTestsBase<TAnalyzer, TCodeFix> : In
     [DataRow(" /** c */\n        ", DisplayName = "Delimited documentation comment ending the line")]
     [DataRow("\n        /** c */ ", DisplayName = "Delimited documentation comment in front of the token")]
     [DataRow("\n        /// c\n        ", DisplayName = "Documentation comment on its own line")]
+    [Requirement("SHARED-JOIN-001")]
+    [Requirement("SHARED-JOIN-004")]
+    public async Task GapWithACommentIsNotReported(string gap)
+    {
+        await VerifyGapIsNotReported(gap);
+    }
+
+    /// <summary>
+    /// Verifies that a gap that holds only a line break is reported, and that the same gap with a directive or disabled text is not,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="gap">Text of the gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("\n#pragma warning disable CS0168\n        ", DisplayName = "Pragma")]
     [DataRow("\n#if DEBUG\n#endif\n        ", DisplayName = "Empty conditional group")]
     [DataRow("\n#if false\n        x\n#endif\n        ", DisplayName = "Disabled text")]
     [Requirement("SHARED-JOIN-001")]
     [Requirement("SHARED-JOIN-004")]
-    public async Task GapWithACommentOrADirectiveIsNotReported(string gap)
+    public async Task GapWithADirectiveOrDisabledTextIsNotReported(string gap)
     {
-        var reportedSource = $"interface I\n{{\n{WriteIndexerWithGap("\n        ")}\n}}";
-        var source = RemoveMarkup($"interface I\n{{\n{WriteIndexerWithGap(gap)}\n}}");
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await Verify(ConvertEndOfLine(reportedSource, endOfLine));
-            await Verify(ConvertEndOfLine(source, endOfLine));
-        }
+        await VerifyGapIsNotReported(gap);
     }
 
     #endregion // Tests

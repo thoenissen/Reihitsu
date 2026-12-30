@@ -1131,8 +1131,8 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
     }
 
     /// <summary>
-    /// Verifies that a comment of any kind, a directive, or disabled text on lines of its own inside a wrapped collection
-    /// expression keeps it neither from being reported nor from being fixed as the formatter lays it out
+    /// Verifies that a line comment or a delimited comment on lines of its own inside a wrapped collection expression keeps it
+    /// neither from being reported nor from being fixed as the formatter lays it out
     /// </summary>
     /// <param name="trivia">The comment, the directive, or the disabled text</param>
     /// <param name="gap">The gap that holds it: above the first element, above the second one, or above the closing bracket</param>
@@ -1144,12 +1144,44 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
     [DataRow("                    /* c */", 0)]
     [DataRow("                    /* c */", 1)]
     [DataRow("                    /* c */", 2)]
+    [Requirement("RH5305-001")]
+    [Requirement("RH5305-002")]
+    [Requirement("RH5305-004")]
+    public async Task CommentOnItsOwnLineInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
+    {
+        await VerifyTriviaInsideTheListLeavesTheReportAndTheFix(trivia, gap);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment on lines of its own inside a wrapped collection expression keeps it neither from being
+    /// reported nor from being fixed as the formatter lays it out
+    /// </summary>
+    /// <param name="trivia">The comment, the directive, or the disabled text</param>
+    /// <param name="gap">The gap that holds it: above the first element, above the second one, or above the closing bracket</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("                    /// c", 0)]
     [DataRow("                    /// c", 1)]
     [DataRow("                    /// c", 2)]
     [DataRow("                    /** c */", 0)]
     [DataRow("                    /** c */", 1)]
     [DataRow("                    /** c */", 2)]
+    [Requirement("RH5305-001")]
+    [Requirement("RH5305-002")]
+    [Requirement("RH5305-004")]
+    public async Task DocumentationCommentOnItsOwnLineInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
+    {
+        await VerifyTriviaInsideTheListLeavesTheReportAndTheFix(trivia, gap);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text on lines of its own inside a wrapped collection expression keeps it neither from
+    /// being reported nor from being fixed as the formatter lays it out
+    /// </summary>
+    /// <param name="trivia">The comment, the directive, or the disabled text</param>
+    /// <param name="gap">The gap that holds it: above the first element, above the second one, or above the closing bracket</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#pragma warning restore", 0)]
     [DataRow("#pragma warning restore", 1)]
     [DataRow("#pragma warning restore", 2)]
@@ -1159,33 +1191,9 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
     [Requirement("RH5305-001")]
     [Requirement("RH5305-002")]
     [Requirement("RH5305-004")]
-    public async Task TriviaOnItsOwnLineInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
+    public async Task DirectiveInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
     {
-        const string source = """
-                              class C
-                              {
-                                  void M(int[] v)
-                                  {
-                                      int[] a = {|RH5305:[
-                              →0
-                                                  1,
-                              →1
-                                                  2
-                              →2
-                                              ]|};
-                                  }
-                              }
-                              """;
-
-        var code = source;
-
-        for (var index = 0; index < 3; index++)
-        {
-            code = code.Replace($"→{index}\n", index == gap ? $"{trivia}\n" : string.Empty);
-        }
-
-        await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(code, "\n"));
-        await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(code, "\r\n"));
+        await VerifyTriviaInsideTheListLeavesTheReportAndTheFix(trivia, gap);
     }
 
     /// <summary>
@@ -1640,6 +1648,46 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the given trivia on lines of its own inside a wrapped collection expression keeps it neither from being
+    /// reported nor from being fixed as the formatter lays it out
+    /// </summary>
+    /// <param name="trivia">The comment, the directive, or the disabled text</param>
+    /// <param name="gap">The gap that holds it: above the first element, above the second one, or above the closing bracket</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTriviaInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int[] v)
+                                  {
+                                      int[] a = {|RH5305:[
+                              →0
+                                                  1,
+                              →1
+                                                  2
+                              →2
+                                              ]|};
+                                  }
+                              }
+                              """;
+
+        var code = source;
+
+        for (var index = 0; index < 3; index++)
+        {
+            code = code.Replace($"→{index}\n", index == gap ? $"{trivia}\n" : string.Empty);
+        }
+
+        await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(code, "\n"));
+        await VerifyCodeFixMatchesFormatter(ConvertEndOfLine(code, "\r\n"));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

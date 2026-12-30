@@ -1548,8 +1548,8 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     }
 
     /// <summary>
-    /// Verifies that a compiled region named after an interface is not reported when it encloses an excluded branch,
-    /// whichever branch that is, also when it is empty, and wherever in the region it lies
+    /// Verifies that a compiled region named after an interface is not reported when it encloses an excluded branch, whichever
+    /// branch that is, also when it is empty
     /// </summary>
     /// <param name="content">Content of the region</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1560,6 +1560,19 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     [DataRow("#if !FEATURE\nint _a;\n#else\n#endif", DisplayName = "Empty excluded else")]
     [DataRow("#if !FEATURE\nint _a;\n#elif FEATURE\nint _b;\n#endif", DisplayName = "Excluded elif")]
     [DataRow("#if !FEATURE\nint _a;\n#elif !OTHER\nint _b;\n#endif", DisplayName = "Excluded elif whose condition is true")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task KindOfTheEnclosedExcludedBranchDoesNotMatter(string content)
+    {
+        await VerifyRegionThatEnclosesAnExcludedBranchIsNotReported(content);
+    }
+
+    /// <summary>
+    /// Verifies that a compiled region named after an interface is not reported when it encloses an excluded branch, wherever in the
+    /// region it lies
+    /// </summary>
+    /// <param name="content">Content of the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#if !FEATURE\n#if FEATURE\n#endif\n#endif", DisplayName = "Branch nested in a compiled branch")]
     [DataRow("void N()\n{\n#if FEATURE\nreturn;\n#endif\n}", DisplayName = "Branch in the body of a member")]
     [DataRow("class Nested\n{\n#if FEATURE\nint _a;\n#endif\n}", DisplayName = "Branch in a nested type")]
@@ -1567,22 +1580,9 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     [DataRow("#region Inner\n#endregion\n#if FEATURE\n#endif", DisplayName = "Branch behind a nested region")]
     [DataRow("#if FEATURE\n#region Inner\n#endregion\n#endif", DisplayName = "Branch that holds a region")]
     [Requirement("SHARED-REGGROUP-008")]
-    public async Task KindContentAndPlaceOfTheEnclosedExcludedBranchDoNotMatter(string content)
+    public async Task PlaceOfTheEnclosedExcludedBranchDoesNotMatter(string content)
     {
-        var testData = $$"""
-                         interface iFoo
-                         {
-                         }
-
-                         class C : iFoo
-                         {
-                             #region iFoo
-                         {{content}}
-                             #endregion
-                         }
-                         """;
-
-        await Verify(testData);
+        await VerifyRegionThatEnclosesAnExcludedBranchIsNotReported(content);
     }
 
     /// <summary>
@@ -1839,4 +1839,31 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that a compiled region with the given content that is named after an interface is not reported
+    /// </summary>
+    /// <param name="content">Content of the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyRegionThatEnclosesAnExcludedBranchIsNotReported(string content)
+    {
+        var testData = $$"""
+                         interface iFoo
+                         {
+                         }
+
+                         class C : iFoo
+                         {
+                             #region iFoo
+                         {{content}}
+                             #endregion
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    #endregion // Methods
 }

@@ -91,6 +91,28 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineKeptBl
                      expected);
     }
 
+    /// <summary>
+    /// Verifies no fix is offered when the given lines follow the blank line, under LF and CRLF
+    /// </summary>
+    /// <param name="content">Lines below the blank line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyFixIsWithheldAbove(string content)
+    {
+        var testCode = $$"""
+                         class C
+                         {
+                             int _a;
+
+                             /* b */ /// c
+                             /// d
+                         {|RH8302:
+                         |}{{content}}}
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -210,8 +232,7 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineKeptBl
     }
 
     /// <summary>
-    /// Verifies no fix is offered when a directive or a comment follows the blank line, whether or not a directive stands
-    /// below the comment
+    /// Verifies no fix is offered when a directive follows the blank line
     /// </summary>
     /// <param name="content">Lines below the blank line</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -223,6 +244,20 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineKeptBl
     [DataRow("#if !NEVER\n    int _x;\n#endif\n", DisplayName = "Active conditional group")]
     [DataRow("#if NEVER\n    int _x;\n#endif\n    int _y;\n", DisplayName = "Conditional group with disabled text")]
     [DataRow("#if NEVER\n    #region R\n    int _x;\n    #endregion\n#endif\n    int _y;\n", DisplayName = "Conditional group with a region in its disabled text")]
+    [Requirement("RH8302-004")]
+    [Requirement("SHARED-BLANK-011")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task VerifyFixIsWithheldAboveDirective(string content)
+    {
+        await VerifyFixIsWithheldAbove(content);
+    }
+
+    /// <summary>
+    /// Verifies no fix is offered when a comment follows the blank line, whether or not a directive stands below the comment
+    /// </summary>
+    /// <param name="content">Lines below the blank line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("    /// e\n#pragma warning disable CS0169\n    int _x;\n", DisplayName = "Documentation line and pragma")]
     [DataRow("    /// e\n    int _x;\n", DisplayName = "Documentation line")]
     [DataRow("    // e\n    int _x;\n", DisplayName = "Line comment")]
@@ -234,21 +269,9 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineKeptBl
     [Requirement("RH8302-004")]
     [Requirement("SHARED-BLANK-011")]
     [Requirement("SHARED-FIX-003")]
-    public async Task VerifyFixIsWithheldAboveDirectiveOrComment(string content)
+    public async Task VerifyFixIsWithheldAboveComment(string content)
     {
-        var testCode = $$"""
-                         class C
-                         {
-                             int _a;
-
-                             /* b */ /// c
-                             /// d
-                         {|RH8302:
-                         |}{{content}}}
-                         """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+        await VerifyFixIsWithheldAbove(content);
     }
 
     /// <summary>

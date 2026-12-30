@@ -121,8 +121,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     #region Tests
 
     /// <summary>
-    /// Verifies the reported shape: the blank line below an opening brace with a comment behind it is reported and deleted by
-    /// one application of the fix, whatever comments stand behind the brace, under LF and CRLF
+    /// Verifies the reported shape: the blank line below an opening brace with ordinary comments on its line behind it is reported
+    /// and deleted by one application of the fix, under LF and CRLF
     /// </summary>
     /// <param name="comment">Text behind the opening brace</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -134,13 +134,45 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     [DataRow("/* a */  ", DisplayName = "Whitespace behind the comment")]
     [DataRow("/* // a */")]
     [DataRow("/* a */ // b")]
+    [Requirement("RH5022-001")]
+    [Requirement("RH5022-003")]
+    [Requirement("RH5022-004")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyBlankLineBelowOrdinaryCommentBehindBraceIsReportedAndDeleted(string comment)
+    {
+        await VerifyBlankLineBelowBraceIsReportedAndDeleted(comment);
+    }
+
+    /// <summary>
+    /// Verifies the reported shape: the blank line below an opening brace with a comment that spans several lines behind it is
+    /// reported and deleted by one application of the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/* a\n         b */")]
     [DataRow("/* a\n\n         b */")]
     [DataRow("/* a\n         b */ // c")]
     [DataRow("/* a\n         b */ /* c\n\n         d */")]
+    [DataRow("/** a\n\n         b */")]
+    [Requirement("RH5022-001")]
+    [Requirement("RH5022-003")]
+    [Requirement("RH5022-004")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyBlankLineBelowCommentOverSeveralLinesBehindBraceIsReportedAndDeleted(string comment)
+    {
+        await VerifyBlankLineBelowBraceIsReportedAndDeleted(comment);
+    }
+
+    /// <summary>
+    /// Verifies the reported shape: the blank line below an opening brace with a documentation comment on its line, alone or next to
+    /// another comment, behind it is reported and deleted by one application of the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/// a")]
     [DataRow("/** a */")]
-    [DataRow("/** a\n\n         b */")]
     [DataRow("/** a */ // b")]
     [DataRow("/** a */ /* b */")]
     [DataRow("/* a */ /** b */")]
@@ -149,30 +181,9 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     [Requirement("RH5022-003")]
     [Requirement("RH5022-004")]
     [Requirement("SHARED-BLANK-010")]
-    public async Task VerifyBlankLineBelowCommentBehindBraceIsReportedAndDeleted(string comment)
+    public async Task VerifyBlankLineBelowDocumentationCommentBehindBraceIsReportedAndDeleted(string comment)
     {
-        var testCode = $$"""
-                         class C
-                         {
-                             void M(int a)
-                             { {{comment}}
-                         {|RH5022:
-                         |}        a++;
-                             }
-                         }
-                         """;
-        var fixedCode = $$"""
-                          class C
-                          {
-                              void M(int a)
-                              { {{comment}}
-                                  a++;
-                              }
-                          }
-                          """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+        await VerifyBlankLineBelowBraceIsReportedAndDeleted(comment);
     }
 
     /// <summary>
@@ -634,6 +645,42 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the blank line below an opening brace with a comment behind it is reported and deleted by one application of
+    /// the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyBlankLineBelowBraceIsReportedAndDeleted(string comment)
+    {
+        var testCode = $$"""
+                         class C
+                         {
+                             void M(int a)
+                             { {{comment}}
+                         {|RH5022:
+                         |}        a++;
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          class C
+                          {
+                              void M(int a)
+                              { {{comment}}
+                                  a++;
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

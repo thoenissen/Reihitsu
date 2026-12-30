@@ -45,6 +45,39 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
         return $"class C\n{{\n    {member}\n}}";
     }
 
+    /// <summary>
+    /// Verifies the reports of the given statement and that the fix gives the expected one, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyFixOfALoneOperator(string statement, string expected)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the code between an operator and its branch does not silence the report, and that no fix is offered, for the
+    /// <c>?</c> and the <c>:</c>, under LF and CRLF
+    /// </summary>
+    /// <param name="gap">The code between the operator and its operand</param>
+    /// <param name="end">The code behind the operand</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    {
+        var questionSource = InMethod($"        var x = a\n                    {{|RH5308:?|}}{gap}1{end}\n                    : 2;");
+        var colonSource = InMethod($"        var x = a\n                    ? 1\n                    {{|RH5308::|}}{gap}2{end};");
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(questionSource, endOfLine));
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(colonSource, endOfLine));
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -141,7 +174,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     }
 
     /// <summary>
-    /// Verifies that a conditional is reported on its first operator without its branch on its line, and that the fix joins the two, under LF and CRLF
+    /// Verifies that a conditional is reported on its first operator without its branch on its line, and that the fix joins the two,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <param name="expected">The statement after the fix</param>
@@ -154,17 +188,65 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    2;", "        var x = a\n                    ? 1\n                    : 2;", DisplayName = "Colon")]
     [DataRow("        var x = a\n                    {|RH5308:?|}\n\n                    1\n                    : 2;", "        var x = a\n                    ? 1\n                    : 2;", DisplayName = "Blank line behind the question mark")]
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n\n                    2;", "        var x = a\n                    ? 1\n                    : 2;", DisplayName = "Blank line behind the colon")]
+    public async Task FixJoinsALoneOperatorWithItsBranch(string statement, string expected)
+    {
+        await VerifyFixOfALoneOperator(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional with another conditional in a branch is reported on its first operator without its branch on its
+    /// line, and that the fix joins the two, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
+    [Requirement("RH5308-008")]
     [DataRow("        var x = a\n                    ? 1\n                    : b\n                        {|RH5308:?|}\n                        2\n                        : 3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Question mark of a conditional in the false branch")]
     [DataRow("        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        {|RH5308::|}\n                        3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Colon of a conditional in the false branch")]
     [DataRow("        var x = a\n                    ? b\n                        {|RH5308:?|}\n                        1\n                        : 2\n                    : 3;", "        var x = a\n                    ? b\n                        ? 1\n                        : 2\n                    : 3;", DisplayName = "Question mark of a conditional in the true branch")]
     [DataRow("        var x = a\n                    ? b\n                        ? 1\n                        {|RH5308::|}\n                        2\n                    : 3;", "        var x = a\n                    ? b\n                        ? 1\n                        : 2\n                    : 3;", DisplayName = "Colon of a conditional in the true branch")]
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    b\n                        ? 2\n                        : 3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Colon in front of a conditional")]
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    b ? 2\n                    : 3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Colon in front of a misplaced nested operator")]
+    [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    (b\n                         ? 2\n                         : 3);", "        var x = a\n                    ? 1\n                    : (b\n                           ? 2\n                           : 3);", DisplayName = "Branch in parentheses that spans lines")]
+    [DataRow("        var x = a\n                    ? 1\n                    : (b\n                           {|RH5308:?|}\n                           2\n                           : 3);", "        var x = a\n                    ? 1\n                    : (b\n                           ? 2\n                           : 3);", DisplayName = "Inside a branch in parentheses")]
+    public async Task FixJoinsALoneOperatorNextToANestedConditional(string statement, string expected)
+    {
+        await VerifyFixOfALoneOperator(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional with a comment or a directive in front of the operator is reported on its first operator without
+    /// its branch on its line, and that the fix joins the two, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
+    [Requirement("RH5308-008")]
     [DataRow("        var x = a // note\n                    {|RH5308:?|}\n                    1\n                    : 2;", "        var x = a // note\n                    ? 1\n                    : 2;", DisplayName = "Comment behind the condition")]
     [DataRow("        var x = a\n                    ? 1\n                    // note\n                    {|RH5308::|}\n                    2;", "        var x = a\n                    ? 1\n\n                    // note\n                    : 2;", DisplayName = "Comment line above the colon")]
     [DataRow("        var x = a\n#pragma warning disable CS0168\n                    {|RH5308:?|}\n                    1\n                    : 2;", "        var x = a\n#pragma warning disable CS0168\n                    ? 1\n                    : 2;", DisplayName = "Directive above the question mark")]
-    [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    (b\n                         ? 2\n                         : 3);", "        var x = a\n                    ? 1\n                    : (b\n                           ? 2\n                           : 3);", DisplayName = "Branch in parentheses that spans lines")]
-    [DataRow("        var x = a\n                    ? 1\n                    : (b\n                           {|RH5308:?|}\n                           2\n                           : 3);", "        var x = a\n                    ? 1\n                    : (b\n                           ? 2\n                           : 3);", DisplayName = "Inside a branch in parentheses")]
+    public async Task FixJoinsALoneOperatorBehindACommentOrADirective(string statement, string expected)
+    {
+        await VerifyFixOfALoneOperator(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional inside another construct is reported on its first operator without its branch on its line, and
+    /// that the fix joins the two, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
+    [Requirement("RH5308-008")]
     [DataRow("        Get(b, a\n                   {|RH5308:?|}\n                   1\n                   : 2);", "        Get(b, a\n                   ? 1\n                   : 2);", DisplayName = "In an argument")]
     [DataRow("        System.Func<int> f = () => a\n                                       {|RH5308:?|}\n                                       1\n                                       : 2;", "        System.Func<int> f = () => a\n                                       ? 1\n                                       : 2;", DisplayName = "In a lambda body")]
     [DataRow("        var s = $\"{(a\n                        {|RH5308:?|}\n                        1\n                        : 2)}\";", "        var s = $\"{(a\n                        ? 1\n                        : 2)}\";", DisplayName = "In an interpolation hole")]
@@ -174,12 +256,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     [DataRow("        var x = (a\n                     {|RH5308:?|}\n                     n switch { 1 => 2, _ => 3 }\n                     : n, 1);", "        var x = (a ? n switch { 1 => 2, _ => 3 } : n, 1);", DisplayName = "In a tuple, with a switch expression on one line in the true branch")]
     [DataRow("        var x = (a\n                     ? null\n                     {|RH5308::|}\n                     new System.Text.StringBuilder { Capacity = n }, 1);", "        var x = (a ? null : new System.Text.StringBuilder { Capacity = n }, 1);", DisplayName = "In a tuple, with an object initializer on one line in the false branch")]
     [DataRow("        (System.Func<int>, int) x = (() =>\n                                     {\n                                         return a\n                                                    {|RH5308:?|}\n                                                    1\n                                                    : 2;\n                                     },\n                                     1);", "        (System.Func<int>, int) x = (() =>\n                                     {\n                                         return a\n                                                    ? 1\n                                                    : 2;\n                                     },\n                                     1);", DisplayName = "In the block of a lambda in a tuple")]
-    public async Task FixJoinsALoneOperatorWithItsBranch(string statement, string expected)
+    public async Task FixJoinsALoneOperatorInsideAnotherConstruct(string statement, string expected)
     {
-        foreach (var endOfLine in _lineEndings)
-        {
-            await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
-        }
+        await VerifyFixOfALoneOperator(statement, expected);
     }
 
     /// <summary>
@@ -447,7 +526,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text between an operator and a branch on a later line does not silence the report, and that no fix is offered, for the <c>?</c> and the <c>:</c> under LF and CRLF
+    /// Verifies that a comment between an operator and a branch on a later line does not silence the report, and that no fix is
+    /// offered, for the <c>?</c> and the <c>:</c>, under LF and CRLF
     /// </summary>
     /// <param name="gap">The code between the operator and its operand</param>
     /// <param name="end">The code behind the operand</param>
@@ -463,20 +543,28 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     [DataRow("\n                    /* note */ ", "", DisplayName = "Block comment in front of it on its line")]
     [DataRow("\n                    /** note */\n                    ", "", DisplayName = "Delimited documentation comment on its own line")]
     [DataRow("\n                    /// note\n                    ", "", DisplayName = "Documentation comment on its own line")]
+    public async Task CommentBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    {
+        await VerifyTriviaBehindALoneOperatorWithholdsTheFix(gap, end);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text between an operator and a branch on a later line does not silence the report, and
+    /// that no fix is offered, for the <c>?</c> and the <c>:</c>, under LF and CRLF
+    /// </summary>
+    /// <param name="gap">The code between the operator and its operand</param>
+    /// <param name="end">The code behind the operand</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-005")]
+    [Requirement("RH5308-008")]
     [DataRow("\n#pragma warning disable CS0168\n                    ", "", DisplayName = "Pragma directive")]
     [DataRow("\n#region Note\n                    ", "\n#endregion\n                    ", DisplayName = "Region directive")]
     [DataRow("\n#if !X\n                    ", "\n#else\n                    3\n#endif\n                    ", DisplayName = "Conditional directive")]
     [DataRow("\n#if X\n                    3\n#else\n                    ", "\n#endif\n                    ", DisplayName = "Disabled text")]
-    public async Task TriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    public async Task DirectiveBehindALoneOperatorWithholdsTheFix(string gap, string end)
     {
-        var questionSource = InMethod($"        var x = a\n                    {{|RH5308:?|}}{gap}1{end}\n                    : 2;");
-        var colonSource = InMethod($"        var x = a\n                    ? 1\n                    {{|RH5308::|}}{gap}2{end};");
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(questionSource, endOfLine));
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(colonSource, endOfLine));
-        }
+        await VerifyTriviaBehindALoneOperatorWithholdsTheFix(gap, end);
     }
 
     /// <summary>

@@ -84,14 +84,30 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCommentInFront
                      .Replace("\r\n", "\n");
     }
 
+    /// <summary>
+    /// Verifies that a comment between the opening bracket and the token in front of it, at a place where another rule forbids it,
+    /// does not keep the collection expression from being reported but withholds its fix, on the line of the token in front as on a
+    /// line of its own
+    /// </summary>
+    /// <param name="member">The member that holds the list, whose place is marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyNoFixIsOfferedBehindAComment(string member)
+    {
+        foreach (var gap in new[] { SameLineComment, OwnLineComment })
+        {
+            await VerifyNoCodeFixIsOffered(CreateSource(member, gap, WrappedList));
+            await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(CreateSource(member, gap, WrappedList)));
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
 
     /// <summary>
-    /// Verifies that a comment between the opening bracket and the token in front of it, at a place where another rule
-    /// forbids it, does not keep the collection expression from being reported but withholds its fix, on the line of the
-    /// token in front as on a line of its own
+    /// Verifies that a comment between the opening bracket and the operator in front of it, at a place where another rule forbids
+    /// it, does not keep the collection expression from being reported but withholds its fix, on the line of the token in front as
+    /// on a line of its own
     /// </summary>
     /// <param name="member">The member that holds the list, whose place is marked</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -106,6 +122,22 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCommentInFront
     [DataRow("int[] P =>§;")]
     [DataRow("void M(bool b, int[] x) { int[] a = b ?§ : x; }")]
     [DataRow("void M(bool b, int[] x) { int[] a = b ? x :§; }")]
+    [Requirement("SHARED-FIX-019")]
+    [Requirement("RH5305-002")]
+    [Requirement("RH5305-004")]
+    public async Task NoFixIsOfferedBehindACommentAnotherRuleForbidsBehindAnOperator(string member)
+    {
+        await VerifyNoFixIsOfferedBehindAComment(member);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the opening bracket and the token of an argument list or a cast in front of it, at a place
+    /// where another rule forbids it, does not keep the collection expression from being reported but withholds its fix, on the line
+    /// of the token in front as on a line of its own
+    /// </summary>
+    /// <param name="member">The member that holds the list, whose place is marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("void M() { N(§); }")]
     [DataRow("void M() { N(1,§); }")]
     [DataRow("void M() { N([1],§); }")]
@@ -117,13 +149,9 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCommentInFront
     [Requirement("SHARED-FIX-019")]
     [Requirement("RH5305-002")]
     [Requirement("RH5305-004")]
-    public async Task NoFixIsOfferedBehindACommentAnotherRuleForbids(string member)
+    public async Task NoFixIsOfferedBehindACommentAnotherRuleForbidsInAnArgumentListOrBehindACast(string member)
     {
-        foreach (var gap in new[] { SameLineComment, OwnLineComment })
-        {
-            await VerifyNoCodeFixIsOffered(CreateSource(member, gap, WrappedList));
-            await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(CreateSource(member, gap, WrappedList)));
-        }
+        await VerifyNoFixIsOfferedBehindAComment(member);
     }
 
     /// <summary>

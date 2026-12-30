@@ -2446,10 +2446,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a syntax error inside the reported list — a missing <c>]</c> in front of code on the list's line or in
-    /// front of a line break, a missing attribute between two commas, or an error inside an attribute's argument list —
-    /// withholds the split fix, as does a token the parser skipped inside the list, while the diagnostic is still reported,
-    /// under LF and CRLF line endings
+    /// Verifies that a missing <c>]</c> in front of code on the list's line or in front of a line break withholds the split fix,
+    /// while the diagnostic is still reported, under LF and CRLF line endings
     /// </summary>
     /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -2464,24 +2462,30 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     [DataRow("{|RH5514:[A(1), B(2) |}void M()", "\r\n", DisplayName = "ClosingBracketMissingBehindAnArgumentList CRLF")]
     [DataRow("{|RH5514:[A, B\n|}    void M()", "\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak LF")]
     [DataRow("{|RH5514:[A, B\n|}    void M()", "\r\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak CRLF")]
+    public async Task SplitFixIsWithheldForAMissingClosingBracket(string list, string endOfLine)
+    {
+        await VerifySplitFixIsWithheldForTheList(list, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a syntax error between the brackets of the reported list — a missing attribute between two commas, or an error
+    /// inside an attribute's argument list — withholds the split fix, as does a token the parser skipped inside the list, while the
+    /// diagnostic is still reported, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
     [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\n", DisplayName = "AttributeMissingBetweenTwoCommas LF")]
     [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\r\n", DisplayName = "AttributeMissingBetweenTwoCommas CRLF")]
     [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\n", DisplayName = "ErrorInsideAnAttributeArgumentList LF")]
     [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\r\n", DisplayName = "ErrorInsideAnAttributeArgumentList CRLF")]
     [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\n", DisplayName = "SkippedTokenInFrontOfClosingBracket LF")]
     [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\r\n", DisplayName = "SkippedTokenInFrontOfClosingBracket CRLF")]
-    public async Task SplitFixIsWithheldForASyntaxErrorInsideTheList(string list, string endOfLine)
+    public async Task SplitFixIsWithheldForASyntaxErrorBetweenTheBrackets(string list, string endOfLine)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             {{list}}
-                             {
-                             }
-                         }
-                         """;
-
-        await VerifySplitFixIsWithheldForASyntaxErrorInTheList(testData, endOfLine);
+        await VerifySplitFixIsWithheldForTheList(list, endOfLine);
     }
 
     /// <summary>
@@ -3378,6 +3382,26 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                      }
                  }
                  """;
+    }
+
+    /// <summary>
+    /// Verifies that the given list is reported and that the split fix is withheld
+    /// </summary>
+    /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifySplitFixIsWithheldForTheList(string list, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        await VerifySplitFixIsWithheldForASyntaxErrorInTheList(testData, endOfLine);
     }
 
     #endregion // Methods

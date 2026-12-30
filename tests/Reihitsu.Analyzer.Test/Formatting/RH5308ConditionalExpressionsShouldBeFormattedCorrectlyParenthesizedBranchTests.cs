@@ -65,6 +65,20 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
         return string.Join('\n', lines);
     }
 
+    /// <summary>
+    /// Verifies that a one-line conditional in parentheses in a branch of the given member is reported and fixed, under LF and CRLF
+    /// </summary>
+    /// <param name="member">The member, with markup for the expected diagnostic</param>
+    /// <param name="expected">The member after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyConditionalInParenthesesIsFixedInAMember(string member, string expected)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            await VerifyCodeFixWithEndOfLine(InClass(member), InClass(expected), endOfLine);
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -685,7 +699,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
     }
 
     /// <summary>
-    /// Verifies that a one-line conditional in parentheses in a branch is reported and fixed in the places of a member that hold an expression, under LF and CRLF
+    /// Verifies that a one-line conditional in parentheses in a branch is reported and fixed in an expression body, a returned
+    /// value, a field initializer, and an attribute argument, under LF and CRLF
     /// </summary>
     /// <param name="member">The member, with markup for the expected diagnostic</param>
     /// <param name="expected">The member after the fix</param>
@@ -696,20 +711,32 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
     [DataRow("int N(bool a, bool b) => a\n                             ? (b {|RH5308:?|} 1 : 2)\n                             : 3;", "int N(bool a, bool b) => a\n                             ? (b\n                                    ? 1\n                                    : 2)\n                             : 3;", DisplayName = "Expression body")]
     [DataRow("int N(bool a, bool b)\n{\n    return a\n               ? (b {|RH5308:?|} 1 : 2)\n               : 3;\n}", "int N(bool a, bool b)\n{\n    return a\n               ? (b\n                      ? 1\n                      : 2)\n               : 3;\n}", DisplayName = "Return statement")]
     [DataRow("System.Collections.Generic.IEnumerable<int> N(bool a, bool b)\n{\n    yield return a\n                     ? (b {|RH5308:?|} 1 : 2)\n                     : 3;\n}", "System.Collections.Generic.IEnumerable<int> N(bool a, bool b)\n{\n    yield return a\n                     ? (b\n                            ? 1\n                            : 2)\n                     : 3;\n}", DisplayName = "Yield return statement")]
+    [DataRow("int _x = true\n             ? (false {|RH5308:?|} 1 : 2)\n             : 3;", "int _x = true\n             ? (false\n                    ? 1\n                    : 2)\n             : 3;", DisplayName = "Field initializer")]
+    [DataRow("[System.Obsolete(\"\", true\n                         ? (false {|RH5308:?|} true : false)\n                         : false)]\nvoid N()\n{\n}", "[System.Obsolete(\"\", true\n                         ? (false\n                                ? true\n                                : false)\n                         : false)]\nvoid N()\n{\n}", DisplayName = "Attribute argument")]
+    public async Task ConditionalInParenthesesIsReportedAndFixedAsTheValueOfAMember(string member, string expected)
+    {
+        await VerifyConditionalInParenthesesIsFixedInAMember(member, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a one-line conditional in parentheses in a branch is reported and fixed inside another expression of a member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="member">The member, with markup for the expected diagnostic</param>
+    /// <param name="expected">The member after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [Requirement("RH5308-004")]
     [DataRow("int N(int[] v, bool a, bool b)\n{\n    return v[a\n                 ? (b {|RH5308:?|} 1 : 2)\n                 : 3];\n}", "int N(int[] v, bool a, bool b)\n{\n    return v[a\n                 ? (b\n                        ? 1\n                        : 2)\n                 : 3];\n}", DisplayName = "Index")]
     [DataRow("int N(bool a, bool b)\n{\n    return System.Math.Abs(a\n                               ? (b {|RH5308:?|} 1 : 2)\n                               : 3);\n}", "int N(bool a, bool b)\n{\n    return System.Math.Abs(a\n                               ? (b\n                                      ? 1\n                                      : 2)\n                               : 3);\n}", DisplayName = "Argument")]
     [DataRow("System.Func<int> N(bool a, bool b)\n{\n    return () => a\n                     ? (b {|RH5308:?|} 1 : 2)\n                     : 3;\n}", "System.Func<int> N(bool a, bool b)\n{\n    return () => a\n                     ? (b\n                            ? 1\n                            : 2)\n                     : 3;\n}", DisplayName = "Lambda body")]
     [DataRow("string N(bool a, bool b)\n{\n    return $\"{(a\n                   ? (b {|RH5308:?|} 1 : 2)\n                   : 3)}\";\n}", "string N(bool a, bool b)\n{\n    return $\"{(a\n                   ? (b\n                          ? 1\n                          : 2)\n                   : 3)}\";\n}", DisplayName = "Interpolation hole")]
     [DataRow("int[] N(bool a, bool b)\n{\n    return new[]\n           {\n               a\n                   ? (b {|RH5308:?|} 1 : 2)\n                   : 3\n           };\n}", "int[] N(bool a, bool b)\n{\n    return new[]\n           {\n               a\n                   ? (b\n                          ? 1\n                          : 2)\n                   : 3\n           };\n}", DisplayName = "Array initializer")]
     [DataRow("int N(int n, bool a, bool b)\n{\n    return n switch\n           {\n               _ => a\n                        ? (b {|RH5308:?|} 1 : 2)\n                        : 3\n           };\n}", "int N(int n, bool a, bool b)\n{\n    return n switch\n           {\n               _ => a\n                        ? (b\n                               ? 1\n                               : 2)\n                        : 3\n           };\n}", DisplayName = "Arm of a switch expression")]
-    [DataRow("int _x = true\n             ? (false {|RH5308:?|} 1 : 2)\n             : 3;", "int _x = true\n             ? (false\n                    ? 1\n                    : 2)\n             : 3;", DisplayName = "Field initializer")]
-    [DataRow("[System.Obsolete(\"\", true\n                         ? (false {|RH5308:?|} true : false)\n                         : false)]\nvoid N()\n{\n}", "[System.Obsolete(\"\", true\n                         ? (false\n                                ? true\n                                : false)\n                         : false)]\nvoid N()\n{\n}", DisplayName = "Attribute argument")]
-    public async Task ConditionalInParenthesesIsReportedAndFixedInAMember(string member, string expected)
+    public async Task ConditionalInParenthesesIsReportedAndFixedInsideAnotherExpressionOfAMember(string member, string expected)
     {
-        foreach (var endOfLine in _lineEndings)
-        {
-            await VerifyCodeFixWithEndOfLine(InClass(member), InClass(expected), endOfLine);
-        }
+        await VerifyConditionalInParenthesesIsFixedInAMember(member, expected);
     }
 
     /// <summary>

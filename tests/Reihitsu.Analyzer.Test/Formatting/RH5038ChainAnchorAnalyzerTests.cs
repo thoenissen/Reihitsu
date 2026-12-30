@@ -324,8 +324,8 @@ public class RH5038ChainAnchorAnalyzerTests : AnalyzerTestsBase<RH5038CommentsMu
     }
 
     /// <summary>
-    /// Verifies that a comment directly before a link is not reported when another link of the same chain, a call or not,
-    /// stands in front of it
+    /// Verifies that a comment directly before a link is not reported when another link of the same chain, a call or not, stands in
+    /// front of it
     /// </summary>
     /// <param name="statement">Statement whose comment is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -333,35 +333,73 @@ public class RH5038ChainAnchorAnalyzerTests : AnalyzerTestsBase<RH5038CommentsMu
     [Requirement("SHARED-COMMENT-009")]
     [DataRow("Use(a.B() /*c*/ .Next);")]
     [DataRow("Use(a.Next /*c*/ .B());")]
-    [DataRow("Use(a.B() /*c*/ !?.B());")]
     [DataRow("Use(a.B().Q++ /*c*/ .ToString());")]
     [DataRow("Use(a.B().Q-- /*c*/ .ToString());")]
-    [DataRow("Use(a?[0]?.B() /*c*/ .Next);")]
-    [DataRow("Use(a?.B() /*c*/ .Next);")]
-    [DataRow("Use(a?.Next /*c*/ .B());")]
-    [DataRow("Use(a.Next?[0] /*c*/ .B());")]
-    [DataRow("Use(a?.Next?[0] /*c*/ ?.Next);")]
     [DataRow("Use(a.Next[0] /*c*/ .B());")]
     [DataRow("Use(a.B().Next![0] /*c*/ .Next);")]
     [DataRow("Use((a.B()).Next /*c*/ .B());")]
-    [DataRow("Use(a?.Next /*c*/ !?.B());")]
     [DataRow("Use(a.G<int>() /*c*/ .Next);")]
-    [DataRow("Use(N.P /*c*/ .Make());")]
-    [DataRow("Use(N.P.Inst /*c*/ .B());")]
-    [DataRow("Use(N.Color /*c*/ .Red);")]
-    [DataRow("Use(nameof(System.Text /*c*/ .StringBuilder));")]
-    [DataRow("Use(f ? a.B() /*c*/ .Next : a);")]
-    [DataRow("Use(list.Select(x => a.B() /*c*/ .Next));")]
-    [DataRow("Use(o.ToString() /*c*/ .Length switch { _ => 1 });")]
-    [DataRow("Use(o switch { N.Color /*c*/ .Red => 1, _ => 2 });")]
     public async Task VerifyCommentBeforeAnchoredLinkIsNotReported(string statement)
     {
         await Verify(InMethod(statement));
     }
 
     /// <summary>
-    /// Verifies that a comment is reported before the first link of a chain, before a part that is no link, inside a link
-    /// operator, and where a link stands only in the root, an index, or another chain
+    /// Verifies that a comment directly before a link is not reported when another link of the same chain, a call or not, stands in
+    /// front of it, in a chain with a conditional access
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(a.B() /*c*/ !?.B());")]
+    [DataRow("Use(a?[0]?.B() /*c*/ .Next);")]
+    [DataRow("Use(a?.B() /*c*/ .Next);")]
+    [DataRow("Use(a?.Next /*c*/ .B());")]
+    [DataRow("Use(a.Next?[0] /*c*/ .B());")]
+    [DataRow("Use(a?.Next?[0] /*c*/ ?.Next);")]
+    [DataRow("Use(a?.Next /*c*/ !?.B());")]
+    public async Task VerifyCommentBeforeAnchoredLinkOfAConditionalAccessIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment directly before a link is not reported when another link of the same chain, a call or not, stands in
+    /// front of it, in a chain that starts with a dotted name
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(N.P /*c*/ .Make());")]
+    [DataRow("Use(N.P.Inst /*c*/ .B());")]
+    [DataRow("Use(N.Color /*c*/ .Red);")]
+    [DataRow("Use(nameof(System.Text /*c*/ .StringBuilder));")]
+    public async Task VerifyCommentBeforeAnchoredLinkOfADottedNameIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment directly before a link is not reported when another link of the same chain, a call or not, stands in
+    /// front of it, in a chain inside another expression or a pattern
+    /// </summary>
+    /// <param name="statement">Statement whose comment is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(f ? a.B() /*c*/ .Next : a);")]
+    [DataRow("Use(list.Select(x => a.B() /*c*/ .Next));")]
+    [DataRow("Use(o.ToString() /*c*/ .Length switch { _ => 1 });")]
+    [DataRow("Use(o switch { N.Color /*c*/ .Red => 1, _ => 2 });")]
+    public async Task VerifyCommentBeforeAnchoredLinkInsideAnotherExpressionIsNotReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment is reported before the first link of a chain, whatever its root is
     /// </summary>
     /// <param name="statement">Statement whose comment is marked when it is reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -370,42 +408,78 @@ public class RH5038ChainAnchorAnalyzerTests : AnalyzerTestsBase<RH5038CommentsMu
     [DataRow("Use(a?[0] {|RH5038:/*c*/|} .B());")]
     [DataRow("Use(a?[0] {|RH5038:/*c*/|} ?.B());")]
     [DataRow("Use(a?[0] {|RH5038:/*c*/|} .Next);")]
-    [DataRow("Use(a.B() {|RH5038:/*c*/|} ?[0]);")]
-    [DataRow("Use(a.B()! {|RH5038:/*c*/|} ?[0]);")]
-    [DataRow("Use(a.B().Q {|RH5038:/*c*/|} ++.ToString());")]
-    [DataRow("Use(a.B()! {|RH5038:/*c*/|} ?.B());")]
-    [DataRow("Use(a.B()? {|RH5038:/*c*/|} .B());")]
-    [DataRow("Use(a.B()! {|RH5038:/*c*/|} .B());")]
     [DataRow("Use(a[0] {|RH5038:/*c*/|} .B());")]
-    [DataRow("Use(list[a.B().Q] {|RH5038:/*c*/|} .Next);")]
-    [DataRow("Use((a.B()) {|RH5038:/*c*/|} .Next);")]
-    [DataRow("Use((a?.B()) {|RH5038:/*c*/|} .Next);")]
-    [DataRow("Use((f ? a : a.B()) {|RH5038:/*c*/|} .Next);")]
     [DataRow("Use(a {|RH5038:/*c*/|} !.B());")]
     [DataRow("Use(a {|RH5038:/*c*/|} !?.B());")]
-    [DataRow("Use(a? {|RH5038:/*c*/|} .B());")]
-    [DataRow("Use(a.B() {|RH5038:/*c*/|} ![0]);")]
-    [DataRow("Use(a.B() {|RH5038:/*c*/|} !?[0]);")]
-    [DataRow("Use(a.B() {|RH5038:/*c*/|} !);")]
-    [DataRow("Use(a.B().G {|RH5038:/*c*/|} <int>());")]
-    [DataRow("Use(a.B().B {|RH5038:/*c*/|} ());")]
-    [DataRow("Use(a.B(). {|RH5038:/*c*/|} Next);")]
-    [DataRow("Use(a.Next.Q {|RH5038:/*c*/|} ++);")]
     [DataRow("Use(this {|RH5038:/*c*/|} .Own());")]
     [DataRow("Use(base {|RH5038:/*c*/|} .ToString());")]
     [DataRow("Use(int {|RH5038:/*c*/|} .Parse(\"1\"));")]
     [DataRow("Use(new N.P() {|RH5038:/*c*/|} .B());")]
-    [DataRow("Use(f ? a.B() : a {|RH5038:/*c*/|} .B());")]
-    [DataRow("Use(list.Select(x => a {|RH5038:/*c*/|} .Next));")]
-    [DataRow("Use(list {|RH5038:/*c*/|} .Length switch { _ => 1 });")]
-    public async Task VerifyCommentWithoutAnchorOrInsideAnElementIsReported(string statement)
+    public async Task VerifyCommentBeforeTheFirstLinkIsReported(string statement)
     {
         await Verify(InMethod(statement));
     }
 
     /// <summary>
-    /// Verifies that the dots of a dotted name are no links behind an alias, where only a type can stand, and anywhere in a
-    /// pattern
+    /// Verifies that a comment before the first link of a chain is reported where a link stands only in the root, an index, or
+    /// another chain, and where the chain stands inside another expression
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(list[a.B().Q] {|RH5038:/*c*/|} .Next);")]
+    [DataRow("Use((a.B()) {|RH5038:/*c*/|} .Next);")]
+    [DataRow("Use((a?.B()) {|RH5038:/*c*/|} .Next);")]
+    [DataRow("Use((f ? a : a.B()) {|RH5038:/*c*/|} .Next);")]
+    [DataRow("Use(f ? a.B() : a {|RH5038:/*c*/|} .B());")]
+    [DataRow("Use(list.Select(x => a {|RH5038:/*c*/|} .Next));")]
+    [DataRow("Use(list {|RH5038:/*c*/|} .Length switch { _ => 1 });")]
+    public async Task VerifyCommentWithALinkOnlyInAnotherPartIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind a link is reported before a part that is no link
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(a.B() {|RH5038:/*c*/|} ?[0]);")]
+    [DataRow("Use(a.B()! {|RH5038:/*c*/|} ?[0]);")]
+    [DataRow("Use(a.B().Q {|RH5038:/*c*/|} ++.ToString());")]
+    [DataRow("Use(a.B() {|RH5038:/*c*/|} ![0]);")]
+    [DataRow("Use(a.B() {|RH5038:/*c*/|} !?[0]);")]
+    [DataRow("Use(a.B() {|RH5038:/*c*/|} !);")]
+    [DataRow("Use(a.B().G {|RH5038:/*c*/|} <int>());")]
+    [DataRow("Use(a.B().B {|RH5038:/*c*/|} ());")]
+    [DataRow("Use(a.Next.Q {|RH5038:/*c*/|} ++);")]
+    public async Task VerifyCommentBeforeAPartThatIsNoLinkIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment is reported inside a link operator
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    [DataRow("Use(a.B()! {|RH5038:/*c*/|} ?.B());")]
+    [DataRow("Use(a.B()? {|RH5038:/*c*/|} .B());")]
+    [DataRow("Use(a.B()! {|RH5038:/*c*/|} .B());")]
+    [DataRow("Use(a? {|RH5038:/*c*/|} .B());")]
+    [DataRow("Use(a.B(). {|RH5038:/*c*/|} Next);")]
+    public async Task VerifyCommentInsideALinkOperatorIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that the dots of a dotted name are no links behind an alias and where only a type can stand
     /// </summary>
     /// <param name="statement">Statement whose comment is marked when it is reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -416,6 +490,18 @@ public class RH5038ChainAnchorAnalyzerTests : AnalyzerTestsBase<RH5038CommentsMu
     [DataRow("Use(typeof(System.Text {|RH5038:/*c*/|} .StringBuilder));")]
     [DataRow("Use((N {|RH5038:/*c*/|} .P)o);")]
     [DataRow("Use(a.G<System {|RH5038:/*c*/|} .Text.StringBuilder>());")]
+    public async Task VerifyCommentInsideANameInATypePositionIsReported(string statement)
+    {
+        await Verify(InMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that the dots of a dotted name are no links anywhere in a pattern
+    /// </summary>
+    /// <param name="statement">Statement whose comment is marked when it is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
     [DataRow("Use(o is N.Color {|RH5038:/*c*/|} .Red);")]
     [DataRow("Use(o is not N.Color {|RH5038:/*c*/|} .Red);")]
     [DataRow("Use(o is null or N.Color {|RH5038:/*c*/|} .Red);")]
@@ -423,7 +509,7 @@ public class RH5038ChainAnchorAnalyzerTests : AnalyzerTestsBase<RH5038CommentsMu
     [DataRow("Use(i is > System.Int32 {|RH5038:/*c*/|} .MinValue);")]
     [DataRow("Use(i is > (System.Int32 {|RH5038:/*c*/|} .MinValue + 1));")]
     [DataRow("Use(o is N {|RH5038:/*c*/|} .P { });")]
-    public async Task VerifyCommentInsideANameInATypePositionOrAPatternIsReported(string statement)
+    public async Task VerifyCommentInsideANameInAPatternIsReported(string statement)
     {
         await Verify(InMethod(statement));
     }

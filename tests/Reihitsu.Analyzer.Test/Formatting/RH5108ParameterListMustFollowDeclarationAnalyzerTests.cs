@@ -776,9 +776,8 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in the parameter list, at the end of a line, on a line of its own, or between two
-    /// tokens of a line, keeps the diagnostic and withholds the fix in every documentation mode, under LF and CRLF line
-    /// endings
+    /// Verifies that a single-line documentation comment in the parameter list, at the end of a line or on a line of its own, keeps
+    /// the diagnostic and withholds the fix in every documentation mode, under LF and CRLF line endings
     /// </summary>
     /// <param name="listTail">The text of the parameter list behind the name of the first parameter</param>
     /// <param name="documentationMode">Documentation mode of the document</param>
@@ -790,6 +789,20 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     [DataRow(",\n        /// c\n        int b)", DocumentationMode.Parse, DisplayName = "Single-line, own line, Parse")]
     [DataRow(",\n        /// c\n        int b)", DocumentationMode.Diagnose, DisplayName = "Single-line, own line, Diagnose")]
     [DataRow(",\n        /// c\n        int b)", DocumentationMode.None, DisplayName = "Single-line, own line, None")]
+    [Requirement("RH5108-004")]
+    public async Task SingleLineDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail, DocumentationMode documentationMode)
+    {
+        await VerifyListWithholdsTheFix(listTail, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment in the parameter list, on a line of its own or between two tokens of a line,
+    /// keeps the diagnostic and withholds the fix in every documentation mode, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="listTail">The text of the parameter list behind the name of the first parameter</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow(", /** c */ int b,\n        int c)", DocumentationMode.Parse, DisplayName = "Delimited, followed by a parameter, Parse")]
     [DataRow(", /** c */ int b,\n        int c)", DocumentationMode.Diagnose, DisplayName = "Delimited, followed by a parameter, Diagnose")]
     [DataRow(", /** c */ int b,\n        int c)", DocumentationMode.None, DisplayName = "Delimited, followed by a parameter, None")]
@@ -797,22 +810,9 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     [DataRow(",\n        /** c */\n        int b)", DocumentationMode.Diagnose, DisplayName = "Delimited, own line, Diagnose")]
     [DataRow(",\n        /** c */\n        int b)", DocumentationMode.None, DisplayName = "Delimited, own line, None")]
     [Requirement("RH5108-004")]
-    public async Task DocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail, DocumentationMode documentationMode)
+    public async Task DelimitedDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail, DocumentationMode documentationMode)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             void M(
-                                 {|RH5108:int|} a{{listTail}}
-                             {
-                             }
-                         }
-                         """;
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
-        }
+        await VerifyListWithholdsTheFix(listTail, documentationMode);
     }
 
     /// <summary>
@@ -2725,6 +2725,31 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                 """;
 
         return template.Replace("$list$", parameterList);
+    }
+
+    /// <summary>
+    /// Verifies that the parameter list keeps the diagnostic and that no fix is offered in the given documentation mode, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="listTail">The text of the parameter list behind the name of the first parameter</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyListWithholdsTheFix(string listTail, DocumentationMode documentationMode)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M(
+                                 {|RH5108:int|} a{{listTail}}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+        }
     }
 
     #endregion // Methods

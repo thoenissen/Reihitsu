@@ -86,7 +86,8 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that no fix is offered for each further kind of token pair that reads as something else once it touches
+    /// Verifies that no fix is offered for each further kind of pair of keywords, numbers, and names that reads as something else
+    /// once it touches
     /// </summary>
     /// <param name="statement">Statement with the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -95,40 +96,51 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     [DataRow("""var q = from x in l group 0{|RH5104:/* c */|} by x;""", DisplayName = "Number and keyword that starts a binary literal")]
     [DataRow("""var q = from x in l where x > 1{|RH5104:/* c */|} let y = x select y;""", DisplayName = "Number and keyword that starts with a literal suffix")]
     [DataRow("""int{|RH5104:/* c */|} \u0061b = 1;""", DisplayName = "Keyword and name that starts with a Unicode escape")]
+    [Requirement("RH5104-012")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task NoFixIsOfferedWhereKeywordsNumbersOrNamesWouldReadDifferently(string statement)
+    {
+        await VerifyNoFixIsOfferedInAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for each further kind of token pair with an operator that reads as something else once it
+    /// touches
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("""a = a +{|RH5104:/* c */|} +b;""", DisplayName = "Plus and plus")]
     [DataRow("""a = -{|RH5104:/* c */|} -b;""", DisplayName = "Prefix minus and prefix minus")]
     [DataRow("""f = o as List<int>{|RH5104:/* c */|} == null;""", DisplayName = "End of a type argument list and equals")]
     [DataRow("""o = o switch { List<int>{|RH5104:/* c */|} => 1, _ => 2 };""", DisplayName = "End of a type argument list and arrow")]
     [DataRow("""a = o is int?{|RH5104:/* c */|} ? 1 : 2;""", DisplayName = "Nullable type and conditional")]
     [DataRow("""o = o as int?{|RH5104:/* c */|} ?? 1;""", DisplayName = "Nullable type and coalesce")]
+    [Requirement("RH5104-012")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task NoFixIsOfferedWhereOperatorsWouldReadDifferently(string statement)
+    {
+        await VerifyNoFixIsOfferedInAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for each further kind of token pair in an interpolation hole that reads as something else
+    /// once it touches
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("""var s = $"{a -{|RH5104:/* c */|} -b}";""", DisplayName = "Operators in a hole")]
     [DataRow("""var s = $"{o is{|RH5104:/* c */|} K}";""", DisplayName = "Names in a hole")]
     [Requirement("RH5104-012")]
     [Requirement("SHARED-FIX-003")]
-    public async Task NoFixIsOfferedWhereTheTokensOfAStatementWouldReadDifferently(string statement)
+    public async Task NoFixIsOfferedWhereTokensInAHoleWouldReadDifferently(string statement)
     {
-        var source = $$"""
-                       using System.Collections.Generic;
-                       using System.Linq;
-
-                       class C
-                       {
-                           const int K = 1;
-
-                           object M(int a, int b, bool f, object o, List<int> l)
-                           {
-                               {{statement}}
-
-                               return a;
-                           }
-                       }
-                       """;
-
-        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+        await VerifyNoFixIsOfferedInAStatement(statement);
     }
 
     /// <summary>
-    /// Verifies that the comment is moved where the tokens around it touch afterwards but read the same
+    /// Verifies that the comment is moved where a keyword or a number and the token behind it touch afterwards but read the same
     /// </summary>
     /// <param name="statement">Statement with the comment</param>
     /// <param name="fixedStatement">Statement without the comment</param>
@@ -138,52 +150,46 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     [DataRow("""return{|RH5104:/* c */|} $"{a}";""", """return$"{a}";""", DisplayName = "Keyword and interpolated string")]
     [DataRow("""a = a switch { 1{|RH5104:/* c */|} when f => 1, _ => 2 };""", """a = a switch { 1when f => 1, _ => 2 };""", DisplayName = "Number and keyword that is no literal suffix")]
     [DataRow("""var s = 1{|RH5104:/* c */|} .ToString();""", """var s = 1.ToString();""", DisplayName = "Number and dot")]
+    [Requirement("RH5104-004")]
+    [Requirement("RH5104-012")]
+    public async Task ACommentBehindAKeywordOrANumberThatReadsTheSameIsMoved(string statement, string fixedStatement)
+    {
+        await VerifyCommentInAStatementIsMoved(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies that the comment is moved where operators or angle brackets touch afterwards but read the same
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <param name="fixedStatement">Statement without the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("""List<List<int>{|RH5104:/* c */|} > z = null;""", """List<List<int>> z = null;""", DisplayName = "Ends of nested type argument lists")]
     [DataRow("""a = a++{|RH5104:/* c */|} +b;""", """a = a+++b;""", DisplayName = "Increment and plus")]
     [DataRow("""f = !{|RH5104:/* c */|} !f;""", """f = !!f;""", DisplayName = "Not and not")]
     [DataRow("""var r = f ?{|RH5104:/* c */|} ..1 : 2..;""", """var r = f ?..1 : 2..;""", DisplayName = "Conditional and range")]
+    [Requirement("RH5104-004")]
+    [Requirement("RH5104-012")]
+    public async Task ACommentBetweenOperatorsOrBracketsThatReadTheSameSideBySideIsMoved(string statement, string fixedStatement)
+    {
+        await VerifyCommentInAStatementIsMoved(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies that the comment is moved where the tokens around it in an interpolation hole touch afterwards but read the same
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <param name="fixedStatement">Statement without the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("""var s = $"{a{|RH5104:/* c */|}:X}";""", """var s = $"{a:X}";""", DisplayName = "Name and format of a hole")]
     [DataRow("""var s = $"{new int[] { 1 }{|RH5104:/* c */|} }";""", """var s = $"{new int[] { 1 }}";""", DisplayName = "Closing braces of an initializer and a hole")]
     [DataRow(""""var s = $"""{new int[] { 1 }{|RH5104:/* c */|} }""";"""", """"var s = $"""{new int[] { 1 }}""";"""", DisplayName = "Closing braces of an initializer and a raw string hole")]
     [Requirement("RH5104-004")]
     [Requirement("RH5104-012")]
-    public async Task ACommentBetweenTokensThatReadTheSameSideBySideIsMoved(string statement, string fixedStatement)
+    public async Task ACommentInAHoleBetweenTokensThatReadTheSameSideBySideIsMoved(string statement, string fixedStatement)
     {
-        var source = $$"""
-                       using System.Collections.Generic;
-                       using System.Linq;
-
-                       class C
-                       {
-                           const int K = 1;
-
-                           object M(int a, int b, bool f, object o, List<int> l)
-                           {
-                               {{statement}}
-
-                               return a;
-                           }
-                       }
-                       """;
-        var fixedSource = $$"""
-                            using System.Collections.Generic;
-                            using System.Linq;
-
-                            class C
-                            {
-                                const int K = 1;
-
-                                object M(int a, int b, bool f, object o, List<int> l)
-                                {
-                                    {{"/* c */\n        " + fixedStatement}}
-
-                                    return a;
-                                }
-                            }
-                            """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+        await VerifyCommentInAStatementIsMoved(statement, fixedStatement);
     }
 
     /// <summary>
@@ -792,6 +798,82 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that no fix is offered for the comment in the given statement
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyNoFixIsOfferedInAStatement(string statement)
+    {
+        var source = $$"""
+                       using System.Collections.Generic;
+                       using System.Linq;
+
+                       class C
+                       {
+                           const int K = 1;
+
+                           object M(int a, int b, bool f, object o, List<int> l)
+                           {
+                               {{statement}}
+
+                               return a;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that the comment in the given statement is moved to a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">Statement with the comment</param>
+    /// <param name="fixedStatement">Statement without the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyCommentInAStatementIsMoved(string statement, string fixedStatement)
+    {
+        var source = $$"""
+                       using System.Collections.Generic;
+                       using System.Linq;
+
+                       class C
+                       {
+                           const int K = 1;
+
+                           object M(int a, int b, bool f, object o, List<int> l)
+                           {
+                               {{statement}}
+
+                               return a;
+                           }
+                       }
+                       """;
+        var fixedSource = $$"""
+                            using System.Collections.Generic;
+                            using System.Linq;
+
+                            class C
+                            {
+                                const int K = 1;
+
+                                object M(int a, int b, bool f, object o, List<int> l)
+                                {
+                                    {{"/* c */\n        " + fixedStatement}}
+
+                                    return a;
+                                }
+                            }
+                            """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

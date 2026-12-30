@@ -49,6 +49,21 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
         Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
     }
 
+    /// <summary>
+    /// Verifies that both directives of the region in the given file are reported, and that the fix removes both lines and nothing
+    /// else, under LF and CRLF
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyRegionInTopLevelStatementsIsReportedAndRemoved(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyTopLevelCodeFix(WriteDirectives(source, endOfLine),
+                                        ConvertEndOfLine(source.Replace("[R]", "\n").Replace("[E]", "\n").Trim('\n'), endOfLine));
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -166,8 +181,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     }
 
     /// <summary>
-    /// Verifies that both directives of a region that holds a top-level statement or a part of one, stands between two of them, or
-    /// lies inside a member of the file are reported, and that the fix removes both lines and nothing else
+    /// Verifies that both directives of a region that holds a top-level statement or stands between two of them are reported, and
+    /// that the fix removes both lines and nothing else
     /// </summary>
     /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -180,11 +195,41 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     [DataRow("System.Console.WriteLine(1);[R][E]System.Console.WriteLine(2);", DisplayName = "Between two statements")]
     [DataRow("[R]using System;\nConsole.WriteLine(1);[E]Console.WriteLine(2);", DisplayName = "Around usings and the first statement")]
     [DataRow("[R]using System;\nConsole.WriteLine(1);\nclass D\n{\n}[E]", DisplayName = "Around the whole file")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionAroundOrBetweenTopLevelStatementsIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionInTopLevelStatementsIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region that ends inside a top-level statement, starting in front of it or inside it, are
+    /// reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("[R]using System;\nConsole[E].WriteLine(1);", DisplayName = "From above the usings into the first statement")]
     [DataRow("using[R] System;\nConsole[E].WriteLine(1);", DisplayName = "From a using directive into the first statement")]
     [DataRow("[assembly:[R] System.CLSCompliant(false)]\nSystem[E].Console.WriteLine(1);", DisplayName = "From an attribute list of the file into the first statement")]
     [DataRow("System.Console.WriteLine(1);[R]System[E].Console.WriteLine(2);", DisplayName = "From directly in front of a statement into it")]
     [DataRow("System.Console.WriteLine([R]1[E]);", DisplayName = "Inside one statement")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-004")]
+    public async Task RegionThatEndsInsideATopLevelStatementIsReportedAndRemoved(string source)
+    {
+        await VerifyRegionInTopLevelStatementsIsReportedAndRemoved(source);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a region that starts inside a top-level statement or a member of the file and ends behind it
+    /// are reported, and that the fix removes both lines and nothing else
+    /// </summary>
+    /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("System.Console.WriteLine([R]1);\nSystem.Console.WriteLine([E]2);", DisplayName = "From one statement into the next")]
     [DataRow("System.Console.WriteLine([R]1);[E]System.Console.WriteLine(2);", DisplayName = "From a statement to directly behind it in front of the next")]
     [DataRow("System.Console.WriteLine([R]1);[E]", DisplayName = "From the last statement to the end of the file")]
@@ -198,13 +243,9 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     [Requirement("SHARED-TYPEREGION-008")]
     [Requirement("RH7303-001")]
     [Requirement("RH7303-004")]
-    public async Task RegionThatHoldsOrSplitsATopLevelStatementIsReportedAndRemoved(string source)
+    public async Task RegionThatStartsInsideATopLevelStatementOrAMemberAndEndsBehindItIsReportedAndRemoved(string source)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyTopLevelCodeFix(WriteDirectives(source, endOfLine),
-                                        ConvertEndOfLine(source.Replace("[R]", "\n").Replace("[E]", "\n").Trim('\n'), endOfLine));
-        }
+        await VerifyRegionInTopLevelStatementsIsReportedAndRemoved(source);
     }
 
     /// <summary>

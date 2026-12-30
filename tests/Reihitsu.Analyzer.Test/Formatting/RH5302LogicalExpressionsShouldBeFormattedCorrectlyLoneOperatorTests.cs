@@ -45,6 +45,37 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
         return $"class C\n{{\n    {member}\n}}";
     }
 
+    /// <summary>
+    /// Verifies the reports of the given statement and that the fix gives the expected one, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyFixOfALoneOperator(string statement, string expected)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the code between an operator and its right operand does not silence the report, and that no fix is offered,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="gap">The code between the operator and its operand</param>
+    /// <param name="end">The code behind the operand</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task VerifyTriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    {
+        var source = InMethod($"        var x = a\n                {{|RH5302:&&|}}{gap}b{end};");
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -122,7 +153,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     }
 
     /// <summary>
-    /// Verifies that an operator without its right operand on its line is reported, and that the fix joins the two, under LF and CRLF
+    /// Verifies that an operator without its right operand on its line is reported, whichever operator of an expression it is, and
+    /// that the fix joins the two, under LF and CRLF
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <param name="expected">The statement after the fix</param>
@@ -135,10 +167,40 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     [DataRow("        var x = a\n                {|RH5302:&&|}\n\n                b;", "        var x = a\n                && b;", DisplayName = "Blank line behind the operator")]
     [DataRow("        var x = a\n                && b\n                {|RH5302:&&|}\n                c\n                && a;", "        var x = a\n                && b\n                && c\n                && a;", DisplayName = "Middle operator of a chain")]
     [DataRow("        var x = a\n                || b\n                   {|RH5302:&&|}\n                   c;", "        var x = a\n                || b\n                   && c;", DisplayName = "Operator that binds tighter")]
+    [DataRow("        var x = a\n                {|RH5302:&&|}\n                (b\n                 || c);", "        var x = a\n                && (b\n                    || c);", DisplayName = "Right operand that spans lines")]
+    public async Task FixJoinsALoneOperatorWithItsRightOperand(string statement, string expected)
+    {
+        await VerifyFixOfALoneOperator(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an operator without its right operand on its line is reported behind a comment or a directive, and that the fix
+    /// joins the two, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-004")]
+    [Requirement("RH5302-006")]
     [DataRow("        var x = a // note\n                {|RH5302:&&|}\n                b;", "        var x = a // note\n                && b;", DisplayName = "Comment behind the left operand")]
     [DataRow("        var x = a\n                // note\n                {|RH5302:&&|}\n                b;", "        var x = a\n\n                // note\n                && b;", DisplayName = "Comment line above the operator")]
     [DataRow("        var x = a\n#pragma warning disable CS0168\n                {|RH5302:&&|}\n                b;", "        var x = a\n#pragma warning disable CS0168\n                && b;", DisplayName = "Directive above the operator")]
-    [DataRow("        var x = a\n                {|RH5302:&&|}\n                (b\n                 || c);", "        var x = a\n                && (b\n                    || c);", DisplayName = "Right operand that spans lines")]
+    public async Task FixJoinsALoneOperatorBehindACommentOrADirective(string statement, string expected)
+    {
+        await VerifyFixOfALoneOperator(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an operator without its right operand on its line is reported inside another construct, and that the fix joins
+    /// the two, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-004")]
+    [Requirement("RH5302-006")]
     [DataRow("        Get(a\n            {|RH5302:&&|}\n            b, 1);", "        Get(a\n            && b, 1);", DisplayName = "In an argument")]
     [DataRow("        System.Func<bool> f = () => a\n                                    {|RH5302:&&|}\n                                    b;", "        System.Func<bool> f = () => a\n                                    && b;", DisplayName = "In a lambda body")]
     [DataRow("        var s = $\"{a\n                   {|RH5302:&&|}\n                   b}\";", "        var s = $\"{a\n                   && b}\";", DisplayName = "In an interpolation hole")]
@@ -147,12 +209,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     [DataRow("        (System.Func<bool>, int) x = (() =>\n                                      {\n                                          return a\n                                                 {|RH5302:&&|}\n                                                 b;\n                                      },\n                                      1);", "        (System.Func<bool>, int) x = (() =>\n                                      {\n                                          return a\n                                                 && b;\n                                      },\n                                      1);", DisplayName = "In the block of a lambda in a tuple")]
     [DataRow("        var x = (new System.Diagnostics.ProcessStartInfo\n                 {\n                     CreateNoWindow = a\n                                      {|RH5302:&&|}\n                                      b\n                 },\n                 1);", "        var x = (new System.Diagnostics.ProcessStartInfo\n                 {\n                     CreateNoWindow = a\n                                      && b\n                 },\n                 1);", DisplayName = "In an object initializer in a tuple")]
     [DataRow("        var x = (n switch\n                 {\n                     _ => a\n                          {|RH5302:&&|}\n                          b\n                 },\n                 1);", "        var x = (n switch\n                 {\n                     _ => a\n                          && b\n                 },\n                 1);", DisplayName = "In an arm of a switch expression in a tuple")]
-    public async Task FixJoinsALoneOperatorWithItsRightOperand(string statement, string expected)
+    public async Task FixJoinsALoneOperatorInsideAnotherConstruct(string statement, string expected)
     {
-        foreach (var endOfLine in _lineEndings)
-        {
-            await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
-        }
+        await VerifyFixOfALoneOperator(statement, expected);
     }
 
     /// <summary>
@@ -346,7 +405,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text between an operator and a right operand on a later line does not silence the report, and that no fix is offered, under LF and CRLF
+    /// Verifies that a comment between an operator and a right operand on a later line does not silence the report, and that no fix
+    /// is offered, under LF and CRLF
     /// </summary>
     /// <param name="gap">The code between the operator and its operand</param>
     /// <param name="end">The code behind the operand</param>
@@ -362,18 +422,28 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     [DataRow("\n                /* note */ ", "", DisplayName = "Block comment in front of it on its line")]
     [DataRow("\n                /** note */\n                ", "", DisplayName = "Delimited documentation comment on its own line")]
     [DataRow("\n                /// note\n                ", "", DisplayName = "Documentation comment on its own line")]
+    public async Task CommentBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    {
+        await VerifyTriviaBehindALoneOperatorWithholdsTheFix(gap, end);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text between an operator and a right operand on a later line does not silence the
+    /// report, and that no fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="gap">The code between the operator and its operand</param>
+    /// <param name="end">The code behind the operand</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-005")]
+    [Requirement("RH5302-006")]
     [DataRow("\n#pragma warning disable CS0168\n                ", "", DisplayName = "Pragma directive")]
     [DataRow("\n#region Note\n                ", "\n#endregion\n                ", DisplayName = "Region directive")]
     [DataRow("\n#if !X\n                ", "\n#else\n                c\n#endif\n                ", DisplayName = "Conditional directive")]
     [DataRow("\n#if X\n                c\n#else\n                ", "\n#endif\n                ", DisplayName = "Disabled text")]
-    public async Task TriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    public async Task DirectiveBehindALoneOperatorWithholdsTheFix(string gap, string end)
     {
-        var source = InMethod($"        var x = a\n                {{|RH5302:&&|}}{gap}b{end};");
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
-        }
+        await VerifyTriviaBehindALoneOperatorWithholdsTheFix(gap, end);
     }
 
     /// <summary>
