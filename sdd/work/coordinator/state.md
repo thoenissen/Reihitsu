@@ -27,7 +27,7 @@ After-merge list:
 
 ## Status
 
-Status 2026-12-30 (f): comments posted on the eight placed issues; start-now set given. Asked: 1 Backlog (1A take all four: #2493 now, `#1864 #2074` after #2542, #2254 alone last; 1B take #2493 and #2254, leave #1864/#2074 in Backlog; 1C leave the Backlog as is) — recommended 1B; 2 #2544 (2A keep in 1.12.0, last in the registry chain; 2B move to vNext) — recommended 2A.
+Status 2026-12-30 (f): comments posted on the eight placed issues; start-now set given. Asked: 1 Backlog (1A take all four: #2493 now, `#1864 #2074` after #2542, #2254 alone last; 1B take #2493 and #2254, leave #1864/#2074 in Backlog; 1C leave the Backlog as is) — recommended 1A; 2 #2544 (2A keep in 1.12.0, last in the registry chain; 2B move to vNext) — recommended 2A.
 
 Status 2026-12-30 (e): triage — maintainer placed #2541, #2542, #2543, #2484, #2446, #2412, #2362, #2026 in 1.12.0; milestones set; comments pending until their runs are planned; planning agent placing them (and the Backlog #2493, #2254, #2074, #1864 as candidates) into the graph. Merged since (d): #2539 (#2252 #2251), #2540 (#1272).
 
