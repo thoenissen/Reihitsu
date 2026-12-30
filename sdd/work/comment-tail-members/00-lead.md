@@ -33,6 +33,8 @@ Run at a28f32e with `scripts/format.sh` and `scripts/apply-fix.sh`, LF and CRLF.
 | 2 | Spec author | Output question 2: the changed member stands behind the `*/`, a sibling in front of the comment | Withheld, as answer 2A. Where the comment starts a line of its own, so no sibling shares it, the fix stays offered as today | As row 1; RH3209 and RH3210 already withhold on both sides (SHARED-GETONLY-008) | Decided by answer 2A; listed in the PR | spec amendment |
 | 3 | Spec author | Do the eleven attribute-placement fixes and members of a type written on one line fall under 2A | Yes | 2A names every fix that puts a member on lines of its own and sets no condition on the line | Decided by answer 2A; listed in the PR | ca6ab00 |
 | 4 | Spec author | SHARED-ATTR-026 holds an example twice, with text pointing to a missing example | Adjacent fix in this run | The run edits that requirement; text only | Spec text | spec amendment |
+| 5 | Spec amendment | The changed member behind an ordinary `/* c⏎d */`: more fixes affected than handover 01 named (change doc, section 5) | Covered; withheld | Decisions 1 and 2 cover either comment kind and either side | Decided by answer 2A; listed in the PR | be5e142 |
+| 6 | Spec amendment | RH5517, enum members with a comma between the changed member and the comment, or behind it | Unchanged; the fix stays offered | SHARED-FIX-007 (*Sharing a line*): a separator such as the comma between two enum members belongs to no member, so there is no gap to a sibling | An unchanged requirement decides it; output stays as on `main` | be5e142 |
 
 ## Follow-up candidates
 
@@ -44,4 +46,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Spec amendment for decisions 1, 2, and 4 (fresh spec author), then the skeptic. No output question is open.
+Skeptic on the amended change doc and specs (handover 02 is current). Then the lead accepts the change doc. No output question is open.
