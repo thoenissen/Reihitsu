@@ -38,5 +38,5 @@ _None yet._
 
 ## State
 
-- Last step: batch 2 answered; no output question is open.
-- Next: a fresh spec author amends the draft in one pass (batch 2 answers, decisions 1 to 3) and sets the change doc to `Accepted`, `04-spec-author.md`; then the test implementer, `05-test-implementer.md`.
+- Last step: spec amended and change doc accepted (`04-spec-author.md`, c1226a2).
+- Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
