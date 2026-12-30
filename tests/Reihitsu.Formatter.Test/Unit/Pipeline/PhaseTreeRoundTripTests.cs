@@ -500,9 +500,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the exception of FMT-PIPE-021 covers no other tree that holds two <c>///</c> comments where its text holds one:
-    /// comments the reorder puts in front of the same directive, comments that were one in the source, and comments that stood in
-    /// different gaps in front of code that is no using directive
+    /// Verifies that the exception of FMT-PIPE-021 covers no other tree that holds two <c>///</c> comments above a using
+    /// directive where its text holds one: comments the reorder puts in front of the same directive, and comments that were
+    /// one in the source
     /// </summary>
     /// <param name="sourceText">The text the formatter was given</param>
     /// <param name="separatedText">The text of the phase's tree, with a blank line between the two comments, which the test removes</param>
@@ -515,22 +515,29 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     [DataRow("using B; /// h\nusing C;\n/// v\nusing A;", "using B; /// h\n\n/// v\nusing A;\nusing C;", "using A;", DisplayName = "Behind a directive")]
     [DataRow("namespace N\n{ /// h\n    /// v\n    using A;\n}", "namespace N\n{ /// h\n\n    /// v\n    using A;\n}", "using A;", DisplayName = "One comment behind a brace in the source")]
     [DataRow("namespace N\n{\n    /// h\n    using B;\n    /// v\n    using A;\n}", "namespace N\n{\n    /// h\n\n    /// v\n    using A;\n    using B;\n}", "using A;", DisplayName = "Header below a brace")]
-    [DataRow("class C\n{ /// h\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members")]
     [DataRow("/// h\nusing B;\n\n/// v\nusing A;", "/// h\n\n/// v\nusing A;\nusing B;", "using A;", DisplayName = "Header without a blank line above a lead with one")]
-    [DataRow("class C\n{ /// h\n\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members below a blank line")]
-    [DataRow("class C\n{\n    class N\n    {\n    } /// h\n    ;\n    int b;\n    /// v\n    int a;\n}", "class C\n{\n    class N\n    {\n    } /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members behind a removed semicolon")]
     [DataRow("/// h\nusing B;\n/// v\nusing A;\n\n/// h\n\nclass C\n{\n}", "/// h\n\n/// v\nusing A;\nusing B;\n\n/// h\n\nclass C\n{\n}", "using A;", DisplayName = "Header whose text stands above a blank line elsewhere")]
     [DataRow("using B; /* l */ /// h\nusing C;\n/// v\nusing A;", "using B; /* l */ /// h\n\n/// v\nusing A;\nusing C;", "using A;", DisplayName = "Behind a comment that trails a directive")]
-    public void OtherAdjacentCommentsAreNotTheSameTree(string sourceText, string separatedText, string ownerText)
+    public void OtherAdjacentCommentsAboveAUsingDirectiveAreNotTheSameTree(string sourceText, string separatedText, string ownerText)
     {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var changed = RemoveLineBreakTrivia(ParseRoot(separatedText, endOfLine), ownerText);
-            var difference = PhaseTreeRoundTrip.FindDifference(changed, CSharpParseOptions.Default, ParseRoot(sourceText, endOfLine));
+        AssertAdjacentCommentsAreNotTheSameTree(sourceText, separatedText, ownerText);
+    }
 
-            Assert.IsNotNull(difference, DescribeLineEnding(endOfLine));
-            Assert.Contains("the leading trivia of", difference, DescribeLineEnding(endOfLine));
-        }
+    /// <summary>
+    /// Verifies that the exception of FMT-PIPE-021 does not cover a tree that holds two <c>///</c> comments where its text
+    /// holds one when they stood in different gaps in front of code that is no using directive
+    /// </summary>
+    /// <param name="sourceText">The text the formatter was given</param>
+    /// <param name="separatedText">The text of the phase's tree, with a blank line between the two comments, which the test removes</param>
+    /// <param name="ownerText">The start of the code the two comments lead</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("class C\n{ /// h\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members")]
+    [DataRow("class C\n{ /// h\n\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members below a blank line")]
+    [DataRow("class C\n{\n    class N\n    {\n    } /// h\n    ;\n    int b;\n    /// v\n    int a;\n}", "class C\n{\n    class N\n    {\n    } /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members behind a removed semicolon")]
+    public void AdjacentCommentsAboveAnotherMemberAreNotTheSameTree(string sourceText, string separatedText, string ownerText)
+    {
+        AssertAdjacentCommentsAreNotTheSameTree(sourceText, separatedText, ownerText);
     }
 
     /// <summary>
@@ -647,6 +654,25 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
 
         Assert.IsEmpty(failures,
                        $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+    }
+
+    /// <summary>
+    /// Verifies that the round trip reports the leading trivia of the tree whose two comments lost the blank line between
+    /// them, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="sourceText">The text the formatter was given</param>
+    /// <param name="separatedText">The text of the phase's tree, with a blank line between the two comments, which the method removes</param>
+    /// <param name="ownerText">The start of the code the two comments lead</param>
+    private void AssertAdjacentCommentsAreNotTheSameTree(string sourceText, string separatedText, string ownerText)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var changed = RemoveLineBreakTrivia(ParseRoot(separatedText, endOfLine), ownerText);
+            var difference = PhaseTreeRoundTrip.FindDifference(changed, CSharpParseOptions.Default, ParseRoot(sourceText, endOfLine));
+
+            Assert.IsNotNull(difference, DescribeLineEnding(endOfLine));
+            Assert.Contains("the leading trivia of", difference, DescribeLineEnding(endOfLine));
+        }
     }
 
     #endregion // Methods

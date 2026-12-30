@@ -448,11 +448,9 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that each simple member access and member binding is checked with its own gap wherever it stands: a later link of
-    /// a wrapped chain, an invoked member, a member read, a chain without calls, an assignment target, the target of a
-    /// null-conditional assignment, a list element, an interpolation hole, a lambda, a switch-expression arm, another link's
-    /// argument list, a conditional element access's index, a local initializer, a <c>nameof</c> argument, an extended property
-    /// pattern, a query, an object initializer, a collection expression, and a local function in a lambda
+    /// Verifies that each simple member access and member binding is checked with its own gap as a later link of a wrapped
+    /// chain, an invoked member, a member read, a link of a chain without calls, an assignment target, and the target of a
+    /// null-conditional assignment
     /// </summary>
     /// <param name="statement">The statement that holds the link</param>
     [TestMethod]
@@ -463,21 +461,58 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     [DataRow("        Use(c.Next. /* c */ Next.Name);", DisplayName = "Link of a chain without calls")]
     [DataRow("        this. /* c */ Name = \"x\";", DisplayName = "Assignment target")]
     [DataRow("        c?. /* c */ Name = \"x\";", DisplayName = "Target of a null-conditional assignment")]
-    [DataRow("        Use(1, t. /* c */ Length, 2);", DisplayName = "List element")]
-    [DataRow("        Use($\"{t. /* c */ Length}\");", DisplayName = "Interpolation hole")]
-    [DataRow("        Func<string, int> l = y => y. /* c */ Length;", DisplayName = "Lambda")]
-    [DataRow("        Use(b switch\n            {\n                true => t. /* c */ Length,\n                _ => 0\n            });", DisplayName = "Switch-expression arm")]
-    [DataRow("        Use(c?.N(t. /* c */ Length));", DisplayName = "Argument list of another link")]
-    [DataRow("        Use(n?[t. /* c */ Length]);", DisplayName = "Index of a conditional element access")]
-    [DataRow("        var v = t. /* c */ Length;", DisplayName = "Local initializer")]
+    public void EveryChainLinkAndAssignmentTargetIsCheckedWithItsOwnGap(string statement)
+    {
+        AssertUnsupportedFor(LinkDotNameCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a member and a type in a <c>nameof</c> argument and an extended property pattern are each checked with
+    /// their own gap
+    /// </summary>
+    /// <param name="statement">The statement that holds the link</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
     [DataRow("        Use(nameof(C. /* c */ Name));", DisplayName = "Member in a nameof argument")]
     [DataRow("        Use(nameof(System. /* c */ String));", DisplayName = "Type in a nameof argument")]
     [DataRow("        Use(o is C { Next. /* c */ Name: null });", DisplayName = "Extended property pattern")]
-    [DataRow("        Use(from z in list select z. /* c */ Length);", DisplayName = "Query")]
+    public void LinkInANameofArgumentOrAPatternIsCheckedWithItsOwnGap(string statement)
+    {
+        AssertUnsupportedFor(LinkDotNameCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that each simple member access and member binding is checked with its own gap inside a list element, an
+    /// interpolation hole, another link's argument list, a conditional element access's index, an object initializer, and a
+    /// collection expression
+    /// </summary>
+    /// <param name="statement">The statement that holds the link</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
+    [DataRow("        Use(1, t. /* c */ Length, 2);", DisplayName = "List element")]
+    [DataRow("        Use($\"{t. /* c */ Length}\");", DisplayName = "Interpolation hole")]
+    [DataRow("        Use(c?.N(t. /* c */ Length));", DisplayName = "Argument list of another link")]
+    [DataRow("        Use(n?[t. /* c */ Length]);", DisplayName = "Index of a conditional element access")]
     [DataRow("        Use(new C { Name = t. /* c */ Trim() });", DisplayName = "Object initializer")]
     [DataRow("        int[] e = [t. /* c */ Length];", DisplayName = "Collection expression")]
+    public void LinkInAListOrAnInterpolationIsCheckedWithItsOwnGap(string statement)
+    {
+        AssertUnsupportedFor(LinkDotNameCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that each simple member access and member binding is checked with its own gap inside a lambda, a
+    /// switch-expression arm, a local initializer, a query, and a local function in a lambda
+    /// </summary>
+    /// <param name="statement">The statement that holds the link</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
+    [DataRow("        Func<string, int> l = y => y. /* c */ Length;", DisplayName = "Lambda")]
+    [DataRow("        Use(b switch\n            {\n                true => t. /* c */ Length,\n                _ => 0\n            });", DisplayName = "Switch-expression arm")]
+    [DataRow("        var v = t. /* c */ Length;", DisplayName = "Local initializer")]
+    [DataRow("        Use(from z in list select z. /* c */ Length);", DisplayName = "Query")]
     [DataRow("        Func<int> l = () =>\n        {\n            int L() => t. /* c */ Length;\n\n            return L();\n        };", DisplayName = "Local function in a lambda")]
-    public void EveryLinkIsCheckedWithItsOwnGap(string statement)
+    public void LinkInALambdaASwitchArmOrAQueryIsCheckedWithItsOwnGap(string statement)
     {
         AssertUnsupportedFor(LinkDotNameCommentReason, WrapInMethod(statement), "/* c */");
     }
@@ -526,9 +561,8 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link's dot,
-    /// inside the member name's type-argument list, inside the link's argument list, behind the link, behind and above the
-    /// statement, and in front of the expression's first token does not refuse the input
+    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link's dot
+    /// does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
@@ -541,13 +575,26 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     [DataRow("        Use(list.Where(z => z != null)\n#pragma warning disable CS0001\n            .FirstOrDefault());", DisplayName = "Directive in front of a later link")]
     [DataRow("        Use(c.N(1) /// d\n            .N(2));", DisplayName = "Single-line documentation comment in front of the dot")]
     [DataRow("        Use(c.N(1) /** d */\n            .N(2));", DisplayName = "Delimited documentation comment in front of the dot")]
+    public void CommentInFrontOfTheDotIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment inside the member name's type-argument list, inside the link's
+    /// argument list, behind the link, behind and above the statement, and in front of the expression's first token does not
+    /// refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
     [DataRow("        Use(c.G</* c */ int>());", DisplayName = "Inside the name's type-argument list")]
     [DataRow("        Use(c.N(/* c */ 1));", DisplayName = "Inside the link's argument list")]
     [DataRow("        Use(c.N(1) /* c */);", DisplayName = "Behind the link")]
     [DataRow("        Use(t.Length); // c", DisplayName = "Behind the statement")]
     [DataRow("        // c\n        Use(t.Length);", DisplayName = "Above the statement")]
     [DataRow("        Use(/* c */ t.Length);", DisplayName = "In front of the expression's first token")]
-    public void CommentOutsideTheGapBehindTheDotIsSupported(string statement)
+    public void CommentInsideOrAroundTheLinkIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }
@@ -968,9 +1015,28 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the formatter never writes the shape: member names split from their dot by whitespace alone, which the
-    /// line-break phase joins, next to comments in front of the dot, behind the name, inside and behind the link, and above the
-    /// statement, in every documentation mode and in every enclosing construct the join reaches, are formatted, and their output,
-    /// formatted again, is neither refused nor changed
+    /// line-break phase joins, next to a comment in front of the dot, in every documentation mode, are formatted, and their
+    /// output, formatted again, is neither refused nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the link</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-016")]
+    [DataRow("        Use(t // c\n            .\n            Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a dot whose name is joined")]
+    [DataRow("        Use(list.Where(z => z != null)\n            // c\n            .\n            FirstOrDefault());", DocumentationMode.Parse, DisplayName = "Comment line in front of a later dot whose name is joined")]
+    [DataRow("        Use(c.N(1) /// d\n            .\n            N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a dot whose name is joined, mode Parse")]
+    [DataRow("        Use(c.N(1) /// d\n            .\n            N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a dot whose name is joined, mode None")]
+    [DataRow("        Use(c.N(1) /** d */\n            ?.\n            N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of ?. whose name is joined, mode Diagnose")]
+    public void OutputOfALinkWithACommentInFrontOfItsDotIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: member names split from their dot by whitespace alone, which the
+    /// line-break phase joins, next to a comment behind the name, inside or behind the link, or above the statement, in every
+    /// enclosing construct the join reaches, are formatted, and their output, formatted again, is neither refused nor changed
     /// </summary>
     /// <param name="statement">The statement that holds the link</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
@@ -979,18 +1045,13 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-016")]
     [DataRow("        Use(t.\n            Length); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined member access")]
     [DataRow("        Use(s?.\n            Length /* c */);", DocumentationMode.Parse, DisplayName = "Comment behind a joined member binding")]
-    [DataRow("        Use(t // c\n            .\n            Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a dot whose name is joined")]
     [DataRow("        Use(c.N(1)\n            .\n            Name); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined later link")]
-    [DataRow("        Use(list.Where(z => z != null)\n            // c\n            .\n            FirstOrDefault());", DocumentationMode.Parse, DisplayName = "Comment line in front of a later dot whose name is joined")]
     [DataRow("        Use(c.\n            N( // c\n                1));", DocumentationMode.Parse, DisplayName = "Comment inside the argument list of a joined link")]
     [DataRow("        this.\n            Name = \"x\"; // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined assignment target")]
     [DataRow("        Use(nameof(C.\n            Name)); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined nameof argument")]
     [DataRow("        Func<string, int> l = y => y.\n            Length; // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined lambda body")]
     [DataRow("        /// <summary>x</summary>\n        Use(t.\n            Length);", DocumentationMode.Parse, DisplayName = "Documentation comment above a statement with a joined member access")]
-    [DataRow("        Use(c.N(1) /// d\n            .\n            N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a dot whose name is joined, mode Parse")]
-    [DataRow("        Use(c.N(1) /// d\n            .\n            N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a dot whose name is joined, mode None")]
-    [DataRow("        Use(c.N(1) /** d */\n            ?.\n            N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of ?. whose name is joined, mode Diagnose")]
-    public void OutputOfFormattedLinksIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    public void OutputOfALinkWithACommentBehindOrAboveItIsNotUnsupported(string statement, DocumentationMode documentationMode)
     {
         AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }

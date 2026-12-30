@@ -74,8 +74,8 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every place inside the list refuses the input — behind the <c>&lt;</c>, behind a comma, in front of the
-    /// <c>&gt;</c> — on one line and across lines, with comments, documentation comments, and directives
+    /// Verifies that every place inside the list refuses the input with an ordinary comment — behind the <c>&lt;</c>, behind
+    /// a comma, in front of the <c>&gt;</c> — on one line and across lines, also in <c>nameof</c> and in a nested list
     /// </summary>
     /// <param name="expression">The <c>typeof</c> or <c>nameof</c> expression</param>
     /// <param name="reported">The text that is reported</param>
@@ -86,21 +86,28 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     [DataRow("typeof(Dictionary<, // c\n            >)", "// c", DisplayName = "Behind the comma, line comment")]
     [DataRow("typeof(List</* c */>)", "/* c */", DisplayName = "Single omitted argument")]
     [DataRow("typeof(Func<,, /* c */>)", "/* c */", DisplayName = "Behind the second comma")]
+    [DataRow("nameof(Dictionary<, /* c */>)", "/* c */", DisplayName = "In nameof")]
+    [DataRow("typeof(List<Dictionary<, /* c */>>)", "/* c */", DisplayName = "Nested list")]
+    public void CommentInsideAListOfOmittedTypeArgumentsIsUnsupported(string expression, string reported)
+    {
+        AssertUnsupportedInEveryDocumentationMode(expression, reported);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment, a directive, and a conditional group with disabled text inside the list each
+    /// refuse the input
+    /// </summary>
+    /// <param name="expression">The <c>typeof</c> or <c>nameof</c> expression</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-018")]
     [DataRow("typeof(Dictionary<,\n#pragma warning disable CS0168\n            >)", "#pragma warning disable CS0168", DisplayName = "Directive in front of the closing angle bracket")]
     [DataRow("typeof(Dictionary<,\n#if false\n            junk\n#endif\n            >)", "#if false", DisplayName = "Conditional group with disabled text")]
     [DataRow("typeof(Dictionary<, /** c */>)", "/** c */", DisplayName = "Delimited documentation comment")]
     [DataRow("typeof(Dictionary<, /// c\n            >)", "/// c", DisplayName = "Single-line documentation comment")]
-    [DataRow("nameof(Dictionary<, /* c */>)", "/* c */", DisplayName = "In nameof")]
-    [DataRow("typeof(List<Dictionary<, /* c */>>)", "/* c */", DisplayName = "Nested list")]
-    public void CommentOrDirectiveInsideAListOfOmittedTypeArgumentsIsUnsupported(string expression, string reported)
+    public void DocumentationCommentOrDirectiveInsideAListOfOmittedTypeArgumentsIsUnsupported(string expression, string reported)
     {
-        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
-        {
-            AssertUnsupportedFor(OmittedTypeArgumentCommentReason,
-                                 WrapInMethod($"        var t = {expression};"),
-                                 reported,
-                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
-        }
+        AssertUnsupportedInEveryDocumentationMode(expression, reported);
     }
 
     /// <summary>
@@ -203,6 +210,22 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     private static string WrapInMethod(string statements)
     {
         return $"using System;\nusing System.Collections.Generic;\n\nclass C\n{{\n    void M()\n    {{\n{statements}\n    }}\n}}";
+    }
+
+    /// <summary>
+    /// Verifies that the expression refuses the input in every documentation mode
+    /// </summary>
+    /// <param name="expression">The <c>typeof</c> or <c>nameof</c> expression</param>
+    /// <param name="reported">The text that is reported</param>
+    private void AssertUnsupportedInEveryDocumentationMode(string expression, string reported)
+    {
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
+        {
+            AssertUnsupportedFor(OmittedTypeArgumentCommentReason,
+                                 WrapInMethod($"        var t = {expression};"),
+                                 reported,
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+        }
     }
 
     #endregion // Methods

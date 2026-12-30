@@ -129,8 +129,8 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a directive or disabled text refuses the input at every place of the declaration outside the leading trivia
-    /// of its first token, and with every kind of directive
+    /// Verifies that a directive or disabled text refuses the input between or inside the attribute lists, next to a
+    /// modifier, and inside the type of the declaration
     /// </summary>
     /// <param name="member">The declaration, indented by four spaces</param>
     /// <param name="shape">The directive that is reported</param>
@@ -141,18 +141,44 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     [DataRow("    private\n#nullable disable\n    static int _a, _b;", "#nullable disable", DisplayName = "Nullable directive between two modifiers")]
     [DataRow("    private\n#if X\n    static\n#endif\n    int _a, _b;", "#if X", DisplayName = "Disabled modifier between a modifier and the type")]
     [DataRow("    private List<\n#if X\n    int\n#else\n    long\n#endif\n    > _a, _b;", "#if X", DisplayName = "Conditional group inside the type")]
+    [DataRow("    [Obsolete(\n#pragma warning disable CS1030\n        \"m\")]\n    private int _a, _b;", "#pragma warning disable CS1030", DisplayName = "Inside an attribute argument list")]
+    public void DirectiveInTheAttributeListsTheModifiersOrTheTypeIsUnsupported(string member, string shape)
+    {
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass(member), shape);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text refuses the input between the type and the first name, in front of and
+    /// behind an equals sign, and at any depth inside a declarator's value
+    /// </summary>
+    /// <param name="member">The declaration, indented by four spaces</param>
+    /// <param name="shape">The directive that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-010")]
     [DataRow("    private int\n#pragma warning disable CS0169\n        _a, _b;", "#pragma warning disable CS0169", DisplayName = "Between the type and the first name")]
     [DataRow("    private int _a\n#pragma warning disable CS0414\n        = 1, _b;", "#pragma warning disable CS0414", DisplayName = "Between a name and its equals sign")]
     [DataRow("    private int _a =\n#if false\n        2 +\n#endif\n        1, _b;", "#if false", DisplayName = "Fully inactive group between the equals sign and the value")]
     [DataRow("    private Func<int> _f = () =>\n    {\n        if (true)\n        {\n#pragma warning disable CS0162\n            return 1;\n        }\n\n        return 2;\n    }, _g;", "#pragma warning disable CS0162", DisplayName = "Pragma deep inside a statement lambda")]
     [DataRow("    private List<Func<int>> _l = [() =>\n    {\n#if DEBUG\n        return 1;\n#else\n        return 2;\n#endif\n    }], _m;", "#if DEBUG", DisplayName = "Conditional group in a lambda nested in a collection expression")]
     [DataRow("    private int _a = 1, _b = 2 +\n#if X\n        3 +\n#endif\n        4;", "#if X", DisplayName = "Conditional group inside the value of the last declarator")]
+    public void DirectiveInFrontOfANameOrInsideAValueIsUnsupported(string member, string shape)
+    {
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass(member), shape);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text refuses the input between two declarators and in front of the declaration's
+    /// semicolon
+    /// </summary>
+    /// <param name="member">The declaration, indented by four spaces</param>
+    /// <param name="shape">The directive that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-010")]
     [DataRow("    private int _a,\n#region Fields\n        _b;\n#endregion", "#region Fields", DisplayName = "Region between the comma and the next declarator")]
     [DataRow("    private int _a, _b\n#pragma warning disable CS0169\n        ;", "#pragma warning disable CS0169", DisplayName = "In front of the semicolon")]
-    [DataRow("    [Obsolete(\n#pragma warning disable CS1030\n        \"m\")]\n    private int _a, _b;", "#pragma warning disable CS1030", DisplayName = "Inside an attribute argument list")]
     [DataRow("    private int _a,\n#if X\n        _b,\n#elif Y\n        _c,\n#else\n        _d,\n#endif\n        _e;", "#if X", DisplayName = "Group with elif and else branches between the declarators")]
     [DataRow("    private int _a,\n#if X\n#endif\n        _b;", "#if X", DisplayName = "Empty conditional group between the declarators")]
-    public void DirectiveAtEveryPlaceOfTheDeclarationIsUnsupported(string member, string shape)
+    public void DirectiveBetweenTheDeclaratorsOrInFrontOfTheSemicolonIsUnsupported(string member, string shape)
     {
         AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass(member), shape);
     }

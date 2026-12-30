@@ -194,8 +194,8 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a carrier inside a conditional group whose <c>#</c> lines another build does not read as <c>#elif</c>,
-    /// <c>#else</c>, or <c>#endif</c> is no hiding carrier, and the document is formatted
+    /// Verifies that a carrier inside a conditional group whose <c>#</c> lines are a heading or a directive that ends no
+    /// branch, such as <c>#if</c>, is no hiding carrier, and the document is formatted
     /// </summary>
     /// <param name="carrier">The lines of the carrier inside the group</param>
     [TestMethod]
@@ -204,15 +204,39 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
     [DataRow("        /*\n#if Y\n        */", DisplayName = "#if")]
     [DataRow("        /*\n#region R\n        */", DisplayName = "#region")]
     [DataRow("        /*\n#nullable enable\n        */", DisplayName = "#nullable")]
+    public void CarrierWithAnotherLineThatStartsWithANumberSignIsFormatted(string carrier)
+    {
+        AssertFormattedThroughEntryPointContains(GroupTemplate.Replace("CARRIER", carrier), "        return a + b;");
+    }
+
+    /// <summary>
+    /// Verifies that a carrier or a comment inside a conditional group whose <c>#else</c> or <c>#endif</c> stands behind
+    /// other text of its line is no hiding carrier, and the document is formatted
+    /// </summary>
+    /// <param name="carrier">The lines of the carrier inside the group</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-033")]
     [DataRow("        /*\n         * #else\n         */", DisplayName = "Line that starts with an asterisk")]
     [DataRow("        var s = @\"#else\n        \";", DisplayName = "#else on the carrier's first line")]
     [DataRow("        /// #else\n        /// #endif\n        var s = 1;", DisplayName = "Single-line documentation comment")]
     [DataRow("        // #else\n        var s = 1;", DisplayName = "Single-line comment")]
+    public void CarrierWithABranchDirectiveBehindOtherTextOfItsLineIsFormatted(string carrier)
+    {
+        AssertFormattedThroughEntryPointContains(GroupTemplate.Replace("CARRIER", carrier), "        return a + b;");
+    }
+
+    /// <summary>
+    /// Verifies that a carrier inside a conditional group with a <c>#</c> line whose word starts with <c>elif</c>,
+    /// <c>else</c>, or <c>endif</c> and goes on is no hiding carrier, and the document is formatted
+    /// </summary>
+    /// <param name="carrier">The lines of the carrier inside the group</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-033")]
     [DataRow("        /*\n#elsewhere\n        */", DisplayName = "Word that starts with else and goes on with a letter")]
     [DataRow("        /*\n#endif2\n        */", DisplayName = "Word that starts with endif and goes on with a digit")]
     [DataRow("        var s = @\"\n#else_1\n        \";", DisplayName = "Word that starts with else and goes on with an underscore")]
     [DataRow("        /*\n#elifx Y\n        */", DisplayName = "Word that starts with elif and goes on with a letter")]
-    public void CarrierWithoutALineThatEndsTheGroupIsFormatted(string carrier)
+    public void CarrierWithALongerWordThatStartsLikeABranchDirectiveIsFormatted(string carrier)
     {
         AssertFormattedThroughEntryPointContains(GroupTemplate.Replace("CARRIER", carrier), "        return a + b;");
     }

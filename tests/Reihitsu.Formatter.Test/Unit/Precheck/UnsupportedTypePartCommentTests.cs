@@ -351,7 +351,8 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the places of a type or a generic name inside a method that no declaration's type covers
+    /// Verifies the places inside a method, covered by no declaration's type, where a comment in front of the <c>?</c> of a
+    /// nullable type or the <c>*</c> of a pointer type refuses the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     /// <param name="reason">The reason that is reported</param>
@@ -361,9 +362,23 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     [DataRow("        var r = o as int /* c */ ?;", NullableTypeQuestionMarkCommentReason, DisplayName = "As expression")]
     [DataRow("        var r = new int /* c */ ?[3];", NullableTypeQuestionMarkCommentReason, DisplayName = "Element type of an array creation")]
     [DataRow("        Use(new List<int /* c */ ?>());", NullableTypeQuestionMarkCommentReason, DisplayName = "Type argument")]
-    [DataRow("        Use(new List<List /* c */ <int>>());", TypeArgumentListOpenBracketCommentReason, DisplayName = "Nested type argument list")]
     [DataRow("        Use((int* /* c */ *)p);", PointerTypeAsteriskCommentReason, DisplayName = "Behind another pointer")]
     [DataRow("        Use(typeof(delegate*<int, void> /* c */ *));", PointerTypeAsteriskCommentReason, DisplayName = "Behind a function-pointer type")]
+    [DataRow("        Func<object, object> f = v => (int /* c */ ?)v;", NullableTypeQuestionMarkCommentReason, DisplayName = "Lambda inside an initializer value")]
+    public void CommentInsideANullableOrPointerTypeInAMethodIsUnsupported(string statement, string reason)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies the places inside a method, covered by no declaration's type, where a comment in front of the type argument
+    /// list of a type or a generic name refuses the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    /// <param name="reason">The reason that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        Use(new List<List /* c */ <int>>());", TypeArgumentListOpenBracketCommentReason, DisplayName = "Nested type argument list")]
     [DataRow("        Use(o is List /* c */ <int>);", TypeArgumentListOpenBracketCommentReason, DisplayName = "Type test")]
     [DataRow("        Use(o is List /* c */ <int> { Count: 1 });", TypeArgumentListOpenBracketCommentReason, DisplayName = "Recursive pattern")]
     [DataRow("        Use(o is System.Collections.Generic.List /* c */ <int>);", TypeArgumentListOpenBracketCommentReason, DisplayName = "Qualified name")]
@@ -371,9 +386,8 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     [DataRow("        Get /* c */ <int>();", TypeArgumentListOpenBracketCommentReason, DisplayName = "Invoked method")]
     [DataRow("        Use($\"{Get /* c */ <int>()}\");", TypeArgumentListOpenBracketCommentReason, DisplayName = "Interpolation hole")]
     [DataRow("        try\n        {\n        }\n        catch (Failure /* c */ <int>)\n        {\n        }", TypeArgumentListOpenBracketCommentReason, DisplayName = "Catch declaration without a name")]
-    [DataRow("        Func<object, object> f = v => (int /* c */ ?)v;", NullableTypeQuestionMarkCommentReason, DisplayName = "Lambda inside an initializer value")]
     [DataRow("        Func<object, object> f = v =>\n        {\n            return new List /* c */ <int>();\n        };", TypeArgumentListOpenBracketCommentReason, DisplayName = "Block of a lambda inside an initializer value")]
-    public void CommentInsideATypeInAMethodIsUnsupported(string statement, string reason)
+    public void CommentInFrontOfATypeArgumentListInAMethodIsUnsupported(string statement, string reason)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), "/* c */");
     }

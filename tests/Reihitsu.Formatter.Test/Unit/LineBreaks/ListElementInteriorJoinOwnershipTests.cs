@@ -40,9 +40,8 @@ public class ListElementInteriorJoinOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the list-element join leaves every gap FMT-BREAK-041 joins inside a list element to that requirement:
-    /// behind a lambda's modifier, in front of and behind a lambda's <c>=&gt;</c>, behind <c>await</c>, <c>new</c>, and a <c>throw</c>
-    /// expression's <c>throw</c>, behind a cast, and in front of <c>with</c>
+    /// Verifies that the list-element join leaves the gaps of a lambda FMT-BREAK-041 joins inside a list element to that
+    /// requirement: behind a lambda's or an anonymous method's modifier, and in front of and behind a lambda's <c>=&gt;</c>
     /// </summary>
     /// <param name="statement">The statement inside the method body, without indentation</param>
     [TestMethod]
@@ -54,13 +53,27 @@ public class ListElementInteriorJoinOwnershipTests : FormatterTestsBase
     [DataRow("N(x\n  => x + 1);", DisplayName = "In front of a lambda's arrow")]
     [DataRow("N((int x)\n  => x);", DisplayName = "In front of a parenthesized lambda's arrow")]
     [DataRow("N(x =>\n  x + 1);", DisplayName = "Behind a lambda's arrow")]
+    public void ListElementJoinLeavesTheGapsOfALambdaToTheContinuationJoin(string statement)
+    {
+        AssertListElementJoinAloneLeavesInputUnchanged(CreateStatementFixture(statement));
+    }
+
+    /// <summary>
+    /// Verifies that the list-element join leaves the other gaps FMT-BREAK-041 joins inside a list element to that
+    /// requirement: behind <c>await</c>, <c>new</c>, and a <c>throw</c> expression's <c>throw</c>, behind a cast, and in
+    /// front of <c>with</c>
+    /// </summary>
+    /// <param name="statement">The statement inside the method body, without indentation</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("N(await\n  t);", DisplayName = "Behind await")]
     [DataRow("N(new\n  R(1));", DisplayName = "Behind new of an object creation")]
     [DataRow("N(new\n  int[] { 1 });", DisplayName = "Behind new of an array creation")]
     [DataRow("N(o ?? throw\n  new Exception());", DisplayName = "Behind throw of a throw expression")]
     [DataRow("N((int)\n  1L);", DisplayName = "Behind a cast")]
     [DataRow("N(r\n  with { A = 1 });", DisplayName = "In front of with")]
-    public void ListElementJoinLeavesTheGapsOfTheContinuationJoinToIt(string statement)
+    public void ListElementJoinLeavesTheGapsNextToAnOperandToTheContinuationJoin(string statement)
     {
         AssertListElementJoinAloneLeavesInputUnchanged(CreateStatementFixture(statement));
     }
