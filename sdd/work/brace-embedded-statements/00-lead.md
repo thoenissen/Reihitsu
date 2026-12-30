@@ -44,8 +44,14 @@ Batch 3 (audit finding 1, `12-auditor.md`); the maintainer answered 1A and 2A. B
 
 - `LineBreakContainedBlockRewriter` and `SyntaxIndentationUtilities` each keep a private list of the statements that own a body (`06-implementer.md`): `register`, cleanup.
 
+- The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
+
+## Open output questions
+
+Batch 4 (`13-spec-author.md`, *Output questions*, with its labels): 1 (A/B) a body that ends in an `if` inside one branch of `#if … #else`; 2 (A/B) an uncompiled empty block without a `;` inside a body.
+
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Batch 3 answered (1A, 2A). Next: repair round 1 — spec author (FMT-STRUCT-003, change doc, finding 2), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
+- Repair round 1: spec author done (`13-spec-author.md`) except for batch 4. Next, after its answers: spec author amends (`14`), merge `origin/main`, test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
