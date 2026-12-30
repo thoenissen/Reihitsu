@@ -2489,6 +2489,38 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix lays out the statements of the body as the formatter does: the statement behind an empty one starts its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixStartsTheStatementBehindAnEmptyStatementOnItsOwnLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int i) {|RH5417:{|} ; i++; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         ;
+                                         i++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

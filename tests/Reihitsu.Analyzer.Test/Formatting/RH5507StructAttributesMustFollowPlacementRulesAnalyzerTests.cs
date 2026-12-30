@@ -376,6 +376,64 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5507"));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind
+    /// the head of a file-scoped namespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5507-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N; {|RH5507:[A]|}
+                                struct S
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5507-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N; {|RH5507:[A]|} struct S
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 namespace N;
+                                 [A]
+                                 struct S
+                                 {
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

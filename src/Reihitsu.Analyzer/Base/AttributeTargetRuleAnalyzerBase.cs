@@ -10,15 +10,6 @@ namespace Reihitsu.Analyzer.Base;
 /// </summary>
 public abstract class AttributeTargetRuleAnalyzerBase : DiagnosticAnalyzerBase
 {
-    #region Fields
-
-    /// <summary>
-    /// Target analyzed by this rule
-    /// </summary>
-    private readonly AttributeTargets _target;
-
-    #endregion // Fields
-
     #region Constructor
 
     /// <summary>
@@ -30,10 +21,19 @@ public abstract class AttributeTargetRuleAnalyzerBase : DiagnosticAnalyzerBase
                                               AttributeTargets target)
         : base(diagnosticId, DiagnosticCategory.Layout)
     {
-        _target = target;
+        Target = target;
     }
 
     #endregion // Constructor
+
+    #region Properties
+
+    /// <summary>
+    /// Target analyzed by this rule
+    /// </summary>
+    protected AttributeTargets Target { get; }
+
+    #endregion // Properties
 
     #region Methods
 
@@ -48,7 +48,7 @@ public abstract class AttributeTargetRuleAnalyzerBase : DiagnosticAnalyzerBase
     protected internal virtual bool IsAttributeListInScope(AttributeListSyntax attributeList)
     {
         return AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target)
-               && target == _target
+               && target == Target
                && AttributeTargetUtilities.IsLambdaAttributeList(attributeList) == false;
     }
 

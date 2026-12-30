@@ -137,9 +137,11 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyFormatterTests : FormatterTest
                                      {
                                          switch (x)
                                          {
-                                             case 1: ; break;
+                                             case 1: ;
+                                                 break;
 
-                                             default: /* c */ ; break;
+                                             default: /* c */ ;
+                                                 break;
                                          }
 
                                          goto L;

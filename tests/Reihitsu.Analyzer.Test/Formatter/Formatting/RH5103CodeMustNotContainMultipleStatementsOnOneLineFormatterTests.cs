@@ -145,14 +145,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineFormatterTests :
     }
 
     /// <summary>
-    /// Verifies that a statement behind an empty statement stays reported although the formatter keeps the line, behind a predecessor on one
-    /// line and behind one that spans several lines
+    /// Verifies that a statement behind an empty statement is reported and that the formatter starts a new line for it, which clears the
+    /// diagnostic, behind a predecessor on one line and behind one that spans several lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-001")]
-    [Requirement("SHARED-DIAG-010")]
-    public async Task FormatterKeepsAStatementBehindAnEmptyStatementThatStaysReported()
+    [Requirement("FMT-BREAK-006")]
+    public async Task FormatterSplitsAStatementBehindAnEmptyStatementThatIsReported()
     {
         const string source = """
                               class C
@@ -169,8 +169,25 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineFormatterTests :
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N()
+                                       {
+                                           M(1, 2);;
+                                           M(3, 4);
+                                           M(5,
+                                             6);;
+                                           M(7, 8);
+                                       }
 
-        await VerifyFormatterKeepsReportedShape(source);
+                                       void M(int a, int b)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFormatter(source, fixedSource);
     }
 
     #endregion // Tests

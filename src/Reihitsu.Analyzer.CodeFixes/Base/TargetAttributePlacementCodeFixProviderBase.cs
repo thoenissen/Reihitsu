@@ -45,9 +45,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     #region Methods
 
     /// <summary>
-    /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its line with another
-    /// member of its list, in front of it or behind it, is then separated from that member on each side, and each line the
-    /// fix starts there gets the indentation of the declaration (SHARED-ATTR-026, SHARED-FIX-007)
+    /// Places the attribute list on a line of its own or on the line of the token behind it. Only a gap that breaks the rule
+    /// is rewritten: the one behind the list (SHARED-ATTR-008, SHARED-ATTR-010), the one in front of the declaration's first
+    /// list (SHARED-ATTR-032), or both. The separate-line fix also breaks the line behind a member that shares its last line
+    /// with the next member of its list (SHARED-ATTR-026)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
@@ -58,47 +59,6 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
                                                           AttributeListSyntax attributeList,
                                                           TargetAttributePlacementAnalyzerBase analyzer,
                                                           CancellationToken cancellationToken)
-    {
-        var listAnnotation = new SyntaxAnnotation();
-        var placedDocument = await PlaceAttributeListAsync(document,
-                                                           attributeList,
-                                                           analyzer,
-                                                           listAnnotation,
-                                                           cancellationToken).ConfigureAwait(false);
-
-        if (analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine
-            || attributeList.Parent is not MemberDeclarationSyntax)
-        {
-            return placedDocument;
-        }
-
-        var placedRoot = await placedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-
-        return placedRoot?.GetAnnotatedTokens(listAnnotation).FirstOrDefault().Parent?.Parent is MemberDeclarationSyntax placedMember
-                   ? await BlankLineCodeFixUtilities.SeparateMemberAsync(placedDocument,
-                                                                         placedMember,
-                                                                         GetDeclarationIndentation(attributeList),
-                                                                         cancellationToken)
-                                                    .ConfigureAwait(false)
-                   : placedDocument;
-    }
-
-    /// <summary>
-    /// Places the attribute list on a line of its own or on the line of the token behind it. Only a gap that breaks the rule
-    /// is rewritten: the one behind the list, the one between the list and the directive in front of it, or both
-    /// (SHARED-ATTR-032)
-    /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="attributeList">Attribute list</param>
-    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
-    /// <param name="listAnnotation">The annotation the closing bracket of the placed list carries in the result</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>Updated document</returns>
-    private static async Task<Document> PlaceAttributeListAsync(Document document,
-                                                                AttributeListSyntax attributeList,
-                                                                TargetAttributePlacementAnalyzerBase analyzer,
-                                                                SyntaxAnnotation listAnnotation,
-                                                                CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -115,20 +75,66 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
             updatedTokens[closeBracket] = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root,
                                                                                                            attributeList,
-                                                                                                           analyzer.PlacementMode))
-                                                      .WithAdditionalAnnotations(listAnnotation);
+                                                                                                           analyzer.PlacementMode));
             updatedTokens[tokenAfter] = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
         }
 
-        if (analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon))
+        if (analyzer.PlacementMode == TargetAttributePlacementMode.SeparateLine)
         {
-            var openBracket = attributeList.OpenBracketToken;
+            var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
+            var indentation = GetDeclarationIndentation(attributeList);
 
-            updatedTokens[directiveSemicolon] = directiveSemicolon.WithTrailingTrivia(SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root)));
-            updatedTokens[openBracket] = openBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+            if (TryGetGapInFrontToBreak(attributeList, analyzer, out var tokenBefore, out var firstToken))
+            {
+                BlankLineCodeFixUtilities.BreakGap(updatedTokens, tokenBefore, firstToken, indentation, endOfLine);
+            }
+
+            if (attributeList.Parent is MemberDeclarationSyntax member)
+            {
+                var lastToken = member.GetLastToken();
+                var nextToken = lastToken.GetNextToken();
+
+                if (BlankLineCodeFixUtilities.SharesLineWithSiblingMember(member, lastToken, nextToken))
+                {
+                    BlankLineCodeFixUtilities.BreakGap(updatedTokens, lastToken, nextToken, indentation, endOfLine);
+                }
+            }
         }
 
         return document.WithSyntaxRoot(root.ReplaceTokens(updatedTokens.Keys, (original, _) => updatedTokens[original]));
+    }
+
+    /// <summary>
+    /// Tries to get the gap in front of the declaration's first list in which the separate-line fix breaks the line
+    /// (SHARED-ATTR-032): the gap in front of the given list when the rule reports the list for it, or, for a later list of a
+    /// member, the gap between the member and another member of the same list on its first line
+    /// </summary>
+    /// <param name="attributeList">Attribute list the fix places</param>
+    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="firstToken">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the fix breaks the line there</returns>
+    private static bool TryGetGapInFrontToBreak(AttributeListSyntax attributeList,
+                                                TargetAttributePlacementAnalyzerBase analyzer,
+                                                out SyntaxToken tokenBefore,
+                                                out SyntaxToken firstToken)
+    {
+        firstToken = attributeList.OpenBracketToken;
+
+        if (analyzer.HasViolationInFrontOfList(attributeList, out tokenBefore))
+        {
+            return true;
+        }
+
+        if (attributeList.Parent is not MemberDeclarationSyntax member)
+        {
+            return false;
+        }
+
+        firstToken = member.GetFirstToken();
+        tokenBefore = firstToken.GetPreviousToken();
+
+        return BlankLineCodeFixUtilities.SharesLineWithSiblingMember(member, tokenBefore, firstToken);
     }
 
     /// <summary>
@@ -162,7 +168,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
     /// <summary>
     /// Gets the indentation of the declaration that carries the attribute list (SHARED-ATTR-008), which every line the
-    /// separate-line fix starts gets (SHARED-ATTR-026)
+    /// separate-line fix starts gets (SHARED-ATTR-026, SHARED-ATTR-032)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns>The indentation, in spaces</returns>
@@ -258,6 +264,31 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether the gap between two neighboring tokens holds text the parser skipped because of a syntax error
+    /// </summary>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="tokenAfter">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the gap holds skipped text</returns>
+    private static bool HoldsSkippedText(SyntaxToken tokenBefore, SyntaxToken tokenAfter)
+    {
+        return tokenBefore.TrailingTrivia.Concat(tokenAfter.LeadingTrivia)
+                                         .Any(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether the attribute list belongs to a declaration inside an initializer or anonymous object that stands
+    /// behind other code on its line, so that neither its nesting depth nor the column of its first token gives the column
+    /// of the lines the fix starts (SHARED-ATTR-033)
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> when the column of the declaration is not known</returns>
+    private static bool HasUnknownDeclarationColumn(AttributeListSyntax attributeList)
+    {
+        return SyntaxIndentationUtilities.HasAnchorScopeAncestor(attributeList)
+               && TargetAttributePlacementAnalyzerBase.SharesLineWithTokenInFront(attributeList.Parent.GetFirstToken(), out _);
+    }
+
+    /// <summary>
     /// Tries to get a fixable attribute list from a diagnostic
     /// </summary>
     /// <param name="root">Root</param>
@@ -281,11 +312,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return false;
         }
 
-        var isInFront = analyzer.HasViolationInFrontOfList(attributeList, out var directiveSemicolon);
         var isBehind = analyzer.HasViolationBehindList(attributeList, out var tokenAfter);
 
-        if (isInFront == false
-            && isBehind == false)
+        if (isBehind == false
+            && analyzer.HasViolationInFrontOfList(attributeList, out _) == false)
         {
             return false;
         }
@@ -295,10 +325,13 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return true;
         }
 
-        // The separate-line fix replaces each gap that breaks the rule as a whole, so it is withheld when anything but
-        // whitespace, such as text the parser skipped, would be lost with it (SHARED-ATTR-008, SHARED-ATTR-032)
-        return (isInFront == false || HoldsOnlyWhitespace(directiveSemicolon, attributeList.OpenBracketToken))
-               && (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
+        // The gap behind the list is replaced as a whole, so nothing but whitespace may stand in it (SHARED-ATTR-008). In the
+        // gap in front, each comment stays with its token, but nothing tells on which side of the line break text the parser
+        // skipped belongs (SHARED-ATTR-032)
+        return (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
+               && (TryGetGapInFrontToBreak(attributeList, analyzer, out var tokenBefore, out var firstToken) == false
+                   || HoldsSkippedText(tokenBefore, firstToken) == false)
+               && HasUnknownDeclarationColumn(attributeList) == false
                && HasUnusableEnclosingScope(attributeList) == false;
     }
 

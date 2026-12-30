@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -42,6 +43,20 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     #region Methods
 
     /// <summary>
+    /// Determines whether a token starts on the line of the token in front of it, whatever stands between the two
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="tokenBefore">Token in front of <paramref name="token"/></param>
+    /// <returns><see langword="true"/> when there is a token in front and both stand on one line</returns>
+    internal static bool SharesLineWithTokenInFront(SyntaxToken token, out SyntaxToken tokenBefore)
+    {
+        tokenBefore = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+
+        return tokenBefore.IsKind(SyntaxKind.None) == false
+               && SyntaxTokenPositionUtilities.GetLine(tokenBefore) == SyntaxTokenPositionUtilities.GetLine(token);
+    }
+
+    /// <summary>
     /// Determines whether the gap behind an attribute list breaks the rule: the list has to stand on its own line and shares
     /// the line of its closing bracket with the token behind it, or it has to share that line and does not
     /// (SHARED-ATTR-004). A list that has to stand on its own line does not break the rule inside an interpolation that
@@ -72,27 +87,35 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     }
 
     /// <summary>
-    /// Determines whether an attribute list of the file that has to stand on its own line starts on the line of the
-    /// semicolon that ends the using directive or extern alias directive in front of it, whatever stands between the two and
-    /// behind the list (SHARED-ATTR-031)
+    /// Determines whether an attribute list that has to stand on its own line starts on the line of the token in front of it,
+    /// whatever stands between the two and behind the list (SHARED-ATTR-031). A list of the file counts only behind the
+    /// semicolon of a directive. Of the lists of a declaration, only the first one counts, and only behind a token that is
+    /// neither the end of another list, whose own gap that is, nor the colon of a label the formatter keeps the declaration
+    /// behind. As behind the list, nothing is required inside an interpolation that cannot hold a line break (SHARED-ATTR-024)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
-    /// <param name="directiveSemicolon">Token in front of the list, the directive's semicolon when the list shares its line</param>
-    /// <returns><see langword="true"/> when the list shares the line of the directive in front of it</returns>
-    internal bool HasViolationInFrontOfList(AttributeListSyntax attributeList, out SyntaxToken directiveSemicolon)
+    /// <param name="tokenBefore">Token in front of the list</param>
+    /// <returns><see langword="true"/> when the list shares the line of the token in front of it</returns>
+    internal bool HasViolationInFrontOfList(AttributeListSyntax attributeList, out SyntaxToken tokenBefore)
     {
-        directiveSemicolon = default;
+        tokenBefore = default;
 
         if (PlacementMode != TargetAttributePlacementMode.SeparateLine
-            || attributeList.Parent is not CompilationUnitSyntax)
+            || SharesLineWithTokenInFront(attributeList.OpenBracketToken, out tokenBefore) == false)
         {
             return false;
         }
 
-        directiveSemicolon = SyntaxTokenNavigationUtilities.GetPreviousToken(attributeList.OpenBracketToken);
+        if (Target is AttributeTargets.Assembly or AttributeTargets.Module)
+        {
+            return attributeList.Parent is CompilationUnitSyntax
+                   && SyntaxTokenPositionUtilities.EndsHeaderElement(tokenBefore);
+        }
 
-        return SyntaxTokenPositionUtilities.EndsHeaderElement(directiveSemicolon)
-               && SyntaxTokenPositionUtilities.GetLine(directiveSemicolon) == SyntaxTokenPositionUtilities.GetLine(attributeList.OpenBracketToken);
+        return attributeList.Parent is MemberDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax
+               && attributeList.SpanStart == attributeList.Parent.SpanStart
+               && tokenBefore.Parent is not (AttributeListSyntax or LabeledStatementSyntax)
+               && StringInterpolationUtilities.IsInsideSingleLineInterpolation(attributeList) == false;
     }
 
     /// <summary>
@@ -135,7 +158,7 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnAttributeList, Microsoft.CodeAnalysis.CSharp.SyntaxKind.AttributeList);
+        context.RegisterSyntaxNodeAction(OnAttributeList, SyntaxKind.AttributeList);
     }
 
     #endregion // DiagnosticAnalyzer

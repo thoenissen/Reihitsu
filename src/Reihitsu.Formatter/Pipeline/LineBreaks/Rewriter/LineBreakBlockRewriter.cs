@@ -55,9 +55,9 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Ensures sibling statements in a statement list start on separate lines (FMT-BREAK-006). An empty statement and the
-    /// statement next to it are left as written, unless a statement rule of the blank-line phase separates the two by a blank
-    /// line; which pairs it separates is read from <see cref="BlankLineSpacingPolicy"/>, the rule the blank-line phase applies,
+    /// Ensures sibling statements in a statement list start on separate lines (FMT-BREAK-006). An empty statement
+    /// behind another statement is left as written, unless a statement rule of the blank-line phase separates the two by a blank
+    /// line; the statement behind an empty one starts its own line like any other. Which pairs that phase separates is read from <see cref="BlankLineSpacingPolicy"/>, the rule the blank-line phase applies,
     /// so that phase, which runs later, adds only the blank line. A pair whose gap already holds a line break is left as written
     /// </summary>
     /// <typeparam name="TNode">The syntax node type owning the statement list</typeparam>
@@ -80,8 +80,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 
         for (var statementIndex = 1; statementIndex < statements.Length; statementIndex++)
         {
-            if ((statements[statementIndex - 1] is EmptyStatementSyntax
-                 || statements[statementIndex] is EmptyStatementSyntax)
+            if (statements[statementIndex] is EmptyStatementSyntax
                 && BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statementIndex - 1],
                                                                              statements[statementIndex]) == false)
             {
@@ -122,7 +121,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Ensures every label of a switch section behind the first starts its own line (FMT-BREAK-034), and the section's first
     /// statement starts its own line behind the labels (FMT-BREAK-035). An empty first statement is left as written, as
-    /// FMT-BREAK-006 leaves it between statements, and a block that forms the section's body is placed by
+    /// FMT-BREAK-006 leaves it behind another statement, and a block that forms the section's body is placed by
     /// <see cref="VisitSwitchSection"/> (FMT-BREAK-008, FMT-BREAK-103). The section's first label is placed by the switch
     /// statement (FMT-BREAK-033)
     /// </summary>
@@ -366,7 +365,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
                                                     static (section, statements) => section.WithStatements(statements));
 
         // Call this even if no brace moves: rebuilding the section detaches an enclosing block from the token in front of its
-        // opening brace, so that brace (behind an empty statement, say) is not moved in one run and left in another
+        // opening brace, so that brace is not moved in one run and left in another
         if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
         {
             node = _bracePlacer.NormalizeContainedBlock(node, block);

@@ -58,13 +58,17 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: ; break;
+                                            case 1: ;
+                                                break;
 
-                                            case int n when n > 9: ; break;
+                                            case int n when n > 9: ;
+                                                break;
 
-                                            case 3: /* c */ ; break;
+                                            case 3: /* c */ ;
+                                                break;
 
-                                            default: /* c */ /* d */ ; break;
+                                            default: /* c */ /* d */ ;
+                                                break;
                                         }
 
                                         goto L;
@@ -128,20 +132,26 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: ; break;
+                                            case 1: ;
+                                                break;
 
-                                            case 2: ; break;
+                                            case 2: ;
+                                                break;
 
-                                            case 3: ; break;
+                                            case 3: ;
+                                                break;
 
-                                            default: ; break;
+                                            default: ;
+                                                break;
                                         }
 
                                         switch (o)
                                         {
-                                            case int n: ; break;
+                                            case int n: ;
+                                                break;
 
-                                            case string s when s.Length > 0: ; break;
+                                            case string s when s.Length > 0: ;
+                                                break;
                                         }
                                     }
                                 }
@@ -166,9 +176,11 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: ; break;
+                                         case 1: ;
+                                             break;
 
-                                         default: ; break;
+                                         default: ;
+                                             break;
                                      }
                                  }
                              }
@@ -498,7 +510,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 1:
-                                                ; break;
+                                                ;
+                                                break;
                                         }
 
                                         goto H;
@@ -715,9 +728,11 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* c */ ; break;
+                                            case 1: /* c */ ;
+                                                break;
 
-                                            case 2: /* c */ ; break;
+                                            case 2: /* c */ ;
+                                                break;
                                         }
 
                                         goto G;
@@ -748,7 +763,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: /* c */ ; break;
+                                         case 1: /* c */ ;
+                                             break;
                                      }
 
                                      goto D;
@@ -791,9 +807,11 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 2: /** d */ ; break;
+                                            case 2: /** d */ ;
+                                                break;
 
-                                            case 3: /** d */ ; break;
+                                            case 3: /** d */ ;
+                                                break;
                                         }
                                     }
                                 }
@@ -834,7 +852,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            default: /* c */ /* d */ ; break;
+                                            default: /* c */ /* d */ ;
+                                                break;
                                         }
 
                                         goto G;

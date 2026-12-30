@@ -3564,6 +3564,44 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix lays out the statements of the block as the formatter does: the statement behind an empty one starts its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixStartsTheStatementBehindAnEmptyStatementOnItsOwnLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int i)
+                                    {
+                                        if (i > 0) {|RH5403:{|} ; i++; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N(int i)
+                                     {
+                                         if (i > 0)
+                                         {
+                                             ;
+                                             i++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
