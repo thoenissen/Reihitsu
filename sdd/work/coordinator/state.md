@@ -15,21 +15,22 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (28): #2359, #2233, #2145, #2144, #2064, #2052, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159, #2541, #2542, #2543, #2484, #2446, #2412, #2362, #2026, #2544, #2493, #2254, #2074, #1864. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540).
+Open issues (22): #2544, #2543, #2541, #2446, #2412, #2359, #2254, #2233, #2074, #2064, #2052, #2026, #2001, #1930, #1864, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550).
 
-Runs in progress: none.
+Runs in progress: `/squad #2412` (PR #2546).
 
-Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
+Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279; its run IDs A1–A20, B1–B3). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
-Start-now set (given 2026-12-30 (f)): `/squad #2145 #2144` (the registry run), `/squad #2412`, `/squad #2542`, `/squad #2362`, `/squad #2484`, and after (g) `/squad #2493`.
+Start-now set (given 2026-12-30 (i)): `/squad #2541` (the registry run), `/squad #1864 #2074`.
 
 After-merge list:
-- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): `#2145 #2144` → #2541 → #2446 → #2543 (also needs #2541, #2542, #2362) → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 (also needs #2412) → #1560 (also needs #2412) → #2359 → #1159 → #2064 (also needs #2412) → `#1637 #1638` (also needs #2359) → #2026 → #2544
+- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2541 → #2446 → #2543 (also needs #2541; must not be open together with `#1864 #2074`, `BlankLineCodeFixUtilities`) → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 (also needs #2412) → #1560 (also needs #2412; not together with `#1864 #2074`) → #2359 → #1159 → #2064 (also needs #2412; not together with `#1864 #2074`) → `#1637 #1638` (also needs #2359) → #2026 → #2544
 - #2446 ships with a default limit (10 data rows): try it on this repository's tests before the release (about 140 test methods exceed it).
-- after #2542 merges → `/squad #1864 #2074`
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-30 (i): batch — merges since (h): #2545 (#2145 #2144), #2547 (#2493), #2548 (#2362), #2549 (#2542), #2550 (#2484); #2412 in progress (PR #2546); start-now set given: #2541, #1864 #2074.
 
 Status 2026-12-30 (h): batch — no merges and no open PR since (g); nothing in progress; start-now set unchanged (six runs).
 
@@ -47,4 +48,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-The maintainer starts `/squad #2145 #2144`, `/squad #2412`, `/squad #2542`, `/squad #2362`, `/squad #2484`, `/squad #2493`; after merges, `/coordinator batch`. Backlog (milestone 20) is empty — the maintainer may close it.
+The maintainer starts `/squad #2541` and `/squad #1864 #2074`; after merges, `/coordinator batch`.
