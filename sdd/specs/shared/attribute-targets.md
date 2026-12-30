@@ -904,9 +904,9 @@ For a list that SHARED-ATTR-031 reports, the code fix of a rule that requires th
 
 This requirement alone states the line break in front of a declaration's first list; SHARED-ATTR-026 states the one behind a member. The fix of a later list of a member MUST break the line in front of the member's first list in the same way when the last token of another member of the same member list stands in front of that first list on its line. For any other token in front, and for a declaration that is no member of a type, an extension block, a namespace, or a file, the fix of a later list MUST leave the gap in front of the first list as written.
 
-The fix MUST NOT be offered when the gap in front of the list holds text the parser skipped because of a syntax error. The diagnostic is still reported. For skipped text in the gap behind the list, SHARED-ATTR-008 states when the fix is withheld.
+The fix MUST NOT be offered when a gap in which it breaks the line in front of a list — the gap in front of the reported list, or, for a later list, the gap in front of the member's first list — holds text the parser skipped because of a syntax error. The diagnostic is still reported. Skipped text in front of a first list whose gap the fix of a later list leaves as written does not withhold that fix. For skipped text in the gap behind the list, SHARED-ATTR-008 states when the fix is withheld.
 
-A comment that SHARED-FIX-017 counts withholds the fix when it stands on a line the fix changes: on the line of the list's opening bracket, in the gap in front of the list or elsewhere, and, where the fix also breaks the line behind the list, on the line of its closing bracket. A comment that SHARED-FIX-017 does not count, such as a documentation comment that documents the declaration, does not withhold it. SHARED-FIX-007 (*A comment in the gap*) decides on which side of the line break such a comment in the gap in front of the list stands; one that starts the new line stands behind the indentation.
+A comment that SHARED-FIX-017 counts withholds the fix when it stands on a line the fix changes: on the line of the list's opening bracket, in the gap in front of the list or elsewhere; where the fix also breaks the line behind the list, on the line of its closing bracket; and where the fix of a later list breaks the line in front of the member's first list, on the line of that list's opening bracket, which can be another line. A comment that SHARED-FIX-017 does not count, such as a documentation comment that documents the declaration, does not withhold it. SHARED-FIX-007 (*A comment in the gap*) decides on which side of the line break such a comment in the gap in front of the list stands; one that starts the new line stands behind the indentation.
 
 Why: One application corrects the diagnostic (SHARED-FIX-001), so a list that shares its line on both sides gets both line breaks. The gap in front of a list that stands behind a member is the gap between two members as well; stating it here for every token in front gives it one owner and one result. The list gets the indentation its declaration gets under SHARED-ATTR-008, so the two line up; a list of the file stands at nesting depth zero and starts in the first column. The fix changes only the gaps the diagnostic is about (SHARED-FIX-006); the blank line in front of the list is the formatter's, and so is the place of an opening brace in front of it. It would have to delete skipped text or guess the line it belongs to (SHARED-FIX-003).
 
@@ -1142,6 +1142,21 @@ class D { [return: A] [B]
     int M() => 0; }
 ```
 
+Example — RH5513, a later list on a line below the member's first list, with a comment on the line of the first list; its fix would split that line:
+
+```csharp
+class C
+{
+    int _a; /* c */ [return: A]
+    {|RH5513:[B]|} int M() => 0;
+
+    int _b; [return: A] // d
+    {|RH5513:[B]|} int N() => 0;
+}
+```
+
+Both are reported, and no code fix is offered (SHARED-FIX-017).
+
 Example — RH5517, a documentation comment in the gap that documents the member, so SHARED-FIX-017 does not count it:
 
 ```csharp
@@ -1284,6 +1299,20 @@ class C
 ```
 
 is reported, and no code fix is offered: the fix would delete the `)`.
+
+Example — RH5513, a `)` the parser skipped in the gap in front of the member's first list, on the line of a later list and on the line above it:
+
+```csharp
+class C
+{
+    int _a; ) [return: A] {|RH5513:[B]|} int M() => 0;
+
+    int _b; ) [return: A]
+    {|RH5513:[B]|} int N() => 0;
+}
+```
+
+Both are reported, and no code fix is offered: where the `)` belongs is not known.
 
 ### SHARED-ATTR-026 — The separate-line fix separates the member from the member behind it
 

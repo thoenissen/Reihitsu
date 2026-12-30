@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-ATTR-005, SHARED-ATTR-024, SHARED-ATTR-026, SHARED-ATTR-031, SHARED-ATTR-032 and, of RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525, RH5527, and RH5530, the requirement on what is reported (`-001`) and the one on what the fix writes (RH5513-004, RH5530-004, otherwise `-003`) (changed); RH5513-005, RH5527-004 (changed); FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-035, SHARED-DIAG-010 (changed); SHARED-ATTR-033 (added); clarified: SHARED-ATTR-008, SHARED-ATTR-029, SHARED-FIX-007, FMT-BREAK-027, FMT-BREAK-069, FMT-SPACE-042, RH5103-001, RH5103-004 |
 | Depends on | [RH5114, RH5501, and RH5503 report a header element behind another one on its line](header-element-diagnostics.md) |
@@ -17,7 +17,7 @@ As for RH5501 and RH5503, a comment between the code in front and the list does 
 
 Inside an initializer or an anonymous object, the list is reported, and no fix is offered for any list of a declaration that stands behind code on its line (SHARED-ATTR-033).
 
-The formatter now starts a new line behind an empty statement: in a block, in a switch section, and in top-level code, there also for a type, a delegate, and a namespace. An empty statement behind another statement stays on that statement's line, as before. The formatter thus no longer keeps a line on which RH5103 reports a statement behind an empty one, so RH5103 is no exception of SHARED-DIAG-010 any more; what RH5103 reports and fixes does not change.
+The formatter now starts a new line behind an empty statement: in a block, in a switch section, and in top-level code, there also for a type, a delegate, and a namespace. An empty statement behind another statement stays on that statement's line, as before, also behind an empty one: empty statements in a row stay together (`;;`), and only other code behind them starts a new line. The formatter thus no longer keeps a line on which RH5103 reports a statement behind an empty one, so RH5103 is no exception of SHARED-DIAG-010 any more; what RH5103 reports and fixes does not change.
 
 RH5523, which asks for the attribute list of a parameter on the parameter's line, does not change.
 
@@ -494,7 +494,7 @@ namespace N {
 
 Behind an empty statement, `; [A] void P()` gave `; [A]` above `void P()` and now gives `;`, `[A]`, and `void P()`, each on its own line.
 
-### 7. A comment on the line
+### 7. A comment or skipped text on the line
 
 ```csharp
 // input
@@ -534,6 +534,36 @@ enum E
 ```
 
 Where a list behind an opening brace, an enum member's comma, an accessor, a statement, or a `case` label spans lines, has its declaration behind its closing bracket, and shares the line of its opening bracket with a comment, the fix is no longer offered, because it would now split the comment's line.
+
+Text the parser skipped because of a syntax error withholds the fix as well when it stands in a gap in which the fix would break the line in front of a list:
+
+```csharp
+// input
+class C
+{
+    int _b; ) [return: A]
+    [B] int N() => 0;
+
+    int _c; ) [B] int O() => 0;
+}
+```
+
+```csharp
+// before: the code fix of RH5513
+class C
+{
+    int _b; )
+    [return: A]
+    [B]
+    int N() => 0;
+
+    int _c; )
+    [B]
+    int O() => 0;
+}
+```
+
+After: RH5513 reports both `[B]` as before, and no code fix is offered.
 
 ### 8. No fix inside an initializer
 
@@ -765,6 +795,48 @@ class C
 }
 ```
 
+Empty statements in a row stay together, in a block, in a switch section, and in top-level code:
+
+```csharp
+// input
+class C
+{
+    void M(int i)
+    {
+        ; ;
+        i++; ; ;
+        i--; ; ; i++;
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    void M(int i)
+    {
+        ;;
+        i++;;;
+        i--;;; i++;
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    void M(int i)
+    {
+        ;;
+        i++;;;
+        i--;;;
+        i++;
+    }
+}
+```
+
 Unchanged: a pair for which a requirement of FMT-BLANK asks for a blank line, such as `; return 1;`, was already split, and the empty first statement of a switch section stays on the label's line (FMT-BREAK-035).
 
 ### 10. The code fixes that format code around an empty statement
@@ -844,7 +916,7 @@ The other eleven pages differ only in what moves: "the struct declaration", "the
 
 ## Decisions
 
-The maintainer answered three output questions with their recommended option, and then four more; the answer to the one about the empty statement departs from the recommendation.
+The maintainer answered eight output questions, in three rounds. Every answer is the recommended option, except the one about a list behind an empty statement.
 
 ### A list behind the element in front of it is reported (maintainer, question 1)
 
@@ -870,6 +942,10 @@ The outputs of visible output change 5. The recommendation was to leave these li
 
 The outputs of visible output change 9, in a block, in a switch section, and in top-level code, there also for a type. An empty statement behind another statement stays on that statement's line, as in `i++;;`. The answer covers every statement and every declaration behind the `;`, not only one with an attribute list, so the changed code-fix results of change 10 follow from it. The line break itself carries no blank line; where an unchanged requirement asks for one, as FMT-BLANK-021 does above a type, it is added.
 
+### Empty statements in a row stay together (maintainer)
+
+The outputs for `; ;` and `i--; ; ; i++;` in visible output change 9, in a block, in a switch section, and in top-level code. A line that holds nothing but a `;` helps nobody, and RH3102 already asks for each of them to be removed.
+
 ### The rule pages name both sides of the list (maintainer)
 
 The texts of visible output change 11.
@@ -890,6 +966,10 @@ SHARED-ATTR-032 states the line break in front of a declaration's first list, al
 
 Visible output change 7 follows the maintainer's answer for RH5501 and RH5503 in [the change before this one](header-element-diagnostics.md#a-comment-on-the-line-is-reported-without-a-fix-maintainer-question-3). The fix lost for a list that spans lines is withheld for a rare input class, as decided there.
 
+### Skipped text in a gap the fix breaks withholds the fix
+
+Decided without asking the maintainer: the code has a syntax error, and nothing tells on which side of the line break the skipped text belongs. It is a rare input class (`sdd/policy.md`, *Code-fix coverage*). The refusal covers the gap in front of the reported list and, for a later list, the gap in front of the member's first list where the fix breaks it.
+
 ### The gap between two attribute lists stays with the list in front
 
 In `int _a; [A] [B]`, only the first list is compared with the code in front, as for RH5501 and RH5503.
@@ -909,6 +989,7 @@ SHARED-ATTR-026 already separates a member whose list is fixed from the members 
 - **Report the list of a local function only behind a `case` label**, because RH5103 reports the statement line — rejected by the maintainer (question 3): the outcome would depend on another rule being turned on.
 - **Leave a list behind an empty statement unreported**, as the formatter kept it on the line — rejected by the maintainer: every such list is reported, and the formatter is changed.
 - **Keep the new-line rule to attribute lists behind an empty statement** and leave other statements on the line — not taken: by the maintainer's answer, everything behind an empty statement starts its own line.
+- **Start a new line for an empty statement behind an empty statement too** — rejected by the maintainer: it only spreads stray semicolons over lines of their own.
 - **Offer the RH5103 fix behind an empty statement**, now that the formatter splits the line — not taken: nothing asks for it, and removing the `;` clears the way for the fix (RH5103-004).
 - **Report a list behind a `goto` label** — rejected: the formatter keeps the labeled statement on the label's line, so its output would be reported (SHARED-DIAG-010).
 - **Compute the declaration's column inside an initializer** — rejected: it repeats the formatter's alignment in the fix, for a rare input (`sdd/policy.md`, *Special cases do not grow the source*).

@@ -290,11 +290,11 @@ Status: Retired — the maintainer decided that a comment behind the condition o
 
 ### FMT-BREAK-006 — One statement per line
 
-Every statement other than an empty statement (`;`) that follows another statement of the same list — the statements of a block, the statements of a switch section, or the top-level statements of a file — MUST start its own line, also when the statement in front of it is an empty statement. A comment that trailed the previous statement MUST stay on that statement's line. An empty statement behind a statement that is not empty MUST be left as written, unless a requirement of FMT-BLANK asks for a blank line between the two (FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005): then it MUST start its own line too. The line break carries no blank line; where a requirement of FMT-BLANK asks for one, the blank-line phase, which runs after this phase, adds only the blank line. The first statement of a block starts its line behind the opening brace (FMT-BREAK-002), and the first statement of a switch section behind the section's labels (FMT-BREAK-035), and the first top-level statement starts its line as every member of the compilation unit does (FMT-BREAK-007).
+Every statement other than an empty statement (`;`) that follows another statement of the same list — the statements of a block, the statements of a switch section, or the top-level statements of a file — MUST start its own line, also when the statement in front of it is an empty statement. A comment that trailed the previous statement MUST stay on that statement's line. An empty statement behind another statement, an empty one included, MUST be left as written, so empty statements in a row on one line stay together, unless a requirement of FMT-BLANK asks for a blank line between the two (FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005): then it MUST start its own line too. The line break carries no blank line; where a requirement of FMT-BLANK asks for one, the blank-line phase, which runs after this phase, adds only the blank line. The first statement of a block starts its line behind the opening brace (FMT-BREAK-002), and the first statement of a switch section behind the section's labels (FMT-BREAK-035), and the first top-level statement that is not empty starts its line as every member of the compilation unit does (FMT-BREAK-007).
 
 No statement stands behind the closing `*/` of a comment that spans several lines, on that comment's last line: the formatter refuses such an input (FMT-UNSUP-026). A `/** */` comment written behind code documents nothing in front of a statement and stays behind that code (FMT-DOC-003), as a `/* */` comment does (FMT-DOC-014).
 
-Why: One statement per line keeps every statement visible at the left margin and gives each its own line in diffs and stack traces. A statement behind an empty one is a statement like every other, and behind a stray `;` it is as easily overlooked, so the maintainer decided that it starts its own line. An empty statement behind another statement is left alone because splitting it off only moves a stray `;` around. Where a statement rule asks for a blank line between the two, the pair is separated anyway — the analyzer rules that use SHARED-STMT-001 report a statement on its predecessor's line too, and a blank line can stand only between two lines — and the line break is this phase's, so the blank-line phase writes no line break that ends a statement's line and the switch-brace phase measures the section on the lines it keeps (FMT-SWITCH-003, FMT-PIPE-025). Which pairs a statement rule separates is read from the one statement of that rule that the blank-line phase applies, not from a copy of it.
+Why: One statement per line keeps every statement visible at the left margin and gives each its own line in diffs and stack traces. A statement behind an empty one is a statement like every other, and behind a stray `;` it is as easily overlooked, so the maintainer decided that it starts its own line. An empty statement behind another statement is left alone because splitting it off only moves a stray `;` around. The maintainer decided the same for an empty statement behind an empty one: a line that holds nothing but a `;` helps nobody. Where a statement rule asks for a blank line between the two, the pair is separated anyway — the analyzer rules that use SHARED-STMT-001 report a statement on its predecessor's line too, and a blank line can stand only between two lines — and the line break is this phase's, so the blank-line phase writes no line break that ends a statement's line and the switch-brace phase measures the section on the lines it keeps (FMT-SWITCH-003, FMT-PIPE-025). Which pairs a statement rule separates is read from the one statement of that rule that the blank-line phase applies, not from a copy of it.
 
 Example:
 
@@ -391,6 +391,80 @@ class C
 }
 
 class AAttribute : System.Attribute;
+```
+
+Example — empty statements in a row stay together, and only other code behind them starts its own line; two that already stand on lines of their own stay there. The braces of the switch are FMT-SWITCH-001's, because an empty statement counts as a statement of its section (FMT-SWITCH-003):
+
+```csharp
+class C
+{
+    void M(int i)
+    {
+        ; ;
+        i++; ; ;
+        i--; ; ; i++;
+        ;
+        ;
+
+        switch (i)
+        {
+            case 1:
+                i++; ; ; break;
+            case 2: ; ; break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int i)
+    {
+        ;;
+        i++;;;
+        i--;;;
+        i++;
+        ;
+        ;
+
+        switch (i)
+        {
+            case 1:
+                {
+                    i++;;;
+                }
+                break;
+
+            case 2:
+                {
+                    ;;
+                }
+                break;
+        }
+    }
+}
+```
+
+Example — empty top-level statements in a row, in front of a statement and of a type (FMT-BREAK-007):
+
+```csharp
+using System;
+
+Console.WriteLine("a"); ; ;
+Console.WriteLine("b"); ; ; Console.WriteLine("c");
+; ; class C;
+```
+
+```csharp
+using System;
+
+Console.WriteLine("a");;;
+Console.WriteLine("b");;;
+Console.WriteLine("c");
+;;
+
+class C;
 ```
 
 Example — top-level statements:
@@ -964,7 +1038,7 @@ class C
 
 ### FMT-BREAK-035 — The first statement of a switch section starts its own line
 
-The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). Every comment behind the label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008, and its opening brace behind a comment by FMT-BREAK-103. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it behind another statement; the statement behind it starts its own line (FMT-BREAK-006).
+The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). Every comment behind the label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008, and its opening brace behind a comment by FMT-BREAK-103. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it behind another statement; a statement behind it starts its own line unless it is empty too (FMT-BREAK-006).
 
 Why: The label introduces the section's statements and is not one of them. A statement on the label's line stands at the label column instead of the statement column (FMT-INDENT-003), so the section's statements do not line up, and the first one is easily overlooked when another is added below it. Every later statement of a section already starts its own line (FMT-BREAK-006); the first one now does too. An empty statement is left alone for FMT-BREAK-006's reason: moving it only moves a stray `;` around.
 
