@@ -47,6 +47,11 @@ Batch 6 (audit finding 3, `20-auditor.md`); the maintainer chose **A**; C (escal
 
 Together with batch 2, 1A (a documentation comment in a C# 10 interpolation) the list is complete. A body that ends in neither an `if` nor a `try` gets braces, also with an `#if` behind it. An `#else` or `#endif` behind the body, of a group that starts in front of it, does not count (batch 4, 1A). Withdrawn: the argument example with `#if` inside a body (it now stays unbraced, for `if` and `else` too), and every reading of what uncompiled code contains.
 
+Batch 7 (`21-spec-author.md`, question 1); the maintainer answered with a principle instead of an option:
+
+- **What cannot be formatted safely is not formatted.** Adding braces is a service of the formatter, not a duty. For the question asked this gives **A**: an `#if`, `#elif`, `#else`, or `#endif` in the header keeps every body unbraced, `if` included.
+- The principle covers every further body whose braces could change or break another build: it stays unbraced, for every owner, without another question. The lead decides such a case, records it here, and lists it in the PR.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -73,13 +78,9 @@ Together with batch 2, 1A (a documentation comment in a C# 10 interpolation) the
 
 - The fixes of RH5405 to RH5407 brace a body the formatter leaves unbraced by 1A of batch 3, so an uncompiled `else` moves to the outer `if` (`13-spec-author.md`; run for RH5406 only; exists on `main`): `issue`, `bug`, damages user code. Named first under the PR's `Review notes`.
 
-## Open output questions
-
-Batch 7: question 1 of `21-spec-author.md` with its labels (A, B, C) — a conditional directive inside the header of a statement whose body has no braces.
-
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
 - Repair round 1 audited on 26673064 (`20-auditor.md`): findings 1 and 2 closed, finding 3 (high, repeats the class of 1). Spec checker (`19`): the two tests of `RH5403StatementMustNotBeOnSingleLineDisabledTextTests` lack `[Requirement("FMT-PIPE-024")]`; it goes into the next test pass.
-- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Next, after the answer to batch 7: spec author amends (`21a`, with decision 14), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
+- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Batch 7 answered (A, as a principle). Next: spec author amends (`21a`, with decision 14), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
