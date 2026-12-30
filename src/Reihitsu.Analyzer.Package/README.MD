@@ -193,6 +193,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5116](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5116.md)| Null-forgiving operator must stay on the line of its expression.| ✔| ✔| ✔|
 | [RH5117](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5117.md)| Switch expression arms must be placed on separate lines.| ✔| ✔| ✔|
 | [RH5118](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5118.md)| Closing parenthesis must be on line of last argument.| ✔| ✔| ✔|
+| [RH5119](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5119.md)| Extern alias directives must be placed on separate lines.| ✔| ✔| ✔|
 | [RH5201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5201.md)| Member-access chains should be aligned.| ✔| ✔| ✔|
 | [RH5202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5202.md)| Raw string literals should be formatted correctly.| ✔| ✔| ✔|
 | [RH5203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5203.md)| Multi-line arguments should be aligned.| ✔| ✔| ✔|

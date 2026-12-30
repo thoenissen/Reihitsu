@@ -386,20 +386,29 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: the <c>;</c> of an embedded empty statement is the whole statement and keeps its line
+    /// Verifies the other side: the <c>;</c> of an embedded empty statement is the whole statement and keeps its line, inside the
+    /// braces the body gets
     /// </summary>
-    /// <param name="statement">The statement whose embedded statement is empty</param>
-    /// <param name="front">The text at the end of the line in front of the <c>;</c></param>
+    /// <param name="header">The header of the statement whose embedded statement is empty</param>
     [TestMethod]
     [Requirement("FMT-BREAK-051")]
-    [DataRow("        while (x > 0)\n            ;", "while (x > 0)", DisplayName = "While")]
-    [DataRow("        for (;;)\n            ;", "for (;;)", DisplayName = "For")]
-    [DataRow("        foreach (var y in a)\n            ;", "foreach (var y in a)", DisplayName = "Foreach")]
-    [DataRow("        lock (o)\n            ;", "lock (o)", DisplayName = "Lock")]
-    [DataRow("    L:\n        ;", "L:", DisplayName = "Label")]
-    public void SemicolonOfAnEmbeddedEmptyStatementKeepsItsLine(string statement, string front)
+    [DataRow("while (x > 0)", DisplayName = "While")]
+    [DataRow("for (;;)", DisplayName = "For")]
+    [DataRow("foreach (var y in a)", DisplayName = "Foreach")]
+    [DataRow("lock (o)", DisplayName = "Lock")]
+    public void SemicolonOfAnEmbeddedEmptyStatementKeepsItsLine(string header)
     {
-        AssertLineBreakIsKept(WrapInMethod(statement), front, ";");
+        AssertRuleResult(WrapInMethod($"        {header}\n            ;"), WrapInMethod($"        {header}\n        {{\n            ;\n        }}"));
+    }
+
+    /// <summary>
+    /// Verifies the other side: the <c>;</c> of an empty statement behind a label is the whole statement and keeps its line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-051")]
+    public void SemicolonOfALabeledEmptyStatementKeepsItsLine()
+    {
+        AssertLineBreakIsKept(WrapInMethod("    L:\n        ;"), "L:", ";");
     }
 
     /// <summary>

@@ -218,6 +218,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5116.md](analyzer/RH5116.md) | RH5116 | `RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer`, `RH5116NullForgivingOperatorMustStayOnExpressionLineCodeFixProvider` |
 | [analyzer/RH5117.md](analyzer/RH5117.md) | RH5117 | `RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesAnalyzer`, `RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesCodeFixProvider` |
 | [analyzer/RH5118.md](analyzer/RH5118.md) | RH5118 | `RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer`, `RH5118ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider` |
+| [analyzer/RH5119.md](analyzer/RH5119.md) | RH5119 | `RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesAnalyzer`, `RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCodeFixProvider` |
 | [analyzer/RH5201.md](analyzer/RH5201.md) | RH5201 | `RH5201MethodChainsShouldBeAlignedAnalyzer`, `RH5201MethodChainsShouldBeAlignedCodeFixProvider` |
 | [analyzer/RH5202.md](analyzer/RH5202.md) | RH5202 | `RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer`, `RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider` |
 | [analyzer/RH5203.md](analyzer/RH5203.md) | RH5203 | `RH5203MultiLineArgumentsShouldBeAlignedAnalyzer`, `RH5203MultiLineArgumentsShouldBeAlignedCodeFixProvider` |

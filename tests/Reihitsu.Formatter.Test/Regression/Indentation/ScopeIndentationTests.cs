@@ -239,7 +239,7 @@ public class ScopeIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: an unbraced loop body is indented one level deeper than its owner
+    /// Verifies the spec example: a loop body that a directive keeps unbraced is indented one level deeper than its owner
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-004")]
@@ -251,7 +251,9 @@ public class ScopeIndentationTests : FormatterTestsBase
                                  void M(int x)
                                  {
                                      while (x < 10)
+                             #pragma warning disable CS0618
                                      x++;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -261,7 +263,9 @@ public class ScopeIndentationTests : FormatterTestsBase
                                     void M(int x)
                                     {
                                         while (x < 10)
+                                #pragma warning disable CS0618
                                             x++;
+                                #pragma warning restore CS0618
                                     }
                                 }
                                 """;
@@ -270,7 +274,7 @@ public class ScopeIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the unbraced body of a do statement is indented one level deeper than the do keyword
+    /// Verifies that the body of a do statement that a directive keeps unbraced is indented one level deeper than the do keyword
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-004")]
@@ -282,7 +286,9 @@ public class ScopeIndentationTests : FormatterTestsBase
                                  void M(int x)
                                  {
                                      do
+                             #pragma warning disable CS0618
                                      x++;
+                             #pragma warning restore CS0618
                                      while (x < 10);
                                  }
                              }
@@ -293,7 +299,9 @@ public class ScopeIndentationTests : FormatterTestsBase
                                     void M(int x)
                                     {
                                         do
+                                #pragma warning disable CS0618
                                             x++;
+                                #pragma warning restore CS0618
                                         while (x < 10);
                                     }
                                 }

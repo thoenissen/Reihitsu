@@ -3311,7 +3311,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>while</c> statement stays indented one level
+    /// Verifies that the body of a <c>while</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>while</c> statement itself, rather than being de-indented to its column
     /// </summary>
     [TestMethod]
@@ -3327,7 +3327,9 @@ public class IndentationTests : FormatterTestsBase
                                      int count = 0;
 
                                      while (x)
+                             #pragma warning disable CS0618
                                          count++;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3337,7 +3339,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>for</c> statement stays indented one level
+    /// Verifies that the body of a <c>for</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>for</c> statement itself
     /// </summary>
     [TestMethod]
@@ -3351,7 +3353,9 @@ public class IndentationTests : FormatterTestsBase
                                  void M()
                                  {
                                      for (var i = 0; i < 10; i++)
+                             #pragma warning disable CS0618
                                          System.Console.WriteLine(i);
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3361,7 +3365,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>foreach</c> statement stays indented one level
+    /// Verifies that the body of a <c>foreach</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>foreach</c> statement itself
     /// </summary>
     [TestMethod]
@@ -3375,7 +3379,9 @@ public class IndentationTests : FormatterTestsBase
                                  void M(int[] values)
                                  {
                                      foreach (var value in values)
+                             #pragma warning disable CS0618
                                          System.Console.WriteLine(value);
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3385,7 +3391,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>using</c> statement stays indented one level
+    /// Verifies that the body of a <c>using</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>using</c> statement itself
     /// </summary>
     [TestMethod]
@@ -3399,7 +3405,9 @@ public class IndentationTests : FormatterTestsBase
                                  void M()
                                  {
                                      using (var stream = new System.IO.MemoryStream())
+                             #pragma warning disable CS0618
                                          stream.Flush();
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3409,7 +3417,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>lock</c> statement stays indented one level
+    /// Verifies that the body of a <c>lock</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>lock</c> statement itself
     /// </summary>
     [TestMethod]
@@ -3425,7 +3433,9 @@ public class IndentationTests : FormatterTestsBase
                                      object sync = new object();
 
                                      lock (sync)
+                             #pragma warning disable CS0618
                                          System.Console.WriteLine();
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3435,7 +3445,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the embedded (unbraced) body of a <c>fixed</c> statement stays indented one level
+    /// Verifies that the body of a <c>fixed</c> statement that a directive keeps unbraced stays indented one level
     /// deeper than the <c>fixed</c> statement itself
     /// </summary>
     [TestMethod]
@@ -3449,7 +3459,9 @@ public class IndentationTests : FormatterTestsBase
                                  unsafe void M(byte[] buffer)
                                  {
                                      fixed (byte* pointer = buffer)
+                             #pragma warning disable CS0618
                                          *pointer = 1;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3459,7 +3471,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an embedded <c>while</c> body wrongly de-indented to the <c>while</c> statement's own
+    /// Verifies that a <c>while</c> body that a directive keeps unbraced and that is wrongly de-indented to the <c>while</c> statement's own
     /// column is corrected back to one level deeper
     /// </summary>
     [TestMethod]
@@ -3475,7 +3487,9 @@ public class IndentationTests : FormatterTestsBase
                                      int count = 0;
 
                                      while (x)
+                             #pragma warning disable CS0618
                                      count++;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3488,7 +3502,9 @@ public class IndentationTests : FormatterTestsBase
                                         int count = 0;
 
                                         while (x)
+                                #pragma warning disable CS0618
                                             count++;
+                                #pragma warning restore CS0618
                                     }
                                 }
                                 """;
@@ -3498,7 +3514,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an embedded <c>fixed</c> body wrongly de-indented to the <c>fixed</c> statement's own
+    /// Verifies that a <c>fixed</c> body that a directive keeps unbraced and that is wrongly de-indented to the <c>fixed</c> statement's own
     /// column is corrected back to one level deeper
     /// </summary>
     [TestMethod]
@@ -3512,7 +3528,9 @@ public class IndentationTests : FormatterTestsBase
                                  unsafe void M(byte[] buffer)
                                  {
                                      fixed (byte* pointer = buffer)
+                             #pragma warning disable CS0618
                                      *pointer = 1;
+                             #pragma warning restore CS0618
                                  }
                              }
                              """;
@@ -3523,7 +3541,9 @@ public class IndentationTests : FormatterTestsBase
                                     unsafe void M(byte[] buffer)
                                     {
                                         fixed (byte* pointer = buffer)
+                                #pragma warning disable CS0618
                                             *pointer = 1;
+                                #pragma warning restore CS0618
                                     }
                                 }
                                 """;
@@ -3533,7 +3553,7 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that nested embedded (unbraced) <c>while</c> bodies accumulate one indentation level per
+    /// Verifies that nested unbraced <c>while</c> bodies accumulate one indentation level per
     /// nesting level instead of collapsing to a single level
     /// </summary>
     [TestMethod]
@@ -3547,8 +3567,11 @@ public class IndentationTests : FormatterTestsBase
                              void M(bool a, bool b)
                              {
                              while (a)
+                             #pragma warning disable CS0618
                              while (b)
+                             #pragma warning disable CS0618
                              System.Console.WriteLine();
+                             #pragma warning restore CS0618
                              }
                              }
                              """;
@@ -3559,8 +3582,11 @@ public class IndentationTests : FormatterTestsBase
                                     void M(bool a, bool b)
                                     {
                                         while (a)
+                                #pragma warning disable CS0618
                                             while (b)
+                                #pragma warning disable CS0618
                                                 System.Console.WriteLine();
+                                #pragma warning restore CS0618
                                     }
                                 }
                                 """;

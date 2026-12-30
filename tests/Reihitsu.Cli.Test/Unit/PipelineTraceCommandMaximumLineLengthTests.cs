@@ -137,12 +137,14 @@ public sealed class PipelineTraceCommandMaximumLineLengthTests
     private async Task<(int ExitCode, string Output, string Error)> RunAsync(string[] arguments)
     {
         using (var output = new StringWriter())
+        {
             using (var error = new StringWriter())
             {
                 var exitCode = await PipelineTraceCommand.ExecuteAsync(arguments, output, error, TestContext.CancellationToken);
 
                 return (exitCode, output.ToString(), error.ToString());
             }
+        }
     }
 
     #endregion // Methods

@@ -317,6 +317,7 @@ public class CliMaxLineLengthEndToEndTests
     public async Task EachFileIsWrappedAtTheLengthOfItsNearestConfigurationFile(string arguments, string wrappedFiles)
     {
         using (var workDir = new TemporaryDirectoryFixture())
+        {
             using (var otherDir = new TemporaryDirectoryFixture())
             {
                 var source = CreateSourceWithCallLine(110);
@@ -348,6 +349,7 @@ public class CliMaxLineLengthEndToEndTests
                                     $"The file {Path.GetFileName(file)}.");
                 }
             }
+        }
     }
 
     /// <summary>

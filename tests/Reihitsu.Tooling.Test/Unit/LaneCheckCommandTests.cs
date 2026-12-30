@@ -798,13 +798,17 @@ public sealed class LaneCheckCommandTests
     private static (int ExitCode, string Output, string Error) Run(string changes, params string[] args)
     {
         using (var input = new StringReader(changes))
+        {
             using (var output = new StringWriter())
+            {
                 using (var error = new StringWriter())
                 {
                     var exitCode = LaneCheckCommand.Execute(args, input, output, error);
 
                     return (exitCode, output.ToString(), error.ToString());
                 }
+            }
+        }
     }
 
     #endregion // Methods

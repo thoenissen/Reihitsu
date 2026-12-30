@@ -797,16 +797,16 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix, which formats the misaligned lambda, lays out an unbraced embedded statement in the lambda's block as
-    /// whole-document formatting does: the loop's body starts its own line, one level deeper than the loop
+    /// Verifies that the fix, which formats the misaligned lambda, braces the unbraced body of a loop in the lambda's block as
+    /// whole-document formatting does
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-BREAK-073")]
-    public async Task VerifyFixMovesTheEmbeddedStatementOfALoopInTheLambdaBlockOntoItsOwnLine(string endOfLine)
+    [Requirement("FMT-STRUCT-001")]
+    public async Task VerifyFixBracesTheBodyOfALoopInTheLambdaBlock(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -832,7 +832,9 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                          Action f = () =>
                                                     {
                                                         while (a)
+                                                        {
                                                             a = false;
+                                                        }
                                                     };
                                      }
                                  }
