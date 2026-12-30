@@ -57,5 +57,5 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 
 ## State
 
-- Last step: `origin/main` 801420c merged, cleaner twice clean (07, 08). Next: spec checker (09), auditor (10, full audit), validator (11).
+- Last step: spec checker, consistent (09). No output question is open. Next: auditor (10, full audit), validator (11).
 - Audited SHA: none. Open worklist: none. At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`.
