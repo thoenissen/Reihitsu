@@ -2657,42 +2657,6 @@ class C␍
 
 The fix changes the whole `if` statement. The two line breaks inside the disabled text stay LF; the one behind `#endif` and the one behind `M(a, b);` are line breaks of the code and become CRLF. The same holds with the two line endings exchanged. The RH4106 fix leaves an LF line break behind `return 0;` in the `#if NEVER` example of SHARED-FIX-003 as it is too, in a document whose other line breaks are CRLF.
 
-Example — disabled text inside code a fix moves without laying it out, for RH5406, in a build that does not define `NEVER`. In a document whose line breaks are CRLF, except the one behind `a &&`, which is LF,
-
-```csharp
-class C
-{
-    void M(bool a, bool b)
-    {
-        if (a)
-            {|RH5406:M(a,
-#if NEVER
-              a &&
-#endif
-              b);|}
-    }
-}
-```
-
-is reported, and no code fix is offered. With every line break CRLF, the fix is offered:
-
-```csharp
-class C
-{
-    void M(bool a, bool b)
-    {
-        if (a)
-        {
-            M(a,
-#if NEVER
-              a &&
-#endif
-              b);
-        }
-    }
-}
-```
-
 Example — a moved field holds a line break other than the detected one, for RH7109. In a document whose line breaks are CRLF, except the line break behind `=`, which is LF,
 
 ```csharp
