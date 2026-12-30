@@ -9,7 +9,6 @@ using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
-using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -148,7 +147,7 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
 
         while (statement != null)
         {
-            if (ContainsConditionalDirective(statement, statement.FullSpan))
+            if (BlockWrapTriviaUtilities.ContainsConditionalDirective(statement, statement.FullSpan))
             {
                 return true;
             }
@@ -178,34 +177,6 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Determines whether a conditional directive stands in a span of a node. A node without any directive is not searched
-    /// </summary>
-    /// <param name="node">The node of the original tree</param>
-    /// <param name="span">The span of the node to search</param>
-    /// <returns><see langword="true"/> if the span holds a conditional directive; otherwise, <see langword="false"/></returns>
-    private static bool ContainsConditionalDirective(SyntaxNode node, TextSpan span)
-    {
-        return node.ContainsDirectives
-               && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(node, span);
-    }
-
-    /// <summary>
-    /// Determines whether a body ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a
-    /// <c>try</c>, which is the body or lies in it and ends with the body's last token (FMT-STRUCT-003)
-    /// </summary>
-    /// <param name="body">The body of the original tree</param>
-    /// <returns><see langword="true"/> if the body ends in such a statement; otherwise, <see langword="false"/></returns>
-    private static bool EndsInContinuableStatement(StatementSyntax body)
-    {
-        // Every node between the last token and the body ends with that token
-        return body.GetLastToken()
-                   .Parent
-                   .AncestorsAndSelf()
-                   .TakeWhile(node => node != body.Parent)
-                   .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
-    }
-
-    /// <summary>
     /// Determines whether the body of a statement or an <c>else</c> gets braces. A block needs none, and the <c>if</c> of an
     /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
@@ -224,27 +195,13 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
                && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && ContainsConditionalDirective(statement.Parent,
-                                               TextSpan.FromBounds(statement.Parent.GetFirstToken().Span.End, statement.Span.End)) == false
-               && (IsFollowedByIfDirective(statement) == false || EndsInContinuableStatement(statement) == false)
+               && BlockWrapTriviaUtilities.ContainsConditionalDirective(statement.Parent,
+                                                                        TextSpan.FromBounds(statement.Parent.GetFirstToken().Span.End,
+                                                                                            statement.Span.End)) == false
+               && BlockWrapTriviaUtilities.CanBeContinuedBehindIfDirective(statement, _context.IsRootFollowedByIfDirective) == false
                && (statement is not EmptyStatementSyntax
                    || statement.Parent is not WhileStatementSyntax whileStatement
                    || CanBeFooterOfDo(whileStatement) == false);
-    }
-
-    /// <summary>
-    /// Determines whether an <c>#if</c> stands directly behind a body. Where the tree's root ends with the body, the fact about
-    /// its document decides
-    /// </summary>
-    /// <param name="body">The body of the original tree</param>
-    /// <returns><see langword="true"/> if an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
-    private bool IsFollowedByIfDirective(StatementSyntax body)
-    {
-        var nextToken = body.GetLastToken().GetNextToken(includeZeroWidth: true);
-
-        return nextToken.IsKind(SyntaxKind.None)
-                   ? _context.IsRootFollowedByIfDirective
-                   : ReihitsuFormatterHelpers.StartsConditionalGroup(nextToken);
     }
 
     /// <summary>

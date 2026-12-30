@@ -1,7 +1,10 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
@@ -9,7 +12,9 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// Carries the comment trivia of code that a phase wraps in new braces across those braces (FMT-PIPE-013). The comments
 /// keep the layout the author gave them: the whitespace in front of and between them, the blank lines between them, and a
 /// comment written in front of the code on the code's line. Each caller passes the separators its stage of the pipeline
-/// needs, because the structural transforms run before the line-break phase and the switch-case brace phase runs after it
+/// needs, because the structural transforms run before the line-break phase and the switch-case brace phase runs after it.
+/// It also holds the checks both phases make for a conditional directive that keeps code unbraced, because another build has
+/// other code there
 /// </summary>
 internal static class BlockWrapTriviaUtilities
 {
@@ -77,6 +82,44 @@ internal static class BlockWrapTriviaUtilities
                || SyntaxTriviaUtilities.EndsOnClosingLineOfComment(trailingTrivia)
                    ? trailingTrivia.Add(lineBreak)
                    : trailingTrivia;
+    }
+
+    /// <summary>
+    /// Determines whether code of another build can continue a statement, because the statement ends in an <c>if</c> without
+    /// <c>else</c> or in a <c>try</c>, and an <c>#if</c> stands directly behind it. It ends in such a statement when that
+    /// statement is the statement itself or lies in it and ends with its last token. A closing brace behind the statement would
+    /// cut off the <c>else</c>, <c>catch</c>, or <c>finally</c> that the group can hold; what it holds is not read
+    /// (FMT-STRUCT-003, FMT-SWITCH-010)
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands behind the root of the tree in its document, which decides where the root ends with the statement</param>
+    /// <returns><see langword="true"/> if code behind the <c>#if</c> can continue the statement; otherwise, <see langword="false"/></returns>
+    public static bool CanBeContinuedBehindIfDirective(StatementSyntax statement, bool isRootFollowedByIfDirective)
+    {
+        var lastToken = statement.GetLastToken();
+        var nextToken = lastToken.GetNextToken(includeZeroWidth: true);
+        var isFollowedByIfDirective = nextToken.IsKind(SyntaxKind.None)
+                                          ? isRootFollowedByIfDirective
+                                          : ReihitsuFormatterHelpers.StartsConditionalGroup(nextToken);
+
+        // Every node between the last token and the statement ends with that token
+        return isFollowedByIfDirective
+               && lastToken.Parent
+                           .AncestorsAndSelf()
+                           .TakeWhile(node => node != statement.Parent)
+                           .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
+    }
+
+    /// <summary>
+    /// Determines whether a conditional directive stands in a span of a node. A node without any directive is not searched
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <param name="span">The span of the node to search</param>
+    /// <returns><see langword="true"/> if the span holds a conditional directive; otherwise, <see langword="false"/></returns>
+    public static bool ContainsConditionalDirective(SyntaxNode node, TextSpan span)
+    {
+        return node.ContainsDirectives
+               && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(node, span);
     }
 
     #endregion // Methods

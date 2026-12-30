@@ -3,6 +3,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -491,6 +492,30 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
+    /// Determines whether a conditional directive stands between the braces of a switch
+    /// </summary>
+    /// <param name="node">The switch statement to check</param>
+    /// <returns><see langword="true"/> if such a directive stands there; otherwise, <see langword="false"/></returns>
+    private static bool HasConditionalDirectiveBetweenBraces(SwitchStatementSyntax node)
+    {
+        return BlockWrapTriviaUtilities.ContainsConditionalDirective(node,
+                                                                     TextSpan.FromBounds(node.OpenBraceToken.Span.End,
+                                                                                         node.CloseBraceToken.SpanStart));
+    }
+
+    /// <summary>
+    /// Determines whether a switch section declares a local directly or owns a labeled statement directly. C# scopes both
+    /// to the whole switch block, so a block around the section would hide them from the rest of the switch
+    /// </summary>
+    /// <param name="section">The switch section to inspect</param>
+    /// <returns><see langword="true"/> if the section declares such a name; otherwise, <see langword="false"/></returns>
+    private static bool DeclaresLocalOrLabel(SwitchSectionSyntax section)
+    {
+        return section.Statements.Any(static statement => statement is LabeledStatementSyntax)
+               || GetDirectlyDeclaredLocalNames(section).Any();
+    }
+
+    /// <summary>
     /// Determines whether any section in the switch that has a body spans multiple lines. A fall-through section and a
     /// section whose only statements are <see langword="break"/> statements never make the switch multi-line, whatever
     /// their labels span (FMT-SWITCH-004, FMT-SWITCH-006)
@@ -582,14 +607,40 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
+    /// Determines whether a directive keeps a switch section unbraced (FMT-SWITCH-010). A directive or disabled text in the
+    /// trivia that is carried across the new braces would be dropped or moved. A conditional directive marks a place where
+    /// another build has other code, so the section also stays unbraced where the braces could change that build: with such
+    /// a directive inside the section, in front of an <c>#if</c> when the section ends in a statement that code there can
+    /// continue, and with one anywhere in the switch when the section declares a local or a label. What a conditional group
+    /// contains is not read
+    /// </summary>
+    /// <param name="section">The switch section, as part of its switch statement; it has at least one statement</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
+    /// <returns><see langword="true"/> if a directive keeps the section unbraced; otherwise, <see langword="false"/></returns>
+    private bool CanDirectiveBreakBraces(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
+    {
+        if (SectionCarriesDirectives(section))
+        {
+            return true;
+        }
+
+        // The other conditions read conditional directives between the braces of the switch only
+        return hasConditionalDirectiveInSwitch
+               && (BlockWrapTriviaUtilities.ContainsConditionalDirective(section, section.Span)
+                   || BlockWrapTriviaUtilities.CanBeContinuedBehindIfDirective(section.Statements.Last(), _context.IsRootFollowedByIfDirective)
+                   || DeclaresLocalOrLabel(section));
+    }
+
+    /// <summary>
     /// Adds braces around the non-terminal statements of a switch section.
-    /// If braces already exist, the section is returned as-is. The section's last line is ended by the section itself,
-    /// unless the token behind it already starts its line through line breaks in its leading trivia
+    /// If braces already exist, or a directive keeps the section unbraced, the section is returned as-is. The section's last
+    /// line is ended by the section itself, unless the token behind it already starts its line through line breaks in its leading trivia
     /// (<see cref="IsLastLineEndedByFollowingToken"/>); the gap behind the section then keeps exactly those line breaks
     /// </summary>
     /// <param name="section">The switch section</param>
-    /// <returns>The section with braces added</returns>
-    private SwitchSectionSyntax AddBraces(SwitchSectionSyntax section)
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
+    /// <returns>The section with braces added, or the section as written</returns>
+    private SwitchSectionSyntax AddBraces(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
     {
         var statements = section.Statements;
 
@@ -599,11 +650,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             return section;
         }
 
-        // Adding braces carries the comment trivia of the label, first statement, last statement, and trailing
-        // break across the new braces; BlockWrapTriviaUtilities owns what that carry keeps and drops. A
-        // preprocessor directive or disabled text in that trivia would either be discarded or end up on a line
-        // it does not own, silently changing conditional compilation, so leave a directive-bearing section unbraced.
-        if (SectionCarriesDirectives(section))
+        if (CanDirectiveBreakBraces(section, hasConditionalDirectiveInSwitch))
         {
             return section;
         }
@@ -681,14 +728,15 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     /// to every section that has a body
     /// </summary>
     /// <param name="sections">The original switch sections</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
     /// <returns>The rewritten sections</returns>
-    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections)
+    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections, bool hasConditionalDirectiveInSwitch)
     {
         var newSections = new List<SwitchSectionSyntax>(sections.Count);
 
         foreach (var section in sections)
         {
-            newSections.Add(BuildSection(section));
+            newSections.Add(BuildSection(section, hasConditionalDirectiveInSwitch));
         }
 
         return newSections;
@@ -697,18 +745,19 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     /// <summary>
     /// Builds the rewritten form of a single switch section of a switch that has a multi-line section:
     /// a fall-through or <c>break</c>-only section stays as written, every other section is braced by <c>AddBraces</c>,
-    /// which keeps an existing block and a directive-bearing section as written
+    /// which keeps an existing block and a section whose braces a directive could break as written
     /// </summary>
     /// <param name="section">The original switch section</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
     /// <returns>The rewritten section</returns>
-    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section)
+    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
     {
         if (IsFallThroughSection(section))
         {
             return section;
         }
 
-        return IsEmptySection(section) ? section : AddBraces(section);
+        return IsEmptySection(section) ? section : AddBraces(section, hasConditionalDirectiveInSwitch);
     }
 
     #endregion // Methods
@@ -755,7 +804,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             return node;
         }
 
-        var newSections = BuildSections(sections);
+        var newSections = BuildSections(sections, HasConditionalDirectiveBetweenBraces(node));
 
         return node.WithSections(SyntaxFactory.List(newSections));
     }
