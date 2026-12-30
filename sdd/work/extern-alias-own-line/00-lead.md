@@ -34,4 +34,4 @@ None yet.
 
 ## Next step
 
-Spec author: amendment for batch 2 and `Status: Accepted` (`04-spec-author.md`). Then the test implementer.
+Test implementer (`05-test-implementer.md`), then the implementer. If the merge falls into January, the change doc moves to `sdd/changes/2027-01/`.
