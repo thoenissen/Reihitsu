@@ -64,4 +64,4 @@ Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty sta
 
 ## State
 
-Last step finished: audit passed with one text finding (13-auditor.md), audited SHA 906f4738b416cd7d36207ce23f36b54e73c32e69; re-check of the repair consistent (12). Running: fresh spec author for the text finding (14-spec-author.md), to be proven with verify-text-only.sh against the audited SHA. Next: validator (15), issue manager only if a candidate is marked issue (none is), publish.
+Last step finished: audit passed (audited SHA 906f4738b416cd7d36207ce23f36b54e73c32e69), its text finding corrected (d2321070c) and proven text-only. Running: validator (15-validator.md). Next: publish (note, register, delete the folder, trigger commit, PR text).
