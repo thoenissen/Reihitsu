@@ -2,7 +2,7 @@
 
 Rule [RH2009](rules/RH2009.md) reports a method whose body is harder to follow than its limit allows. It measures how hard a body is to follow as its *cognitive complexity*: a score that adds points for every break in the straight flow of the code, and more points the deeper that break is nested. This page explains how the score is computed, construct by construct, with examples.
 
-To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code. The Playground knows the types of .NET, but not those of your other files or packages, so a total can differ from the one RH2009 computes in your project. It usually says so when your code uses a name it does not know and holds a `&`, `|`, `^`, or a call of a method by its own name that it cannot resolve, sometimes also when the total is the same in the end. It says nothing about a `&` with a number or a call on `base`, for example, because these cannot change the total. It takes operators that look like enum flags, such as `Kind.A | Kind.B`, for enum flags and says nothing about them, even if the values are `bool` in your project.
+To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code. The totals are the ones RH2009 computes in your project, also when the code uses types from other files or packages. The Playground does not know your project's settings, though: it leaves out code behind an `#if` whose symbol only your project defines, and it always compares with the default limit of 15.
 
 ## What is scored
 
@@ -69,10 +69,10 @@ class Nesting
 | `switch` statement, `switch` expression | 1 for the whole switch | yes | its sections or arms, with their case labels, patterns, and `when` clauses |
 | `for`, `foreach`, `await foreach`, `while`, `do` | 1 | yes | its body |
 | `catch` | 1 | yes | its block, not its `when` filter |
-| a sequence of logical operators: `&&`, `\|\|`, and `&`, `\|`, `^` on `bool` or `bool?` | 1 per sequence | no | — |
+| a sequence of logical operators: `&&`, `\|\|` | 1 per sequence | no | — |
 | a sequence of `and` / `or` in an `is` pattern | 1 per sequence | no | — |
 | `goto`, `goto case`, `goto default` | 1 | no | — |
-| a method that calls itself | 1, once | no | — |
+| a method that calls its own name, without a receiver or with `this.` | 1, once | no | — |
 | lambda, anonymous method (`delegate { … }`) | 0 | — | its body |
 | local function | 0 — scored on its own | — | — |
 | `try`, `finally`, `using`, `lock`, `fixed`, `checked`, `unchecked`, `unsafe`, a plain block | 0 | — | nothing |
@@ -81,7 +81,7 @@ class Nesting
 | case labels, `default`, `when` clauses, `catch` filters | 0 themselves; the operators in them count | — | — |
 | `and` / `or` in a case label or a switch arm | 0 | — | — |
 | `not`, and a pattern without `and` or `or` | 0 | — | — |
-| `&`, `\|`, `^` on numbers and enums | 0 | — | — |
+| `&`, `\|`, `^` | 0 | — | — |
 | `&=`, `\|=`, `^=` | 0 | — | — |
 | query clauses (`from`, `where`, `select`, …) | 0 | — | nothing |
 | `#if`, `#elif`, `#else`, `#endif` | 0 | — | nothing |
@@ -130,9 +130,9 @@ class Chains
 
 ## Logical operators
 
-A sequence of like logical operators adds 1. In one condition, the first operator adds 1, and every operator that differs from the one before it adds 1 more. Parentheses do not end a sequence; a `!` in front of a parenthesized condition does, and so does any other expression between the operators — a call, a comparison, a `?:`, a `??`.
+A sequence of like logical operators adds 1. In one condition, the first operator adds 1, and every operator that differs from the one before it adds 1 more. Parentheses do not end a sequence; a `!` in front of a parenthesized condition does, and so does any other expression between the operators — a call, a comparison, a `?:`, a `??`, a `&`.
 
-`&`, `|`, and `^` count like `&&` and `||` when they combine `bool` values (also `bool?`). On numbers and enums they are bit operations and add nothing. A compound assignment such as `ok &= valid` adds nothing.
+`&`, `|`, and `^` add nothing, on `bool` values as on numbers and enums: they mostly test and combine flags. A compound assignment such as `ok &= valid` adds nothing either.
 
 ```csharp
 class Conditions
@@ -145,9 +145,9 @@ class Conditions
         var y = _a && _b || _c;              // +2: && then ||
         var z = _a && (_b || _c) && _d;      // +3: &&, ||, then && again
         var u = !(_a && _b) && _c;           // +2: the ! starts a new sequence
-        var v = _a & _b | _c ^ _d;           // +3: &, |, then ^ on bool
-        var w = (flags & 4) != 0 && _a;      // +1: & on a number adds nothing
-    }                                        // total 12, but nothing is nested
+        var v = _a & _b | _c ^ _d;           // +0: &, |, and ^ add nothing
+        var w = (flags & 4) != 0 && _a;      // +1 for &&
+    }                                        // total 9, but nothing is nested
 }
 ```
 
@@ -322,7 +322,7 @@ class LocalFunctions
 
 ## Recursion
 
-A method or local function that calls itself adds 1, once, however many calls of itself it holds. Every call of the method itself counts, on any instance: `M(…)`, `this.M(…)`, `C.M(…)`, and a call on another object of the same type, such as `Left.Depth()` in a tree node. A call of another overload, a call through a method group or a delegate, and a cycle through several methods (`A` calls `B`, `B` calls `A`) add nothing, and so do a constructor that creates an instance of its own type with `new`, an accessor that uses its own property or indexer, and an operator that uses itself.
+A method or local function that calls its own name adds 1, once, however many such calls it holds. A call counts when it has no receiver, `M(…)`, or the receiver `this`, `this.M(…)`. Only the name matters, so a call of another overload counts too. A call on anything else adds nothing: on another object, such as `Left.Depth()` in a tree node, on a type (`C.M(…)`), or on `base`. A method that implements an interface explicitly (`int IOrders.Find(int id)`) adds nothing for calls of `Find`, which can never reach it. A use of the method as a method group and a cycle through several methods (`A` calls `B`, `B` calls `A`) add nothing, and so do a constructor that creates an instance of its own type with `new`, an accessor that uses its own property or indexer, and an operator that uses itself.
 
 ```csharp
 class Recursion
@@ -354,8 +354,8 @@ class Node
             return 1;
         }
 
-        return 1 + System.Math.Max(Left.Depth(), Right.Depth());   // +1, once for both calls
-    }                                                        // total 3
+        return 1 + System.Math.Max(Left.Depth(), Right.Depth());   // +0: calls on other objects
+    }                                                        // total 2
 }
 ```
 
@@ -557,7 +557,7 @@ class Worked3
             return "age";
         }
 
-        if (age < 18 & country == "US")                               // +1, +1 for & on bool
+        if (age < 18 && country == "US")                              // +1, +1 for &&
         {
             return "minor";
         }
