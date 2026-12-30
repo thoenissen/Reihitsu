@@ -717,7 +717,9 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\r\n", DisplayName = "Ordering that formatting would break first, CRLF")]
     [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\n", DisplayName = "Ordering that formatting would break last, LF")]
     [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\r\n", DisplayName = "Ordering that formatting would break last, CRLF")]
-    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWhoseFirstOrLastOrderingFormattingWouldBreak(string orderings, string expected, string endOfLine)
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWhoseFirstOrLastOrderingFormattingWouldBreak(string orderings,
+                                                                                                           string expected,
+                                                                                                           string endOfLine)
     {
         await VerifyFixJoinsTheOrderingsInTheHeader(orderings, expected, endOfLine);
     }

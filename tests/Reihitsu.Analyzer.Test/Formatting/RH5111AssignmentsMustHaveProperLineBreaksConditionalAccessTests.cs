@@ -1765,7 +1765,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     [DataRow("v[0/* c */]/* d */", ".B", ".C", DisplayName = "Two missing spaces")]
     [DataRow("a[0,/* c */1]", ".B", ".C", DisplayName = "Behind a comma of the receiver")]
     [DataRow("(a/* c */+ a)", ".B", ".C", DisplayName = "In front of an operator of the receiver")]
-    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCodeInsideTheReceiver(string receiver, string link, string wrappedLink)
+    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCodeInsideTheReceiver(string receiver,
+                                                                                                                string link,
+                                                                                                                string wrappedLink)
     {
         await VerifyFixAlignsAWrappedMemberUnderTheAnchor(receiver, link, wrappedLink);
     }

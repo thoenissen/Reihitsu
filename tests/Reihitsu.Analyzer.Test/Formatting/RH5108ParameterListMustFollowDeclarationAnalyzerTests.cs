@@ -790,7 +790,8 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     [DataRow(",\n        /// c\n        int b)", DocumentationMode.Diagnose, DisplayName = "Single-line, own line, Diagnose")]
     [DataRow(",\n        /// c\n        int b)", DocumentationMode.None, DisplayName = "Single-line, own line, None")]
     [Requirement("RH5108-004")]
-    public async Task SingleLineDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail, DocumentationMode documentationMode)
+    public async Task SingleLineDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail,
+                                                                                                     DocumentationMode documentationMode)
     {
         await VerifyListWithholdsTheFix(listTail, documentationMode);
     }
@@ -810,7 +811,8 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     [DataRow(",\n        /** c */\n        int b)", DocumentationMode.Diagnose, DisplayName = "Delimited, own line, Diagnose")]
     [DataRow(",\n        /** c */\n        int b)", DocumentationMode.None, DisplayName = "Delimited, own line, None")]
     [Requirement("RH5108-004")]
-    public async Task DelimitedDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail, DocumentationMode documentationMode)
+    public async Task DelimitedDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string listTail,
+                                                                                                    DocumentationMode documentationMode)
     {
         await VerifyListWithholdsTheFix(listTail, documentationMode);
     }

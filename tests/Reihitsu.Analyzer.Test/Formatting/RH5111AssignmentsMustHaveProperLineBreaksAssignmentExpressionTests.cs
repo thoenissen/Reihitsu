@@ -445,7 +445,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("lock ({0}) { }", "o", "??=", "other", DisplayName = "Expression of a lock statement")]
     [DataRow("using ({0}) { }", "d", "??=", "stream", DisplayName = "Expression of a using statement")]
     [DataRow("try { } catch (Exception) when ({0}) { }", "f", "|=", "true", DisplayName = "Filter of a catch clause")]
-    public async Task AssignmentInTheHeaderOfAnotherStatementIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInTheHeaderOfAnotherStatementIsReportedAndJoined(string position,
+                                                                                 string target,
+                                                                                 string compoundOperator,
+                                                                                 string value)
     {
         await VerifyPosition(InMethod(position), target, "=", value);
         await VerifyPosition(InMethod(position), target, compoundOperator, value);
@@ -468,7 +471,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("Func<int> g = () => {0};", "x", "+=", "1", DisplayName = "Arrow body of a lambda")]
     [DataRow("Action g = () => { {0}; };", "x", "+=", "1", DisplayName = "Block of a lambda")]
     [DataRow("Action g = delegate { {0}; };", "x", "+=", "1", DisplayName = "Block of an anonymous method")]
-    public async Task AssignmentInTheBodyOfAFunctionInAStatementIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInTheBodyOfAFunctionInAStatementIsReportedAndJoined(string position,
+                                                                                    string target,
+                                                                                    string compoundOperator,
+                                                                                    string value)
     {
         await VerifyPosition(InMethod(position), target, "=", value);
         await VerifyPosition(InMethod(position), target, compoundOperator, value);
@@ -548,7 +554,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("var s = new C(1) { P = {0} };", "x", "+=", "1", DisplayName = "Value of a member in an object initializer")]
     [DataRow("var s = new C(1) { [{0}] = 2 };", "x", "+=", "1", DisplayName = "Index in an object initializer")]
     [DataRow("var s = record with { P = {0} };", "x", "+=", "1", DisplayName = "Value of a member in a with expression")]
-    public async Task AssignmentInAnElementASizeOrAnInitializerIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInAnElementASizeOrAnInitializerIsReportedAndJoined(string position,
+                                                                                   string target,
+                                                                                   string compoundOperator,
+                                                                                   string value)
     {
         await VerifyPosition(InMethod(position), target, "=", value);
         await VerifyPosition(InMethod(position), target, compoundOperator, value);
@@ -640,7 +649,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("C() : this({0}) { }", "x", "+=", "1", DisplayName = "Argument of a constructor initializer")]
     [DataRow("int Q() { return {0}; }", "x", "+=", "1", DisplayName = "Return statement")]
     [DataRow("IEnumerable<int> Q() { yield return {0}; }", "x", "+=", "1", DisplayName = "Yield return statement")]
-    public async Task AssignmentInAConstructorInitializerOrAReturnIsReportedAndJoined(string position, string target, string compoundOperator, string value)
+    public async Task AssignmentInAConstructorInitializerOrAReturnIsReportedAndJoined(string position,
+                                                                                      string target,
+                                                                                      string compoundOperator,
+                                                                                      string value)
     {
         await VerifyPosition(InClass(position), target, "=", value);
         await VerifyPosition(InClass(position), target, compoundOperator, value);
