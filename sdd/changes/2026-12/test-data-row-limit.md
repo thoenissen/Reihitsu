@@ -13,7 +13,7 @@ A new Design rule, **RH2010 — Test methods should not exceed the data row limi
 - **Data row** (RH2010-002) — an attribute that applies to the method and whose class is, or derives from, MSTest's `DataRowAttribute`, NUnit's `TestCaseAttribute`, or xUnit's `InlineDataAttribute`. Attributes that name a data source, such as `[DynamicData]`, are not counted (RH2010-003).
 - **Limit** (RH2010-001) — `design.maximumTestMethodDataRows` in `reihitsu.json`, default 10, in every kind of project. A method is reported when it has more rows than the limit. RH0001 validates the setting like the other limits of the section (RH0001-007, RH0001-008).
 - **Methods judged** (RH2010-004) — every method of a type that carries data rows, with or without `[TestMethod]` or `[Theory]`, and nothing but a method declaration.
-- **Diagnostic** (RH2010-005, RH2010-006) — one per method, on its name, with the number of rows, the limit, and the data source attribute of the method's test framework; when rows of several frameworks meet, the first row decides. The rows of both parts of a partial method are added up.
+- **Diagnostic** (RH2010-005, RH2010-006) — one per method, on its name, with the number of rows, the limit, and the data source attribute of the method's test framework; when rows of several frameworks meet, the first row decides. The rows of both parts of a partial method are added up, and those of the part without a body come first.
 
 This repository's own code is not held to the rule in this change: the self-hosting scan exempts RH2010, and `.editorconfig` sets its severity to `none`. Bringing the repository's tests within the limit is a follow-up.
 
@@ -59,6 +59,26 @@ The same method with 10 data rows is not reported, before and after.
 
 Before: RH0001 reports "The reihitsu.json configuration is invalid: Unknown configuration setting 'design.maximumTestMethodDataRows'.". After: the file is valid, and RH2010 reports a method with 4 data rows against the limit of 3. With the value `0`, RH0001 reports "The reihitsu.json configuration is invalid: The 'design.maximumTestMethodDataRows' setting must be a whole number from 1 to 2147483647." and the limit stays 10; a second occurrence of the setting is reported as "The reihitsu.json configuration is invalid: The 'design.maximumTestMethodDataRows' setting appears more than once.".
 
+`reihitsu-format` checks the configuration file by the same rules, so it accepts the setting too. With the file above as `/work/src/reihitsu.json` and `/work/src/A.cs` formatted:
+
+```shell
+reihitsu-format --check src/
+```
+
+Before, on standard error, with exit code 2 and no file checked:
+
+```text
+Error: /work/src/reihitsu.json: Unknown configuration setting 'design.maximumTestMethodDataRows'.
+```
+
+After, on standard output, with exit code 0:
+
+```text
+0 of 1 file(s) need formatting.
+```
+
+An invalid value or a second occurrence of the setting stops the run with exit code 2 and the matching text above, without its prefix "The reihitsu.json configuration is invalid: ". The setting changes nothing about how a file is formatted.
+
 **3. The message names the data source of the test framework.** With `{ "design": { "maximumTestMethodDataRows": 1 } }`; before, no method is reported:
 
 ```csharp
@@ -83,6 +103,15 @@ public void {|RH2010:N|}(int value)
 public void {|RH2010:Mixed|}(int value)
 {
 }
+
+// after: "This test method has 2 data rows, which exceeds the limit of 1. Split the test method, or supply its cases with [TestCaseSource].", because the row of the part without a body comes first
+[Xunit.InlineData(2)]
+public partial void Parts(int value)
+{
+}
+
+[NUnit.Framework.TestCase(1)]
+public partial void {|RH2010:Parts|}(int value);
 ```
 
 **4. Derived attributes and ignored rows count; data sources and other frameworks do not.** With `{ "design": { "maximumTestMethodDataRows": 1 } }`; `SpecialRowAttribute` derives from `DataRowAttribute`, `Arguments` is TUnit's attribute, and before, no method is reported:
@@ -196,17 +225,23 @@ public class C : B
 
 ## Decisions
 
+### The rule's basics
+
+The maintainer decided the rule's title, "Test methods should not exceed the data row limit", its severity Warning, that it is enabled by default and has no code fix, that a method gets one diagnostic on its name, and that the rule gets a rule page and a row in the package's README. All of it follows RH2008 and RH2009.
+
 ### Default limit of 10
 
 The maintainer decided the default of 10, after seeing real tests with 10, 15, and 20 rows: a list within the limit should be easy to survey. A default of 15 or 20 would report fewer methods in existing code — of the 5,348 methods with data rows in this repository's tests, 287 have more than 10, 110 more than 15, and 56 more than 20 — but the default need not fit this repository right away.
 
 ### The setting is `maximumTestMethodDataRows`
 
-The maintainer decided the name. It reads like the existing `maximumTestMethodLines` and says what the rows belong to.
+The maintainer decided the name. It reads like the existing `maximumTestMethodLines` and says what the rows belong to. The maintainer was shown, as a consequence of the setting, that `reihitsu-format` accepts it instead of stopping.
 
 ### The message names the data source of the method's framework
 
 The maintainer decided that the message names `[DynamicData]`, `[TestCaseSource]`, or `[MemberData]`, by the framework of the method's data rows, and that the first data row decides when a method carries rows of several frameworks. `[DynamicData]` does not exist in NUnit or xUnit, so naming it there would send the user to an attribute they cannot use.
+
+For a partial method with rows of two frameworks on its two parts, the maintainer decided that the first data row is the first one of the part without a body, wherever the parts stand. That part is the method's declaration, and the text stays the same when a part moves.
 
 ### What counts, and where
 
@@ -239,6 +274,7 @@ RH2008 and RH2111 tell test code from production code by the project. A data row
 - **A default of 15 or 20** — rejected by the maintainer: a list within the limit should be easy to survey.
 - **The name `maximumDataRows`** — rejected by the maintainer.
 - **`[DynamicData]` in the message for every framework**, as the issue proposed, **or a message without an attribute** — rejected by the maintainer.
+- **The first data row in the text of a partial method decides**, whichever part it stands on — rejected by the maintainer.
 - **Bringing this repository's tests within the limit in this change** — rejected by the maintainer in favor of the exemption and a follow-up.
 - **Extend RH2008 to count attributes** — rejected: RH2008 counts the lines of code of a body, and its message and its limits speak of lines; a list of cases calls for another remedy than a long body.
 - **Count the cases a data source supplies** — rejected: they are known only when the source runs, and moving the cases there is a remedy the rule recommends.
