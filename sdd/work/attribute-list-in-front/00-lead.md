@@ -49,6 +49,7 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
 ## Follow-up candidates
 
 - The formatter leaves a type on the line of an empty top-level statement, against FMT-BREAK-007 (03-skeptic.md) — taken into the run by the maintainer's answer 4 of the second batch; no follow-up.
+- Register work for the note's commit (04-spec-author.md, *Follow-up candidates*): delete `block-behind-empty-statement-on-its-line.md` and the sentence in `block-open-brace-two-owners.md` that points to it; narrow `member-behind-empty-top-level-statement-or-directive.md` to an empty statement behind a directive.
 - `squad/deferred/rh5517-attributed-enum-member-behind-another.md`: its *Output today* becomes stale with this change (02-spec-author.md) — `register`; the lead updates the entry in the note's commit.
 
 ## For the PR review notes
@@ -58,4 +59,4 @@ Second batch (questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.m
 
 ## State
 
-Last step finished: second batch answered. Next: fresh spec author for the amendment (04-spec-author.md), then a fresh skeptic on the formatter part (05-skeptic.md), then the test implementer.
+Last step finished: amendment (04-spec-author.md); its output question on `; ;` waits for the third batch, asked with what the second skeptic pass raises. Running: skeptic on the formatter part (05-skeptic.md). Next: third batch, change doc to Accepted, test implementer.
