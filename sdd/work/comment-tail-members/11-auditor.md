@@ -6,7 +6,7 @@ The prompt held no intended fix, suspected cause, or hoped-for verdict.
 
 ## Scope
 
-Full audit of bdd227b against `origin/main` a28f32e (merge base a28f32e, `git ls-remote` equal). The one later commit, cc4955d, adds `10-spec-checker.md` only. `scripts/lane-check.sh behavior-change`: confirmed. The diff is what handovers 04 to 09 describe: 16 files under `src/Reihitsu.Analyzer.CodeFixes`, 35 test files, 9 spec files, the change doc, and this run's folder.
+Full audit of bdd227b against `origin/main` a28f32e (merge base a28f32e, `git ls-remote` equal). The one later commit, cc4955d, adds `10-spec-checker.md` only. `scripts/lane-check.sh behavior-change`: confirmed. The diff is what handovers 04 to 09 describe: 16 files under `src/Reihitsu.Analyzer.CodeFixes`, 35 test files, 8 files under `sdd/specs`, the change doc, and this run's folder.
 
 Executed besides static tracing (fixtures outside the repository, `scripts/apply-fix.sh`, LF and CRLF, on this tree and on an export of `origin/main`):
 
