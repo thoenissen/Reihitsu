@@ -40,7 +40,7 @@ public static class SyntaxTokenPositionUtilities
     /// <summary>
     /// Determines whether a token is the <c>;</c> that ends an extern alias directive, a using directive, or the head of a
     /// file-scoped namespace, behind which the next extern alias directive, using directive, or file attribute list starts
-    /// a line of its own (FMT-BREAK-064, RH5114-001, SHARED-ATTR-031)
+    /// a line of its own (FMT-BREAK-064, RH5114-001, RH5119-001, SHARED-ATTR-031)
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns><see langword="true"/> if the token ends such an element; otherwise, <see langword="false"/></returns>
