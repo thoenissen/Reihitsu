@@ -36,7 +36,8 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | implementer | The runner's copy of the host reference set stays although the run changes it | Keep the copy; add a sighting to the register entry `trusted-platform-reference-set-copies` and correct its `Output today` | One set needs a shared place outside the test projects, which is not a small adjacent fix | Tooling only | the note's commit |
 
 ## Follow-up candidates
 
-_None._
+- `register`: a sighting for `trusted-platform-reference-set-copies` (cleanup). Named by the lead.
