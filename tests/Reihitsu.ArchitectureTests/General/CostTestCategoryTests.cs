@@ -52,6 +52,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3004UseLambdaSyntaxCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Design.RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.DocumentationElementRemovalRulesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.DocumentationTextAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.MarkedPartDocumentationAnalysisCostTests",
