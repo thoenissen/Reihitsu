@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body: next to or around a conditional directive, whatever its group holds; `if` and `else` included), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-024 (changed: two more facts, whether an `#if` stands directly behind the root and whether the statement in front of it, past every `while (…) ;`, holds a conditional directive, for FMT-STRUCT-003), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
+| Affected requirements | FMT-STRUCT-001 (changed: every unbraced body, not only that of `if` and `else`), FMT-STRUCT-002 (changed: the comments of every braced body), FMT-STRUCT-003 (changed: which bodies stay unbraced, for every body: next to or around a conditional directive, whatever its group holds; `if` and `else` included), FMT-STRUCT-026 (clarified: no line break in front of the `while` of a `do`), FMT-BREAK-036 (changed: names `fixed` and `do`, and braces the formatter inserts), FMT-BREAK-044 (changed: the bodies it keeps unbraced), FMT-BREAK-073 and FMT-BREAK-074 (changed: narrowed to the bodies left without braces), FMT-INDENT-004 (examples only), FMT-SWITCH-003 (changed: the braces of a loop body are the lines it counts), FMT-PIPE-013 (clarified: every wrapped body), FMT-PIPE-024 (changed: one more fact, whether an `#if` stands directly behind the root, for FMT-STRUCT-003), FMT-PIPE-026 (example only), FMT-DOC-014 (clarified: every unbraced body FMT-BREAK-044 keeps unbraced, not only that of `if` and `else`; its example), RH5403-003 (clarified: how formatting lays out an `if` on a loop's line), SHARED-BRACE-001 (clarified: why no rule reports these bodies), the non-goal of `formatter/structural-transforms.md` on these bodies (removed) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md) |
 
 ## What
@@ -1308,6 +1308,60 @@ A conditional directive marks a place where another build has other code, and a 
    #if X
            M(xs, a);
    #endif
+       }
+   }
+   ```
+
+   A blank line the author wrote between such a body and the directive behind it is written behind the directive once the body gets braces, as for the body of an `if` today:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool a)
+       {
+           while (a) a = false;
+
+   #if X
+           M(a);
+   #endif
+           M(a);
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool a)
+       {
+           while (a)
+               a = false;
+
+   #if X
+           M(a);
+   #endif
+           M(a);
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool a)
+       {
+           while (a)
+           {
+               a = false;
+           }
+   #if X
+           M(a);
+   #endif
+
+           M(a);
        }
    }
    ```
