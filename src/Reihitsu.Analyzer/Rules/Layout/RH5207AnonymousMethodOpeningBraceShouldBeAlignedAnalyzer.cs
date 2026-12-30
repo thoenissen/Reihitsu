@@ -50,9 +50,7 @@ public class RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzer : Diagnost
     /// <returns><see langword="true"/> if the brace starts its line in the column of the anchor</returns>
     private static bool IsAligned(SyntaxToken openBraceToken, SyntaxToken anchorToken)
     {
-        return SyntaxTokenPositionUtilities.IsFirstOnLine(openBraceToken)
-               && SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(openBraceToken) == false
-               && CommentPositionUtilities.GetLineStartColumn(openBraceToken) == SyntaxTokenPositionUtilities.GetColumn(anchorToken);
+        return CommentPositionUtilities.StartsLineInColumn(openBraceToken, SyntaxTokenPositionUtilities.GetColumn(anchorToken));
     }
 
     /// <summary>

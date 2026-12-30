@@ -77,6 +77,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH6025CommentsMustNotTouchCodeCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH7004UsingDeclarationsShouldNotBeUsedCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RegionDirectivePlacementCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.WrappedListAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Shared.KeptDirectiveLineCostTests",
                                                                 "Reihitsu.Analyzer.Test.Shared.RegionNameAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Shared.SpacingAnalysisCostTests",
