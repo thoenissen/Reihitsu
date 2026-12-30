@@ -8,6 +8,8 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2026-12-30 #2541, #2542, #2543 (no milestone) and #2484, #2446, #2412, #2362, #2026 (from vNext): into 1.12.0 (maintainer: everything into the release; vNext except #2340). #2340 stays in vNext. The maintainer asked whether anything speaks against pulling in the Backlog too, and wants 1.12.0 to finish everything.
+
 ## Plan
 
 Open issues (18): #2359, #2252, #2251, #2233, #2145, #2144, #2064, #2052, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1272, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, new rule RH5207).
@@ -25,6 +27,8 @@ Notes: #2251/#2252 formatter part already done by #2246 (FMT-BREAK-064); the ana
 
 ## Status
 
+Status 2026-12-30 (e): triage — maintainer placed #2541, #2542, #2543, #2484, #2446, #2412, #2362, #2026 in 1.12.0; milestones set; comments pending until their runs are planned; planning agent placing them (and the Backlog #2493, #2254, #2074, #1864 as candidates) into the graph. Merged since (d): #2539 (#2252 #2251), #2540 (#1272).
+
 Status 2026-12-29 (d): batch — merges since (c): #2535 (#2449), #2538 (#1156), #2534 (#1157), #2537 (#1154 #1844), #2536 (#1988); start-now set given: #1272, #2252 #2251.
 
 Status 2026-12-29 (c): planning done; start-now set of five runs given (#2449, #1156, #1157, #1154 #1844, #1988); after-merge list in Plan.
@@ -33,4 +37,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-The maintainer starts `/squad #1272` and `/squad #2252 #2251`; after merges, `/coordinator batch`.
+Read `inventory/plan-1.12.0-additions.md` (re-run the planning agent if missing); post one comment per placed issue (milestone and the run's predecessors); answer the maintainer's Backlog and scope question; then `/coordinator batch`.
