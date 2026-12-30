@@ -99,8 +99,8 @@ public class WrapByWidthOrderByTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a clause the wrap has broken is joined again when a later break moves it to
-    /// columns in which it fits
+    /// Verifies the specification example: a clause that is too long where it is written stays on one line when a break in
+    /// front of it moves it to columns in which it fits
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-088")]
@@ -114,14 +114,11 @@ public class WrapByWidthOrderByTests : FormatterTestsBase
 
                              class C
                              {
-                                 void M(string module)
+                                 void M(dynamic registry, List<string> names, string section, int revision)
                                  {
-                                     var a = from x in Find("the name of the repository", module) orderby x.Length, x.Trim() select x;
-                                 }
-
-                                 List<string> Find(string repository, string module)
-                                 {
-                                     return null;
+                                     registry.FindModule(section, revision).Names = from name in names.Distinct()
+                                                                                    orderby name.Length, name.Trim()
+                                                                                    select name;
                                  }
                              }
                              """;
@@ -131,15 +128,12 @@ public class WrapByWidthOrderByTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    void M(string module)
+                                    void M(dynamic registry, List<string> names, string section, int revision)
                                     {
-                                        var a = from x in Find("the name of the repository",
-                                                               module) orderby x.Length, x.Trim() select x;
-                                    }
-
-                                    List<string> Find(string repository, string module)
-                                    {
-                                        return null;
+                                        registry.FindModule(section,
+                                                            revision).Names = from name in names.Distinct()
+                                                                              orderby name.Length, name.Trim()
+                                                                              select name;
                                     }
                                 }
                                 """;
@@ -162,7 +156,7 @@ public class WrapByWidthOrderByTests : FormatterTestsBase
     [DataRow("var q = from x in xs\n                orderby x.Abcd, /* c */ x.Efg\n                select x;", "var q = from x in xs\n                orderby x.Abcd, /* c */\n                        x.Efg\n                select x;", DisplayName = "Comment behind a comma")]
     [DataRow("var q = from x in xs\n                orderby x.A, Get(x, firsts, secnd)\n                select x;", "var q = from x in xs\n                orderby x.A,\n                        Get(x,\n                            firsts,\n                            secnd)\n                select x;", DisplayName = "List inside an ordering that is still too long")]
     [DataRow("var q = from x in xs\n                orderby Get(x, first, second)\n                select x;", "var q = from x in xs\n                orderby Get(x,\n                            first,\n                            second)\n                select x;", DisplayName = "One ordering")]
-    [DataRow("Call(ab, from x in xs orderby x.A, x.B select x);", "Call(ab,\n             from x in xs orderby x.A,\n                                  x.B select x);", DisplayName = "Clause inside a list")]
+    [DataRow("Call(ab, from x in xs orderby x.Abcdefgh, x.Gijklm select x);", "Call(ab,\n             from x in xs\n             orderby x.Abcdefgh,\n                     x.Gijklm\n             select x);", DisplayName = "Clause inside a list")]
     public void ClauseBreaksFromOneCharacterOverTheMaximum(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);

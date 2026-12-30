@@ -215,13 +215,14 @@ public class WrapByWidthTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line that a later break of the line in front of it moves into the maximum is not wrapped too early: with a
-    /// chain broken before that, the second pass would break the arguments of <c>Read</c> as well
+    /// Verifies that the lines of the clauses come before the wrap by width: a query that is far too long on one line has only
+    /// lines within the maximum once every clause stands on its own, so nothing inside a clause is wrapped
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-104")]
     [Requirement("FMT-BREAK-077")]
     [Requirement("FMT-PIPE-004")]
-    public void SecondPassLeavesALineBehindSeveralBreaksUnchanged()
+    public void QueryOverTheMaximumBreaksBetweenItsClausesAndNothingInsideThem()
     {
         // Arrange
         const string input = """
@@ -238,9 +239,12 @@ public class WrapByWidthTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var names = from entry in entries orderby entry.Load()?.Find((first && second), entry.Read(first, first, second)) descending,
-                                                                                  first select entry.Join((from other in entries orderby first, second select other),
-                                                                                                          entry.Read(first, second, third).Trim());
+                                        var names = from entry in entries
+                                                    orderby entry.Load()?.Find((first && second), entry.Read(first, first, second)) descending, first
+                                                    select entry.Join((from other in entries
+                                                                       orderby first, second
+                                                                       select other),
+                                                                      entry.Read(first, second, third).Trim());
                                     }
                                 }
                                 """;

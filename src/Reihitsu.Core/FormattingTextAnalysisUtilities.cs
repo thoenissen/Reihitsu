@@ -54,33 +54,6 @@ public static class FormattingTextAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the line indices occupied by string literals and interpolated strings
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="sourceText">Source text</param>
-    /// <returns>The occupied line indices</returns>
-    public static HashSet<int> GetStringLineIndices(SyntaxNode root, SourceText sourceText)
-    {
-        var stringLineIndices = new HashSet<int>();
-
-        foreach (var node in root.DescendantNodes())
-        {
-            switch (node)
-            {
-                case LiteralExpressionSyntax literalExpression when IsTrackedStringLiteral(literalExpression):
-                    AddIntersectingLineIndices(stringLineIndices, sourceText, literalExpression.Span);
-                    break;
-
-                case InterpolatedStringExpressionSyntax interpolatedString:
-                    AddIntersectingLineIndices(stringLineIndices, sourceText, interpolatedString.Span);
-                    break;
-            }
-        }
-
-        return stringLineIndices;
-    }
-
-    /// <summary>
     /// Gets the line indices that the trivia-based blank-line formatting never rewrites
     /// </summary>
     /// <param name="root">Syntax root</param>
@@ -485,6 +458,33 @@ public static class FormattingTextAnalysisUtilities
 
         return IsOperatorGapViolation(sourceText, previousToken.Span.End, operatorToken.SpanStart)
                || IsOperatorGapViolation(sourceText, operatorToken.Span.End, nextToken.SpanStart);
+    }
+
+    /// <summary>
+    /// Gets the line indices occupied by string literals and interpolated strings
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns>The occupied line indices</returns>
+    private static HashSet<int> GetStringLineIndices(SyntaxNode root, SourceText sourceText)
+    {
+        var stringLineIndices = new HashSet<int>();
+
+        foreach (var node in root.DescendantNodes())
+        {
+            switch (node)
+            {
+                case LiteralExpressionSyntax literalExpression when IsTrackedStringLiteral(literalExpression):
+                    AddIntersectingLineIndices(stringLineIndices, sourceText, literalExpression.Span);
+                    break;
+
+                case InterpolatedStringExpressionSyntax interpolatedString:
+                    AddIntersectingLineIndices(stringLineIndices, sourceText, interpolatedString.Span);
+                    break;
+            }
+        }
+
+        return stringLineIndices;
     }
 
     /// <summary>

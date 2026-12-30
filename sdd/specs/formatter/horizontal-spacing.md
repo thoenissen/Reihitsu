@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `LabelColonSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `OpeningBracketSpacingRule`, `SpreadAndSliceSpacingRule`, `TrailingWhitespaceWriter`, `CommentSpaceWriter`, `CommaSpacingUtilities`, `LabelColonSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-BREAK-072, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-017, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004 |
+| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-006, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-BREAK-072, FMT-BREAK-104, FMT-BREAK-105, FMT-BREAK-106, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-017, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, the space between a comment and the code it touches, and the gaps the phase leaves alone.
 
@@ -559,7 +559,9 @@ class C
         var b = arr is [1 or (2), _];
         var c = (o) is "s";
         var d = o is (1) and (2);
-        var e = from x in arr let y = x select y;
+        var e = from x in arr
+                let y = x
+                select y;
     }
 }
 ```
@@ -1222,7 +1224,8 @@ class C
         {
         }
 
-        var r = from int? i in new int?[0] select i;
+        var r = from int? i in new int?[0]
+                select i;
     }
 }
 ```
@@ -1532,7 +1535,8 @@ static class C
         {
         }
 
-        var q = from z in (xs) select z;
+        var q = from z in (xs)
+                select z;
     }
 
     static unsafe void F(int* p)
@@ -1914,13 +1918,13 @@ class C
 
 The formatter MUST put exactly one space between a keyword of a query clause and each token next to it inside the innermost query clause that holds both: the gaps FMT-BREAK-048 joins, written on one line or joined by it. It MUST also put exactly one space between the keyword that starts a query clause or a query continuation and the token in front of it, which is the last token of the clause in front: a gap between two clauses. The keywords and their sides inside a clause are FMT-BREAK-048's: the gap behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and a query continuation's `into`, and the gaps on both sides of `in`, `on`, `equals`, `by`, the `into` of a `join` clause, `ascending`, and `descending`. The keyword that starts a clause is the `from` of every `from` clause but the query's first, and the `join`, `let`, `where`, `orderby`, `select`, or `group` of its clause; the keyword that starts a query continuation is its `into`. A keyword counts by the clause it belongs to in the syntax tree, as in FMT-BREAK-048. The conditions, each with both sides:
 
-- **Inside a clause or between two clauses, not in front of the query.** A gap between two clauses gets the space as a gap inside one does: `where (x > 0) select x`, `select F(x) into z select z`, `let n = F(x) where n > 0`, `from y in new[] { x } from z in ys`. The gap in front of a query's first `from` lies in front of the query, not between two of its clauses, and is not this rule's: the token in front of it belongs to the construct around the query, and the gap gets what another rule decides or, where none does, keeps what the author wrote, collapsed (FMT-SPACE-002). `(from` stays tight (FMT-SPACE-004), `= from` and `=> from` keep their one space (FMT-SPACE-010, FMT-SPACE-017), `new[] {from x in xs select x }` gets the space behind the initializer's brace from FMT-SPACE-037, not from this rule, and `$"{from x in xs select x}"` keeps the interpolation's brace as written. A query nested behind a keyword of an outer clause (`from x in from y in ys select y`, `select (from y in ys select y)`) stands in a gap inside that outer clause, which this rule decides as any other.
+- **Inside a clause or between two clauses, not in front of the query.** A gap between two clauses that stays on one line gets the space as a gap inside one does: `select F(x) into z`, and, in an interpolated string, where the clauses may share a line (FMT-BREAK-106), `where (x > 0) select x`, `let n = F(x) where n > 0`, and `from y in new[] { x } from z in ys`. The gap in front of a query's first `from` lies in front of the query, not between two of its clauses, and is not this rule's: the token in front of it belongs to the construct around the query, and the gap gets what another rule decides or, where none does, keeps what the author wrote, collapsed (FMT-SPACE-002). `(from` stays tight (FMT-SPACE-004), `= from` and `=> from` keep their one space (FMT-SPACE-010, FMT-SPACE-017), `$"{new[] {from x in xs select x }}"` gets the space behind the initializer's brace from FMT-SPACE-037, not from this rule, and `$"{from x in xs select x}"` keeps the interpolation's brace as written. A query nested behind a keyword of an outer clause (`from x in from y in ys select y`, `select (from y in ys select y)`) stands in a gap inside that outer clause, which this rule decides as any other.
 - **Whatever the neighbour.** The rule holds whether the token next to the keyword is a word — an identifier, a keyword, or a literal such as `1` — or punctuation: in front of the operand behind the keyword, an opening parenthesis (`select (x, x)`, `group x by (x, x)`, `from (int, int) t`), a prefix operator (`where !b`, `select -x`), or the start of a string or character literal; behind the operand in front of the keyword, and behind the clause in front of a clause's keyword, a closing parenthesis, bracket, or brace (`on F(x) equals F(y)`, `orderby F(x) descending`, `on new { x } equals new { x = y }`, `where bs[0] select x`), the end of a literal (`where s == "a" select s`), or a postfix operator (`let n = arr[0]++ where n > 0`, `select s! into t`). A word neighbour has the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 did.
-- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike. A gap between two clauses is never joined (FMT-BREAK-048, *Inside one clause*): when it holds a line break, the clause behind it starts its line and the phase leaves the gap unchanged (FMT-SPACE-001); written on one line, it gets the space.
+- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike. A gap between two clauses is laid out by the line-break phase: every clause starts its own line (FMT-BREAK-104), and the `into` of a query continuation joins the clause in front of it (FMT-BREAK-105). Behind a line break, this phase leaves the gap unchanged (FMT-SPACE-001); a gap on one line — in front of an `into`, and between two clauses in an interpolated string — gets the space.
 - **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides a pair, it decides: a comma behind `ascending` or `descending` gets no space in front of it (FMT-SPACE-004, `descending, -x`), and the space behind the `in` of a `from` or `join` clause is FMT-SPACE-024's, which is the same one space. No earlier rule decides a gap between two clauses: FMT-SPACE-007 decides only the gap between a postfix operator and its operand, not the gap behind the operator, and FMT-SPACE-009 only the gap in front of a brace.
-- **The clause's own keyword.** The `in` of a `foreach` statement (FMT-SPACE-029, FMT-SPACE-024), of a parameter modifier, and of a type parameter's variance is no keyword of a query clause; in a query nested inside a clause's expression, the nested query's clauses are the innermost ones, so the gaps between them are the nested query's, and the gap in front of its first `from` is in front of a query: in `where (from y in ys select y).Any()select x`, the outer `select` gets the space, while `(from` stays tight.
+- **The clause's own keyword.** The `in` of a `foreach` statement (FMT-SPACE-029, FMT-SPACE-024), of a parameter modifier, and of a type parameter's variance is no keyword of a query clause; in a query nested inside a clause's expression, the nested query's clauses are the innermost ones, so the gaps between them are the nested query's, and the gap in front of its first `from` is in front of a query: in `$"{from x in xs where (from y in ys select y).Any()select x}"`, the outer `select` gets the space, while `(from` stays tight.
 
-The gaps inside a clause never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017). A gap between two clauses may hold a comment, which stays supported (FMT-UNSUP-017, *These gaps only*): the space is written between the comment and the keyword, as for every rule (FMT-SPACE-013, FMT-SPACE-014), and the whitespace in front of the comment is only collapsed, or inserted where the comment touches the clause in front of it (FMT-SPACE-046), so `where (x > 0)/*c*/select x` becomes `where (x > 0) /*c*/ select x`.
+The gaps inside a clause never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017). A gap between two clauses may hold a comment, which stays supported (FMT-UNSUP-017, *These gaps only*): the space is written between the comment and the keyword, as for every rule (FMT-SPACE-013, FMT-SPACE-014), and the whitespace in front of the comment is only collapsed, or inserted where the comment touches the clause in front of it (FMT-SPACE-046), so `select F(x)/*c*/into z` becomes `select F(x) /*c*/ into z`.
 
 Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. The keyword that starts a clause frames it from the front in the same way, and `where (x > 0)select x` glues it to the clause in front, so the maintainer chose to space the gap between two clauses as a gap inside one. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029). The token in front of a query's first `from` belongs to the construct the query stands in — a parenthesis, an operator, an initializer's or an interpolation's brace — whose spacing other requirements decide or leave to the author.
 
@@ -1954,11 +1958,19 @@ class C
 {
     void M(int[] xs, int[] ys, bool[] bs)
     {
-        var a = from b in bs where !b select b;
-        var c = from x in xs orderby F(x) descending, -x select (x, x);
-        var d = from x in xs join y in ys on F(x) equals F(y) select -x;
-        var e = from x in xs group x by (x, x);
-        var g = from (int, int) t in new[] { (1, 2) } select t;
+        var a = from b in bs
+                where !b
+                select b;
+        var c = from x in xs
+                orderby F(x) descending, -x
+                select (x, x);
+        var d = from x in xs
+                join y in ys on F(x) equals F(y)
+                select -x;
+        var e = from x in xs
+                group x by (x, x);
+        var g = from (int, int) t in new[] { (1, 2) }
+                select t;
     }
 
     static int F(int x)
@@ -2025,7 +2037,7 @@ class C
 }
 ```
 
-Example — a gap between two clauses gets the space too; on the other side, the token in front of a query's first `from` keeps its gap, except behind an initializer's brace, where FMT-SPACE-037 writes the space:
+Example — a gap between two clauses gets the space too, in front of an `into` and in an interpolated string, where the clauses may share a line (FMT-BREAK-106); every other clause starts its own line (FMT-BREAK-104); on the other side, the token in front of a query's first `from` keeps its gap, except behind an initializer's brace, where FMT-SPACE-037 writes the space:
 
 ```csharp
 using System.Linq;
@@ -2041,8 +2053,8 @@ class C
         var w = from x in xs.ToArray()join y in ys on x equals y select x;
         var m = from x in xs from y in new[] { x }from z in ys select z;
         var k = (from x in xs select x).ToArray();
-        var u = new[] {from x in xs select x };
-        var s = $"{from x in xs select x}";
+        var u = $"{(new[] {from x in xs select x }).Length}";
+        var s = $"{from x in xs where (x > 0)select x}";
     }
 
     static int F(int x)
@@ -2059,15 +2071,30 @@ class C
 {
     void M(int[] xs, int[] ys, bool[] bs)
     {
-        var i = from x in xs where (x > 0) select x;
-        var j = from x in xs select F(x) into z select z;
-        var l = from x in xs let n = F(x) where n > 0 select n;
-        var v = from x in xs where bs[0] select x;
-        var w = from x in xs.ToArray() join y in ys on x equals y select x;
-        var m = from x in xs from y in new[] { x } from z in ys select z;
-        var k = (from x in xs select x).ToArray();
-        var u = new[] { from x in xs select x };
-        var s = $"{from x in xs select x}";
+        var i = from x in xs
+                where (x > 0)
+                select x;
+        var j = from x in xs
+                select F(x) into z
+                select z;
+        var l = from x in xs
+                let n = F(x)
+                where n > 0
+                select n;
+        var v = from x in xs
+                where bs[0]
+                select x;
+        var w = from x in xs.ToArray()
+                join y in ys on x equals y
+                select x;
+        var m = from x in xs
+                from y in new[] { x }
+                from z in ys
+                select z;
+        var k = (from x in xs
+                 select x).ToArray();
+        var u = $"{(new[] { from x in xs select x }).Length}";
+        var s = $"{from x in xs where (x > 0) select x}";
     }
 
     static int F(int x)
@@ -3243,7 +3270,7 @@ The formatter MUST put exactly one space between the colon of a label and the fi
 - **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's.
 - **A statement behind it.** The rule decides the gap when the token behind the colon is the first token of a statement: the statement a labeled statement labels, whatever its kind — an expression statement, an empty statement, a declaration, an `if` statement, another labeled statement (`F:E:;` becomes `F: E: ;`) — and the first statement of a switch section behind the section's last label. It decides the `;` of an empty statement before the no-space rule does (FMT-SPACE-004), so `case 1:;` and `L:;` become `case 1: ;` and `L: ;`. The token behind a switch label that is not the section's last label is the next label's keyword, not a statement, and that gap is not this rule's; the line-break phase gives the next label its own line (FMT-BREAK-034). Behind a switch label, the line-break phase gives the section's first statement its own line, except an empty statement, which stays where it was written (FMT-BREAK-035); so in formatted code the rule writes the space behind a switch label only in front of an empty statement. That empty statement stays on the label's line only while its section has no block: once one section of the switch is multi-line, every section gets one (FMT-SWITCH-001), and `case 2:; break;` becomes `case 2:` with the `;` in a block on its own line, where no gap on one line is left behind the colon.
 - **Written on one line.** The rule decides a gap that stays on one line. A line break between the colon and the statement is kept, and the gap is not this phase's (FMT-SPACE-001): `H:⏎M(x);` keeps the statement on its own line, and the line-break phase joins no such gap. A block behind a labeled statement's colon does not stay on the label's line: its `{` gets a line of its own, so `G:{ }` has no gap on one line for this rule.
-- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which only collapse whitespace in front of a comment and insert it only where the comment touches code: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so whitespace in it is kept as written, that in front of the comment included (FMT-SPACE-001), and only a comment that touches code gets its missing space (FMT-SPACE-046), also in front of the `;` of an empty statement: `L:⏎/* c */;` becomes `L:⏎/* c */ ;`. A `//` comment ends its line, so `H: // c⏎M(x);` stays, `H:// c⏎M(x);` becomes `H: // c⏎M(x);` with the statement on the next line, and so does a `///` comment there, which documents nothing (FMT-DOC-003).
+- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which only collapse whitespace in front of a comment and insert it only where the comment touches code: `case 1:/* c */;` becomes `case 1: /* c */ ;`, `case 2:/** d */;` becomes `case 2: /** d */ ;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so whitespace in it is kept as written, that in front of the comment included (FMT-SPACE-001), and only a comment that touches code gets its missing space (FMT-SPACE-046), also in front of the `;` of an empty statement: `L:⏎/* c */;` becomes `L:⏎/* c */ ;`. A `//` comment ends its line, so `H: // c⏎M(x);` stays, `H:// c⏎M(x);` becomes `H: // c⏎M(x);` with the statement on the next line, and so does a `///` comment there, which documents nothing (FMT-DOC-003).
 
 Why: A label names the statement behind it, as the name of a named argument labels its value, and the form `name: value` already gets one space behind the colon (FMT-SPACE-019). Behind a labeled statement's colon, the gap kept what the author wrote, so `J:M(x);` and `K: M(x);` stood side by side; behind every label's colon, the no-space rule for `;` glued an empty statement to the label (`case 1:;`), the only statement behind a switch label that lost the space. The maintainer chose one space behind every label's colon in front of an empty statement, switch label and labeled statement alike, and one space behind a labeled statement's colon in front of any statement on its line, while a statement on the next line stays there. With a comment in the gap, the maintainer chose one space on each side of the comment, so the comment stands apart from the label and from the statement alike.
 
@@ -3285,13 +3312,17 @@ class C
     {
         switch (x)
         {
-            case 1: ; break;
+            case 1: ;
+                break;
 
-            case int n when n > 9: ; break;
+            case int n when n > 9: ;
+                break;
 
-            case 3: /* c */ ; break;
+            case 3: /* c */ ;
+                break;
 
-            default: /* c */ /* d */ ; break;
+            default: /* c */ /* d */ ;
+                break;
         }
 
         goto L;
@@ -3314,7 +3345,7 @@ class C
 }
 ```
 
-The `//` comment behind `E:` ends its line, so that gap holds a line break: the comment gets only the space it lacks (FMT-SPACE-046), and `M(x)` stays on the next line, as behind `H:`. The blank lines between the sections are FMT-BLANK-004's, and the braces of the `if` statement are FMT-STRUCT-001's; neither is this rule's.
+The `//` comment behind `E:` ends its line, so that gap holds a line break: the comment gets only the space it lacks (FMT-SPACE-046), and `M(x)` stays on the next line, as behind `H:`. The blank lines between the sections are FMT-BLANK-004's, the line of each `break` is FMT-BREAK-006's, and the braces of the `if` statement are FMT-STRUCT-001's; none of them is this rule's.
 
 Example — a comment on the line below the label keeps its line and gets the space it lacks from FMT-SPACE-046, in front of an empty statement as in front of any other:
 

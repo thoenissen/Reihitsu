@@ -67,3 +67,4 @@ A marked type with one part, and a marked method, property, or field, report not
 |---|---|---|
 | 2026-12-24 | cognitive-complexity-visualizer | #2481 |
 | 2026-12-28 | documentation-as-bound-and-rendered | #2524 |
+| 2026-12-30 | rh2009-syntax-only | #2550 |

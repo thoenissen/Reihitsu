@@ -439,6 +439,21 @@ public class RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzerTests : Batch
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("~C() {|RH3207:=> _ = 1|}; /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ ~C()\n        {|RH3207:=> _ = 1|};")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

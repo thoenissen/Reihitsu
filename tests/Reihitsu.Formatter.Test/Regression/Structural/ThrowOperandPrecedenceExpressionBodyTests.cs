@@ -214,7 +214,8 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
                                 {
                                     private Source _source;
 
-                                    public int X => throw (from item in _source select item);
+                                    public int X => throw (from item in _source
+                                                           select item);
                                 }
                                 """;
 
@@ -530,7 +531,8 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
 
                                     public int Y
                                     {
-                                        set => throw (from item in _source select item);
+                                        set => throw (from item in _source
+                                                      select item);
                                     }
                                 }
                                 """;
@@ -566,7 +568,8 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
                                     private System.Exception _exception;
                                     private Source _source;
 
-                                    public int X => throw _exception ?? from item in _source select item;
+                                    public int X => throw _exception ?? from item in _source
+                                                                        select item;
                                 }
                                 """;
 
@@ -597,7 +600,8 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
                                 {
                                     private Source _source;
 
-                                    public int X => throw (from item in _source select item);
+                                    public int X => throw (from item in _source
+                                                           select item);
                                 }
                                 """;
 

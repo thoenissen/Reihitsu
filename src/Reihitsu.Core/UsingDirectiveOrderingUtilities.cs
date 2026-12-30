@@ -264,21 +264,22 @@ public static class UsingDirectiveOrderingUtilities
     }
 
     /// <summary>
-    /// Gets the indentation of a scope's using directives: the leading whitespace of the physical line on
-    /// which the scope's first using directive starts. A directive that is split off a shared line is
-    /// placed at this indentation, whether the first directive starts its line or follows a comment or an
-    /// opening brace on it. When that line starts inside a comment that began on an earlier line, its
-    /// leading whitespace belongs to the comment's text rather than to the line's indentation, so the
-    /// indentation of the line on which that comment starts is used instead
+    /// Gets the indentation of a scope's using directives or of its extern alias directives: the leading whitespace of the
+    /// physical line on which the first of these directives starts (SHARED-USING-010). A directive that is split
+    /// off a shared line is placed at this indentation, whether the first directive starts its line or follows a
+    /// comment, an opening brace, an extern alias directive, or the head of a file-scoped namespace on it. When
+    /// that line starts inside a comment that began on an earlier line, its leading whitespace belongs to the
+    /// comment's text rather than to the line's indentation, so the indentation of the line on which that
+    /// comment starts is used instead
     /// </summary>
-    /// <param name="firstUsingDirective">First using directive of the scope</param>
+    /// <param name="firstDirective">First using directive or first extern alias directive of the scope</param>
     /// <returns>The indentation of the directive's line</returns>
-    public static string GetLineIndentation(UsingDirectiveSyntax firstUsingDirective)
+    public static string GetLineIndentation(SyntaxNode firstDirective)
     {
-        var syntaxTree = firstUsingDirective.SyntaxTree;
+        var syntaxTree = firstDirective.SyntaxTree;
         var sourceText = syntaxTree.GetText();
         var root = syntaxTree.GetRoot();
-        var line = sourceText.Lines.GetLineFromPosition(firstUsingDirective.SpanStart);
+        var line = sourceText.Lines.GetLineFromPosition(firstDirective.SpanStart);
 
         while (true)
         {

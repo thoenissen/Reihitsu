@@ -1043,11 +1043,13 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty statement behind stacked labels stays on the last label's line while the labels are stacked
+    /// Verifies that an empty statement behind stacked labels stays on the last label's line while the labels are
+    /// stacked and the statement behind it starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-034")]
     [Requirement("FMT-BREAK-035")]
+    [Requirement("FMT-BREAK-006")]
     public void EmptyFirstStatementBehindStackedLabelsStaysOnTheLabelsLine()
     {
         // Arrange
@@ -1071,7 +1073,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 2:
-                                            case 3: ; break;
+                                            case 3: ;
+                                                break;
                                         }
                                     }
                                 }

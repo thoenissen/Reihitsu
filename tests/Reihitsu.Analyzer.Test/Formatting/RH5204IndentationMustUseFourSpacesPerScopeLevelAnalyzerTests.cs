@@ -29,8 +29,8 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
                                                                                 /* note
                                                                                 */ if (b)
                                                                             {|#0:{|}
-                                                                            X();
-                                                                            {|#1:}|}
+                                                                            {|#1:X|}();
+                                                                            {|#2:}|}
                                                                         }
 
                                                                         void X()
@@ -40,8 +40,8 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
                                                                     """;
 
     /// <summary>
-    /// Result of the fix on <see cref="EmbeddedIfBehindMultiLineCommentTestData"/>: the reported braces stand one level deeper
-    /// than the <c>while</c>; the body, which is not reported, keeps its column
+    /// Result of the fix on <see cref="EmbeddedIfBehindMultiLineCommentTestData"/>: the braces stand one level deeper than the
+    /// <c>while</c>, and the body one level deeper than the braces
     /// </summary>
     private const string EmbeddedIfBehindMultiLineCommentFixedData = """
                                                                      class C
@@ -52,7 +52,7 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
                                                                                  /* note
                                                                                  */ if (b)
                                                                                  {
-                                                                             X();
+                                                                                     X();
                                                                                  }
                                                                          }
 
@@ -803,9 +803,6 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
 
     /// <summary>
     /// Verifies that a correctly indented, unbraced <c>while</c> body does not produce a diagnostic.
-    /// The body is a keyword-led <c>return</c> statement because <c>ShouldAnalyzeToken</c> only analyzes tokens
-    /// whose immediate parent is a <see cref="Microsoft.CodeAnalysis.CSharp.Syntax.StatementSyntax"/>, so an
-    /// expression-statement body would not exercise the fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1864,10 +1861,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
                      EmbeddedIfBehindMultiLineCommentFixedData,
                      static test =>
                             {
-                                test.NumberOfIncrementalIterations = 2;
+                                test.NumberOfIncrementalIterations = 3;
                                 test.NumberOfFixAllIterations = 1;
                             },
-                     Diagnostics(RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer.DiagnosticId, MessageFormat, 2));
+                     Diagnostics(RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
@@ -1885,10 +1882,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzerTests : Batc
                      NormalizeToCarriageReturnLineFeed(EmbeddedIfBehindMultiLineCommentFixedData),
                      static test =>
                             {
-                                test.NumberOfIncrementalIterations = 2;
+                                test.NumberOfIncrementalIterations = 3;
                                 test.NumberOfFixAllIterations = 1;
                             },
-                     Diagnostics(RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer.DiagnosticId, MessageFormat, 2));
+                     Diagnostics(RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>

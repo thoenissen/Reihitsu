@@ -67,7 +67,8 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// Roslyn files as leading trivia of the token but that is written behind the preceding code shares that code's line,
     /// whose indentation belongs to the code; the formatter's comment alignment uses the same predicate. A token behind the
     /// closing line of a multi-line comment does not start its line (SHARED-BLANK-008): its expected indentation still
-    /// aligns the comment, but its own line is not checked
+    /// aligns the comment, but its own line is not checked. A comment with no token behind it in the file is aligned to the
+    /// first column (RH5204-002)
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
@@ -75,6 +76,14 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     {
         foreach (var token in root.DescendantTokens())
         {
+            if (token.IsKind(SyntaxKind.EndOfFileToken))
+            {
+                // The end of the file is no code, so a comment on its line is not in front of code on that line
+                AlignLeadingComments(token, -1, 0, expectedIndentationByLine);
+
+                continue;
+            }
+
             var tokenLine = SyntaxTokenPositionUtilities.GetLine(token);
 
             if (expectedIndentationByLine.TryGetValue(tokenLine, out var expectation) == false)
@@ -103,7 +112,7 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// Aligns the comments in a token's leading trivia that start their line to the given column
     /// </summary>
     /// <param name="token">Token</param>
-    /// <param name="tokenLine">Line of the token</param>
+    /// <param name="tokenLine">Line of the token, or -1 for the end of the file</param>
     /// <param name="alignColumn">Column the comments are aligned to</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
     /// <returns><see langword="true"/> when a multi-line comment that starts on an earlier line ends on the token's line</returns>
@@ -176,31 +185,17 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     }
 
     /// <summary>
-    /// Determines whether a first-on-line token should participate in scope indentation analysis
+    /// Determines whether a token stands at a scope level of its own, so that the line it starts is judged (RH5204-001): it
+    /// begins a part that block indentation places by its scope, or an attribute list that belongs to the file. A token of
+    /// the block body of a lambda or an anonymous method, which has no such level, is not passed to this method
     /// </summary>
     /// <param name="token">Token</param>
-    /// <returns><see langword="true"/> if the token begins a scope-relevant line</returns>
-    private static bool ShouldAnalyzeToken(SyntaxToken token)
+    /// <returns><see langword="true"/> if the token stands at a scope level of its own</returns>
+    private static bool StandsAtScopeLevel(SyntaxToken token)
     {
-        if (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken))
-        {
-            return token.Parent != null && SyntaxIndentationUtilities.IsIndentingScope(token.Parent);
-        }
-
-        if (token.Parent == null || token.Parent.GetFirstToken() != token)
-        {
-            return false;
-        }
-
-        return token.Parent is BaseNamespaceDeclarationSyntax
-               || token.Parent is MemberDeclarationSyntax
-               || token.Parent is EnumMemberDeclarationSyntax
-               || token.Parent is StatementSyntax
-               || token.Parent is AccessorDeclarationSyntax
-               || token.Parent is ElseClauseSyntax
-               || token.Parent is CatchClauseSyntax
-               || token.Parent is FinallyClauseSyntax
-               || token.Parent is SwitchLabelSyntax;
+        return SyntaxIndentationUtilities.BeginsPartAtScopeLevel(token)
+               || (token.IsKind(SyntaxKind.OpenBracketToken)
+                   && token.Parent is AttributeListSyntax { Parent: CompilationUnitSyntax });
     }
 
     /// <summary>
@@ -234,7 +229,7 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     }
 
     /// <summary>
-    /// Sets the indentation for first-on-line tokens
+    /// Sets the indentation for first-on-line tokens that stand at a scope level of their own
     /// </summary>
     /// <param name="token">Token</param>
     /// <param name="indentLevel">Indent level</param>
@@ -244,7 +239,7 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
                                             Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
     {
         if (SyntaxTokenPositionUtilities.IsFirstOnLine(token)
-            && ShouldAnalyzeToken(token))
+            && StandsAtScopeLevel(token))
         {
             expectedIndentationByLine[SyntaxTokenPositionUtilities.GetLine(token)] = (indentLevel * IndentSize, token.GetLocation());
         }
@@ -307,16 +302,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     {
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
-        var stringLineIndices = FormattingTextAnalysisUtilities.GetStringLineIndices(root, sourceText);
         var expectedIndentationByLine = BuildExpectedIndentationMap(root);
 
         foreach (var pair in expectedIndentationByLine)
         {
-            if (stringLineIndices.Contains(pair.Key))
-            {
-                continue;
-            }
-
             var line = sourceText.Lines[pair.Key];
             var lineText = FormattingTextAnalysisUtilities.GetLineText(sourceText, line);
 

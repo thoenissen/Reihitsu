@@ -45,6 +45,11 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     /// </summary>
     private const string InputBreak = "\n            ";
 
+    /// <summary>
+    /// A line break in front of a clause, in the column of the first token of its query
+    /// </summary>
+    private const string ClauseBreak = "\n                ";
+
     #endregion // Constants
 
     #region Methods
@@ -63,7 +68,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [DataRow(ListElement, DisplayName = "Argument list with several arguments in the interpolation")]
     public void OneLineOrderByClauseStaysOnOneLineInCSharp10(string element)
     {
-        AssertRuleResult(Build($"from y in xs orderby {element}, -y select y"), parseOptions: At(LanguageVersion.CSharp10));
+        AssertRuleResult(Build($"from y in xs{ClauseBreak}orderby {element}, -y{ClauseBreak}select y"), parseOptions: At(LanguageVersion.CSharp10));
     }
 
     /// <summary>
@@ -80,7 +85,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     public void WrappedOrderByClauseIsJoinedInCSharp10(string orderings, string expected)
     {
         AssertRuleResult(Build($"from y in xs orderby {orderings} select y"),
-                         Build($"from y in xs orderby {expected} select y"),
+                         Build($"from y in xs{ClauseBreak}orderby {expected}{ClauseBreak}select y"),
                          At(LanguageVersion.CSharp10));
     }
 
@@ -126,7 +131,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
     [Requirement("FMT-BREAK-062")]
-    [DataRow($"from y in xs orderby {Element} + P([Obsolete]|(int a) => a), -y select y", DisplayName = "Clause")]
+    [DataRow($"from y in xs{ClauseBreak}orderby {Element} + P([Obsolete]|(int a) => a), -y{ClauseBreak}select y", DisplayName = "Clause")]
     [DataRow($"N({Element} + P([Obsolete]|(int a) => a), 1)", DisplayName = "Argument list")]
     [DataRow($"this[{Element} + P([Obsolete]|(int a) => a),|1]", DisplayName = "Index list")]
     public void RemovedAttributeLineBreakOutsideTheInterpolationDoesNotCountInCSharp10(string expression)
@@ -144,7 +149,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
     [Requirement("FMT-BREAK-027")]
-    [DataRow("from y in xs orderby ", ", ", "-y select y", DisplayName = "Clause")]
+    [DataRow($"from y in xs{ClauseBreak}orderby ", ", ", $"-y{ClauseBreak}select y", DisplayName = "Clause")]
     [DataRow("N(", ", ", "1)", DisplayName = "Argument list")]
     [DataRow("this[", $",{InputBreak}", "1]", DisplayName = "Index list")]
     public void LocalFunctionOutsideTheInterpolationWrapsTheListInCSharp10(string head, string separator, string tail)
@@ -164,7 +169,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
     [Requirement("FMT-BREAK-027")]
-    [DataRow("from y in xs orderby ", ", ", "-y select y", DisplayName = "Clause")]
+    [DataRow($"from y in xs{ClauseBreak}orderby ", ", ", $"-y{ClauseBreak}select y", DisplayName = "Clause")]
     [DataRow("N(", ", ", "1)", DisplayName = "Argument list")]
     [DataRow("this[", $",{InputBreak}", "1]", DisplayName = "Index list")]
     public void ElementWhoseInterpolationHoldsLineBreaksWrapsTheList(string head, string separator, string tail)
@@ -190,13 +195,25 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Gets the column of the token behind a part of the assigned expression
+    /// </summary>
+    /// <param name="head">The part of the expression</param>
+    /// <returns>The zero-based column</returns>
+    private static int GetColumnBehind(string head)
+    {
+        var line = $"        var r = {head}";
+
+        return line.Length - (line.LastIndexOf('\n') + 1);
+    }
+
+    /// <summary>
     /// Gets the comma behind the element and the line break that puts the next element under it
     /// </summary>
     /// <param name="head">The expression up to the element</param>
     /// <returns>The comma, the line break, and the indentation</returns>
     private static string BreakUnderElement(string head)
     {
-        return $",\n{new string(' ', "        var r = ".Length + head.Length)}";
+        return $",\n{new string(' ', GetColumnBehind(head))}";
     }
 
     /// <summary>
@@ -207,7 +224,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     /// <returns>The call</returns>
     private static string LayOutCall(string head, string stringStart)
     {
-        var indentation = new string(' ', $"        var r = {head}{stringStart}xs.Count(".Length);
+        var indentation = new string(' ', GetColumnBehind($"{head}{stringStart}xs.Count("));
 
         return $$"""
                  xs.Count(z =>

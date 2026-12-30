@@ -261,6 +261,12 @@
   <data name="RH2009Title" xml:space="preserve">
     <value>Methods should not exceed the complexity limit.</value>
   </data>
+  <data name="RH2010MessageFormat" xml:space="preserve">
+    <value>This test method has {0} data rows, which exceeds the limit of {1}. Split the test method, or supply its cases with [{2}].</value>
+  </data>
+  <data name="RH2010Title" xml:space="preserve">
+    <value>Test methods should not exceed the data row limit.</value>
+  </data>
   <data name="RH3106MessageFormat" xml:space="preserve">
     <value>Unnecessary delegate parentheses should be removed.</value>
   </data>
@@ -740,6 +746,12 @@
   </data>
   <data name="RH5206Title" xml:space="preserve">
     <value>Switch expression braces should be anchored.</value>
+  </data>
+  <data name="RH5207MessageFormat" xml:space="preserve">
+    <value>Anonymous method opening brace should be on its own line, aligned with the anonymous method anchor.</value>
+  </data>
+  <data name="RH5207Title" xml:space="preserve">
+    <value>Anonymous method opening braces should be aligned</value>
   </data>
   <data name="RH7401MessageFormat" xml:space="preserve">
     <value>Override methods should be placed in a top-level region named '{0}'.</value>
@@ -1354,10 +1366,10 @@
     <value>Opening parenthesis or bracket must be on declaration line</value>
   </data>
   <data name="RH5106MessageFormat" xml:space="preserve">
-    <value>Closing parenthesis or bracket must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last parameter</value>
   </data>
   <data name="RH5106Title" xml:space="preserve">
-    <value>Closing parenthesis or bracket must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last parameter</value>
   </data>
   <data name="RH5107MessageFormat" xml:space="preserve">
     <value>Comma must be on same line as previous parameter</value>
@@ -2258,5 +2270,23 @@
   </data>
   <data name="RH5116MessageFormat" xml:space="preserve">
     <value>Null-forgiving operator must stay on the line of its expression</value>
+  </data>
+  <data name="RH5117Title" xml:space="preserve">
+    <value>Switch expression arms must be placed on separate lines</value>
+  </data>
+  <data name="RH5117MessageFormat" xml:space="preserve">
+    <value>Switch expression arms must be placed on separate lines</value>
+  </data>
+  <data name="RH5118Title" xml:space="preserve">
+    <value>Closing parenthesis must be on line of last argument</value>
+  </data>
+  <data name="RH5118MessageFormat" xml:space="preserve">
+    <value>Closing parenthesis must be on line of last argument</value>
+  </data>
+  <data name="RH5119Title" xml:space="preserve">
+    <value>Extern alias directives must be placed on separate lines</value>
+  </data>
+  <data name="RH5119MessageFormat" xml:space="preserve">
+    <value>Extern alias directives must be placed on separate lines</value>
   </data>
 </root>

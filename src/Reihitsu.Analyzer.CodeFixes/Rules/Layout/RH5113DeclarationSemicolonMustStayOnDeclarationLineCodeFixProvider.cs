@@ -157,7 +157,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
 
             var semicolonToken = GetSemicolonToken(declarationNode);
 
-            if (CanApplyCodeFix(declarationNode, semicolonToken) == false)
+            if (CanApplyCodeFix(declarationNode, semicolonToken) == false
+                || BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(declarationNode))
             {
                 continue;
             }

@@ -10,7 +10,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Rules.Layout;
 
 /// <summary>
-/// RH5106: Closing parenthesis or bracket must be on line of last argument
+/// RH5106: Closing parenthesis or bracket must be on line of last parameter
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : DiagnosticAnalyzerBase
@@ -57,7 +57,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : Diagno
             return;
         }
 
-        // The formatter refuses to pull the closing token onto the last argument's line when a comment or
+        // The formatter refuses to pull the closing token onto the last parameter's line when a comment or
         // directive sits in the gap, so flagging that shape would leave a permanent diagnostic.
         if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(closingToken.GetPreviousToken(), closingToken))
         {

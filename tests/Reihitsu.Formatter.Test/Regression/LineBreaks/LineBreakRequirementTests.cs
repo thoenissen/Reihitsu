@@ -116,11 +116,11 @@ public class LineBreakRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that statements sharing a line are split, that a comment trailing the previous
-    /// statement stays on its line, and that an empty statement keeps its neighbor on its line
+    /// statement stays on its line, and that a statement behind an empty one starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void StatementsSharingALineAreSplitExceptNextToAnEmptyStatement()
+    public void StatementsSharingALineAreSplitAlsoBehindAnEmptyStatement()
     {
         // Arrange
         const string input = """
@@ -143,9 +143,41 @@ public class LineBreakRequirementTests : FormatterTestsBase
                                         Qux();
                                         Bar(); /* d */
                                         Baz();
-                                        ; Foo();
+                                        ;
+                                        Foo();
                                     }
                                 }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-BREAK-006 example for top-level statements: statements sharing a line are split, a comment
+    /// trailing the previous one stays on its line, and a statement behind an empty one starts its own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    public void SpecExampleTopLevelStatementsSharingALineAreSplit()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             Console.WriteLine("a"); Console.WriteLine("b");
+                             Console.WriteLine("c"); /* d */ Console.WriteLine("e");
+                             ; Console.WriteLine("f");
+                             """;
+        const string expected = """
+                                using System;
+
+                                Console.WriteLine("a");
+                                Console.WriteLine("b");
+                                Console.WriteLine("c"); /* d */
+                                Console.WriteLine("e");
+                                ;
+                                Console.WriteLine("f");
                                 """;
 
         // Act & Assert

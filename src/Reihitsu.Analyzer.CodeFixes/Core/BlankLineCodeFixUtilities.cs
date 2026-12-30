@@ -132,9 +132,8 @@ internal static class BlankLineCodeFixUtilities
     /// Determines whether a member shares a line with a sibling member across a multi-line comment: the member's first token
     /// and the token in front of it, or its last token and the token behind it, are separated by a gap to another member of
     /// the same list whose only line breaks lie inside the text of a comment, so that no line break separates the two tokens
-    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, SHARED-GETONLY-008) and yet the gap does not stand on
-    /// one line of the text. Only a multi-line comment can stand in such a gap, because every other trivia that holds a
-    /// line break ends its line
+    /// and yet the gap does not stand on one line of the text (<see cref="IsMultiLineCommentGap"/>). A code fix that gives
+    /// the member lines of its own could not separate the two and is withheld (SHARED-FIX-020)
     /// </summary>
     /// <param name="member">Member</param>
     /// <returns><see langword="true"/> if a multi-line comment joins the member to a sibling</returns>
@@ -145,6 +144,21 @@ internal static class BlankLineCodeFixUtilities
 
         return IsMultiLineCommentGapToSiblingMember(member, firstToken.GetPreviousToken(), firstToken)
                || IsMultiLineCommentGapToSiblingMember(member, lastToken, lastToken.GetNextToken());
+    }
+
+    /// <summary>
+    /// Determines whether the gap between two adjacent tokens holds a line break only inside the text of a comment: no line
+    /// break separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and the gap still does
+    /// not stand on one line of the text (<see cref="TokenGapUtilities.HasLineBreakBetween"/>). Only a multi-line comment
+    /// can stand in such a gap, because every other trivia that holds a line break ends its line
+    /// </summary>
+    /// <param name="left">Token in front of the gap</param>
+    /// <param name="right">Token behind the gap</param>
+    /// <returns><see langword="true"/> if the gap's only line breaks lie inside the text of a comment</returns>
+    public static bool IsMultiLineCommentGap(SyntaxToken left, SyntaxToken right)
+    {
+        return SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false
+               && TokenGapUtilities.HasLineBreakBetween(left, right);
     }
 
     /// <summary>
@@ -193,7 +207,7 @@ internal static class BlankLineCodeFixUtilities
         }
 
         var separates = TryGetMemberColumn(sourceText, root, member, out var indentation);
-        var newDocument = BreakGaps(document, root, member, indentation ?? string.Empty, separates, separates, out var annotation);
+        var newDocument = BreakGaps(document, root, member, indentation ?? string.Empty, separates, out var annotation);
         var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).FirstOrDefault();
 
         return node == null
@@ -247,25 +261,42 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Gives a member lines of its own on any line, with the given indentation in front of the code behind each line break
-    /// (SHARED-ATTR-026), and formats nothing: a gap on one line of the text to a sibling member on the member's first or
-    /// last line gets a line break, as <see cref="BreakGaps"/> writes it
+    /// Writes a line break into the gap between two adjacent tokens, as <see cref="BreakGaps"/> writes it: each comment stays
+    /// with the token that owns it, the line in front ends without whitespace, and the token behind starts the new line
+    /// behind the given indentation (SHARED-FIX-007, a comment in the gap)
     /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="member">Member</param>
-    /// <param name="indentation">Whitespace that starts each line the line breaks begin</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated document</returns>
-    public static async Task<Document> SeparateMemberAsync(Document document,
-                                                           MemberDeclarationSyntax member,
-                                                           string indentation,
-                                                           CancellationToken cancellationToken)
+    /// <param name="replacements">Replacements of the tokens a fix changes, by the original token; the two tokens are added, on top of a replacement that is already there</param>
+    /// <param name="left">Token in front of the gap</param>
+    /// <param name="right">Token behind the gap</param>
+    /// <param name="indentation">Whitespace that starts the new line</param>
+    /// <param name="endOfLine">Line break</param>
+    public static void BreakGap(Dictionary<SyntaxToken, SyntaxToken> replacements,
+                                SyntaxToken left,
+                                SyntaxToken right,
+                                string indentation,
+                                SyntaxTrivia endOfLine)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        var newLeft = replacements.TryGetValue(left, out var replacedLeft) ? replacedLeft : left;
+        var newRight = replacements.TryGetValue(right, out var replacedRight) ? replacedRight : right;
 
-        return root == null
-                   ? document
-                   : BreakGaps(document, root, member, indentation, true, false, out _);
+        replacements[left] = newLeft.WithTrailingTrivia(CreateLineEndTrailingTrivia(newLeft, endOfLine));
+        replacements[right] = newRight.WithLeadingTrivia(CreateLineStartLeadingTrivia(newRight, indentation));
+    }
+
+    /// <summary>
+    /// Determines whether a member shares a line with a sibling member across a gap: one of two adjacent tokens on the
+    /// member's first or last line belongs to another member of the same list, and the gap between them, whatever
+    /// whitespace and comments it holds, stands on one line of the text: it holds no line break, also none inside the text
+    /// of a comment (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
+    /// </summary>
+    /// <param name="member">Member</param>
+    /// <param name="left">Token in front of the gap</param>
+    /// <param name="right">Token behind the gap</param>
+    /// <returns><see langword="true"/> if the gap separates the member from a sibling on one line</returns>
+    public static bool SharesLineWithSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
+    {
+        return IsGapToSiblingMember(member, left, right)
+               && TokenGapUtilities.HasLineBreakBetween(left, right) == false;
     }
 
     /// <summary>
@@ -301,8 +332,7 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="root">Syntax root of <paramref name="document"/></param>
     /// <param name="member">Member</param>
     /// <param name="indentation">Whitespace that starts each line the line breaks in front of a sibling member begin</param>
-    /// <param name="separates">Whether gaps to sibling members are broken; without, only the annotation is added</param>
-    /// <param name="separatesClosingBraces">Whether the closing braces behind the member are given lines of their own</param>
+    /// <param name="separates">Whether the gaps are broken; without, only the annotation is added</param>
     /// <param name="annotation">Annotation the member carries in the result</param>
     /// <returns>The updated document</returns>
     private static Document BreakGaps(Document document,
@@ -310,7 +340,6 @@ internal static class BlankLineCodeFixUtilities
                                       MemberDeclarationSyntax member,
                                       string indentation,
                                       bool separates,
-                                      bool separatesClosingBraces,
                                       out SyntaxAnnotation annotation)
     {
         var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
@@ -321,7 +350,7 @@ internal static class BlankLineCodeFixUtilities
         var breaksBefore = separates && SharesLineWithSiblingMember(member, previousToken, firstToken);
         var breaksAfter = separates && SharesLineWithSiblingMember(member, lastToken, nextToken);
         var sourceText = root.GetText();
-        var closingBraces = separatesClosingBraces ? GetClosingBracesToSeparate(sourceText, root, member) : [];
+        var closingBraces = separates ? GetClosingBracesToSeparate(sourceText, root, member) : [];
         var endsLine = breaksAfter || closingBraces.Count > 0;
 
         var newMember = member.ReplaceTokens([firstToken, lastToken],
@@ -416,22 +445,6 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether a member shares a line with a sibling member across a gap: one of two adjacent tokens on the
-    /// member's first or last line belongs to another member of the same list, and the gap between them, whatever
-    /// whitespace and comments it holds, stands on one line of the text: it holds no line break, also none inside the text
-    /// of a comment (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
-    /// </summary>
-    /// <param name="member">Member</param>
-    /// <param name="left">Token in front of the gap</param>
-    /// <param name="right">Token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap separates the member from a sibling on one line</returns>
-    private static bool SharesLineWithSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
-    {
-        return IsGapToSiblingMember(member, left, right)
-               && TokenGapUtilities.HasLineBreakBetween(left, right) == false;
-    }
-
-    /// <summary>
     /// Determines whether the gap between two adjacent tokens lies between a member and another member of the same list
     /// </summary>
     /// <param name="member">Member</param>
@@ -447,19 +460,17 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the gap between a member and a sibling member holds a line break only inside the text of a
-    /// comment: no line break separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and
-    /// the gap still does not stand on one line of the text (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
+    /// Determines whether a gap lies between a member and a sibling member and holds a line break only inside the text of a
+    /// comment (<see cref="IsMultiLineCommentGap"/>)
     /// </summary>
     /// <param name="member">Member</param>
     /// <param name="left">Token in front of the gap</param>
     /// <param name="right">Token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap's only line breaks lie inside the text of a comment</returns>
+    /// <returns><see langword="true"/> if a multi-line comment joins the member to a sibling across the gap</returns>
     private static bool IsMultiLineCommentGapToSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
     {
         return IsGapToSiblingMember(member, left, right)
-               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false
-               && TokenGapUtilities.HasLineBreakBetween(left, right);
+               && IsMultiLineCommentGap(left, right);
     }
 
     /// <summary>

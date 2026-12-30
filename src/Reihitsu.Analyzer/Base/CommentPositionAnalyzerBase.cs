@@ -31,6 +31,20 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
+    /// Determines whether this rule reports a comment, whatever the configuration of the rule: an ordinary comment in the
+    /// position the rule reports. The analysis and the code fixes that are withheld next to a misplaced comment
+    /// (SHARED-FIX-019) read the same verdict
+    /// </summary>
+    /// <param name="trivia">Trivia outside structured trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a comment this rule reports</returns>
+    internal bool IsReportedComment(SyntaxTrivia trivia)
+    {
+        return DocumentingCommentUtilities.IsOrdinaryComment(trivia)
+               && CommentPositionUtilities.TryGetSurroundingTokens(trivia, out var previousToken, out var nextToken)
+               && IsMisplaced(trivia, previousToken, nextToken);
+    }
+
+    /// <summary>
     /// Determines whether a comment between the two tokens is in the position this rule reports
     /// </summary>
     /// <param name="comment">Comment trivia</param>
@@ -48,16 +62,11 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        foreach (var trivia in syntaxRoot.DescendantTrivia())
+        foreach (var trivia in syntaxRoot.DescendantTrivia().Where(IsReportedComment))
         {
-            if (DocumentingCommentUtilities.IsOrdinaryComment(trivia)
-                && CommentPositionUtilities.TryGetSurroundingTokens(trivia, out var previousToken, out var nextToken)
-                && IsMisplaced(trivia, previousToken, nextToken))
+            foreach (var location in CommentPositionUtilities.GetCommentLocations(trivia))
             {
-                foreach (var location in CommentPositionUtilities.GetCommentLocations(trivia))
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(location));
-                }
+                context.ReportDiagnostic(CreateDiagnostic(location));
             }
         }
     }

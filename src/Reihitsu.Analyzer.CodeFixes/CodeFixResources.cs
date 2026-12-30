@@ -385,6 +385,11 @@ internal static class CodeFixResources
     internal static string RH5206Title => GetString(nameof(RH5206Title));
 
     /// <summary>
+    /// Localized string for RH5207Title
+    /// </summary>
+    internal static string RH5207Title => GetString(nameof(RH5207Title));
+
+    /// <summary>
     /// Localized string for RH5304Title
     /// </summary>
     internal static string RH5304Title => GetString(nameof(RH5304Title));
@@ -1198,6 +1203,21 @@ internal static class CodeFixResources
     /// Localized string for RH5116Title
     /// </summary>
     internal static string RH5116Title => GetString(nameof(RH5116Title));
+
+    /// <summary>
+    /// Localized string for RH5117Title
+    /// </summary>
+    internal static string RH5117Title => GetString(nameof(RH5117Title));
+
+    /// <summary>
+    /// Localized string for RH5118Title
+    /// </summary>
+    internal static string RH5118Title => GetString(nameof(RH5118Title));
+
+    /// <summary>
+    /// Localized string for RH5119Title
+    /// </summary>
+    internal static string RH5119Title => GetString(nameof(RH5119Title));
 
     #endregion // Properties
 

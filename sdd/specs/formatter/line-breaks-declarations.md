@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
-| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-UNSUP-026, FMT-USING-003, FMT-USING-013, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-012, FMT-BLANK-021, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-UNSUP-026, FMT-USING-003, FMT-USING-013, RH5110-001, SHARED-BLANK-008 |
 
 This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, the base list behind a primary constructor, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -18,7 +18,7 @@ This spec covers the line breaks of declarations: one member per line, one enum 
 
 ### FMT-BREAK-007 — One member per line
 
-Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line.
+Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line. An empty top-level statement (`;`) and the top-level statement behind it are laid out as FMT-BREAK-006 states. A type, a delegate, or a namespace behind an empty top-level statement is no statement and MUST start its own line like every other member, and the blank-line phase puts the blank line above it (FMT-BLANK-021).
 
 Why: As with statements, a member that shares a line with another is easily overlooked when reading or reviewing a type.
 
@@ -49,6 +49,25 @@ class C
     void N()
     {
     }
+}
+```
+
+Example — a type behind an empty top-level statement; the empty statement stays behind the statement in front of it (FMT-BREAK-006):
+
+```csharp
+using System;
+
+Console.WriteLine("a"); ; class C { int _a; }
+```
+
+```csharp
+using System;
+
+Console.WriteLine("a");;
+
+class C
+{
+    int _a;
 }
 ```
 
@@ -208,7 +227,7 @@ class PlainCache : IOrderCache, IOrderService;
 
 Every `where` clause of a type — a union declaration included —, extension block, method, local function, or delegate MUST start its own line, also on a member without a body and on a type declared with a semicolon.
 
-Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports a `where` on the line of the token in front of it for a class, a struct, an interface, a record class, a union, an extension block, a method, a delegate, and a local function; it also reports one that starts a line in another column than one level deeper than the declaration, which is the indentation phase's to correct, not this requirement's. It does not report the clauses of a record struct, nor those of a declaration that stands directly behind comment text or behind its own label on its line; the formatter starts a line for each of them nonetheless, as it may do more than the rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports a `where` on the line of the token in front of it for the declarations RH5110-001 covers; it also reports one that starts a line in another column than one level deeper than the declaration, which is the indentation phase's to correct, not this requirement's. It does not report the clauses of a declaration that stands directly behind comment text or behind its own label on its line; the formatter starts a line for each of these clauses nonetheless, as it may do more than the rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)), unless it refuses the document, as it does where the declaration stands behind the closing line of a comment that spans several lines (FMT-UNSUP-026).
 
 Example:
 

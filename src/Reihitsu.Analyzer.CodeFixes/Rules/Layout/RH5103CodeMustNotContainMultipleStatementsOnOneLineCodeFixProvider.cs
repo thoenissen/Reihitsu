@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider 
 
     /// <summary>
     /// Applies the code fix: the whitespace in front of the statement is replaced with a line break and the indentation
-    /// SHARED-STMT-007 states (RH5103-003)
+    /// SHARED-STMT-007 states, or with a line break alone in front of a top-level statement (RH5103-003)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="statement">Statement to move</param>
@@ -53,25 +54,24 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider 
     }
 
     /// <summary>
-    /// Gets the previous sibling statement
+    /// Gets the predecessor of a statement: the closest preceding statement of the same block, of the same switch section,
+    /// or among the top-level statements of the file, where empty statements are skipped (RH5103-001)
     /// </summary>
     /// <param name="statement">Current statement</param>
     /// <returns>The previous statement or <see langword="null"/></returns>
     private static StatementSyntax GetPreviousStatement(StatementSyntax statement)
     {
-        if (statement.Parent is BlockSyntax block)
-        {
-            return block.Statements.TakeWhile(currentStatement => currentStatement != statement)
-                                   .LastOrDefault(currentStatement => currentStatement is EmptyStatementSyntax == false);
-        }
+        IEnumerable<StatementSyntax> statements = statement.Parent switch
+                                                  {
+                                                      BlockSyntax block => block.Statements,
+                                                      SwitchSectionSyntax switchSection => switchSection.Statements,
+                                                      GlobalStatementSyntax { Parent: CompilationUnitSyntax unit } => unit.Members.OfType<GlobalStatementSyntax>()
+                                                                                                                                  .Select(static globalStatement => globalStatement.Statement),
+                                                      _ => []
+                                                  };
 
-        if (statement.Parent is SwitchSectionSyntax switchSection)
-        {
-            return switchSection.Statements.TakeWhile(currentStatement => currentStatement != statement)
-                                           .LastOrDefault(currentStatement => currentStatement is EmptyStatementSyntax == false);
-        }
-
-        return null;
+        return statements.TakeWhile(currentStatement => currentStatement != statement)
+                         .LastOrDefault(static currentStatement => currentStatement is not EmptyStatementSyntax);
     }
 
     /// <summary>
@@ -144,7 +144,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider 
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var statement = root.FindNode(diagnostic.Location.SourceSpan).FirstAncestorOrSelf<StatementSyntax>();
+            // A top-level statement has the same span as the global statement that holds it, so the innermost node is taken
+            var statement = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<StatementSyntax>();
 
             if (statement == null)
             {

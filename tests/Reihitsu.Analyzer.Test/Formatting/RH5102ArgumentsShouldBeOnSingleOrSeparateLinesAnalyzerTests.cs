@@ -1002,6 +1002,40 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that a comment inside an argument, in the body of a lambda, withholds the fix, although it is not between the
+    /// arguments
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task CommentInTheBodyOfALambdaArgumentWithholdsTheFix()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(() =>
+                                          {
+                                              // note
+                                              Console.WriteLine();
+                                          },
+                                          1, 2)|};
+                                    }
+
+                                    void M(Action a, int b, int c)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
     /// Verifying that a conditional directive with alternatives in front of the first argument does not keep the
     /// argument list from being reported, with and without the symbol defined, and that no code fix is offered
     /// </summary>
@@ -2510,6 +2544,58 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that the unbraced body of a loop in a lambda that cannot keep its lines is braced, because the lambda is laid out as
+    /// formatting lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-STRUCT-001")]
+    public async Task FixBracesTheBodyOfALoopInALambdaThatCannotKeepItsLines(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Concurrent;
+
+                                class C
+                                {
+                                    int M(ConcurrentDictionary<int, int> d, int key, bool b)
+                                    {
+                                        return d.GetOrAdd{|RH5102:(key, k =>
+                                        {
+                                            while (b) b = false;
+                                            return k;
+                                        })|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Concurrent;
+
+                                 class C
+                                 {
+                                     int M(ConcurrentDictionary<int, int> d, int key, bool b)
+                                     {
+                                         return d.GetOrAdd(key,
+                                                           k =>
+                                                           {
+                                                               while (b)
+                                                               {
+                                                                   b = false;
+                                                               }
+
+                                                               return k;
+                                                           });
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the RH5102-003 boundary example: an argument whose later line lands exactly in the column of the line the list
     /// starts on keeps its code
     /// </summary>
@@ -3334,6 +3420,58 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                 """;
 
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query in a part it keeps, whether all of them share a line,
+    /// as in the second argument, or only some, as in the third
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      N{|RH5102:(1, from x in xs select x,
+                                          from x in xs
+                                          where x > 0 select x)|};
+                                  }
+
+                                  void N(int i, object o, object p)
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           N(1,
+                                             from x in xs select x,
+                                             from x in xs
+                                             where x > 0 select x);
+                                       }
+
+                                       void N(int i, object o, object p)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

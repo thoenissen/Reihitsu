@@ -379,7 +379,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 {
                                     void M(int?[] xs)
                                     {
-                                        var q = from int? i in xs join int? j in xs on i equals j select i;
+                                        var q = from int? i in xs
+                                                join int? j in xs on i equals j
+                                                select i;
                                     }
                                 }
                                 """;
@@ -505,6 +507,7 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     private event Action? E;
+
                                     public event Action<int> F, G;
                                     public event Action H;
                                 }
@@ -1004,8 +1007,10 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 {
                                     void M(int?[] xs)
                                     {
-                                        N(from int? y in xs select y);
-                                        N(from int? z in xs select z);
+                                        N(from int? y in xs
+                                          select y);
+                                        N(from int? z in xs
+                                          select z);
                                     }
                                 }
                                 """;

@@ -314,7 +314,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  internal class Example
                                  {
                                      [Example]
-                                     internal int this[int index] { [First]
+                                     internal int this[int index] {
+                                         [First]
                                          get { return index; } set { } }
                                  }
 
@@ -360,7 +361,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  internal class Example
                                  {
                                      [Example]
-                                     internal event System.EventHandler Changed { [First]
+                                     internal event System.EventHandler Changed {
+                                         [First]
                                          add { } remove { } }
                                  }
 
@@ -982,8 +984,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies the examples of RH5530-001 and RH5530-004: on a property, an indexer, and an event on one line with an accessor
-    /// body or a comment in the accessor list, every accessor list is reported, and Fix All moves only the token behind each
-    /// list, except for the lists whose fix the comment on their line withholds; the lists of an auto-property on one line are
+    /// body or a comment in the accessor list, every accessor list is reported, and Fix All starts each list and the token behind
+    /// it on lines of their own, except for the lists whose fix the comment on their line withholds; the lists of an auto-property on one line are
     /// not reported, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1033,25 +1035,31 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         const string fixedData = """
                                  class C
                                  {
-                                     int Q { [A]
+                                     int Q {
+                                         [A]
                                          get => 1; }
 
-                                     int R { [A, B]
+                                     int R {
+                                         [A, B]
                                          get => 1; }
 
-                                     int S { [A]
+                                     int S {
+                                         [A]
                                          [B]
                                          get => 1; }
 
-                                     int T { get => 1; [param: A]
+                                     int T { get => 1;
+                                         [param: A]
                                          set { } }
 
                                      int U { {|RH5530:[A]|} {|RH5530:[B]|} get; /* c */ set; }
 
-                                     int this[int i] { [A]
+                                     int this[int i] {
+                                         [A]
                                          get => i; }
 
-                                     event System.Action E { [A]
+                                     event System.Action E {
+                                         [A]
                                          add { } remove { } }
 
                                      int P { [A] get; set; }
@@ -1081,7 +1089,7 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that the lists of both accessors of a property, an indexer, and an event on one line are reported, and that
-    /// Fix All moves the token behind each of them, under LF and CRLF
+    /// Fix All starts each of them and the token behind it on lines of their own, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1114,16 +1122,22 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         const string fixedData = """
                                  class C
                                  {
-                                     int Q { [A]
-                                         get => 1; [B]
+                                     int Q {
+                                         [A]
+                                         get => 1;
+                                         [B]
                                          set { } }
 
-                                     int this[int i] { [A]
-                                         get => i; [B]
+                                     int this[int i] {
+                                         [A]
+                                         get => i;
+                                         [B]
                                          set { } }
 
-                                     event System.Action E { [A]
-                                         add { } [B]
+                                     event System.Action E {
+                                         [A]
+                                         add { }
+                                         [B]
                                          remove { } }
                                  }
 
@@ -1141,14 +1155,15 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that a comment anywhere inside the accessor list and a body of either accessor end the exemption of a
-    /// property on one line, that a comment behind the accessor list does not, and that a comment behind a list keeps that
-    /// list from being reported
+    /// property on one line, that a comment behind the accessor list does not, and that a comment behind a list does not
+    /// keep that list from being reported for the opening brace in front of it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5530-001")]
     [Requirement("SHARED-ATTR-005")]
     [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-ATTR-031")]
     public async Task VerifyDiagnosticForEveryConditionThatEndsTheExemptionOfAPropertyOnOneLine()
     {
         const string testData = """
@@ -1164,9 +1179,9 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
                                     int T { [return: A] {|RH5530:[B]|} get => 1; }
 
-                                    int U { [A] /* c */ {|RH5530:[B]|} get; set; }
+                                    int U { {|RH5530:[A]|} /* c */ {|RH5530:[B]|} get; set; }
 
-                                    int V { [A] /* c */ get => 1; }
+                                    int V { {|RH5530:[A]|} /* c */ get => 1; }
 
                                     int W { [A] get; set; } // c
                                 }
@@ -1273,6 +1288,134 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind an
+    /// accessor and an opening brace, and the lists of an auto-property on one line are not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [Requirement("SHARED-ATTR-006")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get => 1; {|RH5530:[A]|}
+                                        set
+                                        {
+                                        }
+                                    }
+
+                                    int Q { {|RH5530:[A]|}
+                                        get => 1;
+                                    }
+
+                                    int R { [A] get; [A] set; }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get => 1; {|RH5530:[A]|} set
+                                        {
+                                        }
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P
+                                     {
+                                         get => 1;
+                                         [A]
+                                         set
+                                         {
+                                         }
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for an accessor, which is no member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAnAccessorBehindACommentOnSeveralLines(string endOfLine)
+    {
+        const string source = """
+                              using System;
+                              using System.Diagnostics;
+
+                              class C
+                              {
+                                  int P
+                                  {
+                                      get => 1; /* e
+                                          f */ [Obsolete]
+                                      {|RH5530:[DebuggerHidden]|} set { }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+                                   using System.Diagnostics;
+
+                                   class C
+                                   {
+                                       int P
+                                       {
+                                           get => 1; /* e
+                                               f */ [Obsolete]
+                                           [DebuggerHidden]
+                                           set { }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

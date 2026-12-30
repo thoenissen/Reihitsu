@@ -5,7 +5,7 @@
 | ID prefix | FMT-INDENT |
 | Status | Active |
 | Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `LineStartOwners`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `ForHeaderContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-009, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-075, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-088, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-102, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-012, FMT-EOL-005, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-044, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, FMT-UNSUP-026, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007, SHARED-COMMENT-006 |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-009, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-075, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-088, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-102, FMT-BREAK-104, FMT-BREAK-105, FMT-BREAK-106, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-012, FMT-EOL-005, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-044, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-001, FMT-STRUCT-003, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, FMT-UNSUP-026, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007, SHARED-COMMENT-006 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -209,7 +209,7 @@ class C
 
 The formatter MUST indent the unbraced embedded statement of `if`, `else`, `while`, `do`, `for`, `foreach`, `using`, `lock`, and `fixed` one level deeper than its owner. An `else if` MUST stay at the level of its `if`.
 
-Why: Without braces the indentation is the only visual sign of what the statement controls. FMT-STRUCT braces `if` and `else` bodies, so in the formatter's output this mostly concerns the loop and resource statements.
+Why: Without braces the indentation is the only visual sign of what the statement controls. The formatter braces these statements (FMT-STRUCT-001), so in its output this concerns the ones it leaves unbraced, such as one behind a directive (FMT-STRUCT-003).
 
 Example:
 
@@ -219,7 +219,9 @@ class C
     void M(int x)
     {
         while (x < 10)
+#pragma warning disable CS0618
         x++;
+#pragma warning restore CS0618
     }
 }
 ```
@@ -230,12 +232,14 @@ class C
     void M(int x)
     {
         while (x < 10)
+#pragma warning disable CS0618
             x++;
+#pragma warning restore CS0618
     }
 }
 ```
 
-Example — a nested `using` is an embedded statement like any other and stands one level deeper than its owner, with its block; the `while` of a `do` stays at the level of its `do`, and behind a label the owner's level is the label's, so the embedded statement stands one level deeper than the label:
+Example — a nested `using` is an embedded statement like any other and stands one level deeper than its owner, with its block; the `while` of a `do` stays at the level of its `do`, and behind a label the owner's level is the label's, so the embedded statement stands one level deeper than the label. The directive in front of each embedded statement keeps it unbraced:
 
 ```csharp
 using System.IO;
@@ -245,15 +249,21 @@ class C
     void M(bool a)
     {
         using (var m = new MemoryStream())
+#pragma warning disable CS0618
         using (var n = new MemoryStream())
+#pragma warning restore CS0618
         {
         }
 
         do
+#pragma warning disable CS0618
         a = false;
+#pragma warning restore CS0618
         while (a);
     W: while (a)
+#pragma warning disable CS0618
     a = false;
+#pragma warning restore CS0618
     }
 }
 ```
@@ -266,15 +276,21 @@ class C
     void M(bool a)
     {
         using (var m = new MemoryStream())
+#pragma warning disable CS0618
             using (var n = new MemoryStream())
+#pragma warning restore CS0618
             {
             }
 
         do
+#pragma warning disable CS0618
             a = false;
+#pragma warning restore CS0618
         while (a);
         W: while (a)
+#pragma warning disable CS0618
             a = false;
+#pragma warning restore CS0618
     }
 }
 ```
@@ -2778,7 +2794,7 @@ When the opening brace of an anonymous method's block starts a line, the formatt
 
 This holds wherever the anonymous method stands — as an argument, as the value of a field, a declaration, an assignment, a compound assignment, or a return statement, in an object initializer, a conditional branch, a switch-expression arm, or a collection expression, in a chain of calls, inside the block body of a lambda or of another anonymous method, and in an interpolation hole of any interpolated string — exactly as FMT-INDENT-028 aligns a block lambda in every position. A block whose opening brace does not start its line, such as one that stays on the line of `delegate` in an interpolation that cannot hold a line break (FMT-BREAK-044), is not shifted.
 
-Why: An anonymous method can start anywhere on its line, typically after `=` or inside an argument list, as a lambda can. Aligning its block with its own first token keeps the block visually attached to it rather than to the statement around it, the layout FMT-INDENT-028 gives the block lambda that is the newer spelling of the same construct. The maintainer decided that an interpolation hole has no layout rules of its own, so the anonymous method has one layout in every position: the scope-depth column, which it took outside the holes of multi-line raw string literals before, is not available inside them (FMT-RAW-007), while the anchor is available everywhere. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
+Why: An anonymous method can start anywhere on its line, typically after `=` or inside an argument list, as a lambda can. Aligning its block with its anchor keeps the block visually attached to the anonymous method rather than to the statement around it, the layout FMT-INDENT-028 gives the block lambda that is the newer spelling of the same construct. The maintainer decided that an interpolation hole has no layout rules of its own, so the anonymous method has one layout in every position: the scope-depth column, which it took outside the holes of multi-line raw string literals before, is not available inside them (FMT-RAW-007), while the anchor is available everywhere. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
 
 Example — as an argument, followed by another argument, behind a `static` modifier (under `delegate`), behind an `async` modifier (under `async`), with a parameter list, and as the value of a declaration, an assignment, and a return statement:
 
@@ -3690,7 +3706,7 @@ is left unchanged.
 
 ### FMT-INDENT-035 — Query clauses align with the query's first token
 
-When a clause of a query expression starts a line — a `from`, `let`, `where`, `join`, `orderby`, `select`, or `group` clause, or the `into` of a query continuation —, the formatter MUST indent it to the column of the first token of the query expression the clause belongs to, inside a list element as anywhere else. The clauses behind an `into` belong to the query expression that holds the continuation. A line inside a clause that starts at another token of the clause is a continuation line of that clause (FMT-INDENT-034), except that the later orderings of a wrapped `orderby` clause align under the first (FMT-INDENT-041).
+When a clause of a query expression starts a line — a `from`, `let`, `where`, `join`, `orderby`, `select`, or `group` clause (FMT-BREAK-104), or the `into` of a query continuation that a comment, a directive, or disabled text keeps on its own line (FMT-BREAK-105) or that starts a line in an interpolated string (FMT-BREAK-106) —, the formatter MUST indent it to the column of the first token of the query expression the clause belongs to, inside a list element as anywhere else. The clauses behind an `into` belong to the query expression that holds the continuation. A line inside a clause that starts at another token of the clause is a continuation line of that clause (FMT-INDENT-034), except that the later orderings of a wrapped `orderby` clause align under the first (FMT-INDENT-041).
 
 Why: The clauses of one query read as a column under `from`, which is how a query is read top to bottom; the statement's column would put them left of the query they belong to, and one level deeper than the statement would put them in no relation to `from`. Inside a list element the clauses already aligned with the query's first token, and a query outside a list element has no reason to look different.
 

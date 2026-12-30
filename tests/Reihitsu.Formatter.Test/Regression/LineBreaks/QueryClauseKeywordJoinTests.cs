@@ -7,7 +7,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for the join of the gaps next to a query clause's keywords (FMT-BREAK-048): each gap next to a keyword of
 /// the innermost clause that holds both of its tokens is joined, while a wrap inside a clause's expression, a gap between two
-/// clauses, and a gap next to no keyword keep their line breaks
+/// clauses, and a gap next to no keyword are not joined by it
 /// </summary>
 [TestClass]
 public class QueryClauseKeywordJoinTests : FormatterTestsBase
@@ -17,7 +17,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     /// <summary>
     /// Verifies the specification example: every gap next to a keyword inside one clause is joined, and the clauses align under
     /// the query's first token; the line break in front of the query continuation's <c>into</c> lies between two clauses and
-    /// stays, while the one behind it joins
+    /// joins under FMT-BREAK-105
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-048")]
@@ -69,8 +69,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
                                         var r = from int y in arr
                                                 where y > 0
                                                 orderby y descending, -y
-                                                group y by y
-                                                into z
+                                                group y by y into z
                                                 select z;
                                     }
                                 }
@@ -81,12 +80,12 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: a wrap inside a clause's expression and a query continuation's
-    /// <c>into</c> that starts its own line are not next to a keyword inside one clause, so the input is kept as written
+    /// Verifies the specification example of the other side: a wrap inside a clause's expression and the line breaks
+    /// between two clauses are not next to a keyword inside one clause, so the input is kept as written
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-048")]
-    public void SpecExampleWrapInsideAnExpressionAndContinuationStay()
+    public void SpecExampleWrapInsideAnExpressionAndBetweenClausesStays()
     {
         // Arrange
         const string input = """
@@ -99,8 +98,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
                                      var q = from x in arr
                                              where x > 0
                                                    && x < 9
-                                             select x
-                                             into z
+                                             select x into z
                                              select z;
                                  }
                              }
@@ -147,15 +145,16 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: a gap between a clause and a query continuation's <c>into</c>, which lies next to no keyword of
-    /// the clause that holds it, keeps its line break
+    /// Verifies the other side: the gap behind the name of a query continuation, which the continuation holds but which lies next to
+    /// none of its keywords, keeps its line break
     /// </summary>
     /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break</param>
     /// <param name="front">The text at the end of the line in front of the line break</param>
     /// <param name="behind">The text at the start of the line behind the line break</param>
     [TestMethod]
     [Requirement("FMT-BREAK-048")]
-    [DataRow("from v in a\n                group v by v\n                into g\n                select g;", "group v by v", "into g", DisplayName = "In front of the into of a query continuation")]
+    [DataRow("from v in a\n                group v by v into g\n                select g;", "group v by v into g", "select g", DisplayName = "In front of the select behind a query continuation's name")]
+    [DataRow("from v in a\n                group v by v into g\n                where g.Any()\n                select g;", "group v by v into g", "where g.Any()", DisplayName = "In front of the first clause behind a query continuation's name")]
     public void GapsNextToNoKeywordOfTheirClauseKeepTheirLineBreak(string clauses, string front, string behind)
     {
         AssertLineBreakIsKept(WrapInMethod($"        var q = {clauses}"), front, behind);
@@ -185,7 +184,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     {
         // Arrange
         var input = WrapInMethod("        var q = from v in a\n                where (from\n                    w in b select w).Any()\n                select v;");
-        var expected = WrapInMethod("        var q = from v in a\n                where (from w in b select w).Any()\n                select v;");
+        var expected = WrapInMethod("        var q = from v in a\n                where (from w in b\n                       select w).Any()\n                select v;");
 
         // Act & Assert
         AssertRuleResult(input, expected);
@@ -200,7 +199,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     {
         // Arrange
         var input = WrapInMethod("        Use(from\n            v in a select v);");
-        var expected = WrapInMethod("        Use(from v in a select v);");
+        var expected = WrapInMethod("        Use(from v in a\n            select v);");
 
         // Act & Assert
         AssertRuleResult(input, expected);

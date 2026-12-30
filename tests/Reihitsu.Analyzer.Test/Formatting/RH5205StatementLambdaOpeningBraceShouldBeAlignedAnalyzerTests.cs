@@ -797,16 +797,16 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix, which formats the misaligned lambda, lays out an unbraced embedded statement in the lambda's block as
-    /// whole-document formatting does: the loop's body starts its own line, one level deeper than the loop
+    /// Verifies that the fix, which formats the misaligned lambda, braces the unbraced body of a loop in the lambda's block as
+    /// whole-document formatting does
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-BREAK-073")]
-    public async Task VerifyFixMovesTheEmbeddedStatementOfALoopInTheLambdaBlockOntoItsOwnLine(string endOfLine)
+    [Requirement("FMT-STRUCT-001")]
+    public async Task VerifyFixBracesTheBodyOfALoopInTheLambdaBlock(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -832,7 +832,9 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                          Action f = () =>
                                                     {
                                                         while (a)
+                                                        {
                                                             a = false;
+                                                        }
                                                     };
                                      }
                                  }
@@ -1143,6 +1145,114 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application lays out a lambda that starts on the line of the closing brace of another one, as the single fixes applied one after another do
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixAllLaysOutNeighbouringLambdasInOneApplication(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M(Action a, Action b)
+                                  {
+                                      M(() =>
+                                      {|RH5205:{|}
+                                          a();
+                                      }, () =>
+                                      {|RH5205:{|}
+                                          b();
+                                      });
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M(Action a, Action b)
+                                       {
+                                           M(() =>
+                                             {
+                                                 a();
+                                             }, () =>
+                                                {
+                                                    b();
+                                                });
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application lays out the lambdas in the links of a chain, each of which starts on the line of the closing brace in front of it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixAllLaysOutLambdasInAChainInOneApplication(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  C Then(Action f) => this;
+
+                                  void M(Action a, Action b)
+                                  {
+                                      Then(() =>
+                                      {|RH5205:{|}
+                                          a();
+                                      }).Then(async () =>
+                                      {|RH5205:{|}
+                                          b();
+                                      }).Then(() =>
+                                      {|RH5205:{|}
+                                          a();
+                                      });
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       C Then(Action f) => this;
+
+                                       void M(Action a, Action b)
+                                       {
+                                           Then(() =>
+                                                {
+                                                    a();
+                                                }).Then(async () =>
+                                                        {
+                                                            b();
+                                                        }).Then(() =>
+                                                                {
+                                                                    a();
+                                                                });
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

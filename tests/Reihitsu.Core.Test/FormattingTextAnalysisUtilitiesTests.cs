@@ -27,10 +27,10 @@ public class FormattingTextAnalysisUtilitiesTests
     #region Tests
 
     /// <summary>
-    /// Verifies that general string line collection covers literals and interpolated variants consistently
+    /// Verifies that the lines of literals and of interpolated variants are non-formattable consistently
     /// </summary>
     [TestMethod]
-    public void GetStringLineIndicesReturnsLinesForAllSupportedStringVariants()
+    public void GetNonFormattableLineIndicesReturnsLinesForAllSupportedStringVariants()
     {
         var source = string.Join("\n",
                                  "internal class Sample",
@@ -68,7 +68,7 @@ public class FormattingTextAnalysisUtilitiesTests
                                                              "rawInterpolated",
                                                              "singleLineRaw",
                                                              "singleLineRawInterpolated");
-        var actualLineIndices = FormattingTextAnalysisUtilities.GetStringLineIndices(root, sourceText);
+        var actualLineIndices = FormattingTextAnalysisUtilities.GetNonFormattableLineIndices(root, sourceText);
 
         Assert.AreSequenceEqual(expectedLineIndices.ToArray(), actualLineIndices.ToArray(), SequenceOrder.InAnyOrder);
     }

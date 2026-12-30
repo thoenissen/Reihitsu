@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -862,6 +863,159 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the list of a class is reported for the using directive in front of it on its line, and that the fix starts it on
+    /// its own line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-031")]
+    [Requirement("SHARED-ATTR-032")]
+    public async Task ListBehindUsingDirectiveIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System; {|RH5505:[Obsolete]|}
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 [Obsolete]
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// using directive and behind a type
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5505:[A]|}
+                                class C
+                                {
+                                } {|RH5505:[A]|}
+                                class D
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                using System; {|RH5505:[A]|} class C
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 [A]
+                                 class C
+                                 {
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5505:[System.Obsolete]|} class D { int _x; } /** c\n        d */ int _a;")]
+    [DataRow("{|RH5505:[System.Obsolete]|} class D\n    {\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5505:[System.Obsolete]|} class D { int _x; }")]
+    [DataRow("int _a; /* c\n        d */ [System.CLSCompliant(false)]\n    {|RH5505:[System.Obsolete]|} class D { int _x; }")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a class that only a comment on several lines separates from a top-level statement,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedBehindATopLevelStatementAndACommentOnSeveralLines()
+    {
+        const string source = """
+                              int x = 1; /** c
+                                  d */ {|RH5505:[System.Obsolete]|} class C;
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine),
+                                           static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered behind a using directive and a comment on several lines, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedBehindAUsingDirectiveAndACommentOnSeveralLines(string endOfLine)
+    {
+        const string source = """
+                              using System; /** c
+                                  d */ {|RH5505:[Obsolete]|} class C;
+                              """;
+
+        const string fixedSource = """
+                                   using System; /** c
+                                       d */ [Obsolete]
+                                   class C;
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

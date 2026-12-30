@@ -142,6 +142,22 @@ public readonly struct TokenGapAnalysis
                                                       bool hasPreviousToken,
                                                       SyntaxTriviaList previousTokenTrailingTrivia)
     {
+        var precedingIndex = leadingTriviaIndex - 1;
+
+        while (precedingIndex >= 0
+               && token.LeadingTrivia[precedingIndex].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            precedingIndex--;
+        }
+
+        // Behind a line break the answer is known; reading the whole gap for every comment of a long run of comment lines
+        // would take quadratic time
+        if (precedingIndex >= 0
+            && token.LeadingTrivia[precedingIndex].IsKind(SyntaxKind.EndOfLineTrivia))
+        {
+            return true;
+        }
+
         var sawLineBreak = false;
         var lineHasContent = false;
         var blankLineCount = 0;

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BRACE |
 | Status | Active |
 | Code owners | `StatementBracesCodeFixProviderBase` |
-| Uses | FMT-STRUCT-001, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-COMMENT-013 |
+| Uses | FMT-STRUCT-001, FMT-STRUCT-003, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-COMMENT-013 |
 
 This spec covers what the rules that report an `if` or `else` body without braces share: which bodies they check, and what their code fix produces. Each rule that uses this spec states which of those bodies it reports.
 
@@ -20,7 +20,7 @@ This spec covers what the rules that report an `if` or `else` body without brace
 
 A rule that uses this requirement MUST check the body of an `if` statement and the body of its `else` clause, except an `else` whose body is itself an `if` statement: an `else if` is checked as the `if` statement it is, so each body of an `else if` chain is checked on its own. It MUST NOT check the body of a `while`, `do`, `for`, `foreach`, `using`, `lock`, or `fixed` statement.
 
-Why: An `if` or `else` body without braces invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps a chain flat, as the formatter does (FMT-STRUCT-001).
+Why: An `if` or `else` body without braces invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps a chain flat, as the formatter does (FMT-STRUCT-001). The formatter braces the bodies of the other statements as well; the maintainer decided that no rule reports them, so projects that use the analyzers get no new diagnostics for them ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — RH5405, which reports a body without braces on one line:
 
@@ -43,7 +43,7 @@ class C
 
 ### SHARED-BRACE-002 — The fix wraps the body in braces
 
-Where SHARED-BRACE-003 does not withhold it, a code fix that uses this requirement MUST wrap the reported body in a block and MUST change nothing else (SHARED-FIX-006): the `if` or `else` that owns the body, with its condition and the comments behind it, the other body of the same `if` statement, whether it has braces or not, and the blank lines around the statement stay as written, and the fix MUST NOT insert a blank line in front of the statement. An `else` that stands behind a closing brace on its line stays there.
+Where neither SHARED-BRACE-003 nor SHARED-BRACE-004 withholds it, a code fix that uses this requirement MUST wrap the reported body in a block and MUST change nothing else (SHARED-FIX-006): the `if` or `else` that owns the body, with its condition and the comments behind it, the other body of the same `if` statement, whether it has braces or not, and the blank lines around the statement stay as written, and the fix MUST NOT insert a blank line in front of the statement. An `else` that stands behind a closing brace on its line stays there.
 
 The braces the fix creates are laid out as the formatter lays them out (SHARED-FIX-007, FMT-STRUCT-001): each starts its own line, in the column of the first token of the line on which the `if` or `else` that owns the body starts. That is the column of the `if` for an `if` statement that starts its line, the column of the `else` for the body of an `else` that starts its line and for the body of an `else if` whose `else` starts its line, and the column of the closing brace for an `else` behind it. The whitespace in front of each brace is a copy of the whitespace in front of that first token.
 
@@ -519,11 +519,11 @@ A code fix that uses this requirement MUST NOT be offered for a reported body in
 
 - **A body on the header's last line that spans several lines.** The body starts on the last line of the header of the `if` or `else` that owns it, as SHARED-BRACE-002 decides it, and it ends on a later line, counting a comment behind its last token on that line: a delimited comment behind the body that continues onto a later line makes it span several lines. A body below the header's last line keeps the fix, whatever number of lines it spans, also when the header itself spans several lines, and so does a body on that line that ends on it, with a single-line comment or a delimited comment closed on that line behind it.
 - **Other code in front of the `if` or `else` on its line.** Something other than whitespace stands in front of the `if` or `else` that owns the body on the line on which it starts, and it is not an `else` whose clause holds that `if` (an `else if`), nor a closing brace that ends the other body of the same `if` statement and stands directly in front of that `else`, with only whitespace between them. Such code is a statement, a `case` label, an opening brace, the header of an `if` or loop whose body the `if` is, the body in front of an `else`, or a comment.
-- **A directive or disabled text between the header and the body.** A preprocessor directive or disabled text stands between the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else` — and the body's first token. A directive behind the body, in front of the next statement, is not this case; it and a directive inside the body are decided by the next case.
-- **A directive inside the body whose partner stands outside it.** The new braces — the opening brace in front of the body's first token and the closing brace behind its last token — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the body — between two of its tokens, in the leading trivia of a token of the body other than its first — and its partner stands outside it, in front of the body's first token or behind its last token. A pair that lies wholly inside the body, a pair that lies wholly outside it, and a directive inside the body that has no partner, such as a `#pragma warning disable` that no later directive ends, do not withhold the fix. Whether a directive outside the body is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` behind the body ends the effect of a `#pragma warning disable CS0618` inside it and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix.
+- **A directive or disabled text between the header and the body.** A preprocessor directive or disabled text stands between the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else` — and the body's first token. A directive behind the body, in front of the next statement, is not this case; it and a directive inside the body are decided by the next case and by SHARED-BRACE-004.
+- **A directive inside the body whose partner stands outside it.** The new braces — the opening brace in front of the body's first token and the closing brace behind its last token — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the body — between two of its tokens, in the leading trivia of a token of the body other than its first — and its partner stands outside it, in front of the body's first token or behind its last token. In this case, a pair that lies wholly inside the body, a pair that lies wholly outside it, and a directive inside the body that has no partner, such as a `#pragma warning disable` that no later directive ends, do not withhold the fix; a conditional directive inside the body withholds it wherever its partner stands (SHARED-BRACE-004). Whether a directive outside the body is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` behind the body ends the effect of a `#pragma warning disable CS0618` inside it and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix.
 - **Another line ending in the code the fix moves.** The code from the end of the token that ends the header through the line break that ends the body's last line, that line break included, holds a line break other than the line ending SHARED-FIX-008 detects for the document, also one inside a literal or inside the text of a comment (SHARED-FIX-008, second paragraph). In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so the fix is withheld for every body that a line break ends. A line break in another line ending outside that code, such as behind the other body, does not withhold the fix, and a document whose line breaks are all LF, or all CRLF, keeps it.
 
-Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids, and a conditional group split that way leaves the closing brace in one branch only, so a build that compiles the other branch fails. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
+Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
 
 Example — RH5406, a body on the line of its `if` that spans several lines:
 
@@ -637,7 +637,268 @@ class C
 }
 ```
 
-Example — RH5406, a conditional group that ends behind the body:
+Example — RH5406, a `#pragma warning` pair wholly inside the body keeps the fix, and the braces enclose it:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+            {|RH5406:M(a,
+#pragma warning disable CS0618
+              b
+#pragma warning restore CS0618
+              );|}
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+        {
+            M(a,
+#pragma warning disable CS0618
+              b
+#pragma warning restore CS0618
+              );
+        }
+    }
+}
+```
+
+A `#region` inside the body whose `#endregion` stands behind it withholds the fix, as a split `#pragma warning` pair does; RH7303 reports such a region as well.
+
+Example — line endings: in a document whose line breaks are CRLF, except the line break behind `if (a)`, which is LF, the RH5405 fix for
+
+```csharp
+        if (a)
+            {|RH5405:M(a, b);|}
+```
+
+is not offered, because that LF lies in the code the fix moves. With that LF behind `b++;` on a line above the `if` instead, the fix is offered, and every line break it creates is CRLF. In a document whose line breaks are all a lone `\r`, the fix is not offered for that input, nor for the first example of SHARED-BRACE-002.
+
+### SHARED-BRACE-004 — The fix is withheld where the braces could change another build
+
+A code fix that uses this requirement MUST NOT be offered for a reported body that FMT-STRUCT-003 leaves without braces because of a conditional directive. The diagnostic is still reported. For the body of an `if` or `else`, FMT-STRUCT-003 states three such conditions, in the terms given there, besides the one for a directive between the header and the body, for which SHARED-BRACE-003 already withholds the fix:
+
+- **In the header.** An `#if`, `#elif`, `#else`, or `#endif` stands in the header of the `if` or `else` that owns the body. The header of an `else` is the `else` alone, so a conditional directive in the condition of its `if` does not withhold the fix for the body of the `else`.
+- **Inside the body.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the body, at any depth, wherever its group starts and ends.
+- **Directly behind the body.** The body ends in an `if` without `else`, or in a `try`, and an `#if` stands between the body's last token and the next token. A body that ends in neither keeps the fix, also with an `#if` behind it, and so does every body whose next directive is the `#elif`, `#else`, or `#endif` of a group that starts in front of it, unless a further `#if` stands behind that group's `#endif`, still in front of the next token.
+
+What a conditional group contains, and which of its branches the build compiles, does not matter. A directive that is not conditional, such as a `#pragma`, does not withhold the fix under this requirement; SHARED-BRACE-003 decides it. Each body is decided on its own: a body inside or around one whose fix is withheld keeps its fix where no case of SHARED-BRACE-003 or of this requirement holds for it.
+
+Why: A conditional directive marks a place where another build has other code, and SHARED-FIX-003 forbids a compile error or a run-time difference in every build. In the header, that code can end the header earlier, so the tokens of the body are the rest of an expression there. Inside the body, it can move the body's end, so a brace stands in one branch only, or encloses a statement that stands behind the body there. Behind a body that ends in an `if` without `else` or in a `try`, it can be an `else`, a `catch`, or a `finally`, which the closing brace cuts off its statement: the `else` then belongs to the outer `if`, or the build fails. Whether the other build's code does any of this is not worked out (SHARED-FIX-009), so the fix is also withheld where the braces would do no harm. Adding braces is a service, not a duty: what cannot be braced safely stays unbraced. The formatter leaves the same bodies unbraced for the same reason, so FMT-STRUCT-003 is the one statement of the conditions, and the fix never adds braces next to a conditional directive where formatting would refuse them.
+
+Example — RH5406, an `#if` directly behind a body that ends in an `if` without `else`, or in a `try`:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5406:if (b)
+            {
+                M(a, b);
+            }|}
+#if X
+            else
+            {
+                M(b, a);
+            }
+#endif
+
+        if (b)
+            {|RH5406:while (a)
+                try
+                {
+                    M(a, b);
+                }
+                catch (System.IO.IOException)
+                {
+                }|}
+#if X
+                finally
+                {
+                    M(b, a);
+                }
+#endif
+
+        if (b)
+            {|RH5406:if (a)
+            {
+                M(b, b);
+            }|}
+#if X
+        M(a, a);
+#endif
+    }
+}
+```
+
+The three diagnostics are reported, and no code fix is offered, neither alone nor with Fix All. In a build that defines `X`, a closing brace in front of the first `#if` would give the `else` to `if (a)`, and one in front of the second would leave the `finally` without its `try`. The third group would do no harm; the fix does not read it.
+
+Example — RH5405, a body on one line that ends in an `if`:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5405:if (b) {|RH5405:M(a, b);|}|}
+#if X
+            else M(b, a);
+#endif
+    }
+}
+```
+
+No code fix is offered for the body of `if (a)`. The body of `if (b)`, which ends in neither an `if` nor a `try`, is not affected by the `#if`: it gets the fix, because `if (b)` starts its line, and the result is
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            if (b)
+            {
+                M(a, b);
+            }
+#if X
+            else M(b, a);
+#endif
+    }
+}
+```
+
+RH5406 then reports the body of `if (a)`, which spans several lines now, and no code fix is offered for it either.
+
+Example — RH5407, a `try` in front of the `else` of the same `if` statement:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5407:try
+            {
+                M(a, b);
+            }
+            catch (System.IO.IOException)
+            {
+            }|}
+#if X
+            finally
+            {
+                M(b, b);
+            }
+#endif
+        else
+        {
+            M(b, a);
+        }
+    }
+}
+```
+
+The diagnostic is reported, and no code fix is offered. The same holds for the body of an `else` that ends in an `if` without `else`, such as `while (a)` ⏎ `if (b) { … }`, with an `#if` directly behind it.
+
+Example — RH5406, an `#if` behind a body that ends in an `if` with an `else`, and an `#else` behind a body that ends in an `if` without one, whose group starts in front of the body:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5406:if (b)
+                M(a, b);
+            else
+                M(b, a);|}
+#if X
+        M(b, b);
+#endif
+
+#if !X
+        if (b)
+            {|RH5406:while (a)
+                if (b)
+                    M(a, a);|}
+#else
+        M(b, b);
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+        {
+            if (b)
+                M(a, b);
+            else
+                M(b, a);
+        }
+#if X
+        M(b, b);
+#endif
+
+#if !X
+        if (b)
+        {
+            while (a)
+                if (b)
+                    M(a, a);
+        }
+#else
+        M(b, b);
+#endif
+    }
+}
+```
+
+With `#if Y` ⏎ `else M(a, b);` ⏎ `#endif` directly behind the last `#endif`, in place of the `#else` branch, a further group starts behind the body, and no code fix is offered for the body of `if (b)`.
+
+Example — RH5406, a conditional directive inside the body: in front of an `else`, and in an argument list:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5406:if (b)
+                M(a, b);
+#if !X
+            else
+#endif
+                M(b, a);|}
+
+        if (b)
+            {|RH5406:M(a,
+#if !X
+              b
+#else
+              a
+#endif
+              );|}
+    }
+}
+```
+
+The diagnostics are reported, and no code fix is offered. In a build that defines `X`, `M(b, a);` stands behind `if (a)` and always runs; braces around the first body would make it depend on `a`. The second group would do no harm; the fix does not read it. A group that starts inside the body and ends behind it withholds the fix as well, since the closing brace would be missing in a build that compiles its other branch:
 
 ```csharp
 class C
@@ -655,21 +916,49 @@ class C
 }
 ```
 
-The diagnostic is reported, and no code fix is offered: the closing brace would stand in front of `#else`, so a build that defines `X` would lose it. A group that lies wholly inside the body keeps the fix, and the braces enclose it:
+Example — RH5405, a conditional directive in the header:
 
 ```csharp
 class C
 {
-    void M(bool a, int b)
+    bool Log(bool a)
     {
-        if (a)
-            {|RH5406:M(a,
-#if !X
-              b
-#else
-              0
+        return a;
+    }
+
+    void M(bool a, bool b)
+    {
+        if (a
+#if X
+            ) Log(b
 #endif
-              );|}
+            ){|RH5405:;|}
+    }
+}
+```
+
+The diagnostic is reported, and no code fix is offered: in a build that defines `X`, the `;` ends the call of `Log`, and braces around it would leave the call without one. In the next input, no code fix is offered for the body of the first `if`, whose header holds the group; the body of its `else` gets the fix, and so does the body of the last `if`, whose header holds only a `#pragma` pair:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a
+#if X
+            && b
+#endif
+            )
+            {|RH5405:M(a, b);|}
+        else
+            {|RH5405:M(b, a);|}
+
+        if (a
+#pragma warning disable CS0618
+            && b
+#pragma warning restore CS0618
+            )
+            {|RH5405:M(a, a);|}
     }
 }
 ```
@@ -677,29 +966,27 @@ class C
 ```csharp
 class C
 {
-    void M(bool a, int b)
+    void M(bool a, bool b)
     {
-        if (a)
-        {
-            M(a,
-#if !X
-              b
-#else
-              0
+        if (a
+#if X
+            && b
 #endif
-              );
+            )
+            M(a, b);
+        else
+        {
+            M(b, a);
+        }
+
+        if (a
+#pragma warning disable CS0618
+            && b
+#pragma warning restore CS0618
+            )
+        {
+            M(a, a);
         }
     }
 }
 ```
-
-A `#region` inside the body whose `#endregion` stands behind it withholds the fix in the same way; RH7303 reports such a region as well.
-
-Example — line endings: in a document whose line breaks are CRLF, except the line break behind `if (a)`, which is LF, the RH5405 fix for
-
-```csharp
-        if (a)
-            {|RH5405:M(a, b);|}
-```
-
-is not offered, because that LF lies in the code the fix moves. With that LF behind `b++;` on a line above the `if` instead, the fix is offered, and every line break it creates is CRLF. In a document whose line breaks are all a lone `\r`, the fix is not offered for that input, nor for the first example of SHARED-BRACE-002.

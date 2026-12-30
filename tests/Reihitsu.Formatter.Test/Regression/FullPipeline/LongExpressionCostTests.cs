@@ -114,6 +114,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int QueryNestingDepth = 200;
 
     /// <summary>
+    /// The nesting depth of statements in the unbraced body of each other, deep enough that a judgment that walks to the outermost
+    /// statement and back for every body costs many times as much as one that does not
+    /// </summary>
+    private const int StatementNestingDepth = 200;
+
+    /// <summary>
     /// The largest accepted ratio between the memory allocated for an input and for its control input of the same size
     /// </summary>
     private const double MaximumControlAllocationRatio = 4;
@@ -548,6 +554,19 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that queries on one line, each nested in the first clause of the one around it, cost at most a few times as much as the
+    /// same queries with every clause on its own line already
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-104")]
+    public void NestedQueriesOnOneLineCostAboutAsMuchAsNestedQueriesOverSeveralLines()
+    {
+        AssertCostComparableToControl("queries on one line nested in the first clause of a query",
+                                      CreateQueriesNestedInFromClauses(QueryNestingDepth, " "),
+                                      CreateQueriesNestedInFromClauses(QueryNestingDepth, "\n            "));
+    }
+
+    /// <summary>
     /// Verifies that the growth assertion rejects work whose time grows with the square of the length while it allocates nothing,
     /// so the time guard still catches a cost the memory guard cannot see
     /// </summary>
@@ -641,6 +660,29 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that loops nested in the unbraced bodies of each other, whose bodies all get braces, cost at most a few times as much
+    /// as <c>if</c> statements nested in the same way, whose output has the same lines
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-001")]
+    public void LoopsNestedInUnbracedBodiesCostAboutAsMuchAsNestedIfStatements()
+    {
+        AssertCostComparableToControl("loops nested in unbraced bodies",
+                                      CreateNestedUnbracedBodies("while"),
+                                      CreateNestedUnbracedBodies("if"));
+    }
+
+    /// <summary>
+    /// Creates a document whose method holds statements nested in the unbraced body of each other, on one line
+    /// </summary>
+    /// <param name="keyword">The keyword of the statements</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateNestedUnbracedBodies(string keyword)
+    {
+        return CreateMethodBody($"{string.Concat(Enumerable.Repeat($"{keyword} (k > 0) ", StatementNestingDepth))}k--;\n\n        return k;");
+    }
+
+    /// <summary>
     /// Creates a document whose method calls itself with an argument list on one line
     /// </summary>
     /// <param name="count">The number of arguments</param>
@@ -714,6 +756,17 @@ public class LongExpressionCostTests : FormatterTestsBase
     private static string CreateNestedQueries(int depth, string front, string behind)
     {
         return CreateMethodReturning($"{string.Concat(Enumerable.Repeat($"(from y in xs {front}", depth))}y{string.Concat(Enumerable.Repeat($"{behind} select y).First()", depth))}");
+    }
+
+    /// <summary>
+    /// Creates a document whose method returns queries nested in the <c>from</c> clause of the one around each
+    /// </summary>
+    /// <param name="depth">The number of queries around the innermost sequence</param>
+    /// <param name="gap">The text between two clauses</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateQueriesNestedInFromClauses(int depth, string gap)
+    {
+        return CreateMethodReturning($"{string.Concat(Enumerable.Repeat("from y in (", depth))}xs{string.Concat(Enumerable.Repeat($"){gap}where y > 0{gap}select y", depth))}");
     }
 
     /// <summary>

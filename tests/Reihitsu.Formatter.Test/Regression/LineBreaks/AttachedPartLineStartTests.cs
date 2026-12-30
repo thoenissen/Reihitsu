@@ -387,8 +387,8 @@ public class AttachedPartLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the change's third example: a list whose element spanned several lines only because of the line break in front of an
-    /// attached part is judged as the one line it becomes — directly in the element, behind a chain, inside an interpolation hole, in
-    /// a query clause after the first, and in an array initializer
+    /// attached part is judged as the one line it becomes — directly in the element, behind a chain, inside an interpolation hole, and
+    /// in an array initializer; the clauses of a query keep its list on several lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-040")]
@@ -442,7 +442,9 @@ public class AttachedPartLineStartTests : FormatterTestsBase
                                         Baz(list.Count.ToString()!, 2);
                                         Baz($"{arr[0]}", 2);
                                         Baz($"{list.Count.ToString()[0]}", 2);
-                                        Baz(from v in list select arr[v], 2);
+                                        Baz(from v in list
+                                            select arr[v],
+                                            2);
                                         Baz(new[] { s! }, 2);
                                     }
 

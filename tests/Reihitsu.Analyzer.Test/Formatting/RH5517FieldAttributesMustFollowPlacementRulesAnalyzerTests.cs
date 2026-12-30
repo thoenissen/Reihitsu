@@ -323,6 +323,7 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-ATTR-032")]
     public async Task VerifySpecificationExampleOfEnumMembersSeparatedByACommaOnOneLine(string endOfLine)
     {
         const string testData = """
@@ -338,7 +339,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         const string fixedData = """
                                  enum E
                                  {
-                                     A, [X]
+                                     A,
+                                     [X]
                                      B, C
                                  }
 
@@ -517,6 +519,276 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind an
+    /// opening brace, a member, and an enum member with its comma
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5517-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C { {|RH5517:[A]|}
+                                    int _a; {|RH5517:[A]|}
+                                    int _b;
+                                }
+
+                                enum E
+                                {
+                                    V, {|RH5517:[A]|}
+                                    W
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5517-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C { {|RH5517:[A]|} int _a; }
+
+                                enum E
+                                {
+                                    V, {|RH5517:[A]|} W
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C {
+                                     [A]
+                                     int _a; }
+
+                                 enum E
+                                 {
+                                     V,
+                                     [A]
+                                     W
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5517:[System.Obsolete]|} int _p; /** c\n        d */ int _a;")]
+    [DataRow("{|RH5517:[System.Obsolete]|} int _p =\n        1; /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5517:[System.Obsolete]|} int _p;")]
+    [DataRow("int _a; /* c\n        d */ [System.CLSCompliant(false)]\n    {|RH5517:[System.Obsolete]|} int _p;")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for the first list of an enum member behind a comma and a comment on several lines, under
+    /// LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-032")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedForAnEnumMemberBehindACommaAndACommentOnSeveralLines()
+    {
+        const string source = """
+                              using System;
+
+                              enum E
+                              {
+                                  V, /** c
+                                      d */ {|RH5517:[Obsolete]|} W
+                              }
+
+                              enum F
+                              {
+                                  V, /* e
+                                      f */ {|RH5517:[Obsolete(
+                                          "g")]|} W
+                              }
+
+                              enum G
+                              {
+                                  V
+                                  , /** h
+                                      i */ {|RH5517:[Obsolete]|} W
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for an enum member in front of the comma, one on the line below the comment, and a
+    /// later list, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-032")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAnEnumMemberTheCommentDoesNotSeparate(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              enum E
+                              {
+                                  {|RH5517:[Obsolete]|} V, /** c
+                                      d */ W
+                              }
+
+                              enum F
+                              {
+                                  V, /** e
+                                      f */
+                                  {|RH5517:[Obsolete]|} W
+                              }
+
+                              enum G
+                              {
+                                  V, /* g
+                                      h */ [CLSCompliant(false)]
+                                  {|RH5517:[Obsolete]|} W
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+
+                                   enum E
+                                   {
+                                       [Obsolete]
+                                       V, /** c
+                                           d */ W
+                                   }
+
+                                   enum F
+                                   {
+                                       V, /** e
+                                           f */
+                                       [Obsolete]
+                                       W
+                                   }
+
+                                   enum G
+                                   {
+                                       V, /* g
+                                           h */ [CLSCompliant(false)]
+                                       [Obsolete]
+                                       W
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered behind a comment on a line of its own, behind the opening brace, and behind a comment
+    /// on one line, and in front of an ordinary comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAnEnumMemberBehindACommentThatSharesNoLineWithTheMemberInFront(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              enum K
+                              {
+                                  V,
+                                  /** n
+                                      o */ {|RH5517:[Obsolete]|} W
+                              }
+
+                              enum L
+                              { /** p
+                                      q */ {|RH5517:[Obsolete]|} V
+                              }
+
+                              enum M
+                              {
+                                  V, /** r */ {|RH5517:[Obsolete]|} W
+                              }
+
+                              enum N
+                              {
+                                  {|RH5517:[Obsolete]|} V =
+                                      1, /* s
+                                      t */ W
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+
+                                   enum K
+                                   {
+                                       V,
+                                       /** n
+                                           o */ [Obsolete]
+                                       W
+                                   }
+
+                                   enum L
+                                   { /** p
+                                           q */ [Obsolete]
+                                       V
+                                   }
+
+                                   enum M
+                                   {
+                                       V,
+                                       /** r */ [Obsolete]
+                                       W
+                                   }
+
+                                   enum N
+                                   {
+                                       [Obsolete]
+                                       V =
+                                           1, /* s
+                                           t */ W
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

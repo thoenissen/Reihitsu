@@ -289,13 +289,13 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a query inside an argument is joined, and the removed line break does not wrap the
-    /// argument list
+    /// Verifies the specification example: a query inside an argument has its orderings joined, and its clauses give the
+    /// argument list one argument per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [Requirement("FMT-BREAK-063")]
-    public void SpecExampleAQueryInsideAnArgumentIsJoined()
+    [Requirement("FMT-BREAK-104")]
+    public void SpecExampleTheOrderingsOfAQueryInsideAnArgumentAreJoined()
     {
         // Arrange
         const string input = """
@@ -321,7 +321,10 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
                                 {
                                     void M(int[] xs)
                                     {
-                                        N(1, from y in xs orderby y, -y select y);
+                                        N(1,
+                                          from y in xs
+                                          orderby y, -y
+                                          select y);
                                     }
 
                                     void N(int a, object b)
@@ -401,7 +404,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow($"y is{InputBreak}1,{InputBreak}y", "y is 1, y", DisplayName = "Joined line break behind is inside an ordering")]
     [DataRow($"(int{InputBreak}?)y,{InputBreak}y", "(int?)y, y", DisplayName = "Joined line break inside the type of a cast")]
     [DataRow($"N(s{InputBreak}.Length),{InputBreak}y", "N(s.Length), y", DisplayName = "Joined line break inside an argument of an ordering")]
-    [DataRow($"(from z in xs orderby z,{InputBreak}-z select z).First(),{InputBreak}y", "(from z in xs orderby z, -z select z).First(), y", DisplayName = "Joined line break inside the orderby clause of a nested query")]
+    [DataRow($"$\"{{from z in xs orderby z,{InputBreak}-z select z}}\",{InputBreak}y", "$\"{from z in xs orderby z, -z select z}\", y", DisplayName = "Joined line break inside the orderby clause of a query in an interpolated string")]
     public void ClauseWhoseOrderingsFitOnOneLineEachIsJoined(string orderings, string expected)
     {
         AssertRuleResult(WrapInQuery(orderings), WrapInQuery(expected));
@@ -451,7 +454,8 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow($"xs.Where(z => z > y){InputBreak}.Select(z => z){InputBreak}.Count(), -y", $"xs.Where(z => z > y){AlignedBreak}  .Select(z => z){AlignedBreak}  .Count(),{AlignedBreak}-y", DisplayName = "Wrapped chain")]
     [DataRow($"y{InputBreak}+ 1{InputBreak}descending{InputBreak}, -y", $"y{AlignedBreak}+ 1 descending,{AlignedBreak}-y", DisplayName = "Direction behind an ordering over several lines")]
     [DataRow($"(from z in xs{InputBreak}orderby z,{InputBreak}-z{InputBreak}select z).First(), y", $"(from z in xs{AlignedBreak} orderby z, -z{AlignedBreak} select z).First(),{AlignedBreak}y", DisplayName = "Nested query over several lines whose own clause is joined")]
-    [DataRow($"(from z in xs orderby z, // c{InputBreak}-z select z).First(), y", $"(from z in xs orderby z, // c{AlignedBreak}                      -z select z).First(),{AlignedBreak}y", DisplayName = "Nested query whose own clause a comment wraps")]
+    [DataRow($"(from z in xs orderby z, // c{InputBreak}-z select z).First(), y", $"(from z in xs{AlignedBreak} orderby z, // c{AlignedBreak}         -z{AlignedBreak} select z).First(),{AlignedBreak}y", DisplayName = "Nested query whose own clause a comment wraps")]
+    [DataRow($"(from z in xs orderby z,{InputBreak}-z select z).First(),{InputBreak}y", $"(from z in xs{AlignedBreak} orderby z, -z{AlignedBreak} select z).First(),{AlignedBreak}y", DisplayName = "Nested query on one line once its own clause is joined")]
     public void OrderingOverSeveralLinesWrapsTheClause(string orderings, string expected)
     {
         AssertRuleResult(WrapInQuery(orderings), WrapInQuery(expected));
@@ -536,23 +540,23 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a clause is joined wherever its query stands, and that a construct around it is laid out as the line it becomes,
-    /// except a collection expression, which counts the removed line break
+    /// Verifies that a clause is joined wherever its query stands, and that a construct around it is laid out around a query over
+    /// several lines
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [Requirement("FMT-BREAK-063")]
-    [DataRow("        var r = b ? (from y in xs orderby y,\n            -y select y).Count() : 2;", "        var r = b ? (from y in xs orderby y, -y select y).Count() : 2;", DisplayName = "Conditional expression")]
-    [DataRow("        var r = (from y in xs orderby y,\n            -y select y).Where(z => z > 1).ToList();", "        var r = (from y in xs orderby y, -y select y).Where(z => z > 1).ToList();", DisplayName = "Chain")]
-    [DataRow("        int[] r = [(from y in xs orderby y,\n            -y select y).Count(), 2];", "        int[] r = [\n                      (from y in xs orderby y, -y select y).Count(),\n                      2\n                  ];", DisplayName = "Collection expression, which counts the removed line break")]
-    [DataRow("        int[] r = { (from y in xs orderby y,\n            -y select y).Count(), 2 };", "        int[] r = { (from y in xs orderby y, -y select y).Count(), 2 };", DisplayName = "Array initializer")]
-    [DataRow("        var r = xs[(from y in xs orderby y,\n            -y select y).Count()];", "        var r = xs[(from y in xs orderby y, -y select y).Count()];", DisplayName = "Index")]
-    [DataRow("        var r = b switch { true => (from y in xs orderby y,\n            -y select y).Count(), _ => 2 };", "        var r = b switch\n                {\n                    true => (from y in xs orderby y, -y select y).Count(),\n                    _ => 2\n                };", DisplayName = "Switch arm")]
-    [DataRow("        var r = new C { A = (from y in xs orderby y,\n            -y select y).Count() };", "        var r = new C\n                {\n                    A = (from y in xs orderby y, -y select y).Count()\n                };", DisplayName = "Object initializer")]
-    [DataRow("        System.Func<int[], object> r = v => from y in v orderby y,\n            -y select y;", "        System.Func<int[], object> r = v => from y in v orderby y, -y select y;", DisplayName = "Lambda body")]
-    [DataRow("        if ((from y in xs orderby y,\n            -y select y).Any())\n        {\n        }", "        if ((from y in xs orderby y, -y select y).Any())\n        {\n        }", DisplayName = "Statement header")]
+    [Requirement("FMT-BREAK-104")]
+    [DataRow("        var r = b ? (from y in xs orderby y,\n            -y select y).Count() : 2;", "        var r = b\n                    ? (from y in xs\n                       orderby y, -y\n                       select y).Count()\n                    : 2;", DisplayName = "Conditional expression")]
+    [DataRow("        var r = (from y in xs orderby y,\n            -y select y).Where(z => z > 1).ToList();", "        var r = (from y in xs\n                 orderby y, -y\n                 select y).Where(z => z > 1).ToList();", DisplayName = "Chain")]
+    [DataRow("        int[] r = [(from y in xs orderby y,\n            -y select y).Count(), 2];", "        int[] r = [\n                      (from y in xs\n                       orderby y, -y\n                       select y).Count(),\n                      2\n                  ];", DisplayName = "Collection expression")]
+    [DataRow("        int[] r = { (from y in xs orderby y,\n            -y select y).Count(), 2 };", "        int[] r = {\n                      (from y in xs\n                       orderby y, -y\n                       select y).Count(), 2\n                  };", DisplayName = "Array initializer")]
+    [DataRow("        var r = xs[(from y in xs orderby y,\n            -y select y).Count()];", "        var r = xs[(from y in xs\n                    orderby y, -y\n                    select y).Count()];", DisplayName = "Index")]
+    [DataRow("        var r = b switch { true => (from y in xs orderby y,\n            -y select y).Count(), _ => 2 };", "        var r = b switch\n                {\n                    true => (from y in xs\n                             orderby y, -y\n                             select y).Count(),\n                    _ => 2\n                };", DisplayName = "Switch arm")]
+    [DataRow("        var r = new C { A = (from y in xs orderby y,\n            -y select y).Count() };", "        var r = new C\n                {\n                    A = (from y in xs\n                         orderby y, -y\n                         select y).Count()\n                };", DisplayName = "Object initializer")]
+    [DataRow("        System.Func<int[], object> r = v => from y in v orderby y,\n            -y select y;", "        System.Func<int[], object> r = v => from y in v\n                                            orderby y, -y\n                                            select y;", DisplayName = "Lambda body")]
+    [DataRow("        if ((from y in xs orderby y,\n            -y select y).Any())\n        {\n        }", "        if ((from y in xs\n             orderby y, -y\n             select y).Any())\n        {\n        }", DisplayName = "Statement header")]
     [DataRow("        var r = $\"{from y in xs orderby y,\n            -y select y}\";", "        var r = $\"{from y in xs orderby y, -y select y}\";", DisplayName = "Interpolation hole")]
     [DataRow("        var r = from y in xs\n                select y into z\n                orderby z,\n                -z\n                select z;", "        var r = from y in xs\n                select y into z\n                orderby z, -z\n                select z;", DisplayName = "Clause behind a query continuation")]
     public void ClauseIsJoinedWhereverTheQueryStands(string statement, string expected)
@@ -561,14 +565,14 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the column of the later orderings of a clause that stands behind other clauses on one line, inside a list element and
-    /// in the hole of every kind of interpolated string
+    /// Verifies the column of the later orderings of a clause inside a list element, and of one that stands behind other clauses on one
+    /// line in the hole of every kind of interpolated string
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
     [TestMethod]
     [Requirement("FMT-INDENT-041")]
-    [DataRow("        N(1, from y in xs orderby y\n            + 1,\n            -y select y);", "        N(1,\n          from y in xs orderby y\n                               + 1,\n                               -y select y);", DisplayName = "Argument")]
+    [DataRow("        N(1, from y in xs orderby y\n            + 1,\n            -y select y);", "        N(1,\n          from y in xs\n          orderby y\n                  + 1,\n                  -y\n          select y);", DisplayName = "Argument")]
     [DataRow("        var r = $\"{from y in xs orderby y\n            + 1,\n            -y select y}\";", "        var r = $\"{from y in xs orderby y\n                                        + 1,\n                                        -y select y}\";", DisplayName = "Hole of an interpolated string")]
     [DataRow("        var r = $@\"{from y in xs orderby y\n            + 1,\n            -y select y}\";", "        var r = $@\"{from y in xs orderby y\n                                         + 1,\n                                         -y select y}\";", DisplayName = "Hole of a verbatim interpolated string")]
     [DataRow("        var r = $@\"a\nb {from y in xs orderby y\n            + 1,\n            -y select y}\";", "        var r = $@\"a\nb {from y in xs orderby y\n                        + 1,\n                        -y select y}\";", DisplayName = "Hole on a later line of a verbatim interpolated string")]

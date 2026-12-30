@@ -38,6 +38,42 @@ public static class SyntaxTokenPositionUtilities
     }
 
     /// <summary>
+    /// Determines whether a token is the <c>;</c> that ends an extern alias directive, a using directive, or the head of a
+    /// file-scoped namespace, behind which the next extern alias directive, using directive, or file attribute list starts
+    /// a line of its own (FMT-BREAK-064, RH5114-001, RH5119-001, SHARED-ATTR-031)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token ends such an element; otherwise, <see langword="false"/></returns>
+    public static bool EndsHeaderElement(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.SemicolonToken)
+               && token.Parent is ExternAliasDirectiveSyntax or UsingDirectiveSyntax or FileScopedNamespaceDeclarationSyntax;
+    }
+
+    /// <summary>
+    /// Gets the token under which the braces of an anonymous function's block stand (FMT-INDENT-028, FMT-INDENT-031): the
+    /// <c>async</c> keyword of an async function, otherwise the parameter of a simple lambda, the opening parenthesis of a
+    /// parenthesized lambda's parameter list, or the <c>delegate</c> keyword of an anonymous method. What stands in front of
+    /// that token, such as a <c>static</c> modifier or a lambda's return type, does not count
+    /// </summary>
+    /// <param name="anonymousFunction">The lambda or anonymous method</param>
+    /// <returns>The anchor token</returns>
+    public static SyntaxToken GetBlockAnchorToken(AnonymousFunctionExpressionSyntax anonymousFunction)
+    {
+        if (anonymousFunction.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
+        {
+            return anonymousFunction.AsyncKeyword;
+        }
+
+        return anonymousFunction switch
+               {
+                   SimpleLambdaExpressionSyntax lambda => lambda.Parameter.Identifier,
+                   ParenthesizedLambdaExpressionSyntax lambda => lambda.ParameterList.OpenParenToken,
+                   _ => ((AnonymousMethodExpressionSyntax)anonymousFunction).DelegateKeyword
+               };
+    }
+
+    /// <summary>
     /// Gets the labeled statement whose label is the first label on the line on which a statement's first token stands
     /// (FMT-PIPE-041); the label itself is that labeled statement's identifier. The labeled statements
     /// around the statement are walked outward while the colon of each stands on the line of the first token of the

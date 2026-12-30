@@ -19,15 +19,14 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     #region Fields
 
     /// <summary>
-    /// Semantic model of the body's syntax tree
+    /// Name that a call of the judged member uses, or <see langword="null"/> for a member that no call reaches by its name
     /// </summary>
-    private readonly SemanticModel _semanticModel;
+    private readonly string _ownName;
 
     /// <summary>
-    /// The judged method or local function, normalized by <see cref="Normalize"/>, or <see langword="null"/> for a
-    /// member that cannot be invoked
+    /// Whether a call on <c>this</c> reaches the judged member: it reaches a method and never a local function
     /// </summary>
-    private readonly IMethodSymbol _member;
+    private readonly bool _isCalledOnThis;
 
     /// <summary>
     /// Cancellation token
@@ -57,8 +56,8 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     private bool _countsPatternCombinators;
 
     /// <summary>
-    /// Name of the called method in the invocation of the judged member itself whose name comes first in the source, or
-    /// <see langword="null"/> when no invocation of it was found so far
+    /// The name in the call by the judged member's own name whose name comes first in the source, or <see langword="null"/>
+    /// when no such call was found so far
     /// </summary>
     private SyntaxToken? _recursion;
 
@@ -75,13 +74,18 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
-    /// <param name="member">The judged method or local function, or <see langword="null"/> for another member</param>
+    /// <param name="member">Declaration of the judged member</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    private CognitiveComplexityWalker(SemanticModel semanticModel, IMethodSymbol member, CancellationToken cancellationToken)
+    private CognitiveComplexityWalker(SyntaxNode member, CancellationToken cancellationToken)
     {
-        _semanticModel = semanticModel;
-        _member = member == null ? null : Normalize(member);
+        // No call by its name reaches an explicit interface implementation
+        _ownName = member switch
+                   {
+                       MethodDeclarationSyntax { ExplicitInterfaceSpecifier: null } method => method.Identifier.ValueText,
+                       LocalFunctionStatementSyntax localFunction => localFunction.Identifier.ValueText,
+                       _ => null
+                   };
+        _isCalledOnThis = member is MethodDeclarationSyntax;
         _cancellationToken = cancellationToken;
     }
 
@@ -93,16 +97,12 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// Computes the cognitive complexity of a judged body
     /// </summary>
     /// <param name="body">Block body, the expression of an expression body, or the value of a field, event, or property initializer</param>
-    /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
-    /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
+    /// <param name="member">Declaration of the judged member; the calls by the own name of a method or local function count as recursion</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Cognitive complexity</returns>
-    internal static CognitiveComplexity Compute(SyntaxNode body,
-                                                SemanticModel semanticModel,
-                                                IMethodSymbol member,
-                                                CancellationToken cancellationToken)
+    internal static CognitiveComplexity Compute(SyntaxNode body, SyntaxNode member, CancellationToken cancellationToken)
     {
-        var walker = new CognitiveComplexityWalker(semanticModel, member, cancellationToken);
+        var walker = new CognitiveComplexityWalker(member, cancellationToken);
 
         walker.Visit(body);
 
@@ -115,28 +115,11 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Gets the name of the called method in an invocation
-    /// </summary>
-    /// <param name="expression">Expression in front of the argument list</param>
-    /// <returns>The identifier of the name, or the last token of an expression that does not end in a name</returns>
-    internal static SyntaxToken GetInvokedName(ExpressionSyntax expression)
-    {
-        return StripParentheses(expression) switch
-               {
-                   SimpleNameSyntax name => name.Identifier,
-                   MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier,
-                   MemberBindingExpressionSyntax memberBinding => memberBinding.Name.Identifier,
-                   PostfixUnaryExpressionSyntax postfix => GetInvokedName(postfix.Operand),
-                   var other => other.GetLastToken()
-               };
-    }
-
-    /// <summary>
     /// Strips the parentheses around an expression
     /// </summary>
     /// <param name="expression">Expression</param>
     /// <returns>The expression inside every pair of parentheses</returns>
-    internal static ExpressionSyntax StripParentheses(ExpressionSyntax expression)
+    private static ExpressionSyntax StripParentheses(ExpressionSyntax expression)
     {
         while (expression is ParenthesizedExpressionSyntax parenthesized)
         {
@@ -147,39 +130,72 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Strips the question mark of a nullable value type
+    /// Strips what changes neither which name an expression calls nor on what: every pair of parentheses and every
+    /// null-forgiving <c>!</c> around it
     /// </summary>
-    /// <param name="type">Type</param>
-    /// <returns>The type <c>T</c> of a <c>T?</c>; any other type as it is</returns>
-    internal static ITypeSymbol StripNullable(ITypeSymbol type)
+    /// <param name="expression">Expression</param>
+    /// <returns>The expression inside</returns>
+    private static ExpressionSyntax StripParenthesesAndNullForgiving(ExpressionSyntax expression)
     {
-        return type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
-                   ? nullable.TypeArguments[0]
-                   : type;
+        expression = StripParentheses(expression);
+
+        while (expression.IsKind(SyntaxKind.SuppressNullableWarningExpression))
+        {
+            expression = StripParentheses(((PostfixUnaryExpressionSyntax)expression).Operand);
+        }
+
+        return expression;
     }
 
     /// <summary>
-    /// Normalizes a method symbol so that every reference to one method compares equal: the defining part of a partial
-    /// method, the declared form of a reduced extension method, and the original definition of a constructed method
+    /// Determines whether a binary expression is a binary logical operator, <c>&amp;&amp;</c> or <c>||</c>. The operators
+    /// <c>&amp;</c>, <c>|</c>, and <c>^</c> never are, whatever their operands
     /// </summary>
-    /// <param name="method">Method symbol</param>
-    /// <returns>Normalized symbol</returns>
-    private static IMethodSymbol Normalize(IMethodSymbol method)
+    /// <param name="expression">Binary expression</param>
+    /// <returns><see langword="true"/> for a binary logical operator; otherwise <see langword="false"/></returns>
+    private static bool IsLogicalOperator(BinaryExpressionSyntax expression)
     {
-        method = method.ReducedFrom ?? method;
-        method = method.OriginalDefinition;
-
-        return method.PartialDefinitionPart ?? method;
+        return expression.Kind() is SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression;
     }
 
     /// <summary>
-    /// Determines whether a type is <c>bool</c> or <c>bool?</c>
+    /// Collects the operators of a tree of binary logical operators joined directly or through parentheses, in source
+    /// order
     /// </summary>
-    /// <param name="type">Type</param>
-    /// <returns><see langword="true"/> for <c>bool</c> or <c>bool?</c>; otherwise <see langword="false"/></returns>
-    private static bool IsBooleanOrNullableBoolean(ITypeSymbol type)
+    /// <param name="expression">Expression</param>
+    /// <param name="operators">Collected operators</param>
+    private static void CollectLogicalOperators(ExpressionSyntax expression, List<SyntaxToken> operators)
     {
-        return StripNullable(type).SpecialType == SpecialType.System_Boolean;
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            CollectLogicalOperators(parenthesized.Expression, operators);
+        }
+        else if (expression is BinaryExpressionSyntax binary
+                 && IsLogicalOperator(binary))
+        {
+            CollectLogicalOperators(binary.Left, operators);
+            operators.Add(binary.OperatorToken);
+            CollectLogicalOperators(binary.Right, operators);
+        }
+    }
+
+    /// <summary>
+    /// Determines whether a binary logical operator is the root of its tree: no binary logical operator holds it
+    /// directly or through parentheses
+    /// </summary>
+    /// <param name="expression">Binary logical operator</param>
+    /// <returns><see langword="true"/> for the root of a tree; otherwise <see langword="false"/></returns>
+    private static bool IsLogicalTreeRoot(ExpressionSyntax expression)
+    {
+        var parent = expression.Parent;
+
+        while (parent is ParenthesizedExpressionSyntax)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is not BinaryExpressionSyntax binary
+               || IsLogicalOperator(binary) == false;
     }
 
     /// <summary>
@@ -294,81 +310,27 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Determines whether a binary expression is a binary logical operator: <c>&amp;&amp;</c> and <c>||</c>, and
-    /// <c>&amp;</c>, <c>|</c>, and <c>^</c> when the operator is the logical operator of <c>bool</c> or <c>bool?</c>
-    /// operands
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> for a binary logical operator; otherwise <see langword="false"/></returns>
-    private bool IsLogicalOperator(ExpressionSyntax expression)
-    {
-        switch (expression.Kind())
-        {
-            case SyntaxKind.LogicalAndExpression:
-            case SyntaxKind.LogicalOrExpression:
-                return true;
-
-            case SyntaxKind.BitwiseAndExpression:
-            case SyntaxKind.BitwiseOrExpression:
-            case SyntaxKind.ExclusiveOrExpression:
-                return _semanticModel.GetSymbolInfo(expression,
-                                                    _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
-                       && IsBooleanOrNullableBoolean(method.ReturnType);
-
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>
-    /// Determines whether an invocation calls the judged member itself
+    /// Determines whether an invocation is a call by the judged member's own name: with no receiver or, for a method, on
+    /// <c>this</c>. The name and the receiver alone decide, not what the call binds to (RH2009-008)
     /// </summary>
     /// <param name="node">Invocation</param>
-    /// <returns><see langword="true"/> for a call of the judged member; otherwise <see langword="false"/></returns>
-    private bool IsRecursion(InvocationExpressionSyntax node)
+    /// <param name="name">The called name</param>
+    /// <returns><see langword="true"/> for a call by the own name; otherwise <see langword="false"/></returns>
+    private bool IsCallByOwnName(InvocationExpressionSyntax node, out SyntaxToken name)
     {
-        return _semanticModel.GetSymbolInfo(node, _cancellationToken).Symbol is IMethodSymbol target
-               && SymbolEqualityComparer.Default.Equals(Normalize(target), _member);
-    }
+        var (called, receiver) = StripParenthesesAndNullForgiving(node.Expression) switch
+                                 {
+                                     SimpleNameSyntax simpleName => (simpleName, null),
+                                     MemberAccessExpressionSyntax memberAccess when _isCalledOnThis => (memberAccess.Name, memberAccess.Expression),
+                                     MemberBindingExpressionSyntax memberBinding when _isCalledOnThis => (memberBinding.Name, FluentChainAnalysisHelper.GetConditionalAccess(memberBinding).Expression),
+                                     _ => ((SimpleNameSyntax)null, (ExpressionSyntax)null)
+                                 };
 
-    /// <summary>
-    /// Collects the operators of a tree of binary logical operators joined directly or through parentheses, in source
-    /// order
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <param name="operators">Collected operators</param>
-    private void CollectLogicalOperators(ExpressionSyntax expression, List<SyntaxToken> operators)
-    {
-        if (expression is ParenthesizedExpressionSyntax parenthesized)
-        {
-            CollectLogicalOperators(parenthesized.Expression, operators);
-        }
-        else if (expression is BinaryExpressionSyntax binary
-                 && IsLogicalOperator(binary))
-        {
-            CollectLogicalOperators(binary.Left, operators);
-            operators.Add(binary.OperatorToken);
-            CollectLogicalOperators(binary.Right, operators);
-        }
-    }
+        name = called?.Identifier ?? default;
 
-    /// <summary>
-    /// Determines whether a binary logical operator is the root of its tree: no binary logical operator holds it
-    /// directly or through parentheses
-    /// </summary>
-    /// <param name="expression">Binary logical operator</param>
-    /// <returns><see langword="true"/> for the root of a tree; otherwise <see langword="false"/></returns>
-    private bool IsLogicalTreeRoot(ExpressionSyntax expression)
-    {
-        var parent = expression.Parent;
-
-        while (parent is ParenthesizedExpressionSyntax)
-        {
-            parent = parent.Parent;
-        }
-
-        return parent is not BinaryExpressionSyntax binary
-               || IsLogicalOperator(binary) == false;
+        return called != null
+               && name.ValueText == _ownName
+               && (receiver == null || StripParenthesesAndNullForgiving(receiver) is ThisExpressionSyntax);
     }
 
     /// <summary>
@@ -648,16 +610,12 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitInvocationExpression(InvocationExpressionSyntax node)
     {
-        if (_member != null)
+        // The walk reaches the call at the end of a chain before the calls in front of it
+        if (_ownName != null
+            && IsCallByOwnName(node, out var name)
+            && (_recursion == null || name.SpanStart < _recursion.Value.SpanStart))
         {
-            var name = GetInvokedName(node.Expression);
-
-            // The walk reaches the call at the end of a chain before the calls in front of it
-            if ((_recursion == null || name.SpanStart < _recursion.Value.SpanStart)
-                && IsRecursion(node))
-            {
-                _recursion = name;
-            }
+            _recursion = name;
         }
 
         base.VisitInvocationExpression(node);

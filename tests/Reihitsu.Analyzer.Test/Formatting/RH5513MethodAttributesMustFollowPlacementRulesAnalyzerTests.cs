@@ -1978,6 +1978,239 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// member, a statement, and a <c>case</c> label, and the list behind a <c>goto</c> label is not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; {|RH5513:[A]|}
+                                    void M(int i)
+                                    {
+                                        i++; {|RH5513:[A]|}
+                                        void K()
+                                        {
+                                        }
+
+                                        switch (i)
+                                        {
+                                            case 1: {|RH5513:[A]|}
+                                                void L()
+                                                {
+                                                }
+
+                                                break;
+                                        }
+
+                                        goto x;
+                                        x: [A]
+                                        void N()
+                                        {
+                                        }
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-004")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int i)
+                                    {
+                                        i++; {|RH5513:[A]|}
+                                        void K()
+                                        {
+                                        }
+
+                                        switch (i)
+                                        {
+                                            case 1: {|RH5513:[A]|} void L()
+                                                {
+                                                }
+
+                                                break;
+                                        }
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         i++;
+                                         [A]
+                                         void K()
+                                         {
+                                         }
+
+                                         switch (i)
+                                         {
+                                             case 1:
+                                                 [A]
+                                                 void L()
+                                                 {
+                                                 }
+
+                                                 break;
+                                         }
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5513:[System.Obsolete]|} void M() { } /** c\n        d */ int _a;")]
+    [DataRow("{|RH5513:[System.Obsolete]|} void M() { } /** c\n        d */ /* e */ int _a;")]
+    [DataRow("{|RH5513:[System.Obsolete]|} void M()\n    {\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5513:[System.Obsolete]|} void M() { }")]
+    [DataRow("int _a; /* c\n        d */ [System.CLSCompliant(false)]\n    {|RH5513:[System.Obsolete]|} void M() { }")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for local functions, which are no members, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForALocalFunctionNextToACommentOnSeveralLines(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      int x = 1; /* c
+                                          d */ [CLSCompliant(false)]
+                                      {|RH5513:[Obsolete]|} void F() { }
+
+                                      {|RH5513:[Obsolete]|} void G()
+                                      {
+                                      } /* e
+                                          f */ int y = 2;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           int x = 1; /* c
+                                               d */ [CLSCompliant(false)]
+                                           [Obsolete]
+                                           void F() { }
+
+                                           [Obsolete]
+                                           void G()
+                                           {
+                                           } /* e
+                                               f */ int y = 2;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered behind a comment that starts a line of its own and on the line below a comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereALineBreakSeparatesTheCommentFromOneOfTheMembers(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _b;
+                                  /** c
+                                      d */ {|RH5513:[A]|} void N() { }
+
+                                  int _d; /** g
+                                      h */
+                                  {|RH5513:[A]|} void O() { }
+                              }
+
+                              class AAttribute : System.Attribute;
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _b;
+                                       /** c
+                                           d */ [A]
+                                       void N() { }
+
+                                       int _d; /** g
+                                           h */
+                                       [A]
+                                       void O() { }
+                                   }
+
+                                   class AAttribute : System.Attribute;
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

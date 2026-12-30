@@ -45,36 +45,10 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer : Dia
     private void OnCollectionExpression(SyntaxNodeAnalysisContext context)
     {
         var collectionExpression = (CollectionExpressionSyntax)context.Node;
-        var openBracketPosition = collectionExpression.OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition;
-        var closeBracketPosition = collectionExpression.CloseBracketToken.GetLocation().GetLineSpan().StartLinePosition;
-        var elementLinePositions = collectionExpression.Elements.Select(element => element.GetFirstToken()
-                                                                                          .GetLocation()
-                                                                                          .GetLineSpan()
-                                                                                          .StartLinePosition)
-                                                                .ToArray();
-        var isSingleLineCollection = openBracketPosition.Line == closeBracketPosition.Line;
 
-        // Rule 1: Single-line collection expressions are always allowed, because every element is
-        // necessarily on the bracket line when the opening and closing brackets share that line.
-        if (isSingleLineCollection)
-        {
-            return;
-        }
-
-        // Rule 2: In multi-line form, opening and closing brackets must be in the same column, unless a comment stands in
-        // front of the closing bracket on its line.
-        if (openBracketPosition.Character != closeBracketPosition.Character
-            && CommentPositionUtilities.TryGetLineStartComment(collectionExpression.CloseBracketToken, true, out _) == false)
-        {
-            context.ReportDiagnostic(CreateDiagnostic(collectionExpression.GetLocation()));
-
-            return;
-        }
-
-        // Rule 3: In multi-line form, every collection element must be on its own line between
-        // the opening and closing brackets.
-        if (Array.Exists(elementLinePositions, position => position.Line <= openBracketPosition.Line || position.Line >= closeBracketPosition.Line)
-            || elementLinePositions.Select(position => position.Line).Distinct().Count() != elementLinePositions.Length)
+        if (BracketedListLayoutUtilities.IsLaidOutCorrectly(collectionExpression.OpenBracketToken,
+                                                            collectionExpression.Elements,
+                                                            collectionExpression.CloseBracketToken) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(collectionExpression.GetLocation()));
         }

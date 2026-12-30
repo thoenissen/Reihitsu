@@ -464,6 +464,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that top-level statements sharing a line are split onto separate lines
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     [Requirement("FMT-BREAK-007")]
     public void SeparatesTopLevelStatements()
     {
@@ -620,6 +621,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that an empty top-level statement stays on the line of the preceding statement
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     public void KeepsEmptyTopLevelStatementOnSharedLine()
     {
         // Arrange
@@ -777,16 +779,19 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a top-level statement following an empty top-level statement stays on its line
+    /// Verifies that a top-level statement following an empty top-level statement starts its own line, while the empty one stays on
+    /// the line of the statement in front of it
     /// </summary>
     [TestMethod]
-    public void KeepsStatementAfterEmptyTopLevelStatementOnSharedLine()
+    [Requirement("FMT-BREAK-006")]
+    public void SplitsStatementAfterEmptyTopLevelStatementFromItsLine()
     {
         // Arrange
         const string input = "System.Console.WriteLine();; System.Console.WriteLine();";
+        const string expected = "System.Console.WriteLine();;\nSystem.Console.WriteLine();";
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

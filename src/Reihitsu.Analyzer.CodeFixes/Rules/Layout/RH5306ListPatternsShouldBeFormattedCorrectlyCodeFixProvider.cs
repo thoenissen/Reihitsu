@@ -108,6 +108,7 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyCodeFixProvider : Reihi
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
+                    && MisplacedCommentUtilities.StandsBehindMisplacedComment(formatTarget.GetFirstToken()) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5306Title,

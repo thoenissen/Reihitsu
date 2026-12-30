@@ -35,7 +35,7 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                                                    """;
 
     /// <summary>
-    /// The input of the FMT-PIPE-026 example: a comment behind the condition of an <c>if</c> that is a loop body
+    /// The FMT-PIPE-026 example: a comment behind the condition of an <c>if</c> that is a loop body
     /// </summary>
     private const string CommentBehindIfInLoopBody = """
                                                      class C
@@ -43,13 +43,32 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                                                          void M(bool a, bool b)
                                                          {
                                                              while (b)
+                                                             {
                                                                  if (a) // why
                                                                  {
                                                                      A();
                                                                  }
+                                                             }
                                                          }
                                                      }
                                                      """;
+
+    /// <summary>
+    /// A comment behind the condition of an <c>if</c> that is the unbraced body of a loop, which gets its braces
+    /// </summary>
+    private const string CommentBehindIfInUnbracedLoopBody = """
+                                                             class C
+                                                             {
+                                                                 void M(bool a, bool b)
+                                                                 {
+                                                                     while (b)
+                                                                         if (a) // why
+                                                                         {
+                                                                             A();
+                                                                         }
+                                                                 }
+                                                             }
+                                                             """;
 
     /// <summary>
     /// Statements next to an empty statement that a blank-line requirement separates, in a block and in a switch section
@@ -248,8 +267,8 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-026 example and the reported input: the comment behind the condition stays behind it, and
-    /// the input is kept unchanged in one run
+    /// Verifies the FMT-PIPE-026 example: the comment behind the condition stays behind it, and the input is kept unchanged
+    /// in one run
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-026")]
@@ -367,6 +386,7 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-PIPE-026")]
     [DataRow(nameof(CommentBehindIfInLoopBody))]
+    [DataRow(nameof(CommentBehindIfInUnbracedLoopBody))]
     [DataRow(nameof(BracedSectionWithComments))]
     [DataRow(nameof(ChainLinkBehindComment))]
     [DataRow(nameof(SameLineStatementsAndSections))]
@@ -408,6 +428,7 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                {
                    nameof(SwitchSectionsOnOneLine) => SwitchSectionsOnOneLine,
                    nameof(CommentBehindIfInLoopBody) => CommentBehindIfInLoopBody,
+                   nameof(CommentBehindIfInUnbracedLoopBody) => CommentBehindIfInUnbracedLoopBody,
                    nameof(EmptyStatementPairs) => EmptyStatementPairs,
                    nameof(SameLineStatementsAndSections) => SameLineStatementsAndSections,
                    nameof(BracedSectionWithComments) => BracedSectionWithComments,

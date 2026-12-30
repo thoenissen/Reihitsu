@@ -31,7 +31,8 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     /// <summary>
     /// Finds the construct a line continues when the line is a continuation line: the token that starts it stands inside a
     /// statement, a member declaration, or a using directive that starts on an earlier line, and it does not begin a part of
-    /// it that block indentation places by its scope. The construct is the nearest node around the token whose first token
+    /// it that block indentation places by its scope (<see cref="SyntaxIndentationUtilities.BeginsPartAtScopeLevel"/>) and is no
+    /// semicolon kept at the depth of a closing brace. The construct is the nearest node around the token whose first token
     /// stands on an earlier line, which is the nearest node the token does not begin, because the token starts its line
     /// </summary>
     /// <param name="token">The token that starts the line</param>
@@ -39,7 +40,8 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     /// <returns>The construct, or <see langword="null"/> when the line is no continuation line</returns>
     private static SyntaxNode FindContinuedConstruct(SyntaxToken token, Dictionary<SyntaxNode, bool> containerCache)
     {
-        if (IsScopeToken(token))
+        if (SyntaxIndentationUtilities.BeginsPartAtScopeLevel(token)
+            || IsKeptSemicolonBehindClosingBrace(token))
         {
             return null;
         }
@@ -47,19 +49,12 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
         var node = token.Parent;
 
         while (node != null
-               && node.SpanStart == token.SpanStart)
+               && node.FullSpan.Start == token.FullSpan.Start)
         {
-            if (IsScopePart(node)
-                || IsFirstTokenBehindAttributeLists(node, token))
-            {
-                return null;
-            }
-
             node = node.Parent;
         }
 
         if (node == null
-            || IsFirstTokenBehindAttributeLists(node, token)
             || IsInsideContainer(node, containerCache) == false)
         {
             return null;
@@ -110,68 +105,17 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     }
 
     /// <summary>
-    /// Determines whether a token is a brace of a scope that block indentation places, the <c>while</c> of a <c>do</c>
-    /// statement, or a semicolon kept behind the closing brace of a type declaration, an enum, an extension block, or a
-    /// block-scoped namespace, which block indentation places at the depth of that brace, so its line begins in the column
-    /// of the brace's line (FMT-INDENT-040). The structural phase removes every other such semicolon (FMT-STRUCT-031)
+    /// Determines whether a token is a semicolon kept behind the closing brace of a type declaration, an enum, an extension
+    /// block, or a block-scoped namespace, which block indentation places at the depth of that brace, so its line begins in
+    /// the column of the brace's line (FMT-INDENT-040). The structural phase removes every other such semicolon
+    /// (FMT-STRUCT-031)
     /// </summary>
     /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if the token is placed by its scope; otherwise, <see langword="false"/></returns>
-    private static bool IsScopeToken(SyntaxToken token)
+    /// <returns><see langword="true"/> if the token is such a semicolon; otherwise, <see langword="false"/></returns>
+    private static bool IsKeptSemicolonBehindClosingBrace(SyntaxToken token)
     {
-        return token.Kind() switch
-               {
-                   SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken => token.Parent is BlockSyntax
-                                                                                           or BaseTypeDeclarationSyntax
-                                                                                           or BaseNamespaceDeclarationSyntax
-                                                                                           or AccessorListSyntax
-                                                                                           or SwitchStatementSyntax,
-                   SyntaxKind.WhileKeyword => token.Parent is DoStatementSyntax,
-                   SyntaxKind.SemicolonToken => EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token),
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determines whether a node is a part that block indentation places by its scope when a line starts with its first
-    /// token: a statement, a member declaration, an accessor, a switch section or label, an <c>else</c>, <c>catch</c>, or
-    /// <c>finally</c> clause, a using directive, and an attribute list of a member, an accessor, or a local function
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is such a part; otherwise, <see langword="false"/></returns>
-    private static bool IsScopePart(SyntaxNode node)
-    {
-        return node is StatementSyntax
-                    or MemberDeclarationSyntax
-                    or AccessorDeclarationSyntax
-                    or SwitchSectionSyntax
-                    or SwitchLabelSyntax
-                    or ElseClauseSyntax
-                    or CatchClauseSyntax
-                    or FinallyClauseSyntax
-                    or UsingDirectiveSyntax
-                    or ExternAliasDirectiveSyntax
-                    or AttributeListSyntax { Parent: MemberDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax };
-    }
-
-    /// <summary>
-    /// Determines whether a token is the first token behind the attribute lists of a member, an accessor, or a local function
-    /// </summary>
-    /// <param name="node">The node that may own the attribute lists</param>
-    /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if the token stands directly behind the node's last attribute list; otherwise, <see langword="false"/></returns>
-    private static bool IsFirstTokenBehindAttributeLists(SyntaxNode node, SyntaxToken token)
-    {
-        var attributeLists = node switch
-                             {
-                                 MemberDeclarationSyntax member => member.AttributeLists,
-                                 AccessorDeclarationSyntax accessor => accessor.AttributeLists,
-                                 LocalFunctionStatementSyntax localFunction => localFunction.AttributeLists,
-                                 _ => default
-                             };
-
-        return attributeLists.Count > 0
-               && SyntaxTokenNavigationUtilities.GetNextToken(attributeLists[attributeLists.Count - 1].GetLastToken()) == token;
+        return token.IsKind(SyntaxKind.SemicolonToken)
+               && EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token);
     }
 
     /// <summary>

@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | FMT-SPACE-046, FMT-UNSUP-002, FMT-UNSUP-005, FMT-UNSUP-026, SHARED-FIX-017, FMT-BREAK-002, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-003, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015 |
+| Uses | FMT-SPACE-046, FMT-UNSUP-002, FMT-UNSUP-005, FMT-UNSUP-026, SHARED-FIX-017, FMT-BREAK-002, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-003, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015, RH5114-001 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -90,7 +90,7 @@ The formatter MUST place every using directive that follows another using direct
 
 This requirement decides only the gap between two using directives. The line start of the block's first directive behind an extern alias directive or a file-scoped namespace's head, and of a file attribute list behind the block, is FMT-BREAK-064's, which the line-break phase applies. The output of FMT-PIPE-030 keeps both gaps as written, for two different reasons, apart from the line break that FMT-USING-013 writes in front of a comment that leads the directive taking the first position, with the blank line it keeps above that comment. The gap in front of the block is made of the trailing trivia of the token in front of the block and the first directive's leading trivia: that entry point changes nothing outside the block (FMT-PIPE-030), and the first directive's leading trivia stays at the top of the block (FMT-USING-009, FMT-USING-012). The gap behind the block is the block's ending, which the block keeps (FMT-USING-007).
 
-Why: One directive per line is what RH5114 requires, and it is the only layout in which the group structure and the per-directive comments of this phase are well defined. RH5114 checks only a using directive behind another one, and the gaps at the block's edges are not part of the block this phase rebuilds.
+Why: One directive per line is what RH5114 requires, and it is the only layout in which the group structure and the per-directive comments of this phase are well defined. The gaps at the block's edges are not part of the block this phase rebuilds, although RH5114 also checks the one in front of the block (RH5114-001).
 
 Example:
 

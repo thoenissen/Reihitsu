@@ -426,5 +426,71 @@ public class SyntaxIndentationUtilitiesTests
         Assert.IsFalse(SyntaxIndentationUtilities.IsIndentingScope(section));
     }
 
+    /// <summary>
+    /// Verifies that every label of a switch section begins a part at a scope level, also one behind another label, which
+    /// does not begin the section, whereas the colon of a label begins none
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-INDENT-034")]
+    [Requirement("RH5204-001")]
+    public void BeginsPartAtScopeLevelRecognizesEveryLabelOfASwitchSection()
+    {
+        const string source = """
+                              internal class C
+                              {
+                                  void M(int value)
+                                  {
+                                      switch (value)
+                                      {
+                                          case 1:
+                                          case 2:
+                                          default:
+                                              break;
+                                      }
+                                  }
+                              }
+                              """;
+
+        var labels = CoreSyntaxTestHelper.GetSingleNode<SwitchSectionSyntax>(source).Labels;
+
+        Assert.HasCount(3, labels);
+
+        foreach (var label in labels)
+        {
+            Assert.IsTrue(SyntaxIndentationUtilities.BeginsPartAtScopeLevel(label.GetFirstToken()), label.ToString());
+            Assert.IsFalse(SyntaxIndentationUtilities.BeginsPartAtScopeLevel(label.ColonToken), label.ToString());
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an attribute list of the file does not begin a part at a scope level, although the attribute list of a
+    /// type does: the callers decide about the lists of the file themselves
+    /// </summary>
+    [TestMethod]
+    public void BeginsPartAtScopeLevelLeavesOutTheAttributeListsOfTheFile()
+    {
+        const string source = """
+                              [assembly: System.CLSCompliant(false)]
+                              [module: System.CLSCompliant(false)]
+
+                              [System.Obsolete]
+                              internal class C
+                              {
+                              }
+                              """;
+
+        var root = CoreSyntaxTestHelper.ParseCompilationUnit(source);
+        var typeAttributeList = CoreSyntaxTestHelper.GetSingleTypeDeclaration(source).AttributeLists.Single();
+
+        Assert.HasCount(2, root.AttributeLists);
+
+        foreach (var attributeList in root.AttributeLists)
+        {
+            Assert.IsFalse(SyntaxIndentationUtilities.BeginsPartAtScopeLevel(attributeList.OpenBracketToken), attributeList.ToString());
+        }
+
+        Assert.IsTrue(SyntaxIndentationUtilities.BeginsPartAtScopeLevel(typeAttributeList.OpenBracketToken));
+    }
+
     #endregion // Tests
 }

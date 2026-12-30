@@ -966,11 +966,12 @@ public class MemberAccessInsideListElementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a member access split in the select clause, the from clause, or the where clause of a query expression in an
-    /// argument leaves the list on one line
+    /// argument is joined on the line of its clause, while the clauses keep the list on several lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-061")]
-    public void MemberAccessSplitInQueryClauseLeavesListOnOneLine()
+    [Requirement("FMT-BREAK-104")]
+    public void MemberAccessSplitInQueryClauseIsJoinedOnTheLineOfItsClause()
     {
         var input = InMethod("""
                              M(from a in s select a.
@@ -981,9 +982,16 @@ public class MemberAccessInsideListElementTests : FormatterTestsBase
                                  B > 0 select a.B, y);
                              """);
         var expected = InMethod("""
-                                M(from a in s select a.B, y);
-                                M(from a in e.L select a, y);
-                                M(from a in s where a.B > 0 select a.B, y);
+                                M(from a in s
+                                  select a.B,
+                                  y);
+                                M(from a in e.L
+                                  select a,
+                                  y);
+                                M(from a in s
+                                  where a.B > 0
+                                  select a.B,
+                                  y);
                                 """);
 
         AssertRuleResult(input, expected);

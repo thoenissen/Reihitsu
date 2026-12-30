@@ -52,7 +52,9 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // The fix lays the lambda out from the column its anchor has, and moves a lambda that starts behind its closing brace,
+        // so the lambdas are fixed one after another, each from the column the fixes in front of it left (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(new RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer());
     }
 
     #endregion // CodeFixProvider

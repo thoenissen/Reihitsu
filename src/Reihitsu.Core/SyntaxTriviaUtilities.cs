@@ -557,6 +557,47 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether an <c>#if</c> stands in front of a token of compiled code, behind the token before it. An <c>#if</c>
+    /// nested in a later branch of a group that starts in front of the token before it does not count: that branch is not
+    /// compiled, so its directives are not active (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="token">The token, in its document</param>
+    /// <returns><see langword="true"/> if such an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
+    public static bool StartsConditionalGroup(SyntaxToken token)
+    {
+        return token.LeadingTrivia.Any(static trivia => trivia.GetStructure() is IfDirectiveTriviaSyntax { IsActive: true });
+    }
+
+    /// <summary>
+    /// Determines whether braces around the body of a statement or an <c>else</c> could change or break another build of the
+    /// file, because a conditional directive marks a place where that build has other code: one stands in the owner's header
+    /// behind its first token, in front of the body, or inside the body, or an <c>#if</c> stands directly behind a body that
+    /// ends in a statement code there can continue. This is the one statement of these conditions (FMT-STRUCT-003), for the
+    /// formatter and for the brace fixes (SHARED-BRACE-004). What a conditional group contains is not read
+    /// </summary>
+    /// <param name="body">The body, with the statement or <c>else</c> that owns it as its parent</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the body's tree; it decides only where no token follows the body in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if the braces could change another build; otherwise, <see langword="false"/></returns>
+    public static bool CouldBracesChangeAnotherBuild(StatementSyntax body, bool isRootFollowedByIfDirective)
+    {
+        var owner = body.Parent;
+
+        if (owner.ContainsDirectives
+            && ContainsConditionalCompilationBoundary(owner, TextSpan.FromBounds(owner.GetFirstToken().Span.End, body.Span.End)))
+        {
+            return true;
+        }
+
+        var nextToken = body.GetLastToken().GetNextToken(includeZeroWidth: true);
+        var isFollowedByIfDirective = nextToken.IsKind(SyntaxKind.None)
+                                          ? isRootFollowedByIfDirective
+                                          : StartsConditionalGroup(nextToken);
+
+        return isFollowedByIfDirective
+               && EndsInContinuableStatement(body);
+    }
+
+    /// <summary>
     /// Determines whether inserting a pair of braces at the two positions would split a directive pair across a
     /// brace: one brace lands inside the code between a directive and its partner and the other outside it. A
     /// conditional directive pairs with the next directive of its <c>#if</c> group and a region directive with its
@@ -650,6 +691,22 @@ public static class SyntaxTriviaUtilities
         }
 
         return insertIndex;
+    }
+
+    /// <summary>
+    /// Determines whether a body ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a
+    /// <c>try</c>, which is the body or lies in it and ends with the body's last token (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="body">The body</param>
+    /// <returns><see langword="true"/> if the body ends in such a statement; otherwise, <see langword="false"/></returns>
+    private static bool EndsInContinuableStatement(StatementSyntax body)
+    {
+        // Every node between the last token and the body ends with that token
+        return body.GetLastToken()
+                   .Parent
+                   .AncestorsAndSelf()
+                   .TakeWhile(node => node != body.Parent)
+                   .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
     }
 
     /// <summary>

@@ -780,7 +780,7 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-BRACE-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task NoFixIsOfferedForAConditionalGroupThatEndsBehindAnElseBody(string endOfLine)

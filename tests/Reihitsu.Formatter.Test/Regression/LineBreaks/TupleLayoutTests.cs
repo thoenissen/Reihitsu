@@ -463,7 +463,7 @@ public class TupleLayoutTests : FormatterTestsBase
     [DataRow("var x = (aaaaaa ? bbbbbbb : ccccccc, d);", "var x = (aaaaaa ? bbbbbbb : ccccccc, d);", DisplayName = "Conditional expression in an element")]
     [DataRow("var x = (a is 1111111 or 2222222, bbbb);", "var x = (a is 1111111 or 2222222, bbbb);", DisplayName = "Pattern in an element")]
     [DataRow("A x = ([aaaaaaaaaa, bbbbbbbbbbb], cccc);", "A x = ([aaaaaaaaaa, bbbbbbbbbbb], cccc);", DisplayName = "Collection expression in an element")]
-    [DataRow("var x = (from y in ys orderby y.A, y.B select y, 1);", "var x = (from y in ys orderby y.A, y.B select y, 1);", DisplayName = "Clause in an element")]
+    [DataRow("var x = (from y in ys orderby y.Abcde, y.Ghijk select y, 1);", "var x = (from y in ys\n                 orderby y.Abcde, y.Ghijk\n                 select y,\n                 1);", DisplayName = "Clause in an element")]
     [DataRow("var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", "var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", DisplayName = "Names behind var")]
     [DataRow("(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", "(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", DisplayName = "Target of a deconstruction")]
     [DataRow("var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", "var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", DisplayName = "Tuple in front of switch")]
