@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2026-12-30 #1864: closed as not planned (2A).
 - 2026-12-30 #2558: into 1.12.0 (maintainer).
 - 2026-12-30 #2553, #2554: into 1.12.0 (maintainer). #2553 after #2412; #2233 after #2553. #2554 has no predecessor.
 
@@ -18,7 +19,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (19): #2558, #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159, #1864. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556).
+Open issues (18): #2558, #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556).
 
 Runs in progress: none.
 
@@ -26,13 +27,13 @@ Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-addition
 
 Start-now set (2026-12-30 (k)): `/squad #2558`. It takes the registry slot (`.editorconfig`) and edits about 288 test methods in 166 test files, so nothing that writes tests runs beside it.
 
-#1864: no run. PR #2552 merged without closing it; its required line break is moot since #2506 (FMT-UNSUP-026: the formatter refuses such a file). Close proposed to the maintainer.
-
 After-merge list:
 - registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2558 → #2543 → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-30 (l): answered 1 `all`, 2A. #1864 closed as not planned, comment posted. Start of `/squad #2558` failed, no session created: `create_session` refuses a prompt that opens with `/`. Not retried; the line was given to the maintainer to start.
 
 Status 2026-12-30 (k): #2558 moved to 1.12.0 (maintainer), comment posted. Batch — merges since (j): #2552 (#2074), #2557 (#2553), #2555 (#2446), #2556 (#2554); no open PR, nothing in progress. Asked: 1 which runs to start (`/squad #2558`; `all` or `none`) — recommended `all`; 2 #1864 (2A close as not planned; 2B keep, as a run of its own) — recommended 2A.
 
@@ -56,4 +57,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to Status (k): start `/squad #2558` when approved, close #1864 on 2A. Without an answer, `/coordinator batch` asks again. After #2558 merges, `/coordinator batch` (next: #2543).
+The maintainer starts `/squad #2558` in a session of its own; after it merges, `/coordinator batch` (next: #2543). `create_session` refuses the plain `/squad` prompt that the coordinator command prescribes, so starts fail until the command is changed.
