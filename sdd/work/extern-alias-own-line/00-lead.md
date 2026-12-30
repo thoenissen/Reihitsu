@@ -15,20 +15,23 @@ Batch 1 (questions of `01-spec-author.md`): the maintainer took the recommended 
 - 2A: with a comment between the directives on one line, reported without a fix; with a line break inside the comment, not reported.
 - 3A: code behind the directive, such as a class, does not make the directive reported.
 
+Batch 2 (questions of `03-skeptic.md` and `02-spec-author.md`): the maintainer took the recommended option for both.
+
+- 1A: the moved directive gets the indentation of the line on which the block's first extern alias directive starts, as the RH5114 fix writes it for using directives. This decides the point batch 1 left open.
+- 2A: title and message `Extern alias directives must be placed on separate lines`, code fix `Move extern alias directive to a new line`; a warning, enabled by default.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Where the indentation of the moved directive is stated | Extend SHARED-USING-010 to the RH5119 fix and reference it from RH5119-003; one statement, one helper | Avoids stating one decision twice | Output decided by batch 2, 1A | spec author's amendment |
+| 2 | skeptic | Wording of RH5119-004 (skipped text, or any syntax error at the gap) | Keep skipped text | It states the cause; no input was found where the two differ | No output differs | none |
+| 3 | spec author, skeptic | Change doc accepted | Accepted once the amendment is in | All visible output changes are answered | Answered in batches 1 and 2 | spec author's amendment |
 
 ## Follow-up candidates
 
 None yet.
 
-## Open for batch 2 (before the test implementer)
-
-- Texts and severity of RH5119 (`02-spec-author.md`, question 1).
-- Indentation of the moved directive when the split line is indented differently from the block's first directive line: that of the split line (as drafted) or that of the first directive's line (SHARED-USING-010, RH5114).
-
 ## Next step
 
-Skeptic running (`03-skeptic.md`). Then batch 2, then the spec author's amendments and `Status: Accepted`.
+Spec author: amendment for batch 2 and `Status: Accepted` (`04-spec-author.md`). Then the test implementer.
