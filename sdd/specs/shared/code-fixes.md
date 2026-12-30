@@ -3708,11 +3708,11 @@ With `return count; // current` in the first document, no code fix is offered, a
 Where a rule's spec names this requirement for its fix, the fix MUST NOT be offered when an ordinary comment (SHARED-COMMENT-001) between the first token of the construct the fix lays out and the token in front of it stands at a place where another rule forbids a comment. The diagnostic is still reported. In particular:
 
 - **Which rules forbid a comment at a place.** A rule forbids it when it reports the comment because of the code on both sides of it, whichever line the comment stands on. RH5104 is not such a rule: it reports a comment because it shares its line with code, and SHARED-FIX-017 states when such a comment withholds a fix. The verdict is the other rule's own, not a definition of the fix's.
-- **The other rule turned off.** As in SHARED-FIX-017, a comment counts wherever the other rule would report it if it were on.
+- **The other rule turned off.** As in SHARED-FIX-017, a comment counts wherever the other rule would report it if it were on, so the fix is withheld whether that rule is on or off.
 - **Every other comment.** A comment in front of the construct that no such rule reports MUST NOT withhold the fix under this requirement, whether no rule reports it or only RH5104 does; it stays as it stands (SHARED-FIX-006). A comment behind the construct is not covered, also when another rule forbids it there: SHARED-FIX-017 alone decides whether it withholds the fix.
 - **Fix All.** A Fix All MUST leave every diagnostic uncorrected whose own fix this requirement withholds, and corrects the others in its scope.
 
-Why: A comment that another rule wants out of its place has to be moved first, by hand; a fix that lays out the code behind it would settle the layout around a comment that is not meant to stay. A comment at a valid place, such as one above a switch arm or above an element, describes the construct and stays above it. A comment behind code on the line above is no obstacle either where no rule forbids its place: RH5104 asks for a line of its own, not for another place in the code, and the fix does not change the comment's line. A comment behind the construct does not stand between the code in front and the construct, so it matters only when the fix changes its line. The maintainer decided this for the fixes whose specs name this requirement.
+Why: A comment that another rule wants out of its place has to be moved first, by hand; a fix that lays out the code behind it would settle the layout around a comment that is not meant to stay. A comment at a valid place, such as one above a switch arm or above an element, describes the construct and stays above it. A comment behind code on the line above is no obstacle either where no rule forbids its place: RH5104 asks for a line of its own, not for another place in the code, and the fix does not change the comment's line. A comment behind the construct does not stand between the code in front and the construct, so it matters only when the fix changes its line. Turning the other rule off hides its report but does not make the place a valid one, so the fix does not depend on it. The maintainer decided this for the fixes whose specs name this requirement, for a rule that is turned off as well.
 
 Example — RH5306, a comment between `is` and the opening bracket, which RH5049 reports:
 
@@ -3761,6 +3761,25 @@ class C
 ```
 
 Both are reported. No code fix is offered.
+
+Example — RH5305, a comment behind `=` where RH5042, which forbids it, is turned off:
+
+```csharp
+class C
+{
+    void M()
+    {
+#pragma warning disable RH5042
+        int[] a =
+            // in front
+            {|RH5305:[1,
+             2]|};
+#pragma warning restore RH5042
+    }
+}
+```
+
+is reported. No code fix is offered.
 
 Example — RH5306, a comment above a switch arm, which no rule reports:
 

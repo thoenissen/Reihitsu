@@ -54,6 +54,51 @@ class C
 
 RH5306 reports and fixes a list pattern with inner patterns in another column in the same way.
 
+In a tuple and in a `for` header, the fix writes such a list on one line where the formatter does:
+
+```csharp
+class C
+{
+    void M(int[] v)
+    {
+        (int, int[]) a = (1, [
+                                 1,
+                               2
+                             ]);
+        var b = (1, v is [
+                             1,
+                           2
+                         ]);
+
+        for (var i = 0; v is [
+                                 1,
+                               2
+                             ]; i++)
+        {
+        }
+    }
+}
+```
+
+Before: none of the three is reported. After: all three are reported, and the fix gives
+
+```csharp
+class C
+{
+    void M(int[] v)
+    {
+        (int, int[]) a = (1, [1, 2]);
+        var b = (1, v is [1, 2]);
+
+        for (var i = 0; v is [1, 2]; i++)
+        {
+        }
+    }
+}
+```
+
+A list there that was reported before is already fixed to one line.
+
 ### 2. RH5305 and RH5306 — an element behind the last line of another one, and a comma on a later line than its element
 
 ```csharp
@@ -368,6 +413,52 @@ class C
 
 Before: all three are reported, and the fix is offered for each. After: all three are reported, and no fix is offered. RH5049, RH5042, and RH5038 report the comments. The same holds for every comment in front of the bracket that a rule reports for its place, such as one behind a `?` (RH5045), behind the arrow of an expression-bodied member (RH5040), or inside a statement's header (RH5039).
 
+This holds also where the rule that forbids the comment is turned off:
+
+```csharp
+class C
+{
+    void M(int[] v)
+    {
+#pragma warning disable RH5042, RH5049
+        int[] a =
+            // in front
+            [1,
+             2];
+        var b = v is // same line
+                [1,
+                 2];
+#pragma warning restore RH5042, RH5049
+    }
+}
+```
+
+Before: both are reported, and the fix gives
+
+```csharp
+class C
+{
+    void M(int[] v)
+    {
+#pragma warning disable RH5042, RH5049
+        int[] a =
+            // in front
+            [
+                1,
+                2
+            ];
+        var b = v is // same line
+                [
+                    1,
+                    2
+                ];
+#pragma warning restore RH5042, RH5049
+    }
+}
+```
+
+After: both are reported, and no fix is offered, so the code stays as written.
+
 The fix stays offered, as before, for a comment that only RH5104 reports, because it shares its line with code, such as one behind the previous switch arm. The same holds for a comment on the line of a `return`, `not`, `and`, `or`, or `case`, of a cast, or of a lambda's `=>` in front of the bracket:
 
 ```csharp
@@ -397,11 +488,17 @@ The pages of RH5305 and RH5306 say that each element or inner pattern is on its 
 - **The rules check the whole list.** Multi-line inner patterns and the column of the elements are gaps of the rules, the exemption for a comment or a directive goes, and every kind of comment is treated alike.
 - **RH5306 reports a list pattern with a comment**, wherever the comment stands: inside on its own line, behind an inner pattern, behind the closing bracket, or on its own line between `is` and the opening bracket. This replaces answer 9 of [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md). The fix is offered for a comment inside on its own line and not for one between `is` and the bracket, which does not belong there. No new rule is needed for that comment: RH5049 reports it, and RH5104 reports the one behind the closing bracket.
 - **No fix is offered when another rule reports the comment in front of the opening bracket as misplaced.** This holds for RH5305 and RH5306. Above a switch arm, a valid place, the fix is offered. This also replaces what [Comments and directives behind an assignment operator, an `=`, or a switch arm's `=>` are unsupported](../2026-11/assignment-and-arm-comment-unsupported.md) says about RH5305: the fix no longer stays offered for a collection expression behind a commented `=`, which RH5042 reports.
+- **The fix is withheld whether the rule that forbids the comment is on or off** (change 8). Turning that rule off does not make the place a valid one.
+- **Both rule pages name the indentation** (change 9): each element or inner pattern is indented four spaces deeper than the brackets, which the rules now check.
 - **A comment that starts the line of the closing bracket in the wrong column is reported, and the fix is offered** (change 4). The formatter moves it there, and a comment in front of an element is judged alike.
 - **A comment in front of the opening bracket that only RH5104 reports leaves the fix offered** (change 8), also on the line of a `return`, `not`, `and`, `or`, or `case`, of a cast, or of a lambda's `=>`. RH5104 asks for a line of its own, not for another place in the code.
 - **An element behind a comma that starts the line, and a closing bracket behind an element also in the column of the opening one, are reported, and the fix is offered** (changes 2 and 3). Neither starts its line.
 - **A comment behind the closing bracket withholds the fix only when the fix would change its line** (change 7), also when another rule forbids the comment there.
 - **A comma alone on its line is reported, and the fix is offered** (change 2). The comma belongs to the list the rules are about, and the formatter moves it.
+
+### A list in a tuple or a `for` header follows the formatter's one-line layout
+
+The formatter keeps a tuple and a `for` header on one line where it can, and the lists in them with it (FMT-BREAK-099, FMT-BREAK-100, unchanged). RH5305-004 and RH5306-004 now say so: the fix writes one line there, or one element per line where a line break has to stay. The fixes did this before for the lists the rules reported.
 
 ### The withheld fix has one statement for both rules
 
