@@ -1345,6 +1345,104 @@ public class RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalyzerTests : Anal
         await VerifyRows(source, Limit(1), DataRows(0, 2, 1, "TestCaseSource"), DataRows(1, 2, 1, "MemberData"));
     }
 
+    /// <summary>
+    /// Verifies the third example of RH2010-006: the implementing part stands first in the file, and the row of the
+    /// defining part decides, or the first row of the implementing part when the defining part has none
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2010-006")]
+    public async Task RowOfTheDefiningPartDecidesWhenTheImplementingPartStandsFirst()
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  [Xunit.InlineData(1)]
+                                  public partial void M(int value)
+                                  {
+                                  }
+
+                                  [NUnit.Framework.TestCase(2)]
+                                  public partial void {|#0:M|}(int value);
+
+                                  [Xunit.InlineData(1)]
+                                  [NUnit.Framework.TestCase(2)]
+                                  public partial void {|#1:N|}(int value)
+                                  {
+                                  }
+
+                                  public partial void N(int value);
+                              }
+                              """;
+
+        await VerifyRows(source, Limit(1), DataRows(0, 2, 1, "TestCaseSource"), DataRows(1, 2, 1, "MemberData"));
+    }
+
+    /// <summary>
+    /// Verifies that the text is the same when the defining part stands first in the file, and that the first row of the
+    /// implementing part decides there too when the defining part has none
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2010-006")]
+    public async Task RowOfTheDefiningPartDecidesWhenTheDefiningPartStandsFirst()
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  [NUnit.Framework.TestCase(2)]
+                                  public partial void {|#0:M|}(int value);
+
+                                  [Xunit.InlineData(1)]
+                                  public partial void M(int value)
+                                  {
+                                  }
+
+                                  public partial void N(int value);
+
+                                  [Xunit.InlineData(1)]
+                                  [NUnit.Framework.TestCase(2)]
+                                  public partial void {|#1:N|}(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRows(source, Limit(1), DataRows(0, 2, 1, "TestCaseSource"), DataRows(1, 2, 1, "MemberData"));
+    }
+
+    /// <summary>
+    /// Verifies that the first of three rows, the one of the defining part, decides for parts in two files, whichever
+    /// file comes first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2010-006")]
+    public async Task RowOfTheDefiningPartDecidesForPartsInTwoFiles()
+    {
+        const string definingPart = """
+                                    public partial class C
+                                    {
+                                        [NUnit.Framework.TestCase(1)]
+                                        public partial void {|#0:M|}(int value);
+                                    }
+                                    """;
+
+        const string implementingPart = """
+                                        public partial class C
+                                        {
+                                            [Xunit.InlineData(2)]
+                                            [Microsoft.VisualStudio.TestTools.UnitTesting.DataRow(3)]
+                                            public partial void M(int value)
+                                            {
+                                            }
+                                        }
+                                        """;
+
+        await VerifyParts(definingPart, implementingPart, "/0/Other.cs", DataRows(0, 3, 2, "TestCaseSource"));
+        await VerifyParts(implementingPart, definingPart, "/0/Other.cs", DataRows(0, 3, 2, "TestCaseSource"));
+    }
+
     #endregion // Tests — named data source (RH2010-006)
 
     #region Methods
