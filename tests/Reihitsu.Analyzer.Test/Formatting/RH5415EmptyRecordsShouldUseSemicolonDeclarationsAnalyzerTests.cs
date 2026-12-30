@@ -303,6 +303,21 @@ public class RH5415EmptyRecordsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("record {|RH5415:D|}(int X) { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    record {|RH5415:D|}(int X) { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
     #endregion // Tests
 
     #region Methods

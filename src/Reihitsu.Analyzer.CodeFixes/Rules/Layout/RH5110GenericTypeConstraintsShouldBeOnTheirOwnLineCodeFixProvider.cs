@@ -193,6 +193,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
         {
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
                 && (HasOpeningBraceOnLastClauseLine(declaration)
+                    || (declaration is MemberDeclarationSyntax member
+                        && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member))
                     || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;

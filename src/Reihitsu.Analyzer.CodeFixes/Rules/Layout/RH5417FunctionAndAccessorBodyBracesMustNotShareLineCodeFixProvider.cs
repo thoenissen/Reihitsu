@@ -158,6 +158,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         foreach (var diagnostic in context.Diagnostics)
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
+                || BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member)
                 || ReihitsuFormatter.FindUnsupportedSyntax(member) != null)
             {
                 continue;
