@@ -131,6 +131,7 @@ public class FormatCommandHandlerMaximumLineLengthTests
     public async Task EachFileTakesTheLengthOfItsOwnNearestConfigurationFile()
     {
         using (var work = new TemporaryDirectoryFixture())
+        {
             using (var other = new TemporaryDirectoryFixture())
             {
                 var aPath = work.CreateFile(Path.Combine("src", "A.cs"), Source);
@@ -146,6 +147,7 @@ public class FormatCommandHandlerMaximumLineLengthTests
 
                 AssertLengths(lengths, (aPath, 120), (bPath, null), (cPath, 100), (dPath, null));
             }
+        }
     }
 
     /// <summary>
@@ -158,6 +160,7 @@ public class FormatCommandHandlerMaximumLineLengthTests
     public async Task MaxLineLengthOverridesEveryConfigurationFile()
     {
         using (var work = new TemporaryDirectoryFixture())
+        {
             using (var other = new TemporaryDirectoryFixture())
             {
                 var aPath = work.CreateFile(Path.Combine("src", "A.cs"), Source);
@@ -173,6 +176,7 @@ public class FormatCommandHandlerMaximumLineLengthTests
 
                 AssertLengths(lengths, (aPath, 80), (bPath, 80), (cPath, 80), (dPath, 80));
             }
+        }
     }
 
     /// <summary>

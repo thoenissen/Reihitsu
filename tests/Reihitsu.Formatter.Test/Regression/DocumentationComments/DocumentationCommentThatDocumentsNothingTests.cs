@@ -229,7 +229,9 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                         }
 
                                         while (a > 0) /** g */
+                                        {
                                             a--;
+                                        }
 
                                         if (a < 0)
                                         {
