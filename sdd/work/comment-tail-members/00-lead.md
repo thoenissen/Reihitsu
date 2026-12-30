@@ -51,4 +51,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Implementation done (b4b745e, handover 06): 141 of 141 new tests green. Cleaner (07), then the spec checker (08), then section 6 of `squad/lead.md` before the auditor.
+Cleaner: clean (1a590bd). Spec checker (08), then section 6 of `squad/lead.md` before the auditor.
