@@ -51,6 +51,19 @@ public static class FixtureRunner
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// The metadata references of every ad-hoc project: the running host's trusted platform assemblies, read once on first
+    /// use. They are immutable, so all projects share them; references created per project would load every assembly's
+    /// metadata again for each project, and that memory adds up over a sweep. The set is a private copy of the one the
+    /// test helper HostMetadataReferences owns, with the same policy of skipping empty entries, because this production tool
+    /// under src/ must not reference a test project
+    /// </summary>
+    private static readonly Lazy<ImmutableArray<MetadataReference>> _hostReferences = new(CreateHostReferences);
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -600,6 +613,19 @@ public static class FixtureRunner
     }
 
     /// <summary>
+    /// Creates one metadata reference per assembly the running host was started with
+    /// </summary>
+    /// <returns>The metadata references, or an empty array when the host lists no trusted platform assemblies</returns>
+    private static ImmutableArray<MetadataReference> CreateHostReferences()
+    {
+        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+        var paths = trustedPlatformAssemblies?.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+                        ?? [];
+
+        return [.. paths.Select(path => MetadataReference.CreateFromFile(path))];
+    }
+
+    /// <summary>
     /// Creates an ad-hoc document for the fixture source, named after the fixture's own document path so that
     /// analyzers reading the document's file name (such as RH4001) observe the fixture's real identity instead of
     /// a constant. The project also carries a global analyzer config that disables both tree-level arms of
@@ -611,7 +637,7 @@ public static class FixtureRunner
     /// The configuration text becomes the project's only additional file, named as the analyzers recognize the Reihitsu
     /// configuration file, which the analyzers and the code fixes read from there.
     /// References come from the running host rather than from a package restore, so the runner needs no network
-    /// access
+    /// access, and every project shares the same reference instances
     /// </summary>
     /// <param name="workspace">Workspace hosting the document</param>
     /// <param name="source">Fixture source</param>
@@ -629,11 +655,6 @@ public static class FixtureRunner
         var documentId = DocumentId.CreateNewId(projectId);
         var configId = DocumentId.CreateNewId(projectId);
 
-        // A private copy of the host reference set that the test helper HostMetadataReferences owns: this production tool under src/ must
-        // not reference a test project, so it keeps its own copy with the same policy of skipping empty entries
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        var references = (trustedPlatformAssemblies?.Split(Path.PathSeparator) ?? []).Where(path => string.IsNullOrEmpty(path) == false)
-                                                                                     .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path));
         var separatorIndex = documentPath.LastIndexOf('/');
         var name = separatorIndex < 0 ? documentPath : documentPath[(separatorIndex + 1)..];
         var folders = separatorIndex < 0 ? (ImmutableArray<string>)[] : [.. documentPath[..separatorIndex].Split('/')];
@@ -644,7 +665,7 @@ public static class FixtureRunner
                                                                "FixtureProject",
                                                                LanguageNames.CSharp,
                                                                parseOptions: new CSharpParseOptions(languageVersion),
-                                                               metadataReferences: references))
+                                                               metadataReferences: _hostReferences.Value))
                                 .AddDocument(documentId, name, SourceText.From(source), folders, documentPath)
                                 .AddAnalyzerConfigDocument(configId,
                                                            ".globalconfig",
