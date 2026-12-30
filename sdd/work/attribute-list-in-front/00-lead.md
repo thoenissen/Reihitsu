@@ -64,4 +64,4 @@ Third batch (question 1 of 04-spec-author.md): **A (recommended)** — empty sta
 
 ## State
 
-Last step finished: tests written (07-test-implementer.md; commit 7733d63). Running: implementer (08-implementer.md). Next: cleaner, spec checker, auditor, validator.
+Last step finished: implementation, tests pass (08-implementer.md; commit 7577f08). Running: cleaner (09-cleaner.md). Next: spec checker (10), auditor (11), validator (12).
