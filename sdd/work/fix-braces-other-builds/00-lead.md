@@ -36,4 +36,4 @@ None yet.
 
 ## State
 
-Spec author done (01, c1a1269). Skeptic done (02, ba56c58: proceed). Next step: spec amendment with status Accepted (03), then test implementer (04), implementer (05).
+Done: 01 spec author, 02 skeptic (proceed), 03 spec amendment (bde993b, change doc Accepted). Next step: test implementer (04), then implementer (05, builds decision 5), cleaner, spec checker, auditor, validator.
