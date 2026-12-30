@@ -629,5 +629,103 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the FMT-BREAK-073 example of a body that holds disabled text with a <c>;</c> and of a body that ends in an <c>if</c>
+    /// with disabled text behind it: both stay unbraced and start their own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    public void BodyNextToDisabledTextStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     while (a) lock (this)
+                             #if X
+                                             M(a, 1);
+                             #endif
+                                             M(a, 2);
+
+                                     foreach (var c in "s") if (a) M(a, b);
+                             #if X
+                                         else M(a, 1);
+                             #endif
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                        while (a)
+                                            lock (this)
+                                #if X
+                                                M(a, 1);
+                                #endif
+                                                M(a, 2);
+
+                                        foreach (var c in "s")
+                                            if (a)
+                                            {
+                                                M(a, b);
+                                            }
+                                #if X
+                                            else M(a, 1);
+                                #endif
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the body of a <c>do</c> that disabled text with a <c>;</c> inside it keeps unbraced starts its own line, and that the
+    /// <c>while</c> behind it does as well
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
+    public void WhileOfADoWhoseBodyHoldsDisabledTextStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     do lock (this)
+                             #if X
+                                             M(a, 1);
+                             #endif
+                                             M(a, 2); while (a);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                        do
+                                            lock (this)
+                                #if X
+                                                M(a, 1);
+                                #endif
+                                                M(a, 2);
+                                        while (a);
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

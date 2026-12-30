@@ -713,8 +713,8 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the directive variant of the nested-<c>if</c> example of FMT-STRUCT-026: no line break between the two inserted
-    /// <c>}</c>, and a line break between the outer one and <c>#if DEBUG</c>
+    /// Verifies the directive variant of the nested-<c>if</c> example of FMT-STRUCT-026 where the group's code is compiled: no line
+    /// break between the two inserted <c>}</c>, and a line break between the outer one and <c>#if DEBUG</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-026")]
@@ -735,21 +735,61 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                              }
                              """;
 
-        foreach (var parseOptions in new[] { CSharpParseOptions.Default, CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG") })
-        {
-            ForEachLineEnding(input,
-                              (output, _, description) =>
-                              {
-                                  var (inner, outer) = GetNestedIfBlocks(output);
+        var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG");
 
-                                  AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
-                                  AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
-                                                        "#if DEBUG",
-                                                        description);
-                                  AssertSameTree(output, description, parseOptions);
-                              },
-                              parseOptions);
-        }
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var (inner, outer) = GetNestedIfBlocks(output);
+
+                              AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "#if DEBUG",
+                                                    description);
+                              AssertSameTree(output, description, parseOptions);
+                          },
+                          parseOptions);
+    }
+
+    /// <summary>
+    /// Verifies the same input where the group's code is disabled text: the outer body ends in an <c>if</c> without <c>else</c> and
+    /// stays unbraced (FMT-STRUCT-003), so the line break stands between the inner inserted <c>}</c> and <c>#if DEBUG</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("FMT-STRUCT-026")]
+    public void InnerInsertedCloseBraceInFrontOfDisabledTextIsFollowedByALineBreakWhereTheOuterBodyStaysUnbraced()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     if (a)
+                                         if (b)
+                                             Foo();
+                             #if DEBUG
+                                     Bar();
+                             #endif
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var ifStatements = output.DescendantNodes().OfType<IfStatementSyntax>().ToList();
+
+                              Assert.HasCount(2, ifStatements, description);
+                              Assert.AreSame(ifStatements[1], ifStatements[0].Statement, description);
+
+                              var inner = (BlockSyntax)ifStatements[1].Statement;
+
+                              AssertLineBreakBefore(GetGap(output, inner.CloseBraceToken, inner.CloseBraceToken.GetNextToken()),
+                                                    "#if DEBUG",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
     }
 
     /// <summary>

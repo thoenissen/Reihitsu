@@ -1822,6 +1822,62 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
+    /// Verifies that the bodies behind the last block of the statement stay unbraced when they end in an <c>if</c> without
+    /// <c>else</c> and disabled text stands behind the statement, outside the code the fix formats. A line of the <c>else</c> body
+    /// starts left of the statement, so the fix lays that body out instead of keeping it (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-STRUCT-003")]
+    public async Task FixKeepsTheBodiesInFrontOfDisabledTextBehindTheStatementUnbraced(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int[] xs)
+                                    {
+                                        if (a) {|RH5403:{|} M(a, xs); }
+                                        else
+                                            foreach (var x in xs)
+                                      if (x > 0)
+                                          M(a, xs);
+                                #if X
+                                      else
+                                          a = false;
+                                #endif
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int[] xs)
+                                     {
+                                         if (a)
+                                         {
+                                             M(a, xs);
+                                         }
+                                         else
+                                             foreach (var x in xs)
+                                                 if (x > 0)
+                                                 {
+                                                     M(a, xs);
+                                                 }
+                                 #if X
+                                       else
+                                           a = false;
+                                 #endif
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the conditional directives in column 0 and the disabled text inside a statement that moves keep their
     /// columns, while the statement's code lines, the active branch included, move with it
     /// </summary>
