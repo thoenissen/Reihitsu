@@ -60,5 +60,5 @@ Batch 5; the maintainer answered "as recommended":
 ## State
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
-- Repair round 1: spec author done (`13-spec-author.md`) and batch 4 answered (1A, 2A); `origin/main` merged. Next: spec author amends (`14`), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
+- Repair round 1: spec author done (`13` to `15`, aacd448); `origin/main` merged. Next: test implementer (`16`), implementer (`17`), cleaner (`18`), spec checker (`19`), auditor on the repair (`20`), validator (`21`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
