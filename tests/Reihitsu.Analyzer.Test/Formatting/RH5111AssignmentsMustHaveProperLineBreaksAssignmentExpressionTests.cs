@@ -396,8 +396,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("throw {0};", "e", "??=", "error", DisplayName = "Operand of a throw statement")]
     public async Task AssignmentAsAStatementOrTheValueOfOneIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -422,8 +421,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("foreach (var i in {0}) { }", "v", "??=", "values", DisplayName = "Expression of a foreach statement")]
     public async Task AssignmentInTheHeaderOfALoopIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -450,8 +448,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
                                                                                  string compoundOperator,
                                                                                  string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -476,8 +473,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
                                                                                     string compoundOperator,
                                                                                     string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -501,8 +497,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("var s = ({0}).ToString();", "x", "+=", "1", DisplayName = "Parentheses in front of a member access")]
     public async Task AssignmentAsAnArgumentOrInParenthesesIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -527,8 +522,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("var s = checked({0});", "x", "+=", "1", DisplayName = "Operand of checked")]
     public async Task AssignmentInsideAnotherExpressionIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -559,8 +553,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
                                                                                    string compoundOperator,
                                                                                    string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -582,8 +575,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("var s = from i in values select {0};", "x", "+=", "1", DisplayName = "Select clause")]
     public async Task AssignmentInAQueryClauseIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InMethod(position), target, "=", value);
-        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+        await VerifyPositionInAStatement(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -605,8 +597,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("int Q { get; } = {0};", "x", "+=", "1", DisplayName = "Value of a property")]
     public async Task AssignmentAsTheInitialValueOfAMemberIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InClass(position), target, "=", value);
-        await VerifyPosition(InClass(position), target, compoundOperator, value);
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -629,8 +620,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     [DataRow("C() => {0};", "x", "+=", "1", DisplayName = "Arrow body of a constructor")]
     public async Task AssignmentInTheArrowBodyOfAMemberIsReportedAndJoined(string position, string target, string compoundOperator, string value)
     {
-        await VerifyPosition(InClass(position), target, "=", value);
-        await VerifyPosition(InClass(position), target, compoundOperator, value);
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -654,8 +644,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
                                                                                       string compoundOperator,
                                                                                       string value)
     {
-        await VerifyPosition(InClass(position), target, "=", value);
-        await VerifyPosition(InClass(position), target, compoundOperator, value);
+        await VerifyPositionInAMember(position, target, compoundOperator, value);
     }
 
     /// <summary>
@@ -966,7 +955,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     /// <param name="assignmentOperator">The assignment operator</param>
     /// <param name="type">The type of the target</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyOperatorIsReportedAndJoined(string assignmentOperator, string type)
+    private static async Task VerifyOperatorIsReportedAndJoined(string assignmentOperator, string type)
     {
         var testData = $$"""
                          class C
@@ -1011,6 +1000,34 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\n");
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the given statement, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The statement with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPositionInAStatement(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPosition(InMethod(position), target, "=", value);
+        await VerifyPosition(InMethod(position), target, compoundOperator, value);
+    }
+
+    /// <summary>
+    /// Verifies that a simple and a compound assignment are reported and joined in the given member, under LF and CRLF
+    /// </summary>
+    /// <param name="position">The member with the place of the assignment</param>
+    /// <param name="target">The target of the assignment</param>
+    /// <param name="compoundOperator">A compound operator the target takes</param>
+    /// <param name="value">The value of the assignment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyPositionInAMember(string position, string target, string compoundOperator, string value)
+    {
+        await VerifyPosition(InClass(position), target, "=", value);
+        await VerifyPosition(InClass(position), target, compoundOperator, value);
     }
 
     #endregion // Methods

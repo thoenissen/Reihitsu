@@ -831,7 +831,7 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     /// </summary>
     /// <param name="front">The text between the type's name and the declaration</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyMemberInFrontDoesNotWithholdTheFix(string front)
+    private static async Task VerifyMemberInFrontDoesNotWithholdTheFix(string front)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {

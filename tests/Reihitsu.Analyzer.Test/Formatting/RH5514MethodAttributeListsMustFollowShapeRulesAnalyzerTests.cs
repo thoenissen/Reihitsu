@@ -3390,7 +3390,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifySplitFixIsWithheldForTheList(string list, string endOfLine)
+    private static async Task VerifySplitFixIsWithheldForTheList(string list, string endOfLine)
     {
         var testData = $$"""
                          class C

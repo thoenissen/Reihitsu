@@ -2868,10 +2868,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     [DataRow("    int M(int v)\n    {\n        return v switch\n               {\n                   1 => // one\n                       2,\n                   _ => 0\n               };\n    }", "\n", DisplayName = "Switch arm, LF")]
     public async Task FixIsOfferedForAShapeTheFormatterRefusesInTheCodeOfAMemberOnLinesOfItsOwn(string member, string endOfLine)
     {
-        var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
-        var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyMemberOnLinesOfItsOwnDoesNotWithholdTheFix(member, endOfLine);
     }
 
     /// <summary>
@@ -2894,10 +2891,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     [DataRow("    [System.Obsolete(DiagnosticId = // name\n                     \"X\")]\n    int M()\n    {\n        return _a + _b;\n    }", "\r\n", DisplayName = "Attribute argument, CRLF")]
     public async Task FixIsOfferedForAShapeTheFormatterRefusesInTheDeclarationOfAMemberOnLinesOfItsOwn(string member, string endOfLine)
     {
-        var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
-        var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyMemberOnLinesOfItsOwnDoesNotWithholdTheFix(member, endOfLine);
     }
 
     /// <summary>
@@ -3316,6 +3310,20 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         Assert.AreEqual(fixedSource,
                         string.Join("\n", formattedSource.Split('\n').Where(line => line.Trim().Length > 0)),
                         "The fix result must differ from the formatted source only by blank lines.");
+    }
+
+    /// <summary>
+    /// Verifies that the fix splits the declaration above the given member and leaves the member as it stands
+    /// </summary>
+    /// <param name="member">The member that holds the refused shape</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyMemberOnLinesOfItsOwnDoesNotWithholdTheFix(string member, string endOfLine)
+    {
+        var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
+        var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Methods

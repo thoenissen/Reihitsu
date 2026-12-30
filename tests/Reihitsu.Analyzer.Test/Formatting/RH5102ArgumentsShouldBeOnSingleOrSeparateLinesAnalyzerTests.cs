@@ -3461,7 +3461,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     /// <param name="ordering">Ordering that formatting would break over several lines</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixJoinsOrderByClauseInAnArgument(string ordering, string endOfLine)
+    private static async Task VerifyFixJoinsOrderByClauseInAnArgument(string ordering, string endOfLine)
     {
         var testCode = $$"""
                          using System.Linq;

@@ -1538,7 +1538,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
     /// <param name="documentationMode">Documentation mode of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
+    private static async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
     {
         var testData = $$"""
                          class C

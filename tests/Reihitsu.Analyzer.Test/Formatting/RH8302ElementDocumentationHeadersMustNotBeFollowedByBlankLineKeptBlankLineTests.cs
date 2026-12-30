@@ -96,7 +96,7 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineKeptBl
     /// </summary>
     /// <param name="content">Lines below the blank line</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixIsWithheldAbove(string content)
+    private static async Task VerifyFixIsWithheldAbove(string content)
     {
         var testCode = $$"""
                          class C

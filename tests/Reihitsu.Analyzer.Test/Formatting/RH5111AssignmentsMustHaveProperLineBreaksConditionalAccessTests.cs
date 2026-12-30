@@ -2054,7 +2054,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     /// <param name="link">The link behind the <c>?</c></param>
     /// <param name="wrappedLink">The assigned member on its own line</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixAlignsAWrappedMemberUnderTheAnchor(string receiver, string link, string wrappedLink)
+    private static async Task VerifyFixAlignsAWrappedMemberUnderTheAnchor(string receiver, string link, string wrappedLink)
     {
         var anchorColumn = new string(' ', 8 + receiver.Length);
 

@@ -1170,7 +1170,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     /// <param name="list">The text of the parameter list behind the opening parenthesis, up to the line of the closing one</param>
     /// <param name="documentationMode">Documentation mode of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
+    private static async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
     {
         var testData = $$"""
                          class C

@@ -571,7 +571,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTabWithholdsTheFix(string statement)
+    private static async Task VerifyTabWithholdsTheFix(string statement)
     {
         var source = ExpandWhitespaceMarkers(StatementDocument.Replace("$statement$", statement));
 

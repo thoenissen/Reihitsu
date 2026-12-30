@@ -687,7 +687,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTabWithholdsTheFix(string lines)
+    private static async Task VerifyTabWithholdsTheFix(string lines)
     {
         const string source = """
                               class C
@@ -713,7 +713,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTabDoesNotWithholdTheFix(string lines)
+    private static async Task VerifyTabDoesNotWithholdTheFix(string lines)
     {
         const string source = """
                               class C

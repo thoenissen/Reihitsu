@@ -128,7 +128,7 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
     /// </summary>
     /// <param name="list">The parameter list and the gap in front of it</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyListWithholdsTheFix(string list)
+    private static async Task VerifyListWithholdsTheFix(string list)
     {
         var source = KeepOwnMarks(WriteInterface($"    int this{list} {{ get; set; }}"));
 

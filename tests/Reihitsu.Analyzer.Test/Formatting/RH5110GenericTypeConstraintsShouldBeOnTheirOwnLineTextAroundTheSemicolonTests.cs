@@ -1063,7 +1063,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     /// <param name="fixedGap">The expected text behind the closing brace</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTextBehindTheClosingBraceWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
+    private static async Task VerifyTextBehindTheClosingBraceWhenTheBodyKeepsItsLines(string gap, string fixedGap, string endOfLine)
     {
         const string source = """"
                               namespace N

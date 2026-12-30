@@ -236,7 +236,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
     /// <param name="comment">Text behind the opening brace</param>
     /// <param name="content">Lines below the blank line</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyBlankLineIsReportedWithoutFix(string comment, string content)
+    private static async Task VerifyBlankLineIsReportedWithoutFix(string comment, string content)
     {
         var testCode = $$"""
                          class C

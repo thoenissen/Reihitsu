@@ -91,7 +91,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     /// <param name="above">Lines between the enclosed statement and the <c>#endregion</c></param>
     /// <param name="below">Lines below the <c>#endregion</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyNoFixIsOfferedAboveTheEndRegion(string above, string below)
+    private static async Task VerifyNoFixIsOfferedAboveTheEndRegion(string above, string below)
     {
         var source = $"class C\n{{\n    void M()\n    {{\n        M();\n        {{|RH7303:#region Work|}}\n        M();\n{above}        {{|RH7303:#endregion|}}\n{below}    }}\n}}";
 

@@ -806,7 +806,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     /// </summary>
     /// <param name="statement">Statement with the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyNoFixIsOfferedInAStatement(string statement)
+    private static async Task VerifyNoFixIsOfferedInAStatement(string statement)
     {
         var source = $$"""
                        using System.Collections.Generic;
@@ -834,7 +834,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineTouchingTokensTests : BatchCodeFi
     /// <param name="statement">Statement with the comment</param>
     /// <param name="fixedStatement">Statement without the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyCommentInAStatementIsMoved(string statement, string fixedStatement)
+    private static async Task VerifyCommentInAStatementIsMoved(string statement, string fixedStatement)
     {
         var source = $$"""
                        using System.Collections.Generic;

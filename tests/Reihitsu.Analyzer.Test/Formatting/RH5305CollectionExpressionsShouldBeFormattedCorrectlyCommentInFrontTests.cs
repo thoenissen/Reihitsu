@@ -91,7 +91,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCommentInFront
     /// </summary>
     /// <param name="member">The member that holds the list, whose place is marked</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyNoFixIsOfferedBehindAComment(string member)
+    private static async Task VerifyNoFixIsOfferedBehindAComment(string member)
     {
         foreach (var gap in new[] { SameLineComment, OwnLineComment })
         {

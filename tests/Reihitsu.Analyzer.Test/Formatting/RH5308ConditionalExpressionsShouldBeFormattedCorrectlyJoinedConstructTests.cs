@@ -464,7 +464,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
     /// <param name="construct">The construct, its later lines indented from its first column; the fix of its first marked operator is applied</param>
     /// <param name="expected">The construct after the fix, indented in the same way</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixSpreadsAConditional(string construct, string expected)
+    private static async Task VerifyFixSpreadsAConditional(string construct, string expected)
     {
         foreach (var position in _positions)
         {

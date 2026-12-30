@@ -654,7 +654,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     /// </summary>
     /// <param name="comment">Text behind the opening brace</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyBlankLineBelowBraceIsReportedAndDeleted(string comment)
+    private static async Task VerifyBlankLineBelowBraceIsReportedAndDeleted(string comment)
     {
         var testCode = $$"""
                          class C

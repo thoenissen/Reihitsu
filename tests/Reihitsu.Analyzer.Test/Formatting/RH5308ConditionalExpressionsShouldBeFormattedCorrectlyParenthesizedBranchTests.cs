@@ -71,7 +71,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
     /// <param name="member">The member, with markup for the expected diagnostic</param>
     /// <param name="expected">The member after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyConditionalInParenthesesIsFixedInAMember(string member, string expected)
+    private static async Task VerifyConditionalInParenthesesIsFixedInAMember(string member, string expected)
     {
         foreach (var endOfLine in _lineEndings)
         {

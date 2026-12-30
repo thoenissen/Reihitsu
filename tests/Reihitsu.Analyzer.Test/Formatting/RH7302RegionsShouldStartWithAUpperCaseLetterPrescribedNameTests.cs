@@ -1847,7 +1847,7 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     /// </summary>
     /// <param name="content">Content of the region</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyRegionThatEnclosesAnExcludedBranchIsNotReported(string content)
+    private static async Task VerifyRegionThatEnclosesAnExcludedBranchIsNotReported(string content)
     {
         var testData = $$"""
                          interface iFoo

@@ -834,7 +834,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     /// <param name="type">The type of the property</param>
     /// <param name="value">The value of the initializer</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyAccessorListInFrontOfAValueIsJoined(string type, string value)
+    private static async Task VerifyAccessorListInFrontOfAValueIsJoined(string type, string value)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -850,7 +850,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
     /// <param name="type">The type of the property</param>
     /// <param name="value">The value of the initializer</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyPropertyOnTheLineOfAValueIsNotReported(string type, string value)
+    private static async Task VerifyPropertyOnTheLineOfAValueIsNotReported(string type, string value)
     {
         await Verify($"using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{{\n    public static int S;\n\n    public int P;\n\n    {type} A {{ get; set; }} = {value};\n}}");
     }

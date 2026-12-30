@@ -51,7 +51,7 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <param name="expected">The statement after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixOfALoneOperator(string statement, string expected)
+    private static async Task VerifyFixOfALoneOperator(string statement, string expected)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -66,7 +66,7 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     /// <param name="gap">The code between the operator and its operand</param>
     /// <param name="end">The code behind the operand</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
+    private static async Task VerifyTriviaBehindALoneOperatorWithholdsTheFix(string gap, string end)
     {
         var source = InMethod($"        var x = a\n                {{|RH5302:&&|}}{gap}b{end};");
 

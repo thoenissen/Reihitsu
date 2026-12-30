@@ -2736,7 +2736,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     /// <param name="listTail">The text of the parameter list behind the name of the first parameter</param>
     /// <param name="documentationMode">Documentation mode of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyListWithholdsTheFix(string listTail, DocumentationMode documentationMode)
+    private static async Task VerifyListWithholdsTheFix(string listTail, DocumentationMode documentationMode)
     {
         var testData = $$"""
                          class C

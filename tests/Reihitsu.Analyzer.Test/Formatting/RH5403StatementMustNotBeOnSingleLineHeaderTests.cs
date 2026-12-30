@@ -1294,7 +1294,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     /// <param name="ordering">Ordering that formatting would break over several lines</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixJoinsOrderByClauseInTheHeader(string ordering, string endOfLine)
+    private static async Task VerifyFixJoinsOrderByClauseInTheHeader(string ordering, string endOfLine)
     {
         var testCode = $$"""
                          using System.Linq;
@@ -1343,7 +1343,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     /// <param name="expected">Orderings of the clause as the fix leaves them</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyFixJoinsTheOrderingsInTheHeader(string orderings, string expected, string endOfLine)
+    private static async Task VerifyFixJoinsTheOrderingsInTheHeader(string orderings, string expected, string endOfLine)
     {
         var testCode = $$"""
                          using System.Linq;

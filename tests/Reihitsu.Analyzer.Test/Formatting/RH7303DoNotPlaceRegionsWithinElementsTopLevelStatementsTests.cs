@@ -55,7 +55,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     /// </summary>
     /// <param name="source">Source in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c> line, and <c>[r]</c> and <c>[e]</c> for one that is not reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyRegionInTopLevelStatementsIsReportedAndRemoved(string source)
+    private static async Task VerifyRegionInTopLevelStatementsIsReportedAndRemoved(string source)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {

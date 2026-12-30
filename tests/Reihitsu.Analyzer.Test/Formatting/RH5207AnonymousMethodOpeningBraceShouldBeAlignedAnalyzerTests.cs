@@ -51,7 +51,7 @@ public class RH5207AnonymousMethodOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     /// <param name="prefix">Code in front of the anonymous method, from the start of its member</param>
     /// <param name="suffix">Code behind the anonymous method, up to the end of its member</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyBlockIsPutUnderDelegate(string prefix, string suffix)
+    private static async Task VerifyBlockIsPutUnderDelegate(string prefix, string suffix)
     {
         const string start = "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass C\n{\n    event Func<int> E;\n\n    C(Func<int> f) { }\n\n    static int F(Func<int> f) => f();\n\n    C Then(Func<int> f) => this;\n\n    ";
 

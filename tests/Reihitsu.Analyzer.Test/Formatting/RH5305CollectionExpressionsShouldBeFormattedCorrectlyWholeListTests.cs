@@ -1658,7 +1658,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyWholeListTests
     /// <param name="trivia">The comment, the directive, or the disabled text</param>
     /// <param name="gap">The gap that holds it: above the first element, above the second one, or above the closing bracket</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTriviaInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
+    private static async Task VerifyTriviaInsideTheListLeavesTheReportAndTheFix(string trivia, int gap)
     {
         const string source = """
                               class C

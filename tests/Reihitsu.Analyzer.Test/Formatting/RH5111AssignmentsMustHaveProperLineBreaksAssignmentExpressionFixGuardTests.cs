@@ -469,7 +469,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
     /// </summary>
     /// <param name="trivia">The trivia of the gap, its line breaks included</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyTriviaInAWrappedGapWithholdsTheFix(string trivia)
+    private static async Task VerifyTriviaInAWrappedGapWithholdsTheFix(string trivia)
     {
         var testData = $$"""
                          class C
