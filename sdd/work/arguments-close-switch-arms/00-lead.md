@@ -39,6 +39,8 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 11. 11A — an arm or argument that would land left of its statement when moved as one piece is formatted; one that has room keeps its code. Applies to RH5117 and RH5118, and qualifies 4A and 7A.
 12. 12B — a comment or directive in front of the closing parenthesis of an argument list is not declared unsupported (escalation 10).
 
+Question 13 (auditor finding 1): 13A — RH5118 reports nothing in a file with a syntax error, as RH5106; reporting without a fix is rejected. The code, the spec, and the test already do this.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -57,7 +59,6 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 
 ## State
 
-- Last step: auditor (10-auditor.md): one finding, `undecided output`, for thoenissen/Reihitsu#2144. Question 13 is asked in the chat: does RH5118 report in a file with a syntax error? A no report (as RH5106), B report without a fix (as RH5101).
-- Next: with A, the spec author adds the output and the decision to the change doc; with B, repair round 1 (spec author, test implementer, implementer, cleaner, spec checker, auditor on the repair). Then the validator.
-- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05. Open worklist: question 13; auditor hint, comment-only: `RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer.cs:60` still says "the last argument's line" (cleaner).
+- Last step: question 13 answered 13A. Next: spec author (11) adds the output and the decision to the change doc, cleaner (12) fixes the comment `RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer.cs:60` ("the last argument's line"); both proven text-only against the audited SHA, so no second audit; then the validator (13).
+- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05. Open worklist: the two above.
 - At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`.
