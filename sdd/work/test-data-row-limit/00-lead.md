@@ -26,10 +26,11 @@
 
 ## Follow-up candidates
 
-- `issue` (repository work, the maintainer's answer to escalation 6): bring this repository's test methods within the limit of RH2010 and remove the exemption from the self-hosting scan and `.editorconfig`.
+- `issue` (repository work, the maintainer's answer to escalation 6): bring this repository's test methods within the limit of RH2010 and remove the exemption from the self-hosting scan and `.editorconfig`, with the test `EditorConfigSwitchesOffRH2010` and the entry in `_exemptedAnalyzerNames` of `AnalyzerSelfHostingTests` (04).
 
 ## State
 
 - Done: 01 spec author, 02 skeptic, 03 spec author (change doc accepted).
 - Open output question, for the batch before the auditor: the partial method with data rows of different frameworks on its two parts whose implementing part stands first (full form in 03). No test pins it until it is answered.
-- Next: test implementer, implementer, cleaner, spec checker, question batch, auditor, validator.
+- Done: 04 test implementer.
+- Next: implementer, cleaner, spec checker, question batch, auditor, validator.
