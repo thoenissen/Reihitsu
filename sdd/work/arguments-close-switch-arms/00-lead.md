@@ -59,6 +59,6 @@ Question 13 (auditor finding 1): 13A — RH5118 reports nothing in a file with a
 
 ## State
 
-- Last step: question 13 answered 13A. Next: spec author (11) adds the output and the decision to the change doc, cleaner (12) fixes the comment `RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer.cs:60` ("the last argument's line"); both proven text-only against the audited SHA, so no second audit; then the validator (13).
-- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05. Open worklist: the two above.
-- At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`.
+- Last step: change doc (11) and comment (12) written; `TEXT-ONLY PROOF: PASS` against the audited SHA, so no second audit. Next: validator (13), then publishing (section 8).
+- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05; text-only since, head dfbb4769. Open worklist: none.
+- At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`, adds the sighting to `fix-all-uncached-construct-guard-cost.md`, and registers the RH5101/RH5102 candidate.
