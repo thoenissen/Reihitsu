@@ -31,6 +31,13 @@ Batch 1 (2026-12-30), every question of `01-spec-author.md` answered as recommen
 | 1 | Shape question | Ask the gaps with a comment or directive on their own? | No, shown inside question 1 | FMT-BLANK-021 and FMT-BLANK-026 give one output once the groups differ | the output is shown with question 1 | - |
 | 2 | Shape question | Offer "keep the author's blank line" as an option? | No | `sdd/policy.md`, *Formatter completeness* | no output changes by not offering it | - |
 | 3 | Shape question | Under 4A, restate the accessibility rule? | No, refer to SHARED-ORDACC-001 and SHARED-ORDACC-002 | one statement per rule | spec wording only | - |
+| 4 | Spec author | Change FMT-BLANK-022 in place or retire it? | In place | it is still the one decision which fields form a block | spec structure only | 786c830 |
+| 5 | Spec author | Widen SHARED-ORDACC-001/-002 to the formatter? | No, FMT-BLANK-022 refers to them | one statement of the rule | spec wording only | 786c830 |
+| 6 | Spec author | Example in RH5404-003 for the changed fix result? | Yes | it seeds the test | RH5404-003, unchanged, and answer 1A give the output | 786c830 |
+| 7 | Spec author | Folder of the change doc | `2026-12/` | the run publishes in December | file location only | 786c830 |
+| 8 | Spec author | Split declaration and RH5404 results the maintainer was not shown | No question; listed in the PR | unchanged FMT-BLANK-021, FMT-BLANK-022 (split fields read as written) and RH5404-003 give exactly one output each | resolved by unchanged requirements and answer 1A | 786c830 |
+| 9 | Skeptic | `Why` says each step of RH7110's order is one block | Reword: one block per kind | true only per kind | explanation only | - |
+| 10 | Skeptic | Accept the change doc? | Yes, with the rewording of row 9 | skeptic: proceed | the outputs are answered | - |
 
 ## Follow-up candidates
 
@@ -38,4 +45,4 @@ _None yet._
 
 ## State
 
-Batch 1 answered. Next: spec author writes the change doc and the spec diff on the answers, then the skeptic.
+Skeptic: proceed. Running: fresh spec author (rows 9 and 10) next to the test implementer. Then: implementer.
