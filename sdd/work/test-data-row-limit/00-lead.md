@@ -24,6 +24,8 @@
 | 2 | Skeptic | RH2010-002 "written on its own declaration" | "that apply to the method", so `[return: ...]` is excluded | Literal reading counts an attribute of the return value | No framework attribute compiles there | 6eb3ad7 |
 | 3 | Skeptic | Quoted RH0001 texts leave out the message prefix | The change doc quotes the full text | It is what the user sees | Text of a change doc | 6eb3ad7 |
 | 4 | Implementer | `ResourceTextLiteralTests` fails on the message literal in the RH2010 test class | The test implementer replaces the literal as that architecture test asks; the asserted text stays | The architecture test is a standing convention; the RH2010 test breaks it | Test source only; the asserted message is unchanged | 1cc640e |
+| 5 | Cleaner | `AnalyzerRowsMatchTheAnalyzersTheCompilerLoadsFromTheAnalyzerAssembly` fails because the exemption of escalation 6 removes the RH2010 row | The test implementer makes the test account for the exempted analyzers, still failing for any other analyzer without a row | It follows from the maintainer's answer to escalation 6 | Test of the repository's own scan only | pending |
+| 6 | Cleaner | A second cleaner pass after that correction | None; the test implementer formats its file and the lead runs the Release build before the auditor | One test file changes, and the first pass left nothing to clean | No output involved | - |
 
 ## Follow-up candidates
 
@@ -36,4 +38,5 @@
 - Done: 04 test implementer.
 - Done: 05 implementer (test disputed, decision 4). The code gives option A for the open output question.
 - Done: 06 test implementer correction.
-- Next: cleaner (07), spec checker, question batch, auditor, validator.
+- Done: 07 cleaner (one self-hosting test failure, decision 5; `WorkingDocumentsDirectoryContainsNoFiles` fails only while `sdd/work/` exists).
+- Next: test implementer correction (08), spec checker, question batch, auditor, validator.
