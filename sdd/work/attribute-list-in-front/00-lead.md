@@ -14,7 +14,13 @@ Context: `sdd/changes/2026-12/header-element-diagnostics.md` holds the maintaine
 
 ## Maintainer answers
 
-_None yet._
+First batch, asked in the form of 01-spec-author.md, *Output questions*. The maintainer took the recommended option for each:
+
+1. **1A** — a list behind the element in front of it (directive, file-scoped namespace head, type, member, accessor, enum member with its comma) is reported, and the fix breaks the line on both sides where both share it.
+2. **2A** — the first list behind an opening brace (type, enum, extension block, accessor list, block) is reported, and the fix moves it off the brace's line. The one-line auto-property stays unreported.
+3. **3A** — the list of a local function behind a statement and behind a `case` label is reported, next to RH5103 where that reports too.
+
+The message also named, without a question, the cases 01-spec-author.md lists as settled and the withheld fix inside an initializer (decision 2); the maintainer raised no objection.
 
 ## Decisions taken
 
@@ -29,4 +35,4 @@ _None yet._
 
 ## State
 
-Last step finished: spec author, `Verdict: shape question` (01-spec-author.md). Waiting for the maintainer's answers to its output questions 1 to 3, asked as the run's first batch with the labels of that handover. Next: record the answers, then spec author for the full draft (cold cache by then: fresh agent).
+Last step finished: first batch answered. Next: spec author, full draft (02-spec-author.md), by a fresh agent (the first one is large and its cache is cold).
