@@ -51,6 +51,7 @@ Question 13 (auditor finding 1): 13A — RH5118 reports nothing in a file with a
 | 4 | Skeptic | The compliant example of thoenissen/Reihitsu#2145 has the braces in the column of `return` | Follow FMT-BREAK-008; the PR names the difference | RH5206 reports the issue's layout | Unchanged requirements decide it | |
 | 5 | Skeptic | RH5117 reports in a file with a syntax error, RH5118 does not | Withdrawn for RH5118: it is an output question (auditor finding 1), asked as question 13. RH5117 reports, which SHARED-FIX-011 decides. Originally: keep as drafted | Each follows its neighbours, RH5206 and RH5114, and RH5106 | Such a file does not compile; no fix is offered; the neighbours' requirements set the behavior | |
 | 6 | Skeptic | Fix All of RH5117 is quadratic in the number of arms | Accept; add a sighting to `fix-all-uncached-construct-guard-cost.md` | 0.4 s for the largest corpus case, same as RH5303 | No output changes | |
+| 7 | Publish | `origin/main` moved to fe574bc after the audit; it overlaps in `sdd/specs/README.md` and `requirement-ids.txt` only | Merge, run the cleaner, rely on CI; no second audit or validator run | Both sides add independent entries, and git merged them without a conflict | No output changes | merge commit |
 
 ## Follow-up candidates
 
@@ -59,6 +60,5 @@ Question 13 (auditor finding 1): 13A — RH5118 reports nothing in a file with a
 
 ## State
 
-- Last step: change doc (11) and comment (12) written; `TEXT-ONLY PROOF: PASS` against the audited SHA, so no second audit. Next: validator (13), then publishing (section 8).
-- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05; text-only since, head dfbb4769. Open worklist: none.
-- At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`, adds the sighting to `fix-all-uncached-construct-guard-cost.md`, and registers the RH5101/RH5102 candidate.
+- Last step: validator passed on cabfa44f (13); register updated; `origin/main` fe574bc merged. Next: cleaner (14), then the run's note, deletion of this folder, trigger commit, pull request text, ready, CI watch. No candidate is marked `issue`, so the issue manager does not run.
+- Audited SHA: 9927e6c2ad0de64c188a8e58f50dd2611c819b05; proven text-only up to the merge.
