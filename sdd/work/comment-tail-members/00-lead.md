@@ -34,7 +34,11 @@ Run at a28f32e with `scripts/format.sh` and `scripts/apply-fix.sh`, LF and CRLF.
 | 3 | Spec author | Do the eleven attribute-placement fixes and members of a type written on one line fall under 2A | Yes | 2A names every fix that puts a member on lines of its own and sets no condition on the line | Decided by answer 2A; listed in the PR | ca6ab00 |
 | 4 | Spec author | SHARED-ATTR-026 holds an example twice, with text pointing to a missing example | Adjacent fix in this run | The run edits that requirement; text only | Spec text | spec amendment |
 | 5 | Spec amendment | The changed member behind an ordinary `/* c⏎d */`: more fixes affected than handover 01 named (change doc, section 5) | Covered; withheld | Decisions 1 and 2 cover either comment kind and either side | Decided by answer 2A; listed in the PR | be5e142 |
-| 6 | Spec amendment | RH5517, enum members with a comma between the changed member and the comment, or behind it | Unchanged; the fix stays offered | SHARED-FIX-007 (*Sharing a line*): a separator such as the comma between two enum members belongs to no member, so there is no gap to a sibling | An unchanged requirement decides it; output stays as on `main` | be5e142 |
+| 6 | Spec amendment | RH5517, `[A] V, /** c⏎d */ W`: the changed enum member stands in front of the comma | Unchanged; the fix stays offered | The fix leaves the enum member behind the comma on one line too (SHARED-ATTR-026, last example; SHARED-FIX-007, *Sharing a line*) | An unchanged requirement decides it; output stays as on `main` | be5e142 |
+| 7 | Skeptic | RH5517, `W, /** e⏎f */ [A] X`: the changed enum member stands behind the comma and the comment. Replaces the first version of row 6, which the skeptic refuted | Withheld, for either comment kind (skeptic's option B) | 2A covers every fix that puts a member on lines of its own; on one line this fix does so for an enum member (SHARED-ATTR-032 example); a rare class withheld by a cheap check | Decided by answer 2A; listed in the PR | next spec amendment |
+| 8 | Skeptic | SHARED-FIX-020 names tokens as a list; top-level statements, local functions, and accessors unnamed; RH2001-007 and RH5110-006 lack a pointer | State the condition by its cause, name the cases, add the pointers | Lists miss the next member of the class | Spec wording; outputs as SHARED-FIX-020 already gives | next spec amendment |
+| 9 | Skeptic | Goals of #2074: the formatter breaks in front of the member; one decision shared by the formatter rewriter and the fix helper | Dropped; `Closes #2074` stays | The formatter refuses the shape (FMT-UNSUP-026), so the rewriter has nothing to decide | The formatter's output does not change | – |
+| 10 | Skeptic | Change doc | Accepted once rows 7 and 8 are written | No output question is open | – | next spec amendment |
 
 ## Follow-up candidates
 
@@ -46,4 +50,4 @@ Behavior-change lane, every role runs: spec author, skeptic, test implementer, i
 
 ## Next step
 
-Skeptic on the amended change doc and specs (handover 02 is current). Then the lead accepts the change doc. No output question is open.
+Spec amendment for decisions 7, 8, and 10 (fresh spec author, handover 04), then the test implementer.
