@@ -28,8 +28,8 @@ Existing tests that assert the old output, found by running the RH55xx tests aga
 - RH5505: `NoDiagnosticForAListBehindUsingDirective`
 - RH5511: `VerifySpecificationExampleOfMembersOfATypeWrittenOnOneLine`
 - RH5517: `VerifySpecificationExampleOfEnumMembersSeparatedByACommaOnOneLine`
-- RH5527: `VerifyDiagnosticForReturnSpecifierOnSingleLinePropertyAccessorWithExpressionBody`, and one of RH5527 or RH5530: `VerifyDiagnosticForEveryConditionThatEndsTheExemptionOfAPropertyOnOneLine`
-- RH5530: `VerifyDiagnosticAndCodeFixForSingleLineIndexerAccessorAttributeWithPropertyAttribute`, `VerifyDiagnosticAndCodeFixForSingleLineEventAccessorAttributeWithPropertyAttribute`, `VerifyFixAllPlacesListsOfBothAccessorsOfADeclarationOnOneLine`, `VerifyFixAllPlacesListsOfDeclarationsOnOneLineThatAreNoInlineAutoProperties`
+- RH5527: `VerifyDiagnosticForReturnSpecifierOnSingleLinePropertyAccessorWithExpressionBody`
+- RH5530: `VerifyDiagnosticForEveryConditionThatEndsTheExemptionOfAPropertyOnOneLine`, `VerifyDiagnosticAndCodeFixForSingleLineIndexerAccessorAttributeWithPropertyAttribute`, `VerifyDiagnosticAndCodeFixForSingleLineEventAccessorAttributeWithPropertyAttribute`, `VerifyFixAllPlacesListsOfBothAccessorsOfADeclarationOnOneLine`, `VerifyFixAllPlacesListsOfDeclarationsOnOneLineThatAreNoInlineAutoProperties`
 
 RH5511's `VerifyDocumentationCommentsInTheGapStayBehindTheTokenInFrontWithoutDocumentationParsing` must keep passing: a comment the token in front owns stays behind it. It failed on the first prototype, which dropped that comment.
 
