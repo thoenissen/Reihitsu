@@ -15,7 +15,12 @@ Run with `scripts/apply-fix.sh --diagnostics-only RH2009`, limit 1; every method
 
 ## Maintainer answers
 
-None yet. Asked: escalation 4 (question 1) together with the counting questions 2 to 4, which only matter when the run goes on.
+The maintainer took the recommended option of all four questions (2026-12-30). They supersede the two decisions of `method-complexity-rule.md` named above.
+
+1. **1A** (escalation 4) — go on: RH2009 counts without type information. The Playground's line about unknown types goes with it; the type download goes too if the `[GeneratedCode]` handling allows it. The maintainer was told they are asked again if removing the download would change what the page shows for `[GeneratedCode]`.
+2. **2A** — `&`, `|`, and `^` never count, whatever their operands. Points shown: `a & b` 0; `(x & y) != 0` 0; `a && b & c` +1; `a && (b | c) && a` +1. `&&` and `||` count as before; `&=`, `|=`, `^=` still score nothing. Reason given: flag and mask code is not a decision the reader has to follow.
+3. **3A** — recursion is a call by the member's own name with no receiver or with `this.`, whatever the number of arguments; +1 once per member. Shown for `void Save(int n)` of `Node`: `Save(n - 1)`, `this.Save(n - 1)` +1; `Left.Save(…)`, `Left?.Save(…)` on another `Node` 0; `Node.Save(…)` with a static `Save` 0; `_store.Save(n)` on another type 0; `base.Save(n)` 0; `Save("x")` and `Save(n, true)`, other overloads, +1; `Save(n)` where a local function or delegate parameter is also named `Save` +1. Reason given: the simplest rule that rarely charges a wrapper or an override for passing a call on.
+4. **4A** — a call by the same name in an explicit interface implementation scores 0, as today. Reason given: it can never be recursion, and the declaration shows that without type information.
 
 ## Decisions taken
 
@@ -29,4 +34,4 @@ None.
 
 ## Next step
 
-Wait for the answers. On 1A: spec author, with the answers; the Playground's `[GeneratedCode]` handling without the type download is open for it (PLAY-021, PLAY-023). On 1B: close the draft PR and end the run.
+Spec author: change doc, spec diff, documentation. Open for it: the Playground's `[GeneratedCode]` handling without the type download (PLAY-021, PLAY-023); an output question if what the page shows would change.
