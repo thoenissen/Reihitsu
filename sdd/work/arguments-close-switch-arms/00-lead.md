@@ -45,7 +45,7 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Amendment B: add an example with a directive between arms to RH5117-004 | Accepted | Every other gap has an example | Unchanged requirements give the output | e228878 |
 | 2 | Skeptic | Amendment C: RH5118-004 says a comment inside an argument never withholds the fix, which is false where a shared requirement withholds it | Accepted: state that it does not withhold the fix under this requirement, reference SHARED-FIX-010 and SHARED-FIX-017, add an example, drop the half on a comment behind the parenthesis | The formatter refuses such an argument | SHARED-FIX-010 and SHARED-FIX-017 are unchanged and decide it | e228878 |
-| 3 | Skeptic | Architecture finding: RH5118 would hold a third copy of the argument-list parts | Change the structure in this run: one owner in `ConstructPartsCodeFixUtilities`, used by RH5101, RH5102, and RH5118; delete or reduce the deferred entry `argument-list-parts-and-guard-copies.md` | The narrow fix would add a copy; the change is small and in the counterpart's component | RH5101 and RH5102 keep their output | |
+| 3 | Skeptic | Architecture finding: RH5118 would hold a third copy of the argument-list parts | Change the structure in this run: one owner in `ConstructPartsCodeFixUtilities`, used by RH5101, RH5102, and RH5118; delete or reduce the deferred entry `argument-list-parts-and-guard-copies.md` | The narrow fix would add a copy; the change is small and in the counterpart's component | RH5101 and RH5102 keep their output; two characterization tests pin it | 44db592 (parts and guard) |
 | 4 | Skeptic | The compliant example of thoenissen/Reihitsu#2145 has the braces in the column of `return` | Follow FMT-BREAK-008; the PR names the difference | RH5206 reports the issue's layout | Unchanged requirements decide it | |
 | 5 | Skeptic | RH5117 reports in a file with a syntax error, RH5118 does not | Keep as drafted | Each follows its neighbours, RH5206 and RH5114, and RH5106 | Such a file does not compile; no fix is offered; the neighbours' requirements set the behavior | |
 | 6 | Skeptic | Fix All of RH5117 is quadratic in the number of arms | Accept; add a sighting to `fix-all-uncached-construct-guard-cost.md` | 0.4 s for the largest corpus case, same as RH5303 | No output changes | |
@@ -57,5 +57,5 @@ Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recom
 
 ## State
 
-- Last step: test implementer (05-test-implementer.md, 6a3eb70). Next: implementer (06), then cleaner (07), spec checker (08), auditor (09), validator (10).
-- Audited SHA: none. Open worklist: decision 3 (implementer; the deferred entry is deleted by the lead with the run's note).
+- Last step: implementer (06-implementer.md, 44db592). Next: cleaner (07), spec checker (08), then section 6 of the playbook and the auditor (09), validator (10).
+- Audited SHA: none. Open worklist: none. At publishing, the lead deletes `squad/deferred/argument-list-parts-and-guard-copies.md`.
