@@ -17,7 +17,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// <summary>
 /// Base class for code fixes that wrap the body of an <c>if</c> or <c>else</c> in braces. The fix edits the text around
 /// the body and changes nothing else (SHARED-BRACE-002): the header, the other body, and the body's own lines stay as
-/// written, and it is withheld where the body cannot be wrapped as written (SHARED-BRACE-003)
+/// written, and it is withheld where the body cannot be wrapped as written (SHARED-BRACE-003) or where a conditional
+/// directive marks a place where the braces could change another build (SHARED-BRACE-004)
 /// </summary>
 public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProviderBase
 {
@@ -75,7 +76,7 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
 
     /// <summary>
     /// Creates the text changes that wrap the reported body in braces (SHARED-BRACE-002), or refuses where
-    /// SHARED-BRACE-003 withholds the fix
+    /// SHARED-BRACE-003 or SHARED-BRACE-004 withholds the fix
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="text">Source text</param>
@@ -110,6 +111,12 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
 
         // A directive or disabled text between the header and the body (SHARED-BRACE-003)
         if (gapTrivia.Exists(trivia => trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia)))
+        {
+            return false;
+        }
+
+        // A conditional directive next to the body, where the braces could change another build (SHARED-BRACE-004)
+        if (SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(body, isRootFollowedByIfDirective: false))
         {
             return false;
         }

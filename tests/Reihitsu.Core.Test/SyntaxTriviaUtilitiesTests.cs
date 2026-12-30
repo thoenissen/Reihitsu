@@ -3,6 +3,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -919,6 +920,131 @@ public class SyntaxTriviaUtilitiesTests
         Assert.AreEqual(isConditional, SyntaxTriviaUtilities.IsConditionalDirective(trivia));
     }
 
+    /// <summary>
+    /// Verifies that an <c>#if</c> between the token and the token before it is found, whether or not its branch is compiled, and also behind the <c>#endif</c> of an earlier group
+    /// </summary>
+    /// <param name="source">Source that calls <c>N</c> once</param>
+    [TestMethod]
+    [DataRow("M();\n#if X\nM();\n#endif\nN();\n")]
+    [DataRow("M();\n#if !X\nN();\n#endif\n")]
+    [DataRow("#if !X\nM();\n#endif\n#if Y\nM();\n#endif\nN();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void StartsConditionalGroupReturnsTrueForAnIfDirectiveInFrontOfTheToken(string source)
+    {
+        var token = GetRoot(source).DescendantTokens()
+                                   .Single(currentToken => currentToken.IsKind(SyntaxKind.IdentifierToken) && currentToken.Text == "N");
+
+        Assert.IsTrue(SyntaxTriviaUtilities.StartsConditionalGroup(token));
+    }
+
+    /// <summary>
+    /// Verifies that no <c>#if</c> is found where only a later directive of a group that starts in front of the token before it, an <c>#if</c> nested in such a later branch, a directive that is not conditional, or an <c>#if</c> in front of the token before it stands there
+    /// </summary>
+    /// <param name="source">Source that calls <c>N</c> once</param>
+    [TestMethod]
+    [DataRow("M();\nN();\n")]
+    [DataRow("#if !X\nM();\n#elif Y\nM();\n#else\nM();\n#endif\nN();\n")]
+    [DataRow("#if !X\nM();\n#else\n#if Y\nM();\n#endif\n#endif\nN();\n")]
+    [DataRow("M();\n#pragma warning disable CS0618\nN();\n")]
+    [DataRow("#if !X\nM();\n#endif\nN();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void StartsConditionalGroupReturnsFalseWithoutAnIfDirectiveInFrontOfTheToken(string source)
+    {
+        var token = GetRoot(source).DescendantTokens()
+                                   .Single(currentToken => currentToken.IsKind(SyntaxKind.IdentifierToken) && currentToken.Text == "N");
+
+        Assert.IsFalse(SyntaxTriviaUtilities.StartsConditionalGroup(token));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive in the header, in front of the body, inside the body, and directly behind a body that ends in an <c>if</c> without <c>else</c> or in a <c>try</c> could change another build
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a\n#if X\n&& b\n#endif\n) M();\n")]
+    [DataRow("if (a)\n#if X\nN();\n#endif\nM();\n")]
+    [DataRow("if (a) M(\n#if X\n1\n#endif\n);\n")]
+    [DataRow("if (a) if (b) M();\n#if X\nelse N();\n#endif\n")]
+    [DataRow("if (a) while (b) if (c) { }\n#if X\nelse N();\n#endif\nM();\n")]
+    [DataRow("if (a) try { } catch { }\n#if X\nfinally { }\n#endif\nM();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReturnsTrueNextToAConditionalDirective(string source)
+    {
+        Assert.IsTrue(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement, isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that a directive in front of the owner, a directive that is not conditional, an <c>#if</c> behind a body that ends in neither an <c>if</c> without <c>else</c> nor a <c>try</c>, and a later directive of a group that starts in front of the body could not change another build
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();\nN();\n")]
+    [DataRow("#if X\nN();\n#endif\nif (a) if (b) M();\n")]
+    [DataRow("if (a\n#pragma warning disable CS0618\n) M();\n")]
+    [DataRow("if (a) M();\n#if X\nN();\n#endif\n")]
+    [DataRow("if (a) if (b) M(); else N();\n#if X\nN();\n#endif\n")]
+    [DataRow("if (a) while (b) { if (c) M(); }\n#if X\nN();\n#endif\n")]
+    [DataRow("#if !X\nif (a) if (b) M();\n#else\nN();\n#endif\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReturnsFalseWhereNoConditionalDirectiveReachesTheBody(string source)
+    {
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement,
+                                                                           isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that the header of an <c>else</c> is the <c>else</c> alone, so a conditional directive in the condition counts for the body of the <c>if</c> only
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReadsNoDirectiveInTheConditionForTheBodyOfTheElse()
+    {
+        var ifStatement = GetFirstIfStatement("if (a\n#if X\n&& b\n#endif\n) M(); else N();\n");
+
+        Assert.IsTrue(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Statement, isRootFollowedByIfDirective: false));
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Else.Statement, isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that, where no token follows the body in its tree, the caller states whether an <c>#if</c> stands behind it, and that this counts only for a body that ends in an <c>if</c> without <c>else</c> or in a <c>try</c>
+    /// </summary>
+    /// <param name="statement">Statement that is the root of its tree and whose body ends it</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root</param>
+    /// <param name="expected">Whether the braces could change another build</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();", true, true)]
+    [DataRow("if (a) if (b) M();", false, false)]
+    [DataRow("if (a) try { } finally { }", true, true)]
+    [DataRow("if (a) try { } finally { }", false, false)]
+    [DataRow("if (a) M();", true, false)]
+    [Requirement("FMT-STRUCT-003")]
+    public void CouldBracesChangeAnotherBuildReadsTheDirectiveBehindTheRootForABodyThatEndsTheRoot(string statement,
+                                                                                                   bool isRootFollowedByIfDirective,
+                                                                                                   bool expected)
+    {
+        var ifStatement = (IfStatementSyntax)SyntaxFactory.ParseStatement(statement);
+
+        Assert.AreEqual(expected, SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Statement, isRootFollowedByIfDirective));
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#if</c> behind the root does not count for a body that a further token follows in its tree, the end of the file included
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();\nN();\n")]
+    [DataRow("if (a) if (b) M();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    public void CouldBracesChangeAnotherBuildIgnoresTheDirectiveBehindTheRootWhereATokenFollowsTheBody(string source)
+    {
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement, isRootFollowedByIfDirective: true));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -996,6 +1122,16 @@ public class SyntaxTriviaUtilitiesTests
         var root = GetRoot(source);
 
         return root.DescendantTrivia(descendIntoTrivia: true).First(trivia => trivia.IsKind(kind));
+    }
+
+    /// <summary>
+    /// Parses the source and returns its first <c>if</c> statement
+    /// </summary>
+    /// <param name="source">Source text</param>
+    /// <returns>The first <c>if</c> statement, in the order of the text</returns>
+    private static IfStatementSyntax GetFirstIfStatement(string source)
+    {
+        return GetRoot(source).DescendantNodes().OfType<IfStatementSyntax>().First();
     }
 
     /// <summary>
