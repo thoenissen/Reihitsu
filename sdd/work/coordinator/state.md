@@ -34,6 +34,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-30 (n): PR #2561 merged — the coordinator command on `main` starts runs with the worded prompt and a session title.
+
 Status 2026-12-30 (m): maintainer asked to test another prompt wording; the session for #2558 was created with a prompt that opens with words: "Run the squad on issue #2558: invoke the `squad` skill with the argument `#2558`, exactly as if I had typed `/squad #2558`." It works: the run claimed the issue with draft PR #2560 one minute later.
 
 Status 2026-12-30 (l): answered 1 `all`, 2A. #1864 closed as not planned, comment posted. Start of `/squad #2558` failed, no session created: `create_session` refuses a prompt that opens with `/`. Not retried; the line was given to the maintainer to start.
@@ -60,4 +62,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-After #2558 (PR #2560) merges, `/coordinator batch` (next: #2543). The coordinator command (section 4, *Starting runs*, and section 6, *Prompts*) still prescribes the plain `/squad` line, which `create_session` refuses; the maintainer decides on changing it.
+After #2558 (PR #2560) merges, `/coordinator batch` (next: #2543), with the command as it is on `main`.
