@@ -116,7 +116,15 @@ When the milestone has no open issue left and no run in progress, the answer is 
    > Which runs shall I start? `all`, numbers such as `1, 3`, `only 2` for the first two, or `none`. Recommended: `all` — no two of them share a file.
 
 2. **Read the answer.** `only <N>` means the first N runs of the list. Silence is no answer, and an unclear answer is asked back. An approval holds only for the runs named in that answer, never for a later batch; a run that was not approved stays in the start-now set, and the next `batch` asks about it again. Record the answer in `Status`.
-3. **Start** one new cloud session per approved run, in the order of the list, with `create_session` of the `claude-code-remote` MCP server (a deferred tool: load it with `ToolSearch` first). Pass `source_url` `https://github.com/thoenissen/Reihitsu` and no `source_revision`, so the session starts on the repository's default branch and never on `coordinator`, and a `prompt` that is exactly the run's `/squad #a #b …` line, with no other text (section 6, *Prompts*). Pass no `append_system_prompt`, which would be such a text.
+3. **Start** one new cloud session per approved run, in the order of the list, with `create_session` of the `claude-code-remote` MCP server (a deferred tool: load it with `ToolSearch` first). Pass `source_url` `https://github.com/thoenissen/Reihitsu` and no `source_revision`, so the session starts on the repository's default branch and never on `coordinator`, and as `prompt` exactly this sentence, with the run's issues in all three places and no other text (section 6, *Prompts*):
+
+   ```text
+   Run the squad on #1240 #1275 #1591: invoke the `squad` skill with the argument `#1240 #1275 #1591`, exactly as if I had typed `/squad #1240 #1275 #1591`.
+   ```
+
+   The bare `/squad` line does not work here: `create_session` refuses a prompt that opens with `/`. Pass no `append_system_prompt`, which would be other text.
+
+   Always pass a `title`, so the maintainer can tell the sessions apart: the run's issues and, in a few words, what they are about, such as `Squad #1240 #1275 #1591: switch expression layout`.
 4. **Record** each session as it starts, before starting the next: add its line to *Runs in progress* with the issues, the session ID or link, and the time, take the run out of the start-now set, commit, and push. An interrupted coordinator session thus leaves a correct record. The session that resumes starts nothing on the old answer: it asks again about the runs without a record, and says that one of them may already have started.
 5. **When a start fails** or the tool is denied, start nothing more and do not retry. Record which runs started and which did not, and give the maintainer the remaining approved runs as **one** code block of plain `/squad` lines, to start in sessions of their own. When the tool is not available at all, say so and give the start-now set in that form instead of asking.
 
@@ -149,7 +157,7 @@ These are decided; do not reopen them.
 
 ### Prompts
 
-- A prompt is plain `/squad #a #b …`. Every decision lives on the issues, as comments, never in a prompt; a prompt carries no cross-run instruction and no file fence.
+- A prompt is plain `/squad #a #b …`; only a session the coordinator starts gets the sentence of section 4, *Starting runs*, which says the same in words. Every decision lives on the issues, as comments, never in a prompt; a prompt carries no cross-run instruction and no file fence.
 
 ### Runs and the dependency graph
 
