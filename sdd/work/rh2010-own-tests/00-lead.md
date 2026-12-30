@@ -1,0 +1,45 @@
+# Run rh2010-own-tests
+
+- Issue: thoenissen/Reihitsu#2558 (`agent-filed`), milestone 1.12.0
+- Branch: `claude/issue-2558-own-tests-data-rows`; PR #2560 (draft, claim)
+- Lane: `tooling` — the diff changes test files and `.editorconfig`, no production path
+- Intake check: text goal in `.editorconfig` (`RH2010` is `none` on `main`), so the goal does not hold yet
+- Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (not in the lane); issue manager unless a candidate is marked `issue`
+
+## Work slices of the test implementer
+
+The scope is every test method under `tests/` with more than 10 data rows (a parser count on the base found 288 in 166 files). Each slice is one spawn in its own worktree and local branch; the slices share no file, and the lead merges them into the run's branch.
+
+| Slice | Paths | Handover | Worktree, branch |
+|---|---|---|---|
+| A | `tests/Reihitsu.Formatter.Test/Regression/` | `01-test-implementer-a.md` | `/home/user/wt/a`, `slice/a` |
+| B | `tests/Reihitsu.Analyzer.Test/Formatting/` | `02-test-implementer-b.md` | `/home/user/wt/b`, `slice/b` |
+| C | `tests/Reihitsu.Formatter.Test/`, except `Regression/` | `03-test-implementer-c.md` | `/home/user/wt/c`, `slice/c` |
+| D | `tests/Reihitsu.Analyzer.Test/`, except `Formatting/` | `04-test-implementer-d.md` | `/home/user/wt/d`, `slice/d` |
+| E | every other project under `tests/`, and the removal of the exemption from the self-hosting tests | `05-test-implementer-e.md` | `/home/user/wt/e`, `slice/e` |
+
+Requirements that hold for every slice:
+
+- A method over the limit is split, or its cases are supplied with `[DynamicData]`, as the issue states. A split follows the behavior the cases cover, and each part's name says which; a list that covers one behavior is not cut into numbered parts.
+- No case is lost, added, or changed: the arguments, the display names given by hand, the assertions, and the number of executed cases stay the same.
+- Every part of a split method keeps the `[Requirement]` tags its cases verify, and every other attribute and the documentation that applies to them.
+- The repository's other rules still hold, the line limits RH2008 and RH2111 among them, without a suppression.
+
+## Maintainer answers
+
+- Issue comment (agent text): the issue was moved into 1.12.0. No question asked yet.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | claim | One test implementer for 166 files, or several | Five spawns over disjoint paths, in worktrees, at most four at a time | One agent would exceed its context; the slices share no file and no design question | Tests only | – |
+| 2 | claim | Remove the exemption mechanism too (optional in the issue) | Yes | With no exempted analyzer left it is dead code | Tests only | – |
+
+## Follow-up candidates
+
+_None._
+
+## State
+
+Next: test implementer slices, merge, implementer (`.editorconfig`), cleaner, spec checker, auditor, validator, publish.
