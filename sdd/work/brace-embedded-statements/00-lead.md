@@ -39,7 +39,17 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 
 - `LineBreakContainedBlockRewriter` and `SyntaxIndentationUtilities` each keep a private list of the statements that own a body (`06-implementer.md`): `register`, cleanup.
 
+## Open output questions
+
+Batch 3, from audit finding 1 (`12-auditor.md`), asked because both add exceptions to the list the maintainer confirmed as complete (3A, batch 2). Real outputs of `main` and of the branch were compared.
+
+- 1 (A/B) — a body that ends in an `if` without `else`, or in a `try`, with uncompiled code behind it: A leaves it unbraced for every owner, `if` and `else` included; B only for the seven statements.
+- 2 (A/B) — uncompiled code inside the body, outside any inner braces, that holds a `;`: A leaves the body unbraced for every owner; B braces it.
+
+Declaring either shape unsupported is no option: it would delete no special case (`sdd/policy.md`).
+
 ## State
 
-- Last step: spec checker (`09-spec-checker.md`), two text findings: repair round 1.
-- Next: spec author fixes both (`10`), spec checker on the repair (`11`) and full audit (`12`) in parallel, then validator (`13`).
+- Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
+- Next, after the answers: repair round 1 — spec author (FMT-STRUCT-003, change doc, finding 2), test implementer, implementer, cleaner, spec checker, auditor on the repair, then the validator.
+- Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
