@@ -31,12 +31,14 @@ Batch 2 (questions in `03-skeptic.md`, *Output questions* and *Internal choices*
 | 1 | skeptic | Which bodies the code fixes brace (change doc item 8) is a wrong list | State item 8 by its cause (the fix lays the code out as formatting does, FMT-PIPE-035), IDs as examples, RH5102 as second example (skeptic, internal choice 2) | Six fixes observed bracing `if` bodies contrary to the list | FMT-PIPE-035 is unchanged and demands the output; bodies follow 1A to 3A | |
 | 2 | skeptic | `/** d */` example of `do` deleted without a successor | Add it to FMT-STRUCT-002 (skeptic, internal choice 3) | A test pins the shape | FMT-STRUCT-002 and 3A decide the output | |
 | 3 | skeptic | RH3102's fix becomes available on empty loop bodies after formatting | One sentence in the change doc | A consequence a reader should know | RH3102-003 is unchanged, as behind `if` today | |
+| 4 | implementer | `PhaseLineBreakOwnershipTests.CommentBehindIfConditionInLoopBodyIsKeptInOneRun` pins the unbraced loop body | The test implementer changes it to the updated FMT-PIPE-026 example | The spec example shows the loop's braces | 1A decides the output | |
+| 5 | implementer | Six test files in the CLI and tooling tests are formatted besides `DefaultFileSystem.cs` | Accept | The repository's own sources follow the formatter; only braces are added | No visible surface | e74a000 |
 
 ## Follow-up candidates
 
-_None yet._
+- `LineBreakContainedBlockRewriter` and `SyntaxIndentationUtilities` each keep a private list of the statements that own a body (`06-implementer.md`): `register`, cleanup.
 
 ## State
 
-- Last step: tests written (`05-test-implementer.md`, ccfb964).
-- Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator (`10`).
+- Last step: implementation (`06-implementer.md`, e74a000), one disputed test.
+- Next: test implementer for the disputed test (`07`), cleaner (`08`), spec checker (`09`), auditor (`10`), validator (`11`).
