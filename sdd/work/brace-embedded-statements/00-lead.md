@@ -25,4 +25,5 @@ _None yet._
 
 ## State
 
-- Last step: claim, intake check. Next: spec author (shape questions).
+- Last step: spec author handed over four shape questions (`01-spec-author.md`), asked as batch 1 with its labels (1 nested bodies, 2 empty statement, 3 comments and directives with 3C as escalation 10, 4 RH5405/RH5406 scope). Waiting for the maintainer's answers.
+- Next: record the answers, continue or respawn the spec author for the full draft (its change doc lists the lambda results of RH5205, RH3004, RH5111), then the skeptic.
