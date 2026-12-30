@@ -36,8 +36,8 @@ Batch 1 (2026-12-30), every question of `01-spec-author.md` answered as recommen
 | 6 | Spec author | Example in RH5404-003 for the changed fix result? | Yes | it seeds the test | RH5404-003, unchanged, and answer 1A give the output | 786c830 |
 | 7 | Spec author | Folder of the change doc | `2026-12/` | the run publishes in December | file location only | 786c830 |
 | 8 | Spec author | Split declaration and RH5404 results the maintainer was not shown | No question; listed in the PR | unchanged FMT-BLANK-021, FMT-BLANK-022 (split fields read as written) and RH5404-003 give exactly one output each | resolved by unchanged requirements and answer 1A | 786c830 |
-| 9 | Skeptic | `Why` says each step of RH7110's order is one block | Reword: one block per kind | true only per kind | explanation only | - |
-| 10 | Skeptic | Accept the change doc? | Yes, with the rewording of row 9 | skeptic: proceed | the outputs are answered | - |
+| 9 | Skeptic | `Why` says each step of RH7110's order is one block | Reword: one block per kind | true only per kind | explanation only | 0c98aea |
+| 10 | Skeptic | Accept the change doc? | Yes, with the rewording of row 9 | skeptic: proceed | the outputs are answered | 0c98aea |
 
 ## Follow-up candidates
 
@@ -45,4 +45,4 @@ _None yet._
 
 ## State
 
-Skeptic: proceed. Running: fresh spec author (rows 9 and 10) next to the test implementer. Then: implementer.
+Tests written (aa16ec1). Running: implementer. Then: cleaner, spec checker, auditor, validator.
