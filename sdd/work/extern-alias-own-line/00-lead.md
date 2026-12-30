@@ -9,7 +9,11 @@
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (questions of `01-spec-author.md`): the maintainer took the recommended option for all three.
+
+- 1A: a directive behind another extern alias directive or behind `namespace N;` is reported; one behind a namespace's opening brace is not. The fix writes the line break and no blank line, with the indentation of the line it splits.
+- 2A: with a comment between the directives on one line, reported without a fix; with a line break inside the comment, not reported.
+- 3A: code behind the directive, such as a class, does not make the directive reported.
 
 ## Decisions taken
 
@@ -22,4 +26,4 @@ None yet.
 
 ## Next step
 
-Batch 1 asked: the three shape questions of `01-spec-author.md`. Waiting for the answers; then continue the spec author for the full draft.
+Spec author: full draft (continued). Then the skeptic.
