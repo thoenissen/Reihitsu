@@ -33,6 +33,12 @@ Batch 1 (questions 1 to 9 of 01-spec-author.md): the maintainer answered "as rec
 8. 8A — RH5106 title and message become `Closing parenthesis or bracket must be on line of last parameter`, also in the rule page heading and the package's rule table.
 9. 9A — texts of column A for both rules; severity warning, enabled by default.
 
+Batch 2 (questions 10 to 12 of 03-skeptic.md): the maintainer answered "as recommended".
+
+10. 10A — for the RH5118 fix, a comment or directive inside an argument does not matter; one between the arguments withholds the fix. An argument whose own code the formatter refuses gets no fix. RH5101 and RH5102 keep their behavior.
+11. 11A — an arm or argument that would land left of its statement when moved as one piece is formatted; one that has room keeps its code. Applies to RH5117 and RH5118, and qualifies 4A and 7A.
+12. 12B — a comment or directive in front of the closing parenthesis of an argument list is not declared unsupported (escalation 10).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -51,5 +57,5 @@ Batch 1 (questions 1 to 9 of 01-spec-author.md): the maintainer answered "as rec
 
 ## State
 
-- Last step: skeptic (03-skeptic.md). Batch 2 is asked in the chat: questions 10, 11, and 12 as labeled in 03-skeptic.md. Next: record the answers, then a fresh spec author writes amendments A, B, C and the answers and sets the change doc to `Accepted`; then the test implementer.
-- Audited SHA: none. Open worklist: amendments A (after question 11), B, C.
+- Last step: batch 2 answered; the change doc is accepted once the amendments are written. Next: fresh spec author (04-spec-author.md) for amendments A, B, C and `Status: Accepted`; then the test implementer (05), the implementer (06).
+- Audited SHA: none. Open worklist: amendments A, B, C.
