@@ -28,9 +28,14 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 |---|---|---|---|---|---|---|
 | 1 | spec author | How is the requirement stated? | By its cause: the first list of a declaration whose `[` stands on the line of the token in front of it, with the exclusions the answers give | A list of token kinds would miss members | Spec wording; the answers fix the outputs | |
 | 2 | spec author | Fix for a list inside an initializer (SHARED-ATTR-009) whose line has to break in front | Withheld | No column is known there; computing it is the machinery `sdd/policy.md` rules out | Rare input class, withheld by *Code-fix coverage*; name it under the PR's review notes | |
+| 3 | skeptic | Wording of SHARED-ATTR-031 (findings 2 and 4) | State it by exclusion as 03-skeptic.md, *Internal choices*, recommends; RH5501 and RH5503 compare only a list whose parent is the compilation unit | The token list missed a directive in front of a top-level local function, which 1A covers; a pinned test decides RH5501 | 1A and an existing test decide the outputs | |
+| 4 | skeptic | Scope of SHARED-ATTR-033 (finding 3) | Inside an initializer or anonymous object, withhold the fix for every list of a declaration whose first token stands behind code on its line | Refusal by the cause; same reason, no more cost | Rare input class, withheld by *Code-fix coverage*; name it under the PR's review notes | |
+| 5 | skeptic | Architecture finding: SHARED-ATTR-032 and SHARED-ATTR-026 both decide the gap in front of a member's list | One owner per gap, in this run: SHARED-ATTR-032 owns the gap in front of the list, SHARED-ATTR-026 the gap behind the declaration, and SHARED-FIX-007 alone says which side a comment stays on; the code follows the same ownership | The run introduces the second statement; both components are the ones it changes | Same outputs either way; a growth above about 100 production lines or a new type is reported back first | |
+| 6 | lead | When to write the skeptic's amendment | After the second batch, in one pass with its answers | Questions 2 and 3 change the same requirement; amending twice would rewrite it twice | Order of work only; the message names what the amendment adds | |
 
 ## Follow-up candidates
 
+- The formatter leaves a type on the line of an empty top-level statement, against FMT-BREAK-007 (03-skeptic.md) — `register`: no damage, no corpus hit.
 - `squad/deferred/rh5517-attributed-enum-member-behind-another.md`: its *Output today* becomes stale with this change (02-spec-author.md) — `register`; the lead updates the entry in the note's commit.
 
 ## For the PR review notes
@@ -40,4 +45,4 @@ The message also named, without a question, the cases 01-spec-author.md lists as
 
 ## State
 
-Last step finished: spec author, full draft (02-spec-author.md); its two output questions wait for the second batch. Running: skeptic (03-skeptic.md). Next: any amendment, then the second batch, then the test implementer.
+Last step finished: skeptic (03-skeptic.md). Waiting for the maintainer's answers to the second batch: questions 1 and 2 of 02-spec-author.md, question 3 of 03-skeptic.md, labels as there. Next: fresh spec author for the amendment (answers, decisions 3 to 5, and the change doc's *Why*), then the test implementer.
