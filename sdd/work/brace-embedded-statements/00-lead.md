@@ -71,6 +71,7 @@ Batch 7 (`21-spec-author.md`, question 1); the maintainer answered with a princi
 | 13 | repair 1, audit 2 | Finding 3 repeats the class of finding 1 (an architecture finding, no new repair round) | Refuse the whole class by its cause, a conditional directive that reaches the body, instead of reading disabled text or adding one check per member; the exact rule is batch 6 | Two enumerations missed members, and each new check only closes the cells found | Asked as batch 6 | |
 | 14 | repair 1, spec author | Condition 4 behind a further `while (…) ;` (`21-spec-author.md`, question 2) | Its option A: the condition looks past every `while (…) ;` in front to the statement in front of them | The reason of batch 6, condition 4 (the `while` could belong to a `do` in another build) gives only this output | Answered pattern; listed in the PR | |
 | 15 | repair 1, spec author | Condition 4 counts a directive that leads the statement in front of the `while`; condition 3 does not count an `#if` nested in a later branch of a group in front of the body | Accept both | The reasons of batch 6 and of batch 4, 1A give only these outputs | Answered patterns; listed in the PR | 927f498 |
+| 16 | repair 1, spec author | The header of an `else` or a `do` is only the keyword; a `#pragma` in a header does not count | Accept both | No build changes behind a condition that stands elsewhere, and a `#pragma` belongs to no other build | Both keep today's output for `if`, `else` | e9fba06 |
 
 ## Follow-up candidates
 
@@ -82,5 +83,5 @@ Batch 7 (`21-spec-author.md`, question 1); the maintainer answered with a princi
 
 - Audit 1 on 47922b6 (`12-auditor.md`): finding 1 (high, safety rail, PR-introduced), finding 2 (low, `line-breaks.md` line 18 names only `if`/`else`). Spec checker's repair check: consistent (`11`).
 - Repair round 1 audited on 26673064 (`20-auditor.md`): findings 1 and 2 closed, finding 3 (high, repeats the class of 1). Spec checker (`19`): the two tests of `RH5403StatementMustNotBeOnSingleLineDisabledTextTests` lack `[Requirement("FMT-PIPE-024")]`; it goes into the next test pass.
-- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Batch 7 answered (A, as a principle). Next: spec author amends (`21a`, with decision 14), test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
+- Batch 6 answered (A) and written (`21-spec-author.md`, 927f498). Batch 7 answered (A, as a principle) and written (`21a`, e9fba06). Next, test implementer (`22`), implementer (`23`), cleaner (`24`), spec checker (`25`) and auditor (`26`), validator (`27`).
 - Register at publishing: a sighting in `embedded-statement-owner-list-copies.md`, not a new entry; `directive-in-unbraced-body-or-switch-section-trivia.md` now covers every owner.
