@@ -45,4 +45,4 @@ _None yet._
 
 ## State
 
-Tests written (aa16ec1). Running: implementer. Then: cleaner, spec checker, auditor, validator.
+Audit passed on 2096382aa7d26baa64c1a186cfc3c8ba7f543b70, no findings. Running: validator. Then: publish (lead.md, section 8); no follow-up candidates, so no issue manager.
