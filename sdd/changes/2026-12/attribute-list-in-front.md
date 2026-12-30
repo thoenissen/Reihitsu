@@ -436,7 +436,171 @@ The same holds in top-level code, there also in front of a type: `; [A]` above `
 
 ### 6. The fix for a list that shares its line on both sides
 
-Before and after, each list is reported once.
+This applies to lists that were reported before already, because the declaration stands behind them on their line. Before and after, each list is reported once. Before, the fix broke the line only behind such a list, whatever stood in front of it; now it also starts the list on its own line, wherever change 1 to 5 reports the list for the code in front of it. Two kinds of lists got both line breaks before already and keep their result: a list behind another member of the same type, namespace, or file, such as `int _a; [A] int _b;`, and a list of the file behind a directive (RH5501, RH5503). The list behind a `goto` label keeps its place behind the label.
+
+A directive, an accessor, an accessor list's brace, a statement, a `case` or `default` label, and a block's brace in front of the list:
+
+```csharp
+// input
+using System; [A] class B
+{
+    int P
+    {
+        get => 1; [A] set { }
+    }
+
+    int Q { [A] get => 1;
+    }
+
+    void M(int i)
+    {
+        i++; [A] void K() { }
+
+        switch (i)
+        {
+            case 1: [A] void L() { }
+                break;
+            default: [A] void N() { }
+                break;
+        }
+
+        { [A] void O() { }
+        }
+    }
+}
+```
+
+```csharp
+// before: the code fixes
+using System; [A]
+class B
+{
+    int P
+    {
+        get => 1; [A]
+        set { }
+    }
+
+    int Q { [A]
+        get => 1;
+    }
+
+    void M(int i)
+    {
+        i++; [A]
+        void K() { }
+
+        switch (i)
+        {
+            case 1: [A]
+                void L() { }
+                break;
+            default: [A]
+                void N() { }
+                break;
+        }
+
+        { [A]
+            void O() { }
+        }
+    }
+}
+```
+
+```csharp
+// after: the code fixes
+using System;
+[A]
+class B
+{
+    int P
+    {
+        get => 1;
+        [A]
+        set { }
+    }
+
+    int Q {
+        [A]
+        get => 1;
+    }
+
+    void M(int i)
+    {
+        i++;
+        [A]
+        void K() { }
+
+        switch (i)
+        {
+            case 1:
+                [A]
+                void L() { }
+                break;
+            default:
+                [A]
+                void N() { }
+                break;
+        }
+
+        {
+            [A]
+            void O() { }
+        }
+    }
+}
+```
+
+The head of a file-scoped namespace in front of the list:
+
+```csharp
+// input
+namespace N; [A] class C
+{
+}
+```
+
+```csharp
+// before: the code fix
+namespace N; [A]
+class C
+{
+}
+```
+
+```csharp
+// after: the code fix
+namespace N;
+[A]
+class C
+{
+}
+```
+
+A top-level statement in front of the list of a local function:
+
+```csharp
+// input
+int i = 0;
+i++; [A] void K() { }
+```
+
+```csharp
+// before: the code fix
+int i = 0;
+i++; [A]
+void K() { }
+```
+
+```csharp
+// after: the code fix
+int i = 0;
+i++;
+[A]
+void K() { }
+```
+
+The comma of an enum member, and the brace of a type and of a namespace:
 
 ```csharp
 // input
@@ -492,7 +656,7 @@ namespace N {
 }
 ```
 
-Behind an empty statement, `; [A] void P()` gave `; [A]` above `void P()` and now gives `;`, `[A]`, and `void P()`, each on its own line.
+RH5527 gives the same outputs for a `return:` list. Behind an empty statement, `; [A] void P()` gave `; [A]` above `void P()` and now gives `;`, `[A]`, and `void P()`, each on its own line.
 
 ### 7. A comment or skipped text on the line
 
@@ -533,7 +697,28 @@ enum E
 }
 ```
 
-Where a list behind an opening brace, an enum member's comma, an accessor, a statement, or a `case` label spans lines, has its declaration behind its closing bracket, and shares the line of its opening bracket with a comment, the fix is no longer offered, because it would now split the comment's line.
+The same comment moves with the list where the declaration stands behind the list on its line; before, the fix of `V, /** <summary>W</summary> */ [A] W` left the comment and the list behind `V,`.
+
+Where a list spans lines, has its declaration behind its closing bracket, and shares the line of its opening bracket with a comment, the fix is no longer offered if it would now break the line in front of the list as well (change 6), because that would split the comment's line:
+
+```csharp
+// input
+using System; [A( // c
+    1)] class C
+{
+}
+```
+
+```csharp
+// before: the code fix
+using System; [A( // c
+    1)]
+class C
+{
+}
+```
+
+After: RH5505 reports the list as before, and no code fix is offered.
 
 Text the parser skipped because of a syntax error withholds the fix as well when it stands in a gap in which the fix would break the line in front of a list:
 
@@ -762,7 +947,41 @@ class C
 }
 ```
 
+A comment behind the `;` stays on that line, also a documentation comment in front of a local function, `; /** d */ void Q()`, which documents nothing there.
+
 The `{` of a block behind an empty statement started its own line before only for some contents, and for others only in a second run; it now always does.
+
+In top-level code, every statement behind an empty one starts its own line, also one that a block separated before already, such as a declaration, an `if`, or a `return`; there, no blank line is added:
+
+```csharp
+// input
+int i = 0;
+; i++;
+; int j = 1;
+; if (i > j)
+{
+    i--;
+}
+; return;
+```
+
+Before: unchanged from the input.
+
+```csharp
+// after
+int i = 0;
+;
+i++;
+;
+int j = 1;
+;
+if (i > j)
+{
+    i--;
+}
+;
+return;
+```
 
 A type, a delegate, or a namespace behind an empty top-level statement also gets the blank line that every declaration behind the top-level statements gets (FMT-BLANK-021):
 
@@ -837,7 +1056,7 @@ class C
 }
 ```
 
-Unchanged: a pair for which a requirement of FMT-BLANK asks for a blank line, such as `; return 1;`, was already split, and the empty first statement of a switch section stays on the label's line (FMT-BREAK-035).
+Unchanged: a pair for which a requirement of FMT-BLANK asks for a blank line, such as `; return 1;` in a block or a switch section, was already split, and the empty first statement of a switch section stays on the label's line (FMT-BREAK-035).
 
 ### 10. The code fixes that format code around an empty statement
 
@@ -920,15 +1139,15 @@ The maintainer answered eight output questions, in three rounds. Every answer is
 
 ### A list behind the element in front of it is reported (maintainer, question 1)
 
-The outputs of visible output change 1, and of change 6 for the enum member. A directive in front of a top-level local function counts as well.
+The outputs of visible output change 1, and of change 6 for a directive, the head of a file-scoped namespace, an accessor, and an enum member: the fix breaks the line on both sides where the list shares it on both. A directive in front of a top-level local function counts as well.
 
 ### The first list behind an opening brace is reported (maintainer, question 2)
 
-The outputs of visible output change 2, and of change 6 for the type on one line. The question of where the brace belongs stays with the rules that report it, such as RH5404: the fix moves the list and leaves the brace.
+The outputs of visible output change 2, and of change 6 for the brace of a type, an accessor list, and a block. The question of where the brace belongs stays with the rules that report it, such as RH5404: the fix moves the list and leaves the brace.
 
 ### The list of a local function is reported behind a statement and a `case` label (maintainer, question 3)
 
-The outputs of visible output change 3. A local function behind a statement gets two diagnostics, RH5103 and that of the attribute rule, because the attribute rule must not depend on RH5103 being turned on.
+The outputs of visible output change 3, and of change 6 for a statement and a `case` or `default` label. A local function behind a statement gets two diagnostics, RH5103 and that of the attribute rule, because the attribute rule must not depend on RH5103 being turned on.
 
 ### A list behind a namespace's brace and a top-level statement is reported (maintainer)
 
