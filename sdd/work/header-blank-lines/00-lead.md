@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: test implementer, repair round 2 (`27-test-implementer.md`, tests in `d51e76ce`): 54 analyzer cases fail on finding 2, 32 formatter cases on finding 3
-- Next step: repair round 2 of 3: implementer (`28-implementer.md`), cleaner (`29-cleaner.md`), spec checker (`30-spec-checker.md`) next to a test for the example of SHARED-DIAG-010 (`31-test-implementer.md`), auditor on the repair (`32-auditor.md`), validator (`33-validator.md`)
+- Last step finished: implementer, repair round 2 (`28-implementer.md`, code in `f03f6ee8`), verdict `tests pass`
+- Next step: repair round 2 of 3: cleaner (`29-cleaner.md`), spec checker (`30-spec-checker.md`), and a test for the example of SHARED-DIAG-010 (`31-test-implementer.md`) at the same time; then a Release build, auditor on the repair (`32-auditor.md`), validator (`33-validator.md`)
 - Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
 - Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
 
