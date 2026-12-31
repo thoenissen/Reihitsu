@@ -213,6 +213,43 @@ class C
 }
 ```
 
+and so is a block with a directive in the trailing trivia of one of its tokens (SHARED-USING-009): the parser skips the `)` with only a warning about the unknown `#pragma`, so the file compiles, and the first directive keeps its place; the blank line behind the block is FMT-BLANK-023's:
+
+```csharp
+using S = System;
+#pragma foo
+) // note
+using System.Text; class C;
+```
+
+```csharp
+using S = System;
+#pragma foo
+) // note
+using System.Text;
+
+class C;
+```
+
+and no blank line separates the two groups of such a block, so both of these are left unchanged:
+
+```csharp
+using System;
+#pragma foo
+)
+using Microsoft.Win32;
+
+class C;
+```
+
+```csharp
+using System;
+#pragma foo
+) using Microsoft.Win32;
+
+class C;
+```
+
 ### FMT-USING-005 — A line break inside a comment separates two neighbors of the source
 
 The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, no line break inside a comment counts: unless line-break trivia already stands between them, the formatter MUST write a line break behind the first directive and the comments that trail it, as FMT-UNSUP-005 states for a comment that spans several lines. Two neighbors of the source of which the second stands behind the closing `*/` of a comment that spans several lines reach this phase only from the code fixes, through `OrganizeUsingDirectivesInDocumentAsync`, which refuses no input (FMT-UNSUP-002); the formatting entry points refuse an input that holds one (FMT-UNSUP-026).
