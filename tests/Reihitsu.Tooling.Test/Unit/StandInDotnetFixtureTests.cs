@@ -8,8 +8,8 @@ using Reihitsu.Tooling.Test.Helpers;
 namespace Reihitsu.Tooling.Test.Unit;
 
 /// <summary>
-/// Tests for the standard input of the stand-in <c>dotnet</c> of <see cref="StandInDotnetFixture"/>: like the real apps, only
-/// the lane check's classifier reads it, and it reads all of it. The other tests that use the stand-in fail only now and
+/// Tests for the standard input of the stand-in <c>dotnet</c> of <see cref="StandInDotnetFixture"/>: only the lane
+/// check's classifier reads it, and it reads all of it. The other tests that use the stand-in fail only now and
 /// then when the classifier leaves its input unread, and not at all when another app waits for an input that is empty
 /// </summary>
 [TestClass]
