@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: test implementer (`06-test-implementer.md`, tests in `f88a70a1`), verdict `tests written`; the analyzer and architecture test projects build once the eight types of RH5050 to RH5053 exist
-- Next step: implementer (`07-implementer.md`), then the cleaner
+- Last step finished: implementer (`07-implementer.md`, change in `19fa77eb`), verdict `tests pass`
+- Next step: cleaner (`08-cleaner.md`), then the spec checker
 - Audited SHA: none
 - Open worklist: none
 
@@ -60,6 +60,8 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 6 | Spec author | RH5053, region directive below a conditional group behind the head of a file-scoped namespace | Not reported for the region's own blank line | Follows answers 11 and 14: behind the head the group does not stay with the element, so the blank line is the region's | Covered by answers 11 and 14; listed in the PR | `2720f78` |
 | 7 | Spec author | Region directive below a restoring directive or a group, with a blank line higher in the gap | Reported | Follows answers 7 and 14: a blank line elsewhere in the gap does not stand in | Covered by answers 7 and 14; listed in the PR | `2720f78` |
 | 8 | Spec author | A comment that spans lines and starts on its own line below the element, with code behind its `*/` | Reported, fix offered | Follows answer 12, whose reason is that the rule does what RH5030 does; RH5030 offers its fix here (`03-skeptic.md`, run) | Covered by answer 12; listed in the PR | `2720f78` |
+| 9 | Implementer | Scope growth: the shared type `GapSeparationPoints` also serves the gaps between members and in front of switch sections | Accepted | They use the same decision; two owners would be a copy | The output of those gaps is unchanged (`07-implementer.md`, comparison and tests) | `19fa77eb` |
+| 10 | Implementer | Code owner of `GapSeparationPoints` | `sdd/specs/formatter/blank-lines.md` | It implements FMT-BLANK-026, and a type has one owning spec | Spec ownership only | `19fa77eb` |
 
 ## Follow-up candidates
 
