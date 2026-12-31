@@ -9,7 +9,7 @@
 
 ## Next step
 
-Spec author follow-up (handover 04): the amendments of handover 03, *Internal choices* 1, 2, and 5, and decisions 3 and 4; `Status: Accepted`. Then the test implementer (handover 05). Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Test implementer (handover 05): the tests of RH2011 and, by answer 4, this repository's own 8 uses in test files. Then the implementer (handover 06). Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
@@ -31,6 +31,8 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 | 4 | skeptic | Method groups without a symbol (`object o = Path.GetTempPath;`), a `dynamic` argument, and a user's own method named `nameof` | Reported, one spec example each as handover 03 recommends | They are calls and method groups of a listed method, which answer 2A reports | Decided by the answer | spec amendment |
 | 5 | skeptic | Who owns the decision which code is test code? | One owner, never a second copy; calling the existing one or a pure move into a type of its own is the implementer's choice | Handover 03, *Internal choices* 4 | Structure only | – |
 | 6 | skeptic | Accept the change doc? | Accepted, `Status` set with the amendment | Every visible output change has the maintainer's answer | Decided by the answers | spec amendment |
+| 7 | spec | Name the Windows Forms `Computer().FileSystem` members in the spec too? | Change doc only | The statement of RH2011-003 covers them, and an example would not compile in the test projects | Spec wording | d909cb8 |
+| 8 | tests | Who changes this repository's own 8 uses? | The test implementer | They lie in test files, which it owns | Internal | – |
 
 ## Follow-up candidates
 
