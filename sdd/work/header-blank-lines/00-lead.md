@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: cleaner (`45-cleaner.md`, `clean`) and spec checker (`46-spec-checker.md`, `consistent`) of answer 21
-- Next step: auditor on the change (`47-auditor.md`, running) and validator (`48-validator.md`, running); then the issue manager (`49-issue-manager.md`) and publish
+- Last step finished: validator (`48-validator.md`): every project passes except one case of `Reihitsu.Formatter.Test`, `CommentLedFirstTokenAnchorTests.LambdaBlockAlignsToLambdaBehindCommentThatLeadsTheLine`, whose fixture holds a syntax error (decision 32)
+- Next step: test implementer corrects that fixture (`49-test-implementer.md`, running) next to the auditor on the change (`47-auditor.md`, running); then a run of the formatter project, the issue manager (`50-issue-manager.md`), and publish
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
 - Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
@@ -85,6 +85,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 29 | Audit 4 | Finding 6, architecture finding: the refusal of decisions 13 and 15 lists the elements behind the gap, and the end of the file is missing from the list | Refused by its cause unless the maintainer chooses 21A: skipped text in a gap alone decides, in every gap, and the list goes | The second finding of the class; narrowing back to `main` would bring back finding 5 | Leaving a rare input class as written; named in the PR | after the answer |
 | 30 | Audit 4 | The fixes of RH7201 to RH7207 can write code that does not compile where a using block holds skipped text without a directive next to it (`40-auditor.md`, candidate 1), also on `main` | Adjacent fix in this run: skipped text in the block withholds them, instead of a directive in trailing trivia | The same guard this run changes, a few lines, with a test | Withholding a fix for a rare class; named in the PR | after the answer |
 | 31 | Answer 21 | What of the run's earlier handling of skipped text stays | Every special case for it that the formatter runs goes, unless a node-level input that holds only part of the shape still needs it (FMT-UNSUP-003): the refusals of decisions 13, 15, and 26 in the blank-line phase, and the exception of decision 22 in SHARED-DIAG-010, since a refused shape is not one the formatter keeps. What stays: the silence of RH5050 to RH5053 (SHARED-HEADER-006) and the guard of the using fixes and of RH7207's layout check (decisions 25, 27, and 30) | `sdd/policy.md`, *Special cases do not grow the source*: a declaration deletes every special case it makes unnecessary | Decided by answer 21 | with the change |
+| 32 | Validation | A test on `main` is refused under FMT-UNSUP-027: its fixture reads `M());` / `};` where the lambda's block and the parenthesis around it close, a syntax error, so the parser skips the `)` | The fixture is corrected to compile, `M();` / `});`; what the test shows, the columns of the block behind the comment, stays. Neither the refusal nor the requirement changes | No caller formats such a file: the CLI skips a file with a syntax error; the test calls the phases directly | The asserted columns stay; only the misplaced parenthesis moves | with the fixture |
 
 ## Follow-up candidates
 
