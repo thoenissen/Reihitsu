@@ -37,13 +37,16 @@ Batch 2 (numbered as in the message; the handover question behind each in parent
 | 5 | skeptic | Requirement wording: RH5309-007 states its cause (the formatter refuses the node); "in a `for` header and in a tuple" uses the joined-construct condition of FMT-PIPE-024 once; RH5309-004 refers to "wrapped" as FMT-BREAK-017 means it; FMT-BREAK-017 names the single `not` in front of a multi-line pattern | As the skeptic recommends | States causes, not lists | Wording of today's formatter behavior and of answered cases | d64d939 |
 | 6 | skeptic | Amend the draft before or after batch 2? | After, in one pass with the answers | The answers change the same requirements; no question depends on the amendment | Order of work only | - |
 | 7 | spec author | `} or null or Q` behind a multi-line property pattern: is the second `or` reported too? | Yes, both `or` are reported | Follows answer 4 of batch 1 and answer 2 of batch 2, whose reason (the formatter gives the combinator a line of its own in a wrapped chain) holds for the second `or` alike and gives one output. List it in the PR: input and output | Answered pattern | d64d939 |
+| 8 | test implementer | Three fix examples of the spec (RH5309-006 second pair `b`; RH5309-007 last pair `b` and the `N(…)` line) show a fix that SHARED-FIX-017 withholds | The spec is wrong, the tests stay: amend the examples and the sentence in RH5309-006 | SHARED-FIX-017 is unchanged and applies in addition to other requirements about comments | An unchanged requirement decides the output | pending |
 
 ## Follow-up candidates
 
 - A combinator behind a double `not` in front of a multi-line pattern stays in the middle of a line in formatter output (`03-skeptic.md`). No damage, no corpus hit: `register`.
+- The line-break phase, run alone on formatted output with a tuple whose pattern holds a comment, leaves a trailing space (FMT-PIPE-027; `05-test-implementer.md`). Whole output is stable, no damage; the corpus was not searched for the shape, so it counts as rare: `register`.
 
 ## State
 
 - Batch 2 answered. The coordinator assigned RH5309 to this run (the draft number, so nothing is renumbered); no other run holds a lower RH53## number, and there is no merge to wait for. If the run ends up not using it, tell the coordinator.
 - Spec amended and change doc `Accepted`: `04-spec-author.md`, commit d64d939. Its output question 1 is decided as decision 7.
-- Next: test implementer (`05-test-implementer.md`), then the implementer.
+- Tests written: `05-test-implementer.md`, commits a316cd7 and 0354499.
+- Next: a fresh spec author carries out decision 8 (`06-spec-author.md`), then the implementer (`07-implementer.md`).
