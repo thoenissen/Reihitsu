@@ -28,7 +28,13 @@ These are recorded in an agent-written issue text, so they are summaries, not qu
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (questions and options in `01-spec-author.md`): the maintainer chose the recommended option of every question, `1A, 2A, 3A, 4A, 5A`, and gave no further reason.
+
+1. **1A** — the new rule reports the bodies of `while`, `for`, `foreach`, `lock`, `using`, `fixed`, and `do`, a complete list; `if` and `else` bodies stay with RH5405 alone.
+2. **2A** — its fix moves the statement one level deeper, adds no braces, and gives the `while` of a `do` its own line.
+3. **3A** — a body that is only `;` is not reported by the new rule.
+4. **4A** — RH5403 also reports an empty block on one line, for the statements it covers today, whichever line the block stands on; `try` and `finally` stay unreported; no fix for a block that holds a comment.
+5. **5A** — a second new rule reports an `else`, with or without an `if` behind it, on the line of the closing brace in front of it; its fix moves only the `else`. `catch`, `finally`, the `while` of a `do`, and an `else` behind an unbraced body stay unreported.
 
 ## Decisions taken
 
@@ -37,8 +43,8 @@ _None yet._
 
 ## Follow-up candidates
 
-- `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — undecided; depends on the answer to question 5.
+- `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — `register`: damages no code, no corpus hit, and the maintainer did not ask for it (5A).
 
 ## State
 
-Batch 1 (the spec author's shape questions 1 to 5 of `01-spec-author.md`, option labels unchanged) is posted in the chat and waits for the maintainer's answers. No spec is written yet. Next: record the answers under `Maintainer answers`, then the spec author writes the full draft. Rule IDs RH5120 and RH5121 are placeholders; the coordinator is asked for the final ones before the test implementer starts.
+Batch 1 is answered. Next: the spec author writes the full draft (`02-spec-author.md`), then the skeptic. RH5120 (embedded statement) and RH5121 (`else`) are placeholders; the final IDs come from the coordinator before the test implementer starts.
