@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author, answer 21 (`42-spec-author.md`, commit `80406ead`); the coordinator assigned FMT-UNSUP-027
-- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish
+- Last step finished: test implementer, answer 21 (`43-test-implementer.md`, tests in `9bb40394`): 33 formatter, 8 analyzer, 5 core, and 2 CLI cases fail
+- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
 - Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
