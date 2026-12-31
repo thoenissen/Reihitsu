@@ -12,8 +12,9 @@
 
 ## State
 
-- Last step finished: spec author (`21-spec-author.md`) and cleaner (`22-cleaner.md`), Release build free of warnings
-- Next step: spec checker (`23-spec-checker.md`) and test implementer for the two new examples of FMT-BLANK-026 (`24-test-implementer.md`) at the same time; then a Release build, auditor on the repair (`25-auditor.md`), validator (`26-validator.md`)
+- Last step finished: spec checker (`23-spec-checker.md`, `consistent`) and test implementer (`24-test-implementer.md`, all pass); Release build green on this code; `origin/main` is contained
+- Next step: auditor on the repair (`25-auditor.md`) and validator (`26-validator.md`) at the same time; then publish (`squad/lead.md`, section 8)
+- After the audit, text only: the sentence before the using-block example in visible output change 15 of the change doc (note of `23-spec-checker.md`), to the spec author
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
@@ -70,6 +71,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 16 | Repair 1 | Findings 1 and 2 of `17-spec-checker.md` | SHARED-HEADER-006 states decision 14; the change doc and the *Why* name exactly the blank lines the refusal is about | The texts are wider than the code and the decisions | Spec wording only | with the repair |
 | 17 | Repair 1 | FMT-BLANK-011 between two using directives whose gap holds skipped text and a comment | Not among the gaps of decision 15; the using phase owns the gap and it stays as on `main`. FMT-BLANK-011 is worded to match FMT-BLANK-026 | Decision 13 names the gaps, and none lies between two using directives | The output stays as on `main` | with the repair |
 | 18 | Repair 1 | The gaps between two file attribute lists and between two extern alias directives, as gaps of decision 15 | Confirmed: a comment there gets no blank line next to skipped text, as the code does | One check covers every gap it reads; only the using phase owns a gap of its own | Leaving a rare input class as written; named in the PR with decision 13 | `43bfc5a0` |
+| 19 | Repair 1 | Validator next to the auditor instead of after it | At the same time, on the same code; it runs again if the audit leads to a compiled change | The auditor runs no repository tests, so the two are independent | Process only | – |
 
 ## Follow-up candidates
 
@@ -83,6 +85,7 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - From `18-spec-author.md`: FMT-BLANK-013 writes no blank lines around a region directive above skipped text, and RH5031 reports it. Mark: `register`.
 - From `20-implementer.md`, also on `main`: two or more blank lines above skipped text are not reduced to one. No code damaged, no corpus file named. Mark: `register`.
 - From `21-spec-author.md`, also on `main`: a comment above skipped text between two using directives gets no blank line, although FMT-BLANK-011 asks for one. Mark: `register`.
+- From `23-spec-checker.md`: the same as the statement gap of `18-spec-author.md`, between two enum members. Joins that entry. Mark: `register`.
 
 ## Notes for the PR
 
