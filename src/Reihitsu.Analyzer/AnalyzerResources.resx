@@ -267,6 +267,12 @@
   <data name="RH2010Title" xml:space="preserve">
     <value>Test methods should not exceed the data row limit.</value>
   </data>
+  <data name="RH2011MessageFormat" xml:space="preserve">
+    <value>Tests should not use the system's temporary directory. Use the test directory instead.</value>
+  </data>
+  <data name="RH2011Title" xml:space="preserve">
+    <value>Tests should not use the system's temporary directory.</value>
+  </data>
   <data name="RH3106MessageFormat" xml:space="preserve">
     <value>Unnecessary delegate parentheses should be removed.</value>
   </data>
