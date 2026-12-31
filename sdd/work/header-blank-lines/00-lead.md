@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: implementer (`07-implementer.md`, change in `19fa77eb`), verdict `tests pass`
-- Next step: cleaner (`08-cleaner.md`), then the spec checker
+- Last step finished: cleaner (`08-cleaner.md`), verdict `clean`; the Release build is free of warnings
+- Next step: spec checker (`09-spec-checker.md`), then the steps before the auditor
 - Audited SHA: none
 - Open worklist: none
 
