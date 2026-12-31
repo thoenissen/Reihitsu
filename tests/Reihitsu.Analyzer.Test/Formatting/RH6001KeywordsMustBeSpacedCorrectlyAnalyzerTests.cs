@@ -943,6 +943,209 @@ public class RH6001KeywordsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTest
                      Diagnostics(RH6001KeywordsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: a <c>when</c> glued to its parenthesis is reported in a <c>case</c> guard, a
+    /// <c>catch</c> filter, and a switch-expression arm, and one with a comment behind it is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6001-001")]
+    [Requirement("RH6001-003")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task SpecExampleWhenGluedToItsParenthesisIsReported()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int M(int i, bool b)
+                                    {
+                                        switch (i)
+                                        {
+                                            case 1 {|RH6001:when|}(b):
+                                                return 1;
+                                            case 2 when/* c */(b):
+                                                return 2;
+                                        }
+
+                                        try
+                                        {
+                                        }
+                                        catch (Exception) {|RH6001:when|}(b)
+                                        {
+                                        }
+
+                                        return i switch
+                                               {
+                                                   int {|RH6001:when|}(b) => 10,
+                                                   _ => 0
+                                               };
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: a <c>when</c> with a space behind it or in front of another token than a
+    /// parenthesis is not reported, and neither are the keywords from <c>case</c> to <c>in</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6001-002")]
+    public async Task SpecExampleSeparatedWhenAndOtherKeywordsAreNotReported()
+    {
+        const string testData = """
+                                using System.Threading.Tasks;
+
+                                class C
+                                {
+                                    async Task<int> M(int i, bool b, object o, int[] xs, Task<int> t)
+                                    {
+                                        switch (i)
+                                        {
+                                            case 1 when (b):
+                                                return 1;
+                                            case 2 when!b:
+                                                return 2;
+                                            case(3):
+                                                return await(t);
+                                        }
+
+                                        foreach (var x in(xs))
+                                        {
+                                            b = o is(1)or(2);
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: one Fix All application inserts one space behind a statement keyword and behind a
+    /// <c>when</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6001-004")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task SpecExampleTheFixInsertsASpaceBehindWhen(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                                      {|RH6001:if|}(a > 0)
+                                      {
+                                      }
+
+                                      {|RH6001:return|}(a);
+                                  }
+
+                                  int N(int a, bool b)
+                                  {
+                                      return a switch
+                                             {
+                                                 1 {|RH6001:when|}(b) => 2,
+                                                 _ => 3
+                                             };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a)
+                                       {
+                                           if (a > 0)
+                                           {
+                                           }
+
+                                           return (a);
+                                       }
+
+                                       int N(int a, bool b)
+                                       {
+                                           return a switch
+                                                  {
+                                                      1 when (b) => 2,
+                                                      _ => 3
+                                                  };
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>when</c> is reported and fixed for the parenthesis behind it, whatever that parenthesis opens and
+    /// whatever stands in front of the keyword
+    /// </summary>
+    /// <param name="code">The switch-expression arm, with <c>@</c> for the keyword and the gap behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("1 @(b) => 1", DisplayName = "Parenthesized condition")]
+    [DataRow("1 @(b, 1) == (true, 1) => 1", DisplayName = "Tuple literal")]
+    [DataRow("1 @(b) && o != null => 1", DisplayName = "First operand of a condition")]
+    [DataRow("1 @(bool)o => 1", DisplayName = "Cast")]
+    [DataRow("(1)@(b) => 1", DisplayName = "No space in front of the keyword")]
+    [DataRow("1  @(b) => 1", DisplayName = "Two spaces in front of the keyword")]
+    [Requirement("RH6001-001")]
+    [Requirement("RH6001-004")]
+    public async Task WhenIsReportedInFrontOfEveryParenthesis(string code)
+    {
+        var source = $"class C {{ int M(object o, bool b) => o switch {{ {code}, _ => 0 }}; }}";
+
+        await Verify(source.Replace("@", "{|RH6001:when|}"), source.Replace("@", "when "));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>when</c> with whitespace, a line break, or a directive in front of its parenthesis is not reported, and
+    /// neither is a method named <c>when</c>
+    /// </summary>
+    /// <param name="arm">The pattern and the guard of the arm</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("1 when  (b)", DisplayName = "Two spaces")]
+    [DataRow("1 when\t(b)", DisplayName = "Tab")]
+    [DataRow("1 when\n(b)", DisplayName = "Line break")]
+    [DataRow("1 when\n#pragma warning disable CS0168\n(b)", DisplayName = "Directive")]
+    [DataRow("1 when b", DisplayName = "Identifier")]
+    [DataRow("1 when!(b)", DisplayName = "Prefix operator in front of the parenthesis")]
+    [DataRow("1 when when(a)", DisplayName = "Method named when")]
+    [Requirement("RH6001-002")]
+    public async Task WhenThatIsNotGluedToAParenthesisIsNotReported(string arm)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             static bool when(int a) => a > 0;
+
+                             int M(int a, bool b)
+                             {
+                                 return a switch
+                                        {
+                                            {{arm}} => 1,
+                                            _ => 0
+                                        };
+                             }
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

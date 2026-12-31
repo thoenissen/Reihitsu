@@ -196,6 +196,81 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
         }
     }
 
+    /// <summary>
+    /// Verifies that the formatter writes the space behind a <c>when</c> in all three places, so that its output raises no
+    /// diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6001-001")]
+    [Requirement("RH6001-002")]
+    [Requirement("FMT-SPACE-041")]
+    public async Task VerifyFormatterFixesGluedWhen()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int M(int i, bool b)
+                                    {
+                                        switch (i)
+                                        {
+                                            case 1 {|RH6001:when|}(b):
+                                                return 1;
+                                            case 2 when!b:
+                                                return 2;
+                                        }
+
+                                        try
+                                        {
+                                        }
+                                        catch (Exception) {|RH6001:when|}(b)
+                                        {
+                                        }
+
+                                        return i switch
+                                               {
+                                                   1 {|RH6001:when|}(b) => 10,
+                                                   _ => 0
+                                               };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int M(int i, bool b)
+                                     {
+                                         switch (i)
+                                         {
+                                             case 1 when (b):
+                                                 return 1;
+                                             case 2 when !b:
+                                                 return 2;
+                                         }
+
+                                         try
+                                         {
+                                         }
+                                         catch (Exception) when (b)
+                                         {
+                                         }
+
+                                         return i switch
+                                                {
+                                                    1 when (b) => 10,
+                                                    _ => 0
+                                                };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region Methods

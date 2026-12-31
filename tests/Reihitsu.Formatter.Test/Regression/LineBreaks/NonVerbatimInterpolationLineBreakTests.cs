@@ -280,7 +280,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; }return 2; })} b\";",
                      "bool b");
     }
 
@@ -314,7 +314,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionInInterpolationGetsBlockBodyOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { int G() => 1; return G(); })} b\";",
-                     "var s = $\"a {F(() => { int G() {return 1; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { int G() { return 1; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -326,7 +326,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionConstraintInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { int G<T>() where T : class => 1; return G<string>(); })} b\";",
-                     "var s = $\"a {F(() => { int G<T>() where T : class {return 1; } return G<string>(); })} b\";");
+                     "var s = $\"a {F(() => { int G<T>() where T : class { return 1; } return G<string>(); })} b\";");
     }
 
     /// <summary>
@@ -338,7 +338,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionAttributeInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { [A] int G() => 1; return G(); })} b\";",
-                     "var s = $\"a {F(() => { [A] int G() {return 1; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { [A] int G() { return 1; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -359,7 +359,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void UsingStatementInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { using (var m = new MemoryStream()) return 1; })} b\";",
-                     "var s = $\"a {F(() => { using (var m = new MemoryStream()) {return 1; } })} b\";");
+                     "var s = $\"a {F(() => { using (var m = new MemoryStream()) { return 1; } })} b\";");
     }
 
     /// <summary>
@@ -395,8 +395,8 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     string M(bool b)
                                     {
                                         var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
-                                        var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
-                                        var u = $"a {F(() => { while (b) /* d */ {return 1; }return 2; })} b";
+                                        var t = $"a {F(() => { while (b) { return 1; }return 2; })} b";
+                                        var u = $"a {F(() => { while (b) /* d */ { return 1; }return 2; })} b";
 
                                         return y + t + u;
                                     }
@@ -420,7 +420,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void NestedLoopBodiesInInterpolationGetBracesOnTheirLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { while (b) while (c) return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { while (b) {while (c) {return 1; } }return 2; })} b\";",
+                     "var s = $\"a {F(() => { while (b) { while (c) { return 1; } }return 2; })} b\";",
                      "bool b, bool c");
     }
 
@@ -433,7 +433,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void DoBodyInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { do b = false; while (b); return 2; })} b\";",
-                     "var s = $\"a {F(() => { do {b = false; }while (b); return 2; })} b\";",
+                     "var s = $\"a {F(() => { do { b = false; }while (b); return 2; })} b\";",
                      "bool b");
     }
 
@@ -710,7 +710,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void DocumentationCommentInFrontOfLocalFunctionInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { var a = 1; /** d */ int G() => a; return G(); })} b\";",
-                     "var s = $\"a {F(() => { var a = 1; /** d */ int G() {return a; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { var a = 1; /** d */ int G() { return a; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -933,7 +933,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfBodyBehindOrdinaryCommentInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) /* c */ return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) /* c */ {return 1; }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) /* c */ { return 1; }return 2; })} b\";",
                      "bool b");
     }
 
@@ -957,7 +957,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfBodyFollowedByOrdinaryCommentInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; /* c */ return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; /* c */ }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; /* c */ }return 2; })} b\";",
                      "bool b");
     }
 
@@ -1104,7 +1104,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInNonVerbatimStringNestedInVerbatimInterpolationGetsBracesWhenOnlyTheVerbatimInterpolationHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var s = $@\"a {$\"x {F(() => { if (b) return 1; return 2; })}\" /** d */} b\";",
-                     "var s = $@\"a {$\"x {F(() => { if (b) {return 1; }return 2; })}\" /** d */} b\";",
+                     "var s = $@\"a {$\"x {F(() => { if (b) { return 1; }return 2; })}\" /** d */} b\";",
                      "bool b");
     }
 
@@ -1117,7 +1117,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void NestedIfBodiesInInterpolationGetBracesOnTheirLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (a) if (b) return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (a) {if (b) {return 1; } }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (a) { if (b) { return 1; } }return 2; })} b\";",
                      "bool a, bool b");
     }
 
@@ -1130,7 +1130,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void NestedIfBodiesFollowedByOrdinaryCommentInInterpolationGetBracesOnTheirLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (a) if (b) return 1; /* c */ return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (a) {if (b) {return 1; /* c */ } }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (a) { if (b) { return 1; /* c */ } }return 2; })} b\";",
                      "bool a, bool b");
     }
 
@@ -1143,7 +1143,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesWhenAnotherInterpolationOfTheStringHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; return 2; })} {/** d */ 1} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; }return 2; })} {/** d */ 1} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; }return 2; })} {/** d */ 1} b\";",
                      "bool b");
     }
 
@@ -1156,7 +1156,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesWhenAnotherStringHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) return 1; return 2; })} b\";",
-                     "var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) {return 1; }return 2; })} b\";",
+                     "var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) { return 1; }return 2; })} b\";",
                      "bool b");
     }
 

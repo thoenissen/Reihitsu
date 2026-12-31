@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
@@ -5,9 +6,9 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.Spacing;
 
 /// <summary>
-/// Full-pipeline tests for the space behind the opening brace of an initializer or a property pattern written on one line: one
-/// space, whatever token follows, so that a one-line initializer is spaced on both sides, while the braces of an interpolation
-/// and a brace with a line break behind it are not this rule's
+/// Full-pipeline tests for the space behind an opening brace with code behind it on its line: one space, whatever construct the
+/// brace opens and whatever token follows, so that a pair of braces on one line is spaced on both sides, while the braces of an
+/// interpolation, a brace in front of a semicolon, and a brace with a line break behind it are not this rule's
 /// </summary>
 [TestClass]
 public class InitializerBraceSpacingTests : FormatterTestsBase
@@ -306,6 +307,232 @@ public class InitializerBraceSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the specification example: with C# 10, a block, an anonymous object, and a switch expression that stay on one
+    /// line get one space behind their opening brace, also a brace the formatter inserts, while a brace in front of a semicolon
+    /// and an interpolation's own brace do not
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-037")]
+    public void SpecExampleBracesInAOneLineInterpolationAreSpacedInCSharp10()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 static int N(Action f)
+                                 {
+                                     return 1;
+                                 }
+
+                                 void M(int i)
+                                 {
+                                     var a = $"{N(() => { if (i > 0) i++; })}";
+                                     var b = $"{new {X = 1 }.X}";
+                                     var c = $"{i switch {1 => 2, _ => 3 }}";
+                                     var d = $"{N(delegate {i++; })}";
+                                     var e = $"{N(() => { ; })}";
+                                     var f = $"{N(() => {})}";
+                                     var g = $"{i}";
+                                     var h = $"{ i}";
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    static int N(Action f)
+                                    {
+                                        return 1;
+                                    }
+
+                                    void M(int i)
+                                    {
+                                        var a = $"{N(() => { if (i > 0) { i++; } })}";
+                                        var b = $"{new { X = 1 }.X}";
+                                        var c = $"{i switch { 1 => 2, _ => 3 }}";
+                                        var d = $"{N(delegate { i++; })}";
+                                        var e = $"{N(() => {; })}";
+                                        var f = $"{N(() => { })}";
+                                        var g = $"{i}";
+                                        var h = $"{ i}";
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that the same code gets its line breaks with C# 11, where the line-break phase may write them, so that no brace
+    /// has code behind it on its line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-037")]
+    [Requirement("FMT-SPACE-001")]
+    public void BracesInAnInterpolationEndTheirLinesInCSharp11()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 static int N(Action f)
+                                 {
+                                     return 1;
+                                 }
+
+                                 void M(int i)
+                                 {
+                                     var a = $"{N(() => { if (i > 0) i++; })}";
+                                     var b = $"{new {X = 1 }.X}";
+                                     var c = $"{i switch {1 => 2, _ => 3 }}";
+                                     var d = $"{N(delegate {i++; })}";
+                                     var e = $"{N(() => { ; })}";
+                                     var f = $"{N(() => {})}";
+                                     var g = $"{i}";
+                                     var h = $"{ i}";
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    static int N(Action f)
+                                    {
+                                        return 1;
+                                    }
+
+                                    void M(int i)
+                                    {
+                                        var a = $"{N(() =>
+                                                     {
+                                                         if (i > 0)
+                                                         {
+                                                             i++;
+                                                         }
+                                                     })}";
+                                        var b = $"{new
+                                                   {
+                                                       X = 1
+                                                   }.X}";
+                                        var c = $"{i switch
+                                                   {
+                                                       1 => 2,
+                                                       _ => 3
+                                                   }}";
+                                        var d = $"{N(delegate
+                                                     {
+                                                         i++;
+                                                     })}";
+                                        var e = $"{N(() =>
+                                                     {
+                                                         ;
+                                                     })}";
+                                        var f = $"{N(() =>
+                                                     {
+                                                     })}";
+                                        var g = $"{i}";
+                                        var h = $"{ i}";
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, new CSharpParseOptions(LanguageVersion.CSharp11));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of every construct that stays on one line in an interpolation with C# 10 gets one space behind it
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
+    [DataRow("{i++; }", "{ i++; }", DisplayName = "Block")]
+    [DataRow("for (;;) {i++; }", "for (;;) { i++; }", DisplayName = "for body")]
+    [DataRow("try {i++; } catch {i++; } finally {i++; }", "try { i++; } catch { i++; } finally { i++; }", DisplayName = "try, catch, and finally bodies")]
+    [DataRow("checked {i++; }", "checked { i++; }", DisplayName = "checked statement")]
+    [DataRow("switch (i) {case 1: break; }", "switch (i) { case 1: break; }", DisplayName = "switch statement")]
+    [DataRow("int G() {return 1; }", "int G() { return 1; }", DisplayName = "Local function body")]
+    [DataRow("Action a = () => {i++; };", "Action a = () => { i++; };", DisplayName = "Lambda body")]
+    [DataRow("Action a = delegate {i++; };", "Action a = delegate { i++; };", DisplayName = "Anonymous method body")]
+    [DataRow("var a = new {X = 1, Y = new {Z = 2 } };", "var a = new { X = 1, Y = new { Z = 2 } };", DisplayName = "Nested anonymous objects")]
+    [DataRow("var a = i switch {1 => 2, _ => 3 };", "var a = i switch { 1 => 2, _ => 3 };", DisplayName = "Switch expression")]
+    [DataRow("{    i++; }", "{ i++; }", DisplayName = "Run of spaces")]
+    [DataRow("{(i, i) = (1, 2); }", "{ (i, i) = (1, 2); }", DisplayName = "Parenthesis behind the brace")]
+    [DataRow("{++i; }", "{ ++i; }", DisplayName = "Prefix operator behind the brace")]
+    [DataRow("{{i++; } }", "{ { i++; } }", DisplayName = "Two braces next to each other")]
+    [Requirement("FMT-SPACE-037")]
+    public void BraceOfEveryConstructInAOneLineInterpolationIsSpaced(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that a brace the formatter inserts around an embedded statement, or for the body of a local function, in an
+    /// interpolation with C# 10 gets one space behind it
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
+    [DataRow("while (i > 0) i++;", "while (i > 0) { i++; }", DisplayName = "while")]
+    [DataRow("foreach (var x in a) i++;", "foreach (var x in a) { i++; }", DisplayName = "foreach")]
+    [DataRow("for (;;) i++;", "for (;;) { i++; }", DisplayName = "for")]
+    [DataRow("do i++; while (i > 0);", "do { i++; }while (i > 0);", DisplayName = "do")]
+    [DataRow("lock (a) i++;", "lock (a) { i++; }", DisplayName = "lock")]
+    [DataRow("using (d) i++;", "using (d) { i++; }", DisplayName = "using")]
+    [DataRow("if (i > 0) i++; else i--;", "if (i > 0) { i++; }else { i--; }", DisplayName = "if and else")]
+    [DataRow("int G() => 1;", "int G() { return 1; }", DisplayName = "Expression-bodied local function")]
+    [Requirement("FMT-SPACE-037")]
+    public void InsertedBraceInAOneLineInterpolationIsSpaced(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that a brace in front of a semicolon or a closing brace in an interpolation with C# 10 keeps the spacing of the
+    /// token behind it
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
+    [DataRow("{; }", "{; }", DisplayName = "Semicolon")]
+    [DataRow("{ ; }", "{; }", DisplayName = "Space in front of a semicolon")]
+    [DataRow("{; ; }", "{;; }", DisplayName = "Two semicolons")]
+    [DataRow("{}", "{ }", DisplayName = "Empty block")]
+    [DataRow("{ }", "{ }", DisplayName = "Empty block with a space")]
+    [Requirement("FMT-SPACE-037")]
+    [Requirement("FMT-SPACE-004")]
+    [Requirement("FMT-SPACE-009")]
+    public void BraceInFrontOfASemicolonOrAClosingBraceIsNotSpacedByThisRule(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the brace of a block in an interpolation with C# 10 is set off by one space, and that one
+    /// space follows a delimited documentation comment the first statement carries
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
+    [DataRow("{/* c */i++; }", "{ /* c */ i++; }", DisplayName = "Comment")]
+    [DataRow("{ /** d */   i++; }", "{ /** d */ i++; }", DisplayName = "Documentation comment")]
+    [Requirement("FMT-SPACE-037")]
+    [Requirement("FMT-SPACE-046")]
+    public void CommentBehindTheBraceOfABlockKeepsItsPlace(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
     /// Wraps statements in a method of a class with the parameters the statements use
     /// </summary>
     /// <param name="statements">The statements, indented by eight spaces</param>
@@ -313,6 +540,31 @@ public class InitializerBraceSpacingTests : FormatterTestsBase
     private static string WrapInMethod(string statements)
     {
         return $"class C\n{{\n    void M(bool c)\n    {{\n{statements}\n    }}\n}}";
+    }
+
+    /// <summary>
+    /// Wraps statements in a lambda in a one-line interpolation
+    /// </summary>
+    /// <param name="statements">The statements, on one line</param>
+    /// <returns>The source text</returns>
+    private static string WrapInInterpolation(string statements)
+    {
+        return $$"""
+                 using System;
+
+                 class C
+                 {
+                     static int N(Action f)
+                     {
+                         return 1;
+                     }
+
+                     string M(int i, int[] a, IDisposable d)
+                     {
+                         return $"{N(() => { {{statements}} })}";
+                     }
+                 }
+                 """;
     }
 
     #endregion // Tests

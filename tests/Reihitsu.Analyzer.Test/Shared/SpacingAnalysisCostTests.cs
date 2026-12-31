@@ -16,9 +16,9 @@ namespace Reihitsu.Analyzer.Test.Shared;
 
 /// <summary>
 /// Regression tests for the time the spacing rules take to analyze a long list of siblings: statements whose checked gap
-/// touches a comment, in front of the token and behind it, and list elements separated by commas. Every test builds one
-/// input of a base size and one eight times as large, asserts that exactly the one wrong gap at the end of each is
-/// reported, so the rule has inspected the whole input, and compares the time their analysis takes. Each input is parsed
+/// touches a comment, in front of the token and behind it, and list elements separated by commas, and a deep nesting of the
+/// checked tokens. Every test builds one input of a base size and one eight times as large, asserts that exactly the one
+/// wrong gap at the end of each long list, and none of a nesting, is reported, and compares the time their analysis takes. Each input is parsed
 /// before it is measured, so parsing it does not count
 /// </summary>
 [TestClass]
@@ -43,6 +43,11 @@ public class SpacingAnalysisCostTests
     /// is within the bound
     /// </summary>
     private const int MaximumRounds = 7;
+
+    /// <summary>
+    /// The nesting depth of the base input, low enough that the parser reads the large input
+    /// </summary>
+    private const int BaseDepth = 100;
 
     #endregion // Constants
 
@@ -93,6 +98,134 @@ public class SpacingAnalysisCostTests
         await AssertAnalysisGrowsLinearlyAsync(new RH6002CommasMustBeSpacedCorrectlyAnalyzer(),
                                                RH6002CommasMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                static size => CreateMethod($"var b = new[] {{ {Repeat("1, ", size)}1 , 1 }};")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many calls with a comment in front of their opening parenthesis are analyzed in time proportional to the
+    /// number of calls
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyOpeningParenthesesWithACommentInFrontAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(new RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer(),
+                                               RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
+                                               static size => CreateMethod(Repeat("M /* c */ (a);\n", size) + "M (a);")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many element accesses with a comment in front of their opening bracket are analyzed in time proportional
+    /// to the number of accesses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyOpeningBracketsWithACommentInFrontAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(new RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer(),
+                                               RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
+                                               static size => CreateMethod(Repeat("a = b /* c */ [0];\n", size)
+                                                                           + "a = b [0];")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many opening braces of one initializer with a comment behind each are analyzed in time proportional to
+    /// the number of braces
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyOpeningBracesWithACommentBehindAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(new RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer(),
+                                               RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
+                                               static size => CreateMethod($"var b = new[,] {{ {Repeat("{/* c */ 1 },\n", size)}{{1 }} }};")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many <c>switch</c> keywords with a comment in front of each are analyzed in time proportional to the
+    /// number of keywords
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyKeywordsWithACommentInFrontAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(new RH6026KeywordsMustBePrecededBySpaceAnalyzer(),
+                                               RH6026KeywordsMustBePrecededBySpaceAnalyzer.DiagnosticId,
+                                               static size => CreateMethod(Repeat("a = a /* c */ switch { _ => 1 };\n", size)
+                                                                           + "a = a  switch { _ => 1 };")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many range operators with a comment on both sides of each are analyzed in time proportional to the
+    /// number of operators
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyRangeOperatorsWithCommentsAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(new RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer(),
+                                               RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
+                                               static size => CreateMethod(Repeat("M(1 /* c */ .. /* c */ 2);\n", size)
+                                                                           + "M(1 .. 2);")).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that calls nested in each other are analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedOpeningParenthesesAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer>(TestContext,
+                                                                                                                           DocumentationMode.Parse,
+                                                                                                                           BaseDepth,
+                                                                                                                           static depth => CreateMethod($"M({Repeat("M(1, ", depth)}2{Repeat(")", depth)});"),
+                                                                                                                           static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that element accesses nested in each other are analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedOpeningBracketsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer>(TestContext,
+                                                                                                                              DocumentationMode.Parse,
+                                                                                                                              BaseDepth,
+                                                                                                                              static depth => CreateMethod($"a = {Repeat("b[1, ", depth)}2{Repeat("]", depth)};"),
+                                                                                                                              static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that array creations nested in each other are analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedOpeningBracesAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer>(TestContext,
+                                                                                                                      DocumentationMode.Parse,
+                                                                                                                      BaseDepth,
+                                                                                                                      static depth => CreateMethod($"var b = {Repeat("new object[] { ", depth)}2{Repeat(" }", depth)};"),
+                                                                                                                      static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that switch expressions that follow each other, each the operand of the next one, are analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ChainedKeywordsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6026KeywordsMustBePrecededBySpaceAnalyzer>(TestContext,
+                                                                                                                 DocumentationMode.Parse,
+                                                                                                                 BaseDepth,
+                                                                                                                 static depth => CreateMethod($"a = a{Repeat(" switch { _ => 1 }", depth)};"),
+                                                                                                                 static _ => 0)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Tests
