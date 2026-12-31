@@ -547,8 +547,8 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
                                      _ = (
                                      /* c */ () =>
                                      {
-                                     M());
-                                     };
+                                     M();
+                                     });
                                  }
                              }
                              """;
@@ -560,8 +560,8 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
                                         _ = (
                                             /* c */ () =>
                                                     {
-                                                        M());
-                                                    };
+                                                        M();
+                                                    });
                                     }
                                 }
                                 """;
