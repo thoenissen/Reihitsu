@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: the maintainer answered question 21 (escalation 10) with A
-- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: spec author (`42-spec-author.md`, running), test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish. The coordinator assigned FMT-UNSUP-027; no other run is in progress and no merge is waited for
+- Last step finished: spec author, answer 21 (`42-spec-author.md`, commit `80406ead`); the coordinator assigned FMT-UNSUP-027
+- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
 - Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
@@ -88,22 +88,16 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 
 ## Follow-up candidates
 
-The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13. From `13-spec-author.md`, about text the parser skips without a compiler error, no user code damaged, no corpus file named:
+Final list after answer 21 (`42-spec-author.md`, run again on a clone that holds the refusal); every entry about formatter output next to skipped text is answered by the refusal, the empty type that loses its braces included.
 
-- FMT-BLANK-011 in front of a statement (`18-spec-author.md`) or an enum member (`23-spec-checker.md`) whose gap holds skipped text depends on what else the gap holds. Mark: `register`.
-- FMT-BLANK-013 writes no blank lines around a region directive above skipped text, and RH5031 reports it (`18-spec-author.md`). Mark: `register`.
-- A `///` comment moved off the line of skipped text leaves a trailing blank that a second pass removes (`15-implementer.md`, `33-auditor.md`). Mark: `register`.
-- Two or more blank lines above skipped text are not reduced to one (`20-implementer.md`). Mark: `register`.
-- RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). Mark: `register`.
-- The entries about the using phase over skipped text (`13-spec-author.md`, `15-implementer.md`, `21-spec-author.md`, `27-test-implementer.md`, `33-auditor.md`) are answered by decisions 25 and 26; the auditor or the lead runs their inputs again before the register is written, and one that still shows two passes is registered.
-- A conditional directive with skipped text in front of a using block, behind another header element, does not keep the block from being reordered, as on `main` (`35-spec-author.md`; the input is there). Mark: `register`.
-- An empty type loses its braces above a disabled `;` when text the parser skips stands below it, also on `main` (`37-implementer.md`, with the input). Mark: `issue`: it damages user code, since the output does not compile in the build that enables the `;`. A safety-rail defect that exists on `main` alone: a `bug`, named first under the PR's `Review notes`.
-- `ScriptConcurrentBuildTests.ScriptsStartedAtOnceSucceed` fails now and then for `lane-check.sh` (`41-validator.md`): line 125 pipes the changed paths with `printf` into the checker under `set -o pipefail`; when the reading process ends without having read them, `printf` can fail with `Broken pipe`, and the script exits with 2 although the checker succeeded. The files are the same on `main`. Mark: `issue` (tooling, not filtered).
-
-Answer 21 decides the formatter's part of every entry above about skipped text; what still holds once the change is built, such as RH5020 above skipped text, is run again before the register is written.
+- `ScriptConcurrentBuildTests.ScriptsStartedAtOnceSucceed` fails now and then for `lane-check.sh` (`41-validator.md`): line 125 pipes the changed paths with `printf` into the checker under `set -o pipefail`; when the reading process ends without having read them, `printf` can fail with `Broken pipe`, and the script exits with 2 although the checker succeeded. The lead reproduced the pattern alone: 227 of 3000 runs fail with a reader that never reads, 0 of 3000 with one that does; `LaneCheckCommand` reads its input, the stand-in of the test does not. The files are the same on `main`. Mark: `issue` (tooling, not filtered).
+- RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). No code damaged, no corpus file named. Mark: `register`.
+- A conditional directive with skipped text in front of a using block, behind another header element, does not keep the using fixes from reordering the block (`35-spec-author.md`, `42-spec-author.md`; run with RH7203). No code damaged, no corpus file named. Mark: `register`.
+- A namespace's closing brace behind sorted using directives with a comment keeps a leading space (`40-auditor.md`): a sighting for the entry `namespace-brace-behind-sorted-using-with-comment`. Mark: `register`.
 
 ## Notes for the PR
 
-- Decision 13 also changes gaps `main` already fills (behind the using block, behind a file-scoped namespace head, between two members, in front of a switch section) and the code fixes that format them, such as RH3202: name it with an input, *Before*, and *After*.
-- Decisions 6 to 8 are confirmed by the maintainer and need no listing as open to overruling.
-- The example of decision 13 in the PR includes a comment (`18-spec-author.md`); RH5020 can report a comment the formatter leaves as written there.
+- Answer 21: the refusal, with an input, *Before*, and *After* with the CLI's line.
+- Decision 30: the using fixes withheld for a block that holds skipped text.
+- Cases a pattern of the answers decided and the maintainer did not see in the review: decision 14 (an error about something missing in the next element, placed behind the element). Decisions 6 to 8 are confirmed.
+- Decision 28: the intermittent tooling test, when CI shows it.
