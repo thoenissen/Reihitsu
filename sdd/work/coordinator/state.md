@@ -25,15 +25,32 @@ Open issues (18): #2565, #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026,
 
 Runs in progress: none.
 
-Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
+Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
 
-Start-now set: to be re-derived by the next `batch` under the rules of #2563.
+Start-now set (11 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
+1. `#1827 #1739`
+2. #2001
+3. #1930
+4. #2233 (SHARED-BLOCK, SHARED-BRACE)
+5. #1560
+6. #2359 (SHARED-WS, SHARED-SPACING)
+7. `#1637 #1638`
+8. #2026
+9. #2544 (SHARED-LINES)
+10. #2564
+11. #2565
+
+Conditional overlaps, to watch when a run asks for numbers: #2233 / #1560 (`line-breaks-statements.md`, `RH5103.md`), #2359 / `#1637 #1638` (`horizontal-spacing.md`), #1930 / `#1827 #1739` / #2001 (`line-breaks-lists-expressions.md`). A SHARED-FIX number goes to one run at a time. Merge order: the lower rule ID of a range first (RH51##: `#1827 #1739`, #2233, #1560, perhaps #1637; RH53##: #2001, #1930; RH60##: #2359, #1638; RH2###: #2026, #2544).
 
 After-merge list:
-- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
-- after every other run that touches a code fix → `/squad #2254` (alone, last)
+- after #1930 and #2001 → `/squad #1271 #2052` (`line-breaks-lists-expressions.md`, `RH5303.md`)
+- after #2233 → `/squad #2064` (`structural-transforms.md`)
+- after `#1827 #1739`, #1930, and `#1271 #2052` → `/squad #1159` (`line-breaks-lists-expressions.md`, attribute argument commas); it may go before `#1271 #2052`, but not beside it
+- after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (y): batch — graph re-derived, comments on #2564 and #2565. Asked: which runs of the start-now set to start (numbers 1–11 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `all`.
 
 Status 2026-12-31 (x): triage — #2564, #2565 moved to 1.12.0 (maintainer), comments pending until the graph is re-derived. Batch started: no open PR, nothing in progress, no merge since (w); planning agent re-deriving the graph against `origin/main` (f3add545) under the rules of #2563.
 
@@ -83,4 +100,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Finish `/coordinator batch`: the re-derived graph is `inventory/plan-1.12.0-rederived.md` (delegate it again when the file is missing); post the comments on #2564 and #2565; ask which runs of the start-now set to start.
+Apply the maintainer's answer to (y): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
