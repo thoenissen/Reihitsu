@@ -208,6 +208,123 @@ public class SkippedTextBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a comment on its own line above or below the skipped text gets no blank line in any of the gaps, and that a blank line
+    /// the author wrote above it is kept
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n// c\n#pragma foo\n)\nclass C;")]
+    [DataRow("extern alias X;\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("extern alias X;\n// c\n#pragma foo\n)\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("using System;\n// c\n#pragma foo\n)\nclass C;")]
+    [DataRow("namespace N;\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("namespace N;\n// c\n#pragma foo\n)\nclass C;")]
+    [DataRow("class A;\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("class A;\n// c\n#pragma foo\n)\nclass C;")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n)\n            // c\n            case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n            // c\n#pragma foo\n)\n            case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("using System;\n#pragma foo\n)\n/// <summary>\n/// c\n/// </summary>\nclass C;")]
+    [DataRow("using System;\n// c\n#pragma foo\n)\n// d\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n#pragma warning disable CS0169\n// c\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n\n// c\nclass C;")]
+    [DataRow("using System;\n// c\n#pragma foo\n) // note\nclass C;")]
+    [DataRow("using System;\n// c\n\n#pragma foo\n)\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    public void CommentOnItsOwnLineNextToSkippedTextGetsNoBlankLine(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment on its own line below the skipped text gets no blank line when another comment stands on the line of the
+    /// skipped text, the skipped text spans two lines, or a blank line of the author stands elsewhere in the gap
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n) // note\n// c\nclass C;")]
+    [DataRow("extern alias X;\n#pragma foo\n) // note\n// c\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\nclass C;")]
+    [DataRow("namespace N;\n#pragma foo\n) // note\n// c\nclass C;")]
+    [DataRow("class A;\n#pragma foo\n) // note\n// c\nclass C;")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n) // note\n            // c\n            case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("using System;\n#pragma foo\n) /* note */\n// c\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n/* note */ )\n// c\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n/// <summary>\n/// c\n/// </summary>\nclass C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n\n)\n// c\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("extern alias X;\n\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("namespace N;\n\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("class A;\n\n#pragma foo\n)\n// c\nclass C;")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n\n#pragma foo\n)\n            // c\n            case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n)\n)\n            // c\n            case 2:\n                break;\n        }\n    }\n}")]
+    [Requirement("FMT-BLANK-026")]
+    public void WhatStandsNextToSkippedTextGivesTheCommentBelowNoBlankLine(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies the other side: without skipped text, a comment on its own line above an unknown directive gets its blank line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    public void CommentAboveAnUnknownDirectiveWithoutSkippedTextGetsTheBlankLine()
+    {
+        const string input = """
+                             class A;
+                             // c
+                             #pragma foo
+                             class B;
+                             """;
+        const string expected = """
+                                class A;
+
+                                // c
+                                #pragma foo
+                                class B;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive below a comment in a gap with skipped text gets its blank lines, and the comment gets none
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-013")]
+    public void RegionDirectiveBelowACommentInAGapWithSkippedTextGetsItsBlankLines()
+    {
+        const string input = """
+                             using System;
+                             #pragma foo
+                             )
+                             // c
+                             #region R
+                             class C;
+                             #endregion // R
+                             """;
+        const string expected = """
+                                using System;
+                                #pragma foo
+                                )
+                                // c
+
+                                #region R
+
+                                class C;
+
+                                #endregion // R
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the spec example of the other side: the unknown words of a directive are not text the parser skips
     /// </summary>
     [TestMethod]

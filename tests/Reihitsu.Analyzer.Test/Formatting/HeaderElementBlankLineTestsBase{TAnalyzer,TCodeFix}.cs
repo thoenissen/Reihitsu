@@ -553,6 +553,23 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
+    /// Verifies that the element is reported, and its fix is offered, when the next element misses a part at its start or its end: the
+    /// compiler can place that error directly behind the element of the rule, but the error is about the next element
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <param name="fixedSource">Expected source, with the same placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\nwhere\nasync\n: x\nclass C;", "<E>\n\nwhere\nasync\n: x\nclass C;")]
+    [DataRow("<E>\n[ \"a\"\nclass C;", "<E>\n\n[ \"a\"\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task SyntaxErrorOfTheNextElementPlacedBehindTheElementChangesNothing(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the element is not reported when the gap behind it holds text the parser skips and the compiler reports only a
     /// warning there, wherever in the gap the skipped text stands
     /// </summary>
