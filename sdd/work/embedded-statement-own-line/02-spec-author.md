@@ -66,7 +66,7 @@ while (a) if (c > 0)
           }
 ```
 
-Before (`main`): nothing is reported about the line of the inner `using`, of `N`, or of the `if`. RH5204 reports the lines of the first block, and RH5203 the wrapped argument.
+Before (`main`): nothing is reported about the line of the inner `using`, of `N`, or of the `if`. RH5204 reports the lines of both blocks, and RH5203 the wrapped argument.
 
 After, A (recommended) — all three are reported. The first two get no fix, because their later lines cannot move together with the statement; the third moves as one piece:
 ```csharp
@@ -184,7 +184,7 @@ For the lead: answer 5A gives A by its wording, but its example had no wrapped c
 For the implementer:
 
 - `Reihitsu.sln` lists each rule page; the two new ones are missing there.
-- The entry point drops a part that cannot keep its lines without telling the caller. RH5120-005 needs that verdict from the formatter (FMT-PIPE-031 states the principle), not a second statement of the condition in the fix.
+- The entry point drops a part that cannot keep its lines without telling the caller. RH5120-005 needs that verdict from the formatter (SHARED-FIX-011 states the principle), not a second statement of the condition in the fix.
 
 ## Architecture findings
 
