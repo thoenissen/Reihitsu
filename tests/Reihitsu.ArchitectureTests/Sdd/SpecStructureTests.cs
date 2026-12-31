@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -17,8 +18,8 @@ namespace Reihitsu.ArchitectureTests.Sdd;
 /// Guards the structure rules of <c>sdd/README.md</c> that keep many specs consistent with each other and with
 /// the analyzer rules they describe: requirement IDs carry their spec's prefix, analyzer specs are named after an
 /// existing rule and state its metadata, the index lists every spec, <c>Uses</c> lists exactly the referenced
-/// requirements, the ledger stays sorted, a type is a code owner of at most one spec, and no two analyzers share a
-/// rule ID
+/// requirements, the ledger stays sorted, a type is a code owner of at most one spec, no two analyzers share a
+/// rule ID, and neither the requirement numbers of a prefix nor the rule IDs of a range leave a gap
 /// </summary>
 [TestClass]
 public sealed class SpecStructureTests
@@ -53,6 +54,12 @@ public sealed class SpecStructureTests
     /// Matches the file name of an analyzer spec, which is the rule ID
     /// </summary>
     private static readonly Regex _ruleIdPattern = new(@"^RH[0-9]{4}[A-Z]?$");
+
+    /// <summary>
+    /// Rule IDs that shipped and were retired. A user's configuration may still name them, so they are never reused and
+    /// stay a gap. An ID that never shipped does not belong here
+    /// </summary>
+    private static readonly HashSet<string> _retiredRuleIds = ["RH4119"];
 
     #endregion // Fields
 
@@ -166,6 +173,96 @@ public sealed class SpecStructureTests
         Assert.Contains("RH9001", findings[0]);
         Assert.Contains("RH9001FirstAnalyzer", findings[0]);
         Assert.Contains("RH9001SecondAnalyzer", findings[0]);
+    }
+
+    /// <summary>
+    /// Verifies that the rule IDs of every range start at 1 and leave no gap other than a retired ID, and that no retired ID
+    /// is in use
+    /// </summary>
+    [TestMethod]
+    public void RuleIdsLeaveNoGap()
+    {
+        // Arrange
+        var ruleIds = CreateInstances<DiagnosticAnalyzer>(Assembly.Load("Reihitsu.Analyzer")).SelectMany(analyzer => analyzer.SupportedDiagnostics)
+                                                                                             .Select(descriptor => descriptor.Id)
+                                                                                             .ToHashSet(StringComparer.Ordinal);
+
+        // Act
+        var findings = FindRuleIdGaps(ruleIds, _retiredRuleIds);
+
+        // Assert
+        Assert.IsNotEmpty(ruleIds);
+        Assert.IsEmpty(findings,
+                       DescribeFindings("The rule IDs of a range must leave no gap. If another open pull request holds the missing ID, merge that one first",
+                                        findings));
+    }
+
+    /// <summary>
+    /// Verifies that a missing ID inside a range and at its start are reported, that a retired one is not, and that a range
+    /// ends at its highest ID
+    /// </summary>
+    [TestMethod]
+    public void RuleIdGapCheckReportsMissingIds()
+    {
+        // Act
+        var findings = FindRuleIdGaps(["RH9001", "RH9003", "RH9005", "RH9102"], ["RH9002"]);
+
+        // Assert
+        Assert.HasCount(2, findings);
+        Assert.Contains("RH9004", findings[0]);
+        Assert.Contains("RH9101", findings[1]);
+    }
+
+    /// <summary>
+    /// Verifies that a retired ID in use is reported
+    /// </summary>
+    [TestMethod]
+    public void RuleIdGapCheckReportsReusedRetiredId()
+    {
+        // Act
+        var findings = FindRuleIdGaps(["RH9001", "RH9002"], ["RH9002"]);
+
+        // Assert
+        Assert.HasCount(1, findings);
+        Assert.Contains("RH9002", findings[0]);
+    }
+
+    /// <summary>
+    /// Verifies that the requirement numbers of every prefix in the ledger start at 1 and leave no gap
+    /// </summary>
+    [TestMethod]
+    public void RequirementNumbersLeaveNoGap()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+
+        // Act
+        var findings = FindRequirementNumberGaps(repositoryRoot);
+
+        // Assert
+        Assert.IsEmpty(findings, DescribeFindings("The requirement numbers of a prefix must leave no gap", findings));
+    }
+
+    /// <summary>
+    /// Verifies that a missing requirement number is reported for its own prefix only
+    /// </summary>
+    [TestMethod]
+    public void RequirementNumberGapCheckReportsMissingNumber()
+    {
+        // Arrange
+        List<string> findings;
+
+        using (var fixture = new FixtureDirectory())
+        {
+            fixture.WriteFile($"sdd/specs/{SpecCatalog.LedgerFileName}", "FMT-X-001\nFMT-X-003\nFMT-Y-001\nFMT-Y-002\n");
+
+            // Act
+            findings = FindRequirementNumberGaps(fixture.Path);
+        }
+
+        // Assert
+        Assert.HasCount(1, findings);
+        Assert.Contains("FMT-X-002", findings[0]);
     }
 
     /// <summary>
@@ -565,6 +662,51 @@ public sealed class SpecStructureTests
                       .Where(group => group.Count() > 1)
                       .Select(group => $"{group.Key}: {string.Join(", ", group.Select(rule => rule.AnalyzerName))}")
                       .ToList();
+    }
+
+    /// <summary>
+    /// Finds every rule ID missing between the start of its range, the first two digits, and the highest ID of that range,
+    /// and every retired ID in use. An alternative rule's suffix letter is not part of the number
+    /// </summary>
+    /// <param name="ruleIds">Rule IDs in use</param>
+    /// <param name="retiredRuleIds">Rule IDs that stay a gap</param>
+    /// <returns>One message per missing or reused ID</returns>
+    private static List<string> FindRuleIdGaps(HashSet<string> ruleIds, HashSet<string> retiredRuleIds)
+    {
+        var numberedIds = ruleIds.Select(ruleId => ruleId[..6])
+                                 .ToHashSet(StringComparer.Ordinal);
+        var problems = numberedIds.GroupBy(ruleId => ruleId[..4], StringComparer.Ordinal)
+                                  .OrderBy(range => range.Key, StringComparer.Ordinal)
+                                  .SelectMany(range => Enumerable.Range(1, range.Max(ruleId => int.Parse(ruleId[4..], CultureInfo.InvariantCulture)))
+                                                                 .Select(number => $"{range.Key}{number:00}"))
+                                  .Where(ruleId => numberedIds.Contains(ruleId) == false
+                                                   && retiredRuleIds.Contains(ruleId) == false)
+                                  .Select(ruleId => $"{ruleId}: no analyzer has this ID, but its range goes on behind it")
+                                  .ToList();
+
+        problems.AddRange(retiredRuleIds.Where(numberedIds.Contains)
+                                        .Select(ruleId => $"{ruleId}: a retired ID is never reused"));
+
+        return problems;
+    }
+
+    /// <summary>
+    /// Finds every requirement number missing from the ledger between 1 and the highest number of its prefix
+    /// </summary>
+    /// <param name="repositoryRoot">Repository root containing <c>sdd/specs</c></param>
+    /// <returns>One message per missing number</returns>
+    private static List<string> FindRequirementNumberGaps(string repositoryRoot)
+    {
+        var ids = SpecCatalog.ReadLedger(Path.Combine(repositoryRoot, "sdd", "specs"))
+                             .Select(entry => entry.Id)
+                             .ToHashSet(StringComparer.Ordinal);
+
+        return ids.GroupBy(id => id[..^4], StringComparer.Ordinal)
+                  .SelectMany(prefix => Enumerable.Range(1, prefix.Max(id => int.Parse(id[^3..], CultureInfo.InvariantCulture)))
+                                                  .Select(number => $"{prefix.Key}-{number:000}"))
+                  .Where(id => ids.Contains(id) == false)
+                  .Select(id => $"{id}: missing from the ledger, but its prefix goes on behind it")
+                  .ToList();
     }
 
     /// <summary>

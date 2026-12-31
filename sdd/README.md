@@ -69,7 +69,7 @@ Start from [`templates/spec.md`](templates/spec.md), or from [`templates/analyze
 ## Requirement IDs
 
 - Format: `<PREFIX>-<NNN>`, for example `RH3202-001`, `FMT-BLANK-007`, `SHARED-ORDER-002`, `CLI-004`. Analyzer specs use the rule ID as prefix.
-- IDs are immutable and never reused once they are on `main`. New requirements take the next free number in their spec; when `main` takes that number first, the branch renumbers its own requirement.
+- IDs are immutable and never reused once they are on `main`. New requirements take the next free number in their spec; when `main` takes that number first, the branch renumbers its own requirement. Until the merge, a branch that drops one of its new requirements closes the gap.
 - The specs that divide one phase by area, such as `formatter/line-breaks.md` and its area specs, share the phase's prefix: a new requirement takes the next free number of the prefix across all of them, and a requirement keeps its ID when it moves between them.
 - Every ID ever issued is listed in [`specs/requirement-ids.txt`](specs/requirement-ids.txt), one per line, in ordinal sort order. Insert the ID of a new requirement at its sorted position in the same PR; never remove or move a line, retired IDs included.
 - A dropped requirement is retired, not deleted: it keeps its heading and ID, gets a `Status: Retired` line under the heading with the reason, and stays in its file so every link keeps resolving.
@@ -167,6 +167,7 @@ This section settles only the direction in which the formatter does more than th
 - the index lists every spec once, with its header's prefix and code owners;
 - `Uses` lists exactly the active requirements of other specs that the spec references outside its non-goals;
 - the ledger is sorted;
+- the numbers of every requirement prefix, and the rule IDs of every range (`RH51##`), start at 1 and leave no gap; the test lists the rule IDs that shipped and were retired, which are never reused;
 - a type is a code owner of at most one spec;
 - no two analyzers share a rule ID;
 - every analyzer spec is named after an existing rule, its `Category`, `Severity`, `Enabled by default`, and `Code fix` rows match the rule's descriptor and code-fix provider, and it names the rule's analyzer and code-fix providers as code owners.
