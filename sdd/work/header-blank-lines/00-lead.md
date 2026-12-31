@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author, findings of `17-spec-checker.md` (`18-spec-author.md`, commit `fa655dfb`)
-- Next step: test implementer (`19-test-implementer.md`, running, with the two rows of `18-spec-author.md`), then implementer for decision 15 (`20-implementer.md`), cleaner (`21-cleaner.md`), spec checker (`22-spec-checker.md`), auditor on the repair (`23-auditor.md`), validator (`24-validator.md`)
+- Last step finished: test implementer (`19-test-implementer.md`, tests in `57fb3e2e`): 17 formatter cases fail on decision 15, 2 RH5053 cases on decision 14
+- Next step: implementer for both (`20-implementer.md`), cleaner (`21-cleaner.md`), spec checker (`22-spec-checker.md`), auditor on the repair (`23-auditor.md`), validator (`24-validator.md`)
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
