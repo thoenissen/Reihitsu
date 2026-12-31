@@ -267,6 +267,57 @@ public class SkippedTextBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a comment on its own line above or below the skipped text gets no blank line between two file attribute lists and between
+    /// two extern alias directives, where no separating blank line is asked for either
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n) // note\n// c\n[module: System.CLSCompliant(true)]\n\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n)\n// c\n[module: System.CLSCompliant(true)]\n\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n// c\n#pragma foo\n)\n[module: System.CLSCompliant(true)]\n\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n\n#pragma foo\n)\n// c\n[module: System.CLSCompliant(true)]\n\nclass C;")]
+    [DataRow("extern alias X;\n#pragma foo\n) // note\n// c\nextern alias Y;\n\nclass C;")]
+    [DataRow("extern alias X;\n#pragma foo\n)\n// c\nextern alias Y;\n\nclass C;")]
+    [DataRow("extern alias X;\n// c\n#pragma foo\n)\nextern alias Y;\n\nclass C;")]
+    [DataRow("extern alias X;\n\n#pragma foo\n)\n// c\nextern alias Y;\n\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    public void CommentNextToSkippedTextInsideAHeaderBlockGetsNoBlankLine(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of the exception: between two using directives, a comment below the skipped text gets its blank line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    public void SpecExampleCommentBelowSkippedTextBetweenUsingDirectivesGetsTheBlankLine()
+    {
+        const string input = """
+                             using System;
+                             #pragma foo
+                             )
+                             // c
+                             using System.Text;
+
+                             class C;
+                             """;
+        const string expected = """
+                                using System;
+                                #pragma foo
+                                )
+
+                                // c
+                                using System.Text;
+
+                                class C;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the other side: without skipped text, a comment on its own line above an unknown directive gets its blank line
     /// </summary>
     [TestMethod]
