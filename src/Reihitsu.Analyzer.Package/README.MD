@@ -176,6 +176,10 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5047](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5047.md)| Comments must not be placed inside an auto-property accessor list.| ✔| ❌| ❌|
 | [RH5048](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5048.md)| Comments must not be placed before the first member access of a wrapped chain.| ✔| ❌| ❌|
 | [RH5049](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5049.md)| Comments must not be placed after a binary operator.| ✔| ❌| ❌|
+| [RH5050](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5050.md)| Extern alias directives should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5051](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5051.md)| Using directives should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5052](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5052.md)| Assembly and module attributes should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5053](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5053.md)| File-scoped namespace declarations should be followed by a blank line.| ✔| ✔| ✔|
 | [RH5101](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5101.md)| The first argument should be on the same line as the opening parenthesis.| ✔| ✔| ✔|
 | [RH5102](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5102.md)| Arguments should either all be on one line or each on its own line.| ✔| ✔| ✔|
 | [RH5103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5103.md)| Code must not contain multiple statements on one line.| ✔| ✔| ✔|

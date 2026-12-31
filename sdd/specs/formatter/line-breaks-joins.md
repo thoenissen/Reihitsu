@@ -130,6 +130,7 @@ class F : D
 
 ```csharp
 extern alias Foo;
+
 using System;
 
 namespace N;
@@ -3125,6 +3126,7 @@ class C
 
 ```csharp
 extern alias Foo;
+
 global using System;
 
 using System.Text;
