@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: auditor (`10-auditor.md`), verdict `findings`: one, `same requirement` (SHARED-HEADER-006), no repeat
-- Next step: repair round 1 of 3: test implementer (`11-test-implementer.md`), implementer (`12-implementer.md`), cleaner, spec checker, auditor on the repair, validator
+- Last step finished: test implementer, repair round 1 (`11-test-implementer.md`): 20 of the new cases fail on finding 1
+- Next step: decision 11 into SHARED-HEADER-006 (spec author, `12-spec-author.md`) and into a test (test implementer, amending `11-test-implementer.md`); then the implementer (`13-implementer.md`), cleaner, spec checker, auditor on the repair, validator
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
-- Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer
+- Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; the wording of SHARED-HEADER-006 (decision 11) to the spec author
 
 ## Maintainer answers
 
@@ -62,6 +62,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 8 | Spec author | A comment that spans lines and starts on its own line below the element, with code behind its `*/` | Reported, fix offered | Follows answer 12, whose reason is that the rule does what RH5030 does; RH5030 offers its fix here (`03-skeptic.md`, run) | Covered by answer 12; listed in the PR | `2720f78` |
 | 9 | Implementer | Scope growth: the shared type `GapSeparationPoints` also serves the gaps between members and in front of switch sections | Accepted | They use the same decision; two owners would be a copy | The output of those gaps is unchanged (`07-implementer.md`, comparison and tests) | `19fa77eb` |
 | 10 | Implementer | Code owner of `GapSeparationPoints` | `sdd/specs/formatter/blank-lines.md` | It implements FMT-BLANK-026, and a type has one owning spec | Spec ownership only | `19fa77eb` |
+| 11 | Repair 1 | Text the parser skips without any error of the compiler, such as `using System;` / `#pragma foo` / `)` / `class C;` (only the warning CS1633; `scripts/compile-fixture.sh`: compiles) | The element is reported, and the fix is offered | Answer 15 silences the rule because the compiler already reports an error; here it reports none. The first sentence of SHARED-HEADER-006 says the same, its second is imprecise | Covered by answer 15; listed in the PR | with the repair |
 
 ## Follow-up candidates
 
