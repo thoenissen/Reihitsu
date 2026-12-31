@@ -35,6 +35,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-31 (t): `send_message` available here. A reply to the process session failed: "Cannot send events to inactive session". Coordinator → active run is still untested; a run whose session went inactive after publishing cannot be told to take over `main`, so the maintainer tells it.
+
 Status 2026-12-31 (s): PR #2563 merged; `origin/main` (368f1a38) merged into `coordinator`, so `send_message` is no longer denied on it.
 
 Status 2026-12-31 (r): PR #2563 open (process). Its session's test message arrived here, so run → coordinator delivery works; the other direction is untested, `send_message` is still denied.
