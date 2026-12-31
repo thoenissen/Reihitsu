@@ -29,3 +29,4 @@ A second run removes the space in front of the closing brace. Produced with `scr
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-26 | comment-line-ends | #2496 |
+| 2026-12-31 | header-blank-lines | #2562 |
