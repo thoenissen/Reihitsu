@@ -22,6 +22,8 @@ Batch 1 (questions 1 to 4 as in `01-spec-author.md`, 5 and 6 as below): the main
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | The spec author's full draft: continue the first agent or spawn fresh? | Fresh | Context growth about 102 thousand and a cold cache | Process only | - |
+| 2 | spec author | A combinator alone above the `(` of a multi-line parenthesized pattern | Not reported, like the one above `{` | Follows maintainer answer 2, whose reason (the formatter itself writes it) gives one output. List it in the PR as an answered-pattern case: input and output | Answered pattern of answer 2 | e5083bc |
 
 ## Follow-up candidates
 
@@ -29,4 +31,5 @@ _None yet._
 
 ## State
 
-- Batch 1 answered. Next: spec author writes the full draft (change doc, spec, rule page); then the skeptic, the remaining output questions, and the rule ID from the coordinator.
+- Spec author, full draft: `02-spec-author.md`, commit e5083bc; draft number RH5309. Open output questions 1 to 4 there (batch 2, after the skeptic).
+- Next: skeptic (`03-skeptic.md`), then any amendment, batch 2, the rule ID from the coordinator, and the test implementer.
