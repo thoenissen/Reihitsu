@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2026-12-31 batch size: start at most half of the start-now set of (y) and split the overlapping runs into two batches (maintainer).
 - 2026-12-31 #2564, #2565: into 1.12.0 (maintainer: everything into the milestone). Each a run of its own; #2564 before #2254.
 - 2026-12-31 process: a session challenges and implements parallel registry runs — registry files in three categories, rule IDs reserved, `FMT-*`/`SHARED-*` numbers assigned by the coordinator over `send_message` (its removal from the deny list approved). Merged as PR #2563.
 - 2026-12-30 #1864: closed as not planned (2A).
@@ -49,6 +50,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (z): answered: at most half, overlaps split into two batches. First batch, no conditional overlap and no shared rule-ID range: #1930, #2233, #2359, #2544, #2565. Starting them in this order; `Runs in progress` shows which have started. Second batch, not approved yet, to be asked about by the next `batch`: `#1827 #1739`, #2001, #1560, `#1637 #1638`, #2026, #2564.
 
 Status 2026-12-31 (y): batch — graph re-derived, comments on #2564 and #2565. Asked: which runs of the start-now set to start (numbers 1–11 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `all`.
 
@@ -100,4 +103,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (y): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+When runs of the first batch have merged: `/coordinator batch` re-derives the start-now set and asks about the second batch. #1560 waits for #2233, `#1637 #1638` for #2359, `#1827 #1739` and #2001 for #1930, #2026 for #2544 (all at the maintainer's word on overlaps or the ID range); #2564 for #2233 (`code-fixes.md`).
