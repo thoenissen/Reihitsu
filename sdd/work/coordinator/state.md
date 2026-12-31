@@ -28,7 +28,7 @@ Runs in progress:
 - #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; draft PR #2566; waiting for the maintainer (output questions in its chat)
 - #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; draft PR #2567
 - #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; draft PR #2570
-- #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; draft PR #2568
+- #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; draft PR #2568; waiting for the maintainer (five questions in its chat)
 - #2565: session https://claude.ai/code/session_01DjPkKxXafnFQCZjVAZ6XZf, started 2026-12-31 22:31 UTC; draft PR #2569
 
 Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
