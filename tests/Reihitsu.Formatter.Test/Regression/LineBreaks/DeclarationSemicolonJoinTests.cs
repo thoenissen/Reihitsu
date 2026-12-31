@@ -110,6 +110,7 @@ public class DeclarationSemicolonJoinTests : FormatterTestsBase
     /// </summary>
     private const string SpecExampleExpected = """
                                                extern alias Foo;
+
                                                using System;
 
                                                namespace N;

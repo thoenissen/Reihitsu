@@ -34,6 +34,7 @@ public class RH5503ModuleAttributesMustFollowPlacementRulesFormatterTests : Form
                              """;
         const string fixedData = """
                                  [module: First]
+
                                  internal class Example;
 
                                  sealed class FirstAttribute : System.Attribute;
@@ -107,6 +108,7 @@ public class RH5503ModuleAttributesMustFollowPlacementRulesFormatterTests : Form
                                  using System; /* c */
 
                                  [module: CLSCompliant(true)]
+
                                  class C
                                  {
                                      int x;

@@ -1714,12 +1714,13 @@ public class SwitchingAndRestoringDirectiveBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the gap between a file attribute list and the type behind it, for which no requirement asks for a
-    /// blank line, gets none next to a directive
+    /// Verifies that the gap between a file attribute list and the type behind it gets the blank line in front of a
+    /// switching directive
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-026")]
-    public void TypeBehindAFileAttributeListGetsNoBlankLineAroundADirective()
+    [Requirement("FMT-BLANK-027")]
+    public void TypeBehindAFileAttributeListGetsBlankLineInFrontOfASwitchingDirective()
     {
         // Arrange
         const string input = """
@@ -1727,9 +1728,15 @@ public class SwitchingAndRestoringDirectiveBlankLineTests : FormatterTestsBase
                              #pragma warning disable CS0169
                              class C;
                              """;
+        const string expected = """
+                                [assembly: System.CLSCompliant(true)]
+
+                                #pragma warning disable CS0169
+                                class C;
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Other gaps

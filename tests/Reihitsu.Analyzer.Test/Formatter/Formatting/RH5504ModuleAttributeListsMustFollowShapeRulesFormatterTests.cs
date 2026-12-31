@@ -36,6 +36,7 @@ public class RH5504ModuleAttributeListsMustFollowShapeRulesFormatterTests : Form
         const string fixedData = """
                                  [module: First]
                                  [module: Second]
+
                                  internal class Example;
 
                                  sealed class FirstAttribute : System.Attribute;

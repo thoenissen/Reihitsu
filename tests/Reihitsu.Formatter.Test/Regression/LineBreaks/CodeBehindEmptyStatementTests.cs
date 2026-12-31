@@ -542,7 +542,7 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     [Requirement("FMT-BREAK-007")]
     [DataRow("using System; ; class C { int _a; }", "using System;;", DisplayName = "Using directive")]
     [DataRow("extern alias X; ; class C { int _a; }", "extern alias X;;", DisplayName = "Extern alias directive")]
-    [DataRow("[assembly: A] ; class C { int _a; }", "[assembly: A]\n;", DisplayName = "Attribute list of the file")]
+    [DataRow("[assembly: A] ; class C { int _a; }", "[assembly: A]\n\n;", DisplayName = "Attribute list of the file")]
     public void TypeBehindAnEmptyTopLevelStatementThatFollowsADirectiveStartsItsLine(string source, string linesInFront)
     {
         AssertRuleResult(source, $"{linesInFront}\n\nclass C\n{{\n    int _a;\n}}");

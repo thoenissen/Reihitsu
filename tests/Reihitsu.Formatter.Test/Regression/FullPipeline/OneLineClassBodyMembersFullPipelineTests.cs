@@ -450,6 +450,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
         const string input = "extern alias X; class A { int a; }";
         const string expected = """
                                 extern alias X;
+
                                 class A
                                 {
                                     int a;

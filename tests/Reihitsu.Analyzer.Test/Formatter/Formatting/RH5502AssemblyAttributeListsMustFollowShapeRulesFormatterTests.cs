@@ -36,6 +36,7 @@ public class RH5502AssemblyAttributeListsMustFollowShapeRulesFormatterTests : Fo
         const string fixedData = """
                                  [assembly: First]
                                  [assembly: Second]
+
                                  internal class Example;
 
                                  sealed class FirstAttribute : System.Attribute;
