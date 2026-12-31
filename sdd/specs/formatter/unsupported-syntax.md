@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-CLEAN-005, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-031, FMT-USING-005, FMT-USING-007, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
+| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-CLEAN-005, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-012, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-031, FMT-USING-005, FMT-USING-007, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -2994,6 +2994,128 @@ class C
 is left unchanged.
 
 Example — `FormatNodeInDocumentAsync` with the statement `M(2);` of the first example as target formats the statement: the comment in front of it is in the trailing trivia of the `;` of `M(1);`, outside the input. With the block of `M` as target, the input holds both, and it is returned unchanged and reported as unsupported.
+
+### FMT-UNSUP-027 — Text the parser skips is unsupported
+
+An input MUST be refused when text the parser skips stands in the leading or the trailing trivia of a token of the input. Text the parser skips is a token of the text that the parser has no use for, such as a stray `)`, and that the syntax tree therefore keeps as trivia of a token next to it. The conditions, each with both sides:
+
+- **Trivia of any token of the input**, whatever construct it belongs to: in front of the first token, between two directives, members, or statements, inside an expression, and in front of the end of the file.
+- **In the input.** The token whose trivia holds the text decides, and the parser usually gives the text to the token in front of it. A node-level input whose last token owns the text therefore holds it, and an input that starts behind the text, in a token that does not own it, does not and is not refused (FMT-UNSUP-003).
+- **Not inside a documentation comment.** What the parser cannot read there, such as the `B` of `<see cref="A B"/>`, is part of the comment and does not refuse the input.
+- **Not on the line of a directive.** The words behind a directive's own, such as the `foo )` of `#pragma foo )`, are part of the directive and do not refuse the input. The same `)` on the line below the directive does.
+- **Not in disabled text or an ordinary comment.** A stray token there is part of that text.
+- **The text decides, not an error.** Whether the compiler reports an error about the text does not matter for this requirement. An input that FMT-PIPE-005 leaves untouched for a syntax error is still not reported as unsupported (FMT-UNSUP-002), so where that requirement applies, a refused input is one in which the compiler reports no error. `FormatNode`, which checks no syntax errors (FMT-PIPE-012), refuses a node that holds such text with or without an error, and `FindUnsupportedSyntax` answers the same (FMT-UNSUP-007).
+
+The reason the formatter gives for this shape is `text the parser skips`, and its location is the span of the skipped token, the first one where several follow each other. A directive or a comment next to it is not part of the location.
+
+Why: The compiler nearly always reports an error about such text, and the formatter then leaves the file untouched. In some places, a warning about what stands directly above the text, such as the one about an unknown `#pragma`, takes the place of that error, and the file compiles. The text belongs neither to the code in front of it nor to the code behind it: nothing says on which side of it a line break or a blank line goes, code can stand on its line, and the directives and comments above it become trivia of the token in front, where no phase expects them. Refusals in single phases, each for the gaps found so far, kept missing one, and each miss gave a file that needed two passes or a using directive that left its `#if` group. The maintainer declared the shape unsupported instead. It is rare, and nobody writes it on purpose; the author removes the stray token. The check is one look at the kind of a trivia.
+
+Example — the compiler gives only a warning about the unknown `#pragma`, so this file compiles; it is returned unchanged, and the location is line 3, column 1:
+
+```csharp
+using System;
+#pragma foo
+)
+class C;
+```
+
+Example — the same between two statements, with the location line 7, column 9, and between two members of an enum, with the location line 5, column 5:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        a++;
+#pragma foo
+        )
+        return a;
+    }
+}
+```
+
+```csharp
+enum E
+{
+    A,
+#pragma foo
+    )
+    // c
+    B
+}
+```
+
+Example — in front of the first token, and in front of the end of the file with a documentation comment on the line of the text; both are refused, with the locations line 2, column 1, and line 4, column 1:
+
+```csharp
+#pragma foo
+)
+using System;
+```
+
+```csharp
+using System.Text;
+using System;
+#pragma foo
+) /// d
+```
+
+Example — the other side: a `)` behind a directive on its line, in disabled text, and in a comment, and a malformed reference in a documentation comment do not refuse the input, and
+
+```csharp
+class A;
+#pragma foo )
+class B;
+#if NEVER
+)
+#endif
+// )
+class D;
+/// <summary>
+/// <see cref="A B"/>
+/// </summary>
+class E;
+```
+
+is formatted to:
+
+```csharp
+class A;
+
+#pragma foo )
+class B;
+
+#if NEVER
+)
+#endif
+
+// )
+class D;
+
+/// <summary>
+/// <see cref="A B"/>
+/// </summary>
+class E;
+```
+
+Example — with a syntax error, the input is returned unchanged and not reported as unsupported (FMT-PIPE-005):
+
+```csharp
+using System;
+)
+class C;
+```
+
+Example — in
+
+```csharp
+class A;
+#pragma foo
+)
+class B { int _a; }
+```
+
+the text belongs to the `;` of `class A;`. `FormatNodeInDocumentAsync` with the class `A` as target returns the document unchanged and reports it as unsupported; with the class `B` as target, it formats `B`, and `FormatDocumentAsync` refuses the document.
 
 ### FMT-UNSUP-005 — Formatted output is never unsupported
 

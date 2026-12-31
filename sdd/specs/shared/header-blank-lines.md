@@ -5,7 +5,7 @@
 | ID prefix | SHARED-HEADER |
 | Status | Active |
 | Code owners | `HeaderElementGapUtilities`, `HeaderElementBlankLineAnalyzerBase`, `HeaderElementBlankLineCodeFixProviderBase` |
-| Uses | FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028, FMT-BREAK-007, FMT-BREAK-064, FMT-DOC-001, FMT-UNSUP-026, SHARED-BLANK-001, SHARED-BLANK-003, SHARED-COMMENT-001, SHARED-COMMENT-013, SHARED-DOC-004, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028, FMT-BREAK-007, FMT-BREAK-064, FMT-DOC-001, FMT-UNSUP-026, FMT-UNSUP-027, SHARED-BLANK-001, SHARED-BLANK-003, SHARED-COMMENT-001, SHARED-COMMENT-013, SHARED-DOC-004, SHARED-FIX-008, SHARED-FIX-011 |
 
 This spec covers the rules that ask for a blank line behind a part of a file's or a namespace's header: when the blank line is missing, where the diagnostic is, and what the code fix inserts. Each rule that uses this spec names its element: the last extern alias directive (RH5050), the last using directive (RH5051), the last file attribute list (RH5052), or the head of a file-scoped namespace (RH5053). The formatter's counterparts are FMT-BLANK-028, FMT-BLANK-023, FMT-BLANK-027, and FMT-BLANK-024.
 
@@ -593,11 +593,11 @@ is reported, and no code fix is offered.
 A rule that uses this spec MUST NOT report its element in either of these cases:
 
 - The compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive between it and the next element is reported.
-- The gap holds text the parser skips, as FMT-BLANK-026 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error. The gap ends at the first token of the next element that has text of its own: a token without text that the parser fills in for a missing part does not end it, so text skipped behind such a token, in front of the first token with text, stands in the gap too.
+- The gap holds text the parser skips, as FMT-UNSUP-027 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error. The gap ends at the first token of the next element that has text of its own: a token without text that the parser fills in for a missing part does not end it, so text skipped behind such a token, in front of the first token with text, stands in the gap too.
 
 A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported. For an error about something that is missing, the element it is missing from decides, not the position at which the compiler locates the error: when the next element lacks its first part, such as the name of a type, the error is inside the next element, also where the compiler locates it directly behind the `;` or the `]` of the rule's element. That error alone changes nothing; text the parser skips in the gap keeps the element from being reported, whatever the next element lacks.
 
-Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. In a gap with text the parser skips, the formatter inserts none of the blank lines of FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-027, and FMT-BLANK-028 (FMT-BLANK-026), so the rule asks for none, also in the rare file that compiles with such text. The blank lines that frame a region directive there are a matter of the region's own rules. An error elsewhere says nothing about the gap, and neither does one about a part the next element lacks: the compiler places it at the end of the code in front only because there is no text to place it at.
+Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. Text the parser skips belongs neither to the element nor to the next one, so nothing says on which side of it a blank line goes, and the code behind can stand on its line. The formatter refuses a file that holds such text (FMT-UNSUP-027), so it writes no blank line there that the rule could ask for, also in the rare file that compiles with it; the author removes the text first. Text the parser skips elsewhere in the file says nothing about the gap and changes nothing. An error elsewhere says nothing about the gap, and neither does one about a part the next element lacks: the compiler places it at the end of the code in front only because there is no text to place it at.
 
 Example — the element is not complete, or the parser fills in what is missing:
 
@@ -707,6 +707,15 @@ Example — the gap holds the same directive and no text the parser skips:
 {|RH5051:using System;|}
 #pragma foo
 class C;
+```
+
+and one in which that text stands in another gap of the file:
+
+```csharp
+{|RH5051:using System;|}
+class C;
+#pragma foo
+)
 ```
 
 Example — the error is elsewhere, and the gap holds a `#warning`, which is not an error:
