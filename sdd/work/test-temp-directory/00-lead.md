@@ -5,11 +5,11 @@
 - Intake check: none — the issue asks for a new rule, whose input no repository script runs.
 - Lane: behavior-change (a new analyzer rule needs a change doc). Runs every role: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; issue manager when there are candidates.
 - Maintainer clarifications: none. The one issue comment carries the agent footer and is agent text.
-- Numbers: one rule ID in the RH20## or RH21## range, to be requested from the coordinator (`@parent`) before the test implementer starts.
+- Numbers: RH2011, assigned by the coordinator; no other open run holds a lower ID of the range, no merge to wait for. If it ends up unused, tell the coordinator.
 
 ## Next step
 
-Rule ID requested from the coordinator (one, range RH20##), 15-minute timer running. Then one spec-author follow-up (handover 04): final rule ID, amendments of handover 03, `Status: Accepted`. Then the test implementer. Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Spec author follow-up (handover 04): the amendments of handover 03, *Internal choices* 1, 2, and 5, and decisions 3 and 4; `Status: Accepted`. Then the test implementer (handover 05). Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
@@ -29,6 +29,8 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 | 2 | spec | Continue or replace the spec author for the full draft | Fresh agent | Context growth 95 thousand with a cold cache | Internal | – |
 | 3 | skeptic | Are `Microsoft.VisualBasic.FileIO.SpecialDirectories.Temp` and the Windows Forms `Computer().FileSystem` members reported (handover 03, open question)? | Not reported, no question asked | Question 2 stated that the list is complete and that any other way to reach the directory is not reported; the maintainer chose 2A with that sentence | Decided by the answer; listed in the PR's review notes | spec amendment |
 | 4 | skeptic | Method groups without a symbol (`object o = Path.GetTempPath;`), a `dynamic` argument, and a user's own method named `nameof` | Reported, one spec example each as handover 03 recommends | They are calls and method groups of a listed method, which answer 2A reports | Decided by the answer | spec amendment |
+| 5 | skeptic | Who owns the decision which code is test code? | One owner, never a second copy; calling the existing one or a pure move into a type of its own is the implementer's choice | Handover 03, *Internal choices* 4 | Structure only | – |
+| 6 | skeptic | Accept the change doc? | Accepted, `Status` set with the amendment | Every visible output change has the maintainer's answer | Decided by the answers | spec amendment |
 
 ## Follow-up candidates
 
