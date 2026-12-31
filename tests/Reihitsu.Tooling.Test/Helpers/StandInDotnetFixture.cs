@@ -13,7 +13,9 @@ namespace Reihitsu.Tooling.Test.Helpers;
 /// The stand-in keeps what decides the streams of the real <c>dotnet</c>: a build writes its diagnostics to standard output,
 /// <c>dotnet run</c> and <c>dotnet test</c> build first unless <c>--no-build</c> is passed, and with <c>--no-build</c> an app
 /// that was not built does not start. A build that starts while another build of the same fixture runs fails, as real builds
-/// that write the same files can
+/// that write the same files can. The lane check's classifier reads its standard input to the end before it answers, so the
+/// script that pipes the changed paths into it never meets a closed pipe; no other app and no build reads its standard input,
+/// which may be open and never end
 /// </remarks>
 internal sealed class StandInDotnetFixture : IDisposable
 {
@@ -113,6 +115,8 @@ internal sealed class StandInDotnetFixture : IDisposable
 
                                             exit 1
                                         fi
+
+                                        if [[ "$app" == "lane-check.cs" ]]; then cat > /dev/null; fi
 
                                         if [[ "$wording" -eq 1 ]]; then echo "$STAND_IN_WORDING_PATH"; exit 0; fi
 
