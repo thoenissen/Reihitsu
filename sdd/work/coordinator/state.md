@@ -35,7 +35,7 @@ After-merge list:
 
 ## Status
 
-Status 2026-12-31 (u): #2543 asked for numbers; assigned RH5050–RH5053 and FMT-BLANK-027/-028 (free on `main`, no other run in progress).
+Status 2026-12-31 (u): #2543 asked for numbers; assigned RH5050–RH5053 and FMT-BLANK-027/-028 (free on `main`, no other run in progress). The answer was delivered, so messages work in both directions with an active run.
 
 Status 2026-12-31 (t): `send_message` available here. A reply to the process session failed: "Cannot send events to inactive session". Coordinator → active run is still untested; a run whose session went inactive after publishing cannot be told to take over `main`, so the maintainer tells it.
 
@@ -77,4 +77,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-`/coordinator batch` in a new session: re-derive the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files, areas, and expected `FMT-*`/`SHARED-*` prefixes against `main` and the open run #2543, PR #2562, whose numbers are in *Runs in progress*). Try the message delivery with one run before several start in parallel.
+`/coordinator batch` in a new session: re-derive the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files, areas, and expected `FMT-*`/`SHARED-*` prefixes against `main` and the open run #2543, PR #2562, whose numbers are in *Runs in progress*). The message delivery was tried with #2543, so several runs may start together.
