@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author (`35-spec-author.md`) and test implementer (`36-test-implementer.md`, tests in `406c0d1a`); 72 formatter, 19 analyzer, and 4 core cases fail
-- Next step: repair round 3 of 3: implementer (`37-implementer.md`), cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time. A block after it is resolved by narrowing (`squad/repairs.md`)
+- Last step finished: implementer, repair round 3 (`37-implementer.md`, code in `4126be3b`), verdict `tests pass`
+- Next step: repair round 3 of 3: cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time; then the issue manager for the candidate marked `issue`. A block after it is resolved by narrowing (`squad/repairs.md`)
 - Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
 - Open worklist: finding 5 (decisions 25 and 26)
 
@@ -91,6 +91,7 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). Mark: `register`.
 - The entries about the using phase over skipped text (`13-spec-author.md`, `15-implementer.md`, `21-spec-author.md`, `27-test-implementer.md`, `33-auditor.md`) are answered by decisions 25 and 26; the auditor or the lead runs their inputs again before the register is written, and one that still shows two passes is registered.
 - A conditional directive with skipped text in front of a using block, behind another header element, does not keep the block from being reordered, as on `main` (`35-spec-author.md`; the input is there). Mark: `register`.
+- An empty type loses its braces above a disabled `;` when text the parser skips stands below it, also on `main` (`37-implementer.md`, with the input). Mark: `issue`: it damages user code, since the output does not compile in the build that enables the `;`. A safety-rail defect that exists on `main` alone: a `bug`, named first under the PR's `Review notes`.
 
 ## Notes for the PR
 
