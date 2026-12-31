@@ -39,11 +39,12 @@ Requirements that hold for every slice:
 | 4 | tests | Slices A and C dropped requirement tags from split parts whose cases do not verify them | Accept, for the spec checker to confirm; a sibling part keeps each tag | `sdd/README.md`: a test tags what it verifies | Tests only | – |
 | 5 | cleaner | Cleaner and spec checker one after the other, or together | Together, the spec checker's test runs in a worktree of its own | Every slice was formatted and built clean, so the cleaner is expected to change nothing; when it changes a file, the spec checker runs again on it | Order of the run | – |
 | 6 | auditor | Validator after the auditor, or at the same time | At the same time, the auditor in a worktree of its own | The default run takes about half an hour and changes nothing; a compiled change after the audit re-runs both anyway | Order of the run | – |
+| 7 | auditor | The cleaner names three more "every kind" wordings of split parts (a method name, `OperatorOfEveryKindDirectlyInAnIndexStays`, `KeywordStartingAClauseBehindAClosingBracketGetsOneSpace`) | Left as written | The audit did not list them, and the cases themselves are visible in the rows | Tests only | – |
 
 ## Follow-up candidates
 
-_None._
+- `register` (cleanup): `AssertFormattedOutputIsNotRefused` stands in 13 precheck test classes in two variants (13-auditor.md, hint)
 
 ## State
 
-All slices, the implementer (06), and the three methods slice D missed (07) are done; the RH2010 scan row is green. Cleaner clean (08). Spec checker: three tag findings (09). Repair round 1 of 3 done (10 to 12), consistent and clean. Running: full audit (13) and validator (14). Then publish.
+All slices, the implementer (06), and the three methods slice D missed (07) are done; the RH2010 scan row is green. Cleaner clean (08). Spec checker: three tag findings (09). Repair round 1 of 3 done (10 to 12), consistent and clean. Audit of 047542b1 passed with a text cleanup (13); summaries corrected and proven text-only (14). The first validator was stopped, because the cleanup changes test files. Running: validator (15). Then publish.
