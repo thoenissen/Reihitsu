@@ -9,7 +9,7 @@
 
 ## What
 
-**Formatter.** It inserts a blank line in two gaps it left as written until now: behind the last file attribute list (`assembly:` or `module:`), and behind the last extern alias directive of a file or a namespace. The lists stay together, and so do the extern alias directives; a blank line the author wrote between two of them is kept. Next to directives, both gaps are treated like the one behind the using block. Where one of these two gaps, or one the formatter already fills — behind the using block, behind the head of a file-scoped namespace, between two members, or in front of a switch section —, holds text the parser skips, the formatter inserts neither the blank line that separates the two parts nor the one above a comment on its own line. The blank lines that frame a region directive stay.
+**Formatter.** It inserts a blank line in two gaps it left as written until now: behind the last file attribute list (`assembly:` or `module:`), and behind the last extern alias directive of a file or a namespace. The lists stay together, and so do the extern alias directives; a blank line the author wrote between two of them is kept. Next to directives, both gaps are treated like the one behind the using block. Where a gap in front of a member, a header element, or a switch section holds text the parser skips, the formatter inserts neither the blank line that separates the two parts nor the one above a comment on its own line. That covers the two new gaps, those the formatter already fills — behind the using block, behind the head of a file-scoped namespace, between two members, and in front of a switch section —, and, for the comment, those between two file attribute lists and between two extern alias directives. The gap between two using directives is not one of them and stays as it is. The blank lines that frame a region directive stay.
 
 **Analyzers.** Four new layout rules, each a warning that is enabled by default, with a code fix that supports Fix All, report a missing blank line behind a part of the header:
 
@@ -894,7 +894,7 @@ using System;
 class C;
 ```
 
-The blank line above a comment on its own line is not written in any of these gaps either, whether the comment stands above or below the skipped text:
+The blank line above a comment on its own line is not written in any of these gaps either, nor between two file attribute lists or two extern alias directives, whether the comment stands above or below the skipped text. Between two using directives, the output does not change:
 
 ```csharp
 // input, and after
@@ -1049,7 +1049,7 @@ This covers an element that is not complete — a missing `;` or `]`, an `extern
 
 ### A gap with text the parser skips is left as written
 
-The formatter inserts none of the blank lines that separate two parts of a header, two members, or two switch sections there, nor the one above a comment on its own line in such a gap, and the new rules do not report, because they ask for the blank lines the formatter writes. The refusal is stated by its cause, the skipped text in the gap, whether or not the compiler reports an error about it. The text belongs neither to the code above nor to the code below, so nothing says on which side the blank line goes, and with the code below on its line, the formatter needed two passes. The shape is rare, so it is left as written instead of being given a placement of its own (`sdd/policy.md`, *Code-fix coverage*). The comment is no exception, because a placement of its own would be reasoning about the rare shape again. The blank lines that frame a region directive stay, because they belong to the directive and not to the gap. The gaps the formatter already filled follow the same requirement, so they change with it.
+The formatter inserts none of the blank lines that separate two parts of a header, two members, or two switch sections there, nor the one above a comment on its own line in such a gap or between two file attribute lists or two extern alias directives, and the new rules do not report, because they ask for the blank lines the formatter writes. The refusal is stated by its cause, the skipped text in the gap, whether or not the compiler reports an error about it. The text belongs neither to the code above nor to the code below, so nothing says on which side the blank line goes, and with the code below on its line, the formatter needed two passes. The shape is rare, so it is left as written instead of being given a placement of its own (`sdd/policy.md`, *Code-fix coverage*). The comment is no exception, because a placement of its own would be reasoning about the rare shape again. The blank lines that frame a region directive stay, because they belong to the directive and not to the gap. The gaps the formatter already filled follow the same requirement, so they change with it. The gap between two using directives is not one of these gaps: the using rules decide its blank lines, and its output stays as it is.
 
 ### Documentation behind the element, with a blank line anywhere in the gap, is reported by RH8303 only
 
