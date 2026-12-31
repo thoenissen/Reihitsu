@@ -12,14 +12,14 @@
 
 ## State
 
-- Last step finished: claim and intake check
-- Next step: spec author
+- Last step finished: spec author, `shape question` (`01-spec-author.md`)
+- Next step: wait for the maintainer's answers to output questions 1 to 9 of `01-spec-author.md` (first batch, asked in the chat with the same numbers and labels); then the spec author writes the full draft
 - Audited SHA: none
 - Open worklist: none
 
 ## Maintainer answers
 
-None yet. The issue's three output questions are open; the issue text's recommendations are not answers.
+None yet. Output questions 1 to 9 are asked and open (1, 3, and 4 are the issue's own; 5 also covers escalation 5, the new rules); the issue text's recommendations are not answers.
 
 ## Decisions taken
 
