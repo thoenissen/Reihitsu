@@ -52,7 +52,7 @@ class C
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap, except for the space a comment lacks (FMT-SPACE-046), which the token next to the comment decides, not the pair. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007, and FMT-SPACE-045 for the gap behind a comment that follows an opening bracket or a `->`), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap, except for the space a comment lacks (FMT-SPACE-046), which the token next to the comment decides, not the pair. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007, and FMT-SPACE-045 for the gap behind a comment that follows an opening bracket or a `->`), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), an opening brace (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -416,7 +416,7 @@ class C
 
 The formatter MUST put exactly one space before an opening or closing brace that does not belong to an interpolation, and on both sides of the colon of a base list, of a constructor initializer, or of a type-parameter constraint clause (`where T : class`). Braces of an interpolation MUST NOT get this space.
 
-Why: A brace or a declaration colon separates two parts of a construct; gluing them hides the boundary. The colon of a constraint clause separates a type parameter from its constraints as a base-list colon separates a type from its base types, so it is spaced the same way, also where a join wrote it without a space (FMT-BREAK-031, FMT-BREAK-037). Interpolation braces are part of the string's text layout and keep the author's spacing (FMT-SPACE-002). The space after an opening brace is not decided by this rule; behind the `{` of an initializer or a property pattern it is FMT-SPACE-037's.
+Why: A brace or a declaration colon separates two parts of a construct; gluing them hides the boundary. The colon of a constraint clause separates a type parameter from its constraints as a base-list colon separates a type from its base types, so it is spaced the same way, also where a join wrote it without a space (FMT-BREAK-031, FMT-BREAK-037). Interpolation braces are part of the string's text layout and keep the author's spacing (FMT-SPACE-002). The space after an opening brace is not decided by this rule; it is FMT-SPACE-037's, and behind the `{` of an accessor list FMT-SPACE-022's.
 
 Example:
 
@@ -1390,7 +1390,7 @@ class C : I
 
 The formatter MUST put exactly one space behind the `{` of a property, indexer, or event accessor list and between two accessors of such a list when the next token is on the same line. FMT-SPACE-009 decides the space in front of the list's `}`. The braces of an initializer, an anonymous object, or a property pattern are not an accessor list.
 
-Why: `{ get; set; }` is the one-line form of an auto-property (FMT-BREAK-024); `{get;set;}` hides where an accessor starts. The space behind the `{` of an initializer is FMT-SPACE-037's.
+Why: `{ get; set; }` is the one-line form of an auto-property (FMT-BREAK-024); `{get;set;}` hides where an accessor starts. The space behind any other `{` but an interpolation's is FMT-SPACE-037's.
 
 Example:
 
@@ -2748,15 +2748,16 @@ class C
 }
 ```
 
-### FMT-SPACE-037 — One space behind the opening brace of an initializer or a property pattern
+### FMT-SPACE-037 — One space behind an opening brace
 
-The formatter MUST put exactly one space between the `{` of an initializer or of a property pattern and the token behind it when that token is on the same line. The conditions, each with both sides:
+The formatter MUST put exactly one space between an opening brace and the token behind it when that token is on the same line. The conditions, each with both sides:
 
-- **An initializer or a property pattern.** An initializer is the brace-delimited list of an array creation, an implicitly typed array creation, a `stackalloc` creation, an array variable's value written as braces alone (`int[] a = {1, 2};`), an element of a collection initializer (`{1, 2}` in a dictionary initializer), an object or collection initializer, and the initializer of a `with` expression. A property pattern is the brace-delimited list of subpatterns behind a type or alone (`o is string {Length: 1}`, `o is {Length: 1}`), with or without a designation behind it. The `{` of an accessor list is FMT-SPACE-022's, and the braces of an interpolation are neither and keep the author's spacing, collapsed (FMT-SPACE-002, FMT-SPACE-009).
-- **The `{` side.** FMT-SPACE-009 already puts one space in front of the `}`, so with this rule a one-line initializer or property pattern is spaced on both sides: `{1, 2}` becomes `{ 1, 2 }`, and `{1, 2 }` too. An empty pair keeps the one space FMT-SPACE-009 writes in front of its `}`, which decides before this rule (`{}` becomes `{ }`).
-- **On the same line.** A gap with a line break is not this phase's (FMT-SPACE-001): the elements of a multi-line initializer and the subpatterns of a multi-line property pattern start their own lines, which the line-break and indentation phases place.
+- **Every opening brace but two kinds.** The rule holds whatever construct the brace opens: an initializer (`{1, 2}`), a property pattern (`o is {Length: 1}`), an anonymous object, a switch expression, a `switch` statement, or a block. The `{` of an accessor list is FMT-SPACE-022's, which writes the same space. The `{` of an interpolation is part of the string's layout and keeps the author's spacing, collapsed (FMT-SPACE-002, FMT-SPACE-009).
+- **Unless an earlier rule decides the token behind it.** In front of a `;`, no space is written (FMT-SPACE-004), so `{ ; }` becomes `{; }`. An empty pair keeps the one space FMT-SPACE-009 writes in front of its `}` (`{}` becomes `{ }`).
+- **The `{` side.** FMT-SPACE-009 already puts one space in front of the `}`, so with this rule a pair of braces on one line is spaced on both sides: `{1, 2}` becomes `{ 1, 2 }`, and `{1, 2 }` too.
+- **On the same line.** A gap with a line break is not this phase's (FMT-SPACE-001): the elements of a multi-line initializer and the statements of a block start their own lines, which the line-break and indentation phases place. The code behind the `{` of a block, an anonymous object, a switch expression, or a `switch` statement stays on the brace's line where no line break may be written, inside an interpolation of a non-verbatim interpolated string before C# 11 (FMT-BREAK-044). There the space is also written behind a brace the formatter inserts itself, such as that of an `if` body (FMT-STRUCT-001).
 
-Why: FMT-SPACE-009 spaced only the closing side, so `new int[] {1, 2}` became `new int[] {1, 2 }`, an initializer spaced on one side only. The maintainer chose `{ 1, 2 }`, the form a one-line accessor list already has (`{ get; set; }`, FMT-SPACE-022). A property pattern lists its subpatterns in braces as an object initializer lists its assignments, and the maintainer chose to space it alike: `o is string { Length: 1 }`.
+Why: FMT-SPACE-009 spaced only the closing side, so `new int[] {1, 2}` became `new int[] {1, 2 }`, spaced on one side only. The maintainer chose `{ 1, 2 }`, the form a one-line accessor list already has (`{ get; set; }`, FMT-SPACE-022), first for initializers and property patterns, and then for every brace but an interpolation's: otherwise the formatter would keep, and even write, `{i++; }` in a one-line interpolation, which RH6009 reports.
 
 Example:
 
@@ -2812,6 +2813,56 @@ class C
         var p = o is P { X: 1 };
         var q = t is { X: 1 } r;
         var s = new int[] { };
+    }
+}
+```
+
+Example — blocks, an anonymous object, and a switch expression that stay on one line, under C# 10:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    void M(int i)
+    {
+        var a = $"{N(() => { if (i > 0) i++; })}";
+        var b = $"{new {X = 1 }.X}";
+        var c = $"{i switch {1 => 2, _ => 3 }}";
+        var d = $"{N(delegate {i++; })}";
+        var e = $"{N(() => { ; })}";
+        var f = $"{N(() => {})}";
+        var g = $"{i}";
+        var h = $"{ i}";
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    void M(int i)
+    {
+        var a = $"{N(() => { if (i > 0) { i++; } })}";
+        var b = $"{new { X = 1 }.X}";
+        var c = $"{i switch { 1 => 2, _ => 3 }}";
+        var d = $"{N(delegate { i++; })}";
+        var e = $"{N(() => {; })}";
+        var f = $"{N(() => { })}";
+        var g = $"{i}";
+        var h = $"{ i}";
     }
 }
 ```

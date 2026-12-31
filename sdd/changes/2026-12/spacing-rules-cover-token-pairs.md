@@ -2,31 +2,34 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH6001-001, RH6001-002, RH6006-002, RH6006-003, RH6007-002, RH6007-003, RH6009-003, RH6009-004, RH6016-001 (changed); RH6006-004, RH6006-005, RH6006-006, RH6007-004, RH6007-005, RH6009-005, RH6009-006 (new); RH6026-001 to RH6026-004 and RH6027-001 to RH6027-004 (new rules); wording or examples only: RH6001-004, RH6009-001, RH6009-002, RH6016-002, RH6016-004 |
+| Affected requirements | RH6001-001, RH6001-002, RH6006-002, RH6006-003, RH6007-002, RH6007-003, RH6009-003, RH6009-004, RH6016-001, FMT-SPACE-037 (changed); RH6006-004, RH6006-005, RH6006-006, RH6007-004, RH6007-005, RH6009-005, RH6009-006 (new); RH6026-001 to RH6026-004 and RH6027-001 to RH6027-004 (new rules); wording or examples only: RH6001-004, RH6009-001, RH6009-002, RH6016-002, RH6016-004, FMT-BREAK-044, FMT-SPACE-002, FMT-SPACE-009, FMT-SPACE-022 |
 | Depends on | [Spacing for token pairs no rule decided](token-pair-spacing.md), [Spacing rules do not report a gap that touches a comment](spacing-next-to-comments.md) |
 
 ## What
 
-- **RH6006 "Opening parenthesis must be spaced correctly"** also reports whitespace in front of a `(` that belongs to what stands in front of it: an argument list, a parameter list except a lambda's, and the parenthesis of `typeof`, `default`, `sizeof`, `checked`, and `unchecked`.
+- **RH6006 "Opening parenthesis must be spaced correctly"** also reports whitespace in front of a `(` that belongs to what stands in front of it: an argument list, a parameter list except a lambda's, the `new()` constraint, and the parenthesis of `typeof`, `default`, `sizeof`, `checked`, and `unchecked`.
 - **RH6007 "Opening square brackets must be spaced correctly"** also reports whitespace in front of the `[` of an element access, an array type or size, an indexer's parameters, a fixed-size buffer's size, and a function pointer's calling conventions.
 - **RH6001 "Keywords must be spaced correctly"** also reports a `when` directly followed by a `(`.
-- **RH6009 "Opening braces must be spaced correctly"** also reports a missing space behind a `{`, except behind an interpolation's.
+- **RH6009 "Opening braces must be spaced correctly"** also reports a missing space behind a `{`, except behind an interpolation's and in front of a `;`.
 - **RH6016 "Member access symbols must be spaced correctly"** also reports a `::` with whitespace on either side.
-- **A new rule, RH6026 "Keywords must be preceded by a space"**, reports the `switch` of a switch expression, the `with` of a `with` expression, and a `when` without exactly one space in front of it.
+- **A new rule, RH6026 "Keywords must be preceded by exactly one space"**, reports the `switch` of a switch expression, the `with` of a `with` expression, and a `when` without exactly one space in front of it.
 - **A new rule, RH6027 "Range operators must be spaced correctly"**, reports a range's `..` with whitespace between it and a bound.
+- **The formatter** writes one space behind every `{` but an interpolation's, no longer only behind that of an accessor list, an initializer, or a property pattern. This changes its output only inside an interpolation of a non-verbatim string before C# 11, the one place where another brace keeps the code behind it on its line.
 - **Every new diagnostic has a code fix with Fix All**, which changes nothing but the reported gap.
 
-Not changed: the formatter, the command-line tool, and the Playground; a gap with a line break or with a comment next to the token, which no spacing rule reports; and the message and the title of every existing rule and code fix.
+Not changed: the options, exit codes, and messages of the command-line tool, and the Playground page, beyond the formatter output they pass on; a gap with a line break or with a comment next to the token, which no spacing rule reports; and the message and the title of every existing rule and code fix.
 
 ## Why
 
 The formatter writes a decided gap for each of these pairs, but no rule reported a wrong one, so a project that runs only the analyzers saw no diagnostic and no fix. Several rules also checked one side of their token only: `{1, 2}` was reported at its `}` and not at its `{`, and `M ( a)` behind its `(` and not in front of it.
 
+The formatter itself left one of these gaps undecided: behind the `{` of a block, an anonymous object, or a switch expression that has to stay on one line, it kept `{X = 1 }`, and wrote `{i++; }` where it added the braces. RH6009 now reports that, so formatting would have created a diagnostic.
+
 ## Visible output changes
 
-In each entry, the first block is the input, and the marks in it are the diagnostics reported after the change; before it, none of them is reported and no fix is offered. The second block is what the code fixes write.
+In each entry about a rule, the first block is the input, and the marks in it are the diagnostics reported after the change; before it, none of them is reported and no fix is offered. The second block is what the code fixes write.
 
 ### RH6006 — whitespace in front of an argument list, a parameter list, and a keyword's own parenthesis
 
@@ -62,6 +65,11 @@ class D : B
         var x = 2 * (a + 1);
         var p = o is ValueTuple<int, int> (1, 2);
 
+        Action<int> q = delegate{|RH6006: |}(int y)
+                        {
+                        };
+        Func<int, int> f = static (y) => y;
+
         void L{|RH6006: |}(int y)
         {
         }
@@ -73,6 +81,20 @@ class D : B
 class C
 {
 }
+
+class G<T>
+    where T : new{|RH6006: |}()
+{
+}
+
+static class E
+{
+    extension{|RH6006: |}(string s)
+    {
+    }
+}
+
+union U{|RH6006: |}(int, string);
 ```
 
 ```csharp
@@ -107,6 +129,11 @@ class D : B
         var x = 2 * (a + 1);
         var p = o is ValueTuple<int, int> (1, 2);
 
+        Action<int> q = delegate(int y)
+                        {
+                        };
+        Func<int, int> f = static (y) => y;
+
         void L(int y)
         {
         }
@@ -118,6 +145,20 @@ class D : B
 class C
 {
 }
+
+class G<T>
+    where T : new()
+{
+}
+
+static class E
+{
+    extension(string s)
+    {
+    }
+}
+
+union U(int, string);
 ```
 
 ### RH6007 — whitespace in front of an opening square bracket
@@ -245,6 +286,7 @@ class C
         var e = new C {|RH6009:{|}X = 1 };
         var f = new {|RH6009:{|}X = 1 };
         Func<int> g = () => {|RH6009:{|}return 1; };
+        Action i = () => {; };
         var h = $"{a}";
     }
 }
@@ -267,12 +309,13 @@ class C
         var e = new C { X = 1 };
         var f = new { X = 1 };
         Func<int> g = () => { return 1; };
+        Action i = () => {; };
         var h = $"{a}";
     }
 }
 ```
 
-In `c`, the second brace was reported before as well, because the first one stands directly in front of it; the first is new.
+In `c`, the second brace was reported before as well, because the first one stands directly in front of it; the first is new. The `{` in front of the `;` of `i` is not reported, because RH6003 allows no space there.
 
 ### RH6016 — whitespace next to `::`
 
@@ -314,8 +357,14 @@ class C
         var b = s[1 {|RH6027:..|}];
         var c = s[{|RH6027:..|} ^1];
         Range d = ..5;
+        Range e = N(1.. );
         List<int> f = [..items];
         var g = arr is [1, ..var rest];
+    }
+
+    static Range N(Range r)
+    {
+        return r;
     }
 }
 ```
@@ -332,17 +381,207 @@ class C
         var b = s[1..];
         var c = s[..^1];
         Range d = ..5;
+        Range e = N(1.. );
         List<int> f = [..items];
         var g = arr is [1, ..var rest];
     }
+
+    static Range N(Range r)
+    {
+        return r;
+    }
 }
 ```
+
+A side without a bound keeps the diagnostics of the token there, unchanged from before, and gets none from RH6027:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Range r)
+    {
+        return 1;
+    }
+
+    void M(int[] a, bool b)
+    {
+        var c = a[{|RH6007: |}..2];
+        var d = a[1..{|RH6008: |}];
+        var e = N({|RH6006: |}..2);
+        var f = N(1.. );
+        var g = (1.. {|RH6002:,|} 2);
+        var h = b ? 1.. : ..2;
+        var i = a[{|RH6007: |}{|RH6027:..|} 2];
+    }
+}
+```
+
+Of these, only the RH6027 of `i` is new. The fixes of all the rules together write:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Range r)
+    {
+        return 1;
+    }
+
+    void M(int[] a, bool b)
+    {
+        var c = a[..2];
+        var d = a[1..];
+        var e = N(..2);
+        var f = N(1.. );
+        var g = (1.., 2);
+        var h = b ? 1.. : ..2;
+        var i = a[..2];
+    }
+}
+```
+
+### Formatter — the space behind an opening brace in a one-line interpolation before C# 11
+
+Compiled as C# 10:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    void M(int i)
+    {
+        var a = $"{N(() => { if (i > 0) i++; })}";
+        var b = $"{new {X = 1 }.X}";
+        var c = $"{i switch {1 => 2, _ => 3 }}";
+        var d = $"{N(delegate {i++; })}";
+        var e = $"{N(() => { ; })}";
+        var f = $"{i}";
+    }
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    void M(int i)
+    {
+        var a = $"{N(() => { if (i > 0) {i++; } })}";
+        var b = $"{new {X = 1 }.X}";
+        var c = $"{i switch {1 => 2, _ => 3 }}";
+        var d = $"{N(delegate {i++; })}";
+        var e = $"{N(() => {; })}";
+        var f = $"{i}";
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    void M(int i)
+    {
+        var a = $"{N(() => { if (i > 0) { i++; } })}";
+        var b = $"{new { X = 1 }.X}";
+        var c = $"{i switch { 1 => 2, _ => 3 }}";
+        var d = $"{N(delegate { i++; })}";
+        var e = $"{N(() => {; })}";
+        var f = $"{i}";
+    }
+}
+```
+
+Compiled as C# 11 or later, the formatter breaks `a` to `e` over several lines, as before.
+
+### Code fixes that format such an interpolation
+
+A code fix that formats the node it changes writes the same space when that node holds such an interpolation. Found by running the fixes on code of this kind, compiled as C# 10: RH2001, RH3202, RH3203, RH3205 to RH3210, RH5111, RH5112, RH5201, RH5205, RH5206, RH5207, RH5301, RH5302, RH5401, RH5408, RH5419, and RH7101. For RH3202:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    string M(int i) => $"{N(() => {i++; })}";
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    string M(int i)
+    {
+        return $"{N(() => {i++; })}";
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Action f)
+    {
+        return 1;
+    }
+
+    string M(int i)
+    {
+        return $"{N(() => { i++; })}";
+    }
+}
+```
+
+The fixes of the other rules named change their result in the same way: `{i++; }` in it becomes `{ i++; }`.
 
 ### The texts of the new rules and the rule pages
 
 | Rule | Title and message | Code-fix title |
 |---|---|---|
-| RH6026 | Keywords must be preceded by a space | Fix space in front of keyword |
+| RH6026 | Keywords must be preceded by exactly one space | Fix space in front of keyword |
 | RH6027 | Range operators must be spaced correctly | Fix range operator spacing |
 
 Both rules get a page of their own. The pages of RH6001, RH6006, RH6007, RH6009, and RH6016 describe what their rule now reports, with one more case in the examples of the last four.
@@ -351,7 +590,7 @@ Both rules get a page of their own. The pages of RH6001, RH6006, RH6007, RH6009,
 
 ### The decided outputs
 
-The maintainer decided each output in the run's first question batch, choosing the recommended option each time:
+The maintainer decided each output in two question batches, choosing the recommended option each time. The first batch:
 
 - RH6006 and RH6007 report both sides of their bracket, declarations, types, and attributes included, instead of a new rule for the front side or a report on calls and element accesses only. `void N ()` is as wrong as `N ()`, and one rule for both sides also matches the comma and the member-access dot.
 - The space behind `typeof`, `default`, `sizeof`, `checked`, and `unchecked` is RH6006's, not RH6001's, which is about a missing space. The five keywords are a complete list.
@@ -361,19 +600,26 @@ The maintainer decided each output in the run's first question batch, choosing t
 - A range's `..` gets a rule of its own; the `..` of a spread element and of a slice pattern is not reported.
 - RH6009 reports every `{` except an interpolation's, not only those of an initializer and a property pattern.
 
+The second batch:
+
+- RH6006 also reports the parentheses of a local function, an anonymous method, an extension block, and a union, and the `new()` constraint: each belongs to the name or keyword in front of it as a method's does. With the first batch, the list is complete.
+- RH6027 reports only a side of a range that has a bound. A space on the other side belongs to the bracket or the comma there, whose own rule reports it.
+- RH6009 does not report a `{` directly followed by a `;`, and RH6003 stays as it is. No other token but the `}` raises the question.
+- The formatter writes the space behind every `{` except an interpolation's, also inside a one-line interpolation before C# 11, and RH6009 reports a brace without it. Otherwise running the formatter would create a diagnostic.
+- The title and message of RH6026 say "exactly one space", as RH6005's do; "a space" would tell the user of `i  switch` nothing.
+
 ### Cases that follow these answers
 
-- **A local function's parameter list** is reported like a method's: it is written the same, and the reason of the answer, that `void N ()` is as wrong as `N ()`, holds for it word for word.
-- **The side of a range's `..` without a bound** is not RH6027's. The answer's reason is that a range joins two bounds into one value; on a side without one there is nothing to join, and the space there is needed (`= ..5`, `b ? 1.. : ..2`, `r.End.. switch`) or reported already (`[ ..2]` by RH6007, `[1.. ]` by RH6008).
 - **A side with a dot** (`a[1 .. .5]`) is not reported, because three dots in a row do not parse; the formatter keeps that gap for the same reason.
+- **A documentation comment behind the brace** in such an interpolation (`{ /** d */   i++; }`): the formatter now decides the pair of the brace and the token behind it, so the gap behind the comment becomes one space, as FMT-BREAK-044 states for a decided pair. Before, it stayed as written.
 
 ### Two opening braces next to each other share one gap
 
 In `{{1, 2 }`, the outer brace misses the space behind it and the inner one the space in front of it. Both are reported, as the `?` and the `.` of `s ? .Length` are, because each brace is judged on its own. The gap needs one space, so the fixes of both diagnostics together write one.
 
-### RH6009 can report formatted code inside a one-line interpolation before C# 11
+### One requirement for the space behind a brace
 
-There, the formatter cannot break a block, an anonymous object, or a switch expression over several lines, and it decides the space behind such a brace only for an accessor list, an initializer, and a property pattern. `$"{new {X = 1 }.X}"` stays as written and is now reported; the fix corrects it, and the formatter keeps the corrected form. The maintainer asked for every brace, and RH6009 already reports a `{` directly behind the `(` of a pattern, which the formatter keeps too.
+FMT-SPACE-037 is widened from two kinds of braces to every opening brace instead of getting a neighbour for the rest: it is one decision with one reason. The `{` of an accessor list stays FMT-SPACE-022's, which also decides the gap between two accessors.
 
 ### The other side of a brace is decided on its own
 
@@ -385,5 +631,8 @@ RH6009 now checks two sides, so a comment on one side no longer silences the oth
 - **RH6001 for the gap in front of `switch`, `with`, and `when`** — rejected by the maintainer: that gap stands on the other side of the keyword.
 - **Report only a missing space in front of `switch`, `with`, and `when`** — rejected by the maintainer: the formatter and the other rules ask for exactly one.
 - **RH6027 for every `..`, with one space behind a spread's and a slice's** — rejected by the maintainer: they share only the symbol with a range and have the opposite spacing.
+- **RH6027 for a side without a bound as well** — rejected by the maintainer: `a[ ..2]` would get two diagnostics for one space.
+- **RH6009 for `{; }`, with RH6003 no longer reporting `{ ; }`** — rejected by the maintainer: a `;` takes no space in front of it anywhere else on a line except behind a label.
+- **Leave the formatter as it is and let RH6009 report its output, or exempt such an interpolation from RH6009** — rejected by the maintainer: running the formatter would create the diagnostic, or the rule would need the language version and the position in the string.
 - **Report the pairs without a fix** — rejected: each fix changes the whitespace of one gap, so it can be delivered for every reported case.
 - **Withhold the RH6009 fix where two opening braces share a gap** — rejected: `{{1, 2 }, {3, 4 } }` is a usual way to write a rectangular array.
