@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: auditor on repair round 3 (`40-auditor.md`), verdict `findings`: 6, which repeats the class of finding 3; findings 1, 2, 4, and 5 are closed. Validator: `41-validator.md` with decision 28
-- Next step: STOP, escalation 10 is asked as question 21: declare text the parser skips without a compiler error unsupported in the formatter, in this run (A, recommended), in a change of its own (B), or not (C). Under B and C the run refuses the class locally (decision 29). In every case decision 30 joins the run. The work after the answer refuses a class (`squad/findings.md`, *Architecture findings*) and is no fourth repair round: spec author, test implementer, implementer, cleaner, spec checker, auditor on the change, validator; A needs a new FMT-UNSUP number from the coordinator first
+- Last step finished: the maintainer answered question 21 (escalation 10) with A
+- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: spec author (`42-spec-author.md`, running), test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish. One FMT-UNSUP number is asked from the coordinator (draft: FMT-UNSUP-027), with a 15-minute timer; without an answer, escalation 11
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
-- Open worklist: finding 6, and follow-up candidate 1 of `40-auditor.md` (decision 30)
+- Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
 ## Maintainer answers
 
@@ -47,6 +47,8 @@ Output questions 10 to 13 (`02-spec-author.md`; 11 with inputs 4 and 5 of `03-sk
 20. (`04-spec-author.md`) Documentation of the next declaration on the element's line, with a blank line lower in the gap: A, the new rule does not report it.
 
 After answer 20 the maintainer reviewed all points again with examples, answers 1 to 20 and the cases of decisions 6 to 8, and confirmed all of them without a correction.
+
+21. Escalation 10, asked after the fourth audit: text the parser skips although the compiler reports no error is declared unsupported in the formatter, in this run (A, as recommended). The formatter returns such a file unchanged; the CLI reports it as other unsupported syntax, with the reason `text the parser skips` and exit code 2; every code fix whose formatted node holds such text is no longer offered there; the fixes of RH7201 to RH7207 are not offered for a using block that holds it. RH5050 to RH5053 stay silent next to such text. Files with a syntax error are skipped as before, and text the parser skips inside a documentation comment is not meant.
 
 ## Decisions taken
 
@@ -82,6 +84,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 28 | Validation | The failing case of `Reihitsu.Tooling.Test` | Not the run's: neither `scripts/`, `src/Reihitsu.Tooling`, nor the test differs from `main`, and the case passes on a second run; a follow-up | An intermittent failure that exists on `main` | No visible surface of the run | – |
 | 29 | Audit 4 | Finding 6, architecture finding: the refusal of decisions 13 and 15 lists the elements behind the gap, and the end of the file is missing from the list | Refused by its cause unless the maintainer chooses 21A: skipped text in a gap alone decides, in every gap, and the list goes | The second finding of the class; narrowing back to `main` would bring back finding 5 | Leaving a rare input class as written; named in the PR | after the answer |
 | 30 | Audit 4 | The fixes of RH7201 to RH7207 can write code that does not compile where a using block holds skipped text without a directive next to it (`40-auditor.md`, candidate 1), also on `main` | Adjacent fix in this run: skipped text in the block withholds them, instead of a directive in trailing trivia | The same guard this run changes, a few lines, with a test | Withholding a fix for a rare class; named in the PR | after the answer |
+| 31 | Answer 21 | What of the run's earlier handling of skipped text stays | Every special case for it that the formatter runs goes, unless a node-level input that holds only part of the shape still needs it (FMT-UNSUP-003): the refusals of decisions 13, 15, and 26 in the blank-line phase, and the exception of decision 22 in SHARED-DIAG-010, since a refused shape is not one the formatter keeps. What stays: the silence of RH5050 to RH5053 (SHARED-HEADER-006) and the guard of the using fixes and of RH7207's layout check (decisions 25, 27, and 30) | `sdd/policy.md`, *Special cases do not grow the source*: a declaration deletes every special case it makes unnecessary | Decided by answer 21 | with the change |
 
 ## Follow-up candidates
 
@@ -96,6 +99,8 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - A conditional directive with skipped text in front of a using block, behind another header element, does not keep the block from being reordered, as on `main` (`35-spec-author.md`; the input is there). Mark: `register`.
 - An empty type loses its braces above a disabled `;` when text the parser skips stands below it, also on `main` (`37-implementer.md`, with the input). Mark: `issue`: it damages user code, since the output does not compile in the build that enables the `;`. A safety-rail defect that exists on `main` alone: a `bug`, named first under the PR's `Review notes`.
 - `ScriptConcurrentBuildTests.ScriptsStartedAtOnceSucceed` fails now and then for `lane-check.sh` (`41-validator.md`): line 125 pipes the changed paths with `printf` into the checker under `set -o pipefail`; when the reading process ends without having read them, `printf` can fail with `Broken pipe`, and the script exits with 2 although the checker succeeded. The files are the same on `main`. Mark: `issue` (tooling, not filtered).
+
+Answer 21 decides the formatter's part of every entry above about skipped text; what still holds once the change is built, such as RH5020 above skipped text, is run again before the register is written.
 
 ## Notes for the PR
 
