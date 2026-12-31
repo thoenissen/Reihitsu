@@ -28,11 +28,11 @@ A rule that uses this spec MUST NOT report its element when no blank line (SHARE
 
 So there is one place in a gap without a preprocessor directive or disabled text: directly below the element's line, above the first comment that stands on its own line and otherwise above the next element. A blank line elsewhere in the gap, such as one below a comment that stands directly below the element, is not at such a place. A blank line that only a region directive needs — below it, or above it where a comment, a switching directive, or another region directive stands directly above it — is none of these places, so its absence MUST NOT make the rule report.
 
-When documentation of the next element starts on the element's line (SHARED-COMMENT-001, SHARED-DOC-004), the rule MUST report the element when the gap holds no blank line at all.
+When documentation of the next element starts on the element's line (SHARED-COMMENT-001, SHARED-DOC-004), the rule MUST report the element when the gap holds no blank line (SHARED-BLANK-001) at all, and MUST NOT report it when the gap holds one, wherever in the gap that blank line stands: directly below the element's line, or lower, below a directive, a comment, or a region directive.
 
-A comment behind the element on its line MUST NOT silence the rule, and neither MUST a comment, a documentation comment, or a region directive directly below that line, whether or not another rule reports it. The rule MUST NOT report its element when nothing but the end of the file or a closing brace follows it. SHARED-HEADER-002 and SHARED-HEADER-006 name the elements the rule does not report although the blank line is missing.
+Any other comment behind the element on its line MUST NOT silence the rule, and neither MUST a comment, a documentation comment, or a region directive directly below that line, whether or not another rule reports it. The rule MUST NOT report its element when nothing but the end of the file or a closing brace follows it. SHARED-HEADER-002 and SHARED-HEADER-006 name the elements the rule does not report although the blank line is missing.
 
-Why: Each part of a header is about something else than the code behind it, and the maintainer decided that a blank line shows where one ends and the next begins. The rules ask for blank lines the formatter writes behind these elements, so formatted code is never reported, and a directive in the gap, which is common in a header, changes nothing about that. A comment or a region directive below the element, or below a conditional group or a restoring directive that stays with the element, can be reported by a rule of its own for the same missing blank line; a verdict that depended on that rule would change when a project turns it off. The rule asks only for the blank line behind the element: a blank line that the region directive alone needs belongs to the region, which has rules of its own. Documentation of the next element behind the element is in the wrong place, which RH8303 reports for a `///` comment; where the blank line stands below it, nothing else is wrong.
+Why: Each part of a header is about something else than the code behind it, and the maintainer decided that a blank line shows where one ends and the next begins. The rules ask for blank lines the formatter writes behind these elements, so formatted code is never reported, and a directive in the gap, which is common in a header, changes nothing about that. A comment or a region directive below the element, or below a conditional group or a restoring directive that stays with the element, can be reported by a rule of its own for the same missing blank line; a verdict that depended on that rule would change when a project turns it off. The rule asks only for the blank line behind the element: a blank line that the region directive alone needs belongs to the region, which has rules of its own. Documentation of the next element behind the element is in the wrong place, which RH8303 reports for a `///` comment. Once the comment is moved to a line of its own below a blank line, the blank line behind the element is there, so where the gap holds a blank line already, the place of the comment is the only thing wrong. The maintainer decided this for a blank line anywhere in the gap, although the same gap without the documentation is reported when the blank line stands lower.
 
 Example — RH5051, for the last using directive, with and without comments:
 
@@ -158,6 +158,19 @@ class C;
 #endregion // R
 ```
 
+Example — a blank line higher in the gap does not stand in for the one above the region directive:
+
+```csharp
+{|RH5051:using System;|}
+
+#pragma warning restore CS0105
+#region R
+
+class C;
+
+#endregion // R
+```
+
 Example — behind the head of a file-scoped namespace, the conditional group belongs to the code behind it, so the blank line behind the head is there:
 
 ```csharp
@@ -234,7 +247,7 @@ class C;
 
 is not reported.
 
-Example — documentation of the next element on the element's line, without and with a blank line below it:
+Example — documentation of the next element on the element's line, without a blank line in the gap, with one directly below that line, and with one lower in the gap:
 
 ```csharp
 {|RH5051:using System;|} /// <summary>C</summary>
@@ -254,7 +267,30 @@ using System; /// <summary>C</summary>
 class C;
 ```
 
-The last two are not reported.
+```csharp
+using System; /// <summary>C</summary>
+#pragma warning disable CS0169
+
+class C;
+```
+
+```csharp
+using System; /// <summary>C</summary>
+// note
+
+class C;
+```
+
+```csharp
+using System; /// <summary>C</summary>
+#region R
+
+class C;
+
+#endregion // R
+```
+
+Only the first one is reported.
 
 Example — nothing follows the element in its scope:
 
@@ -534,7 +570,7 @@ class C;
 
 ### SHARED-HEADER-005 — Documentation written behind the element withholds the fix
 
-The code fix MUST NOT be offered when a documentation comment that documents the next element (SHARED-COMMENT-001, SHARED-DOC-004) starts behind the rule's element on its line. The diagnostic is still reported.
+The code fix MUST NOT be offered when a documentation comment that documents the next element (SHARED-COMMENT-001, SHARED-DOC-004) starts behind the rule's element on its line. The diagnostic is still reported where SHARED-HEADER-001 asks for it.
 
 Why: The comment belongs to the code below it, but it stands on the element's line. An empty line below the comment would separate the documentation from its declaration, which RH8302 reports and the formatter does not write: it moves the comment onto a line of its own first (FMT-DOC-001). Moving a `///` comment there is the RH8303 fix, which writes the blank line above it as well, so the rule then reports nothing. Such a comment is rare, and a diagnostic without a fix is a supported end state.
 
