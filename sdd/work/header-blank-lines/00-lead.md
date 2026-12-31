@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: implementer, repair round 1 (`15-implementer.md`, code in `b5d7c01d`), verdict `tests pass`
-- Next step: cleaner (`16-cleaner.md`), spec checker (`17-spec-checker.md`), auditor on the repair (`18-auditor.md`), validator (`19-validator.md`)
+- Last step finished: cleaner, repair round 1 (`16-cleaner.md`), verdict `clean`; the Release build is free of warnings
+- Next step: spec checker (`17-spec-checker.md`), auditor on the repair (`18-auditor.md`), validator (`19-validator.md`)
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
