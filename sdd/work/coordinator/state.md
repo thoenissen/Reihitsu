@@ -27,7 +27,7 @@ Open issues (18): #2565, #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026,
 Runs in progress:
 - #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; draft PR #2566; waiting for the maintainer (output questions in its chat)
 - #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; draft PR #2567; waiting for the maintainer (five output questions in its chat); expects two to four RH51## IDs, not requested yet
-- #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; draft PR #2570
+- #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; draft PR #2570; waiting for the maintainer (nine output questions in its chat); expects two to six RH6### IDs, not requested yet
 - #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; draft PR #2568; waiting for the maintainer (five questions in its chat)
 - #2565: session https://claude.ai/code/session_01DjPkKxXafnFQCZjVAZ6XZf, started 2026-12-31 22:31 UTC; draft PR #2569
 
