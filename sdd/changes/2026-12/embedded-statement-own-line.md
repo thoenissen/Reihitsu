@@ -4,16 +4,17 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | RH5120-001 to RH5120-007 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-006 (new spec `analyzer/RH5121.md`), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
+| Affected requirements | RH5120-001 to RH5120-008 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-007 (new spec `analyzer/RH5121.md`), FMT-PIPE-045 (new: no braces around an embedded statement that is a part in the layout-only mode), FMT-PIPE-035 and FMT-STRUCT-001 (point to it), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), the reasons of FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md), [The formatter braces the bodies of loops, `using`, `lock`, and `fixed`](brace-embedded-statements.md) |
 
 ## What
 
-- **RH5120, a new rule** (*Embedded statements must start on their own line*; Layout, warning, on by default), reports the unbraced body of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement on the line on which its header ends. Its fix moves the body onto a line of its own, one level deeper than the statement it belongs to, and gives the `while` of a `do` its own line. It adds no braces.
-- **RH5121, a new rule** (*An else must start on its own line*; Layout, warning, on by default), reports an `else` on the line of the closing brace in front of it. Its fix moves only the `else`.
+- **RH5120, a new rule** (*Embedded statements must start on their own line*; Layout, warning, on by default), reports the unbraced body of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement on the line on which its header ends. Its fix moves the body onto a line of its own, one level deeper than the statement it belongs to, and gives the `while` of a `do` its own line. It puts no braces around the body.
+- **RH5121, a new rule** (*An else must start on its own line*; Layout, warning, on by default), reports an `else` on the line of the closing brace in front of it. Its fix moves only the `else`, under its `if`.
+- Both new fixes are withheld inside a block or a body that another rule reports for standing on one line, until that rule's fix has run.
 - **RH5403** also reports an empty block on one line, for the statements it covers already.
 
-The formatter's output does not change.
+The output of formatting a document does not change. The layout-only mode, which only code fixes use, puts no braces around an embedded statement that its caller passes as a part.
 
 ## Why
 
@@ -74,22 +75,47 @@ The snippets stand in a method body. A mark shows the reported span.
 
    Formatting the document afterwards adds the braces, as it does for every such body.
 
-3. RH5120 code fix — a body whose later lines are written from the start of the owner's line cannot move as one piece, and no fix is offered:
+3. RH5120 code fix — a body whose later lines are written from the start of the owner's line cannot move as one piece, and one whose own line breaks the formatter moves cannot keep them. Such a body is laid out like formatted code, without braces around it:
 
    ```csharp
-   // input; before: only RH5204, on the lines of the block
-   foreach (var x in xs) if (x > 0)
+   // input; before: no diagnostic about the line the inner statement starts on
+   using (var s = new MemoryStream()) using (var t = new MemoryStream())
    {
        c--;
    }
+   while (a) N(c,
+       c);
+   while (a) if (c > 0)
+       {
+           c--;
+       }
+   while (c > 0) Array.ForEach(xs, x =>
+   {
+       c--;
+   });
    ```
 
    ```csharp
-   // after: reported, no fix
-   foreach (var x in xs) {|RH5120:if (x > 0)
-   {
-       c--;
-   }|}
+   // after
+   using (var s = new MemoryStream())
+       using (var t = new MemoryStream())
+       {
+           c--;
+       }
+   while (a)
+       N(c,
+         c);
+   while (a)
+       if (c > 0)
+       {
+           c--;
+       }
+   while (c > 0)
+       Array.ForEach(xs,
+                     x =>
+                     {
+                         c--;
+                     });
    ```
 
 4. RH5403 — an empty block on one line, whichever line it stands on, is reported and laid out. A block that holds only a comment is reported without a fix, as a block with a comment and a statement is today. The blocks of `try` and `finally` stay unreported:
@@ -132,7 +158,7 @@ The snippets stand in a method body. A mark shows the reported span.
    try { } finally { }
    ```
 
-5. RH5121 — an `else` on the line of the closing brace in front of it is reported, and the fix moves only the `else`; the `{` behind it keeps its RH5402 diagnostic. `catch`, `finally`, the `while` of a `do`, and an `else` behind a body without braces stay unreported:
+5. RH5121 — an `else` on the line of the closing brace in front of it is reported, and the fix moves only the `else`; the `{` behind it keeps its RH5402 diagnostic. `catch`, `finally`, the `while` of a `do`, and an `else` behind a body without braces stay unreported, the last also when that body is a loop that ends in a closing brace:
 
    ```csharp
    // input; before: only RH5402 on the last {
@@ -177,7 +203,26 @@ The snippets stand in a method body. A mark shows the reported span.
 
    The fixes of RH5402, RH5405, RH5406, and RH5407 leave an `else` behind a closing brace where it stands, as before. RH5121 now reports it there.
 
-6. RH5121 code fix — the later lines of a wrapped condition stay as written:
+6. RH5121 code fix — the `else` goes under its `if`, also when the `if` does not start its line:
+
+   ```csharp
+   // input; before: no `else` is reported
+   while (b) if (a) { c++; } else { c--; }
+   c++; if (a) { c++; } else { c--; }
+   if (a) { c++; } else { c--; }
+   ```
+
+   ```csharp
+   // after
+   while (b) if (a) { c++; }
+             else { c--; }
+   c++; if (a) { c++; }
+        else { c--; }
+   if (a) { c++; }
+   else { c--; }
+   ```
+
+7. RH5121 code fix — the later lines of a wrapped condition stay as written; RH5302 then reports the condition, and its fix puts `&&` under `b`:
 
    ```csharp
    // input; before: not reported
@@ -204,7 +249,16 @@ The snippets stand in a method body. A mark shows the reported span.
    }
    ```
 
-7. The three rules together — each Fix All, applied in any order until nothing is reported, gives the layout the issue asks for:
+8. RH5120 and RH5121 — both are reported, but no fix is offered, inside a block that RH5403 or RH5417 reports for standing on one line, and inside a body of an `if` or `else` that RH5405 reports on the line of its header. Once the fix of that rule has run, theirs is offered:
+
+   ```csharp
+   // reported, no fix
+   if (a) while (b) {|RH5120:c--;|}
+   while (a) { while (b) {|RH5120:c--;|} }
+   while (a) { if (b) { c++; } {|RH5121:else|} { c--; } }
+   ```
+
+9. The rules together — the Fix All of RH5120, RH5121, RH5403, and RH5204, applied in any order until none of them reports anything, gives the layout the issue asks for:
 
    ```csharp
    // input; before: only RH5403 on the last block
@@ -223,7 +277,7 @@ The snippets stand in a method body. A mark shows the reported span.
        }
    ```
 
-8. Rule pages — `documentation/rules/RH5120.md` and `documentation/rules/RH5121.md` are new, and `documentation/rules/RH5403.md` says that an empty block is reported.
+10. Rule pages — `documentation/rules/RH5120.md` and `documentation/rules/RH5121.md` are new, and `documentation/rules/RH5403.md` says that an empty block is reported.
 
 ## Decisions
 
@@ -235,6 +289,10 @@ The maintainer decided that an embedded statement on its owner's header line get
 
 The maintainer decided that the fix moves the statement one level deeper, adds no braces, and gives the `while` of a `do` its own line. It changes only what the diagnostic is about; formatting the document adds the braces afterwards.
 
+### A body that cannot keep its lines is laid out like formatted code
+
+The maintainer decided that every reported statement gets the RH5120 fix; where its later lines cannot move along, it is laid out like formatted code, without new braces around it. Without a fix there, the fixes for the braces and the indentation could leave the loop from the issue with a diagnostic that has no fix. The formatter decides whether the lines can be kept (FMT-PIPE-035), and its layout-only mode leaves out the braces (FMT-PIPE-045).
+
 ### A body that is only `;` is not reported by RH5120
 
 The maintainer decided this: RH3102 reports the `;`, which is to be replaced.
@@ -245,24 +303,32 @@ The maintainer decided that RH5403 reports an empty block on one line for the st
 
 ### RH5121 names the `else` only
 
-The maintainer decided that a new rule reports an `else`, with or without an `if` behind it, on the line of the closing brace in front of it, and that its fix moves only the `else`. `catch`, `finally`, the `while` of a `do`, and an `else` behind a body without braces stay unreported.
+The maintainer decided that a new rule reports an `else`, with or without an `if` behind it, on the line of the closing brace in front of it, and that its fix moves only the `else`. `catch`, `finally`, the `while` of a `do`, and an `else` behind a body without braces stay unreported. That holds also for an `else` behind the closing brace of a loop that is the unbraced body of the `if`. Of a wrapped condition behind the `else`, only the line of the `else` moves; RH5302 reports the rest.
 
 ### The RH5403 fix keeps an `if` on its loop's line
 
-The maintainer decided that the result of the RH5403 fix for `while (a) if (c > 0) { c--; }`, with the `if` on the `while` line and the braces under the `if`, stays. The RH5120 fix moves the `if` and its braces as one piece from there.
+The maintainer decided that the result of the RH5403 fix for `while (a) if (c > 0) { c--; }`, with the `if` on the `while` line and the braces under the `if`, stays. The RH5120 fix moves the `if` with its braces from there.
 
 ### The RH5120 fix goes through the formatter's layout-only mode
 
 The maintainer decided that a fix that goes through the formatter gets no special handling for the shape. The owner is the construct and the embedded statement one of its parts (SHARED-FIX-013), so the line break, the column, and the shift of the later lines are the ones the formatter's phases already decide (FMT-BREAK-073, FMT-BREAK-074, FMT-PIPE-035, FMT-PIPE-041).
 
-### The `else` stands under the start of its chain
+### The `else` stands under its `if`
 
-Behind a brace that starts its line, the `else` takes the brace's column. Behind a block on one line, it takes the column of the first `if`, `else`, or closing brace of the chain on the line, not the column at which the line starts. Taken from the line's start, the `else` of the issue's input would stand under the `while`, and the RH5120 fix could no longer move the `if` with its `else` as one piece.
+The maintainer decided that the `else` goes under its `if`, also when the `if` does not start its line. Under the start of the line, the `else` of the issue's input would look as if it belonged to the `while`. In an `else if` chain, each `else` takes the column of the chain: that of an `else` or a closing brace of the chain that starts the line, and otherwise that of the first `if`, or of the label in front of it. A keyword or a brace in the middle of a line gives no column, so the order in which the fixes run does not matter.
+
+### Both new fixes wait for the rule that reports the code around
+
+A line break inside a block or a body that another rule reports for standing on one line ends that report and takes its fix away, and the code would keep a layout no rule corrects. So both fixes are withheld there (RH5120-008, RH5121-007). The class is rare, because another rule reports every member, and the fix is offered once that rule's fix has run.
 
 ## Alternatives considered
 
 - **RH5120 also reports the bodies of `if` and `else`** — rejected: RH5405 reports them already.
 - **The RH5120 fix writes what formatting the document writes, braces included** — rejected: it changes more than the diagnostic names.
+- **No RH5120 fix for a body that cannot keep its lines** — rejected: the order RH5403, RH5204, RH5120 would leave the issue's input with a diagnostic without a fix.
+- **Braces around such a body, as formatting the document writes them** — rejected: the fix adds no braces.
+- **The RH5121 fix puts the `else` where the line starts** — rejected: behind a loop header, the `else` would look like a part of the loop.
+- **The RH5121 fix moves the later lines of a wrapped condition with the `else`** — rejected: it moves only the `else`, and RH5302 has a fix for the rest.
 - **RH5120 also reports a body that is only `;`** — rejected: RH3102 reports it.
 - **RH5403 reports an empty block only on the line of its header** — rejected: it reports a block with statements on every line.
 - **A new rule for the empty block** — rejected: the block is the construct RH5403 names.
