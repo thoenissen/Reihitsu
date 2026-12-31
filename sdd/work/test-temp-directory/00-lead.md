@@ -9,7 +9,7 @@
 
 ## Next step
 
-Implementer done (handover 06, code in 2069088). Cleaner (07), then the spec checker (08; it also compares the message with the change doc's wording, which no test may quote), then `git fetch` and the auditor (09), then the validator (10). Not run on Windows so far. Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Cleaner done (handover 07, clean at d936302). Now the spec checker (08; it also compares the message with the change doc's wording, which no test may quote), then `git fetch` and the auditor (09), then the validator (10). Not run on Windows so far. Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
