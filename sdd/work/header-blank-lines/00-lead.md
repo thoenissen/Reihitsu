@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: implementer, repair round 2 (`28-implementer.md`, code in `f03f6ee8`), verdict `tests pass`
-- Next step: repair round 2 of 3: cleaner (`29-cleaner.md`), spec checker (`30-spec-checker.md`), and a test for the example of SHARED-DIAG-010 (`31-test-implementer.md`) at the same time; then a Release build, auditor on the repair (`32-auditor.md`), validator (`33-validator.md`)
+- Last step finished: cleaner (`29-cleaner.md`, `clean`) and spec checker (`30-spec-checker.md`): one finding on the wording of SHARED-DIAG-010
+- Next step: spec author for that finding (`32-spec-author.md`), next to the running test for the example of SHARED-DIAG-010 (`31-test-implementer.md`); then a Release build, auditor on the repair, which also reads this wording (`33-auditor.md`), and validator (`34-validator.md`)
 - Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
 - Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
 
@@ -75,6 +75,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 21 | Audit 2 | Finding 3: between two using directives the refusal of decision 15 leaves out a blank line `main` writes | The gap stays as on `main` in every shape (decision 17); the check of decision 15 does not apply to it | An unchanged output that the run must not change | Back to the output of `main` | with the repair |
 | 22 | Audit 2 | Finding 4: RH5020 and RH8303 report a comment that FMT-BLANK-026 leaves without a blank line, against SHARED-DIAG-010 | SHARED-DIAG-010 names it as an exception, in the form of its other exceptions, by its cause: skipped text in the gap | The two rules do not change, and a change to them for a rare class would be more code | The reports of RH5020 and RH8303 on such code stay as on `main`; named in the PR | with the repair |
 | 23 | Repair 2 | The test without a requirement tag that pins `main`'s output between two using directives where only skipped text stands on the line above the comment, which FMT-BLANK-011 contradicts | Kept, untagged | Decision 21 keeps this gap as on `main` in every shape, and the test shows a change to it; the contradiction itself is the registered candidate of `21-spec-author.md` | The output stays as on `main` | `d51e76ce` |
+| 24 | Repair 2 | Finding of `30-spec-checker.md`: the exception in SHARED-DIAG-010 is wider than the refusal of FMT-BLANK-026 | The exception names the gaps in which FMT-BLANK-026 withholds the blank line above a comment, by reference; the auditor checks the wording instead of another spec check | One statement of the gaps; a text-only change in one sentence | Spec wording only | with the repair |
 
 ## Follow-up candidates
 
