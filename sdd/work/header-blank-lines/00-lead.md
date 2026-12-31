@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: skeptic (`03-skeptic.md`), verdict `output question`
-- Next step: wait for the maintainer's answers to the second batch: 10 to 13 (`02-spec-author.md`; 11 with the inputs 4 and 5 of `03-skeptic.md`), 14 to 17 (`03-skeptic.md`), 18 (the code-fix titles of the change doc's section 8), and 19 (escalation 9: one shared owner in `Reihitsu.Core` for the places of the blank lines in a header gap, A; B: gaps with a preprocessor directive are not reported). Then the spec author amends the draft with the answers and the skeptic's internal choices, and the test implementer follows
+- Last step finished: the maintainer answered the second batch, 10 to 19
+- Next step: spec author amends the draft with these answers and decision 3 (`04-spec-author.md`) and sets the change doc to `Accepted`; then the test implementer
 - Audited SHA: none
 - Open worklist: none
 
@@ -31,6 +31,19 @@ Output questions 1 to 9 of `01-spec-author.md`, asked in one batch. The maintain
 8. Code on the element's line is not reported by the new rules.
 9. A conditional group in the new gaps stays with the block above it.
 
+Output questions 10 to 13 (`02-spec-author.md`; 11 with inputs 4 and 5 of `03-skeptic.md`), 14 to 17 (`03-skeptic.md`), 18, and escalation 9 (as question 19), asked in one batch. The maintainer answered all of them "as recommended", so option A holds for each.
+
+10. A comment directly below the element is reported also when a blank line stands below the comment.
+11. The new rule asks only for the blank line behind the element: inputs 3 and 4 are reported, inputs 1, 2, and 5 are not, and the fix writes only the blank line above the region directive.
+12. Code behind a comment that spans several lines is reported, without a fix.
+13. An incomplete element (a missing `;` or `]`, an `extern` without `alias`) is not reported.
+14. A region directive below a conditional group or a restoring directive that stays with the element is reported by the new rule too, and the fix gives the formatter's output.
+15. An element with a syntax error in it, or between it and the next element, is not reported; an error elsewhere in the file changes nothing, and the fix is offered.
+16. Documentation of the next declaration on the element's line with a blank line below it is reported by RH8303 only.
+17. The blank line is added to the *Violation* and *Correction* blocks of the pages of RH5502, RH5504, RH6011, and RH6012; the list is complete, and the pages of RH5501 and RH5503 stay.
+18. The code-fix titles are those of the change doc's section 8.
+19. Escalation 9: the decision where the blank lines of a header gap go moves from `BlankLineEditor` into one shared type in `Reihitsu.Core`, used by the formatter, the four rules, and their fixes. Formatter output stays the same apart from the new blank lines.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -38,6 +51,8 @@ Output questions 1 to 9 of `01-spec-author.md`, asked in one batch. The maintain
 | 1 | Spec author | Internal choices of `01-spec-author.md`: one requirement per gap, FMT-BLANK-026 extended, one shared spec for the new rules | Accepted as proposed | Each gap has its own reason; shared behavior is stated once | Spec wording and ownership only | `784a31c` |
 | 2 | Spec author | Continue the first spec author or spawn a fresh one for the full draft | Fresh | Context growth 120 thousand tokens with a cold cache | Process only | – |
 | 3 | Skeptic | Internal choices of `03-skeptic.md`: state the exemption by the gap as written, state the region clause by its cause (with 14A), insert the line breaks in the fix without calling the formatter | Accepted as proposed; routed to the spec author with the answers of the second batch | Each boundary is then stated by its cause, and a file with a syntax error elsewhere still gets the fix | Spec wording and implementation route; the outputs are questions 14 and 15 | with the amendment |
+| 4 | Skeptic | Architecture finding: the placement owner is out of the rules' reach | Change the structure in this run, as the maintainer's answer 19 confirms | The class is common code, and a private copy would drift | Existing formatter output does not change | with the implementation |
+| 5 | Spec author | Accept the change doc | Accepted once the amendment is written; its status is set with it | The skeptic has run, and every visible output change is answered (1 to 18) | Every listed change is answered | with the amendment |
 
 ## Follow-up candidates
 
