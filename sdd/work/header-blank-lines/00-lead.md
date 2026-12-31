@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author, decision 13 (`13-spec-author.md`, commit `377d1b8f`)
-- Next step: test implementer (`14-test-implementer.md`), then the implementer for finding 1 and decision 13 (`15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
+- Last step finished: test implementer, decision 13 (`14-test-implementer.md`, tests in `a92af7e7`); 81 analyzer cases and 47 formatter cases fail
+- Next step: implementer for finding 1 and decision 13 (`15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
@@ -71,7 +71,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13. From `13-spec-author.md`, both about text the parser skips without a compiler error, no user code damaged, no corpus file named:
 
 - The using phase (SHARED-USING-011) needs two passes when the next using directive stands on the line of the skipped text; the base does the same. Mark: `register`.
-- FMT-BLANK-011 asks for a blank line above a comment on its own line, and the formatter writes none directly below skipped text. Mark: `register`.
+- FMT-BLANK-011 asks for a blank line above a comment on its own line, and the formatter writes none directly below skipped text, nor above a comment that stands above it (`14-test-implementer.md`). Mark: `register`.
 
 ## Notes for the PR
 
