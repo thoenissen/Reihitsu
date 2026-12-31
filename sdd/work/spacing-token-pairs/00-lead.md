@@ -5,9 +5,9 @@
 - Lane: behavior-change — the issue asks for new diagnostics and names output questions. All eight roles run.
 - Last step finished: claim, intake check, lane. Spec author's first pass ended in `shape question` (`01-spec-author.md`, 9 questions).
 - First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
-- Second batch answered (*Maintainer answers*). Running: a fresh spec author amends the draft (`04-spec-author.md`). Rule IDs: RH6026 and RH6027 are final, assigned by the coordinator; no other open run holds a lower RH60## ID and there is no merge to wait for. No FMT or SHARED number is assigned; a returned number is reported to the coordinator. Next step: accept the change doc, then the test implementer.
+- Second batch answered. Amended draft: `04-spec-author.md`, commit `7199b2b`; change doc accepted; lane check confirmed. Rule IDs RH6026 and RH6027 are final, assigned by the coordinator (an unused one is reported back). Next step: test implementer (`05-test-implementer.md`), then implementer.
 
-## For the spec author's amendment
+## For the spec author's amendment (done in `7199b2b`)
 
 - `03-skeptic.md`, *Internal choices*: restate RH6006-006 and RH6007-005 by their cause.
 - `sdd/specs/analyzer/RH6010.md`, non-goal "whitespace after a closing brace - no analyzer rule checks it", is wrong with RH6026.
@@ -59,7 +59,9 @@ Working rule for every role: make slow commands finish sooner — run independen
 | 5 | Spec draft | A range side next to another dot (`1 .. .5`) is not reported | Accept | Three dots in a row do not parse, so no fix could remove the space (answer 8) | The other output does not compile | 982cd3b |
 | 6 | Architecture finding | Which tokens are tight, stated in `TightTokenUtilities` and about to be copied by RH6006, RH6007, RH6016 | Changed in this run: the rules use the one owner in `Reihitsu.Core`; no private lists | The narrow way would add a copy of the decision; no new type is needed | Structure only | - |
 | 7 | Architecture finding | "The neighbour touches the `..` with a dot" is private to the formatter's `RangeOperatorSpacingRule`, and RH6027 needs it | Changed in this run: one owner in `Reihitsu.Core`, used by both | As row 6 | Structure only | - |
+| 8 | Spec amendment | C# 10, one-line interpolation: `{ /** d */   i++; }` becomes `{ /** d */ i++; }` | Accept; list it in the PR as before/after | Answer 4 of the second batch makes the pair a decided one, and FMT-BREAK-044, unchanged in this, gives a decided pair one space | Follows the answered pattern | 7199b2b |
+| 9 | Spec amendment | Formatter output changes, which the issue did not ask for | Stays in the run; the PR says so | Answer 4 of the second batch | Decided by the maintainer | 7199b2b |
 
 ## Follow-up candidates
 
-None. Deferred register: both `space-in-front-of-declaration-bracket-not-reported.md` and `tight-spread-operator-not-reported.md` are settled by the answers; the entries are deleted with the run's note.
+None. Deferred register: `space-in-front-of-declaration-bracket-not-reported.md`, `tight-spread-operator-not-reported.md`, and `one-line-interpolation-block-brace-spacing.md` are settled by the answers; the entries are deleted with the run's note.
