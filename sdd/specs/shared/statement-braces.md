@@ -13,6 +13,7 @@ This spec covers what the rules that report an `if` or `else` body without brace
 
 - Which unbraced bodies a rule reports — each rule's spec, such as RH5405, RH5406, and RH5407.
 - The layout of a body that already has braces — SHARED-BLOCK-001.
+- The line of an unbraced body of a loop, `using`, `lock`, or `fixed` — RH5120 — and of an `else` behind a closing brace — RH5121.
 
 ## Requirements
 
@@ -20,7 +21,7 @@ This spec covers what the rules that report an `if` or `else` body without brace
 
 A rule that uses this requirement MUST check the body of an `if` statement and the body of its `else` clause, except an `else` whose body is itself an `if` statement: an `else if` is checked as the `if` statement it is, so each body of an `else if` chain is checked on its own. It MUST NOT check the body of a `while`, `do`, `for`, `foreach`, `using`, `lock`, or `fixed` statement.
 
-Why: An `if` or `else` body without braces invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps a chain flat, as the formatter does (FMT-STRUCT-001). The formatter braces the bodies of the other statements as well; the maintainer decided that no rule reports them, so projects that use the analyzers get no new diagnostics for them ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: An `if` or `else` body without braces invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps a chain flat, as the formatter does (FMT-STRUCT-001). The formatter braces the bodies of the other statements as well; the maintainer decided that no rule reports their missing braces, so projects that use the analyzers get no diagnostics that ask for them ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — RH5405, which reports a body without braces on one line:
 
