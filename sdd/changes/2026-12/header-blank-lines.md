@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); SHARED-DIAG-010; FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
+| Affected requirements | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); SHARED-DIAG-010; FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md), [Where the blank line goes next to a directive such as `#pragma` directly above a member](pragma-blank-line-placement.md) |
 
 ## What

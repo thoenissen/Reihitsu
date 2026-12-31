@@ -12,7 +12,7 @@ Repair round 2, decisions 20 to 22. Wording only; no new ID, and nothing the mai
 - FMT-BLANK-011 — checked, unchanged. It and FMT-BLANK-026 both except the gap between two using directives without a condition, so decision 21 needs no other wording.
 - RH5020 and RH8303 — checked, unchanged: SHARED-DIAG-010 refers to RH5020-001 and RH8303-001, which state the report.
 
-Change doc: SHARED-DIAG-010 is an affected requirement; visible output change 15 no longer introduces the example behind the using block as one between two using directives, and names RH8303; the decision about skipped text names the exception.
+Change doc: SHARED-DIAG-010 and FMT-BLANK-011, which round 1 changed, are affected requirements; visible output change 15 no longer introduces the example behind the using block as one between two using directives, and names RH8303; the decision about skipped text names the exception.
 
 ## Examples for the tests
 
