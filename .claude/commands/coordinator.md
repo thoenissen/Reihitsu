@@ -40,7 +40,7 @@ End every subcommand by updating `state.md`, committing with a message that ends
 
 1. **Header** — active milestone, milestone number, branch, roadmap theme; or `Active milestone: none` between `finish` and the next `start`.
 2. **Decisions** — one line per maintainer decision: date, issue, decision. Newest first.
-3. **Plan** — the open issues of the milestone; the start-now set; the after-merge list (each run with its predecessors); *Runs in progress*, one line per run: its issues, the ID or link of the session and the time it was started when the coordinator started it, and its pull request once there is one.
+3. **Plan** — the open issues of the milestone; the start-now set; the after-merge list (each run with its predecessors); *Runs in progress*, one line per run: its issues, the rule IDs reserved for it, the ID or link of the session and the time it was started when the coordinator started it, and its pull request once there is one.
 4. **Status** — one line per step, newest first: `Status <date> (<letter>): …`.
 5. **Next** — the exact next step, so a fresh session continues without asking.
 
@@ -91,10 +91,10 @@ When nothing is without a milestone, say so in one line.
 
 Re-derive the plan of the active milestone.
 
-1. Read the pull requests merged into `main` since the last `Status` line, and the milestone's open issues. Match each line of *Runs in progress* to its pull request by the issues that pull request links (`squad/github.md`, *Linked pull requests*): record the claim, and take the run off the list when it has merged. A started session without a pull request is still a run in progress; when its claim is overdue, ask the maintainer about it, and never start its issues again on your own.
+1. Read the pull requests merged into `main` since the last `Status` line, and the milestone's open issues. Match each line of *Runs in progress* to its pull request by the issues that pull request links (`squad/github.md`, *Linked pull requests*): record the claim, and take the run off the list when it has merged. A started session without a pull request is still a run in progress; when its claim is overdue, ask the maintainer about it, and never start its issues again on your own. After a merge, read `mergeable_state` of each remaining published pull request (`squad/github.md`, *Read a pull request*) and name the `dirty` ones in the answer: the maintainer tells those runs to take over `main`.
 2. Close an issue a merge made obsolete only when the maintainer decided it; otherwise propose the close in the answer.
 3. For every run whose predecessors have now merged, re-check its real file set against `origin/main` (delegate when more than a few runs are affected). Premise checks, pinning tests, and closes belong to the squad runs; the coordinator plans order and file conflicts only.
-4. Rebuild the dependency graph under the run rules (section 6): each run with its predecessors; the **start-now set** is every run whose predecessors have merged and which shares no file with a run in progress or with another run of the set. At most one run that touches registry files is open at a time, counting the runs in progress.
+4. Rebuild the dependency graph under the run rules (section 6): each run with its predecessors; the **start-now set** is every run whose predecessors have merged and which shares no file with a run in progress or with another run of the set, entries that both only add aside.
 5. Ask which runs of the start-now set to start, and start those, as *Starting runs* describes. When the set is empty, say so and ask nothing.
 
    The after-merge list (`after #953 merges → /squad #1566 #1568 #1698 #1567`) goes into `Plan`, not into the answer.
@@ -116,7 +116,8 @@ When the milestone has no open issue left and no run in progress, the answer is 
    > Which runs shall I start? `all`, numbers such as `1, 3`, `only 2` for the first two, or `none`. Recommended: `all` — no two of them share a file.
 
 2. **Read the answer.** `only <N>` means the first N runs of the list. Silence is no answer, and an unclear answer is asked back. An approval holds only for the runs named in that answer, never for a later batch; a run that was not approved stays in the start-now set, and the next `batch` asks about it again. Record the answer in `Status`.
-3. **Start** one new cloud session per approved run, in the order of the list, with `create_session` of the `claude-code-remote` MCP server (a deferred tool: load it with `ToolSearch` first). Pass `source_url` `https://github.com/thoenissen/Reihitsu` and no `source_revision`, so the session starts on the repository's default branch and never on `coordinator`, and as `prompt` exactly this sentence, with the run's issues in all three places and no other text (section 6, *Prompts*):
+3. **Reserve rule IDs.** For each approved run expected to add rules, reserve consecutive IDs in the range its rules belong to (`AGENTS.md`): one per expected rule and one spare, above every ID on `origin/main`, every reservation in `Plan`, and every ID that a run in progress without a reservation has already taken on its branch. Record them in `Plan`, commit, and push; then comment on the run's first issue: `Reserved rule IDs: RH5120, RH5121.` An ID that is not used stays a gap.
+4. **Start** one new cloud session per approved run, in the order of the list, with `create_session` of the `claude-code-remote` MCP server (a deferred tool: load it with `ToolSearch` first). Pass `source_url` `https://github.com/thoenissen/Reihitsu` and no `source_revision`, so the session starts on the repository's default branch and never on `coordinator`, and as `prompt` exactly this sentence, with the run's issues in all three places and no other text (section 6, *Prompts*):
 
    ```text
    Run the squad on #1240 #1275 #1591: invoke the `squad` skill with the argument `#1240 #1275 #1591`, exactly as if I had typed `/squad #1240 #1275 #1591`.
@@ -125,10 +126,10 @@ When the milestone has no open issue left and no run in progress, the answer is 
    The bare `/squad` line does not work here: `create_session` refuses a prompt that opens with `/`. Pass no `append_system_prompt`, which would be other text.
 
    Always pass a `title`, so the maintainer can tell the sessions apart: the run's issues and, in a few words, what they are about, such as `Squad #1240 #1275 #1591: switch expression layout`.
-4. **Record** each session as it starts, before starting the next: add its line to *Runs in progress* with the issues, the session ID or link, and the time, take the run out of the start-now set, commit, and push. An interrupted coordinator session thus leaves a correct record. The session that resumes starts nothing on the old answer: it asks again about the runs without a record, and says that one of them may already have started.
-5. **When a start fails** or the tool is denied, start nothing more and do not retry. Record which runs started and which did not, and give the maintainer the remaining approved runs as **one** code block of plain `/squad` lines, to start in sessions of their own. When the tool is not available at all, say so and give the start-now set in that form instead of asking.
+5. **Record** each session as it starts, before starting the next: add its line to *Runs in progress* with the issues, the session ID or link, and the time, take the run out of the start-now set, commit, and push. An interrupted coordinator session thus leaves a correct record. The session that resumes starts nothing on the old answer: it asks again about the runs without a record, and says that one of them may already have started.
+6. **When a start fails** or the tool is denied, start nothing more and do not retry. Record which runs started and which did not, and give the maintainer the remaining approved runs as **one** code block of plain `/squad` lines, to start in sessions of their own. When the tool is not available at all, say so and give the start-now set in that form instead of asking.
 
-Never start a run whose predecessors have not merged, or a second run that touches registry files while one is open, whatever the answer names; say why instead.
+Never start a run whose predecessors have not merged, or one that shares a file with an open run beyond added entries, whatever the answer names; say why instead.
 
 ## 5. `finish`
 
@@ -163,7 +164,9 @@ These are decided; do not reopen them.
 
 - The coordinator starts only runs the maintainer approved in their latest answer.
 - A run passes `squad/several-issues.md` as written: one lane, picked for each issue as `squad/lead.md` section 3 describes; one shared mechanism — a component, a decision, or a helper, not just a code area; at most three issues and two or three rules or fixes. When in doubt, plan singletons. The planning agent reads `squad/several-issues.md` and the latest `squad/notes/` before it groups issues.
-- Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `.editorconfig`, the spec index, the package `README.MD`.
+- Runs open at the same time have no logical dependency and share no file, except one to which each only adds entries of its own: `requirement-ids.txt`, the spec index, `*.resx`, `CodeFixResources.cs`, `.editorconfig`, `Reihitsu.sln`, the package `README.MD`, `CostTestCategoryTests.cs`. A run expected to change an existing entry there, such as another rule's title, shares the file.
+- Two runs expected to add requirements to the same `FMT-*` or `SHARED-*` prefix are not open together, also when they edit different specs of it; an unclear area counts as an overlap. Record each run's expected prefixes in `Plan`.
+- Reservations and areas only make a collision rare. What keeps a duplicate rule ID or requirement ID off `main` is the architecture tests on a branch that is up to date with `main`; the run that merges later renumbers (`squad/lead.md`, section 6). No run searches the other branches.
 - A code fix that delegates layout to the formatter runs after a formatter run that could change its expected output.
 - A dependency rests on a concrete shared file or a concrete logical link, never on a guess about what a run might touch. A run whose file set is genuinely unknowable — a repository-wide refactor for a newly enforced rule — runs alone.
 - Plan a dependency graph, not batches: each run lists its predecessors; the answer is the start-now set plus the after-merge list, re-derived on every report of merges. The question which runs to start shows the start-now set; the after-merge list lives in `Plan`. A run can start as soon as its predecessors merge.

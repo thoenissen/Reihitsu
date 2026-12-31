@@ -17,7 +17,8 @@ namespace Reihitsu.ArchitectureTests.Sdd;
 /// Guards the structure rules of <c>sdd/README.md</c> that keep many specs consistent with each other and with
 /// the analyzer rules they describe: requirement IDs carry their spec's prefix, analyzer specs are named after an
 /// existing rule and state its metadata, the index lists every spec, <c>Uses</c> lists exactly the referenced
-/// requirements, the ledger stays sorted, and a type is a code owner of at most one spec
+/// requirements, the ledger stays sorted, a type is a code owner of at most one spec, and no two analyzers share a
+/// rule ID
 /// </summary>
 [TestClass]
 public sealed class SpecStructureTests
@@ -125,6 +126,46 @@ public sealed class SpecStructureTests
         // Assert
         Assert.IsEmpty(findings,
                        DescribeFindings($"sdd/specs/{SpecCatalog.LedgerFileName} must be sorted; insert a new ID at its sorted position", findings));
+    }
+
+    /// <summary>
+    /// Verifies that no two analyzers report the same rule ID
+    /// </summary>
+    [TestMethod]
+    public void EveryRuleIdBelongsToOneAnalyzer()
+    {
+        // Arrange
+        var ruleIds = CreateInstances<DiagnosticAnalyzer>(Assembly.Load("Reihitsu.Analyzer")).SelectMany(analyzer => analyzer.SupportedDiagnostics.Select(descriptor => (descriptor.Id, AnalyzerName: analyzer.GetType().Name)))
+                                                                                             .ToList();
+
+        // Act
+        var findings = FindSharedRuleIds(ruleIds);
+
+        // Assert
+        Assert.IsNotEmpty(ruleIds);
+        Assert.IsEmpty(findings, DescribeFindings("Every rule ID must belong to one analyzer", findings));
+    }
+
+    /// <summary>
+    /// Verifies that a rule ID two analyzers report is found with both analyzers, and that several descriptors of one
+    /// analyzer under one ID are not
+    /// </summary>
+    [TestMethod]
+    public void RuleIdCheckReportsIdSharedByTwoAnalyzers()
+    {
+        // Act
+        var findings = FindSharedRuleIds([
+                                             ("RH9001", "RH9001FirstAnalyzer"),
+                                             ("RH9001", "RH9001SecondAnalyzer"),
+                                             ("RH9002", "RH9002Analyzer"),
+                                             ("RH9002", "RH9002Analyzer")
+                                         ]);
+
+        // Assert
+        Assert.HasCount(1, findings);
+        Assert.Contains("RH9001", findings[0]);
+        Assert.Contains("RH9001FirstAnalyzer", findings[0]);
+        Assert.Contains("RH9001SecondAnalyzer", findings[0]);
     }
 
     /// <summary>
@@ -510,6 +551,20 @@ public sealed class SpecStructureTests
         {
             problems.Add($"{header.SpecPath}: '{label}' is '{actual ?? "missing"}', the rule says '{expected}'");
         }
+    }
+
+    /// <summary>
+    /// Finds every rule ID that more than one analyzer reports
+    /// </summary>
+    /// <param name="ruleIds">Every reported rule ID with the name of the analyzer that reports it</param>
+    /// <returns>One message per shared ID, naming its analyzers</returns>
+    private static List<string> FindSharedRuleIds(IEnumerable<(string Id, string AnalyzerName)> ruleIds)
+    {
+        return ruleIds.Distinct()
+                      .GroupBy(rule => rule.Id, StringComparer.Ordinal)
+                      .Where(group => group.Count() > 1)
+                      .Select(group => $"{group.Key}: {string.Join(", ", group.Select(rule => rule.AnalyzerName))}")
+                      .ToList();
     }
 
     /// <summary>
