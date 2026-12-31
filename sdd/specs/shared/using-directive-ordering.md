@@ -530,13 +530,13 @@ class C
 }
 ```
 
-### SHARED-USING-009 — Blocks with preprocessor directives or text the parser skips among their directives, or a conditional directive in front of them, are not reordered
+### SHARED-USING-009 — Blocks with preprocessor directives among their directives, with text the parser skips, or with a conditional directive in front of them are not reordered
 
-The formatter MUST NOT reorder a using block, and the code fixes of RH7201–RH7207 MUST NOT be offered for a diagnostic in it, when a preprocessor directive (`#if`, `#nullable`, `#pragma`, `#region`, …) stands in the leading trivia of any token of the block other than the first token of its first directive: in the leading trivia of a later directive, which puts it between two directives, or in the leading trivia of a token inside a directive, the first directive included, which puts it between that directive's tokens. They MUST NOT either when the block holds text the parser skips — tokens it has no use for, which the syntax tree keeps as trivia, such as a stray `)` —: when that text stands in the trivia of any token of the block, the trailing trivia of the `;` of its last directive included, other than the leading trivia of the first token of its first directive. The skipped text alone decides: whether or not the compiler reports an error about it, and whether or not a directive or a comment stands next to it. The parser usually gives such text to the token in front of it, and with it every directive and comment that stands between the two. They MUST NOT either when the leading trivia of the first token of the block's first directive holds a conditional directive — `#if`, `#elif`, `#else`, or `#endif` — whether the group it belongs to ends in front of the block, with the code it excludes there as disabled text, or encloses the block and ends behind it. Any other preprocessor directive in the leading trivia of the first token of the block's first directive stands in front of the block — a `#nullable enable` or `#pragma warning disable` header, a `#define`, or a `#region` that opens the block — and does not make the block unsafe: the formatter reorders such a block, the code fixes are offered for it, and that leading trivia stays at the top of the block (FMT-USING-012). Text the parser skips there, at the start of the file, stands in front of the block as well and does not make it unsafe. A preprocessor directive in the leading trivia of the token behind the block belongs to the next declaration and does not make the block unsafe either. The first directive is the first one the analyzed build compiles (SHARED-DIAG-008). Only a preprocessor directive and text the parser skips make the block unsafe: text inside a comment is the comment's text (SHARED-DIAG-003), so a line of a `/* */` or `/** */` comment that starts with `#` is not a directive and does not make the block unsafe, and neither does a malformed reference in a documentation comment.
+The formatter MUST NOT reorder a using block, and the code fixes of RH7201–RH7207 MUST NOT be offered for a diagnostic in it, when a preprocessor directive (`#if`, `#nullable`, `#pragma`, `#region`, …) stands in the leading trivia of any token of the block other than the first token of its first directive: in the leading trivia of a later directive, which puts it between two directives, or in the leading trivia of a token inside a directive, the first directive included, which puts it between that directive's tokens. They MUST NOT either when the block holds text the parser skips — tokens it has no use for, which the syntax tree keeps as trivia, such as a stray `)` —: when that text stands in the leading or trailing trivia of any token of the block, the leading trivia of the first token of its first directive and the trailing trivia of the `;` of its last directive included. The skipped text alone decides, not its position: whether or not the compiler reports an error about it, and whether or not a directive or a comment stands next to it. The parser usually gives such text to the token in front of it, and with it every directive and comment that stands between the two. They MUST NOT either when the leading trivia of the first token of the block's first directive holds a conditional directive — `#if`, `#elif`, `#else`, or `#endif` — whether the group it belongs to ends in front of the block, with the code it excludes there as disabled text, or encloses the block and ends behind it. Any other preprocessor directive in the leading trivia of the first token of the block's first directive stands in front of the block — a `#nullable enable` or `#pragma warning disable` header, a `#define`, or a `#region` that opens the block — and does not make the block unsafe: the formatter reorders such a block, the code fixes are offered for it, and that leading trivia stays at the top of the block (FMT-USING-012). That holds only while no text the parser skips stands next to the directive there. A preprocessor directive in the leading trivia of the token behind the block belongs to the next declaration and does not make the block unsafe either. The first directive is the first one the analyzed build compiles (SHARED-DIAG-008). Only a preprocessor directive and text the parser skips make the block unsafe: text inside a comment is the comment's text (SHARED-DIAG-003), so a line of a `/* */` or `/** */` comment that starts with `#` is not a directive and does not make the block unsafe, and neither does a malformed reference in a documentation comment.
 
 The RH7201–RH7207 analyzers MUST report such a block as their own requirements state, judging the using directives the analyzed build compiles (SHARED-DIAG-008): a using directive in a branch the build excludes is absent, and a directive is compared with the other directives of its block whatever preprocessor directives lie between them, as SHARED-USING-007 compares it across directives of other groups. RH7207 MUST report such a block only when its directives differ from the canonical order, and MUST NOT report it for its blank lines: the formatter does not lay out the group boundaries of such a block (FMT-USING-004), and RH7207's check of the blank lines is a layout check whose fix lays the block out as the formatter does, so it does not report the blank lines the formatter leaves or writes there (SHARED-DIAG-010).
 
-Why: Moving a using across a `#if` changes which directives are compiled, and moving it across `#nullable` or `#pragma` changes the context it is compiled in, so neither the formatter nor a fix may reorder a block with a directive among its directives. A directive in front of the first directive stands in front of every directive of the block whatever order they take, so a reorder that keeps it at the top moves no using across it, in any build, and that block is reordered like a block without one. The leading trivia of a token holds what stands in front of it, so the token whose leading trivia holds the directive is all the check needs. Only text the parser skips puts a directive into the trailing trivia of a token, and with its using directive, the text and everything in front of it would move, behind the last using directive too: a directive would end up between two other using directives, and the text could end up where the compiler reports an error about it that a warning next to it had replaced, so that a file that compiled no longer does. Where such text belongs, nobody can say, and the shape is rare, so one look for the text answers for the block. The formatter refuses a file that holds such text (FMT-UNSUP-027); what is left for this requirement are the code fixes, which run the using phase alone, on an entry point that refuses no input (FMT-UNSUP-002), and RH7207's check of the blank lines. A conditional directive in front of the block is different: its group either holds code another build compiles, often a using, so that in that build the block holds a directive between its directives, or encloses the block, which another build does not compile at all. The maintainer decided that any conditional directive in front of the block keeps the fix and the formatter away, whether or not another branch holds a using, rather than judging a reorder for one build at a time; the check stays the kind of directive in front of the block. A directive keeps the fix and the formatter away, not the rule: the rules judge the block the analyzed build compiles, as every rule does (SHARED-DIAG-008), and a diagnostic without a fix is a supported end state. The author corrects such a block by hand — a conditional group is moved as a whole or split into one group per position; an order that satisfies every build always exists. The blank lines between groups are different: the formatter's using phase leaves them as written in such a block, and other requirements of the formatter write blank lines there, such as those around a `#region` (FMT-BLANK-013), so checking them would report the formatter's own output.
+Why: Moving a using across a `#if` changes which directives are compiled, and moving it across `#nullable` or `#pragma` changes the context it is compiled in, so neither the formatter nor a fix may reorder a block with a directive among its directives. A directive in front of the first directive stands in front of every directive of the block whatever order they take, so a reorder that keeps it at the top moves no using across it, in any build, and that block is reordered like a block without one. The leading trivia of a token holds what stands in front of it, so the token whose leading trivia holds the directive is all the check needs. Only text the parser skips puts a directive into the trailing trivia of a token, and with its using directive, the text and everything in front of it would move, behind the last using directive too: a directive would end up between two other using directives, and the text could end up where the compiler reports an error about it that a warning next to it had replaced, so that a file that compiled no longer does. In front of the block, at the start of the file, the text is no safer: it stays at the top only where a preprocessor directive stands with it (FMT-USING-012), and otherwise it can move with the first using directive, with the same result. Where such text belongs, nobody can say, and the shape is rare, so one look for the text answers for the block, in every token alike, without a statement about where a reorder would put it. The formatter refuses a file that holds such text (FMT-UNSUP-027); what is left for this requirement are the code fixes, which run the using phase alone, on an entry point that refuses no input (FMT-UNSUP-002), and RH7207's check of the blank lines. A conditional directive in front of the block is different: its group either holds code another build compiles, often a using, so that in that build the block holds a directive between its directives, or encloses the block, which another build does not compile at all. The maintainer decided that any conditional directive in front of the block keeps the fix and the formatter away, whether or not another branch holds a using, rather than judging a reorder for one build at a time; the check stays the kind of directive in front of the block. A directive keeps the fix and the formatter away, not the rule: the rules judge the block the analyzed build compiles, as every rule does (SHARED-DIAG-008), and a diagnostic without a fix is a supported end state. The author corrects such a block by hand — a conditional group is moved as a whole or split into one group per position; an order that satisfies every build always exists. The blank lines between groups are different: the formatter's using phase leaves them as written in such a block, and other requirements of the formatter write blank lines there, such as those around a `#region` (FMT-BLANK-013), so checking them would report the formatter's own output.
 
 Example — in a build that does not define `DEBUG`, the block is reported, no code fix is offered, and the formatter leaves it unchanged:
 
@@ -668,7 +668,7 @@ class C
 }
 ```
 
-Example — the parser skips the `)`, between two directives or behind the last one, and the block is reported, and no code fix is offered. In the first two files, the compiler gives only a warning about the unknown `#pragma`, so they compile; in the third, it reports an error about the `)`:
+Example — the parser skips the `)`, between two directives, behind the last one, or in front of the first one, and the block is reported, and no code fix is offered. In the first three files, the compiler gives only a warning about the unknown `#pragma`, so they compile; in the fourth, it reports an error about the `)`:
 
 ```csharp
 using {|RH7207:System.Text|};
@@ -688,6 +688,15 @@ class C;
 ```
 
 ```csharp
+#pragma foo
+)
+using {|RH7207:System.Text|};
+using {|RH7203:System|};
+
+class C;
+```
+
+```csharp
 using {|RH7207:System.Text|};
 )
 using {|RH7203:System|};
@@ -695,7 +704,7 @@ using {|RH7203:System|};
 class C;
 ```
 
-Example — in a project that generates a documentation file, the compiler gives only a warning about the malformed reference, so this file compiles as well; the block is reported, and no code fix is offered:
+Example — in a project that generates a documentation file, the compiler gives only a warning about the malformed reference, so these files compile as well; the block is reported, and no code fix is offered:
 
 ```csharp
 using {|RH7207:System.Text|};
@@ -706,7 +715,17 @@ using {|RH7203:System|};
 class C;
 ```
 
-Example — RH7207 does not report the blank lines of a block that holds such text, so this block, which is in canonical order, is not reported:
+```csharp
+/// <see cref="A B"/>
+
+)
+using {|RH7207:System.Text|};
+using {|RH7203:System|};
+
+class C;
+```
+
+Example — RH7207 does not report the blank lines of a block that holds such text, so these blocks, which are in canonical order, are not reported:
 
 ```csharp
 using System;
@@ -716,11 +735,19 @@ using System;
 class C;
 ```
 
-Example — the other side: the skipped text stands in front of the block, or the block is followed by the same directive without skipped text, which then belongs to `class C`. The code fix reorders
-
 ```csharp
 #pragma foo
 )
+using System;
+using Microsoft.Win32;
+
+class C;
+```
+
+Example — the other side: the same directive without skipped text stands in front of the block, the same malformed reference does, or the block is followed by the directive, which then belongs to `class C`. The code fix reorders
+
+```csharp
+#pragma foo
 using {|RH7207:System.Text|};
 using {|RH7203:System|};
 
@@ -731,7 +758,28 @@ to:
 
 ```csharp
 #pragma foo
-)
+using System;
+using System.Text;
+
+class C;
+```
+
+and
+
+```csharp
+/// <see cref="A B"/>
+
+using {|RH7207:System.Text|};
+using {|RH7203:System|};
+
+class C;
+```
+
+to:
+
+```csharp
+/// <see cref="A B"/>
+
 using System;
 using System.Text;
 

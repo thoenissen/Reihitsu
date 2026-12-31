@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BLANK-021, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-UNSUP-027 (new); SHARED-USING-009; FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
+| Affected requirements | FMT-BLANK-021, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-UNSUP-027 (new); SHARED-USING-009; FMT-SWITCH-010; FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md), [Where the blank line goes next to a directive such as `#pragma` directly above a member](pragma-blank-line-placement.md) |
 
 ## What
@@ -1023,7 +1023,31 @@ using System;
 class C;
 ```
 
-Text the parser skips in front of the first using directive, at the start of the file, is not in the block. The fixes stay offered there, before and after, and leave it at the top.
+The same holds where the text stands in front of the first using directive, at the start of the file. In a project that generates a documentation file, this file compiles, and the result of the fix did not:
+
+```csharp
+// reported before and after; no code fix after
+/// <see cref="A B"/>
+
+)
+using {|RH7207:System.Text|};
+using {|RH7203:System|};
+
+class C;
+```
+
+```csharp
+// before: the code fix; the compiler reports an error about the `)`
+/// <see cref="A B"/>
+
+using System;
+)
+using System.Text;
+
+class C;
+```
+
+With a directive such as `#pragma foo` directly above the text there, the fix left both at the top; it is no longer offered either, and RH7207 no longer reports the blank lines of that block. A directive or a malformed reference in front of the block without such text changes nothing: the fixes stay offered.
 
 ## Special cases
 
@@ -1031,7 +1055,12 @@ The shape is FMT-UNSUP-027.
 
 ### Deleted
 
-The formatter had no special case for text the parser skips on `main`. It would need the following ones without the declaration; they were written and tried in this change and are gone with it:
+A preprocessor directive or disabled text stands in the trailing trivia of a token only together with text the parser skips. On `main`, the formatter had two checks that serve only such code. Every input of the two rewriters passes the precheck first, at every entry point and for every code fix, and no phase in front of them moves a directive into the trailing trivia of a statement or a label, so both are deleted:
+
+- **The directive behind an unbraced body** — the check of the statement's trailing trivia in `ControlFlowBraceTransform.CanWrap`. FMT-STRUCT-003 never asked for it. The check of the leading trivia stays: a directive in front of the body needs no skipped text.
+- **The directive behind a label or a statement of a switch section** — the check of the node's trailing trivia in `SwitchCaseBraceRewriter.SectionCarriesDirectives`, and the words about trailing trivia in FMT-SWITCH-010. The check of the leading trivia stays for the same reason.
+
+The formatter would need the following special cases as well without the declaration; they were written and tried in this change and are gone with it:
 
 - **The refusal of the separation points in a gap with such text** — the check in `GapSeparationPoints.FindMissingBlankLines` with the field `_holdsSkippedText`, and the paragraph of FMT-BLANK-026 that FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-027, and FMT-BLANK-028 pointed to.
 - **The refusal of the blank line above a comment next to such text** — the check in `BlankLineTriviaBoundaryRewriter.EnsureBlankLineBeforeFirstComment`, its list of the elements behind the gap (`StartsMemberHeaderElementOrSwitchSection`), and the clause of FMT-BLANK-011.
@@ -1042,8 +1071,11 @@ No node-level input needs them: where a code fix formats a node behind such text
 
 ### Checked and kept
 
-- **`GapSeparationPoints.HoldsSkippedText`, read by `HeaderElementGapUtilities.IsBlankLineMissing`** — it keeps RH5050 to RH5053 silent (SHARED-HEADER-006). Rules run on files no precheck has seen. The formatter no longer reads it.
-- **`UsingDirectiveOrderingSafety.CanSafelyReorder`** — the fixes of RH7201 to RH7207 ask it before they run the using phase alone, on an entry point that refuses no input (FMT-UNSUP-002), and RH7207 asks it before it checks the blank lines. The using phase asks the same method, so there is one statement of which blocks may be reordered (SHARED-USING-009). It asks for the text itself instead of a directive in trailing trivia.
+- **`HeaderElementGapUtilities.HoldsSkippedText`, read by `HeaderElementGapUtilities.IsBlankLineMissing`** — it keeps RH5050 to RH5053 silent (SHARED-HEADER-006). Rules run on files no precheck has seen. The formatter does not read it, so it belongs to the rules' own type and not to `GapSeparationPoints`, which the two share.
+- **`UsingDirectiveOrderingSafety.CanSafelyReorder`** — the fixes of RH7201 to RH7207 ask it before they run the using phase alone, on an entry point that refuses no input (FMT-UNSUP-002), and RH7207 asks it before it checks the blank lines. The using phase asks the same method, so there is one statement of which blocks may be reordered (SHARED-USING-009). It asks for the text itself, in every token of the block alike, instead of a directive in trailing trivia.
+- **The checks of code fixes that also find a directive in trailing trivia** — `ModifierOrderingCodeFixProviderBase.ReorderingWouldDropCommentOrDirective`, `ModifierOrderingUtilities.TryWriteModifiersInOrder`, and `StatementBracesCodeFixProviderBase.TryCreateChanges`, which reads the trailing trivia of the header in front of the body. These fixes write their change without the formatter, so no precheck refuses their input, and the first two serve comments too.
+- **`EmptyTypeDeclarationSemicolonAnalysisUtilities`, which reads the whole gap behind a closing brace** — it serves comments and the leading trivia of the token behind the brace too, and the rules and code fixes about empty types ask it on files no precheck has seen.
+- **`PrecheckPhase.FindDirectiveInFieldDeclaration`** — it decides the reason and the location of a shape of its own (FMT-UNSUP-010), inside the precheck.
 - **The checks of the fixes that do not format through the formatter** — `RH3001NotOperatorShouldNotBeUsedCodeFixProvider.HasSafeOperandTrivia` (RH3001-006), `RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCodeFixProvider.TryGetEditablePreviousToken` (RH5119-004), and `TargetAttributePlacementCodeFixProviderBase.HoldsSkippedText` (SHARED-ATTR-032). Nothing refuses their input.
 - **`AttributeTargetUtilities`, which joins two attribute lists only across white space** — the check names what may stand in the gap, so it also serves comments and directives, and the attribute-list fixes use it without the formatter.
 - **`CommentBlockLines`** — RH3201 reads the lines of such text as code.
@@ -1121,7 +1153,7 @@ They ask for the blank lines the formatter writes, and it writes none in a file 
 
 ### A using block with text the parser skips is not reordered by a fix
 
-The fixes of RH7201 to RH7207 run the phase that orders the using directives alone, which refuses no input. The parser gives the skipped text, and every directive and comment above it, to the code in front of it, behind the last using directive too, and all of it would move with its using directive. That could take a using directive out of an `#if` group, or put the text where its error is no longer hidden behind a warning, so that the file stopped compiling. The text alone decides, not a directive next to it. Text in front of the block stays at the top and does not matter. For such a block, RH7207 judges only the order, as for every block that may not be reordered.
+The fixes of RH7201 to RH7207 run the phase that orders the using directives alone, which refuses no input. The parser gives the skipped text, and every directive and comment above it, to the code in front of it, behind the last using directive too, and all of it would move with its using directive. That could take a using directive out of an `#if` group, or put the text where its error is no longer hidden behind a warning, so that the file stopped compiling. The text alone decides, not a directive next to it and not its position in the block. Text in front of the first using directive counts as well: it stays at the top only where a preprocessor directive stands with it, and otherwise a blank line above it is enough for it to move with the using directive. For such a block, RH7207 judges only the order, as for every block that may not be reordered.
 
 ### Documentation behind the element, with a blank line anywhere in the gap, is reported by RH8303 only
 
@@ -1170,4 +1202,4 @@ The decision where the blank lines of a header gap go moves from the formatter i
 - **Declare it unsupported in a change of its own** — rejected by the maintainer: this change would have to carry the checks until then.
 - **Reorder a using block with skipped text and repair the spacing behind it** — rejected: the text and the directives above it would still move with a using directive, and a layout next to skipped text would be reasoning about a rare shape.
 - **Withhold the fixes of RH7201 to RH7207 only where a directive stands next to the text** — rejected: below a malformed documentation comment, the fix would still write code that does not compile.
-- **Withhold them also for such text in front of the block** — rejected: it stays at the top, like a directive there.
+- **Keep offering them for such text in front of the first using directive** — rejected: the text does not always stay at the top, and the result may not compile. An exception for the places where it does would rest on where the using phase puts trivia.
