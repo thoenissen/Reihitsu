@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2026-12-31 process: a session challenges and implements parallel registry runs — registry files in three categories, rule IDs reserved, `FMT-*`/`SHARED-*` numbers assigned by the coordinator over `send_message` (its removal from the deny list approved). Until its PR merges, the one-registry-run rule holds.
 - 2026-12-30 #1864: closed as not planned (2A).
 - 2026-12-30 #2558: into 1.12.0 (maintainer).
 - 2026-12-30 #2553, #2554: into 1.12.0 (maintainer). #2553 after #2412; #2233 after #2553. #2554 has no predecessor.
@@ -22,7 +23,8 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (17): #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560).
 
 Runs in progress:
-- #2543 — session_01DjPkKy3fBRNtavHiNx9ejz, started 2026-12-31 12:01 UTC
+- #2543 — session_01DjPkKy3fBRNtavHiNx9ejz, started 2026-12-31 12:01 UTC, PR #2562
+- process change, no issue (parallel registry runs, number assignment) — session_01DjPkKwVYrcDP9m1T79K5dK, started 2026-12-31 12:55 UTC
 
 Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
@@ -33,6 +35,8 @@ After-merge list:
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (q): process session started at the maintainer's request; it opens a PR for the decision above.
 
 Status 2026-12-31 (p): answered `all`; #2543 started with the worded prompt and a title.
 
@@ -66,4 +70,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-After #2543 merges, `/coordinator batch` (next: `#1827 #1739`).
+After the process PR merges: `/coordinator batch` in a new session, which re-derives the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files and areas against `main` and any open run) and tries the message delivery with one run first. If #2543 merges before it, `/coordinator batch` under the current rules (next: `#1827 #1739`).
