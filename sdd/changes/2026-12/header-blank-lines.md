@@ -4,12 +4,12 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BLANK-021, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
+| Affected requirements | FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md), [Where the blank line goes next to a directive such as `#pragma` directly above a member](pragma-blank-line-placement.md) |
 
 ## What
 
-**Formatter.** It inserts a blank line in two gaps it left as written until now: behind the last file attribute list (`assembly:` or `module:`), and behind the last extern alias directive of a file or a namespace. The lists stay together, and so do the extern alias directives; a blank line the author wrote between two of them is kept. Next to directives, both gaps are treated like the one behind the using block.
+**Formatter.** It inserts a blank line in two gaps it left as written until now: behind the last file attribute list (`assembly:` or `module:`), and behind the last extern alias directive of a file or a namespace. The lists stay together, and so do the extern alias directives; a blank line the author wrote between two of them is kept. Next to directives, both gaps are treated like the one behind the using block. Where a gap holds text the parser skips, the formatter inserts no blank line, neither in the new gaps nor in those it already fills: behind the using block, behind the head of a file-scoped namespace, between two members, and in front of a switch section.
 
 **Analyzers.** Four new layout rules, each a warning that is enabled by default, with a code fix that supports Fix All, report a missing blank line behind a part of the header:
 
@@ -18,7 +18,7 @@
 - **RH5052** — behind the last file attribute list;
 - **RH5053** — behind the head of a file-scoped namespace.
 
-They ask for the blank lines the formatter writes behind these elements, also next to a comment or a directive, and their fixes write them where the formatter does. A blank line that only a region directive in the gap needs stays the matter of the region rules. What they share is specified once, in SHARED-HEADER. What every other rule reports, and what every other fix writes, does not change. The examples on the pages of RH5502, RH5504, RH6011, and RH6012 gain the blank line.
+They ask for the blank lines the formatter writes behind these elements, also next to a comment or a directive, and their fixes write them where the formatter does. A blank line that only a region directive in the gap needs stays the matter of the region rules. What they share is specified once, in SHARED-HEADER. What every other rule reports does not change, and neither does what every other fix writes, apart from visible output change 15. The examples on the pages of RH5502, RH5504, RH6011, and RH6012 gain the blank line.
 
 ## Why
 
@@ -26,7 +26,7 @@ The maintainer asked for the parts of a file's header to be separated from each 
 
 ## Visible output changes
 
-The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. The result of no existing code fix changes: none of them formats a compilation unit or a namespace, and the fixes of RH7201 to RH7207 run only the phase that orders the using directives.
+The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. The new blank lines change the result of no existing code fix: none of them formats a compilation unit or a namespace, and the fixes of RH7201 to RH7207 run only the phase that orders the using directives. The blank line that is no longer written next to text the parser skips changes the results of the fixes visible output change 15 names.
 
 In the sections about the rules, a diagnostic is shown as the reported span. Before, none of these gaps is reported by a rule of its own; where another rule reports something in the gap, the section names it, and that diagnostic stays.
 
@@ -710,11 +710,10 @@ using System;
 class C;
 ```
 
-Text that the parser skips without any error of the compiler changes nothing. Here the compiler gives only a warning about the unknown `#pragma`, and the file compiles. The element is reported, and no code fix is offered:
+Not reported either, before and after: an element with text the parser skips behind it, also where the compiler reports no error. Here it gives only a warning about the unknown `#pragma`, and the file compiles:
 
 ```csharp
-// after: reported
-{|RH5051:using System;|}
+using System;
 #pragma foo
 )
 class C;
@@ -839,6 +838,100 @@ internal class TestClass
 }
 ```
 
+### 15. Formatter — text the parser skips in a gap
+
+A stray token such as the `)` below is normally a syntax error, and the formatter returns the file unchanged, before and after. Below a directive the compiler only warns about, the compiler can report no error, and the file compiles. In the new gaps, behind a file attribute list and behind an extern alias directive, the output stays the input:
+
+```csharp
+// input, before, and after
+[assembly: System.CLSCompliant(true)]
+#pragma foo
+) class C;
+```
+
+In the gaps the formatter already fills, it no longer inserts the blank line. Behind the using block, and in the same way behind the head of a file-scoped namespace and between two members:
+
+```csharp
+// input, and after
+using System;
+#pragma foo
+)
+class C;
+```
+
+```csharp
+// before
+using System;
+#pragma foo
+)
+
+class C;
+```
+
+With the code behind on the line of the skipped text, the formatter needed two passes:
+
+```csharp
+// input, and after
+using System;
+#pragma foo
+) class C;
+```
+
+```csharp
+// before: the first pass; the second one wrote the output above
+using System;
+#pragma foo
+)
+class C;
+```
+
+In front of a switch section behind a section that ends with a closing brace:
+
+```csharp
+// input, and after
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+#pragma foo
+)
+            case 2:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+#pragma foo
+)
+
+            case 2:
+                break;
+        }
+    }
+}
+```
+
+A code fix that lays out a whole node with such a switch statement inside, such as the RH3202 fix on a method that returns a lambda, no longer writes that blank line either. These fixes are the ones that the change doc about directives such as `#pragma`, on which this one depends, names for the gap in front of a switch section.
+
 ## Decisions
 
 The maintainer chose the recommended option in each question about a visible output, and confirmed the cases that follow from those answers: a region directive below a conditional group behind the head of a file-scoped namespace, a region directive with a blank line higher in the gap, and code behind a comment that starts on a line of its own.
@@ -897,11 +990,11 @@ The code is not on the element's line, and RH5030 reports this shape without a f
 
 ### An element at a syntax error is not reported
 
-This covers an element that is not complete — a missing `;` or `]`, an `extern` without `alias` — and an error in the element or between it and the next element. The compiler already reports the error, what follows the element is not what the author will end up with, and the element is reported once the error is gone. The compiler's error decides, not the text the parser skips: an error about text skipped in the gap counts also when the compiler locates it at the next element, and text skipped without any error leaves the element reported, because the reason does not hold there. An error elsewhere in the file changes nothing, and the fix is offered: it only inserts line breaks, while the formatter would return such a file unchanged.
+This covers an element that is not complete — a missing `;` or `]`, an `extern` without `alias` — and an error in the element or between it and the next element. The compiler already reports the error, what follows the element is not what the author will end up with, and the element is reported once the error is gone. An error elsewhere in the file changes nothing, and the fix is offered: it only inserts line breaks, while the formatter would return such a file unchanged.
 
-### Text the parser skips in the gap withholds the fix
+### A gap with text the parser skips is left as written
 
-Where the compiler reports no error about such text, the element is reported without a fix. The text belongs neither to the element nor to the code below it, so no requirement says on which side of it the blank line goes, and the next element can stand on its line, which the fix would split. The shape is rare, so the fix is withheld on the skipped text itself instead of placing blank lines around it. The formatter's output for the shape does not change.
+The formatter inserts none of its blank lines between two parts of a header, two members, or two switch sections there, and the new rules do not report, because they ask for the blank lines the formatter writes. The refusal is stated by its cause, the skipped text in the gap, whether or not the compiler reports an error about it. The text belongs neither to the code above nor to the code below, so nothing says on which side the blank line goes, and with the code below on its line, the formatter needed two passes. The shape is rare, so it is left as written instead of being given a placement of its own (`sdd/policy.md`, *Code-fix coverage*). The gaps the formatter already filled follow the same requirement, so they change with it.
 
 ### Documentation behind the element, with a blank line anywhere in the gap, is reported by RH8303 only
 
@@ -921,7 +1014,7 @@ They are those of visible output change 8 and follow the title of the RH5030 fix
 
 ### One shared owner decides where the blank lines go
 
-The decision where the blank lines of a header gap go moves from the formatter into one type in `Reihitsu.Core` that the formatter, the four rules, and their fixes use. A copy in the analyzers would drift from the formatter. The formatter's output changes only by the new blank lines.
+The decision where the blank lines of a header gap go moves from the formatter into one type in `Reihitsu.Core` that the formatter, the four rules, and their fixes use. A copy in the analyzers would drift from the formatter. The formatter's output changes only by the new blank lines and by visible output change 15.
 
 ## Alternatives considered
 
@@ -945,3 +1038,5 @@ The decision where the blank lines of a header gap go moves from the formatter i
 - **Leave the four rule pages as they are** — rejected by the maintainer: their corrected examples would get the next warning.
 - **State what is not reported as "where the formatter inserts no blank line"** — rejected: that would exempt every gap of a file the formatter leaves unchanged, such as one with a syntax error elsewhere.
 - **Withhold the fix, or do not report, where the gap holds a directive, instead of a shared owner** — rejected by the maintainer: conditional using directives are common in a header.
+- **Report an element with skipped text behind it where the compiler reports no error, with or without a fix** — rejected: the rule would ask for a blank line the formatter does not write.
+- **Leave only the new gaps as written, and keep the blank line in the gaps the formatter already fills** — rejected: the same lines would read differently behind two parts of one header, and those gaps would keep needing two passes.

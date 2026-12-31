@@ -588,11 +588,16 @@ class C;
 
 is reported, and no code fix is offered.
 
-### SHARED-HEADER-006 — An element at a syntax error is not reported
+### SHARED-HEADER-006 — An element at a syntax error or at text the parser skips is not reported
 
-A rule that uses this spec MUST NOT report its element when the compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. An error the compiler reports because the parser skips text in the gap is an error in the gap, also when it is located at the next element. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive, or text the parser skips with such an error, between it and the next element is reported. The error decides, not the skipped text: text in the gap that the parser skips without any error of the compiler MUST NOT silence the rule, and neither MUST a warning. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported.
+A rule that uses this spec MUST NOT report its element in either of these cases:
 
-Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. Where the compiler reports no error, the code compiles, and the blank line is missing as in any other file. An error elsewhere says nothing about the gap.
+- The compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive between it and the next element is reported.
+- The gap holds text the parser skips, as FMT-BLANK-026 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error.
+
+A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported.
+
+Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. In a gap with text the parser skips, the formatter inserts no blank line behind the element (FMT-BLANK-026), so the rule asks for none, also in the rare file that compiles with such text. An error elsewhere says nothing about the gap.
 
 Example — the element is not complete, or the parser fills in what is missing:
 
@@ -658,7 +663,7 @@ using class C;
 
 is not reported by RH5052.
 
-Example — the parser skips the `)` in both files. In the first one, the compiler reports an error. In the second one, it gives only a warning about the unknown `#pragma`, and the file compiles:
+Example — the parser skips the `)`. The compiler reports an error about it in the first file and gives only a warning about the unknown `#pragma` in the other two, which compile:
 
 ```csharp
 using System;
@@ -666,16 +671,28 @@ using System;
 class C;
 ```
 
-is not reported.
-
 ```csharp
-{|RH5051:using System;|}
+using System;
 #pragma foo
 )
 class C;
 ```
 
-is reported, and SHARED-HEADER-008 withholds its fix.
+```csharp
+using System;
+#pragma foo
+) class C;
+```
+
+is not reported.
+
+Example — the gap holds the same directive and no text the parser skips:
+
+```csharp
+{|RH5051:using System;|}
+#pragma foo
+class C;
+```
 
 Example — the error is elsewhere, and the gap holds a `#warning`, which is not an error:
 
@@ -721,42 +738,4 @@ using System;
 
 /* a
 b */ class C;
-```
-
-### SHARED-HEADER-008 — Text the parser skips in the gap withholds the fix
-
-The code fix MUST NOT be offered when the gap holds text the parser skips, wherever in the gap that text stands. The diagnostic is still reported where SHARED-HEADER-006 leaves the element reported. Text on the line of a directive is part of that directive, not skipped text of the gap, and MUST NOT withhold the fix.
-
-Why: Skipped text belongs neither to the element nor to the code below it, so FMT-BLANK-026 names no place for the blank line next to it, and the next element can stand on its line, where an empty line would split that line. The compiler nearly always reports an error for such text, and the element is then not reported at all. What is left is rare, and a diagnostic without a fix is a supported end state.
-
-Example — the parser skips the `)` with only a warning about the unknown `#pragma`:
-
-```csharp
-{|RH5051:using System;|}
-#pragma foo
-)
-class C;
-```
-
-```csharp
-{|RH5051:using System;|}
-#pragma foo
-) class C;
-```
-
-is reported, and no code fix is offered.
-
-Example — the gap holds the same directive and no skipped text:
-
-```csharp
-{|RH5051:using System;|}
-#pragma foo
-class C;
-```
-
-```csharp
-using System;
-
-#pragma foo
-class C;
 ```
