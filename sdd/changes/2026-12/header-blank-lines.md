@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BLANK-021, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md), [Where the blank line goes next to a directive such as `#pragma` directly above a member](pragma-blank-line-placement.md) |
@@ -18,7 +18,7 @@
 - **RH5052** — behind the last file attribute list;
 - **RH5053** — behind the head of a file-scoped namespace.
 
-They ask for the blank lines the formatter writes behind these elements, also next to a comment or a directive, and their fixes write them where the formatter does. What they share is specified once, in SHARED-HEADER. What every other rule reports, and what every other fix writes, does not change.
+They ask for the blank lines the formatter writes behind these elements, also next to a comment or a directive, and their fixes write them where the formatter does. A blank line that only a region directive in the gap needs stays the matter of the region rules. What they share is specified once, in SHARED-HEADER. What every other rule reports, and what every other fix writes, does not change. The examples on the pages of RH5502, RH5504, RH6011, and RH6012 gain the blank line.
 
 ## Why
 
@@ -28,7 +28,7 @@ The maintainer asked for the parts of a file's header to be separated from each 
 
 The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. The result of no existing code fix changes: none of them formats a compilation unit or a namespace, and the fixes of RH7201 to RH7207 run only the phase that orders the using directives.
 
-In the sections about the rules, a diagnostic is shown as the reported span. Before, none of these gaps is reported.
+In the sections about the rules, a diagnostic is shown as the reported span. Before, none of these gaps is reported by a rule of its own; where another rule reports something in the gap, the section names it, and that diagnostic stays.
 
 ### 1. Formatter — behind the file attribute lists
 
@@ -446,9 +446,308 @@ using System; class C;
 
 Each rule is a warning and is enabled by default. Each gets a page under `documentation/rules/` and a row in the package's rule table.
 
+### 9. RH5050 to RH5053 — a blank line below a comment
+
+Before: RH5020 on `// about C`.
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+{|RH5020:// about C|}
+
+class C;
+```
+
+```csharp
+// after: the code fix
+using System;
+
+// about C
+
+class C;
+```
+
+### 10. RH5050 to RH5053 — region directives that miss a blank line
+
+The new rule asks only for the blank line behind the element. Before: RH5031 on a region directive without a blank line above it, and RH5032 on one without a blank line below it.
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+#region R
+class C;
+
+#endregion // R
+```
+
+```csharp
+// after: the code fix; RH5032 stays
+using System;
+
+#region R
+class C;
+
+#endregion // R
+```
+
+```csharp
+// after: reported
+#region Usings
+
+{|RH5051:using System;|}
+#endregion // Usings
+
+class C;
+```
+
+```csharp
+// after: the code fix
+#region Usings
+
+using System;
+
+#endregion // Usings
+
+class C;
+```
+
+Below a conditional group or a restoring directive that stays with the element, a region directive is treated like code there:
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+#if NEVER
+using System.Text;
+#endif
+#region R
+
+class C;
+
+#endregion // R
+```
+
+```csharp
+// after: the code fix
+using System;
+#if NEVER
+using System.Text;
+#endif
+
+#region R
+
+class C;
+
+#endregion // R
+```
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+#pragma warning restore CS0105
+#region R
+
+class C;
+
+#endregion // R
+```
+
+```csharp
+// after: the code fix
+using System;
+#pragma warning restore CS0105
+
+#region R
+
+class C;
+
+#endregion // R
+```
+
+Not reported by the new rules, before and after:
+
+```csharp
+using System;
+
+#region R
+class C;
+
+#endregion // R
+```
+
+```csharp
+using System;
+
+// about C
+#region R
+
+class C;
+
+#endregion // R
+```
+
+```csharp
+#region Usings
+
+using System;
+
+#endregion // Usings
+class C;
+```
+
+### 11. RH5050 to RH5053 — code behind a comment that spans several lines
+
+Before: RH5104 on the comment. After: reported as well, and no code fix is offered.
+
+```csharp
+{|RH5051:using System;|} /* a
+b */ class C;
+```
+
+### 12. RH5050 to RH5053 — syntax errors
+
+Not reported, before and after: an element with a syntax error in it, or between it and the next element.
+
+```csharp
+using System
+class C;
+```
+
+```csharp
+using ;
+class C;
+```
+
+```csharp
+[assembly: ]
+class C;
+```
+
+```csharp
+namespace N;
+
+extern X;
+class C;
+```
+
+```csharp
+using System;
+extern alias X;
+class C;
+```
+
+```csharp
+using System;
+}
+class C;
+```
+
+```csharp
+using System;
+#endregion
+class C;
+```
+
+```csharp
+using System;
+#error E
+class C;
+```
+
+An error elsewhere in the file changes nothing:
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+class C
+{
+    int x
+}
+```
+
+```csharp
+// after: the code fix
+using System;
+
+class C
+{
+    int x
+}
+```
+
+### 13. RH5050 to RH5053 — documentation of the next declaration on the element's line
+
+Before: RH8303 on the comment. After, without a blank line, both report, and the new rule offers no code fix:
+
+```csharp
+// after: reported
+{|RH5051:using System;|} {|RH8303:///|} <summary>C</summary>
+class C;
+```
+
+With a blank line below the comment, only RH8303 reports, before and after:
+
+```csharp
+using System; {|RH8303:///|} <summary>C</summary>
+
+class C;
+```
+
+```csharp
+using System; {|RH8303:///|} <summary>C</summary>
+#pragma warning restore CS0105
+
+class C;
+```
+
+### 14. Rule pages — RH5502, RH5504, RH6011, and RH6012
+
+The *Violation* and the *Correction* block of these four pages gain the blank line the new rules ask for; the list is complete. RH5502, *Correction*:
+
+```csharp
+// before
+[assembly: First]
+[assembly: Second]
+internal class Example;
+```
+
+```csharp
+// after
+[assembly: First]
+[assembly: Second]
+
+internal class Example;
+```
+
+RH6011, *Correction*:
+
+```csharp
+// before
+using System.Collections.Generic;
+internal class TestClass
+{
+    void Method()
+    {
+        _ = new List<int>();
+    }
+}
+```
+
+```csharp
+// after
+using System.Collections.Generic;
+
+internal class TestClass
+{
+    void Method()
+    {
+        _ = new List<int>();
+    }
+}
+```
+
 ## Decisions
 
-The maintainer chose the recommended option in each of the questions behind the first nine decisions.
+The maintainer chose the recommended option in each question about a visible output.
 
 ### The file attribute lists stay together
 
@@ -486,13 +785,45 @@ Code that shares a line is a line-break question. RH5030, for the blank line beh
 
 A list or an alias inside an `#if` is part of its block, and separated from it, the layout would change with the build that is formatted. The formatter does not read what a group holds, so this holds for every group. The accepted cost is the group that holds a using directive behind an extern alias directive: where the build compiles that directive, the blank line goes in front of the `#if` instead.
 
-### Documentation written behind the element withholds the fix
+### A blank line below a comment does not count
 
-Decided without asking the maintainer: a documentation comment of the next declaration that starts on the element's line is rare, and withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*). The fix would have to separate the comment from its declaration or move it; the RH8303 fix moves it and writes the same blank line.
+The line below the element is not blank, and with RH5020 turned off nothing else would say so. The decision about a comment directly below the element holds with and without that blank line.
+
+### The new rules ask only for the blank line behind the element
+
+Where that blank line is there, the one a region directive misses, above it or below it, belongs to the region, which has rules of its own. So the fix also writes only the blank line above the region directive, not the one below it.
+
+### A region directive below directives that stay with the element is reported
+
+A conditional group and a restoring directive stay with the block, so the blank line behind the block is missing there as it is in front of code or a comment in the same place, and the result does not depend on RH5031 being turned on. `#endregion` counts like `#region`. The boundary is stated by its cause: the line above the region directive ends what stands above it, as FMT-BLANK-026 defines it. Behind the head of a file-scoped namespace, a conditional group stays with the code behind it instead, so a region directive below such a group is not reported there.
+
+### Code behind a comment that spans several lines is reported, without a fix
+
+The code is not on the element's line, and RH5030 reports this shape without a fix as well.
+
+### An element at a syntax error is not reported
+
+This covers an element that is not complete — a missing `;` or `]`, an `extern` without `alias` — and an error in the element or between it and the next element. The compiler already reports the error, what follows the element is not what the author will end up with, and the element is reported once the error is gone. An error elsewhere in the file changes nothing, and the fix is offered: it only inserts line breaks, while the formatter would return such a file unchanged.
+
+### Documentation behind the element, with a blank line below it, is reported by RH8303 only
+
+The only thing wrong is the place of the comment, and the RH8303 fix gives the formatter's blank line above it.
+
+### Documentation behind the element, without a blank line, gets no fix
+
+The rule reports next to RH8303. The fix would have to separate the comment from its declaration or move it; the RH8303 fix moves it and writes the same blank line.
+
+### Four existing rule pages gain the blank line
+
+A reader who copies the corrected example of RH5502, RH5504, RH6011, or RH6012 should not get the next warning. The pages of RH5501 and RH5503 stay: their correction is what their own fix writes for a list and a class on one line.
 
 ### The titles of the code fixes
 
-Decided without asking the maintainer: they follow the title of the RH5030 fix, `Insert blank line after closing brace`.
+They are those of visible output change 8 and follow the title of the RH5030 fix, `Insert blank line after closing brace`.
+
+### One shared owner decides where the blank lines go
+
+The decision where the blank lines of a header gap go moves from the formatter into one type in `Reihitsu.Core` that the formatter, the four rules, and their fixes use. A copy in the analyzers would drift from the formatter. The formatter's output changes only by the new blank lines.
 
 ## Alternatives considered
 
@@ -506,3 +837,12 @@ Decided without asking the maintainer: they follow the title of the RH5030 fix, 
 - **Report code on the element's line** — rejected by the maintainer: it is a line-break question.
 - **Separate a conditional group in the new gaps on both sides, as between two members** — rejected by the maintainer: a list or an alias inside the group belongs to the block.
 - **State the shared behavior in each rule's spec** — rejected: `sdd/README.md` wants behavior that several rules share specified once.
+- **Let a blank line below a comment count** — rejected by the maintainer: the line below the element is not blank, and a region directive or a `#pragma` in the comment's place is reported.
+- **Ask for every blank line the formatter writes around a region directive in the gap** — rejected by the maintainer: these blank lines belong to the region, which has rules of its own.
+- **Leave a region directive below a conditional group or a restoring directive to RH5031** — rejected by the maintainer: the blank line behind the block is missing there as in front of code.
+- **Do not report code behind a comment that spans several lines** — rejected by the maintainer: the code is not on the element's line.
+- **Report an incomplete element, or one with a syntax error next to it** — rejected by the maintainer: the compiler reports the error first.
+- **Report documentation behind the element also where a blank line stands below it** — rejected by the maintainer: RH8303 reports the only thing that is wrong.
+- **Leave the four rule pages as they are** — rejected by the maintainer: their corrected examples would get the next warning.
+- **State what is not reported as "where the formatter inserts no blank line"** — rejected: that would exempt every gap of a file the formatter leaves unchanged, such as one with a syntax error elsewhere.
+- **Withhold the fix, or do not report, where the gap holds a directive, instead of a shared owner** — rejected by the maintainer: conditional using directives are common in a header.
