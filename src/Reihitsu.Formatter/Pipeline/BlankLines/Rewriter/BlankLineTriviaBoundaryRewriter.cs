@@ -190,8 +190,7 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Determines whether the specified token starts a member, a header element, or a switch section, in front of which a gap
     /// with text the parser skips is left as written (FMT-BLANK-026). The gaps between two enum members and between two
-    /// top-level statements are none of these (FMT-BLANK-021), and neither is the one between two using directives, which the
-    /// using phase lays out (FMT-BLANK-026)
+    /// top-level statements are none of these (FMT-BLANK-021)
     /// </summary>
     /// <param name="token">The token to inspect</param>
     /// <returns><see langword="true"/> if the token starts such an element</returns>
@@ -207,11 +206,9 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
                 case EnumMemberDeclarationSyntax:
                     return false;
 
-                case UsingDirectiveSyntax { Parent: { } scope }:
-                    return UsingDirectiveOrderingUtilities.GetUsings(scope)[0] == node;
-
                 case MemberDeclarationSyntax:
                 case ExternAliasDirectiveSyntax:
+                case UsingDirectiveSyntax:
                 case AttributeListSyntax { Parent: CompilationUnitSyntax }:
                 case SwitchSectionSyntax:
                     return true;
