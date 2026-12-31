@@ -4,7 +4,7 @@ using System.Text;
 namespace Reihitsu.Tooling.Test.Helpers;
 
 /// <summary>
-/// Creates and cleans up temporary fixture directories outside the repository
+/// Creates and cleans up temporary fixture directories below the test directory
 /// </summary>
 internal sealed class TemporaryDirectoryFixture : IDisposable
 {
@@ -24,7 +24,7 @@ internal sealed class TemporaryDirectoryFixture : IDisposable
     /// </summary>
     public TemporaryDirectoryFixture()
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReihitsuToolingTest", Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(AppContext.BaseDirectory, "ReihitsuToolingTest", Guid.NewGuid().ToString("N"));
 
         Directory.CreateDirectory(Path);
     }
