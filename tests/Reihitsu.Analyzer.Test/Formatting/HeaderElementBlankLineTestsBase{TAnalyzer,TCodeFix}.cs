@@ -633,6 +633,19 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
+    /// Verifies the spec example: text the parser skips behind the next element, in another gap of the file, does not keep the element from being
+    /// reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task SpecExampleSkippedTextInAnotherGapChangesNothing()
+    {
+        await VerifyFix("<E>\nclass C;\n#pragma foo\n)", "<E>\n\nclass C;\n#pragma foo\n)");
+    }
+
+    /// <summary>
     /// Verifies that the element is reported, and no fix is offered, when documentation of the code behind the gap starts on the
     /// element's line and the gap holds no blank line; an empty line inside a comment or inside disabled text is none
     /// </summary>

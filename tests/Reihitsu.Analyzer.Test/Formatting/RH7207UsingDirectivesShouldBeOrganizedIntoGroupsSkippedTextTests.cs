@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -10,7 +11,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
 /// Test methods for <see cref="RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzer"/> and <see cref="RH7207UsingDirectivesShouldBeOrganizedIntoGroupsCodeFixProvider"/>
-/// on a using block next to a preprocessor directive that the parser keeps together with text it skips
+/// on a using block with text the parser skips
 /// </summary>
 [TestClass]
 public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : BatchCodeFixTestsBase<RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzer, RH7207UsingDirectivesShouldBeOrganizedIntoGroupsCodeFixProvider>
@@ -214,6 +215,99 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec examples: the text decides without a directive next to it, also where the compiler reports an error about it and where a
+    /// warning about a malformed reference takes the place of that error; the block is reported, without a code fix
+    /// </summary>
+    /// <param name="gap">Text between the two using directives</param>
+    /// <param name="documentationMode">Documentation mode of the source</param>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("RH7207-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("{|CS1022:)|}", DocumentationMode.Parse, "\n")]
+    [DataRow("{|CS1022:)|}", DocumentationMode.Parse, "\r\n")]
+    [DataRow("/// <see cref=\"A B\"/>\n)", DocumentationMode.Diagnose, "\n")]
+    [DataRow("/// <see cref=\"A B\"/>\n)", DocumentationMode.Diagnose, "\r\n")]
+    public async Task SpecExampleBlockWithSkippedTextWithoutADirectiveIsReportedWithoutCodeFix(string gap,
+                                                                                               DocumentationMode documentationMode,
+                                                                                               string endOfLine)
+    {
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine($"using {{|RH7207:System.Text|}};\n{gap}\nusing System;\n\nclass C;", endOfLine),
+                                       documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a block in canonical order with such text and no directive is not reported for its
+    /// blank lines, in the documentation mode of a project that generates a documentation file
+    /// </summary>
+    /// <param name="source">Source text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("using System;\n\n{|CS1022:)|}\nusing System.Text;\n\nclass C;", DisplayName = "Blank line inside a group")]
+    [DataRow("using System;\n/// <see cref=\"A B\"/>\n) using System.Text;\n\nclass C;", DisplayName = "Directive on the line of the text")]
+    public async Task BlockInOrderWithSkippedTextWithoutADirectiveIsNotReported(string source)
+    {
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of the other side: the text in front of the first using directive of the file stands in front of the block, so the
+    /// block is reported and fixed, and the text stays at the top
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("RH7207-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleBlockBehindSkippedTextAtTheStartOfTheFileIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                #pragma foo
+                                )
+                                using {|RH7207:System.Text|};
+                                using System;
+
+                                class C;
+                                """;
+        const string fixedCode = """
+                                 #pragma foo
+                                 )
+                                 using System;
+                                 using System.Text;
+
+                                 class C;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: what the parser cannot read in a documentation comment inside the block is part of the comment, so the block is
+    /// reported and fixed, for its order and for its blank lines
+    /// </summary>
+    /// <param name="source">Source text</param>
+    /// <param name="fixedSource">Expected source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("RH7207-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("using {|RH7207:System.Text|};\n/// <see cref=\"A B\"/>\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "Order")]
+    [DataRow("using {|RH7207:System|};\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", "using System;\n\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", DisplayName = "Blank line")]
+    public async Task BlockWithAMalformedReferenceInADocumentationCommentIsReportedAndFixed(string source, string fixedSource)
+    {
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
     }
 
     #endregion // Tests

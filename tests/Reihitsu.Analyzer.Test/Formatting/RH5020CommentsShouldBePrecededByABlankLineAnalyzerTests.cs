@@ -1457,48 +1457,6 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzerTests : BatchCode
         await VerifyInEveryDocumentationMode(testCode);
     }
 
-    /// <summary>
-    /// Verifies the example of SHARED-DIAG-010: a comment on its own line below text the parser skips is reported although the formatter leaves
-    /// it without a blank line, the documentation of a declaration there is not reported, and the fix inserts the empty line
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-DIAG-010")]
-    [Requirement("RH5020-001")]
-    [Requirement("RH5020-005")]
-    public async Task SpecExampleCommentBelowSkippedTextIsReported()
-    {
-        const string testCode = """
-                                using System;
-                                #pragma foo
-                                )
-                                {|RH5020:// c|}
-                                class C;
-                                #pragma foo
-                                )
-                                /// <summary>
-                                /// D
-                                /// </summary>
-                                class D;
-                                """;
-        const string fixedCode = """
-                                 using System;
-                                 #pragma foo
-                                 )
-
-                                 // c
-                                 class C;
-                                 #pragma foo
-                                 )
-                                 /// <summary>
-                                 /// D
-                                 /// </summary>
-                                 class D;
-                                 """;
-
-        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
-    }
-
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

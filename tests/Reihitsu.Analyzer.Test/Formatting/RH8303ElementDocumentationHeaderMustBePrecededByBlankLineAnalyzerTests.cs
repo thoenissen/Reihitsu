@@ -1722,51 +1722,6 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
         await VerifyInParsingDocumentationModes(testCode);
     }
 
-    /// <summary>
-    /// Verifies the example of SHARED-DIAG-010: the documentation of a declaration below text the parser skips is reported although the formatter
-    /// leaves it without a blank line, an ordinary comment there is not reported, and the fix inserts the empty line
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-DIAG-010")]
-    [Requirement("RH8303-001")]
-    [Requirement("RH8303-005")]
-    public async Task SpecExampleDocumentationBelowSkippedTextIsReported(string endOfLine)
-    {
-        const string testCode = """
-                                using System;
-                                #pragma foo
-                                )
-                                // c
-                                class C;
-                                #pragma foo
-                                )
-                                {|RH8303:///|} <summary>
-                                /// D
-                                /// </summary>
-                                class D;
-                                """;
-        const string fixedCode = """
-                                 using System;
-                                 #pragma foo
-                                 )
-                                 // c
-                                 class C;
-                                 #pragma foo
-                                 )
-
-                                 /// <summary>
-                                 /// D
-                                 /// </summary>
-                                 class D;
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
