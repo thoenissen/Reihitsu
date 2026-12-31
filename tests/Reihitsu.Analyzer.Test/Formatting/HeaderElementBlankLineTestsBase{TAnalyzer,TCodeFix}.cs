@@ -553,20 +553,45 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
-    /// Verifies that the element is reported, and its fix is offered, when the parser skips text in the gap behind it and the compiler
-    /// reports only a warning there: text behind a directive with a warning, or the unknown words of a directive
+    /// Verifies that the element is not reported when the gap behind it holds text the parser skips and the compiler reports only a
+    /// warning there, wherever in the gap the skipped text stands
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n) class C;")]
+    [DataRow("<E>\n#pragma foo\n) /* a */ class C;")]
+    [DataRow("<E>\n#warning W\n)\nclass C;")]
+    [DataRow("<E> // note\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n// note\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n)\n// about C\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n)\n/// <summary>C</summary>\nclass C;")]
+    [DataRow("<E>\n#pragma warning restore CS0105\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n)\n#pragma warning disable CS0169\nclass C;")]
+    [DataRow("<E>\n#if NEVER\n#endif\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n#if !NEVER\n#pragma foo\n)\n#endif\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n)\n#region R\n\nclass C;\n\n#endregion // R")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedTextWithoutASyntaxErrorSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that the element is reported, and its fix is offered, when the text next to it is not text the parser skips in the gap:
+    /// the unknown words of a directive, or a malformed reference inside a documentation comment
     /// </summary>
     /// <param name="source">Source with a placeholder for the element of the rule</param>
     /// <param name="fixedSource">Expected source, with the same placeholder</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("<E>\n#pragma foo\n)\nclass C;", "<E>\n\n#pragma foo\n)\nclass C;")]
-    [DataRow("<E>\n#pragma foo\n) class C;", "<E>\n\n#pragma foo\n) class C;")]
-    [DataRow("<E>\n#warning W\n)\nclass C;", "<E>\n\n#warning W\n)\nclass C;")]
     [DataRow("<E>\n#pragma foo\nclass C;", "<E>\n\n#pragma foo\nclass C;")]
+    [DataRow("<E>\n/// <summary>\n/// <see cref=\"A B\"/>\n/// </summary>\nclass C;", "<E>\n\n/// <summary>\n/// <see cref=\"A B\"/>\n/// </summary>\nclass C;")]
     [Requirement("SHARED-HEADER-006")]
     [Requirement("SHARED-HEADER-004")]
-    public async Task SkippedTextWithoutASyntaxErrorChangesNothing(string source, string fixedSource)
+    public async Task TextOfADirectiveOrACommentIsNotSkippedText(string source, string fixedSource)
     {
         await VerifyFix(source, fixedSource);
     }

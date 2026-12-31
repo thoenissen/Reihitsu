@@ -1732,6 +1732,70 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix writes no blank line and no line break in front of a switch section behind a section that ends with a
+    /// closing brace when the gap between them holds text the parser skips, as the formatter does, under LF and CRLF
+    /// </summary>
+    /// <param name="gap">Text between the two sections, up to the second label</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BLANK-025")]
+    [Requirement("FMT-BLANK-026")]
+    [DataRow("#pragma foo\n)\n                       ", "\n")]
+    [DataRow("#pragma foo\n)\n                       ", "\r\n")]
+    [DataRow("#pragma foo\n) ", "\n")]
+    [DataRow("#pragma foo\n) ", "\r\n")]
+    public async Task VerifyFixLeavesGapWithSkippedTextInFrontOfSwitchSectionAsWritten(string gap, string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    Action M(int x) {|#0:=> () =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    break;
+                                                }
+                                <gap>case 2:
+                                                break;
+                                        }
+                                    }|};
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     Action M(int x)
+                                     {
+                                         return () =>
+                                                {
+                                                    switch (x)
+                                                    {
+                                                        case 1:
+                                                            {
+                                                                break;
+                                                            }
+                                 <gap>case 2:
+                                                            break;
+                                                    }
+                                                };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData.Replace("<gap>", gap), endOfLine),
+                     ConvertEndOfLine(fixedData.Replace("<gap>", gap), endOfLine),
+                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that a comment that starts on the label's line of a switch section and ends in front of the section's block, in a
     /// lambda of the method body, withholds the fix, because the fix would split the line on which the comment ends, under LF and
     /// CRLF

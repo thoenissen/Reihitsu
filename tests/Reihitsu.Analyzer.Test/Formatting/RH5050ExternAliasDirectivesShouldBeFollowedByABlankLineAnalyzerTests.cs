@@ -229,6 +229,41 @@ public class RH5050ExternAliasDirectivesShouldBeFollowedByABlankLineAnalyzerTest
     }
 
     /// <summary>
+    /// Verifies that text the parser skips behind one directive silences the rule for that directive only: the directive of the
+    /// namespace is reported and its fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task SkippedTextSilencesTheRuleForItsOwnGapOnly()
+    {
+        const string testCode = """
+                                extern alias X;
+                                #pragma foo
+                                )
+                                namespace N
+                                {
+                                    {|RH5050:extern alias Y;|}
+                                    class C;
+                                }
+                                """;
+        const string fixedCode = """
+                                 extern alias X;
+                                 #pragma foo
+                                 )
+                                 namespace N
+                                 {
+                                     extern alias Y;
+
+                                     class C;
+                                 }
+                                 """;
+
+        await VerifyFix(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

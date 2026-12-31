@@ -1,0 +1,288 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Formatter.Test.Helpers;
+
+namespace Reihitsu.Formatter.Test.Regression.BlankLines;
+
+/// <summary>
+/// Full-pipeline tests for a gap that holds text the parser skips, in a file for which the compiler reports only a warning: the formatter
+/// inserts none of the blank lines between two parts of a header, two members, or two switch sections there, nor a line break
+/// </summary>
+[TestClass]
+public class SkippedTextBlankLineTests : FormatterTestsBase
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies that no blank line is inserted behind the last file attribute list, with the member behind on a line of its own and on the
+    /// line of the skipped text
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n)\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n) class C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#warning W\n)\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n)\nnamespace N;\n\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma foo\n)\nSystem.Console.WriteLine();")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-027")]
+    public void GapBehindFileAttributeListsIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted behind the last extern alias directive of a file, a namespace, and a file-scoped namespace,
+    /// whatever element follows it
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("extern alias X;\n#pragma foo\n)\nclass C;")]
+    [DataRow("extern alias X;\n#pragma foo\n) class C;")]
+    [DataRow("extern alias X;\n#pragma foo\n)\nusing System;")]
+    [DataRow("extern alias X;\n#pragma foo\n) using System;")]
+    [DataRow("extern alias X;\n#pragma foo\n)\n[assembly: System.CLSCompliant(true)]")]
+    [DataRow("namespace N\n{\n    extern alias X;\n#pragma foo\n)\n    class C;\n}")]
+    [DataRow("namespace N\n{\n    extern alias X;\n#pragma foo\n) class C;\n}")]
+    [DataRow("namespace N;\n\nextern alias X;\n#pragma foo\n)\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-028")]
+    public void GapBehindExternAliasDirectivesIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted behind the using block of a file, a namespace, and a file-scoped namespace, whatever element
+    /// follows it
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("using System;\n#pragma foo\n)\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) class C;")]
+    [DataRow("using System;\n#pragma foo\n)\n[assembly: CLSCompliant(true)]")]
+    [DataRow("using System;\n#pragma foo\n)\nConsole.WriteLine();")]
+    [DataRow("using System;\n#pragma foo\n)\nnamespace N;\n\nclass C;")]
+    [DataRow("namespace N\n{\n    using System;\n#pragma foo\n)\n    class C;\n}")]
+    [DataRow("namespace N\n{\n    using System;\n#pragma foo\n) class C;\n}")]
+    [DataRow("namespace N;\n\nusing System;\n#pragma foo\n)\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-023")]
+    public void GapBehindUsingBlockIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted behind the head of a file-scoped namespace, whatever element follows it
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("namespace N;\n#pragma foo\n)\nclass C;")]
+    [DataRow("namespace N;\n#pragma foo\n) class C;")]
+    [DataRow("namespace N;\n#pragma foo\n)\nusing System;")]
+    [DataRow("namespace N;\n#pragma foo\n)\nextern alias X;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-024")]
+    public void GapBehindFileScopedNamespaceHeadIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted between two members of a file or a namespace, a declaration behind a top-level statement included
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("class A;\n#pragma foo\n)\nclass B;")]
+    [DataRow("class A;\n#pragma foo\n) class B;")]
+    [DataRow("namespace N\n{\n}\n#pragma foo\n)\nclass B;")]
+    [DataRow("namespace N\n{\n    class A;\n#pragma foo\n)\n    class B;\n}")]
+    [DataRow("namespace N;\n\nclass A;\n#pragma foo\n)\nclass B;")]
+    [DataRow("System.Console.WriteLine();\n#pragma foo\n)\nclass C;")]
+    [DataRow("System.Console.WriteLine();\n#pragma foo\n) class C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-021")]
+    public void GapBetweenMembersIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted in front of a switch section behind a section that ends with a closing brace
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n)\n            case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n) case 2:\n                break;\n        }\n    }\n}")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                {\n                    break;\n                }\n#pragma foo\n)\n#pragma warning disable CS0169\n            case 2:\n                break;\n        }\n    }\n}")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-025")]
+    public void GapInFrontOfSwitchSectionIsLeftAsWritten(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that skipped text anywhere in the gap keeps every separation point of the gap as written: next to a restoring or a switching
+    /// directive, a conditional group, and a comment on the line of the code or of the skipped text, and also next to a blank line the author
+    /// wrote elsewhere in the gap
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("using System;\n#pragma warning restore CS0105\n#pragma foo\n)\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n#pragma warning restore CS0105\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n#pragma warning disable CS0169\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n#pragma warning disable CS0169\n)\nclass C;")]
+    [DataRow("using System;\n#if NEVER\n#endif\n#pragma foo\n)\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n#if NEVER\nclass D;\n#endif\nclass C;")]
+    [DataRow("using System;\n#if !NEVER\n#pragma foo\n)\n#endif\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) /* note */ class C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n\nclass C;")]
+    [DataRow("using System; // note\n#pragma foo\n)\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-023")]
+    public void SkippedTextAnywhereInTheGapDecidesForTheWholeGap(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that skipped text decides for its own gap only: the gap below it gets its blank line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-021")]
+    public void GapNextToOneWithSkippedTextGetsItsBlankLine()
+    {
+        const string input = """
+                             class A;
+                             #pragma foo
+                             )
+                             class B;
+                             class C;
+                             """;
+        const string expected = """
+                                class A;
+                                #pragma foo
+                                )
+                                class B;
+
+                                class C;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank lines another requirement asks for next to a region directive are inserted in a gap with skipped text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-013")]
+    public void RegionDirectiveBelowSkippedTextGetsItsBlankLines()
+    {
+        const string input = """
+                             using System;
+                             #pragma foo
+                             )
+                             #region R
+                             class C;
+                             #endregion // R
+                             """;
+        const string expected = """
+                                using System;
+                                #pragma foo
+                                )
+
+                                #region R
+
+                                class C;
+
+                                #endregion // R
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of the other side: the unknown words of a directive are not text the parser skips
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-021")]
+    public void SpecExampleUnknownDirectiveWithoutSkippedTextGetsTheBlankLine()
+    {
+        const string input = """
+                             class A;
+                             #pragma foo
+                             class B;
+                             """;
+        const string expected = """
+                                class A;
+
+                                #pragma foo
+                                class B;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of a malformed reference inside a documentation comment: the text the parser skips there belongs to the comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-023")]
+    public void SpecExampleMalformedReferenceInsideACommentKeepsTheBlankLine()
+    {
+        const string input = """
+                             using System;
+                             /// <summary>
+                             /// <see cref="A B"/>
+                             /// </summary>
+                             class C;
+                             """;
+        const string expected = """
+                                using System;
+
+                                /// <summary>
+                                /// <see cref="A B"/>
+                                /// </summary>
+                                class C;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that text in a disabled branch is not text the parser skips
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-023")]
+    public void DisabledTextIsNotSkippedText()
+    {
+        const string input = """
+                             using System;
+                             #if NEVER
+                             )
+                             #endif
+                             class C;
+                             """;
+        const string expected = """
+                                using System;
+                                #if NEVER
+                                )
+                                #endif
+
+                                class C;
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    #endregion // Tests
+}
