@@ -18,6 +18,14 @@ Batch 1 (questions 1 to 4 as in `01-spec-author.md`, 5 and 6 as below): the main
 5. A combinator that ends its line with a comment behind it (`x is 1 or // one`, `2` on the next line) is reported, and no code fix is offered.
 6. A wrapped chain in a `for` header or a tuple is reported, and the fix writes it on one line (`x is 1 or 2`), as the formatter does.
 
+Batch 2 (numbered as in the message; the handover question behind each in parentheses): the maintainer chose the recommended option for all five, 1B, 2A, 3B, 4A, 5A.
+
+1. (question 3, skeptic's version) B: the fix formats the code inside the patterns of the chain as well.
+2. (question 1, skeptic's version) A: a combinator in the middle of a line next to a pattern that spans several lines is reported. Complete list of patterns that count: a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`. Not reported: the same on one line, and such a chain in a tuple or a `for` header.
+3. (question 2) B: in a tuple or a `for` header, a combinator that starts its line in the right column, followed by its pattern, is not reported. A misplaced one there is reported and fixed to one line, as answered in batch 1.
+4. (question 5, skeptic) A: a combinator alone above the brace of a multi-line pattern is not reported in a tuple or a `for` header either. With `{ A: 1 }` on one line below it, it is reported; in a `case` label it is reported above a multi-line brace too.
+5. (question 4) A: the texts as drafted, with the Description ending "aligned with the `is` keyword or, where there is none, with the pattern in front of it".
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -35,6 +43,5 @@ Batch 1 (questions 1 to 4 as in `01-spec-author.md`, 5 and 6 as below): the main
 
 ## State
 
-- Skeptic done: `03-skeptic.md`, commit f441f4d.
-- Batch 2 is with the maintainer, numbered 1 to 5 in the message. Mapping to the handovers: 1 = question 3 (skeptic's version, B recommended); 2 = question 1 (skeptic's version, A recommended); 3 = question 2 (`02-spec-author.md`; A for the tuple only, B recommended); 4 = question 5 (skeptic, A recommended); 5 = question 4 (texts, with the skeptic's correction "with the pattern in front of it", A recommended).
-- Next: record the answers; a fresh spec author amends the draft (answers plus decisions 3 to 5); rule ID from the coordinator; test implementer.
+- Batch 2 answered. One rule ID in `RH53##` requested from the coordinator (`@parent`); no `FMT-*` or `SHARED-*` number is needed.
+- Next: a fresh spec author amends the draft (batch 2 answers plus decisions 3 to 5) and sets the change doc to `Accepted`: `04-spec-author.md`; then the assigned number, then the test implementer.
