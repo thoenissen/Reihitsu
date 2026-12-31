@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
+| Affected requirements | FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028; the new specs SHARED-HEADER, RH5050, RH5051, RH5052, and RH5053 (every requirement of each); SHARED-DIAG-010; FMT-BREAK-009, FMT-BREAK-064, and FMT-BREAK-070 (examples only); RH5114, RH5119, RH5501, and RH5503 (non-goals only) |
 | Depends on | [Blank lines between members, types, and switch sections, and behind the file header](blank-lines-members-types.md), [Where the blank line goes next to a directive such as `#pragma` directly above a member](pragma-blank-line-placement.md) |
 
 ## What
@@ -894,7 +894,7 @@ using System;
 class C;
 ```
 
-The blank line above a comment on its own line is not written in any of these gaps either, nor between two file attribute lists or two extern alias directives, whether the comment stands above or below the skipped text. Between two using directives, the output does not change:
+The blank line above a comment on its own line is not written in any of these gaps either, nor between two file attribute lists or two extern alias directives, whether the comment stands above or below the skipped text; between two using directives, the output does not change. Behind the using block:
 
 ```csharp
 // input, and after
@@ -915,7 +915,7 @@ using System;
 class C;
 ```
 
-RH5020 reports that comment, before and after, where no blank line stands above it. The blank lines that frame a region directive are written as before:
+RH5020 reports that comment, before and after, where no blank line stands above it, and RH8303 a documentation comment in its place. The formatter no longer writes that blank line, so the diagnostic stays in formatted code until the code fix, which does not change, or the author inserts it; the formatter then keeps it. The blank lines that frame a region directive are written as before:
 
 ```csharp
 // input
@@ -1049,7 +1049,7 @@ This covers an element that is not complete — a missing `;` or `]`, an `extern
 
 ### A gap with text the parser skips is left as written
 
-The formatter inserts none of the blank lines that separate two parts of a header, two members, or two switch sections there, nor the one above a comment on its own line in such a gap or between two file attribute lists or two extern alias directives, and the new rules do not report, because they ask for the blank lines the formatter writes. The refusal is stated by its cause, the skipped text in the gap, whether or not the compiler reports an error about it. The text belongs neither to the code above nor to the code below, so nothing says on which side the blank line goes, and with the code below on its line, the formatter needed two passes. The shape is rare, so it is left as written instead of being given a placement of its own (`sdd/policy.md`, *Code-fix coverage*). The comment is no exception, because a placement of its own would be reasoning about the rare shape again. The blank lines that frame a region directive stay, because they belong to the directive and not to the gap. The gaps the formatter already filled follow the same requirement, so they change with it. The gap between two using directives is not one of these gaps: the using rules decide its blank lines, and its output stays as it is.
+The formatter inserts none of the blank lines that separate two parts of a header, two members, or two switch sections there, nor the one above a comment on its own line in such a gap or between two file attribute lists or two extern alias directives, and the new rules do not report, because they ask for the blank lines the formatter writes. The refusal is stated by its cause, the skipped text in the gap, whether or not the compiler reports an error about it. The text belongs neither to the code above nor to the code below, so nothing says on which side the blank line goes, and with the code below on its line, the formatter needed two passes. The shape is rare, so it is left as written instead of being given a placement of its own (`sdd/policy.md`, *Code-fix coverage*). The comment is no exception, because a placement of its own would be reasoning about the rare shape again. The blank lines that frame a region directive stay, because they belong to the directive and not to the gap. The gaps the formatter already filled follow the same requirement, so they change with it. The gap between two using directives is not one of these gaps: the using rules decide its blank lines, and its output stays as it is. RH5020 and RH8303 keep reporting a comment without a blank line above it there: SHARED-DIAG-010, which otherwise keeps a layout rule from reporting what the formatter leaves, names it as an exception, because a check for the rare shape in the two rules would be more code for it.
 
 ### Documentation behind the element, with a blank line anywhere in the gap, is reported by RH8303 only
 

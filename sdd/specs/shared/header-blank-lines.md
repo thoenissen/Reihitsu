@@ -593,9 +593,9 @@ is reported, and no code fix is offered.
 A rule that uses this spec MUST NOT report its element in either of these cases:
 
 - The compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive between it and the next element is reported.
-- The gap holds text the parser skips, as FMT-BLANK-026 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error.
+- The gap holds text the parser skips, as FMT-BLANK-026 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error. The gap ends at the first token of the next element that has text of its own: a token without text that the parser fills in for a missing part does not end it, so text skipped behind such a token, in front of the first token with text, stands in the gap too.
 
-A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported. For an error about something that is missing, the element it is missing from decides, not the position at which the compiler locates the error: when the next element lacks its first part, such as the name of a type, the error is inside the next element, also where the compiler locates it directly behind the `;` or the `]` of the rule's element.
+A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported. For an error about something that is missing, the element it is missing from decides, not the position at which the compiler locates the error: when the next element lacks its first part, such as the name of a type, the error is inside the next element, also where the compiler locates it directly behind the `;` or the `]` of the rule's element. That error alone changes nothing; text the parser skips in the gap keeps the element from being reported, whatever the next element lacks.
 
 Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. In a gap with text the parser skips, the formatter inserts none of the blank lines of FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-027, and FMT-BLANK-028 (FMT-BLANK-026), so the rule asks for none, also in the rare file that compiles with such text. The blank lines that frame a region directive there are a matter of the region's own rules. An error elsewhere says nothing about the gap, and neither does one about a part the next element lacks: the compiler places it at the end of the code in front only because there is no text to place it at.
 
@@ -662,6 +662,21 @@ using class C;
 ```
 
 is not reported by RH5052.
+
+Example — the parser reads the last `;` as a declaration that lacks its type and its name, and skips the text in front of it, so that text stands in the gap, with and without a blank line above it:
+
+```csharp
+using System;
+partial int x;
+```
+
+```csharp
+using System;
+
+partial int x;
+```
+
+is not reported.
 
 Example — the parser skips the `)`. The compiler reports an error about it in the first file and gives only a warning about the unknown `#pragma` in the other two, which compile:
 
