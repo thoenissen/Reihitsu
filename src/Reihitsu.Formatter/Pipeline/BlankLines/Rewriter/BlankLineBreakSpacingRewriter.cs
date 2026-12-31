@@ -2,7 +2,6 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.BlankLines.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
@@ -200,10 +199,7 @@ internal sealed class BlankLineBreakSpacingRewriter : CSharpSyntaxRewriter
             else if (EndsWithClosingBrace(previousSection))
             {
                 var firstToken = section.GetFirstToken();
-                var updatedToken = _editor.EnsureBlankLinesAtSeparationPoints(firstToken,
-                                                                              previousSection.GetLastToken()
-                                                                                             .TrailingTrivia
-                                                                                             .Any(SyntaxTriviaUtilities.EndsLine));
+                var updatedToken = _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousSection.GetLastToken());
 
                 updatedSection = updatedToken == firstToken
                                      ? section

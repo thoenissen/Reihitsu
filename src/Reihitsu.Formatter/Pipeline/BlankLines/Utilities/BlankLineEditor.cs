@@ -308,11 +308,11 @@ internal sealed class BlankLineEditor
     /// switch section behind a section that ends with a closing brace (FMT-BLANK-025)
     /// </summary>
     /// <param name="token">The first token of the code behind the gap</param>
-    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
-    /// <returns>The token with the blank lines inserted, or the original if every separation point holds one</returns>
-    public SyntaxToken EnsureBlankLinesAtSeparationPoints(SyntaxToken token, bool previousTokenEndsLine)
+    /// <param name="previousToken">The last token of the code in front of the gap</param>
+    /// <returns>The token with the blank lines inserted, or the original if none is missing</returns>
+    public SyntaxToken EnsureBlankLinesAtSeparationPoints(SyntaxToken token, SyntaxToken previousToken)
     {
-        return InsertBlankLines(token, new GapSeparationPoints(token.LeadingTrivia, 0, previousTokenEndsLine).FindMissingBlankLines());
+        return InsertBlankLines(token, new GapSeparationPoints(previousToken.TrailingTrivia, token.LeadingTrivia, 0).FindMissingBlankLines());
     }
 
     /// <summary>
@@ -322,12 +322,12 @@ internal sealed class BlankLineEditor
     /// file-scoped namespace (FMT-BLANK-024)
     /// </summary>
     /// <param name="token">The first token of the element behind the gap</param>
-    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
+    /// <param name="previousToken">The last token of the header element</param>
     /// <param name="isBehindNamespaceHead">Whether the header element is the head of a file-scoped namespace</param>
     /// <returns>The token with the blank lines inserted, or the original if none is missing</returns>
-    public SyntaxToken EnsureBlankLinesBehindHeaderElement(SyntaxToken token, bool previousTokenEndsLine, bool isBehindNamespaceHead)
+    public SyntaxToken EnsureBlankLinesBehindHeaderElement(SyntaxToken token, SyntaxToken previousToken, bool isBehindNamespaceHead)
     {
-        var gap = new GapSeparationPoints(token.LeadingTrivia, 0, previousTokenEndsLine);
+        var gap = new GapSeparationPoints(previousToken.TrailingTrivia, token.LeadingTrivia, 0);
 
         return InsertBlankLines(token, gap.FindMissingBlankLinesBehindHeaderElement(isBehindNamespaceHead));
     }

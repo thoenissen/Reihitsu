@@ -53,7 +53,8 @@ public abstract class HeaderElementBlankLineAnalyzerBase : DiagnosticAnalyzerBas
     /// <summary>
     /// Determines whether the compiler reports a syntax error inside the element or in the gap behind it (SHARED-HEADER-006).
     /// Only the diagnostics of the element and of the token behind the gap, which holds the gap's trivia, are read, so the cost
-    /// does not depend on the size of the file
+    /// of a directive or list does not depend on the size of the file. The element of a head is the whole file-scoped namespace,
+    /// which a file holds once. An error in the gap can be given behind one about a later place, so every error is read
     /// </summary>
     /// <param name="element">Element, or the file-scoped namespace whose head it is</param>
     /// <param name="elementStart">Start of the element</param>
@@ -61,8 +62,7 @@ public abstract class HeaderElementBlankLineAnalyzerBase : DiagnosticAnalyzerBas
     /// <returns><see langword="true"/> if there is such an error</returns>
     private static bool HasSyntaxError(SyntaxNode element, int elementStart, SyntaxToken nextToken)
     {
-        // The diagnostics of a node are read on demand in source order, so those of a namespace's members are not read
-        return element.GetDiagnostics().TakeWhile(diagnostic => diagnostic.Location.SourceSpan.Start < nextToken.SpanStart).Any(IsErrorInRange)
+        return element.GetDiagnostics().Any(IsErrorInRange)
                || nextToken.GetDiagnostics().Any(IsErrorInRange);
 
         bool IsErrorInRange(Diagnostic diagnostic)

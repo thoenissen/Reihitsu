@@ -18,7 +18,7 @@ internal static class HeaderElementGapUtilities
 
     /// <summary>
     /// Determines whether a blank line is missing behind a header element. Code on the element's line is a question of the line
-    /// break and misses none (SHARED-HEADER-002)
+    /// break and misses none (SHARED-HEADER-002), and a gap with text the parser skips is left as written (SHARED-HEADER-006)
     /// </summary>
     /// <param name="lastToken">Last token of the element</param>
     /// <param name="nextToken">First token of the element behind it</param>
@@ -34,7 +34,8 @@ internal static class HeaderElementGapUtilities
 
         var gapAnalysis = TokenGapAnalysis.Between(lastToken, nextToken);
 
-        if (gapAnalysis.HasLineBreak == false)
+        if (gapAnalysis.HasLineBreak == false
+            || GapSeparationPoints.HoldsSkippedText(lastToken.TrailingTrivia, nextToken.LeadingTrivia))
         {
             return false;
         }
@@ -46,10 +47,7 @@ internal static class HeaderElementGapUtilities
 
         var leadingTrivia = nextToken.LeadingTrivia;
         var triviaCountOnElementLine = CommentLineUtilities.CountLeadingTriviaOnPreviousLine(nextToken);
-        var startsLine = triviaCountOnElementLine > 0
-                             ? SyntaxTriviaUtilities.EndsLine(leadingTrivia[triviaCountOnElementLine - 1])
-                             : lastToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine);
-        var gap = new GapSeparationPoints(leadingTrivia, triviaCountOnElementLine, startsLine);
+        var gap = new GapSeparationPoints(lastToken.TrailingTrivia, leadingTrivia, triviaCountOnElementLine);
 
         if (gap.HasLineBreak == false)
         {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -12,7 +13,8 @@ namespace Reihitsu.Core;
 /// a header element, or a switch section (FMT-BLANK-026). The formatter inserts the blank lines at the places this type
 /// names, and the rules for the blank line behind a header element (SHARED-HEADER-001) and their code fixes read the same
 /// places, so formatted code is never reported. The gap is read line by line, from the last line of the code in front of it to
-/// the first line of the code behind it, blank lines aside
+/// the first line of the code behind it, blank lines aside. A gap that holds text the parser skips is left as written, so
+/// none of its places is named
 /// </summary>
 public sealed class GapSeparationPoints
 {
@@ -22,6 +24,11 @@ public sealed class GapSeparationPoints
     /// The leading trivia of the first token of the code behind the gap
     /// </summary>
     private readonly SyntaxTriviaList _leadingTrivia;
+
+    /// <summary>
+    /// Whether the gap holds text the parser skips
+    /// </summary>
+    private readonly bool _holdsSkippedText;
 
     /// <summary>
     /// The lines in source order, each with the leading-trivia index at which it starts, the index of its first content
@@ -39,14 +46,19 @@ public sealed class GapSeparationPoints
     /// <summary>
     /// Constructor
     /// </summary>
+    /// <param name="trailingTrivia">The trailing trivia of the last token of the code in front of the gap</param>
     /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
     /// <param name="startIndex">
     /// The index of the first leading trivia that does not belong to the last line of the code in front of the gap, or <c>0</c>
     /// </param>
-    /// <param name="startsLine">Whether that trivia starts a line, because what stands in front of it ends its line</param>
-    public GapSeparationPoints(SyntaxTriviaList leadingTrivia, int startIndex, bool startsLine)
+    public GapSeparationPoints(SyntaxTriviaList trailingTrivia, SyntaxTriviaList leadingTrivia, int startIndex)
     {
+        var startsLine = startIndex > 0
+                             ? SyntaxTriviaUtilities.EndsLine(leadingTrivia[startIndex - 1])
+                             : trailingTrivia.Any(SyntaxTriviaUtilities.EndsLine);
+
         _leadingTrivia = leadingTrivia;
+        _holdsSkippedText = HoldsSkippedText(trailingTrivia, leadingTrivia);
         _lines = ReadLines(leadingTrivia, startIndex, startsLine);
     }
 
@@ -62,6 +74,19 @@ public sealed class GapSeparationPoints
     #endregion // Properties
 
     #region Methods
+
+    /// <summary>
+    /// Determines whether a gap holds text the parser skips (FMT-BLANK-026), on either of its sides. The words behind a
+    /// directive and a malformed reference inside a documentation comment belong to the directive or the comment, and do not count
+    /// </summary>
+    /// <param name="trailingTrivia">The trailing trivia of the last token of the code in front of the gap</param>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <returns><see langword="true"/> if the gap holds such text</returns>
+    public static bool HoldsSkippedText(SyntaxTriviaList trailingTrivia, SyntaxTriviaList leadingTrivia)
+    {
+        return trailingTrivia.Any(SyntaxKind.SkippedTokensTrivia)
+               || leadingTrivia.Any(SyntaxKind.SkippedTokensTrivia);
+    }
 
     /// <summary>
     /// Determines whether a comment of the gap starts its line: a comment on its own line, or one glued to the token that
@@ -93,7 +118,8 @@ public sealed class GapSeparationPoints
 
     /// <summary>
     /// Finds every separation point of the gap that holds no blank line, for the gap between two members (FMT-BLANK-021) and in
-    /// front of a switch section (FMT-BLANK-025). A whole conditional group is so separated from the code on both of its sides
+    /// front of a switch section (FMT-BLANK-025). A whole conditional group is so separated from the code on both of its sides.
+    /// A gap with text the parser skips has none
     /// </summary>
     /// <returns>The leading-trivia indexes in front of which a blank line is missing, each the start of a line, in source order</returns>
     public IReadOnlyList<int> FindMissingBlankLines()
@@ -106,7 +132,8 @@ public sealed class GapSeparationPoints
     /// that do not cut a conditional group off from the code it belongs to: behind a block of the header, those with no
     /// <c>#endif</c> below them (FMT-BLANK-023, FMT-BLANK-027, FMT-BLANK-028); behind the head of a file-scoped namespace, those with
     /// no <c>#if</c> of a whole group above them (FMT-BLANK-024). A comment on its own line directly below the element
-    /// (FMT-BLANK-011) and a region directive directly below a line that ends what stands above it (FMT-BLANK-013) are places as well
+    /// (FMT-BLANK-011) and a region directive directly below a line that ends what stands above it (FMT-BLANK-013) are places as well.
+    /// A gap with text the parser skips has none
     /// </summary>
     /// <param name="isBehindNamespaceHead">Whether the element is the head of a file-scoped namespace, not a block of the header</param>
     /// <returns>The leading-trivia indexes in front of which a blank line is missing, each the start of a line, in source order</returns>
@@ -357,7 +384,8 @@ public sealed class GapSeparationPoints
     /// <summary>
     /// Finds the separation points that hold no blank line. A separation point lies between a line that ends what stands above
     /// it (<see cref="EndsWhatStandsAbove"/>) and a line directly below it that starts what stands below it
-    /// (<see cref="StartsWhatStandsBelow"/>). Whether a comment stands above a line is carried along, so the cost stays linear
+    /// (<see cref="StartsWhatStandsBelow"/>). Whether a comment stands above a line is carried along, so the cost stays linear.
+    /// Text the parser skips anywhere in the gap leaves the whole gap as written
     /// </summary>
     /// <param name="firstLineIndex">The index of the first line below which a separation point counts</param>
     /// <param name="lastLineIndex">The index of the last line in front of which a blank line is asked for</param>
@@ -368,6 +396,12 @@ public sealed class GapSeparationPoints
     private List<int> FindMissingBlankLines(int firstLineIndex, int lastLineIndex, bool isBehindHeaderElement)
     {
         var lineStartIndexes = new List<int>();
+
+        if (_holdsSkippedText)
+        {
+            return lineStartIndexes;
+        }
+
         var isBelowComment = false;
 
         for (var lineIndex = 1; lineIndex <= lastLineIndex; lineIndex++)

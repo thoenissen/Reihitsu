@@ -14,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 /// together (FMT-BLANK-022), and separates the extern alias directives (FMT-BLANK-028), the using block (FMT-BLANK-023), the
 /// file attribute lists (FMT-BLANK-027), and the head of a file-scoped namespace (FMT-BLANK-024) from the element behind them.
 /// Where the gap holds a directive, <see cref="GapSeparationPoints"/> names the gap's separation points, at which the blank
-/// lines go (FMT-BLANK-026). Each member is decided against its preceding sibling; a
+/// lines go (FMT-BLANK-026); a gap with text the parser skips has none. Each member is decided against its preceding sibling; a
 /// formatting root that is itself a member has no sibling in front of it, and the node-level entry points write back its
 /// leading trivia as it stands in the document (FMT-PIPE-010)
 /// </summary>
@@ -79,16 +79,6 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether the trailing trivia of a token ends its line
-    /// </summary>
-    /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if the token's trailing trivia ends its line</returns>
-    private static bool EndsLine(SyntaxToken token)
-    {
-        return token.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine);
-    }
-
-    /// <summary>
     /// Decides the blank lines between two declarations of one field group (FMT-BLANK-022). A gap that holds a directive or
     /// disabled text is left as written. Where a comment in front of the second declaration starts its line, one blank line
     /// goes above the first comment of the gap; a documentation comment that continues the first declaration's line starts
@@ -101,16 +91,16 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
     private SyntaxToken ApplyFieldGroupSpacing(MemberDeclarationSyntax previous, SyntaxToken firstToken)
     {
         var leadingTrivia = firstToken.LeadingTrivia;
-        var previousTokenEndsLine = EndsLine(previous.GetLastToken());
+        var previousToken = previous.GetLastToken();
 
         if (leadingTrivia.Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia))
         {
             return firstToken;
         }
 
-        if (new GapSeparationPoints(leadingTrivia, 0, previousTokenEndsLine).HasCommentStartingItsLine())
+        if (new GapSeparationPoints(previousToken.TrailingTrivia, leadingTrivia, 0).HasCommentStartingItsLine())
         {
-            return _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousTokenEndsLine);
+            return _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousToken);
         }
 
         if (previous.GetFirstToken().LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
@@ -120,7 +110,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
         return BlankLineTokenCleanupRewriter.CollapseLeadingBlankLines(firstToken,
                                                                        _context.EndOfLine,
-                                                                       keepSingleLineBreak: previousTokenEndsLine == false);
+                                                                       keepSingleLineBreak: previousToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false);
     }
 
     /// <summary>
@@ -142,7 +132,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         var firstToken = member.GetFirstToken();
         var updatedToken = AreOfOneFieldGroup(previous, member)
                                ? ApplyFieldGroupSpacing(previous, firstToken)
-                               : _editor.EnsureBlankLinesAtSeparationPoints(firstToken, EndsLine(previous.GetLastToken()));
+                               : _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previous.GetLastToken());
 
         return updatedToken == firstToken
                    ? member
@@ -209,7 +199,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
         var firstToken = nextElement.GetFirstToken();
         var updatedToken = _editor.EnsureBlankLinesBehindHeaderElement(firstToken,
-                                                                       EndsLine(lastToken),
+                                                                       lastToken,
                                                                        lastToken.Parent is FileScopedNamespaceDeclarationSyntax);
 
         return updatedToken == firstToken
