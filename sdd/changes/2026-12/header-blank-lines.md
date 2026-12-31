@@ -710,6 +710,25 @@ using System;
 class C;
 ```
 
+Text that the parser skips without any error of the compiler changes nothing. Here the compiler gives only a warning about the unknown `#pragma`, and the file compiles. The fix writes the blank line where the formatter writes it, before and after:
+
+```csharp
+// after: reported
+{|RH5051:using System;|}
+#pragma foo
+)
+class C;
+```
+
+```csharp
+// after: the code fix
+using System;
+#pragma foo
+)
+
+class C;
+```
+
 An error elsewhere in the file changes nothing:
 
 ```csharp
@@ -887,7 +906,7 @@ The code is not on the element's line, and RH5030 reports this shape without a f
 
 ### An element at a syntax error is not reported
 
-This covers an element that is not complete — a missing `;` or `]`, an `extern` without `alias` — and an error in the element or between it and the next element. The compiler already reports the error, what follows the element is not what the author will end up with, and the element is reported once the error is gone. An error elsewhere in the file changes nothing, and the fix is offered: it only inserts line breaks, while the formatter would return such a file unchanged.
+This covers an element that is not complete — a missing `;` or `]`, an `extern` without `alias` — and an error in the element or between it and the next element. The compiler already reports the error, what follows the element is not what the author will end up with, and the element is reported once the error is gone. The compiler's error decides, not the text the parser skips: an error about text skipped in the gap counts also when the compiler locates it at the next element, and text skipped without any error leaves the element reported, because the reason does not hold there. An error elsewhere in the file changes nothing, and the fix is offered: it only inserts line breaks, while the formatter would return such a file unchanged.
 
 ### Documentation behind the element, with a blank line anywhere in the gap, is reported by RH8303 only
 

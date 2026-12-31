@@ -590,9 +590,9 @@ is reported, and no code fix is offered.
 
 ### SHARED-HEADER-006 — An element at a syntax error is not reported
 
-A rule that uses this spec MUST NOT report its element when the compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with text the parser skips or an invalid directive between it and the next element is reported. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported.
+A rule that uses this spec MUST NOT report its element when the compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. An error the compiler reports because the parser skips text in the gap is an error in the gap, also when it is located at the next element. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive, or text the parser skips with such an error, between it and the next element is reported. The error decides, not the skipped text: text in the gap that the parser skips without any error of the compiler MUST NOT silence the rule, and neither MUST a warning. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported.
 
-Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. An error elsewhere says nothing about the gap.
+Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. Where the compiler reports no error, the code compiles, and the blank line is missing as in any other file. An error elsewhere says nothing about the gap.
 
 Example — the element is not complete, or the parser fills in what is missing:
 
@@ -648,6 +648,34 @@ class C;
 ```
 
 is not reported.
+
+Example — the parser skips the `using` in the gap, and the compiler locates its error at the `class` of the next element:
+
+```csharp
+[assembly: System.CLSCompliant(true)]
+using class C;
+```
+
+is not reported by RH5052.
+
+Example — the parser skips the `)` in both files. In the first one, the compiler reports an error. In the second one, it gives only a warning about the unknown `#pragma`, and the file compiles:
+
+```csharp
+using System;
+)
+class C;
+```
+
+is not reported.
+
+```csharp
+{|RH5051:using System;|}
+#pragma foo
+)
+class C;
+```
+
+is reported.
 
 Example — the error is elsewhere, and the gap holds a `#warning`, which is not an error:
 
