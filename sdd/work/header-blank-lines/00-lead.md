@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: validator (`48-validator.md`): every project passes except one case of `Reihitsu.Formatter.Test`, `CommentLedFirstTokenAnchorTests.LambdaBlockAlignsToLambdaBehindCommentThatLeadsTheLine`, whose fixture holds a syntax error (decision 32)
-- Next step: test implementer corrects that fixture (`49-test-implementer.md`, running) next to the auditor on the change (`47-auditor.md`, running); then a run of the formatter project, the issue manager (`50-issue-manager.md`), and publish
-- Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
-- Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
+- Last step finished: auditor on answer 21 (`47-auditor.md`), verdict `findings`: 7, which repeats the class of finding 5, 8, and 9; findings 1 to 6 are closed or superseded. The refusal holds
+- Next step: decisions 32 to 35: test implementer for the fixture (`49-test-implementer.md`, running), spec author (`50-spec-author.md`) and test implementer (`51-test-implementer.md`) at the same time, implementer (`52-implementer.md`), cleaner (`53-cleaner.md`) and spec checker (`54-spec-checker.md`) at the same time, auditor on the change (`55-auditor.md`) and validator (`56-validator.md`) at the same time, issue manager (`57-issue-manager.md`), publish
+- Audited SHA: `56a81d50f679f2a4b1ee109b5165528ab42d23d6` (fifth audit, with findings)
+- Open worklist: findings 7 (decision 33), 8 (decision 34), and 9 (decision 35) of `47-auditor.md`
 
 ## Maintainer answers
 
@@ -86,6 +86,9 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 30 | Audit 4 | The fixes of RH7201 to RH7207 can write code that does not compile where a using block holds skipped text without a directive next to it (`40-auditor.md`, candidate 1), also on `main` | Adjacent fix in this run: skipped text in the block withholds them, instead of a directive in trailing trivia | The same guard this run changes, a few lines, with a test | Withholding a fix for a rare class; named in the PR | after the answer |
 | 31 | Answer 21 | What of the run's earlier handling of skipped text stays | Every special case for it that the formatter runs goes, unless a node-level input that holds only part of the shape still needs it (FMT-UNSUP-003): the refusals of decisions 13, 15, and 26 in the blank-line phase, and the exception of decision 22 in SHARED-DIAG-010, since a refused shape is not one the formatter keeps. What stays: the silence of RH5050 to RH5053 (SHARED-HEADER-006) and the guard of the using fixes and of RH7207's layout check (decisions 25, 27, and 30) | `sdd/policy.md`, *Special cases do not grow the source*: a declaration deletes every special case it makes unnecessary | Decided by answer 21 | with the change |
 | 32 | Validation | A test on `main` is refused under FMT-UNSUP-027: its fixture reads `M());` / `};` where the lambda's block and the parenthesis around it close, a syntax error, so the parser skips the `)` | The fixture is corrected to compile, `M();` / `});`; what the test shows, the columns of the block behind the comment, stays. Neither the refusal nor the requirement changes | No caller formats such a file: the CLI skips a file with a syntax error; the test calls the phases directly | The asserted columns stay; only the misplaced parenthesis moves | with the fixture |
+| 33 | Audit 5 | Finding 7, architecture finding (repeats the class of finding 5): the guard excepts skipped text in front of the first using directive | Refused by its cause: skipped text in any trivia of any token of the block makes it unsafe, without an exception for a position | The guard has twice assumed where the using phase puts trivia; reading the text alone assumes nothing. It is a deletion, not a new check | Withholding a fix for a rare class; named in the PR with decision 30 | with the change |
+| 34 | Audit 5 | Finding 8: the checks for a directive in trailing trivia in `ControlFlowBraceTransform.CanWrap` and `SwitchCaseBraceRewriter.SectionCarriesDirectives`, with the words in FMT-SWITCH-010 | Deleted and listed under `Deleted`, for every caller for which FMT-UNSUP-027 refuses the input first; a check that a code fix reaches without the precheck stays and is listed under `Checked and kept` | A declaration deletes every special case it makes unnecessary (`sdd/policy.md`) | Such inputs are refused; no output changes | with the change |
+| 35 | Audit 5 | Finding 9: `GapSeparationPoints.HoldsSkippedText` has one caller, in the analyzer | Moved to its caller | It decides nothing in Core any more | No output changes | with the change |
 
 ## Follow-up candidates
 
@@ -95,6 +98,7 @@ Final list after answer 21 (`42-spec-author.md`, run again on a clone that holds
 - RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). No code damaged, no corpus file named. Mark: `register`.
 - A conditional directive with skipped text in front of a using block, behind another header element, does not keep the using fixes from reordering the block (`35-spec-author.md`, `42-spec-author.md`; run with RH7203). No code damaged, no corpus file named. Mark: `register`.
 - A namespace's closing brace behind sorted using directives with a comment keeps a leading space (`40-auditor.md`): a sighting for the entry `namespace-brace-behind-sorted-using-with-comment`. Mark: `register`.
+- The fixes of RH8401 and RH5104 can write code that does not compile (CS1022) next to skipped text whose error a malformed `cref` hides, in a project with `GenerateDocumentationFile`; also on `main` (`47-auditor.md`, with the inputs). Mark: `issue`: it damages user code, since the fix result does not compile. A safety-rail defect that exists on `main` alone: a `bug`, named first under the PR's `Review notes`.
 
 ## Notes for the PR
 
