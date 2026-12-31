@@ -675,7 +675,7 @@ is not reported.
 class C;
 ```
 
-is reported.
+is reported, and SHARED-HEADER-008 withholds its fix.
 
 Example — the error is elsewhere, and the gap holds a `#warning`, which is not an error:
 
@@ -721,4 +721,42 @@ using System;
 
 /* a
 b */ class C;
+```
+
+### SHARED-HEADER-008 — Text the parser skips in the gap withholds the fix
+
+The code fix MUST NOT be offered when the gap holds text the parser skips, wherever in the gap that text stands. The diagnostic is still reported where SHARED-HEADER-006 leaves the element reported. Text on the line of a directive is part of that directive, not skipped text of the gap, and MUST NOT withhold the fix.
+
+Why: Skipped text belongs neither to the element nor to the code below it, so FMT-BLANK-026 names no place for the blank line next to it, and the next element can stand on its line, where an empty line would split that line. The compiler nearly always reports an error for such text, and the element is then not reported at all. What is left is rare, and a diagnostic without a fix is a supported end state.
+
+Example — the parser skips the `)` with only a warning about the unknown `#pragma`:
+
+```csharp
+{|RH5051:using System;|}
+#pragma foo
+)
+class C;
+```
+
+```csharp
+{|RH5051:using System;|}
+#pragma foo
+) class C;
+```
+
+is reported, and no code fix is offered.
+
+Example — the gap holds the same directive and no skipped text:
+
+```csharp
+{|RH5051:using System;|}
+#pragma foo
+class C;
+```
+
+```csharp
+using System;
+
+#pragma foo
+class C;
 ```
