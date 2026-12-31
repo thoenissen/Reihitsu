@@ -595,9 +595,9 @@ A rule that uses this spec MUST NOT report its element in either of these cases:
 - The compiler reports a syntax error — an error it finds while parsing, not one about the meaning of the code — inside the element or in the gap behind it. So neither an element whose `;`, `]`, or `alias` keyword is missing nor one with an invalid directive between it and the next element is reported.
 - The gap holds text the parser skips, as FMT-BLANK-026 states it, wherever in the gap that text stands, whether or not the compiler reports an error about it, and wherever the compiler locates that error.
 
-A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported.
+A warning alone MUST NOT silence the rule. A syntax error anywhere else in the file, also inside the next element, MUST NOT change what is reported. For an error about something that is missing, the element it is missing from decides, not the position at which the compiler locates the error: when the next element lacks its first part, such as the name of a type, the error is inside the next element, also where the compiler locates it directly behind the `;` or the `]` of the rule's element.
 
-Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. In a gap with text the parser skips, the formatter inserts no blank line behind the element (FMT-BLANK-026), so the rule asks for none, also in the rare file that compiles with such text. An error elsewhere says nothing about the gap.
+Why: The compiler already reports the error, and what follows the element is not what the author will end up with; the element is reported once the error is gone. In a gap with text the parser skips, the formatter inserts none of the blank lines of FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-027, and FMT-BLANK-028 (FMT-BLANK-026), so the rule asks for none, also in the rare file that compiles with such text. The blank lines that frame a region directive there are a matter of the region's own rules. An error elsewhere says nothing about the gap, and neither does one about a part the next element lacks: the compiler places it at the end of the code in front only because there is no text to place it at.
 
 Example — the element is not complete, or the parser fills in what is missing:
 
@@ -707,6 +707,16 @@ class C
 ```csharp
 {|RH5051:using System;|}
 #warning W
+class C;
+```
+
+Example — the next element is a broken declaration that starts with a missing type name, and the compiler locates the error about that name, "Type expected" (CS1031), directly behind the `;` of the using directive:
+
+```csharp
+{|RH5051:using System;|}
+where
+async
+: x
 class C;
 ```
 
