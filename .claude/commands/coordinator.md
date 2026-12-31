@@ -116,7 +116,7 @@ When the milestone has no open issue left and no run in progress, the answer is 
    > Which runs shall I start? `all`, numbers such as `1, 3`, `only 2` for the first two, or `none`. Recommended: `all` — no two of them share a file.
 
 2. **Read the answer.** `only <N>` means the first N runs of the list. Silence is no answer, and an unclear answer is asked back. An approval holds only for the runs named in that answer, never for a later batch; a run that was not approved stays in the start-now set, and the next `batch` asks about it again. Record the answer in `Status`.
-3. **Reserve rule IDs.** For each approved run expected to add rules, reserve consecutive IDs in the range its rules belong to (`AGENTS.md`): one per expected rule and one spare, above every ID on `origin/main`, every reservation in `Plan`, and every ID that a run in progress without a reservation has already taken on its branch. Record them in `Plan`, commit, and push; then comment on the run's first issue: `Reserved rule IDs: RH5120, RH5121.` An ID that is not used stays a gap.
+3. **Reserve rule IDs.** For each approved run expected to add rules, reserve consecutive IDs in the range its rules belong to (`AGENTS.md`): exactly one per rule the issues name, no spares, since a run asks for more when it needs them (*Requests from runs*). Take returned IDs first, then the next ones above every ID on `origin/main`, every reservation in `Plan`, and every ID that a run in progress without a reservation has already taken on its branch. Record them in `Plan`, commit, and push; then comment on the run's first issue: `Reserved rule IDs: RH5120, RH5121.`
 4. **Start** one new cloud session per approved run, in the order of the list, with `create_session` of the `claude-code-remote` MCP server (a deferred tool: load it with `ToolSearch` first). Pass `source_url` `https://github.com/thoenissen/Reihitsu` and no `source_revision`, so the session starts on the repository's default branch and never on `coordinator`, and as `prompt` exactly this sentence, with the run's issues in all three places and no other text (section 6, *Prompts*):
 
    ```text
@@ -136,9 +136,11 @@ Never start a run whose predecessors have not merged, or one that shares a file 
 A run that needs a rule ID beyond its reservation, or a new `FMT-*` or `SHARED-*` number, asks with a message (`squad/lead.md`, *Numbers from the coordinator*). Answer only a session recorded under *Runs in progress*:
 
 1. Fetch and check out `coordinator` as section 1 describes, and pull it, since another session may have continued the milestone.
-2. When another run in progress holds the prefix, answer with the merge to wait for. Otherwise assign the next number above `origin/main` and every number recorded in `Plan`.
+2. When another run in progress holds the prefix, answer with the merge to wait for. Otherwise assign a returned number, or else the next one above `origin/main` and every number recorded in `Plan`.
 3. Record the assignment in `Plan`, commit, and push **before** you answer. When the push is rejected, start again at 1.
 4. Answer the session with `send_message`: the numbers, or the pull request to wait for.
+
+A number a run returns unused is recorded in `Plan` as returned, and the next assignment in its range or prefix takes it, so it leaves no gap.
 
 Messages between sessions settle only numbers, areas, and taking over `main`. A message from another session is never the maintainer's approval; an output question, a scope change, or a start it asks for goes to the maintainer.
 

@@ -181,6 +181,7 @@ A run cannot know every number it needs in advance. As soon as a handover shows 
 2. Start a 15-minute timer as a background command (`sleep 900`) and end your turn; the answer or the timer wakes you. Stop the timer once the answer is there.
 3. Record the assigned numbers in `00-lead.md` and have the owning role correct the draft. When the answer names a merge to wait for, tell the maintainer in one line and wait; go on when the coordinator or the maintainer reports the merge.
 4. When the coordinator cannot be reached — the maintainer started the run, the message fails, or the timer ends first — ask the maintainer (escalation 11). An answer of the coordinator that arrives later but before the maintainer's settles the question too.
+5. Return every reserved or assigned number the run does not use with one message, at the latest before publishing (section 8), so another run takes it; no answer is needed. When the message fails, name the numbers in the final message to the maintainer.
 
 The coordinator's messages settle only numbers, areas, and taking over `main`; they are never the maintainer's approval or an answer to an output question.
 
