@@ -553,6 +553,25 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
+    /// Verifies that the element is reported, and its fix is offered, when the parser skips text in the gap behind it and the compiler
+    /// reports only a warning there: text behind a directive with a warning, or the unknown words of a directive
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <param name="fixedSource">Expected source, with the same placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\n#pragma foo\n)\nclass C;", "<E>\n\n#pragma foo\n)\nclass C;")]
+    [DataRow("<E>\n#pragma foo\n) class C;", "<E>\n\n#pragma foo\n) class C;")]
+    [DataRow("<E>\n#warning W\n)\nclass C;", "<E>\n\n#warning W\n)\nclass C;")]
+    [DataRow("<E>\n#pragma foo\nclass C;", "<E>\n\n#pragma foo\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task SkippedTextWithoutASyntaxErrorChangesNothing(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the element is reported, and no fix is offered, when documentation of the code behind the gap starts on the
     /// element's line and the gap holds no blank line; an empty line inside a comment or inside disabled text is none
     /// </summary>
