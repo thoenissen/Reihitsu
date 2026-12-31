@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: spec author for decision 24 (`32-spec-author.md`); every item of the worklist below is repaired
-- Next step: auditor on repair round 2 (`33-auditor.md`, running) next to the validator (`34-validator.md`, running); then publish
-- Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
-- Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
+- Last step finished: validator (`34-validator.md`, `pass`, every project of the default run) and auditor on repair round 2 (`33-auditor.md`), verdict `findings`: 5, PR-introduced, no repeat; findings 1 to 4 are closed
+- Next step: repair round 3 of 3: spec author (`35-spec-author.md`) and test implementer (`36-test-implementer.md`) at the same time, implementer (`37-implementer.md`), cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time. A block after it is resolved by narrowing (`squad/repairs.md`)
+- Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
+- Open worklist: finding 5 (decisions 25 and 26)
 
 ## Maintainer answers
 
@@ -76,21 +76,19 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 22 | Audit 2 | Finding 4: RH5020 and RH8303 report a comment that FMT-BLANK-026 leaves without a blank line, against SHARED-DIAG-010 | SHARED-DIAG-010 names it as an exception, in the form of its other exceptions, by its cause: skipped text in the gap | The two rules do not change, and a change to them for a rare class would be more code | The reports of RH5020 and RH8303 on such code stay as on `main`; named in the PR | with the repair |
 | 23 | Repair 2 | The test without a requirement tag that pins `main`'s output between two using directives where only skipped text stands on the line above the comment, which FMT-BLANK-011 contradicts | Kept, untagged | Decision 21 keeps this gap as on `main` in every shape, and the test shows a change to it; the contradiction itself is the registered candidate of `21-spec-author.md` | The output stays as on `main` | `d51e76ce` |
 | 24 | Repair 2 | Finding of `30-spec-checker.md`: the exception in SHARED-DIAG-010 is wider than the refusal of FMT-BLANK-026 | The exception names the gaps in which FMT-BLANK-026 withholds the blank line above a comment, by reference; the auditor checks the wording instead of another spec check | One statement of the gaps; a text-only change in one sentence | Spec wording only | with the repair |
+| 25 | Audit 3 | Finding 5: an unordered using block with a preprocessor directive that the parser keeps with skipped text in trailing trivia is reordered, and the formatter then needs two passes | The block is not reordered and the fixes of RH7201 to RH7207 are withheld for it, as SHARED-USING-009 asks for every other block with a directive among its directives; the guard reads the trailing trivia too | A safety rail (idempotency) the run breaks; the guard's premise that a directive stands in leading trivia alone is wrong, and on `main` a using directive also moves across such a directive, out of an `#if` group | Leaving a rare input class as written, and withholding a fix for it; named in the PR | with the repair |
+| 26 | Audit 3 | The gap between two using directives that holds skipped text, once the using phase no longer lays such a block out | Left as written, like every other gap of decisions 13 and 15, the comment's blank line included. Replaces decisions 17, 21, and 23; the exception and the code for it are removed | One refusal by its cause, without an exception that another phase's behavior would have to decide | Leaving a rare input class as written; named in the PR | with the repair |
 
 ## Follow-up candidates
 
 The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13. From `13-spec-author.md`, about text the parser skips without a compiler error, no user code damaged, no corpus file named:
 
-- The using phase (SHARED-USING-011) needs two passes when the next using directive stands on the line of the skipped text; the base does the same. Mark: `register`.
-
-- From `15-implementer.md`, also on `main`: a `///` comment moved off the line of skipped text leaves a trailing blank that a second pass removes. No code damaged, no corpus file named. Mark: `register`.
-- From `15-implementer.md`: a second input of the using phase's two passes, `) using X; [module: B]`; it joins the first entry above.
-- From `18-spec-author.md`: FMT-BLANK-011 above a comment in front of a statement whose gap holds skipped text depends on what else the gap holds. Mark: `register`.
-- From `18-spec-author.md`: FMT-BLANK-013 writes no blank lines around a region directive above skipped text, and RH5031 reports it. Mark: `register`.
-- From `20-implementer.md`, also on `main`: two or more blank lines above skipped text are not reduced to one. No code damaged, no corpus file named. Mark: `register`.
-- From `21-spec-author.md`, also on `main`: a comment above skipped text between two using directives gets no blank line, although FMT-BLANK-011 asks for one. Mark: `register`.
-- From `23-spec-checker.md`: the same as the statement gap of `18-spec-author.md`, between two enum members. Joins that entry. Mark: `register`.
-- From `27-test-implementer.md`: the same as the entry of `21-spec-author.md`, with the comment below a line of nothing but skipped text and a directive below the comment. Joins that entry. Mark: `register`.
+- FMT-BLANK-011 in front of a statement (`18-spec-author.md`) or an enum member (`23-spec-checker.md`) whose gap holds skipped text depends on what else the gap holds. Mark: `register`.
+- FMT-BLANK-013 writes no blank lines around a region directive above skipped text, and RH5031 reports it (`18-spec-author.md`). Mark: `register`.
+- A `///` comment moved off the line of skipped text leaves a trailing blank that a second pass removes (`15-implementer.md`, `33-auditor.md`). Mark: `register`.
+- Two or more blank lines above skipped text are not reduced to one (`20-implementer.md`). Mark: `register`.
+- RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). Mark: `register`.
+- The entries about the using phase over skipped text (`13-spec-author.md`, `15-implementer.md`, `21-spec-author.md`, `27-test-implementer.md`, `33-auditor.md`) are answered by decisions 25 and 26; the auditor or the lead runs their inputs again before the register is written, and one that still shows two passes is registered.
 
 ## Notes for the PR
 
