@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: cleaner (`38-cleaner.md`, `clean`) and spec checker (`39-spec-checker.md`, `consistent`) of repair round 3
-- Next step: repair round 3 of 3: auditor on the repair (`40-auditor.md`, running) and validator (`41-validator.md`, running); then the issue manager (`42-issue-manager.md`) for the candidate marked `issue`, and publish. A block is resolved by narrowing (`squad/repairs.md`)
+- Last step finished: validator (`41-validator.md`): every project passes except one case of `Reihitsu.Tooling.Test`, `ScriptsStartedAtOnceSucceed` for `lane-check.sh` (`printf: write error: Broken pipe`, line 125 of the script). The lead ran the whole project again on the same code: 642 passed, 0 failed (timing log)
+- Next step: repair round 3 of 3: auditor on the repair (`40-auditor.md`, running); then the issue manager (`42-issue-manager.md`) for the candidates marked `issue`, and publish. A block is resolved by narrowing (`squad/repairs.md`)
 - Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
 - Open worklist: finding 5 (decisions 25 and 26)
 
@@ -79,6 +79,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 25 | Audit 3 | Finding 5: an unordered using block with a preprocessor directive that the parser keeps with skipped text in trailing trivia is reordered, and the formatter then needs two passes | The block is not reordered and the fixes of RH7201 to RH7207 are withheld for it, as SHARED-USING-009 asks for every other block with a directive among its directives; the guard reads the trailing trivia too | A safety rail (idempotency) the run breaks; the guard's premise that a directive stands in leading trivia alone is wrong, and on `main` a using directive also moves across such a directive, out of an `#if` group | Leaving a rare input class as written, and withholding a fix for it; named in the PR | with the repair |
 | 26 | Audit 3 | The gap between two using directives that holds skipped text, once the using phase no longer lays such a block out | Left as written, like every other gap of decisions 13 and 15, the comment's blank line included. Replaces decisions 17, 21, and 23; the exception and the code for it are removed | One refusal by its cause, without an exception that another phase's behavior would have to decide | Leaving a rare input class as written; named in the PR | with the repair |
 | 27 | Repair 3 | A directive with skipped text behind the last using directive of a block | Makes the block unsafe too (`35-spec-author.md`) | It stands in that directive's trailing trivia and would move with it; no exception to the check | Leaving a rare input class as written; named in the PR with decision 25 | `dfaf9c0d` |
+| 28 | Validation | The failing case of `Reihitsu.Tooling.Test` | Not the run's: neither `scripts/`, `src/Reihitsu.Tooling`, nor the test differs from `main`, and the case passes on a second run; a follow-up | An intermittent failure that exists on `main` | No visible surface of the run | – |
 
 ## Follow-up candidates
 
@@ -92,6 +93,7 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - The entries about the using phase over skipped text (`13-spec-author.md`, `15-implementer.md`, `21-spec-author.md`, `27-test-implementer.md`, `33-auditor.md`) are answered by decisions 25 and 26; the auditor or the lead runs their inputs again before the register is written, and one that still shows two passes is registered.
 - A conditional directive with skipped text in front of a using block, behind another header element, does not keep the block from being reordered, as on `main` (`35-spec-author.md`; the input is there). Mark: `register`.
 - An empty type loses its braces above a disabled `;` when text the parser skips stands below it, also on `main` (`37-implementer.md`, with the input). Mark: `issue`: it damages user code, since the output does not compile in the build that enables the `;`. A safety-rail defect that exists on `main` alone: a `bug`, named first under the PR's `Review notes`.
+- `ScriptConcurrentBuildTests.ScriptsStartedAtOnceSucceed` fails now and then for `lane-check.sh` (`41-validator.md`): line 125 pipes the changed paths with `printf` into the checker under `set -o pipefail`; when the reading process ends without having read them, `printf` can fail with `Broken pipe`, and the script exits with 2 although the checker succeeded. The files are the same on `main`. Mark: `issue` (tooling, not filtered).
 
 ## Notes for the PR
 
