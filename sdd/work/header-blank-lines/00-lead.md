@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: test implementer, repair round 1 (`11-test-implementer.md`): 20 of the new cases fail on finding 1
-- Next step: decision 13 into the specs and the change doc (spec author, `13-spec-author.md`), into the tests (test implementer, `14-test-implementer.md`), and into the code together with finding 1 (implementer, `15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
+- Last step finished: spec author, decision 13 (`13-spec-author.md`, commit `377d1b8f`)
+- Next step: test implementer (`14-test-implementer.md`), then the implementer for finding 1 and decision 13 (`15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
@@ -68,4 +68,12 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 
 ## Follow-up candidates
 
-None. The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13.
+The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13. From `13-spec-author.md`, both about text the parser skips without a compiler error, no user code damaged, no corpus file named:
+
+- The using phase (SHARED-USING-011) needs two passes when the next using directive stands on the line of the skipped text; the base does the same. Mark: `register`.
+- FMT-BLANK-011 asks for a blank line above a comment on its own line, and the formatter writes none directly below skipped text. Mark: `register`.
+
+## Notes for the PR
+
+- Decision 13 also changes gaps `main` already fills (behind the using block, behind a file-scoped namespace head, between two members, in front of a switch section) and the code fixes that format them, such as RH3202: name it with an input, *Before*, and *After*.
+- Decisions 6 to 8 are confirmed by the maintainer and need no listing as open to overruling.
