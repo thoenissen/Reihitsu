@@ -24,12 +24,17 @@ Batch 1 (questions 1 to 4 as in `01-spec-author.md`, 5 and 6 as below): the main
 |---|---|---|---|---|---|---|
 | 1 | spec author | The spec author's full draft: continue the first agent or spawn fresh? | Fresh | Context growth about 102 thousand and a cold cache | Process only | - |
 | 2 | spec author | A combinator alone above the `(` of a multi-line parenthesized pattern | Not reported, like the one above `{` | Follows maintainer answer 2, whose reason (the formatter itself writes it) gives one output. List it in the PR as an answered-pattern case: input and output | Answered pattern of answer 2 | e5083bc |
+| 3 | skeptic | Finding 1 (architecture finding): the fix cannot put the combinators under the `is` when the tested expression spans lines | Refuse the class by its cause: withhold the fix when the `is` is not on the line on which the tested expression starts; no new formatter fact. Name the class under the PR's `Review notes` | Cheap syntactic check; the shape is rare (no such chain in `src/`) | Withholding for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | pending |
+| 4 | skeptic | Architecture finding: the analyzer needs the FMT-BREAK-022 condition that `PatternLineStartUtilities` in the formatter owns | One owner: share the condition through `Reihitsu.Core` where the spec needs it, no copy in the analyzer; expected well below 100 lines | A copy would be a second owner (FC-015) | Internal structure, no output changes | pending |
+| 5 | skeptic | Requirement wording: RH5309-007 states its cause (the formatter refuses the node); "in a `for` header and in a tuple" uses the joined-construct condition of FMT-PIPE-024 once; RH5309-004 refers to "wrapped" as FMT-BREAK-017 means it; FMT-BREAK-017 names the single `not` in front of a multi-line pattern | As the skeptic recommends | States causes, not lists | Wording of today's formatter behavior and of answered cases | pending |
+| 6 | skeptic | Amend the draft before or after batch 2? | After, in one pass with the answers | The answers change the same requirements; no question depends on the amendment | Order of work only | - |
 
 ## Follow-up candidates
 
-_None yet._
+- A combinator behind a double `not` in front of a multi-line pattern stays in the middle of a line in formatter output (`03-skeptic.md`). No damage, no corpus hit: `register`.
 
 ## State
 
-- Spec author, full draft: `02-spec-author.md`, commit e5083bc; draft number RH5309. Open output questions 1 to 4 there (batch 2, after the skeptic).
-- Next: skeptic (`03-skeptic.md`), then any amendment, batch 2, the rule ID from the coordinator, and the test implementer.
+- Skeptic done: `03-skeptic.md`, commit f441f4d.
+- Batch 2 is with the maintainer, numbered 1 to 5 in the message. Mapping to the handovers: 1 = question 3 (skeptic's version, B recommended); 2 = question 1 (skeptic's version, A recommended); 3 = question 2 (`02-spec-author.md`; A for the tuple only, B recommended); 4 = question 5 (skeptic, A recommended); 5 = question 4 (texts, with the skeptic's correction "with the pattern in front of it", A recommended).
+- Next: record the answers; a fresh spec author amends the draft (answers plus decisions 3 to 5); rule ID from the coordinator; test implementer.
