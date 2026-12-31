@@ -9,7 +9,7 @@
 
 ## Next step
 
-Spec author: full draft on the answers below (handover 02), then the skeptic.
+Skeptic (handover 03) on the draft of handover 02. Then the rule ID from the coordinator, then the test implementer. Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
@@ -25,6 +25,8 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | Is a documentation `cref` to one of the four methods reported? | Not reported | Follows answer 2A: the list of reported uses (call, method group) is complete | Decided by the answer; listed in the PR's review notes | spec draft |
+| 2 | spec | Continue or replace the spec author for the full draft | Fresh agent | Context growth 95 thousand with a cold cache | Internal | – |
 
 ## Follow-up candidates
 
