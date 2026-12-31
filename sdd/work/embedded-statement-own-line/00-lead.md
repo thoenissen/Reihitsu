@@ -40,11 +40,18 @@ Batch 1 (questions and options in `01-spec-author.md`): the maintainer chose the
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Architecture finding: RH5120 needs the list of statements that own an embedded statement, of which two private copies exist (Core, formatter) | One owner in `Reihitsu.Core` that the analyzer, its fix, and both existing places read; the register entry `squad/deferred/embedded-statement-owner-list-copies.md` is deleted with it | A narrow fix would add a third copy; the change is a few lines | The copies agree today, so every output stays | open (implementer) |
+| 2 | Spec author | Full draft went to a fresh agent although it answers the first agent's questions | Fresh | The first agent was above the cold-cache number after the wait | Process only | – |
 
 ## Follow-up candidates
 
 - `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — `register`: damages no code, no corpus hit, and the maintainer did not ask for it (5A).
 
+## Open output questions (next batch, before the test implementer)
+
+- `02-spec-author.md`, question 1: RH5120, a statement whose later lines start under the header.
+- `02-spec-author.md`, question 2: RH5121, a condition that spans lines behind the `else`.
+
 ## State
 
-Batch 1 is answered. Next: the spec author writes the full draft (`02-spec-author.md`), then the skeptic. RH5120 (embedded statement) and RH5121 (`else`) are placeholders; the final IDs come from the coordinator before the test implementer starts.
+The spec draft and the change doc (Draft) are written (`02-spec-author.md`). Next: skeptic (`03-skeptic.md`), then any amendment, then the batch above, then the rule IDs from the coordinator, then the test implementer.
