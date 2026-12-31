@@ -23,7 +23,7 @@ FMT-BLANK-026, both new examples: between two file attribute lists (unchanged), 
 `scripts/compile-fixture.sh`, and `scripts/format.sh` twice, on `1ba862a2`; the formatter also on the base `27e63c0`:
 
 - FMT-BLANK-026, two file attribute lists: compiles; matches; stable. The base writes a blank line above the comment. Two extern alias directives behave the same on both (compiler error CS0430 only, the missing reference).
-- FMT-BLANK-026, two using directives: compiles; matches; stable. The base gives the same output, as for the seven other inputs with skipped text between two using directives that compile and were run on both.
+- FMT-BLANK-026, two using directives: compiles; matches; stable. The base gives the same output, as for the six other inputs with skipped text between two using directives that compile and were run on both.
 - `scripts/test.sh --project architecture`: passes (375).
 
 ## Output questions
