@@ -42,16 +42,15 @@ Batch 1 (questions and options in `01-spec-author.md`): the maintainer chose the
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Architecture finding: RH5120 needs the list of statements that own an embedded statement, of which two private copies exist (Core, formatter) | One owner in `Reihitsu.Core` that the analyzer, its fix, and both existing places read; the register entry `squad/deferred/embedded-statement-owner-list-copies.md` is deleted with it | A narrow fix would add a third copy; the change is a few lines | The copies agree today, so every output stays | open (implementer) |
 | 2 | Spec author | Full draft went to a fresh agent although it answers the first agent's questions | Fresh | The first agent was above the cold-cache number after the wait | Process only | – |
+| 3 | Skeptic | Both new fixes can remove the fix of RH5403, RH5405, or RH5417 when the reported construct stands in a one-line block or an unbraced `if`/`else` body that one of these rules reports (`03-skeptic.md`, D2) | Withhold both fixes there, stated by the cause and checked cheaply; the diagnostics stay; the `else while` example of RH5120-004 moves to the withheld side | The class is rare: another rule reports every member, and once it is fixed the new fix is offered | Withholding a fix for a rare input class (`sdd/policy.md`) | open (spec author) |
+| 4 | Skeptic | RH5121-004 can pick a chain token in the middle of a line | An `else` or `}` counts only when it starts its line; otherwise the column of the chain's first `if` or its label decides, whose own case is batch 2, question 2 | SHARED-FIX-007 asks for the formatter's column | An unchanged requirement decides it | open (spec author) |
+| 5 | Skeptic | Wording: the labeled statement in RH5120-001 does not compile; `await foreach` and `await using` are unnamed; RH5120-004 does not say that RH5204 reports the result behind an owner that does not start its line, nor that a part the formatter cannot keep is laid out by it; change doc item 7 claims "any order" without RH5204 | Amend all | The statements are wrong or incomplete | Text only | open (spec author) |
 
 ## Follow-up candidates
 
 - `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — `register`: damages no code, no corpus hit, and the maintainer did not ask for it (5A).
-
-## Open output questions (next batch, before the test implementer)
-
-- `02-spec-author.md`, question 1: RH5120, a statement whose later lines start under the header.
-- `02-spec-author.md`, question 2: RH5121, a condition that spans lines behind the `else`.
+- The RH5403 fix already removes the fix of RH5417 or RH5405 in the same way (`03-skeptic.md`) — `register`: damages no code, no corpus hit.
 
 ## State
 
-The spec draft and the change doc (Draft) are written (`02-spec-author.md`). Next: skeptic (`03-skeptic.md`), then any amendment, then the batch above, then the rule IDs from the coordinator, then the test implementer.
+Batch 2 is posted in the chat and waits for the maintainer: (1) `03-skeptic.md` question 1; (2) `03-skeptic.md` question 2; (3) `03-skeptic.md` question 3; (4) `02-spec-author.md` question 2. Option labels are unchanged. Next: record the answers, the spec author amends the draft with them and decisions 3 to 5 (`04-spec-author.md`), then the rule IDs from the coordinator, then the test implementer.
