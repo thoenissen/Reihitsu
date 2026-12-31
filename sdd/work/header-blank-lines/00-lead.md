@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: test implementer (`31-test-implementer.md`, tests in `167036b4`, all pass)
-- Next step: validator (`34-validator.md`, running, architecture tests last) next to the spec author for decision 24 (`32-spec-author.md`, running); then the auditor on the repair, which also reads this wording (`33-auditor.md`); then publish
+- Last step finished: spec author for decision 24 (`32-spec-author.md`); every item of the worklist below is repaired
+- Next step: auditor on repair round 2 (`33-auditor.md`, running) next to the validator (`34-validator.md`, running); then publish
 - Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
 - Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
 
