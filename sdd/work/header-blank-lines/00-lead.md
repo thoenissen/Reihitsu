@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author (`50-spec-author.md`) and implementer (`52-implementer.md`, code in `9b62a7ba`), verdict `tests pass`
-- Next step: decisions 33 to 35: cleaner (`53-cleaner.md`) and spec checker (`54-spec-checker.md`) at the same time, auditor on the change (`55-auditor.md`) and validator (`56-validator.md`) at the same time, issue manager (`57-issue-manager.md`), publish
+- Last step finished: cleaner (`53-cleaner.md`, `clean`) and spec checker (`54-spec-checker.md`): one text-only finding on a bullet of the change doc (decision 36)
+- Next step: spec author for that bullet (`57-spec-author.md`, running), auditor on the change (`55-auditor.md`, running), and validator (`56-validator.md`, running) at the same time; then the issue manager (`58-issue-manager.md`) and publish
 - Audited SHA: `56a81d50f679f2a4b1ee109b5165528ab42d23d6` (fifth audit, with findings)
 - Open worklist: findings 7 (decision 33), 8 (decision 34), and 9 (decision 35) of `47-auditor.md`
 
@@ -89,6 +89,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 33 | Audit 5 | Finding 7, architecture finding (repeats the class of finding 5): the guard excepts skipped text in front of the first using directive | Refused by its cause: skipped text in any trivia of any token of the block makes it unsafe, without an exception for a position | The guard has twice assumed where the using phase puts trivia; reading the text alone assumes nothing. It is a deletion, not a new check | Withholding a fix for a rare class; named in the PR with decision 30 | with the change |
 | 34 | Audit 5 | Finding 8: the checks for a directive in trailing trivia in `ControlFlowBraceTransform.CanWrap` and `SwitchCaseBraceRewriter.SectionCarriesDirectives`, with the words in FMT-SWITCH-010 | Deleted and listed under `Deleted`, for every caller for which FMT-UNSUP-027 refuses the input first; a check that a code fix reaches without the precheck stays and is listed under `Checked and kept` | A declaration deletes every special case it makes unnecessary (`sdd/policy.md`) | Such inputs are refused; no output changes | with the change |
 | 35 | Audit 5 | Finding 9: `GapSeparationPoints.HoldsSkippedText` has one caller, in the analyzer | Moved to its caller | It decides nothing in Core any more | No output changes | with the change |
+| 36 | Audit 5 | Finding of `54-spec-checker.md`: the bullet about code-fix checks that also find a directive in trailing trivia reads as a complete list | Worded by the cause, with the named checks as examples; corrected next to the audit, without another spec check | A list of every such check would go stale; the change doc records what was checked for this change | Change-doc text only | with the text |
 
 ## Follow-up candidates
 
