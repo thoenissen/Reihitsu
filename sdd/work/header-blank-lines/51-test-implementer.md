@@ -1,8 +1,8 @@
 Role: test implementer
-Commit: e46c1732 (tests; production code unchanged)
+Commit: e46c1732 and the commit of this handover (tests; production code unchanged)
 Verdict: tests written
 
-Decisions 33 and 34. The expected values come from decision 33 (skipped text in any trivia of any token of the block makes it unsafe), the RH7207 half of SHARED-USING-009 for an unsafe block, FMT-UNSUP-027, and, for the block that is still fixed, FMT-USING-009. The spec text of decision 33 was not written yet when these tests were.
+Decisions 33 and 34. The expected values come from decision 33 (skipped text in any trivia of any token of the block makes it unsafe), the RH7207 half of SHARED-USING-009 for an unsafe block, FMT-UNSUP-027, and, for the block that is still fixed, FMT-USING-009. The spec text of decision 33 was written at the same time; its uncommitted draft agrees with every value here.
 
 **Check on a disposable copy** (removed afterwards), with the guard reading the first token's leading trivia too, and both checks of decision 34 throwing when they would answer: all tests below pass, and so do 5,214 formatter, 4,760 analyzer, and 91 core tests; nothing threw.
 
@@ -14,7 +14,7 @@ Decisions 33 and 34. The expected values come from decision 33 (skipped text in 
 | `....SkippedTextOfThePreviousTokenOrInsideADocumentationCommentIsSafe` (4, renamed; its two rows that pinned the exemption moved to the test above; new rows: text behind an extern alias, malformed `cref` in front of the block) | SHARED-USING-009; FC-003 | same | pass |
 | RH7207 `...SkippedTextTests.SpecExampleBlockWithSkippedTextInFrontOfItsFirstDirectiveIsReportedWithoutCodeFix` (6; replaces `SpecExampleBlockBehindSkippedTextAtTheStartOfTheFileIsReportedAndFixed`, whose input is its first row) | RH7207-001, RH7207-004, SHARED-USING-009; FC-001 | `VerifyNoCodeFixIsOffered`, LF and CRLF each | all fail: a fix is offered |
 | `....BlockInOrderWithSkippedTextIsNotReported` (4, renamed; two new rows with the text in front of the first directive: a missing blank line, a blank line inside a group) | RH7207-001, SHARED-USING-009; FC-013 | `Verify` | the two new rows fail: reported |
-| `....BlockWithAMalformedReferenceInADocumentationCommentIsReportedAndFixed` (3; new row: in front of the block) | RH7207-001, RH7207-004, SHARED-USING-009; FC-003 | `VerifyCodeFixWithEndOfLine`, LF and CRLF each | pass |
+| `....BlockWithAMalformedReferenceInADocumentationCommentIsReportedAndFixed` (4; new rows: in front of the block, with and without a blank line behind it) | RH7207-001, RH7207-004, SHARED-USING-009; FC-003 | `VerifyCodeFixWithEndOfLine`, LF and CRLF each | pass |
 | `UnsupportedSkippedTextTests.EveryTokenCanOwnTheText` (11; new rows: a switch label, a body without braces) | FMT-UNSUP-027; FC-042 | `AssertUnsupportedFor` | pass |
 
 Failing now: 12 core, 8 analyzer. Nothing else fails in the classes of *Commands*.

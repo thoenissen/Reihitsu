@@ -296,7 +296,8 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
     [Requirement("SHARED-USING-009")]
     [DataRow("using {|RH7207:System.Text|};\n/// <see cref=\"A B\"/>\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "Order")]
     [DataRow("using {|RH7207:System|};\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", "using System;\n\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", DisplayName = "Blank line")]
-    [DataRow("/// <see cref=\"A B\"/>\n\nusing {|RH7207:System.Text|};\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\n\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "In front of the block")]
+    [DataRow("/// <see cref=\"A B\"/>\n\nusing {|RH7207:System.Text|};\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\n\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "In front of the block, above a blank line")]
+    [DataRow("/// <see cref=\"A B\"/>\nusing {|RH7207:System.Text|};\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "Directly in front of the block")]
     public async Task BlockWithAMalformedReferenceInADocumentationCommentIsReportedAndFixed(string source, string fixedSource)
     {
         await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
