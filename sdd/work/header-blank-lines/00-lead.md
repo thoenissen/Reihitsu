@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: the maintainer reviewed every decided output with examples and confirmed all of them, the cases of decisions 6 to 8 included; the review stop is over
-- Next step: spec author writes answer 20 into SHARED-HEADER-001 and the change doc (`05-spec-author.md`); then the test implementer
+- Last step finished: answer 20 is in the spec and the change doc (`05-spec-author.md`, commit `9e980d8`); `origin/main` (`368f1a3`) is merged
+- Next step: numbers asked from the coordinator with `send_message` (4 rule IDs in RH50##, 2 in FMT-BLANK; the draft uses RH5050 to RH5053, FMT-BLANK-027 and -028), with a 15-minute timer; without an answer, escalation 11. Then the test implementer (`06-test-implementer.md`)
 - Audited SHA: none
 - Open worklist: none
 
