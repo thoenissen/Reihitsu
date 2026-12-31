@@ -10,7 +10,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [formatter/region-formatting.md](formatter/region-formatting.md) | FMT-REGION | `RegionFormattingPhase`, `RegionNamingRewriter`, `RegionDirectiveUtilities` |
 | [formatter/documentation-comments.md](formatter/documentation-comments.md) | FMT-DOC | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
 | [formatter/using-directives.md](formatter/using-directives.md) | FMT-USING | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| [formatter/blank-lines.md](formatter/blank-lines.md) | FMT-BLANK | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
+| [formatter/blank-lines.md](formatter/blank-lines.md) | FMT-BLANK | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `GapSeparationPoints`, `BraceBlankLinePolicy` |
 | [formatter/line-breaks.md](formatter/line-breaks.md) | FMT-BREAK | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `WidthConstructSurroundings`, `OverlongLine`, `LinePiece`, `MovedLines`, `WidthWrapMarks` |
 | [formatter/line-breaks-statements.md](formatter/line-breaks-statements.md) | FMT-BREAK | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
 | [formatter/line-breaks-declarations.md](formatter/line-breaks-declarations.md) | FMT-BREAK | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
@@ -41,7 +41,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/fluent-chain-layout.md](shared/fluent-chain-layout.md) | SHARED-CHAIN | `FluentChain`, `FluentChainLink`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
 | [shared/generated-files.md](shared/generated-files.md) | SHARED-GEN | `GeneratedFileUtilities` |
 | [shared/get-only-expression-bodies.md](shared/get-only-expression-bodies.md) | SHARED-GETONLY | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
-| [shared/header-blank-lines.md](shared/header-blank-lines.md) | SHARED-HEADER | — |
+| [shared/header-blank-lines.md](shared/header-blank-lines.md) | SHARED-HEADER | `HeaderElementGapUtilities`, `HeaderElementBlankLineAnalyzerBase`, `HeaderElementBlankLineCodeFixProviderBase` |
 | [shared/initializer-layout.md](shared/initializer-layout.md) | SHARED-INIT | `InitializerLayoutAnalysisUtilities` |
 | [shared/line-count.md](shared/line-count.md) | SHARED-LINES | `LineCountAnalyzerBase` |
 | [shared/line-join-rules.md](shared/line-join-rules.md) | SHARED-JOIN | `SyntaxTreeErrorVerdictCache`, `ParameterListLayoutPolicy` |

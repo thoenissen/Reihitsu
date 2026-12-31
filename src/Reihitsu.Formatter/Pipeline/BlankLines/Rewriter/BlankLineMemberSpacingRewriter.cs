@@ -11,9 +11,10 @@ namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 
 /// <summary>
 /// Subphase that separates two members of a member list by a blank line (FMT-BLANK-021), keeps two fields of one group
-/// together (FMT-BLANK-022), and separates the using block (FMT-BLANK-023) and the head of a file-scoped namespace
-/// (FMT-BLANK-024) from the element behind them. Where the gap holds a directive, <see cref="BlankLineEditor"/> places the
-/// blank lines at the gap's separation points (FMT-BLANK-026). Each member is decided against its preceding sibling; a
+/// together (FMT-BLANK-022), and separates the extern alias directives (FMT-BLANK-028), the using block (FMT-BLANK-023), the
+/// file attribute lists (FMT-BLANK-027), and the head of a file-scoped namespace (FMT-BLANK-024) from the element behind them.
+/// Where the gap holds a directive, <see cref="GapSeparationPoints"/> names the gap's separation points, at which the blank
+/// lines go (FMT-BLANK-026). Each member is decided against its preceding sibling; a
 /// formatting root that is itself a member has no sibling in front of it, and the node-level entry points write back its
 /// leading trivia as it stands in the document (FMT-PIPE-010)
 /// </summary>
@@ -107,7 +108,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             return firstToken;
         }
 
-        if (BlankLineEditor.HasCommentStartingItsLine(leadingTrivia, previousTokenEndsLine))
+        if (new GapSeparationPoints(leadingTrivia, 0, previousTokenEndsLine).HasCommentStartingItsLine())
         {
             return _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousTokenEndsLine);
         }
@@ -189,28 +190,53 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Ensures the blank lines behind the last using directive of a scope in front of the element behind it (FMT-BLANK-023)
+    /// Ensures the blank lines behind a header element in front of the element behind it: the last directive or list of a
+    /// block of the header, or the head of a file-scoped namespace
     /// </summary>
     /// <typeparam name="TNode">The type of the scope</typeparam>
     /// <param name="node">The compilation unit or namespace</param>
-    /// <param name="usings">The using directives of the scope</param>
-    /// <param name="nextElement">The element behind the using block, or <see langword="null"/> when none follows it</param>
+    /// <param name="lastToken">The last token of the header element, or <see langword="default"/> when the scope holds no such element</param>
+    /// <param name="nextElement">The element behind the header element, or <see langword="null"/> when none follows it</param>
     /// <returns>The updated scope</returns>
-    private TNode SeparateUsingBlock<TNode>(TNode node, SyntaxList<UsingDirectiveSyntax> usings, SyntaxNode nextElement)
+    private TNode SeparateHeaderElement<TNode>(TNode node, SyntaxToken lastToken, SyntaxNode nextElement)
         where TNode : SyntaxNode
     {
-        if (usings.Count == 0
+        if (lastToken.IsKind(SyntaxKind.None)
             || nextElement == null)
         {
             return node;
         }
 
         var firstToken = nextElement.GetFirstToken();
-        var updatedToken = _editor.EnsureBlankLinesBehindUsingBlock(firstToken, EndsLine(usings.Last().GetLastToken()));
+        var updatedToken = _editor.EnsureBlankLinesBehindHeaderElement(firstToken,
+                                                                       EndsLine(lastToken),
+                                                                       lastToken.Parent is FileScopedNamespaceDeclarationSyntax);
 
         return updatedToken == firstToken
                    ? node
                    : node.ReplaceToken(firstToken, updatedToken);
+    }
+
+    /// <summary>
+    /// Ensures the blank lines behind the extern alias directives (FMT-BLANK-028), the using block (FMT-BLANK-023), and the
+    /// head (FMT-BLANK-024) of a namespace; a namespace with a body has no such head
+    /// </summary>
+    /// <param name="node">The namespace</param>
+    /// <returns>The updated namespace</returns>
+    private BaseNamespaceDeclarationSyntax SeparateNamespaceHeader(BaseNamespaceDeclarationSyntax node)
+    {
+        node = SeparateHeaderElement(node, node.Usings.LastOrDefault()?.SemicolonToken ?? default, node.Members.FirstOrDefault());
+        node = SeparateHeaderElement(node,
+                                     node.Externs.LastOrDefault()?.SemicolonToken ?? default,
+                                     (SyntaxNode)node.Usings.FirstOrDefault() ?? node.Members.FirstOrDefault());
+
+        return node is FileScopedNamespaceDeclarationSyntax fileScopedNamespace
+                   ? SeparateHeaderElement(node,
+                                           fileScopedNamespace.SemicolonToken,
+                                           (SyntaxNode)node.Externs.FirstOrDefault()
+                                               ?? (SyntaxNode)node.Usings.FirstOrDefault()
+                                               ?? node.Members.FirstOrDefault())
+                   : node;
     }
 
     #endregion // Methods
@@ -231,7 +257,16 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             node = node.WithMembers(result.Members);
         }
 
-        return SeparateUsingBlock(node, node.Usings, (SyntaxNode)node.AttributeLists.FirstOrDefault() ?? node.Members.FirstOrDefault());
+        node = SeparateHeaderElement(node, node.AttributeLists.LastOrDefault()?.CloseBracketToken ?? default, node.Members.FirstOrDefault());
+        node = SeparateHeaderElement(node,
+                                     node.Usings.LastOrDefault()?.SemicolonToken ?? default,
+                                     (SyntaxNode)node.AttributeLists.FirstOrDefault() ?? node.Members.FirstOrDefault());
+
+        return SeparateHeaderElement(node,
+                                     node.Externs.LastOrDefault()?.SemicolonToken ?? default,
+                                     (SyntaxNode)node.Usings.FirstOrDefault()
+                                         ?? (SyntaxNode)node.AttributeLists.FirstOrDefault()
+                                         ?? node.Members.FirstOrDefault());
     }
 
     /// <inheritdoc />
@@ -248,7 +283,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             node = node.WithMembers(result.Members);
         }
 
-        return SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
+        return SeparateNamespaceHeader(node);
     }
 
     /// <inheritdoc />
@@ -265,24 +300,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             node = node.WithMembers(result.Members);
         }
 
-        node = SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
-
-        // The head of the namespace is followed by a blank line, or by several in a gap that holds a directive (FMT-BLANK-024)
-        var elementBehindHead = (SyntaxNode)node.Externs.FirstOrDefault()
-                                    ?? (SyntaxNode)node.Usings.FirstOrDefault()
-                                    ?? node.Members.FirstOrDefault();
-
-        if (elementBehindHead == null)
-        {
-            return node;
-        }
-
-        var firstToken = elementBehindHead.GetFirstToken();
-        var updatedToken = _editor.EnsureBlankLinesBehindNamespaceHead(firstToken, EndsLine(node.SemicolonToken));
-
-        return updatedToken == firstToken
-                   ? node
-                   : node.ReplaceToken(firstToken, updatedToken);
+        return SeparateNamespaceHeader(node);
     }
 
     /// <inheritdoc />

@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-HEADER |
 | Status | Active |
-| Code owners | — |
+| Code owners | `HeaderElementGapUtilities`, `HeaderElementBlankLineAnalyzerBase`, `HeaderElementBlankLineCodeFixProviderBase` |
 | Uses | FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028, FMT-BREAK-007, FMT-BREAK-064, FMT-DOC-001, FMT-UNSUP-026, SHARED-BLANK-001, SHARED-BLANK-003, SHARED-COMMENT-001, SHARED-COMMENT-013, SHARED-DOC-004, SHARED-FIX-008, SHARED-FIX-011 |
 
 This spec covers the rules that ask for a blank line behind a part of a file's or a namespace's header: when the blank line is missing, where the diagnostic is, and what the code fix inserts. Each rule that uses this spec names its element: the last extern alias directive (RH5050), the last using directive (RH5051), the last file attribute list (RH5052), or the head of a file-scoped namespace (RH5053). The formatter's counterparts are FMT-BLANK-028, FMT-BLANK-023, FMT-BLANK-027, and FMT-BLANK-024.

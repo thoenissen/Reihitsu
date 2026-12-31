@@ -1719,6 +1719,30 @@
   <data name="RH5049MessageFormat" xml:space="preserve">
     <value>Comments must not be placed after a binary operator</value>
   </data>
+  <data name="RH5050Title" xml:space="preserve">
+    <value>Extern alias directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5050MessageFormat" xml:space="preserve">
+    <value>Extern alias directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5051Title" xml:space="preserve">
+    <value>Using directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5051MessageFormat" xml:space="preserve">
+    <value>Using directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5052Title" xml:space="preserve">
+    <value>Assembly and module attributes should be followed by a blank line</value>
+  </data>
+  <data name="RH5052MessageFormat" xml:space="preserve">
+    <value>Assembly and module attributes should be followed by a blank line</value>
+  </data>
+  <data name="RH5053Title" xml:space="preserve">
+    <value>File-scoped namespace declarations should be followed by a blank line</value>
+  </data>
+  <data name="RH5053MessageFormat" xml:space="preserve">
+    <value>File-scoped namespace declarations should be followed by a blank line</value>
+  </data>
   <data name="RH7501Title" xml:space="preserve">
     <value>Break statements should not be inside explicit switch case blocks.</value>
   </data>
