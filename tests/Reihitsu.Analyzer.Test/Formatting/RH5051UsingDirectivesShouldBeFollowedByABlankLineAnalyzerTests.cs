@@ -265,6 +265,28 @@ public class RH5051UsingDirectivesShouldBeFollowedByABlankLineAnalyzerTests : He
     }
 
     /// <summary>
+    /// Verifies that the directive of a namespace is reported, and its fix is offered, in front of a <c>partial</c> declaration that the parser reads as a field
+    /// of the namespace, so that no text is skipped
+    /// </summary>
+    /// <param name="source">Source with a mark for the expected diagnostic</param>
+    /// <param name="fixedSource">Expected source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial int x;", "namespace N;\n\nusing System;\n\npartial int x;")]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial\nint x;", "namespace N;\n\nusing System;\n\npartial\nint x;")]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial\nstring s = \"a\";", "namespace N;\n\nusing System;\n\npartial\nstring s = \"a\";")]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial public int X;", "namespace N;\n\nusing System;\n\npartial public int X;")]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial\n#error E\nint x;", "namespace N;\n\nusing System;\n\npartial\n#error E\nint x;")]
+    [DataRow("namespace N;\n\n{|RH5051:using System;|}\npartial\nint x\nclass C;", "namespace N;\n\nusing System;\n\npartial\nint x\nclass C;")]
+    [DataRow("namespace N\n{\n    {|RH5051:using System;|}\n    partial int x;\n}", "namespace N\n{\n    using System;\n\n    partial int x;\n}")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task PartialDeclarationOfANamespaceIsSeparatedFromTheDirective(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

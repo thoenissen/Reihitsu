@@ -570,6 +570,25 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
+    /// Verifies that the element is reported, and its fix is offered, when the next element starts with <c>partial</c> and the parser reads
+    /// it as a part of that element, whether or not the element holds a syntax error
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <param name="fixedSource">Expected source, with the same placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\npartial x;", "<E>\n\npartial x;")]
+    [DataRow("<E>\npartial void M();", "<E>\n\npartial void M();")]
+    [DataRow("<E>\npartial class C;", "<E>\n\npartial class C;")]
+    [DataRow("<E>\npartial const int X = 1;", "<E>\n\npartial const int X = 1;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task PartialAtTheStartOfTheNextElementChangesNothing(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the element is not reported when the gap behind it holds text the parser skips and the compiler reports only a
     /// warning there, wherever in the gap the skipped text stands
     /// </summary>

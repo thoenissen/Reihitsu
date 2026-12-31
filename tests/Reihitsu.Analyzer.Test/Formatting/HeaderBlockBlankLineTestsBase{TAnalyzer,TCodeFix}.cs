@@ -103,5 +103,55 @@ public abstract class HeaderBlockBlankLineTestsBase<TAnalyzer, TCodeFix> : Heade
         await VerifyNotReported(source);
     }
 
+    /// <summary>
+    /// Verifies that the element is not reported when the parser skips a top-level <c>partial</c> and the declaration behind it, with and
+    /// without a blank line, a comment, or an invalid directive in the gap: the parser fills in the parts of a declaration there, and the
+    /// skipped text stands behind a part that is empty
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\npartial int x;")]
+    [DataRow("<E>\npartial\nint x;")]
+    [DataRow("<E>\npartial\nvar x = 1;")]
+    [DataRow("<E>\npartial readonly int x;")]
+    [DataRow("<E>\npartial\nstring s = \"a\";")]
+    [DataRow("<E>\npartial public int X;")]
+    [DataRow("<E>\npartial List<int> x = new();")]
+    [DataRow("<E>\npartial int x;\nclass C;")]
+    [DataRow("<E>\npartial\nint x\nclass C;")]
+    [DataRow("<E>\n\npartial int x;")]
+    [DataRow("<E>\n\npartial\nint x\nclass C;")]
+    [DataRow("<E>\n// c\npartial int x;")]
+    [DataRow("<E>\npartial\n// c\nint x;")]
+    [DataRow("<E>\n#error E\npartial int x;")]
+    [DataRow("<E>\n#endregion\npartial int x;")]
+    [DataRow("<E>\npartial\n#error E\nint x;")]
+    [DataRow("<E>\npartial\n#endregion\nint x;")]
+    [DataRow("<E> // note\npartial int x;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task TextSkippedBehindAnEmptyPartOfADeclarationSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that the element is reported, and its fix is offered, when the next element is an expression that lacks its operand and
+    /// nothing is skipped in the gap: the part that is missing belongs to the next element
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <param name="fixedSource">Expected source, with the same placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\n= 1;", "<E>\n\n= 1;")]
+    [DataRow("<E>\n:: x;", "<E>\n\n:: x;")]
+    [DataRow("<E>\n++;", "<E>\n\n++;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task MissingOperandOfTheNextElementChangesNothing(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
     #endregion // Tests
 }

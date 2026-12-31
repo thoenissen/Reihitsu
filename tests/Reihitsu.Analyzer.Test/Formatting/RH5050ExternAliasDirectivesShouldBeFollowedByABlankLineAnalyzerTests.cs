@@ -229,6 +229,28 @@ public class RH5050ExternAliasDirectivesShouldBeFollowedByABlankLineAnalyzerTest
     }
 
     /// <summary>
+    /// Verifies that the directive of a namespace is reported, and its fix is offered, in front of a <c>partial</c> declaration that the parser reads as a field
+    /// of the namespace, so that no text is skipped
+    /// </summary>
+    /// <param name="source">Source with a mark for the expected diagnostic</param>
+    /// <param name="fixedSource">Expected source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial int x;", "namespace N;\n\nextern alias X;\n\npartial int x;")]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial\nint x;", "namespace N;\n\nextern alias X;\n\npartial\nint x;")]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial\nstring s = \"a\";", "namespace N;\n\nextern alias X;\n\npartial\nstring s = \"a\";")]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial public int X;", "namespace N;\n\nextern alias X;\n\npartial public int X;")]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial\n#error E\nint x;", "namespace N;\n\nextern alias X;\n\npartial\n#error E\nint x;")]
+    [DataRow("namespace N;\n\n{|RH5050:extern alias X;|}\npartial\nint x\nclass C;", "namespace N;\n\nextern alias X;\n\npartial\nint x\nclass C;")]
+    [DataRow("namespace N\n{\n    {|RH5050:extern alias X;|}\n    partial int x;\n}", "namespace N\n{\n    extern alias X;\n\n    partial int x;\n}")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task PartialDeclarationOfANamespaceIsSeparatedFromTheDirective(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that text the parser skips behind one directive silences the rule for that directive only: the directive of the
     /// namespace is reported and its fix is offered
     /// </summary>

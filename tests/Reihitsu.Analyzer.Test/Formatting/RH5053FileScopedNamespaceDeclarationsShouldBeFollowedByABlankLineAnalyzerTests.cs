@@ -181,6 +181,27 @@ public class RH5053FileScopedNamespaceDeclarationsShouldBeFollowedByABlankLineAn
     }
 
     /// <summary>
+    /// Verifies that a head is reported, and its fix is offered, in front of a <c>partial</c> declaration that the parser reads as a field
+    /// of the namespace, so that no text is skipped
+    /// </summary>
+    /// <param name="source">Source with a mark for the expected diagnostic</param>
+    /// <param name="fixedSource">Expected source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5053:namespace N;|}\npartial int x;", "namespace N;\n\npartial int x;")]
+    [DataRow("{|RH5053:namespace N;|}\npartial\nint x;", "namespace N;\n\npartial\nint x;")]
+    [DataRow("{|RH5053:namespace N;|}\npartial\nstring s = \"a\";", "namespace N;\n\npartial\nstring s = \"a\";")]
+    [DataRow("{|RH5053:namespace N;|}\npartial public int X;", "namespace N;\n\npartial public int X;")]
+    [DataRow("{|RH5053:namespace N;|}\npartial\n#error E\nint x;", "namespace N;\n\npartial\n#error E\nint x;")]
+    [DataRow("{|RH5053:namespace N;|}\npartial\nint x\nclass C;", "namespace N;\n\npartial\nint x\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task PartialDeclarationBehindTheHeadIsSeparatedFromIt(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
