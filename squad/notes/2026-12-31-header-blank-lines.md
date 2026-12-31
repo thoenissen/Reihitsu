@@ -44,6 +44,8 @@ Validator failures: an intermittent tooling test that also exists on `main` (#25
 
 From the second audit on, the validator ran next to the auditor instead of after it, to save waiting time. Of its five runs, one was stopped and three had to be repeated, because the audit or the run itself found something.
 
+CI failed once after publishing: the job `selfhosting`, RH2010 (more than 10 data rows) on four test methods of the run. The rule had merged one day earlier; the validator's self-hosting rows filter RH2008 and RH2111 only, so no local run could show it. The four methods were split without losing a case; this fourth repair changed the form of tests alone, so nothing was narrowed. `Usage` and `Time` do not cover it.
+
 One slip of the lead: a message meant for the second test implementer went to the first one, which was stopped at once and had changed nothing.
 
 `main` gained one commit during the run, which made rule IDs and shared requirement numbers a matter of the coordinator; the run merged it and asked for its numbers twice, and both answers came within minutes.
@@ -146,3 +148,4 @@ The skeptic and the auditor mostly ran disposable programs, `scripts/apply-fix.s
 - When a repair refuses a shape locally and the shape can be recognized by one check on the tree, ask escalation 10 with the first such refusal, before the repair is built. In this run it would have replaced two repair rounds and three audits.
 - A batch of many output questions is hard to check one by one. An overview by behavior — source, today, new, what is reported and what is not — was what the maintainer needed before the tests; the lead could send it with the last batch whenever a run has more than about eight answers.
 - A role that declares a shape unsupported could run the whole formatter project once, since existing fixtures anywhere in it can hold the shape.
+- The validator's self-hosting rows for grown test files should include RH2010, next to RH2008 and RH2111.
