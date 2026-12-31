@@ -9,7 +9,14 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (questions 1 to 4 as in `01-spec-author.md`, 5 and 6 as below): the maintainer chose the recommended option, A, for all six.
+
+1. The rule exists: a warning, enabled by default, with a Fix All code fix; it covers `and` and `or` wherever a pattern stands (behind `is`, in a `case` label, in a switch-expression arm, inside another pattern; complete list). A chain on one line is not reported.
+2. A combinator alone on its line is reported, and the fix joins it with its pattern. Not reported: the combinator the formatter itself leaves alone above the `{` of a multi-line pattern.
+3. A combinator that starts its line in another column than the formatter's is reported.
+4. A combinator in the middle of a line is reported when its chain is wrapped at another combinator.
+5. A combinator that ends its line with a comment behind it (`x is 1 or // one`, `2` on the next line) is reported, and no code fix is offered.
+6. A wrapped chain in a `for` header or a tuple is reported, and the fix writes it on one line (`x is 1 or 2`), as the formatter does.
 
 ## Decisions taken
 
@@ -22,6 +29,4 @@ _None yet._
 
 ## State
 
-- Spec author: `shape question` (`01-spec-author.md`, commit 7c10e10); no spec, change doc, or rule page yet.
-- Batch 1 is with the maintainer: questions 1 to 4 of `01-spec-author.md`, plus two neighbours from its internal choices: 5 (a comment behind a combinator that ends its line: A reported without a fix, B not reported) and 6 (a chain in a `for` header or a tuple: A the fix writes it on one line, B reported without a fix). Recommended: A for all.
-- Next: record the answers, then continue or respawn the spec author (`lead.md`, section 4) for the full draft; then the skeptic, the remaining output questions, and the rule ID from the coordinator.
+- Batch 1 answered. Next: spec author writes the full draft (change doc, spec, rule page); then the skeptic, the remaining output questions, and the rule ID from the coordinator.
