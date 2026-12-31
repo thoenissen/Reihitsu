@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: the maintainer answered output questions 1 to 9
-- Next step: spec author, full draft on the answers
+- Last step finished: spec author, full draft (`02-spec-author.md`, commit `784a31c`)
+- Next step: skeptic; then the second batch of output questions: 10 to 13 of `02-spec-author.md` and those the skeptic raises
 - Audited SHA: none
 - Open worklist: none
 
@@ -35,6 +35,8 @@ Output questions 1 to 9 of `01-spec-author.md`, asked in one batch. The maintain
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Internal choices of `01-spec-author.md`: one requirement per gap, FMT-BLANK-026 extended, one shared spec for the new rules | Accepted as proposed | Each gap has its own reason; shared behavior is stated once | Spec wording and ownership only | `784a31c` |
+| 2 | Spec author | Continue the first spec author or spawn a fresh one for the full draft | Fresh | Context growth 120 thousand tokens with a cold cache | Process only | – |
 
 ## Follow-up candidates
 
