@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: cleaner (`29-cleaner.md`, `clean`) and spec checker (`30-spec-checker.md`): one finding on the wording of SHARED-DIAG-010
-- Next step: spec author for that finding (`32-spec-author.md`), next to the running test for the example of SHARED-DIAG-010 (`31-test-implementer.md`); then a Release build, auditor on the repair, which also reads this wording (`33-auditor.md`), and validator (`34-validator.md`)
+- Last step finished: test implementer (`31-test-implementer.md`, tests in `167036b4`, all pass)
+- Next step: validator (`34-validator.md`, running, architecture tests last) next to the spec author for decision 24 (`32-spec-author.md`, running); then the auditor on the repair, which also reads this wording (`33-auditor.md`); then publish
 - Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
 - Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
 
