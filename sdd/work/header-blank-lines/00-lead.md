@@ -12,14 +12,24 @@
 
 ## State
 
-- Last step finished: spec author, `shape question` (`01-spec-author.md`)
-- Next step: wait for the maintainer's answers to output questions 1 to 9 of `01-spec-author.md` (first batch, asked in the chat with the same numbers and labels); then the spec author writes the full draft
+- Last step finished: the maintainer answered output questions 1 to 9
+- Next step: spec author, full draft on the answers
 - Audited SHA: none
 - Open worklist: none
 
 ## Maintainer answers
 
-None yet. Output questions 1 to 9 are asked and open (1, 3, and 4 are the issue's own; 5 also covers escalation 5, the new rules); the issue text's recommendations are not answers.
+Output questions 1 to 9 of `01-spec-author.md`, asked in one batch. The maintainer answered all of them "as recommended", so option A holds for each; the inputs and outputs are in that handover.
+
+1. File attribute lists stay together; an author's blank line between two of them is kept.
+2. The blank line behind the last file attribute list is written whatever follows it.
+3. Extern alias directives are a block of their own, followed by a blank line, in a namespace too.
+4. The RH5501 and RH5503 fixes stay unchanged.
+5. Four new rules, RH5050 to RH5053, with the spans and messages of the table; each a warning, enabled by default, with a code fix and Fix All. This also answers escalation 5 (new rules).
+6. The new rules report next to RH5020, RH8303, and RH5031.
+7. A gap with a preprocessor directive is reported wherever the formatter writes a blank line, and the fix writes what the formatter writes.
+8. Code on the element's line is not reported by the new rules.
+9. A conditional group in the new gaps stays with the block above it.
 
 ## Decisions taken
 
