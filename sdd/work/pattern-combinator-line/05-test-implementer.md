@@ -88,7 +88,7 @@ How the tests were checked, in a throwaway worktree that is deleted: the expecte
 
 - Message, title, rule page, package README, `.editorconfig` entry: pinned by `AnalyzerPackageMetadataTests`, `AnalyzerResourcesTests`, `CodeFixResourcesTests`, and `RuleSeverityTests.EditorConfigListsEveryShippedRule`.
 - The line length a fix formats with (SHARED-FIX-014): `CodeFixMaximumLineLengthTests` checks every call in the source.
-- A reported tab (SHARED-FIX-015): decided in the shared base of the code fixes and pinned by its tests.
+- A reported tab (SHARED-FIX-015): decided in the shared base of the code fixes, which existing tests tagged SHARED-FIX-015 cover through other rules.
 - Existing formatter tests: the formatter's output does not change, so none is changed.
 - A right pattern missing while a line break follows (`x is 1 or⏎)`): no requirement states whether it is reported; the fix is withheld by the syntax error, which is tested.
 - A combinator behind a comment that starts behind the left pattern and ends on the combinator's line (`x is 1 /* a⏎b */ or 2`): the spec does not say which line the combinator counts on; rare, and the formatter refuses it.
