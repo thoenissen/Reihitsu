@@ -104,9 +104,8 @@ public abstract class HeaderBlockBlankLineTestsBase<TAnalyzer, TCodeFix> : Heade
     }
 
     /// <summary>
-    /// Verifies that the element is not reported when the parser skips a top-level <c>partial</c> and the declaration behind it, with and
-    /// without a blank line, a comment, or an invalid directive in the gap: the parser fills in the parts of a declaration there, and the
-    /// skipped text stands behind a part that is empty
+    /// Verifies that the element is not reported when the parser skips a top-level <c>partial</c> and the declaration behind it: the parser
+    /// fills in the parts of a declaration there, and the skipped text stands behind a part that is empty
     /// </summary>
     /// <param name="source">Source with a placeholder for the element of the rule</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -120,6 +119,19 @@ public abstract class HeaderBlockBlankLineTestsBase<TAnalyzer, TCodeFix> : Heade
     [DataRow("<E>\npartial List<int> x = new();")]
     [DataRow("<E>\npartial int x;\nclass C;")]
     [DataRow("<E>\npartial\nint x\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task TextSkippedBehindAnEmptyPartOfADeclarationSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that the element is not reported either when a blank line, a comment, or an invalid directive stands in the gap next to a
+    /// top-level <c>partial</c> that the parser skips with the declaration behind it
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("<E>\n\npartial int x;")]
     [DataRow("<E>\n\npartial\nint x\nclass C;")]
     [DataRow("<E>\n// c\npartial int x;")]
@@ -130,7 +142,7 @@ public abstract class HeaderBlockBlankLineTestsBase<TAnalyzer, TCodeFix> : Heade
     [DataRow("<E>\npartial\n#endregion\nint x;")]
     [DataRow("<E> // note\npartial int x;")]
     [Requirement("SHARED-HEADER-006")]
-    public async Task TextSkippedBehindAnEmptyPartOfADeclarationSilencesTheRule(string source)
+    public async Task SkippedDeclarationWithABlankLineCommentOrDirectiveInTheGapSilencesTheRule(string source)
     {
         await VerifyNotReported(source);
     }

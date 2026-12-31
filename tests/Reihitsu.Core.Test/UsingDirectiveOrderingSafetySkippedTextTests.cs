@@ -91,13 +91,12 @@ public class UsingDirectiveOrderingSafetySkippedTextTests
     [DataRow("using System.Text;\n/// <see cref=\"A B\"/>\n)\nusing System;", DocumentationMode.Diagnose, DisplayName = "Below a malformed reference, without an error")]
     public void SkippedTextWithoutADirectiveIsUnsafe(string source, DocumentationMode documentationMode)
     {
-        Assert.IsFalse(CanSafelyReorder(source, "\n", documentationMode));
-        Assert.IsFalse(CanSafelyReorder(source, "\r\n", documentationMode));
+        AssertIsUnsafe(source, documentationMode);
     }
 
     /// <summary>
-    /// Verifies that text the parser skips in front of the first directive of the file makes the block unsafe, whatever stands in front of the text
-    /// and behind it, whether or not a preprocessor directive stands next to it, and whether or not the compiler reports an error about it
+    /// Verifies that text the parser skips in front of the first directive of the file makes the block unsafe, whatever stands in front of the text,
+    /// whether or not a preprocessor directive stands next to it, and whether or not the compiler reports an error about it
     /// </summary>
     /// <param name="source">Source text</param>
     [TestMethod]
@@ -110,14 +109,25 @@ public class UsingDirectiveOrderingSafetySkippedTextTests
     [DataRow("/// <see cref=\"A B\"/>\n\n// note\n\n)\nusing System.Text;\nusing System;", DisplayName = "Below a malformed reference, a comment, and two blank lines")]
     [DataRow("/// <see cref=\"A B\"/>\n)\nusing System.Text;\nusing System;", DisplayName = "Directly below a malformed reference")]
     [DataRow("// Header\n\n/// <see cref=\"A B\"/>\n)\nusing System.Text;\nusing System;", DisplayName = "Below a header, a blank line, and a malformed reference")]
+    public void SkippedTextInFrontOfTheFirstDirectiveIsUnsafeWhateverStandsAboveIt(string source)
+    {
+        AssertIsUnsafe(source, DocumentationMode.Diagnose);
+    }
+
+    /// <summary>
+    /// Verifies that text the parser skips in front of the first directive of the file makes the block unsafe, whatever stands behind the text: the
+    /// directive on the same line, a comment, a blank line, or a global using directive
+    /// </summary>
+    /// <param name="source">Source text</param>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
     [DataRow("/// <see cref=\"A B\"/>\n\n) using System.Text;\nusing System;", DisplayName = "On the line of the using directive")]
     [DataRow("/// <see cref=\"A B\"/>\n\n)\n// note\nusing System.Text;\nusing System;", DisplayName = "Above a comment")]
     [DataRow("/// <see cref=\"A B\"/>\n\n)\n\nusing System.Text;\nusing System;", DisplayName = "Above a blank line")]
     [DataRow("/// <see cref=\"A B\"/>\n\n)\nglobal using System.Text;\nglobal using System;", DisplayName = "In front of a global using directive")]
-    public void SkippedTextInFrontOfTheFirstDirectiveIsUnsafe(string source)
+    public void SkippedTextInFrontOfTheFirstDirectiveIsUnsafeWhateverStandsBehindIt(string source)
     {
-        Assert.IsFalse(CanSafelyReorder(source, "\n", DocumentationMode.Diagnose));
-        Assert.IsFalse(CanSafelyReorder(source, "\r\n", DocumentationMode.Diagnose));
+        AssertIsUnsafe(source, DocumentationMode.Diagnose);
     }
 
     /// <summary>
@@ -140,6 +150,17 @@ public class UsingDirectiveOrderingSafetySkippedTextTests
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Asserts that the using block of the source is not safe to reorder, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="source">Source text</param>
+    /// <param name="documentationMode">Documentation mode of the source</param>
+    private static void AssertIsUnsafe(string source, DocumentationMode documentationMode)
+    {
+        Assert.IsFalse(CanSafelyReorder(source, "\n", documentationMode));
+        Assert.IsFalse(CanSafelyReorder(source, "\r\n", documentationMode));
+    }
 
     /// <summary>
     /// Parses the source, which may hold a syntax error, with the given line ending and documentation mode, and checks the using block of the

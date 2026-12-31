@@ -105,7 +105,7 @@ public class UnsupportedSkippedTextTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the text refuses the input whatever construct the token belongs to that owns it
+    /// Verifies that the text refuses the input whatever construct at the level of the file or of a namespace the token belongs to that owns it
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="occurrence">The zero-based occurrence of the closing parenthesis that is the skipped text</param>
@@ -117,12 +117,25 @@ public class UnsupportedSkippedTextTests : FormatterTestsBase
     [DataRow("namespace N\n{\n#pragma foo\n)\n    class C;\n}", 0, DisplayName = "Opening brace")]
     [DataRow("class A\n{\n}\n#pragma foo\n)\nclass C;", 0, DisplayName = "Closing brace of a type")]
     [DataRow("System.Console.WriteLine();\n#pragma foo\n)\nclass C;", 1, DisplayName = "Top-level statement")]
+    public void EveryTokenOutsideATypeBodyCanOwnTheText(string input, int occurrence)
+    {
+        AssertUnsupportedFor(SkippedTextReason, input, ")", occurrence);
+    }
+
+    /// <summary>
+    /// Verifies that the text refuses the input whatever construct inside a type body the token belongs to that owns it: a statement, an accessor, or
+    /// an expression
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="occurrence">The zero-based occurrence of the closing parenthesis that is the skipped text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-027")]
     [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                break;\n#pragma foo\n)\n            case 2:\n                break;\n        }\n    }\n}", 2, DisplayName = "Switch section")]
     [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n#pragma foo\n)\n                M(2);\n                break;\n        }\n    }\n}", 2, DisplayName = "Switch label")]
     [DataRow("class C\n{\n    void M(int x)\n    {\n        if (x > 1)\n            x++;\n#pragma foo\n)\n    }\n}", 2, DisplayName = "Body without braces")]
     [DataRow("class C\n{\n    int P\n    {\n        get;\n#pragma foo\n)\n        set;\n    }\n}", 0, DisplayName = "Accessor")]
     [DataRow("class C\n{\n    int[] M() => [1,\n#pragma foo\n)\n                  2];\n}", 1, DisplayName = "Comma inside an expression")]
-    public void EveryTokenCanOwnTheText(string input, int occurrence)
+    public void EveryTokenInsideATypeBodyCanOwnTheText(string input, int occurrence)
     {
         AssertUnsupportedFor(SkippedTextReason, input, ")", occurrence);
     }

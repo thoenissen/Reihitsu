@@ -590,27 +590,53 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
 
     /// <summary>
     /// Verifies that the element is not reported when the gap behind it holds text the parser skips and the compiler reports only a
-    /// warning there, wherever in the gap the skipped text stands
+    /// warning there, whether the text stands on its own line or on the line of the next element
     /// </summary>
     /// <param name="source">Source with a placeholder for the element of the rule</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("<E>\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n#pragma foo\n) class C;")]
-    [DataRow("<E>\n#pragma foo\n) /* a */ class C;")]
     [DataRow("<E>\n#warning W\n)\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedTextWithoutASyntaxErrorSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that the element is not reported either when a blank line or a comment stands in the gap next to text the parser skips
+    /// and the compiler reports only a warning there
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\n#pragma foo\n) /* a */ class C;")]
     [DataRow("<E> // note\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n// note\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n#pragma foo\n)\n// about C\nclass C;")]
     [DataRow("<E>\n#pragma foo\n)\n/// <summary>C</summary>\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedTextWithABlankLineOrACommentInTheGapSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that the element is not reported either when another directive stands in the gap above, below, or around text the parser
+    /// skips and the compiler reports only a warning there
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("<E>\n#pragma warning restore CS0105\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n#pragma foo\n)\n#pragma warning disable CS0169\nclass C;")]
     [DataRow("<E>\n#if NEVER\n#endif\n#pragma foo\n)\nclass C;")]
     [DataRow("<E>\n#if !NEVER\n#pragma foo\n)\n#endif\nclass C;")]
     [DataRow("<E>\n#pragma foo\n)\n#region R\n\nclass C;\n\n#endregion // R")]
     [Requirement("SHARED-HEADER-006")]
-    public async Task SkippedTextWithoutASyntaxErrorSilencesTheRule(string source)
+    public async Task SkippedTextWithAnotherDirectiveInTheGapSilencesTheRule(string source)
     {
         await VerifyNotReported(source);
     }
