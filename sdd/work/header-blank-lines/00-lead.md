@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: spec checker (`09-spec-checker.md`), verdict `consistent`, no finding; no output question is open, the branch holds `origin/main`, and the Release build of this code is green (`08-cleaner.md`)
-- Next step: auditor, full audit (`10-auditor.md`), then the validator
-- Audited SHA: none
-- Open worklist: none
+- Last step finished: auditor (`10-auditor.md`), verdict `findings`: one, `same requirement` (SHARED-HEADER-006), no repeat
+- Next step: repair round 1 of 3: test implementer (`11-test-implementer.md`), implementer (`12-implementer.md`), cleaner, spec checker, auditor on the repair, validator
+- Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
+- Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer
 
 ## Maintainer answers
 
