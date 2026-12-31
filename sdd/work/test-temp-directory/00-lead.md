@@ -9,11 +9,17 @@
 
 ## Next step
 
-Spec author (handover 01).
+Handover 01 returned `shape question`. Batch 1 is posted in the chat; waiting for the maintainer. Then route the answers to the spec author for the full draft.
 
 ## Maintainer answers
 
-None yet.
+Batch 1, asked, not answered yet:
+
+1. Which code is judged (handover 01, question 1).
+2. Which uses are reported (handover 01, question 2).
+3. The message (handover 01, question 3).
+4. Escalation 6, asked early: this repository's own 8 uses in 8 test files. 4A: change them in this run, with a suppression at a single use, with its reason, only where a test cannot work below the test directory; 4B: exempt the rule for this repository with a follow-up issue; 4C: change them all, no suppression.
+5. The rule's basics: title, Design, Warning, enabled by default, no code fix, span on the method as written.
 
 ## Decisions taken
 
