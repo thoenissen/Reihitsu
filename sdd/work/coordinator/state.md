@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2026-12-31 #2564, #2565: into 1.12.0 (maintainer: everything into the milestone). Each a run of its own; #2564 before #2254.
 - 2026-12-31 process: a session challenges and implements parallel registry runs — registry files in three categories, rule IDs reserved, `FMT-*`/`SHARED-*` numbers assigned by the coordinator over `send_message` (its removal from the deny list approved). Merged as PR #2563.
 - 2026-12-30 #1864: closed as not planned (2A).
 - 2026-12-30 #2558: into 1.12.0 (maintainer).
@@ -20,7 +21,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (16): #2544, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053).
+Open issues (18): #2565, #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053).
 
 Runs in progress: none.
 
@@ -33,6 +34,8 @@ After-merge list:
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (x): triage — #2564, #2565 moved to 1.12.0 (maintainer), comments pending until the graph is re-derived. Batch started: no open PR, nothing in progress, no merge since (w); planning agent re-deriving the graph against `origin/main` (f3add545) under the rules of #2563.
 
 Status 2026-12-31 (w): #2543 merged (PR #2562); nothing in progress. New issues without a milestone: #2564 (bug, RH8401/RH5104 next to skipped text), #2565 (tooling, lane-check.sh broken pipe).
 
@@ -80,4 +83,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-`/coordinator triage` places #2564 and #2565. Then `/coordinator batch` in a new session: re-derive the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files, areas, and expected `FMT-*`/`SHARED-*` prefixes against `main`). The message delivery was tried with #2543, so several runs may start together.
+Finish `/coordinator batch`: the re-derived graph is `inventory/plan-1.12.0-rederived.md` (delegate it again when the file is missing); post the comments on #2564 and #2565; ask which runs of the start-now set to start.
