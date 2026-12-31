@@ -13,7 +13,7 @@
 ## State
 
 - Last step finished: the maintainer answered question 21 (escalation 10) with A
-- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: spec author (`42-spec-author.md`, running), test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish. One FMT-UNSUP number is asked from the coordinator (draft: FMT-UNSUP-027), with a 15-minute timer; without an answer, escalation 11
+- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: spec author (`42-spec-author.md`, running), test implementer (`43-test-implementer.md`), implementer (`44-implementer.md`), cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`), auditor on the change (`47-auditor.md`) and validator (`48-validator.md`), issue manager (`49-issue-manager.md`), publish. The coordinator assigned FMT-UNSUP-027; no other run is in progress and no merge is waited for
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
 - Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
