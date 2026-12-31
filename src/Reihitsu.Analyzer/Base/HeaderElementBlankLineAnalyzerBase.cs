@@ -53,8 +53,9 @@ public abstract class HeaderElementBlankLineAnalyzerBase : DiagnosticAnalyzerBas
     /// <summary>
     /// Determines whether the compiler reports a syntax error inside the element or in the gap behind it (SHARED-HEADER-006).
     /// Only the diagnostics of the element and of the token behind the gap, which holds the gap's trivia, are read, so the cost
-    /// of a directive or list does not depend on the size of the file. The element of a head is the whole file-scoped namespace,
-    /// which a file holds once. An error in the gap can be given behind one about a later place, so every error is read
+    /// does not depend on the size of the file. Of a file-scoped namespace, only the parts of its head are read: the namespace
+    /// holds the errors of its members as well, and the compiler can place one of those directly behind the head. An error in the
+    /// gap can be given behind one about a later place, so every error is read
     /// </summary>
     /// <param name="element">Element, or the file-scoped namespace whose head it is</param>
     /// <param name="elementStart">Start of the element</param>
@@ -62,7 +63,13 @@ public abstract class HeaderElementBlankLineAnalyzerBase : DiagnosticAnalyzerBas
     /// <returns><see langword="true"/> if there is such an error</returns>
     private static bool HasSyntaxError(SyntaxNode element, int elementStart, SyntaxToken nextToken)
     {
-        return element.GetDiagnostics().Any(IsErrorInRange)
+        var elementDiagnostics = element is FileScopedNamespaceDeclarationSyntax head
+                                     ? head.NamespaceKeyword.GetDiagnostics()
+                                                            .Concat(head.Name.GetDiagnostics())
+                                                            .Concat(head.SemicolonToken.GetDiagnostics())
+                                     : element.GetDiagnostics();
+
+        return elementDiagnostics.Any(IsErrorInRange)
                || nextToken.GetDiagnostics().Any(IsErrorInRange);
 
         bool IsErrorInRange(Diagnostic diagnostic)
