@@ -4,12 +4,13 @@
 - Branch: `claude/issue-2359-spacing-token-pairs`; PR: #2570 (draft claim); base `f3add54`
 - Lane: behavior-change — the issue asks for new diagnostics and names output questions. All eight roles run.
 - Last step finished: claim, intake check, lane. Spec author's first pass ended in `shape question` (`01-spec-author.md`, 9 questions).
-- First batch answered (*Maintainer answers*). Spec author's full draft written: `02-spec-author.md`, commit `982cd3b`; lane check confirmed. Next step: skeptic (`03-skeptic.md`), then the second batch, then the two rule IDs from the coordinator, then the test implementer.
+- First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
+- Waiting for: the second batch, the 5 questions of `03-skeptic.md`, asked in the chat. Next step: record the answers; a fresh spec author amends the draft with them and with *For the spec author's amendment*; request the two rule IDs from the coordinator; then the test implementer.
 
-## Open for the second batch
+## For the spec author's amendment
 
-- RH6006: `delegate (int x) { }` and `where T : new ()` (question 1 of `02-spec-author.md`); with it, a local function's `int L (int a)`.
-- RH6027: a range side without a bound — `[ ..2]`, `[1.. ]` (reported once by RH6007/RH6008, or by RH6027 too), and `= ..5`.
+- `03-skeptic.md`, *Internal choices*: restate RH6006-006 and RH6007-005 by their cause.
+- `sdd/specs/analyzer/RH6010.md`, non-goal "whitespace after a closing brace - no analyzer rule checks it", is wrong with RH6026.
 
 ## Intake check
 
@@ -46,8 +47,10 @@ Working rule for every role: make slow commands finish sooner — run independen
 | 1 | Shape questions | Ask separately whether a pair is reported without a fix? | No; each question shows the fix result | A fix that only inserts or deletes whitespace in one gap can be delivered comprehensively | The questions show the fix, so the answers cover it | - |
 | 2 | Shape questions | Add `public(int, int)` and `J:M(x);` to the batch? | No | Neither is in the issue nor on a boundary a question draws; the label colon stays in the deferred register | Their output does not change | - |
 | 3 | Spec draft | Are a local function's parameters and a range side without a bound covered by answers 1 and 8, as the spec author reads them? | No; asked in the second batch | Question 1's list was called complete and does not name the local function; question 8 said "either side" | It is in question, so it is asked | - |
-| 4 | Spec draft | RH6009 on two adjacent braces and inside a one-line interpolation before C# 11 | Both reported | Answer 9 names every brace except an interpolation's; the case is neither exception | Answer 9 decides it | 982cd3b |
+| 4 | Spec draft | RH6009 on two adjacent braces and inside a one-line interpolation before C# 11 | Adjacent braces: both reported. The interpolation: **reopened**, question 4 of the second batch, because the formatter itself writes the shape and SHARED-DIAG-010 stands against the report | Answer 9 names every brace except an interpolation's | Adjacent braces: answer 9 decides them | 982cd3b |
 | 5 | Spec draft | A range side next to another dot (`1 .. .5`) is not reported | Accept | Three dots in a row do not parse, so no fix could remove the space (answer 8) | The other output does not compile | 982cd3b |
+| 6 | Architecture finding | Which tokens are tight, stated in `TightTokenUtilities` and about to be copied by RH6006, RH6007, RH6016 | Changed in this run: the rules use the one owner in `Reihitsu.Core`; no private lists | The narrow way would add a copy of the decision; no new type is needed | Structure only | - |
+| 7 | Architecture finding | "The neighbour touches the `..` with a dot" is private to the formatter's `RangeOperatorSpacingRule`, and RH6027 needs it | Changed in this run: one owner in `Reihitsu.Core`, used by both | As row 6 | Structure only | - |
 
 ## Follow-up candidates
 
