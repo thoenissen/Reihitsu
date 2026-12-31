@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: auditor on repair round 1 (`25-auditor.md`), verdict `findings`: 2, 3, and 4; finding 1 is closed. The validator was stopped, since its run would be stale; the projects it had finished on `1557d03f` passed (timing log)
-- Next step: repair round 2 of 3: the spec author is done (`26-spec-author.md`); test implementer (`27-test-implementer.md`, running), implementer (`28-implementer.md`), cleaner (`29-cleaner.md`), spec checker (`30-spec-checker.md`), auditor on the repair (`31-auditor.md`), validator (`32-validator.md`)
+- Last step finished: test implementer, repair round 2 (`27-test-implementer.md`, tests in `d51e76ce`): 54 analyzer cases fail on finding 2, 32 formatter cases on finding 3
+- Next step: repair round 2 of 3: implementer (`28-implementer.md`), cleaner (`29-cleaner.md`), spec checker (`30-spec-checker.md`) next to a test for the example of SHARED-DIAG-010 (`31-test-implementer.md`), auditor on the repair (`32-auditor.md`), validator (`33-validator.md`)
 - Audited SHA: `1557d03f9bec042fb49b5566809c3b9c4978a516` (second audit, with findings)
 - Open worklist: finding 2 (decision 20) and finding 3 (decision 21) to the test implementer and the implementer; finding 4 (decision 22) and the sentence of visible output change 15 that `23-spec-checker.md` notes to the spec author
 
@@ -74,6 +74,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 20 | Audit 2 | Finding 2, architecture finding (repeats the class of finding 1): skipped text or an error held by an empty token between the element and the next element is not seen | Refused by its cause: the gap ends at the first token of the next element that has text, and skipped text anywhere in that gap, also on a token without text, silences the rule (`26-spec-author.md`). A token without text alone does not, so decision 14 holds. One cheap check in the owner the four rules and their fixes share; no list of shapes | The second finding of the class; the cause is that the gap was read from its two outer tokens alone | SHARED-HEADER-006 already asks for silence; files that do not compile | with the repair |
 | 21 | Audit 2 | Finding 3: between two using directives the refusal of decision 15 leaves out a blank line `main` writes | The gap stays as on `main` in every shape (decision 17); the check of decision 15 does not apply to it | An unchanged output that the run must not change | Back to the output of `main` | with the repair |
 | 22 | Audit 2 | Finding 4: RH5020 and RH8303 report a comment that FMT-BLANK-026 leaves without a blank line, against SHARED-DIAG-010 | SHARED-DIAG-010 names it as an exception, in the form of its other exceptions, by its cause: skipped text in the gap | The two rules do not change, and a change to them for a rare class would be more code | The reports of RH5020 and RH8303 on such code stay as on `main`; named in the PR | with the repair |
+| 23 | Repair 2 | The test without a requirement tag that pins `main`'s output between two using directives where only skipped text stands on the line above the comment, which FMT-BLANK-011 contradicts | Kept, untagged | Decision 21 keeps this gap as on `main` in every shape, and the test shows a change to it; the contradiction itself is the registered candidate of `21-spec-author.md` | The output stays as on `main` | `d51e76ce` |
 
 ## Follow-up candidates
 
@@ -88,6 +89,7 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - From `20-implementer.md`, also on `main`: two or more blank lines above skipped text are not reduced to one. No code damaged, no corpus file named. Mark: `register`.
 - From `21-spec-author.md`, also on `main`: a comment above skipped text between two using directives gets no blank line, although FMT-BLANK-011 asks for one. Mark: `register`.
 - From `23-spec-checker.md`: the same as the statement gap of `18-spec-author.md`, between two enum members. Joins that entry. Mark: `register`.
+- From `27-test-implementer.md`: the same as the entry of `21-spec-author.md`, with the comment below a line of nothing but skipped text and a directive below the comment. Joins that entry. Mark: `register`.
 
 ## Notes for the PR
 
