@@ -9,7 +9,7 @@
 
 ## Next step
 
-Test implementer (handover 05): the tests of RH2011 and, by answer 4, this repository's own 8 uses in test files. Then the implementer (handover 06). Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Implementer (handover 06) on the tests of handover 05, then the cleaner (07), the spec checker (08; it also compares the message with the change doc's wording, which no test may quote), the auditor, and the validator. Not run on Windows so far. Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
