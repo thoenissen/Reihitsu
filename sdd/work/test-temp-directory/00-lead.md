@@ -9,7 +9,7 @@
 
 ## Next step
 
-Skeptic (handover 03) on the draft of handover 02. Then the rule ID from the coordinator, then the test implementer. Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Rule ID requested from the coordinator (one, range RH20##), 15-minute timer running. Then one spec-author follow-up (handover 04): final rule ID, amendments of handover 03, `Status: Accepted`. Then the test implementer. Before publishing: move the change doc to the month of the merge when that is 2027-01.
 
 ## Maintainer answers
 
@@ -27,6 +27,8 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 |---|---|---|---|---|---|---|
 | 1 | spec | Is a documentation `cref` to one of the four methods reported? | Not reported | Follows answer 2A: the list of reported uses (call, method group) is complete | Decided by the answer; listed in the PR's review notes | spec draft |
 | 2 | spec | Continue or replace the spec author for the full draft | Fresh agent | Context growth 95 thousand with a cold cache | Internal | – |
+| 3 | skeptic | Are `Microsoft.VisualBasic.FileIO.SpecialDirectories.Temp` and the Windows Forms `Computer().FileSystem` members reported (handover 03, open question)? | Not reported, no question asked | Question 2 stated that the list is complete and that any other way to reach the directory is not reported; the maintainer chose 2A with that sentence | Decided by the answer; listed in the PR's review notes | spec amendment |
+| 4 | skeptic | Method groups without a symbol (`object o = Path.GetTempPath;`), a `dynamic` argument, and a user's own method named `nameof` | Reported, one spec example each as handover 03 recommends | They are calls and method groups of a listed method, which answer 2A reports | Decided by the answer | spec amendment |
 
 ## Follow-up candidates
 
