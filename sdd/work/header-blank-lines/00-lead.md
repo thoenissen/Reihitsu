@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author's amendment (`04-spec-author.md`, commit `2720f78`); the change doc is `Accepted`
-- Next step: wait for the answer to output question 20 (`04-spec-author.md`); then the spec author writes it into SHARED-HEADER-001 and the change doc, and the test implementer follows
+- Last step finished: the maintainer answered output question 20 with A
+- Next step: STOP. The maintainer asked for an overview of all decided behavior with source examples, to check everything again before work goes on. No role starts until the maintainer confirms it. Then the spec author writes answer 20 into SHARED-HEADER-001 and the change doc (with any correction from the review), and the test implementer follows
 - Audited SHA: none
 - Open worklist: none
 
@@ -43,6 +43,10 @@ Output questions 10 to 13 (`02-spec-author.md`; 11 with inputs 4 and 5 of `03-sk
 17. The blank line is added to the *Violation* and *Correction* blocks of the pages of RH5502, RH5504, RH6011, and RH6012; the list is complete, and the pages of RH5501 and RH5503 stay.
 18. The code-fix titles are those of the change doc's section 8.
 19. Escalation 9: the decision where the blank lines of a header gap go moves from `BlankLineEditor` into one shared type in `Reihitsu.Core`, used by the formatter, the four rules, and their fixes. Formatter output stays the same apart from the new blank lines.
+
+20. (`04-spec-author.md`) Documentation of the next declaration on the element's line, with a blank line lower in the gap: A, the new rule does not report it.
+
+After answer 20 the maintainer asked to review all points again with examples before the work starts; a correction from that review overrides the answers above.
 
 ## Decisions taken
 
