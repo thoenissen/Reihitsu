@@ -29,17 +29,17 @@ Runs in progress:
 - #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; no pull request yet
 - #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; no pull request yet
 - #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; no pull request yet
+- #2565: session https://claude.ai/code/session_01DjPkKxXafnFQCZjVAZ6XZf, started 2026-12-31 22:31 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
 
-Start-now set (7 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
+Start-now set (6 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
 1. `#1827 #1739`
 2. #2001
 5. #1560
 7. `#1637 #1638`
 8. #2026
 10. #2564
-11. #2565
 
 Conditional overlaps, to watch when a run asks for numbers: #2233 / #1560 (`line-breaks-statements.md`, `RH5103.md`), #2359 / `#1637 #1638` (`horizontal-spacing.md`), #1930 / `#1827 #1739` / #2001 (`line-breaks-lists-expressions.md`). A SHARED-FIX number goes to one run at a time. Merge order: the lower rule ID of a range first (RH51##: `#1827 #1739`, #2233, #1560, perhaps #1637; RH53##: #2001, #1930; RH60##: #2359, #1638; RH2###: #2026, #2544).
 
