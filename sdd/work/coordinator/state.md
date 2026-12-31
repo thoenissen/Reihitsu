@@ -24,7 +24,7 @@ Open issues (17): #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001,
 
 Runs in progress:
 - #2543 — session_01DjPkKy3fBRNtavHiNx9ejz, started 2026-12-31 12:01 UTC, PR #2562
-- process change, no issue (parallel registry runs, number assignment) — session_01DjPkKwVYrcDP9m1T79K5dK, started 2026-12-31 12:55 UTC
+- process change, no issue (parallel registry runs, number assignment) — session_01DjPkKwVYrcDP9m1T79K5dK, started 2026-12-31 12:55 UTC, PR #2563
 
 Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
@@ -35,6 +35,8 @@ After-merge list:
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (r): PR #2563 open (process). Its session's test message arrived here, so run → coordinator delivery works; the other direction is untested, `send_message` is still denied.
 
 Status 2026-12-31 (q): process session started at the maintainer's request; it opens a PR for the decision above.
 
@@ -70,4 +72,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-After the process PR merges: `/coordinator batch` in a new session, which re-derives the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files and areas against `main` and any open run) and tries the message delivery with one run first. If #2543 merges before it, `/coordinator batch` under the current rules (next: `#1827 #1739`).
+After PR #2563 merges: merge `origin/main` into `coordinator` once, since the branch carries the old `.claude/settings.json` that denies `send_message`; then `/coordinator batch` in a new session, which re-derives the graph under the new rules (candidates beside each other: `#1827 #1739`, #2233, #2359, #2064, #2026, #2544; re-check their files and areas against `main` and any open run) and tries the message delivery with one run first. If #2543 merges before it, `/coordinator batch` under the current rules (next: `#1827 #1739`).
