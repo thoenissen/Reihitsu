@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: cleaner (`08-cleaner.md`), verdict `clean`; the Release build is free of warnings
-- Next step: spec checker (`09-spec-checker.md`), then the steps before the auditor
+- Last step finished: spec checker (`09-spec-checker.md`), verdict `consistent`, no finding; no output question is open, the branch holds `origin/main`, and the Release build of this code is green (`08-cleaner.md`)
+- Next step: auditor, full audit (`10-auditor.md`), then the validator
 - Audited SHA: none
 - Open worklist: none
 
