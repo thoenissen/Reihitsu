@@ -62,4 +62,4 @@ The same message told the maintainer decision 3 below as decided.
 
 ## State
 
-Batch 2 is answered. Next: the spec author amends the draft with the answers and decisions 3 to 5 (`04-spec-author.md`), then the rule IDs and any shared numbers from the coordinator, then the test implementer.
+Batch 3 (questions 1 and 2 of `04-spec-author.md`, option labels unchanged) is posted in the chat and waits for the maintainer. The amended draft is written; the change doc stays Draft until then. Next: record the answers; the spec author adds the text `04-spec-author.md` names for them and sets the change doc to Accepted; one request to the coordinator for two rule IDs and one FMT-PIPE number (placeholders RH5120, RH5121, FMT-PIPE-045); then the test implementer. One owner in code for the condition RH5120-008 and RH5121-007 share.
