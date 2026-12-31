@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: the maintainer answered the second batch, 10 to 19
-- Next step: spec author amends the draft with these answers and decision 3 (`04-spec-author.md`) and sets the change doc to `Accepted`; then the test implementer
+- Last step finished: spec author's amendment (`04-spec-author.md`, commit `2720f78`); the change doc is `Accepted`
+- Next step: wait for the answer to output question 20 (`04-spec-author.md`); then the spec author writes it into SHARED-HEADER-001 and the change doc, and the test implementer follows
 - Audited SHA: none
 - Open worklist: none
 
@@ -53,6 +53,9 @@ Output questions 10 to 13 (`02-spec-author.md`; 11 with inputs 4 and 5 of `03-sk
 | 3 | Skeptic | Internal choices of `03-skeptic.md`: state the exemption by the gap as written, state the region clause by its cause (with 14A), insert the line breaks in the fix without calling the formatter | Accepted as proposed; routed to the spec author with the answers of the second batch | Each boundary is then stated by its cause, and a file with a syntax error elsewhere still gets the fix | Spec wording and implementation route; the outputs are questions 14 and 15 | with the amendment |
 | 4 | Skeptic | Architecture finding: the placement owner is out of the rules' reach | Change the structure in this run, as the maintainer's answer 19 confirms | The class is common code, and a private copy would drift | Existing formatter output does not change | with the implementation |
 | 5 | Spec author | Accept the change doc | Accepted once the amendment is written; its status is set with it | The skeptic has run, and every visible output change is answered (1 to 18) | Every listed change is answered | with the amendment |
+| 6 | Spec author | RH5053, region directive below a conditional group behind the head of a file-scoped namespace | Not reported for the region's own blank line | Follows answers 11 and 14: behind the head the group does not stay with the element, so the blank line is the region's | Covered by answers 11 and 14; listed in the PR | `2720f78` |
+| 7 | Spec author | Region directive below a restoring directive or a group, with a blank line higher in the gap | Reported | Follows answers 7 and 14: a blank line elsewhere in the gap does not stand in | Covered by answers 7 and 14; listed in the PR | `2720f78` |
+| 8 | Spec author | A comment that spans lines and starts on its own line below the element, with code behind its `*/` | Reported, fix offered | Follows answer 12, whose reason is that the rule does what RH5030 does; RH5030 offers its fix here (`03-skeptic.md`, run) | Covered by answer 12; listed in the PR | `2720f78` |
 
 ## Follow-up candidates
 
