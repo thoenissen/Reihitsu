@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: test implementer, decision 13 (`14-test-implementer.md`, tests in `a92af7e7`); 81 analyzer cases and 47 formatter cases fail
-- Next step: implementer for finding 1 and decision 13 (`15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
+- Last step finished: implementer, repair round 1 (`15-implementer.md`, code in `b5d7c01d`), verdict `tests pass`
+- Next step: cleaner (`16-cleaner.md`), spec checker (`17-spec-checker.md`), auditor on the repair (`18-auditor.md`), validator (`19-validator.md`)
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
@@ -65,6 +65,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 11 | Repair 1 | Text the parser skips without any error of the compiler, such as `using System;` / `#pragma foo` / `)` / `class C;` (only the warning CS1633; `scripts/compile-fixture.sh`: compiles) | The element is reported (the fix: decision 12) | Answer 15 silences the rule because the compiler already reports an error; here it reports none. The first sentence of SHARED-HEADER-006 says the same, its second is imprecise | Covered by answer 15; listed in the PR | with the repair |
 | 12 | Repair 1 | The fix where the gap holds text the parser skips and the compiler reports no error there (`11-test-implementer.md`: the placement differs from FMT-BLANK-026, and `) class C;` is split) | The fix is withheld whenever the gap holds skipped text; the diagnostic stays. This replaces "the fix is offered" for the shape. The formatter's output for it stays as on `main` | A rare input class: refused by a cheap check on its cause (`sdd/policy.md`, *Code-fix coverage*), no placement logic for skipped text | Withholding a fix for a rare class puts no output in question; named in the PR | with the repair |
 | 13 | Repair 1 | The formatter needs two passes for `[assembly: System.CLSCompliant(true)]` / `#pragma foo` / `) class C;` and for the same gap behind an extern alias directive; `main` leaves both unchanged, so the run causes it. Behind a using directive, behind a namespace head, and between two members, `main` needs two passes too (run on both) | The class is refused by its cause: where a gap holds text the parser skips, the blank lines of FMT-BLANK-021 and FMT-BLANK-023 to -028 are not inserted, and the gap stays as written; RH5050 to RH5053 do not report there. Replaces decisions 11 and 12 | A safety rail (idempotency) the run would break; one cheap check in the shared owner answers it for the formatter, the rules, and the fixes. The gaps `main` already fills are an adjacent fix by the same check | Leaving a rare input class as written puts nothing in question; answer 7 reports where the formatter writes a blank line, so where it writes none, nothing is reported; named in the PR | with the repair |
+| 14 | Repair 1 | `using System;` / `where` / `async` / `: x` / `class C;`: the compiler places its error directly behind the `;`, and the error is about a type name missing at the start of the next element | Reported, as implemented | SHARED-HEADER-006: an error inside the next element changes nothing; the element the error is about decides, not its position | Decided by answer 15 (an error elsewhere changes nothing) | `b5d7c01d` |
 
 ## Follow-up candidates
 
@@ -72,6 +73,9 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 
 - The using phase (SHARED-USING-011) needs two passes when the next using directive stands on the line of the skipped text; the base does the same. Mark: `register`.
 - FMT-BLANK-011 asks for a blank line above a comment on its own line, and the formatter writes none directly below skipped text, nor above a comment that stands above it (`14-test-implementer.md`). Mark: `register`.
+
+- From `15-implementer.md`, also on `main`: a `///` comment moved off the line of skipped text leaves a trailing blank that a second pass removes. No code damaged, no corpus file named. Mark: `register`.
+- From `15-implementer.md`: a second input of the using phase's two passes, `) using X; [module: B]`; it joins the first entry above.
 
 ## Notes for the PR
 
