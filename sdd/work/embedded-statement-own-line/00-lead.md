@@ -37,8 +37,8 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — undecided; depends on the answer to question 5.
 
 ## State
 
-Last step: intake check. Next: spec author.
+Batch 1 (the spec author's shape questions 1 to 5 of `01-spec-author.md`, option labels unchanged) is posted in the chat and waits for the maintainer's answers. No spec is written yet. Next: record the answers under `Maintainer answers`, then the spec author writes the full draft. Rule IDs RH5120 and RH5121 are placeholders; the coordinator is asked for the final ones before the test implementer starts.
