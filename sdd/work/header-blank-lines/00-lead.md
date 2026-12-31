@@ -13,9 +13,9 @@
 ## State
 
 - Last step finished: test implementer, repair round 1 (`11-test-implementer.md`): 20 of the new cases fail on finding 1
-- Next step: decision 11 into SHARED-HEADER-006 (spec author, `12-spec-author.md`) and into a test (test implementer, amending `11-test-implementer.md`); then the implementer (`13-implementer.md`), cleaner, spec checker, auditor on the repair, validator
+- Next step: decision 13 into the specs and the change doc (spec author, `13-spec-author.md`), into the tests (test implementer, `14-test-implementer.md`), and into the code together with finding 1 (implementer, `15-implementer.md`); then cleaner, spec checker, auditor on the repair, validator
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
-- Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; the wording of SHARED-HEADER-006 (decision 11) to the spec author
+- Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
 ## Maintainer answers
 
@@ -64,7 +64,8 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 10 | Implementer | Code owner of `GapSeparationPoints` | `sdd/specs/formatter/blank-lines.md` | It implements FMT-BLANK-026, and a type has one owning spec | Spec ownership only | `19fa77eb` |
 | 11 | Repair 1 | Text the parser skips without any error of the compiler, such as `using System;` / `#pragma foo` / `)` / `class C;` (only the warning CS1633; `scripts/compile-fixture.sh`: compiles) | The element is reported (the fix: decision 12) | Answer 15 silences the rule because the compiler already reports an error; here it reports none. The first sentence of SHARED-HEADER-006 says the same, its second is imprecise | Covered by answer 15; listed in the PR | with the repair |
 | 12 | Repair 1 | The fix where the gap holds text the parser skips and the compiler reports no error there (`11-test-implementer.md`: the placement differs from FMT-BLANK-026, and `) class C;` is split) | The fix is withheld whenever the gap holds skipped text; the diagnostic stays. This replaces "the fix is offered" for the shape. The formatter's output for it stays as on `main` | A rare input class: refused by a cheap check on its cause (`sdd/policy.md`, *Code-fix coverage*), no placement logic for skipped text | Withholding a fix for a rare class puts no output in question; named in the PR | with the repair |
+| 13 | Repair 1 | The formatter needs two passes for `[assembly: System.CLSCompliant(true)]` / `#pragma foo` / `) class C;` and for the same gap behind an extern alias directive; `main` leaves both unchanged, so the run causes it. Behind a using directive, behind a namespace head, and between two members, `main` needs two passes too (run on both) | The class is refused by its cause: where a gap holds text the parser skips, the blank lines of FMT-BLANK-021 and FMT-BLANK-023 to -028 are not inserted, and the gap stays as written; RH5050 to RH5053 do not report there. Replaces decisions 11 and 12 | A safety rail (idempotency) the run would break; one cheap check in the shared owner answers it for the formatter, the rules, and the fixes. The gaps `main` already fills are an adjacent fix by the same check | Leaving a rare input class as written puts nothing in question; answer 7 reports where the formatter writes a blank line, so where it writes none, nothing is reported; named in the PR | with the repair |
 
 ## Follow-up candidates
 
-- `11-test-implementer.md`: the formatter places the blank line below text the parser skips, and splits `) class C;`, where the file has no compiler error (`using System;` / `#pragma foo` / `) class C;`). On `main` too for the gap behind the using directives; no user code is lost, no corpus file holds the shape. Mark: `register`.
+None. The two passes over skipped text that `12-spec-author.md` names are repaired by decision 13.
