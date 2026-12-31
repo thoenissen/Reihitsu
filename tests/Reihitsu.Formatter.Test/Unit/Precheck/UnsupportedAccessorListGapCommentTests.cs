@@ -320,10 +320,9 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the gap is refused in front of the list of auto accessors of every kind of property and indexer: an
-    /// <c>init</c> accessor, a <c>required</c> property, a static property with an initializer, a get-only auto property, an
-    /// abstract property, a partial property's declaring part, a property of a struct, of a record, and of an interface, an
-    /// explicit interface property and indexer reabstracted in an interface, and a static abstract interface property
+    /// Verifies that the gap is refused in front of the list of auto accessors of every kind of property outside an
+    /// interface: an <c>init</c> accessor, a <c>required</c> property, a static property with an initializer, a get-only auto
+    /// property, an abstract property, a partial property's declaring part, and a property of a struct and of a record
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="reported">The text that is reported</param>
@@ -337,11 +336,25 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     [DataRow("partial class C\n{\n    public partial int P /* c */ { get; set; }\n}\n\npartial class C\n{\n    private int _p;\n\n    public partial int P { get => _p; set => _p = value; }\n}", "/* c */", DisplayName = "Declaring part of a partial property")]
     [DataRow("struct S\n{\n    public int P /* c */ { get; set; }\n}", "/* c */", DisplayName = "Property of a struct")]
     [DataRow("record R\n{\n    public int P /* c */ { get; init; }\n}", "/* c */", DisplayName = "Property of a record")]
+    public void GapOfEveryKindOfPropertyOfAClassAStructAndARecordIsUnsupported(string input, string reported)
+    {
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that the gap is refused in front of the list of auto accessors of every kind of property and indexer of an
+    /// interface: a plain property, an explicit interface property and indexer reabstracted in an interface, and a static
+    /// abstract property
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-025")]
     [DataRow("interface I\n{\n    int P /* c */ { get; set; }\n}", "/* c */", DisplayName = "Property of an interface")]
     [DataRow("interface I\n{\n    int P { get; }\n}\n\ninterface J : I\n{\n    abstract int I.P /* c */ { get; }\n}", "/* c */", DisplayName = "Explicit interface property")]
     [DataRow("interface I\n{\n    int this[int a] { get; }\n}\n\ninterface J : I\n{\n    abstract int I.this[int a] /* c */ { get; }\n}", "/* c */", DisplayName = "Explicit interface indexer")]
     [DataRow("interface I\n{\n    static abstract int P /* c */ { get; }\n}", "/* c */", DisplayName = "Static abstract interface property")]
-    public void GapOfEveryKindOfPropertyAndIndexerIsUnsupported(string input, string reported)
+    public void GapOfEveryKindOfPropertyAndIndexerOfAnInterfaceIsUnsupported(string input, string reported)
     {
         AssertUnsupportedFor(AccessorListGapCommentReason, input, reported);
     }

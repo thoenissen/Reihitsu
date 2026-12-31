@@ -139,8 +139,31 @@ public class CliTokenAloneGapEndToEndTests
     #region Methods
 
     /// <summary>
-    /// Verifies that a file with a comment in a newly refused gap is left unchanged, is reported with the reason and the line and
-    /// column of the first comment, and makes the CLI exit with code 2
+    /// Verifies that a file with a comment in a newly refused gap of an extern alias, a using directive, or an accessor is
+    /// left unchanged, is reported with the reason and the line and column of the first comment, and makes the CLI exit with
+    /// code 2
+    /// </summary>
+    /// <param name="source">The file's content</param>
+    /// <param name="reason">The reported reason</param>
+    /// <param name="line">The reported one-based line</param>
+    /// <param name="column">The reported one-based column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(DeclarationSemicolonSource, DeclarationSemicolonReason, 1, 14, DisplayName = "Comment in front of the semicolon of a using directive")]
+    [DataRow(AccessorSemicolonSource, DeclarationSemicolonReason, 3, 17, DisplayName = "Comment in front of the semicolon of an accessor without a body")]
+    [DataRow(ExternAliasNameSource, DirectiveNameReason, 1, 14, DisplayName = "Comment in front of the name of an extern alias")]
+    [DataRow(UsingNameSource, DirectiveNameReason, 1, 7, DisplayName = "Comment in front of the name of a using directive")]
+    [DataRow(UsingStaticNameSource, DirectiveNameReason, 1, 14, DisplayName = "Comment in front of the name of a using static directive")]
+    [DataRow(UnsafeAliasNameSource, DirectiveHeadReason, 1, 14, DisplayName = "Comment in front of the name of a using unsafe alias")]
+    public async Task CommentInANewGapOfADirectiveOrDeclarationIsReportedAsUnsupported(string source, string reason, int line, int column)
+    {
+        await AssertCommentIsReportedAsUnsupported(source, reason, line, column);
+    }
+
+    /// <summary>
+    /// Verifies that a file with a comment in a newly refused gap of a statement, a range, or a spread element is left
+    /// unchanged, is reported with the reason and the line and column of the first comment, and makes the CLI exit with code 2
     /// </summary>
     /// <param name="source">The file's content</param>
     /// <param name="reason">The reported reason</param>
@@ -151,29 +174,13 @@ public class CliTokenAloneGapEndToEndTests
     [Requirement("FMT-UNSUP-017")]
     [DataRow(YieldSource, StatementHeadReason, 7, 15, DisplayName = "Comment between the keywords of a yield statement")]
     [DataRow(RangeSource, RangeReason, 5, 19, DisplayName = "Comment next to the .. of a range")]
-    [DataRow(DeclarationSemicolonSource, DeclarationSemicolonReason, 1, 14, DisplayName = "Comment in front of the semicolon of a using directive")]
-    [DataRow(AccessorSemicolonSource, DeclarationSemicolonReason, 3, 17, DisplayName = "Comment in front of the semicolon of an accessor without a body")]
-    [DataRow(ExternAliasNameSource, DirectiveNameReason, 1, 14, DisplayName = "Comment in front of the name of an extern alias")]
-    [DataRow(UsingNameSource, DirectiveNameReason, 1, 7, DisplayName = "Comment in front of the name of a using directive")]
-    [DataRow(UsingStaticNameSource, DirectiveNameReason, 1, 14, DisplayName = "Comment in front of the name of a using static directive")]
     [DataRow(GotoLabelSource, GotoTargetReason, 5, 14, DisplayName = "Comment in front of the label of a goto statement")]
     [DataRow(GotoCaseValueSource, GotoTargetReason, 8, 27, DisplayName = "Comment in front of the value of a goto case statement")]
-    [DataRow(UnsafeAliasNameSource, DirectiveHeadReason, 1, 14, DisplayName = "Comment in front of the name of a using unsafe alias")]
     [DataRow(SpreadSource, SpreadOrSliceReason, 5, 20, DisplayName = "Comment behind the .. of a spread element")]
     [DataRow(LocalFunctionSemicolonSource, StatementSemicolonReason, 5, 32, DisplayName = "Comment in front of the semicolon of a local function without a body")]
-    public async Task CommentInANewGapIsReportedAsUnsupported(string source, string reason, int line, int column)
+    public async Task CommentInANewGapOfAStatementOrExpressionIsReportedAsUnsupported(string source, string reason, int line, int column)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile("g.cs", source);
-
-            var (exitCode, _, error) = await Run([filePath]);
-
-            Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: {reason}. The file was left unchanged." },
-                                    Lines(error));
-            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
-        }
+        await AssertCommentIsReportedAsUnsupported(source, reason, line, column);
     }
 
     /// <summary>
@@ -219,6 +226,30 @@ public class CliTokenAloneGapEndToEndTests
     private static string[] Lines(string text)
     {
         return text.Split(Environment.NewLine).SkipLast(1).ToArray();
+    }
+
+    /// <summary>
+    /// Asserts that a file with a comment in a refused gap is left unchanged, is reported with the reason and the line and
+    /// column of the first comment, and makes the CLI exit with code 2
+    /// </summary>
+    /// <param name="source">The file's content</param>
+    /// <param name="reason">The reported reason</param>
+    /// <param name="line">The reported one-based line</param>
+    /// <param name="column">The reported one-based column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertCommentIsReportedAsUnsupported(string source, string reason, int line, int column)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("g.cs", source);
+
+            var (exitCode, _, error) = await Run([filePath]);
+
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: {reason}. The file was left unchanged." },
+                                    Lines(error));
+            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+        }
     }
 
     #endregion // Methods

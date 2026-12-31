@@ -351,8 +351,8 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>switch</c> joins the line of the expression in front of it, whatever that expression is, and that a
-    /// line break inside that expression is joined as well
+    /// Verifies that a <c>switch</c> joins the line of the expression in front of it, whatever that expression is, one that spans several lines
+    /// included, and across a blank line
     /// </summary>
     /// <param name="input">Statement</param>
     /// <param name="expected">Statement after formatting</param>
@@ -363,16 +363,29 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     [DataRow("Use(Value(a,\n                  b)\n            switch\n            {\n                _ => 1\n            });", "Use(Value(a,\n                  b) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(new D\n            {\n                A = 1\n            }\n            switch\n            {\n                _ => 1\n            });", "Use(new D\n            {\n                A = 1\n            } switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(new[]\n            {\n                1,\n                2\n            }\n            switch\n            {\n                _ => 1\n            });", "Use(new[]\n            {\n                1,\n                2\n            } switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(a\n\n            switch\n            {\n                _ => 1\n            });", "Use(a switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(\"\"\"\n            x\n            \"\"\"\n            switch\n            {\n                _ => 1\n            });", "Use(\"\"\"\n            x\n            \"\"\" switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use($\"\"\"\n             {a}\n             \"\"\"\n            switch\n            {\n                _ => 1\n            });", "Use($\"\"\"\n             {a}\n             \"\"\" switch\n            {\n                _ => 1\n            });")]
+    public void SwitchBehindAnyExpressionIsJoined(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>switch</c> joins the line of the expression in front of it, and that a line break inside that expression is joined as
+    /// well
+    /// </summary>
+    /// <param name="input">Statement</param>
+    /// <param name="expected">Statement after formatting</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
     [DataRow("Use((\n                a)\n            switch\n            {\n                _ => 1\n            });", "Use((a) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(checked(\n                a)\n            switch\n            {\n                _ => 1\n            });", "Use(checked(a) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(checked\n                (a)\n            switch\n            {\n                _ => 1\n            });", "Use(checked(a) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(default\n                (int)\n            switch\n            {\n                _ => 1\n            });", "Use(default(int) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(sizeof\n                (int)\n            switch\n            {\n                _ => 1\n            });", "Use(sizeof(int) switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(typeof\n                (int)\n            switch\n            {\n                _ => 1\n            });", "Use(typeof(int) switch\n            {\n                _ => 1\n            });")]
-    [DataRow("Use(a\n\n            switch\n            {\n                _ => 1\n            });", "Use(a switch\n            {\n                _ => 1\n            });")]
-    [DataRow("Use(\"\"\"\n            x\n            \"\"\"\n            switch\n            {\n                _ => 1\n            });", "Use(\"\"\"\n            x\n            \"\"\" switch\n            {\n                _ => 1\n            });")]
-    [DataRow("Use($\"\"\"\n             {a}\n             \"\"\"\n            switch\n            {\n                _ => 1\n            });", "Use($\"\"\"\n             {a}\n             \"\"\" switch\n            {\n                _ => 1\n            });")]
-    public void SwitchBehindAnyExpressionIsJoined(string input, string expected)
+    public void SwitchBehindAnExpressionWithALineBreakThatIsJoinedIsJoined(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected));
     }
@@ -398,8 +411,8 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the brace of a property pattern on one line joins the line of the type in front of it, while one that a
-    /// line break inside it spreads keeps its own line
+    /// Verifies that the brace of a property pattern on one line joins the line of the type in front of it, whatever the type and the pattern
+    /// hold, and across a blank line
     /// </summary>
     /// <param name="input">Statement</param>
     /// <param name="expected">Statement after formatting</param>
@@ -410,15 +423,40 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     [DataRow("Use(o is int[]\n                { Length: 1 });", "Use(o is int[] { Length: 1 });")]
     [DataRow("Use(o is not string\n                { Length: 1 });", "Use(o is not string { Length: 1 });")]
     [DataRow("Use(o is Point(1, 2)\n                { X: 1 });", "Use(o is Point(1, 2) { X: 1 });")]
-    [DataRow("Use(o is string\n                { Length: 1 } or List<int>\n                { Count: 1 });", "Use(o is string { Length: 1 } or List<int> { Count: 1 });")]
-    [DataRow("Use(o is string\n                { Length: 1 } text);", "Use(o is string { Length: 1 } text);")]
     [DataRow("Use(o is string\n                { });", "Use(o is string { });")]
     [DataRow("Use(o is string\n\n                { Length: 1 });", "Use(o is string { Length: 1 });")]
+    public void PropertyPatternOnOneLineIsJoined(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a property pattern on one line joins the line of the type in front of it in a pattern combination, in front
+    /// of a name, in a lambda, and between two elements
+    /// </summary>
+    /// <param name="input">Statement</param>
+    /// <param name="expected">Statement after formatting</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    [DataRow("Use(o is string\n                { Length: 1 } or List<int>\n                { Count: 1 });", "Use(o is string { Length: 1 } or List<int> { Count: 1 });")]
+    [DataRow("Use(o is string\n                { Length: 1 } text);", "Use(o is string { Length: 1 } text);")]
     [DataRow("Use(items.Any(x => x is string\n                { Length: 1 }));", "Use(items.Any(x => x is string { Length: 1 }));")]
     [DataRow("Use(1, o is string\n                { Length: 1 }, 2);", "Use(1, o is string { Length: 1 }, 2);")]
+    public void PropertyPatternOnOneLineIsJoinedWhereverItStands(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a property pattern that a line break inside it spreads keeps its own line
+    /// </summary>
+    /// <param name="input">Statement</param>
+    /// <param name="expected">Statement after formatting</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
     [DataRow("Use(o is string\n                { Length: >\n                    1 });", "Use(o is string\n              {\n                  Length: > 1\n              });")]
     [DataRow("Use(o is string\n                { Length:\n                    1 });", "Use(o is string\n              {\n                  Length:\n                      1\n              });")]
-    public void PropertyPatternOnOneLineIsJoined(string input, string expected)
+    public void PropertyPatternSpreadByALineBreakInsideItKeepsItsOwnLine(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected));
     }
@@ -442,8 +480,7 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text in front of <c>switch</c> or of the brace of a one-line property
-    /// pattern or array initializer keeps the line and its column
+    /// Verifies that a comment, a directive, or disabled text in front of <c>switch</c> keeps the line and its column
     /// </summary>
     /// <param name="input">Statement, laid out as the formatter lays it out</param>
     [TestMethod]
@@ -457,6 +494,19 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     [DataRow("Use(a\n#pragma warning disable CS0168\n            switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(a\n#if X\n#endif\n            switch\n            {\n                _ => 1\n            });")]
     [DataRow("Use(a\n#if X\n            { }\n#endif\n            switch\n            {\n                _ => 1\n            });")]
+    public void CommentOrDirectiveInFrontOfSwitchKeepsTheLine(string input)
+    {
+        AssertRuleResult(InMethod(input));
+    }
+
+    /// <summary>
+    /// Verifies that a comment, a directive, or disabled text in front of the brace of a one-line property pattern keeps the line and its
+    /// column
+    /// </summary>
+    /// <param name="input">Statement, laid out as the formatter lays it out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-001")]
     [DataRow("Use(o is string // c\n            { Length: 1 });")]
     [DataRow("Use(o is string /* c */\n            { Length: 1 });")]
     [DataRow("Use(o is string\n            /* c */ { Length: 1 });")]
@@ -465,6 +515,19 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     [DataRow("Use(o is string\n#pragma warning disable CS0168\n            { Length: 1 });")]
     [DataRow("Use(o is string\n#if X\n#endif\n            { Length: 1 });")]
     [DataRow("Use(o is string\n#if X\n            { }\n#endif\n            { Length: 1 });")]
+    public void CommentOrDirectiveInFrontOfAPropertyPatternKeepsTheLine(string input)
+    {
+        AssertRuleResult(InMethod(input));
+    }
+
+    /// <summary>
+    /// Verifies that a comment, a directive, or disabled text in front of the brace of a one-line array initializer keeps the line and its
+    /// column
+    /// </summary>
+    /// <param name="input">Statement, laid out as the formatter lays it out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-001")]
     [DataRow("Use(new[] // c\n            { 1 });")]
     [DataRow("Use(new[] /* c */\n            { 1 });")]
     [DataRow("Use(new[]\n            /* c */ { 1 });")]
@@ -473,7 +536,7 @@ public class ConstructInsideListElementJoinTests : FormatterTestsBase
     [DataRow("Use(new[]\n#pragma warning disable CS0168\n            { 1 });")]
     [DataRow("Use(new[]\n#if X\n#endif\n            { 1 });")]
     [DataRow("Use(new[]\n#if X\n            { }\n#endif\n            { 1 });")]
-    public void CommentOrDirectiveInFrontOfTheOpeningDelimiterKeepsTheLine(string input)
+    public void CommentOrDirectiveInFrontOfAnArrayInitializerKeepsTheLine(string input)
     {
         AssertRuleResult(InMethod(input));
     }

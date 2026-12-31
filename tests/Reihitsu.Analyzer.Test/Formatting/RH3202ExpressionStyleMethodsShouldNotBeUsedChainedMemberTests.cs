@@ -99,18 +99,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("PQR", "\n")]
-    [DataRow("PQR", "\r\n")]
-    [DataRow("PRQ", "\n")]
-    [DataRow("PRQ", "\r\n")]
-    [DataRow("QPR", "\n")]
-    [DataRow("QPR", "\r\n")]
-    [DataRow("QRP", "\n")]
-    [DataRow("QRP", "\r\n")]
-    [DataRow("RPQ", "\n")]
-    [DataRow("RPQ", "\r\n")]
-    [DataRow("RQP", "\n")]
-    [DataRow("RQP", "\r\n")]
+    [DynamicData(nameof(ChainedFixRows.OrdersAndLineEndings), typeof(ChainedFixRows), "PQR")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-007")]
     public async Task VerifySpecificationExampleOfEveryOrderOfTheSingleFixesOfChainedMethods(string order, string endOfLine)

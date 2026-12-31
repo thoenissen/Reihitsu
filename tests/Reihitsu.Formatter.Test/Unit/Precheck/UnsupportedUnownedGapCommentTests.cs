@@ -289,7 +289,45 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the examples of the table: each refuses the input with the reason of its gap
+    /// Verifies the examples of the table for the keywords of a query: each refuses the input with the reason of its gap
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        var r = from x /* c */ in xs select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of the in of a from clause")]
+    [DataRow("        var r = from x in xs where // c\n            x > 0 select x;", QueryKeywordCommentReason, "// c", DisplayName = "Line comment behind where")]
+    [DataRow("        var r = from x in xs join z in xs on x /* c */ equals z select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of equals")]
+    [DataRow("        var r = from x in xs let /* c */ y = x select y;", QueryKeywordCommentReason, "/* c */", DisplayName = "Behind let")]
+    [DataRow("        var r = from x in xs orderby x /* c */ descending select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of descending")]
+    [DataRow("        var r = from x in xs select x into /* c */ z select z;", QueryKeywordCommentReason, "/* c */", DisplayName = "Behind the into of a query continuation")]
+    public void TableExamplesOfAQueryAreUnsupported(string statement, string reason, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies the examples of the table for the operator of a relational pattern, a prefix operator, and a postfix
+    /// operator: each refuses the input with the reason of its gap
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        var w = i switch\n                {\n                    < // c\n                        0 => -1,\n                    _ => 1,\n                };", RelationalPatternCommentReason, "// c", DisplayName = "Line comment behind the operator of a relational pattern in a switch arm")]
+    [DataRow("        var t = ! // c\n            b;", PrefixOperatorCommentReason, "// c", DisplayName = "Line comment behind a logical negation")]
+    [DataRow("        var v = xs[^ /* c */ 1];", PrefixOperatorCommentReason, "/* c */", DisplayName = "Behind an index from end")]
+    [DataRow("        i // c\n            --;", PostfixOperatorCommentReason, "// c", DisplayName = "Line comment in front of a postfix decrement")]
+    public void TableExamplesOfAnOperatorAreUnsupported(string statement, string reason, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies the examples of the table for <c>stackalloc</c>, an array rank specifier, an alias qualifier, and the
+    /// <c>in</c> of a <c>foreach</c> statement: each refuses the input with the reason of its gap
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     /// <param name="reason">The reason that is reported</param>
@@ -298,19 +336,9 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow("        Span<int> s = stackalloc // c\n            [] { 1 };", StackallocCommentReason, "// c", DisplayName = "Line comment behind an implicitly typed stackalloc")]
     [DataRow("        foreach (var (p, q) // c\n            in ps)\n        {\n        }", ForEachInCommentReason, "// c", DisplayName = "Line comment behind a deconstruction in a foreach statement")]
-    [DataRow("        var r = from x /* c */ in xs select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of the in of a from clause")]
-    [DataRow("        var r = from x in xs where // c\n            x > 0 select x;", QueryKeywordCommentReason, "// c", DisplayName = "Line comment behind where")]
-    [DataRow("        var r = from x in xs join z in xs on x /* c */ equals z select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of equals")]
-    [DataRow("        var r = from x in xs let /* c */ y = x select y;", QueryKeywordCommentReason, "/* c */", DisplayName = "Behind let")]
-    [DataRow("        var r = from x in xs orderby x /* c */ descending select x;", QueryKeywordCommentReason, "/* c */", DisplayName = "In front of descending")]
-    [DataRow("        var r = from x in xs select x into /* c */ z select z;", QueryKeywordCommentReason, "/* c */", DisplayName = "Behind the into of a query continuation")]
-    [DataRow("        var w = i switch\n                {\n                    < // c\n                        0 => -1,\n                    _ => 1,\n                };", RelationalPatternCommentReason, "// c", DisplayName = "Line comment behind the operator of a relational pattern in a switch arm")]
-    [DataRow("        var t = ! // c\n            b;", PrefixOperatorCommentReason, "// c", DisplayName = "Line comment behind a logical negation")]
-    [DataRow("        var v = xs[^ /* c */ 1];", PrefixOperatorCommentReason, "/* c */", DisplayName = "Behind an index from end")]
-    [DataRow("        i // c\n            --;", PostfixOperatorCommentReason, "// c", DisplayName = "Line comment in front of a postfix decrement")]
     [DataRow("        Use(typeof(int[] // c\n            []));", ArrayRankSpecifierCommentReason, "// c", DisplayName = "Line comment in front of a second rank specifier")]
     [DataRow("        Use(default(global:: /* c */ System.Int32));", NameSeparatorCommentReason, "/* c */", DisplayName = "Behind an alias qualifier")]
-    public void TableExamplesAreUnsupported(string statement, string reason, string reported)
+    public void TableExamplesOfATypeOrAForeachStatementAreUnsupported(string statement, string reason, string reported)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), reported);
     }
@@ -711,7 +739,7 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the places the specification names next to the new gaps but outside them: none refuses the input
+    /// Verifies the places the specification names next to the new gaps but outside them in a query: none refuses the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
@@ -720,15 +748,39 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     [DataRow("        var r = from x in xs select x /* c */ into z select z;", DisplayName = "In front of the into of a query continuation")]
     [DataRow("        var r = from x in xs orderby x, /* c */ -x select x;", DisplayName = "Behind an ordering's comma")]
     [DataRow("        var r = from x in xs orderby x /* c */, -x select x;", DisplayName = "In front of an ordering's comma")]
+    public void CommentOutsideTheNewGapsOfAQueryIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the places the specification names next to the new gaps but outside them inside an operand and a rank
+    /// specifier: none refuses the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        var v = -(/* c */ i);", DisplayName = "Inside an operand behind its first token")]
+    [DataRow("        Use(new int[/* c */ 3]);", DisplayName = "Inside a rank specifier")]
+    [DataRow("        Use(new int[2, /* c */ 3]);", DisplayName = "Inside a rank specifier behind its comma")]
+    public void CommentOutsideTheNewGapsOfAnExpressionIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the places the specification names next to the new gaps but outside them above, behind, and in front of a
+    /// semicolon of a statement: none refuses the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        i++; // c", DisplayName = "Behind a postfix operator")]
     [DataRow("        /* c */ ;", DisplayName = "In front of an empty statement's semicolon")]
     [DataRow("        for (; i < 3 /* c */; i++)\n        {\n        }", DisplayName = "In front of a semicolon of a for header")]
     [DataRow("        return; // c", DisplayName = "Behind a statement's semicolon")]
-    [DataRow("        Use(new int[/* c */ 3]);", DisplayName = "Inside a rank specifier")]
-    [DataRow("        Use(new int[2, /* c */ 3]);", DisplayName = "Inside a rank specifier behind its comma")]
     [DataRow("        // c\n        Use(i);", DisplayName = "Above a statement")]
-    public void CommentOutsideTheNewGapsIsSupported(string statement)
+    public void CommentOutsideTheNewGapsOfAStatementIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }

@@ -109,7 +109,8 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies each gap next to a keyword on its own: the token behind the gap joins the line of the token in front of it
+    /// Verifies each gap next to a keyword of a <c>from</c>, <c>let</c>, or <c>where</c> clause on its own: the token behind the gap joins the
+    /// line of the token in front of it, across a blank line as well
     /// </summary>
     /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break in the gap</param>
     /// <param name="joined">The joined clauses</param>
@@ -118,6 +119,22 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [DataRow("from\n                    int v in a\n                select v;", "from int v in a\n                select v;", DisplayName = "Behind from")]
     [DataRow("from v\n                    in a\n                select v;", "from v in a\n                select v;", DisplayName = "In front of the in of a from clause")]
     [DataRow("from v in\n                    a\n                select v;", "from v in a\n                select v;", DisplayName = "Behind the in of a from clause")]
+    [DataRow("from v in a\n                let\n                    u = v\n                select u;", "from v in a\n                let u = v\n                select u;", DisplayName = "Behind let")]
+    [DataRow("from v in a\n                where\n                    v > 0\n                select v;", "from v in a\n                where v > 0\n                select v;", DisplayName = "Behind where")]
+    [DataRow("from v in a\n                where\n\n                    v > 0\n                select v;", "from v in a\n                where v > 0\n                select v;", DisplayName = "Behind where across a blank line")]
+    public void GapNextToAKeywordOfAFromLetOrWhereClauseIsJoined(string clauses, string joined)
+    {
+        AssertRuleResult(WrapInMethod($"        var q = {clauses}"), WrapInMethod($"        var q = {joined}"));
+    }
+
+    /// <summary>
+    /// Verifies each gap next to a keyword of a <c>join</c> clause on its own: the token behind the gap joins the line of the token in front of
+    /// it
+    /// </summary>
+    /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break in the gap</param>
+    /// <param name="joined">The joined clauses</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-048")]
     [DataRow("from v in a\n                join\n                    w in b on v equals w\n                select w;", "from v in a\n                join w in b on v equals w\n                select w;", DisplayName = "Behind join")]
     [DataRow("from v in a\n                join w\n                    in b on v equals w\n                select w;", "from v in a\n                join w in b on v equals w\n                select w;", DisplayName = "In front of the in of a join clause")]
     [DataRow("from v in a\n                join w in\n                    b on v equals w\n                select w;", "from v in a\n                join w in b on v equals w\n                select w;", DisplayName = "Behind the in of a join clause")]
@@ -127,8 +144,19 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [DataRow("from v in a\n                join w in b on v equals\n                    w\n                select w;", "from v in a\n                join w in b on v equals w\n                select w;", DisplayName = "Behind equals")]
     [DataRow("from v in a\n                join w in b on v equals w\n                    into g\n                select g;", "from v in a\n                join w in b on v equals w into g\n                select g;", DisplayName = "In front of the into of a join clause")]
     [DataRow("from v in a\n                join w in b on v equals w into\n                    g\n                select g;", "from v in a\n                join w in b on v equals w into g\n                select g;", DisplayName = "Behind the into of a join clause")]
-    [DataRow("from v in a\n                let\n                    u = v\n                select u;", "from v in a\n                let u = v\n                select u;", DisplayName = "Behind let")]
-    [DataRow("from v in a\n                where\n                    v > 0\n                select v;", "from v in a\n                where v > 0\n                select v;", DisplayName = "Behind where")]
+    public void GapNextToAKeywordOfAJoinClauseIsJoined(string clauses, string joined)
+    {
+        AssertRuleResult(WrapInMethod($"        var q = {clauses}"), WrapInMethod($"        var q = {joined}"));
+    }
+
+    /// <summary>
+    /// Verifies each gap next to a keyword of an <c>orderby</c>, <c>select</c>, or <c>group</c> clause and of a query continuation on its own:
+    /// the token behind the gap joins the line of the token in front of it
+    /// </summary>
+    /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break in the gap</param>
+    /// <param name="joined">The joined clauses</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-048")]
     [DataRow("from v in a\n                orderby\n                    v\n                select v;", "from v in a\n                orderby v\n                select v;", DisplayName = "Behind orderby")]
     [DataRow("from v in a\n                orderby v\n                    ascending\n                select v;", "from v in a\n                orderby v ascending\n                select v;", DisplayName = "In front of ascending")]
     [DataRow("from v in a\n                orderby v\n                    descending\n                select v;", "from v in a\n                orderby v descending\n                select v;", DisplayName = "In front of descending")]
@@ -138,8 +166,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [DataRow("from v in a\n                group v\n                    by v;", "from v in a\n                group v by v;", DisplayName = "In front of by")]
     [DataRow("from v in a\n                group v by\n                    v;", "from v in a\n                group v by v;", DisplayName = "Behind by")]
     [DataRow("from v in a\n                select v into\n                    z\n                select z;", "from v in a\n                select v into z\n                select z;", DisplayName = "Behind the into of a query continuation")]
-    [DataRow("from v in a\n                where\n\n                    v > 0\n                select v;", "from v in a\n                where v > 0\n                select v;", DisplayName = "Behind where across a blank line")]
-    public void EachKeywordGapIsJoined(string clauses, string joined)
+    public void GapNextToAKeywordOfAnOrderBySelectOrGroupClauseIsJoined(string clauses, string joined)
     {
         AssertRuleResult(WrapInMethod($"        var q = {clauses}"), WrapInMethod($"        var q = {joined}"));
     }

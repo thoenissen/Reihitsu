@@ -383,10 +383,9 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the types: a comment inside a type that is none of these types does not refuse the input — of
-    /// an object creation, a cast, a <c>typeof</c>, a <c>default</c>, a <c>sizeof</c>, a <c>stackalloc</c>, a type test with
-    /// <c>is</c> and with <c>as</c>, a type argument list of an invocation, the type of a type pattern and of a recursive
-    /// pattern, a <c>catch</c> declaration without a name, a base type, a constraint's type, and a using alias
+    /// Verifies the other side of the types: a comment inside a type that is no declaration's type does not refuse the input
+    /// — of an object creation, a cast, a <c>typeof</c>, a <c>default</c>, a <c>sizeof</c>, a <c>stackalloc</c>, a type test
+    /// with <c>is</c> and with <c>as</c>, and a type argument list of an invocation
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
@@ -400,24 +399,44 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    bool M(object o)\n    {\n        return o is List<int /* c */>;\n    }\n}", DisplayName = "Type test with is")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    object M(object o)\n    {\n        return o as List<int /* c */>;\n    }\n}", DisplayName = "Type test with as")]
     [DataRow("class C\n{\n    object M()\n    {\n        return N<int /* c */>();\n    }\n\n    object N<T>()\n    {\n        return null;\n    }\n}", DisplayName = "Type argument list of an invocation")]
-    [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    int M(object o)\n    {\n        return o switch\n               {\n                   List<int /* c */> => 1,\n                   _ => 0,\n               };\n    }\n}", DisplayName = "Type pattern")]
-    [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    bool M(object o)\n    {\n        return o is List<int /* c */> { Count: 1 };\n    }\n}", DisplayName = "Recursive pattern")]
-    [DataRow("using System;\n\nclass Failure<T> : Exception;\n\nclass C\n{\n    void M()\n    {\n        try\n        {\n        }\n        catch (Failure<int /* c */>)\n        {\n        }\n    }\n}", DisplayName = "Catch declaration without a name")]
-    [DataRow("using System.Collections.Generic;\n\nclass C : List<int /* c */>;", DisplayName = "Base type")]
-    [DataRow("using System;\n\nclass C<T>\n    where T : IComparable<int /* c */>;", DisplayName = "Constraint's type")]
-    [DataRow("using L = System.Collections.Generic.List<int /* c */>;\n\nclass C;", DisplayName = "Using alias")]
-    public void CommentInsideATypeThatIsNoDeclarationsTypeIsSupported(string input)
+    public void CommentInsideATypeOfAnExpressionIsSupported(string input)
     {
         AssertSupported(input);
     }
 
     /// <summary>
-    /// Verifies the order: where another requirement refuses the same comment, directive, or disabled text, its reason is given —
-    /// FMT-UNSUP-004 for a comment inside a variable declaration's type, FMT-UNSUP-010 for a directive inside a field with several
-    /// declarators, FMT-UNSUP-009 for a comment in front of a comma on a later line inside a tuple type and a type argument list,
-    /// FMT-UNSUP-017 next to the <c>.</c> of a qualified name, also inside an explicit interface specifier, in front of an array
-    /// rank specifier, and behind a function-pointer parameter's modifier; and a region directive inside a declaration's type
-    /// gives this requirement's reason, not FMT-UNSUP-023's
+    /// Verifies the other side of the types: a comment inside a type that is no declaration's type does not refuse the input
+    /// — of a type pattern, a recursive pattern, and a <c>catch</c> declaration without a name
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    int M(object o)\n    {\n        return o switch\n               {\n                   List<int /* c */> => 1,\n                   _ => 0,\n               };\n    }\n}", DisplayName = "Type pattern")]
+    [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    bool M(object o)\n    {\n        return o is List<int /* c */> { Count: 1 };\n    }\n}", DisplayName = "Recursive pattern")]
+    [DataRow("using System;\n\nclass Failure<T> : Exception;\n\nclass C\n{\n    void M()\n    {\n        try\n        {\n        }\n        catch (Failure<int /* c */>)\n        {\n        }\n    }\n}", DisplayName = "Catch declaration without a name")]
+    public void CommentInsideATypeOfAPatternOrACatchDeclarationWithoutANameIsSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the types: a comment inside a type that is no declaration's type does not refuse the input
+    /// — of a base type, a constraint, and a using alias
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("using System.Collections.Generic;\n\nclass C : List<int /* c */>;", DisplayName = "Base type")]
+    [DataRow("using System;\n\nclass C<T>\n    where T : IComparable<int /* c */>;", DisplayName = "Constraint's type")]
+    [DataRow("using L = System.Collections.Generic.List<int /* c */>;\n\nclass C;", DisplayName = "Using alias")]
+    public void CommentInsideABaseTypeAConstraintsTypeOrAUsingAliasIsSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
+    /// Verifies the order: a comment inside a variable declaration's type gives FMT-UNSUP-004's reason, and a directive
+    /// inside a field with several declarators FMT-UNSUP-010's
     /// </summary>
     /// <param name="reason">The reason that is given</param>
     /// <param name="member">The member of <c>C</c></param>
@@ -427,6 +446,22 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     [DataRow(VariableDeclarationCommentReason, "    void M()\n    {\n        List<int /* c */> l = null;\n    }", "/* c */", DisplayName = "Comment inside a local's type")]
     [DataRow(VariableDeclarationCommentReason, "    private List<int /* c */> _l;", "/* c */", DisplayName = "Comment inside a field's type")]
     [DataRow(FieldDeclarationDirectiveReason, "    private List<\n#if X\n#endif\n        int> _a, _b;", "#if X", DisplayName = "Directive inside the type of a field with several declarators")]
+    public void TypeOfAVariableOrFieldDeclarationKeepsItsReason(string reason, string member, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), reported);
+    }
+
+    /// <summary>
+    /// Verifies the order: where another requirement refuses the same comment, its reason is given — FMT-UNSUP-009 for a
+    /// comment in front of a comma on a later line inside a tuple type and a type argument list, and FMT-UNSUP-017 next to
+    /// the <c>.</c> of a qualified name, also inside an explicit interface specifier, in front of an array rank specifier,
+    /// and behind a function-pointer parameter's modifier
+    /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="member">The member of <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-024")]
     [DataRow(ListSeparatorCommentReason, "    (int a // c\n        , int b) M() => (1, 2);", "// c", DisplayName = "Comment in front of a comma of a tuple return type")]
     [DataRow(ListSeparatorCommentReason, "    void M(Dictionary<int // c\n        , int> a)\n    {\n    }", "// c", DisplayName = "Comment in front of a comma of a parameter's type argument list")]
     [DataRow(NameSeparatorCommentReason, "    public System. /* c */ String P { get; set; }", "/* c */", DisplayName = "Behind the dot of a qualified name")]
@@ -435,9 +470,23 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     [DataRow(ArrayRankSpecifierCommentReason, "    public int /* c */ [] P { get; set; }", "/* c */", DisplayName = "In front of a rank specifier")]
     [DataRow(ArrayRankSpecifierCommentReason, "    void M(int /* c */ [] a)\n    {\n    }", "/* c */", DisplayName = "In front of a parameter type's rank specifier")]
     [DataRow(ModifierCommentReason, "    unsafe void M(delegate*<ref /* c */ int, void> p)\n    {\n    }", "/* c */", DisplayName = "Behind a function-pointer parameter's modifier")]
+    public void GapOfAnotherRequirementInsideATypeKeepsItsReason(string reason, string member, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), reported);
+    }
+
+    /// <summary>
+    /// Verifies the order: a region directive inside a declaration's type gives this requirement's reason, not
+    /// FMT-UNSUP-023's
+    /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="member">The member of <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-024")]
     [DataRow(DeclarationTypeCommentReason, "    public List<\n#region Element\n        int\n#endregion\n        > P { get; set; }", "#region Element", DisplayName = "Region directive inside a property's type")]
     [DataRow(DeclarationTypeCommentReason, "    void M(List<\n#region Element\n        int\n#endregion\n        > a)\n    {\n    }", "#region Element", DisplayName = "Region directive inside a parameter's type")]
-    public void OtherShapesAndTheOrderKeepTheirReason(string reason, string member, string reported)
+    public void RegionDirectiveInsideATypeGivesTheTypesReason(string reason, string member, string reported)
     {
         AssertUnsupportedFor(reason, WrapInClass(member), reported);
     }

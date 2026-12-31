@@ -18,8 +18,32 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a target that is, holds, or lies inside a <c>for</c> header or a tuple is laid out as whole-document formatting lays
-    /// it out there
+    /// Verifies that a target that holds or lies inside a <c>for</c> header without a tuple is laid out as whole-document
+    /// formatting lays it out there
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-099")]
+    [DataRow("for (var i = 0; «i < 3\n                        && j»; i++)\n        {\n        }", "for (var i = 0; i < 3 && j; i++)\n        {\n        }", DisplayName = "Condition of a for header")]
+    [DataRow("for (var i = Get«(a,\n                         b)»; i < 3; i++)\n        {\n        }", "for (var i = Get(a, b); i < 3; i++)\n        {\n        }", DisplayName = "Argument list in the initializer of a for header")]
+    [DataRow("for (var «i = a.B(c)\n                      .D()\n                      .E()»; i; i++)\n        {\n        }", "for (var i = a.B(c).D().E(); i; i++)\n        {\n        }", DisplayName = "Declarator of a for header")]
+    [DataRow("«for (var i = 0;\n             i < 3;\n             i++)\n        {\n        }»", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Statement with a for header")]
+    [DataRow("«for (var i = Get(() => { return 1; }); i; i++)\n        {\n        }»", "for (var i = Get(() =>\n                         {\n                             return 1;\n                         });\n             i;\n             i++)\n        {\n        }", DisplayName = "Statement with a for header that holds a block")]
+    [DataRow("for (var i = 0;\n             «a && b && Get(() => { return 1; })»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a\n             && b\n             && Get(() =>\n                    {\n                        return 1;\n                    });\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a for header")]
+    [DataRow("for (var i = 0;\n             «a.B(1).C(() => { return 1; }).D()»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a.B(1)\n              .C(() =>\n                 {\n                     return 1;\n                 })\n              .D();\n             i++)\n        {\n        }", DisplayName = "Method chain around a block in a for header")]
+    [DataRow("for (var i = «new[] { a, b, new A { B = 1 } }»;\n             j;\n             i++)\n        {\n        }", "for (var i = new[]\n                     {\n                         a,\n                         b,\n                         new A\n                         {\n                             B = 1\n                         }\n                     };\n             j;\n             i++)\n        {\n        }", DisplayName = "Array initializer around an object initializer in a for header")]
+    [DataRow("for (var i = 0;\n             v[Get(«a + b + Get(() => { return 1; })»)];\n             i++)\n        {\n        }", "for (var i = 0;\n             v[Get(a\n                   + b\n                   + Get(() =>\n                         {\n                             return 1;\n                         }))];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an argument in an index in a for header")]
+    public async Task TargetOfAForHeaderIsLaidOutAsInTheWholeDocument(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a target that is, holds, or lies inside a tuple, also one in a <c>for</c> header, is laid out as
+    /// whole-document formatting lays it out there
     /// </summary>
     /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c></param>
     /// <param name="expected">The statement after formatting the target</param>
@@ -28,26 +52,17 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [Requirement("FMT-PIPE-024")]
     [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-100")]
-    [DataRow("for (var i = 0; «i < 3\n                        && j»; i++)\n        {\n        }", "for (var i = 0; i < 3 && j; i++)\n        {\n        }", DisplayName = "Condition of a for header")]
-    [DataRow("for (var i = Get«(a,\n                         b)»; i < 3; i++)\n        {\n        }", "for (var i = Get(a, b); i < 3; i++)\n        {\n        }", DisplayName = "Argument list in the initializer of a for header")]
-    [DataRow("for (var «i = a.B(c)\n                      .D()\n                      .E()»; i; i++)\n        {\n        }", "for (var i = a.B(c).D().E(); i; i++)\n        {\n        }", DisplayName = "Declarator of a for header")]
     [DataRow("var x = (Get«(a,\n                     b)», c);", "var x = (Get(a, b), c);", DisplayName = "Argument list in a tuple")]
     [DataRow("var x = (a, «b\n                        ? c\n                        : d»);", "var x = (a, b ? c : d);", DisplayName = "Conditional expression in a tuple")]
     [DataRow("var x = «(a,\n                 b)»;", "var x = (a, b);", DisplayName = "Tuple")]
     [DataRow("var «(a,\n             b)» = c;", "var (a, b) = c;", DisplayName = "Names behind var")]
     [DataRow("var x = (Get(a, «b\n                        + c»), d);", "var x = (Get(a, b + c), d);", DisplayName = "Argument in an argument list inside a tuple")]
-    [DataRow("«for (var i = 0;\n             i < 3;\n             i++)\n        {\n        }»", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Statement with a for header")]
-    [DataRow("«for (var i = Get(() => { return 1; }); i; i++)\n        {\n        }»", "for (var i = Get(() =>\n                         {\n                             return 1;\n                         });\n             i;\n             i++)\n        {\n        }", DisplayName = "Statement with a for header that holds a block")]
-    [DataRow("for (var i = 0;\n             «a && b && Get(() => { return 1; })»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a\n             && b\n             && Get(() =>\n                    {\n                        return 1;\n                    });\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a for header")]
-    [DataRow("for (var i = 0;\n             «a.B(1).C(() => { return 1; }).D()»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a.B(1)\n              .C(() =>\n                 {\n                     return 1;\n                 })\n              .D();\n             i++)\n        {\n        }", DisplayName = "Method chain around a block in a for header")]
-    [DataRow("for (var i = «new[] { a, b, new A { B = 1 } }»;\n             j;\n             i++)\n        {\n        }", "for (var i = new[]\n                     {\n                         a,\n                         b,\n                         new A\n                         {\n                             B = 1\n                         }\n                     };\n             j;\n             i++)\n        {\n        }", DisplayName = "Array initializer around an object initializer in a for header")]
     [DataRow("for (var i = («a && b && Get(() => { return 1; })»,\n                      d);\n             j;\n             i++)\n        {\n        }", "for (var i = (a\n                      && b\n                      && Get(() =>\n                             {\n                                 return 1;\n                             }),\n                      d);\n             j;\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a tuple in a for header")]
-    [DataRow("for (var i = 0;\n             v[Get(«a + b + Get(() => { return 1; })»)];\n             i++)\n        {\n        }", "for (var i = 0;\n             v[Get(a\n                   + b\n                   + Get(() =>\n                         {\n                             return 1;\n                         }))];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an argument in an index in a for header")]
     [DataRow("«var x = (a, // c\n                 b, d);»", "var x = (a, // c\n                 b,\n                 d);", DisplayName = "Statement with a tuple that holds a comment")]
     [DataRow("«(int A,\n         int B)» x = c;", "(int A, int B) x = c;", DisplayName = "Tuple type")]
     [DataRow("(«Func<int,\n              int>» A, int B) x = c;", "(Func<int, int> A, int B) x = c;", DisplayName = "Type argument list in a tuple type")]
     [DataRow("«var x = new List<(int A, // c\n                          int B, int D)>();»", "var x = new List<(int A, // c\n                          int B,\n                          int D)>();", DisplayName = "Statement with a tuple type that holds a comment")]
-    public async Task TargetInAForHeaderOrATupleIsJoined(string input, string expected)
+    public async Task TargetOfATupleIsLaidOutAsInTheWholeDocument(string input, string expected)
     {
         await AssertFormatsTarget(input, expected);
     }

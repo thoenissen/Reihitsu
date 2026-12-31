@@ -176,10 +176,8 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment behind the arrow of every owner of an expression body refuses the input: a method, also an
-    /// <c>async</c> one, a constructor, a static constructor, a finalizer, an operator, a conversion operator, a property, an
-    /// indexer, an explicit interface implementation, a <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, or <c>remove</c>
-    /// accessor, and a local function, also an <c>async</c> or a <c>static</c> one
+    /// Verifies that a comment behind the arrow of the expression body of a method, also an <c>async</c> one, a constructor,
+    /// a static constructor, and a finalizer refuses the input
     /// </summary>
     /// <param name="members">The members of the class</param>
     [TestMethod]
@@ -191,10 +189,34 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    C() => /* c */ _v = 1;", DisplayName = "Constructor")]
     [DataRow("    static C() => /* c */ Console.WriteLine();", DisplayName = "Static constructor")]
     [DataRow("    ~C() => /* c */ _v = 0;", DisplayName = "Finalizer")]
+    public void CommentBehindTheArrowOfEveryMethodAndConstructorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of an operator and a conversion operator refuses the
+    /// input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    public static C operator +(C a, C b) => /* c */ a;", DisplayName = "Binary operator")]
     [DataRow("    public static C operator !(C a) => /* c */ a;", DisplayName = "Unary operator")]
     [DataRow("    public static implicit operator int(C c) => /* c */ 1;", DisplayName = "Implicit conversion operator")]
     [DataRow("    public static explicit operator string(C c) => /* c */ \"\";", DisplayName = "Explicit conversion operator")]
+    public void CommentBehindTheArrowOfEveryOperatorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of a property, an indexer, an explicit interface
+    /// implementation, and a <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, or <c>remove</c> accessor refuses the input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    int P => /* c */ 1;", DisplayName = "Property")]
     [DataRow("    static int S => /* c */ 1;", DisplayName = "Static property")]
     [DataRow("    int this[int i] => /* c */ i;", DisplayName = "Indexer")]
@@ -205,10 +227,22 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int this[int i] { get => /* c */ i; }", DisplayName = "Get accessor of an indexer")]
     [DataRow("    event Action E { add => /* c */ Console.WriteLine(); remove => Console.WriteLine(); }", DisplayName = "Add accessor")]
     [DataRow("    event Action E { add => Console.WriteLine(); remove => /* c */ Console.WriteLine(); }", DisplayName = "Remove accessor")]
+    public void CommentBehindTheArrowOfEveryPropertyIndexerAndAccessorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of a local function, also an <c>async</c> or a
+    /// <c>static</c> one, refuses the input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    void M()\n    {\n        int L() => /* c */ 1;\n\n        L();\n    }", DisplayName = "Local function")]
     [DataRow("    async Task M()\n    {\n        async Task<int> L() => /* c */ await Task.FromResult(1);\n\n        await L();\n    }", DisplayName = "Async local function")]
     [DataRow("    void M()\n    {\n        static int L() => /* c */ 1;\n\n        L();\n    }", DisplayName = "Static local function")]
-    public void CommentBehindTheArrowOfEveryExpressionBodyIsUnsupported(string members)
+    public void CommentBehindTheArrowOfEveryLocalFunctionIsUnsupported(string members)
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
     }
@@ -245,9 +279,8 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every kind of comment refuses the input in each position of the gap: behind the arrow on its line, on a line
-    /// of its own in front of the expression, behind a blank line, at the start of a line, as a multi-line block comment, without
-    /// whitespace around it, behind a tab, and as two comments
+    /// Verifies that a comment refuses the input in each position of a gap that holds a line break: behind the arrow on its
+    /// line, on a line of its own in front of the expression, next to a blank line, and at the start of the expression's line
     /// </summary>
     /// <param name="members">The members of the class</param>
     /// <param name="comment">The comment that is reported</param>
@@ -259,18 +292,31 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int M() =>\n\n        // c\n        1;", "// c", DisplayName = "Comment line behind a blank line in front of the expression")]
     [DataRow("    int M() =>\n/* c */ 1;", "/* c */", DisplayName = "Block comment at the start of the expression's line")]
     [DataRow("    int M() => // c\n        // d\n        1;", "// c", DisplayName = "Line comment behind the arrow and a comment line")]
-    [DataRow("    int M() => /* c\n        d */ 1;", "/* c\n        d */", DisplayName = "Multi-line block comment")]
-    [DataRow("    int M() =>/* c */1;", "/* c */", DisplayName = "Block comment without whitespace")]
-    [DataRow("    int M() =>\t/* c */ 1;", "/* c */", DisplayName = "Block comment behind a tab")]
-    [DataRow("    int M() => /* c */ /* d */ 1;", "/* c */", DisplayName = "Two block comments")]
     [DataRow("    int P =>\n        // c\n\n        1;", "// c", DisplayName = "Comment line behind the arrow of a property followed by a blank line")]
-    public void EveryCommentPositionInTheGapIsUnsupported(string members, string comment)
+    public void CommentInAGapWithALineBreakIsUnsupportedInEveryPosition(string members, string comment)
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), comment);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment behind the arrow refuses the input in every documentation mode, in which it is a
+    /// Verifies that a block comment refuses the input when the code behind the gap follows on the comment's line: as a
+    /// multi-line block comment, without whitespace around it, behind a tab, and as two comments
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
+    [DataRow("    int M() => /* c\n        d */ 1;", "/* c\n        d */", DisplayName = "Multi-line block comment")]
+    [DataRow("    int M() =>/* c */1;", "/* c */", DisplayName = "Block comment without whitespace")]
+    [DataRow("    int M() =>\t/* c */ 1;", "/* c */", DisplayName = "Block comment behind a tab")]
+    [DataRow("    int M() => /* c */ /* d */ 1;", "/* c */", DisplayName = "Two block comments")]
+    public void BlockCommentInAGapWithoutALineBreakIsUnsupportedInEveryForm(string members, string comment)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the arrow refuses the input in every documentation mode, in which it is a
     /// structured documentation comment or an ordinary comment
     /// </summary>
     /// <param name="members">The members of the class</param>
@@ -284,15 +330,34 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.Parse)]
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.None)]
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.Diagnose)]
+    public void DelimitedDocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members,
+                                                                                                 string comment,
+                                                                                                 DocumentationMode documentationMode)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass(members),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the arrow refuses the input in every documentation mode, in which it is a
+    /// structured documentation comment or an ordinary comment
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.Parse)]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.None)]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.Diagnose)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.Parse)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.None)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.Diagnose)]
-    public void DocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members,
-                                                                                        string comment,
-                                                                                        DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members,
+                                                                                                  string comment,
+                                                                                                  DocumentationMode documentationMode)
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
                              WrapInClass(members),

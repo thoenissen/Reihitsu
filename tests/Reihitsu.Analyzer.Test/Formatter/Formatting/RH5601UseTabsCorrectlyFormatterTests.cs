@@ -414,8 +414,8 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     }
 
     /// <summary>
-    /// Verifies for every kind of directive the build compiles that the rule reports exactly the tabs the preparation phase
-    /// replaces: those next to a token of the directive, and in a region those in its text
+    /// Verifies for the directives the build compiles that carry no text of their own, apart from a comment, that the rule
+    /// reports exactly the tabs the preparation phase replaces: those next to a token of the directive, and none in the comment
     /// </summary>
     /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -426,41 +426,108 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [DataRow("#if NEVER\n#elif»NEVER»// a→b\n#else»// c→d\n#endif", DisplayName = "Elif and else")]
     [DataRow("#nullable»enable»// a→b", DisplayName = "Nullable")]
     [DataRow("#pragma»warning»disable»CS0168,»CS0169»// a→b", DisplayName = "Pragma warning")]
+    [DataRow("#line»default»// a→b", DisplayName = "Line default")]
+    [DataRow("#pragma»»warning disable CS0168»»// a→→b", DisplayName = "Several tabs in a row")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-002")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirectiveWithoutATextOfItsOwn(string directives)
+    {
+        await VerifyReportedTabsOfActiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for the directives the build compiles that carry a quoted string, a message, or text the compiler skips that
+    /// the rule reports exactly the tabs the preparation phase replaces: those next to a token of the directive, and none in
+    /// the text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#pragma warning disable CS0168»foo→bar→// a", DisplayName = "Skipped text behind a pragma warning")]
     [DataRow("#pragma»checksum»\"a→b.cs\"»\"{ff1816ec-aa5e-4d10-87f7-6f4963833460}\"»\"ab\"»// c→d", DisplayName = "Pragma checksum")]
     [DataRow("#pragma»foo→\"a→b\"→// c→d", DisplayName = "Unknown pragma")]
     [DataRow("#line»200»\"a→b.cs\"»// c→d", DisplayName = "Line with a file")]
     [DataRow("#line»(1,»1)»-»(5,»60)»10»\"a→b.cs\"", DisplayName = "Line span")]
-    [DataRow("#line»default»// a→b", DisplayName = "Line default")]
     [DataRow("#warning»a→\"b→c\"→// d", DisplayName = "Message with a quote and slashes")]
-    [DataRow("#pragma»»warning disable CS0168»»// a→→b", DisplayName = "Several tabs in a row")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-002")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirectiveWithATextOfItsOwn(string directives)
+    {
+        await VerifyReportedTabsOfActiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for the end of the line of a directive the build compiles that the rule reports exactly the tabs the
+    /// preparation phase replaces: one behind a token, and none that ends a comment, a message, or skipped text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#pragma warning disable CS0168»", DisplayName = "End of a line behind a token")]
     [DataRow("#pragma warning disable CS0168 // a→", DisplayName = "End of a comment")]
     [DataRow("#warning a→", DisplayName = "End of a message")]
     [DataRow("#pragma foo a→", DisplayName = "End of skipped text")]
-    [DataRow("#»region»\"a»b\"»//»c\n#»endregion»//»d»/*»e»*/»", DisplayName = "Region with a quote and slashes")]
     [Requirement("RH5601-001")]
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
     [Requirement("FMT-CLEAN-011")]
-    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirective(string directives)
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsAtTheEndOfAnActiveDirective(string directives)
     {
-        await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"{directives}\n\nclass C\n{{\n    int _a;\n}}");
+        await VerifyReportedTabsOfActiveDirectives(directives);
     }
 
     /// <summary>
-    /// Verifies for every kind of directive in a branch the build does not compile that the rule reports exactly the tabs the
-    /// preparation phase replaces, the directives the compiler reads only there included
+    /// Verifies for a region the build compiles that the rule reports exactly the tabs the preparation phase replaces: those
+    /// next to a token of its directives and those in their text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("#»region»\"a»b\"»//»c\n#»endregion»//»d»/*»e»*/»", DisplayName = "Region with a quote and slashes")]
+    [Requirement("RH5601-001")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveRegionDirective(string directives)
+    {
+        await VerifyReportedTabsOfActiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for the directives in a branch the build does not compile that carry no text of their own, apart from a
+    /// comment, that the rule reports exactly the tabs the preparation phase replaces: those next to a token of the directive,
+    /// and none in the comment
     /// </summary>
     /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("#define»X»// a→b\n#undef»X»// a→b", DisplayName = "Define and undef")]
     [DataRow("#if»A»// a→b\n#elif»B»// c→d\n#else»// e→f\n#endif»// g→h", DisplayName = "Nested conditional group")]
+    [DataRow("#pragma»warning»disable»CS0168»// a→b", DisplayName = "Pragma warning")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-002")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveDirectiveWithoutATextOfItsOwn(string directives)
+    {
+        await VerifyReportedTabsOfInactiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for the directives in a branch the build does not compile that carry a quoted string, a message, or text the
+    /// compiler skips that the rule reports exactly the tabs the preparation phase replaces: those next to a token of the
+    /// directive, and none in the text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#nullable»foo→bar", DisplayName = "Nullable with skipped text")]
     [DataRow("#pragma»warning»foo→bar→// a", DisplayName = "Pragma warning with skipped text")]
-    [DataRow("#pragma»warning»disable»CS0168»// a→b", DisplayName = "Pragma warning")]
     [DataRow("#pragma»foo→a→// b", DisplayName = "Unknown pragma")]
     [DataRow("#line»bogus→a", DisplayName = "Line with skipped text")]
     [DataRow("#line»200»\"a→b.cs\"»// c→d", DisplayName = "Line with a file")]
@@ -468,23 +535,78 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [DataRow("#warning»a→b→", DisplayName = "Warning")]
     [DataRow("#r»\"a→b\"»// c→d", DisplayName = "Reference")]
     [DataRow("#load»\"a→b\"»// c→d", DisplayName = "Load")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-002")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveDirectiveWithATextOfItsOwn(string directives)
+    {
+        await VerifyReportedTabsOfInactiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for the directives of a file-based program in a branch the build does not compile that the rule reports exactly
+    /// the tabs the preparation phase replaces: those directly behind the marker, and none in the text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#!»a→b→", DisplayName = "Shebang")]
     [DataRow("#:»package→a@1→", DisplayName = "File-based program directive")]
     [DataRow("#:»»package a", DisplayName = "Several tabs behind the marker of a file-based program directive")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-002")]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveFileBasedProgramDirective(string directives)
+    {
+        await VerifyReportedTabsOfInactiveDirectives(directives);
+    }
+
+    /// <summary>
+    /// Verifies for a region in a branch the build does not compile that the rule reports exactly the tabs the preparation
+    /// phase replaces: those next to a token of its directives and those in their text
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("#»region»A»B»\n#»endregion»//»A»B»", DisplayName = "Region")]
     [Requirement("RH5601-001")]
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-TAB-003")]
     [Requirement("FMT-CLEAN-011")]
-    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveDirective(string directives)
+    public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveRegionDirective(string directives)
     {
-        await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"class C\n{{\n#if NEVER\n{directives}\n→disabled→text\n#endif\n    int _a;\n}}");
+        await VerifyReportedTabsOfInactiveDirectives(directives);
     }
 
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Verifies that the preparation phase replaces exactly the reported tabs of directives the build compiles
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyReportedTabsOfActiveDirectives(string directives)
+    {
+        await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"{directives}\n\nclass C\n{{\n    int _a;\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the preparation phase replaces exactly the reported tabs of directives in a branch the build does not
+    /// compile
+    /// </summary>
+    /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyReportedTabsOfInactiveDirectives(string directives)
+    {
+        await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"class C\n{{\n#if NEVER\n{directives}\n→disabled→text\n#endif\n    int _a;\n}}");
+    }
 
     /// <summary>
     /// Verifies, under LF and CRLF, that the rule reports exactly the tabs marked as layout, and that the preparation phase

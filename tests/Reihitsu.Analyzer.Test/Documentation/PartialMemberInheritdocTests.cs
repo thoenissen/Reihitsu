@@ -1069,8 +1069,9 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     }
 
     /// <summary>
-    /// Verifies the verdict on the implementing part of a constructor is that of a constructor in one part with the same comments,
-    /// on the element or not at all, whatever the defining part carries, and the defining part is never reported
+    /// Verifies the verdict on the implementing part of a constructor is that of a constructor in one part with the
+    /// same comments, on the <c>inheritdoc</c> element of the first comment, whatever the defining part carries, and
+    /// the defining part is never reported
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
@@ -1081,22 +1082,47 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken\n\n/// <inheritdoc cref=\"C\"/>")]
+    [Requirement("RH8203-004")]
+    public async Task VerifyInheritdocInFirstCommentOfImplementingPartOfConstructorIsReported(string diagnosticId, string comments)
+    {
+        await VerifyImplementingPartOfConstructor(diagnosticId, comments);
+    }
+
+    /// <summary>
+    /// Verifies the verdict on the implementing part of a constructor is that of a constructor in one part with the
+    /// same comments, no report for an <c>inheritdoc</c> element in a later comment, whatever the defining part
+    /// carries, and the defining part is never reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("RH8203", "/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>Broken\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <remarks>Broken")]
+    [Requirement("RH8203-004")]
+    public async Task VerifyInheritdocInLaterCommentOfImplementingPartOfConstructorIsNotReported(string diagnosticId, string comments)
+    {
+        await VerifyImplementingPartOfConstructor(diagnosticId, comments);
+    }
+
+    /// <summary>
+    /// Verifies the verdict on the implementing part of a constructor is that of a constructor in one part with the
+    /// same comments, next to a comment that an ordinary comment behind it makes the compiler ignore, whatever the
+    /// defining part carries, and the defining part is never reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n// Note\n/// <remarks>First</remarks>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n// Note\n/// {|RH8203:<inheritdoc/>|}")]
     [DataRow("RH8203", "/// <inheritdoc/>\n// Note\n/// <remarks>First</remarks>")]
     [Requirement("RH8203-004")]
-    public async Task VerifyImplementingPartOfConstructorIsJudgedAsInOnePart(string diagnosticId, string comments)
+    public async Task VerifyInheritdocNextToIgnoredCommentOfImplementingPartOfConstructorIsJudgedAsInOnePart(string diagnosticId, string comments)
     {
-        var definingComments = comments.Replace("{|RH8203:", string.Empty, StringComparison.Ordinal)
-                                       .Replace("|}", string.Empty, StringComparison.Ordinal);
-
-        await VerifyRule(diagnosticId,
-                         ConstructorParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal)
-                                         .Replace(DefiningElementPlaceholder, definingComments, StringComparison.Ordinal));
+        await VerifyImplementingPartOfConstructor(diagnosticId, comments);
     }
 
     /// <summary>
@@ -1178,4 +1204,25 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the verdict on the implementing part of a constructor whose defining part carries the same comments,
+    /// and that the defining part is never reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyImplementingPartOfConstructor(string diagnosticId, string comments)
+    {
+        var definingComments = comments.Replace("{|RH8203:", string.Empty, StringComparison.Ordinal)
+                                       .Replace("|}", string.Empty, StringComparison.Ordinal);
+
+        await VerifyRule(diagnosticId,
+                         ConstructorParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal)
+                                         .Replace(DefiningElementPlaceholder, definingComments, StringComparison.Ordinal));
+    }
+
+    #endregion // Methods
 }

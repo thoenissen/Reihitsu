@@ -707,7 +707,8 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the examples of the table's rows are refused with their reasons
+    /// Verifies that the examples of the table's rows for a <c>yield</c> and a <c>goto</c> statement are refused with their
+    /// reasons
     /// </summary>
     /// <param name="input">The input</param>
     /// <param name="reason">The reason that is reported</param>
@@ -718,16 +719,57 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [DataRow("class C\n{\n    System.Collections.Generic.IEnumerable<int> M()\n    {\n        yield /* c */ break;\n    }\n}", StatementHeadKeywordCommentReason, "/* c */", DisplayName = "Block comment behind yield")]
     [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                goto // c\n                    default;\n            default:\n                break;\n        }\n    }\n}", StatementHeadKeywordCommentReason, "// c", DisplayName = "Line comment behind the goto of a goto default statement")]
     [DataRow("class C\n{\n    void M()\n    {\n        goto // c\n            L;\n    L:\n        return;\n    }\n}", GotoTargetCommentReason, "// c", DisplayName = "Line comment in front of a goto's label")]
+    public void TableExamplesOfAYieldOrGotoStatementAreUnsupported(string input, string reason, string reported)
+    {
+        AssertUnsupportedFor(reason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that the examples of the table's rows for the head and the name of a using directive are refused with their
+    /// reasons
+    /// </summary>
+    /// <param name="input">The input</param>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("extern alias Foo;\nglobal // c\n    using System;", DirectiveHeadKeywordCommentReason, "// c", DisplayName = "Line comment behind global")]
     [DataRow("using unsafe /* c */ P = int*;", DirectiveHeadKeywordCommentReason, "/* c */", DisplayName = "Block comment in front of the name of an unsafe alias")]
     [DataRow("using // c\n    System.Text;", DirectiveNameCommentReason, "// c", DisplayName = "Line comment in front of a using directive's name")]
     [DataRow("global using /* c */ System;", DirectiveNameCommentReason, "/* c */", DisplayName = "Block comment in front of a global using directive's name")]
+    public void TableExamplesOfAUsingDirectiveAreUnsupported(string input, string reason, string reported)
+    {
+        AssertUnsupportedFor(reason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that the examples of the table's rows for the operator of a range and of a slice pattern are refused with
+    /// their reasons
+    /// </summary>
+    /// <param name="input">The input</param>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("class C\n{\n    object M(int[] xs)\n    {\n        return xs[.. /* c */ ^1];\n    }\n}", RangeOperatorCommentReason, "/* c */", DisplayName = "Block comment in front of a range's index from end")]
     [DataRow("class C\n{\n    object M(int[] xs)\n    {\n        return xs[1 ..\n#if X\n#endif\n            2];\n    }\n}", RangeOperatorCommentReason, "#if X", DisplayName = "Conditional group behind a range's operator")]
     [DataRow("class C\n{\n    object M(object o)\n    {\n        return o is [1, .. // c\n            var rest];\n    }\n}", SpreadOrSliceCommentReason, "// c", DisplayName = "Line comment behind a slice pattern's operator")]
+    public void TableExamplesOfARangeOrASliceAreUnsupported(string input, string reason, string reported)
+    {
+        AssertUnsupportedFor(reason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that the examples of the table's rows for the semicolon of a declaration are refused with their reasons
+    /// </summary>
+    /// <param name="input">The input</param>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("namespace N /* c */;\n\nclass C;", DeclarationSemicolonCommentReason, "/* c */", DisplayName = "Block comment in front of a file-scoped namespace's semicolon")]
     [DataRow("record R(int X) /* c */;", DeclarationSemicolonCommentReason, "/* c */", DisplayName = "Block comment in front of a record's semicolon")]
-    public void TableExamplesAreUnsupported(string input, string reason, string reported)
+    public void TableExamplesOfADeclarationsSemicolonAreUnsupported(string input, string reason, string reported)
     {
         AssertUnsupportedFor(reason, input, reported);
     }
@@ -933,7 +975,8 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the places the specification names next to the new gaps but outside them: none refuses the input
+    /// Verifies the places the specification names next to the new gaps but outside them for a using directive and the
+    /// semicolon of a declaration: none refuses the input
     /// </summary>
     /// <param name="input">The input</param>
     [TestMethod]
@@ -944,12 +987,24 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [DataRow("abstract class C\n{\n    public abstract void M(); /* c */\n}", DisplayName = "Block comment behind a declaration's semicolon")]
     [DataRow("class C\n{\n    int P => 1; // c\n}", DisplayName = "Behind the semicolon of a property's expression body")]
     [DataRow("class D\n{\n    int _x;\n} // c\n;", DisplayName = "In front of the semicolon behind a type's closing brace")]
+    public void CommentsOutsideTheNewGapsOfADirectiveOrADeclarationAreSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
+    /// Verifies the places the specification names next to the new gaps but outside them for a spread, a slice, a range, and
+    /// a <c>yield</c> statement: none refuses the input
+    /// </summary>
+    /// <param name="input">The input</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("class C\n{\n    int[] M(int[] xs)\n    {\n        return [1, /* c */ ..xs];\n    }\n}", DisplayName = "Behind the comma in front of a spread")]
     [DataRow("class C\n{\n    object M(object o)\n    {\n        return o is [1, /* c */ ..];\n    }\n}", DisplayName = "Behind the comma in front of a slice")]
     [DataRow("class C\n{\n    System.Range M(int a, int b)\n    {\n        return (a /* c */ + b)..b;\n    }\n}", DisplayName = "Inside a range's operand behind its first token")]
     [DataRow("class C\n{\n    System.Range M(int a, int b)\n    {\n        return a..(b /* c */ + 1);\n    }\n}", DisplayName = "Inside a range's right operand behind its first token")]
     [DataRow("class C\n{\n    System.Collections.Generic.IEnumerable<int> M()\n    {\n        // c\n        yield return 1;\n    }\n}", DisplayName = "In front of yield")]
-    public void CommentsOutsideTheNewGapsAreSupported(string input)
+    public void CommentsOutsideTheNewGapsOfASpreadARangeOrAYieldStatementAreSupported(string input)
     {
         AssertSupported(input);
     }

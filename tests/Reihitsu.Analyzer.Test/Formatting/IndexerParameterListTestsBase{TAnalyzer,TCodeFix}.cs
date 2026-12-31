@@ -122,6 +122,33 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
         return $"interface I\n{{\n{string.Join("\n\n", indexers)}\n}}";
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for the marked diagnostics of a list, and that a list without one for the rule is not
+    /// reported, under LF and CRLF line endings and with and without the conditional code
+    /// </summary>
+    /// <param name="list">The parameter list and the gap in front of it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyListWithholdsTheFix(string list)
+    {
+        var source = KeepOwnMarks(WriteInterface($"    int this{list} {{ get; set; }}"));
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+            if (source.Contains("{|"))
+            {
+                await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, DocumentationMode.Parse);
+                await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, DocumentationMode.Parse, "DEBUG");
+            }
+            else
+            {
+                await Verify(sourceWithEndOfLine);
+                await VerifyWithPreprocessorSymbols(sourceWithEndOfLine, "DEBUG");
+            }
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -518,7 +545,7 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text in the list withholds the fix of every diagnostic that is still
+    /// Verifies that a comment between or inside the parameters of the list withholds the fix of every diagnostic that is still
     /// reported, and that the rule that judges the gap it stands in reports nothing, under LF and CRLF line endings and with and
     /// without the conditional code
     /// </summary>
@@ -531,34 +558,48 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
     [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n        /// c\n        int d\n        {|RH5106:]|}", DisplayName = "Documentation comment on its own line")]
     [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c /* c */, int d\n        {|RH5106:]|}", DisplayName = "Delimited comment in front of a comma")]
     [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c, int /* c */ d\n        {|RH5106:]|}", DisplayName = "Delimited comment inside a parameter")]
-    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#pragma warning disable CS0168\n        int d\n        {|RH5106:]|}", DisplayName = "Pragma between two parameters")]
-    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#if DEBUG\n        int x,\n#endif\n        int d\n        {|RH5106:]|}", DisplayName = "Conditional code between two parameters")]
-    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#if DEBUG\n#endif\n        int d\n        {|RH5106:]|}", DisplayName = "Empty conditional group between two parameters")]
+    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a // c\n        , int b, int c, int d\n        {|RH5106:]|}", DisplayName = "Comment in front of the first comma")]
+    [Requirement("SHARED-JOIN-001")]
+    [Requirement("SHARED-JOIN-004")]
+    public async Task CommentAmongTheParametersWithholdsTheFix(string list)
+    {
+        await VerifyListWithholdsTheFix(list);
+    }
+
+    /// <summary>
+    /// Verifies that a comment next to a bracket of the list withholds the fix of every diagnostic that is still reported, and that
+    /// the rule that judges the gap it stands in reports nothing, under LF and CRLF line endings and with and without the
+    /// conditional code
+    /// </summary>
+    /// <param name="list">The parameter list and the gap in front of it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("\n        // c\n        {|RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c, int d\n        {|RH5106:]|}", DisplayName = "Comment on its own line in front of the opening bracket")]
     [DataRow("\n        {|RH5105,RH5109:[|} // c\n        int a\n        {|RH5107:,|} int b, int c, int d\n        {|RH5106:]|}", DisplayName = "Comment behind the opening bracket")]
-    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a // c\n        , int b, int c, int d\n        {|RH5106:]|}", DisplayName = "Comment in front of the first comma")]
     [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c, int d // c\n        ]", DisplayName = "Comment in front of the closing bracket")]
     [Requirement("SHARED-JOIN-001")]
     [Requirement("SHARED-JOIN-004")]
-    public async Task CommentOrDirectiveInTheListWithholdsTheFix(string list)
+    public async Task CommentNextToABracketOfTheListWithholdsTheFix(string list)
     {
-        var source = KeepOwnMarks(WriteInterface($"    int this{list} {{ get; set; }}"));
+        await VerifyListWithholdsTheFix(list);
+    }
 
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
-
-            if (source.Contains("{|"))
-            {
-                await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, DocumentationMode.Parse);
-                await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, DocumentationMode.Parse, "DEBUG");
-            }
-            else
-            {
-                await Verify(sourceWithEndOfLine);
-                await VerifyWithPreprocessorSymbols(sourceWithEndOfLine, "DEBUG");
-            }
-        }
+    /// <summary>
+    /// Verifies that a directive or disabled text between the parameters of the list withholds the fix of every diagnostic that is
+    /// still reported, and that the rule that judges the gap it stands in reports nothing, under LF and CRLF line endings and with
+    /// and without the conditional code
+    /// </summary>
+    /// <param name="list">The parameter list and the gap in front of it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#pragma warning disable CS0168\n        int d\n        {|RH5106:]|}", DisplayName = "Pragma between two parameters")]
+    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#if DEBUG\n        int x,\n#endif\n        int d\n        {|RH5106:]|}", DisplayName = "Conditional code between two parameters")]
+    [DataRow("\n        {|RH5105,RH5109:[|}\n        {|RH5108:int|} a\n        {|RH5107:,|} int b, int c,\n#if DEBUG\n#endif\n        int d\n        {|RH5106:]|}", DisplayName = "Empty conditional group between two parameters")]
+    [Requirement("SHARED-JOIN-001")]
+    [Requirement("SHARED-JOIN-004")]
+    public async Task DirectiveAmongTheParametersWithholdsTheFix(string list)
+    {
+        await VerifyListWithholdsTheFix(list);
     }
 
     /// <summary>

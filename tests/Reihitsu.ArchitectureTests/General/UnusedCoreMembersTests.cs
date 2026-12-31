@@ -61,8 +61,8 @@ public class UnusedCoreMembersTests
     }
 
     /// <summary>
-    /// Verifies that a member without a live caller is reported, and that a live member next to it is not. The rows of an override
-    /// and of a field that only its own type's initialization reads pin limits stated at <see cref="UnusedMemberScan"/>
+    /// Verifies that a method or a constructor without a live caller is reported, and that a live member next to it is not.
+    /// The row of an override pins a limit stated at <see cref="UnusedMemberScan"/>
     /// </summary>
     /// <param name="members">The members of the library class</param>
     /// <param name="use">The expression the calling assembly evaluates</param>
@@ -96,6 +96,31 @@ public class UnusedCoreMembersTests
              "Library.Read(1)",
              new[] { "System.Int32 Library::Read(TItem[])<TItem>" },
              DisplayName = "Generic overload of a used generic method")]
+    [DataRow("public static int Live() => 1; public static System.Collections.Generic.IEnumerable<int> Dead() { yield return Callee(); } public static int Callee() => 2;",
+             "Library.Live()",
+             new[] { "System.Collections.Generic.IEnumerable`1<System.Int32> Library::Dead()", "System.Int32 Library::Callee()" },
+             DisplayName = "Iterator and the method only it calls")]
+    [DataRow("public Library() { } public Library(int value) { }",
+             "new Library()",
+             new[] { "System.Void Library::.ctor(System.Int32)" },
+             DisplayName = "Constructor")]
+    [DataRow("public override string ToString() => string.Empty;",
+             "new Library().ToString()",
+             new[] { "System.String Library::ToString()" },
+             DisplayName = "Override, which a call never names")]
+    public void MethodOrConstructorWithoutLiveCallerIsReported(string members, string use, string[] expected)
+    {
+        Assert.AreSequenceEqual(expected, FindUnusedMembers(members, use));
+    }
+
+    /// <summary>
+    /// Verifies that a property accessor without a live caller is reported, also when only the constructor sets the property,
+    /// together with a method that only an unused property calls, and that a live member next to it is not
+    /// </summary>
+    /// <param name="members">The members of the library class</param>
+    /// <param name="use">The expression the calling assembly evaluates</param>
+    /// <param name="expected">The full names of the reported members</param>
+    [TestMethod]
     [DataRow("public static int Live() => 1; public static int Dead { get; } = 2;",
              "Library.Live()",
              new[] { "System.Int32 Library::get_Dead()" },
@@ -112,10 +137,19 @@ public class UnusedCoreMembersTests
              "new Library(1)",
              new[] { "System.Int32 Library::get_Dead()" },
              DisplayName = "Property that only its constructor sets")]
-    [DataRow("public static int Live() => 1; public static System.Collections.Generic.IEnumerable<int> Dead() { yield return Callee(); } public static int Callee() => 2;",
-             "Library.Live()",
-             new[] { "System.Collections.Generic.IEnumerable`1<System.Int32> Library::Dead()", "System.Int32 Library::Callee()" },
-             DisplayName = "Iterator and the method only it calls")]
+    public void PropertyWithoutLiveCallerIsReported(string members, string use, string[] expected)
+    {
+        Assert.AreSequenceEqual(expected, FindUnusedMembers(members, use));
+    }
+
+    /// <summary>
+    /// Verifies that a field that no live member reads is reported, and that a live member next to it is not. The rows of a
+    /// field that only its own type's initialization reads pin a limit stated at <see cref="UnusedMemberScan"/>
+    /// </summary>
+    /// <param name="members">The members of the library class</param>
+    /// <param name="use">The expression the calling assembly evaluates</param>
+    /// <param name="expected">The full names of the reported members</param>
+    [TestMethod]
     [DataRow("public static int Live() => 1; public static readonly int Dead = Live();",
              "Library.Live()",
              new[] { "System.Int32 Library::Dead" },
@@ -136,22 +170,14 @@ public class UnusedCoreMembersTests
              "new Library().Second",
              new[] { "System.Int32 Library::First" },
              DisplayName = "Field that only a constructor of its own type reads")]
-    [DataRow("public Library() { } public Library(int value) { }",
-             "new Library()",
-             new[] { "System.Void Library::.ctor(System.Int32)" },
-             DisplayName = "Constructor")]
-    [DataRow("public override string ToString() => string.Empty;",
-             "new Library().ToString()",
-             new[] { "System.String Library::ToString()" },
-             DisplayName = "Override, which a call never names")]
-    public void MemberWithoutLiveCallerIsReported(string members, string use, string[] expected)
+    public void FieldWithoutLiveReaderIsReported(string members, string use, string[] expected)
     {
         Assert.AreSequenceEqual(expected, FindUnusedMembers(members, use));
     }
 
     /// <summary>
-    /// Verifies that a member that the calling assembly reaches, directly or through live members, is not reported, nor a member
-    /// whose use leaves no trace in the compiled code, nor a field that is only written
+    /// Verifies that a method that the calling assembly reaches, directly or through live members, is not reported, nor an
+    /// unused private method next to it
     /// </summary>
     /// <param name="members">The members of the library class</param>
     /// <param name="use">The expression the calling assembly evaluates</param>
@@ -163,15 +189,27 @@ public class UnusedCoreMembersTests
     [DataRow("public static bool Test<TItem>(TItem item) => true;", "new[] { 1 }.Any(Library.Test)", DisplayName = "Method group of a generic method")]
     [DataRow("public static int Test<TItem, TOther>(TItem item, List<TOther> others) => 1;", "Library.Test(1, new List<string>())", DisplayName = "Generic method with two type parameters")]
     [DataRow("public static int Value => Callee(); public static int Callee() => 1;", "Library.Value", DisplayName = "Method that only a used property calls")]
+    [DataRow("public static IEnumerable<int> Values() { yield return Callee(); } public static int Callee() => 1;", "Library.Values()", DisplayName = "Iterator")]
+    [DataRow("public static int Live() => 1; private static int Unused() => 2;", "Library.Live()", DisplayName = "Private method")]
+    public void UsedMethodIsNotReported(string members, string use)
+    {
+        Assert.IsEmpty(FindUnusedMembers(members, use));
+    }
+
+    /// <summary>
+    /// Verifies that a property or field that the calling assembly uses is not reported, nor what a field's initializer calls,
+    /// nor a constant or an enum member, whose use leaves no trace in the compiled code, nor a field that is only written
+    /// </summary>
+    /// <param name="members">The members of the library class</param>
+    /// <param name="use">The expression the calling assembly evaluates</param>
+    [TestMethod]
     [DataRow("public static readonly int Value = Callee(); public static int Callee() => 1;", "Library.Value", DisplayName = "Static field and the method its initializer calls")]
     [DataRow("public int Value { get; set; }", "new Library { Value = 1 }.Value", DisplayName = "Object initializer")]
     [DataRow("public static int Value;", "Library.Value = 1", DisplayName = "Static field that is only written")]
     [DataRow("public int Value;", "new Library { Value = 1 }", DisplayName = "Field that only an object initializer writes")]
-    [DataRow("public static IEnumerable<int> Values() { yield return Callee(); } public static int Callee() => 1;", "Library.Values()", DisplayName = "Iterator")]
-    [DataRow("public static int Live() => 1; private static int Unused() => 2;", "Library.Live()", DisplayName = "Private method")]
     [DataRow("public const int Number = 1; public const string Text = \"\";", "Library.Number + Library.Text", DisplayName = "Constants")]
     [DataRow("public enum Kind { First, Second }", "Library.Kind.First", DisplayName = "Enum members")]
-    public void UsedMemberIsNotReported(string members, string use)
+    public void UsedPropertyFieldOrConstantIsNotReported(string members, string use)
     {
         Assert.IsEmpty(FindUnusedMembers(members, use));
     }

@@ -33,8 +33,8 @@ public class AttributeListStructuralTransformTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the structural-transform phase splits a list with several attributes on each owner FMT-STRUCT-028 names,
-    /// and writes nothing between the lists it creates
+    /// Verifies that the structural-transform phase splits a list with several attributes on an assembly, a module, and each
+    /// type declaration FMT-STRUCT-028 names, and writes nothing between the lists it creates
     /// </summary>
     /// <param name="input">The input with LF line endings, holding exactly one attribute list</param>
     /// <param name="expected">The expected text from the first created <c>[</c> to the last created <c>]</c></param>
@@ -49,6 +49,19 @@ public class AttributeListStructuralTransformTests : FormatterTestsBase
     [DataRow("[A, B] union U(int, string);\n", "[A][B]", DisplayName = "Union")]
     [DataRow("[A, B] enum E\n{\n    X\n}\n", "[A][B]", DisplayName = "Enum")]
     [DataRow("[A, B] delegate void D();\n", "[A][B]", DisplayName = "Delegate")]
+    public void ListOfAnAssemblyAModuleOrATypeIsSplitWithNothingBetweenTheCreatedLists(string input, string expected)
+    {
+        AssertAttributeListText(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the structural-transform phase splits a list with several attributes on each member of a class
+    /// FMT-STRUCT-028 names, and writes nothing between the lists it creates
+    /// </summary>
+    /// <param name="input">The input with LF line endings, holding exactly one attribute list</param>
+    /// <param name="expected">The expected text from the first created <c>[</c> to the last created <c>]</c></param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
     [DataRow("class C\n{\n    [A, B] void M()\n    {\n    }\n}\n", "[A][B]", DisplayName = "Method")]
     [DataRow("class C\n{\n    [A, B] C()\n    {\n    }\n}\n", "[A][B]", DisplayName = "Constructor")]
     [DataRow("class C\n{\n    [A, B] ~C()\n    {\n    }\n}\n", "[A][B]", DisplayName = "Destructor")]
@@ -59,9 +72,22 @@ public class AttributeListStructuralTransformTests : FormatterTestsBase
     [DataRow("class C\n{\n    [A, B] event System.Action E { add { } remove { } }\n}\n", "[A][B]", DisplayName = "Event")]
     [DataRow("class C\n{\n    [A, B] public static C operator +(C x, C y)\n    {\n        return x;\n    }\n}\n", "[A][B]", DisplayName = "Operator")]
     [DataRow("class C\n{\n    [A, B] public static implicit operator int(C c)\n    {\n        return 0;\n    }\n}\n", "[A][B]", DisplayName = "Conversion")]
+    public void ListOfEachMemberOfAClassIsSplitWithNothingBetweenTheCreatedLists(string input, string expected)
+    {
+        AssertAttributeListText(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the structural-transform phase splits a list with several attributes on an enum member and a local
+    /// function, which FMT-STRUCT-028 names, and writes nothing between the lists it creates
+    /// </summary>
+    /// <param name="input">The input with LF line endings, holding exactly one attribute list</param>
+    /// <param name="expected">The expected text from the first created <c>[</c> to the last created <c>]</c></param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
     [DataRow("enum E\n{\n    [A, B] X\n}\n", "[A][B]", DisplayName = "EnumMember")]
     [DataRow("class C\n{\n    void M()\n    {\n        [A, B] void L()\n        {\n        }\n    }\n}\n", "[A][B]", DisplayName = "LocalFunction")]
-    public void ListOfEachDeclarationOwnerIsSplitWithNothingBetweenTheCreatedLists(string input, string expected)
+    public void ListOfAnEnumMemberOrALocalFunctionIsSplitWithNothingBetweenTheCreatedLists(string input, string expected)
     {
         AssertAttributeListText(input, expected);
     }

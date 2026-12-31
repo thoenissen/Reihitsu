@@ -261,8 +261,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the keywords of a member declaration: a modifier, <c>const</c>, <c>event</c>, and the <c>where</c> of a method's
-    /// and a delegate's constraint clause each get one space in front of the verbatim type or type parameter behind them
+    /// Verifies the keywords in front of the type or the name of a member declaration: a modifier, <c>const</c>, and <c>event</c> each get one
+    /// space in front of the verbatim identifier behind them
     /// </summary>
     /// <param name="member">The member, written without the space</param>
     /// <param name="spaced">The member with the space</param>
@@ -277,9 +277,22 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     [DataRow("public@int K;", "public @int K;", DisplayName = "public in front of a verbatim keyword name")]
     [DataRow("public@T M<@V>()\n    {\n        return default;\n    }", "public @T M<@V>()\n    {\n        return default;\n    }", DisplayName = "public in front of a return type")]
     [DataRow("public async@Task W()\n    {\n        await Task.Yield();\n    }", "public async @Task W()\n    {\n        await Task.Yield();\n    }", DisplayName = "async in front of a return type")]
+    public void ModifierInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
+    {
+        AssertRuleResult(WrapInClass(member), WrapInClass(spaced));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>where</c> of a method's and a delegate's constraint clause gets one space in front of the verbatim type parameter
+    /// behind it
+    /// </summary>
+    /// <param name="member">The member, written without the space</param>
+    /// <param name="spaced">The member with the space</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-031")]
     [DataRow("void N<@V>()\n        where@V : class\n    {\n    }", "void N<@V>()\n        where @V : class\n    {\n    }", DisplayName = "where of a method's constraint clause")]
     [DataRow("delegate void D<@V>()\n        where@V : struct;", "delegate void D<@V>()\n        where @V : struct;", DisplayName = "where of a delegate's constraint clause")]
-    public void MemberKeywordInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
+    public void ConstraintClauseKeywordInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
     {
         AssertRuleResult(WrapInClass(member), WrapInClass(spaced));
     }

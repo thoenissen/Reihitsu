@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -13,6 +14,29 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 [TestClass]
 public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
 {
+    #region Properties
+
+    /// <summary>
+    /// The rules for every kind of partial type: the rule that is verified, the rules for the non-private and the
+    /// private types of the kind, the keyword, and the case types of a union
+    /// </summary>
+    private static IEnumerable<object[]> KindsOfPartialTypes => [
+                                                                    ["RH8001", "RH8001", "RH8002", "class", string.Empty],
+                                                                    ["RH8002", "RH8001", "RH8002", "class", string.Empty],
+                                                                    ["RH8003", "RH8003", "RH8004", "struct", string.Empty],
+                                                                    ["RH8004", "RH8003", "RH8004", "struct", string.Empty],
+                                                                    ["RH8005", "RH8005", "RH8006", "interface", string.Empty],
+                                                                    ["RH8006", "RH8005", "RH8006", "interface", string.Empty],
+                                                                    ["RH8007", "RH8007", "RH8008", "record", string.Empty],
+                                                                    ["RH8008", "RH8007", "RH8008", "record", string.Empty],
+                                                                    ["RH8009", "RH8009", "RH8010", "record struct", string.Empty],
+                                                                    ["RH8010", "RH8009", "RH8010", "record struct", string.Empty],
+                                                                    ["RH8035", "RH8035", "RH8036", "union", "(int, string)"],
+                                                                    ["RH8036", "RH8035", "RH8036", "union", "(int, string)"]
+                                                                ];
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -667,18 +691,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     /// <param name="cases">The case types of a union, or an empty text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8001", "RH8001", "RH8002", "class", "")]
-    [DataRow("RH8002", "RH8001", "RH8002", "class", "")]
-    [DataRow("RH8003", "RH8003", "RH8004", "struct", "")]
-    [DataRow("RH8004", "RH8003", "RH8004", "struct", "")]
-    [DataRow("RH8005", "RH8005", "RH8006", "interface", "")]
-    [DataRow("RH8006", "RH8005", "RH8006", "interface", "")]
-    [DataRow("RH8007", "RH8007", "RH8008", "record", "")]
-    [DataRow("RH8008", "RH8007", "RH8008", "record", "")]
-    [DataRow("RH8009", "RH8009", "RH8010", "record struct", "")]
-    [DataRow("RH8010", "RH8009", "RH8010", "record struct", "")]
-    [DataRow("RH8035", "RH8035", "RH8036", "union", "(int, string)")]
-    [DataRow("RH8036", "RH8035", "RH8036", "union", "(int, string)")]
+    [DynamicData(nameof(KindsOfPartialTypes))]
     [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyEveryKindOfTypeInThreePartsIsReportedOnce(string diagnosticId,

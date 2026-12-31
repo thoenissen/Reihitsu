@@ -104,8 +104,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment behind every binary operator refuses the input: arithmetic, shift, relational, equality, bitwise,
-    /// logical, and null-coalescing operators, the <c>is</c> of a type test, and the <c>as</c> of a conversion
+    /// Verifies that a comment behind every arithmetic and shift operator refuses the input
     /// </summary>
     /// <param name="expression">The binary expression</param>
     [TestMethod]
@@ -118,21 +117,44 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("i << /* c */ j", DisplayName = "Left shift")]
     [DataRow("i >> /* c */ j", DisplayName = "Right shift")]
     [DataRow("i >>> /* c */ j", DisplayName = "Unsigned right shift")]
+    public void CommentBehindEveryArithmeticAndShiftOperatorIsUnsupported(string expression)
+    {
+        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod($"        var r = {expression};"), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind every relational and equality operator, the <c>is</c> of a type test, and the <c>as</c>
+    /// of a conversion refuses the input
+    /// </summary>
+    /// <param name="expression">The binary expression</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
     [DataRow("i < /* c */ j", DisplayName = "Less than")]
     [DataRow("i <= /* c */ j", DisplayName = "Less than or equal")]
     [DataRow("i > /* c */ j", DisplayName = "Greater than")]
     [DataRow("i >= /* c */ j", DisplayName = "Greater than or equal")]
     [DataRow("i == /* c */ j", DisplayName = "Equals")]
     [DataRow("i != /* c */ j", DisplayName = "Not equals")]
+    [DataRow("o is /* c */ string", DisplayName = "Type test")]
+    [DataRow("o as /* c */ string", DisplayName = "Conversion")]
+    public void CommentBehindEveryComparisonAndTypeOperatorIsUnsupported(string expression)
+    {
+        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod($"        var r = {expression};"), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind every bitwise, logical, and null-coalescing operator refuses the input
+    /// </summary>
+    /// <param name="expression">The binary expression</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
     [DataRow("i & /* c */ j", DisplayName = "Bitwise and")]
     [DataRow("i | /* c */ j", DisplayName = "Bitwise or")]
     [DataRow("i ^ /* c */ j", DisplayName = "Exclusive or")]
     [DataRow("a && /* c */ b", DisplayName = "Logical and")]
     [DataRow("a || /* c */ b", DisplayName = "Logical or")]
     [DataRow("n ?? /* c */ i", DisplayName = "Null-coalescing")]
-    [DataRow("o is /* c */ string", DisplayName = "Type test")]
-    [DataRow("o as /* c */ string", DisplayName = "Conversion")]
-    public void CommentBehindEveryBinaryOperatorIsUnsupported(string expression)
+    public void CommentBehindEveryBitwiseLogicalAndNullCoalescingOperatorIsUnsupported(string expression)
     {
         AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod($"        var r = {expression};"), "/* c */");
     }
@@ -229,8 +251,8 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a documentation comment behind an operator refuses the input in every documentation mode, in which it is a
-    /// documentation comment or an ordinary comment
+    /// Verifies that a <c>/** */</c> comment behind an operator refuses the input in every documentation mode, in which it is
+    /// a documentation comment or an ordinary comment
     /// </summary>
     /// <param name="statement">The statement that holds the binary expression</param>
     /// <param name="comment">The comment that is reported</param>
@@ -243,15 +265,34 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a &&\n            /** c */\n            b;", "/** c */", DocumentationMode.Parse)]
     [DataRow("        var r = a &&\n            /** c */\n            b;", "/** c */", DocumentationMode.None)]
     [DataRow("        var r = a &&\n            /** c */\n            b;", "/** c */", DocumentationMode.Diagnose)]
+    public void DelimitedDocumentationCommentBehindAnOperatorIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                                   string comment,
+                                                                                                   DocumentationMode documentationMode)
+    {
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod(statement),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind an operator refuses the input in every documentation mode, in which it is a
+    /// documentation comment or an ordinary comment
+    /// </summary>
+    /// <param name="statement">The statement that holds the binary expression</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
     [DataRow("        var r = a &&\n            /// <summary>c</summary>\n            b;", "/// <summary>c</summary>", DocumentationMode.Parse)]
     [DataRow("        var r = a &&\n            /// <summary>c</summary>\n            b;", "/// <summary>c</summary>", DocumentationMode.None)]
     [DataRow("        var r = a &&\n            /// <summary>c</summary>\n            b;", "/// <summary>c</summary>", DocumentationMode.Diagnose)]
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.Parse)]
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.None)]
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.Diagnose)]
-    public void DocumentationCommentBehindAnOperatorIsUnsupportedInEveryDocumentationMode(string statement,
-                                                                                          string comment,
-                                                                                          DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentBehindAnOperatorIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                                    string comment,
+                                                                                                    DocumentationMode documentationMode)
     {
         AssertUnsupportedFor(BinaryOperatorCommentReason,
                              WrapInMethod(statement),
@@ -340,9 +381,8 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that each binary expression is checked with its own operator and right operand: the second operator of a chain, one
-    /// nested in an operand of another, one inside a lambda, an argument, an interpolation hole, a query clause, a collection, a
-    /// switch expression arm, and a branch of a conditional expression
+    /// Verifies that each binary expression is checked with its own operator and right operand when one stands in an operand
+    /// of another: each operator of a chain, and one nested in the left or the right operand
     /// </summary>
     /// <param name="statement">The statement that holds the binary expression</param>
     [TestMethod]
@@ -352,6 +392,19 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = i * (j + /* c */ 1);", DisplayName = "Nested in the right operand")]
     [DataRow("        var r = (i + /* c */ j) * 2;", DisplayName = "Nested in the left operand")]
     [DataRow("        var r = a && o is /* c */ string;", DisplayName = "Type test as the right operand of a logical operator")]
+    public void EveryOperatorOfNestedBinaryExpressionsIsChecked(string statement)
+    {
+        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a binary expression is checked with its own operator and right operand inside a lambda, an argument, an
+    /// interpolation hole, a query clause, a collection, a switch expression arm, a branch of a conditional expression, an
+    /// expression statement, and an assigned value
+    /// </summary>
+    /// <param name="statement">The statement that holds the binary expression</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
     [DataRow("        var r = F(() => i + /* c */ j);", DisplayName = "Inside a lambda")]
     [DataRow("        var r = F(i + /* c */ j);", DisplayName = "Inside an argument")]
     [DataRow("        var r = $\"{i + /* c */ j}\";", DisplayName = "Inside an interpolation hole")]
@@ -361,7 +414,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a ? i + /* c */ j : 0;", DisplayName = "Inside a branch of a conditional expression")]
     [DataRow("        F(i + /* c */ j);", DisplayName = "Inside an expression statement")]
     [DataRow("        i = j + /* c */ 1;", DisplayName = "Inside an assigned value")]
-    public void EveryBinaryExpressionIsCheckedWithItsOwnOperator(string statement)
+    public void BinaryExpressionIsCheckedInEveryEnclosingConstruct(string statement)
     {
         AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod(statement), "/* c */");
     }
@@ -712,9 +765,9 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the formatter never writes the shape: inputs with comments in front of operators, which the line-break phase
-    /// moves to the start of the next line and whose right operand it joins behind them, are formatted, and their output, formatted
-    /// again, is neither refused nor changed
+    /// Verifies that the formatter never writes the shape: inputs with an ordinary comment in front of an operator or a blank
+    /// line behind it, which the line-break phase moves to the start of the next line and whose right operand it joins behind
+    /// it, are formatted, and their output, formatted again, is neither refused nor changed
     /// </summary>
     /// <param name="statement">The statement that holds the binary expression</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
@@ -724,6 +777,21 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        c = a /* c1 */ &&\n            b;", DocumentationMode.Parse, DisplayName = "Block comment in front of an operator that ends its line")]
     [DataRow("        c = a // c2\n            &&\n            b;", DocumentationMode.Parse, DisplayName = "Line comment in front of a lone operator")]
     [DataRow("        c = a &&\n\n            b;", DocumentationMode.Parse, DisplayName = "Blank line in front of the right operand")]
+    public void OutputOfABinaryExpressionWithAMovedOperatorIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: inputs with a documentation comment in front of an operator or
+    /// behind an operand, in every documentation mode, are formatted, and their output, formatted again, is neither refused
+    /// nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the binary expression</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-011")]
     [DataRow("        c = a &&\n            b /** d1 */ && c;", DocumentationMode.Parse, DisplayName = "Delimited documentation comment in front of a later operator")]
     [DataRow("        c = a &&\n            b /** d1 */ && c;", DocumentationMode.None, DisplayName = "Delimited documentation comment in front of a later operator, mode None")]
     [DataRow("        c = a &&\n            b /// d2\n            && c;", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a later operator")]
@@ -734,30 +802,9 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        c = a /** d6 */\n            && b;", DocumentationMode.Parse, DisplayName = "Delimited documentation comment behind the left operand")]
     [DataRow("        c = a\n            /// d7\n            && b;", DocumentationMode.Parse, DisplayName = "Single-line documentation comment above the operator's line")]
     [DataRow("        c = a /** d8 */ &&\n            b;", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of an operator that ends its line, mode Diagnose")]
-    public void OutputOfAFormattedBinaryExpressionIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    public void OutputOfABinaryExpressionWithADocumentationCommentIsNotUnsupported(string statement, DocumentationMode documentationMode)
     {
-        var input = WrapInMethod(statement);
-        var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
-                                                                                      parseOptions,
-                                                                                      cancellationToken: TestContext.CancellationToken),
-                                                           cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
-
-            var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
-                                                                                       parseOptions,
-                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                            cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
-            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
-        }
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -849,6 +896,35 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == name);
+    }
+
+    /// <summary>
+    /// Formats the input, then formats its output again, under LF and CRLF line endings, and verifies that neither pass
+    /// refuses its input and that the second pass changes nothing
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="parseOptions">The parse options</param>
+    private void AssertFormattedOutputIsNotRefused(string input, CSharpParseOptions parseOptions)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
+
+            var output = first.Output.ToString();
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
+            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
+        }
     }
 
     #endregion // Methods

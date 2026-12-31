@@ -139,8 +139,8 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a token of a method body behind the closing <c>*/</c> refuses the input, whatever the token is and whatever
-    /// construct it belongs to
+    /// Verifies that a statement, a keyword or a brace inside one, or a part of a <c>for</c> header behind the closing
+    /// <c>*/</c> refuses the input, whatever the token is
     /// </summary>
     /// <param name="statement">The statement</param>
     /// <param name="comment">The comment that is reported</param>
@@ -153,12 +153,40 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     [DataRow("if (a > 0) { } /* a\n   b */ else { }", "/* a\n   b */", DisplayName = "Else keyword")]
     [DataRow("try { } /* a\n   b */ finally { }", "/* a\n   b */", DisplayName = "Finally keyword")]
     [DataRow("if (a > 0)\n        /* a\n   b */ {\n        }", "/* a\n   b */", DisplayName = "Opening brace of a block")]
+    [DataRow("L: /* a\n   b */ ;", "/* a\n   b */", DisplayName = "Empty statement of a label")]
+    [DataRow("for (a = 0; a < 1; a++, /* a\n   b */ b++) { }", "/* a\n   b */", DisplayName = "Incrementor of a for header")]
+    [DataRow("{ M(2); /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of a block")]
+    public void EveryTokenOfAStatementsStructureBehindTheCommentIsUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a token of a switch statement behind the closing <c>*/</c> refuses the input, whatever the token is: a
+    /// section, a label, the first statement or the block of a section, and the closing brace
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("switch (a) { case 1: return; /* a\n   b */ case 2: return; }", "/* a\n   b */", DisplayName = "Switch section")]
     [DataRow("switch (a) { case 1: /* a\n   b */ case 2: return; }", "/* a\n   b */", DisplayName = "Switch label")]
     [DataRow("switch (a) { case 1: /* a\n   b */ M(1); return; }", "/* a\n   b */", DisplayName = "First statement of a switch section")]
     [DataRow("switch (a) { case 1: /* a\n   b */ { return; } }", "/* a\n   b */", DisplayName = "Block of a switch section")]
     [DataRow("switch (a) { case 1: return; /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of a switch statement")]
-    [DataRow("L: /* a\n   b */ ;", "/* a\n   b */", DisplayName = "Empty statement of a label")]
+    public void EveryTokenOfASwitchStatementBehindTheCommentIsUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a token of an argument list, an operator chain, a method chain, or a tuple expression behind the closing
+    /// <c>*/</c> refuses the input, whatever the token is
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("N(1, /* a\n   b */ 2);", "/* a\n   b */", DisplayName = "Argument behind a comma")]
     [DataRow("M( /* a\n   b */ 1);", "/* a\n   b */", DisplayName = "Argument behind an opening parenthesis")]
     [DataRow("M(1 /* a\n   b */ );", "/* a\n   b */", DisplayName = "Closing parenthesis of an argument list")]
@@ -166,25 +194,49 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     [DataRow("d.B()\n            .C()\n            /* a\n   b */ .D();", "/* a\n   b */", DisplayName = "Dot of a chain link")]
     [DataRow("d.B() /* a\n   b */ .D();", "/* a\n   b */", DisplayName = "Dot of a chain link behind code")]
     [DataRow("x = (/* a\n   b */ 1, 2);", "/* a\n   b */", DisplayName = "Element of a tuple expression")]
+    public void EveryTokenOfAnOperandListOrAChainBehindTheCommentIsUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a token of an array or object creation behind the closing <c>*/</c> refuses the input, whatever the
+    /// token is: a size or a closing bracket, an element, a member, a closing brace, and a type argument
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("x = new int[ /* a\n   b */ a];", "/* a\n   b */", DisplayName = "Size of an array")]
     [DataRow("x = new int[ /* a\n   b */ ] { 1 };", "/* a\n   b */", DisplayName = "Closing bracket behind an omitted size")]
     [DataRow("x = new[] { 1, /* a\n   b */ 2 };", "/* a\n   b */", DisplayName = "Element of an array initializer")]
     [DataRow("x = new[] { 1 /* a\n   b */ };", "/* a\n   b */", DisplayName = "Closing brace of an array initializer")]
     [DataRow("x = new C { P = 1, /* a\n   b */ Q = 2 };", "/* a\n   b */", DisplayName = "Member of an object initializer")]
     [DataRow("x = new System.Collections.Generic.List< /* a\n   b */ int>();", "/* a\n   b */", DisplayName = "Type argument")]
-    [DataRow("for (a = 0; a < 1; a++, /* a\n   b */ b++) { }", "/* a\n   b */", DisplayName = "Incrementor of a for header")]
-    [DataRow("x = d is { P: 1, /* a\n   b */ Q: 2 };", "/* a\n   b */", DisplayName = "Subpattern")]
-    [DataRow("x = d is [1 /* a\n   b */ ];", "/* a\n   b */", DisplayName = "Closing bracket of a list pattern")]
-    [DataRow("x = d switch { 1 => 2, /* a\n   b */ _ => 3 };", "/* a\n   b */", DisplayName = "Arm of a switch expression")]
-    [DataRow("{ M(2); /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of a block")]
-    public void EveryTokenOfAStatementBehindTheCommentIsUnsupported(string statement, string comment)
+    public void EveryTokenOfACreationExpressionBehindTheCommentIsUnsupported(string statement, string comment)
     {
         AssertUnsupportedFor(CommentClosingLineCodeReason, WrapInMethod(statement), comment);
     }
 
     /// <summary>
-    /// Verifies that a token of a declaration behind the closing <c>*/</c> refuses the input, whatever the token is and whatever
-    /// construct it belongs to
+    /// Verifies that a token of a pattern or a switch expression behind the closing <c>*/</c> refuses the input, whatever the
+    /// token is: a subpattern, the closing bracket of a list pattern, and an arm
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
+    [DataRow("x = d is { P: 1, /* a\n   b */ Q: 2 };", "/* a\n   b */", DisplayName = "Subpattern")]
+    [DataRow("x = d is [1 /* a\n   b */ ];", "/* a\n   b */", DisplayName = "Closing bracket of a list pattern")]
+    [DataRow("x = d switch { 1 => 2, /* a\n   b */ _ => 3 };", "/* a\n   b */", DisplayName = "Arm of a switch expression")]
+    public void EveryTokenOfAPatternOrASwitchExpressionBehindTheCommentIsUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a member, an enum member, a brace of a type or an enum, an attribute, or the code behind an attribute
+    /// list behind the closing <c>*/</c> refuses the input, whatever the token is
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="comment">The comment that is reported</param>
@@ -194,12 +246,41 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     [DataRow("class C\n{ /* a\n   b */ int _b;\n}", "/* a\n   b */", DisplayName = "Member behind the opening brace")]
     [DataRow("class C\n{\n    int _b; /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of a type")]
     [DataRow("class C\n/* a\n   b */ {\n}", "/* a\n   b */", DisplayName = "Opening brace of a type")]
+    [DataRow("enum E\n{\n    A, /* a\n   b */ B\n}", "/* a\n   b */", DisplayName = "Enum member")]
+    [DataRow("enum E\n{\n    A /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of an enum")]
+    [DataRow("class C\n{\n    [System.Obsolete] /* a\n   b */ class D;\n}", "/* a\n   b */", DisplayName = "Member behind its attribute list")]
+    [DataRow("class C\n{\n    [/* a\n   b */ System.Obsolete]\n    class D;\n}", "/* a\n   b */", DisplayName = "Attribute")]
+    public void EveryTokenOfATypeOrAnAttributeListBehindTheCommentIsUnsupported(string input, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, input, comment);
+    }
+
+    /// <summary>
+    /// Verifies that the first token of the file, a using directive, a namespace, or a type behind the using block behind the
+    /// closing <c>*/</c> refuses the input, whatever the token is
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("/* a\n   b */ class C\n{\n}", "/* a\n   b */", DisplayName = "Class keyword at the start of the file")]
     [DataRow("using System; /* a\n   b */ using System.Text;\n\nclass C;", "/* a\n   b */", DisplayName = "Using directive")]
     [DataRow("using System; /* a\n   b */ class C;", "/* a\n   b */", DisplayName = "Type behind the using block")]
     [DataRow("using System; /* a\n   b */ namespace N;", "/* a\n   b */", DisplayName = "Namespace")]
-    [DataRow("enum E\n{\n    A, /* a\n   b */ B\n}", "/* a\n   b */", DisplayName = "Enum member")]
-    [DataRow("enum E\n{\n    A /* a\n   b */ }", "/* a\n   b */", DisplayName = "Closing brace of an enum")]
+    public void EveryTopLevelDeclarationBehindTheCommentIsUnsupported(string input, string comment)
+    {
+        AssertUnsupportedFor(CommentClosingLineCodeReason, input, comment);
+    }
+
+    /// <summary>
+    /// Verifies that a token of a method, a constructor, or a property behind the closing <c>*/</c> refuses the input,
+    /// whatever the token is: the opening brace, a parameter, a constraint clause and its parts, a constructor initializer,
+    /// an accessor, and the closing brace of an accessor list
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("class C\n{\n    void M()\n    /* a\n   b */ {\n    }\n}", "/* a\n   b */", DisplayName = "Opening brace of a method")]
     [DataRow("class C\n{\n    void M(int a, /* a\n   b */ int b)\n    {\n    }\n}", "/* a\n   b */", DisplayName = "Parameter")]
     [DataRow("class C\n{\n    void M<T>()\n        where T : class, /* a\n   b */ new()\n    {\n    }\n}", "/* a\n   b */", DisplayName = "Constraint")]
@@ -208,16 +289,13 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     [DataRow("class C\n{\n    C() : /* a\n   b */ this(1)\n    {\n    }\n\n    C(int a)\n    {\n    }\n}", "/* a\n   b */", DisplayName = "Keyword of a constructor initializer")]
     [DataRow("class C\n{\n    int _f;\n\n    int P\n    {\n        get { return _f; } /* a\n   b */ set { _f = value; }\n    }\n}", "/* a\n   b */", DisplayName = "Accessor")]
     [DataRow("class C\n{\n    int _f;\n\n    int P\n    {\n        get { return _f; } /* a\n   b */ }\n}", "/* a\n   b */", DisplayName = "Closing brace of an accessor list")]
-    [DataRow("class C\n{\n    [System.Obsolete] /* a\n   b */ class D;\n}", "/* a\n   b */", DisplayName = "Member behind its attribute list")]
-    [DataRow("class C\n{\n    [/* a\n   b */ System.Obsolete]\n    class D;\n}", "/* a\n   b */", DisplayName = "Attribute")]
-    public void EveryTokenOfADeclarationBehindTheCommentIsUnsupported(string input, string comment)
+    public void EveryTokenOfAMemberBehindTheCommentIsUnsupported(string input, string comment)
     {
         AssertUnsupportedFor(CommentClosingLineCodeReason, input, comment);
     }
 
     /// <summary>
-    /// Verifies that a comment with a line break behind it does not refuse the input, also where another comment follows on its
-    /// closing line and no code stands behind the last one
+    /// Verifies that a comment with a line break behind it does not refuse the input, whatever the code below it is
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -230,11 +308,23 @@ public class UnsupportedCommentClosingLineCodeTests : FormatterTestsBase
     [DataRow("d.B()\n            .C() /* a\n   b */\n            .D();", DisplayName = "Chain link")]
     [DataRow("x = new int[ /* a\n   b */\n            ] { 1 };", DisplayName = "Closing bracket behind an omitted size")]
     [DataRow("x = new[] { 1 /* a\n   b */\n            };", DisplayName = "Closing brace of an initializer")]
+    public void CodeBelowTheClosingLineIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a comment does not refuse the input when another comment follows on its closing line and no code stands
+    /// behind the last one
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-026")]
     [DataRow("M(1); /* a\n   b */ // c", DisplayName = "Line comment behind the comment")]
     [DataRow("M(1); /* a\n   b */ /* c */", DisplayName = "Comment on one line behind the comment")]
     [DataRow("M(1); /* a\n   b */ /* c\n   d */", DisplayName = "Second comment over several lines behind the comment")]
     [DataRow("M(1); /* a\n   b */ /// c", DisplayName = "Triple-slash comment behind the comment")]
-    public void CodeBelowTheClosingLineIsSupported(string statement)
+    public void CommentOnTheClosingLineIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }

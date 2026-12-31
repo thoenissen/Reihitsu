@@ -450,23 +450,47 @@ public class DocumentationCommentUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that an element is an inline element exactly when its name has no prefix and is exactly one of the
-    /// listed names, casing included
+    /// Verifies that an element that formats text is an inline element by its name
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("b", true)]
+    [DataRow("c", true)]
+    [DataRow("em", true)]
+    [DataRow("i", true)]
+    [DataRow("strong", true)]
+    [DataRow("tt", true)]
+    [DataRow("u", true)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementReturnsTrueForTextFormattingNames(string name, bool expected)
+    {
+        AssertIsInlineElement(name, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element that links or refers to something is an inline element by its name
     /// </summary>
     /// <param name="name">Name of the element</param>
     /// <param name="expected">Whether the element is an inline element</param>
     [TestMethod]
     [DataRow("a", true)]
-    [DataRow("b", true)]
-    [DataRow("c", true)]
-    [DataRow("em", true)]
-    [DataRow("i", true)]
     [DataRow("paramref", true)]
     [DataRow("see", true)]
-    [DataRow("strong", true)]
-    [DataRow("tt", true)]
     [DataRow("typeparamref", true)]
-    [DataRow("u", true)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementReturnsTrueForReferenceNames(string name, bool expected)
+    {
+        AssertIsInlineElement(name, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element is no inline element when its name has a prefix or is not exactly one of the listed names,
+    /// casing included
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
     [DataRow("B", false)]
     [DataRow("ParamRef", false)]
     [DataRow("seealso", false)]
@@ -476,16 +500,9 @@ public class DocumentationCommentUtilitiesTests
     [DataRow("bold", false)]
     [DataRow("x:b", false)]
     [Requirement("FMT-DOC-017")]
-    public void IsInlineElementDecidesByTheName(string name, bool expected)
+    public void IsInlineElementReturnsFalseForOtherNames(string name, bool expected)
     {
-        // Arrange
-        var element = ParseElement($"/// <{name}>Text</{name}>\n");
-
-        // Act
-        var result = DocumentationCommentUtilities.IsInlineElement(element);
-
-        // Assert
-        Assert.AreEqual(expected, result);
+        AssertIsInlineElement(name, expected);
     }
 
     /// <summary>
@@ -729,6 +746,23 @@ public class DocumentationCommentUtilitiesTests
     public void GetContentSpanRejectsNullElement()
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.GetContentSpan(null));
+    }
+
+    /// <summary>
+    /// Asserts whether an element of the given name is an inline element
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    private void AssertIsInlineElement(string name, bool expected)
+    {
+        // Arrange
+        var element = ParseElement($"/// <{name}>Text</{name}>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInlineElement(element);
+
+        // Assert
+        Assert.AreEqual(expected, result);
     }
 
     /// <summary>

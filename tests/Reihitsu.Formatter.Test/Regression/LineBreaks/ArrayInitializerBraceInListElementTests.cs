@@ -97,8 +97,8 @@ public class ArrayInitializerBraceInListElementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the brace joins the line in front of it in one pass, also when a line break inside the initializer is one
-    /// a join removes, and that the list around it is judged on the joined line
+    /// Verifies that the brace joins the line in front of it in one pass when a line break inside the initializer is one a join removes, and
+    /// that the list around it is judged on the joined line
     /// </summary>
     /// <param name="input">Statement</param>
     /// <param name="expected">Statement after formatting</param>
@@ -113,19 +113,47 @@ public class ArrayInitializerBraceInListElementTests : FormatterTestsBase
     [DataRow("Use(new object[]\n            { Get(\n                a) });", "Use(new object[] { Get(a) });")]
     [DataRow("Use(new object[]\n            { (long)\n                a });", "Use(new object[] { (long)a });")]
     [DataRow("Use(new object[]\n            { Get(a\n                ) });", "Use(new object[] { Get(a) });")]
+    public void BraceOfAnInitializerWithALineBreakThatIsJoinedIsJoinedInOnePass(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an initializer on one line joins the line in front of it in one pass behind every form of array creation,
+    /// across a blank line as well
+    /// </summary>
+    /// <param name="input">Statement</param>
+    /// <param name="expected">Statement after formatting</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    [Requirement("FMT-BREAK-063")]
     [DataRow("Use(new int[0]\n            { });", "Use(new int[0] { });")]
     [DataRow("Use(new int\n            []\n            { 1 });", "Use(new int[] { 1 });")]
+    [DataRow("Use(new[]\n\n            { 1 });", "Use(new[] { 1 });")]
+    [DataRow("Use(stackalloc int[]\n            { 1 });", "Use(stackalloc int[] { 1 });")]
+    [DataRow("Use(stackalloc[]\n            { 1 });", "Use(stackalloc [] { 1 });")]
+    public void BraceOfAnInitializerOnOneLineIsJoinedBehindEveryArrayCreation(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an initializer on one line joins the line in front of it in one pass wherever the array creation stands in
+    /// the list element
+    /// </summary>
+    /// <param name="input">Statement</param>
+    /// <param name="expected">Statement after formatting</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    [Requirement("FMT-BREAK-063")]
     [DataRow("Use(items ?? new[]\n            { 1 });", "Use(items ?? new[] { 1 });")]
     [DataRow("Use(f ? new[]\n            { 1 } : new[]\n            { 2 });", "Use(f ? new[] { 1 } : new[] { 2 });")]
     [DataRow("Use(new[]\n            { 1 }.Length);", "Use(new[] { 1 }.Length);")]
     [DataRow("Use(1, new[]\n            { 1 }, 2);", "Use(1, new[] { 1 }, 2);")]
-    [DataRow("Use(new[]\n\n            { 1 });", "Use(new[] { 1 });")]
     [DataRow("Use(x => new[]\n            { 1 });", "Use(x => new[] { 1 });")]
-    [DataRow("Use(stackalloc int[]\n            { 1 });", "Use(stackalloc int[] { 1 });")]
-    [DataRow("Use(stackalloc[]\n            { 1 });", "Use(stackalloc [] { 1 });")]
     [DataRow("(object, int) t = (new[]\n            { 1 }, 2);", "(object, int) t = (new[] { 1 }, 2);")]
     [DataRow("Use(Get(new[]\n            { 1 }), new[]\n            { 2 });", "Use(Get(new[] { 1 }), new[] { 2 });")]
-    public void BraceOfAnInitializerOnOneLineIsJoinedInOnePass(string input, string expected)
+    public void BraceOfAnInitializerOnOneLineIsJoinedWhereverTheArrayStandsInTheElement(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected));
     }

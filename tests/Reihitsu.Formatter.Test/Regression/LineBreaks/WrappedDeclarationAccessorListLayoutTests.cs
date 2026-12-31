@@ -166,9 +166,9 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a declaration whose head a comment, a directive, or disabled text between its type and its name, or between
-    /// an indexer's <c>this</c> and its <c>[</c>, would keep over several lines is refused instead of having its accessor list
-    /// laid out, wherever the list was written and whatever follows it
+    /// Verifies that a declaration whose head a comment between its type and its name, or between an indexer's <c>this</c> and its <c>[</c>,
+    /// would keep over several lines is refused instead of having its accessor list laid out, wherever the list was written and whatever
+    /// follows it
     /// </summary>
     /// <param name="reason">The reason that is given</param>
     /// <param name="input">The source text</param>
@@ -179,15 +179,29 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        Q\n    {\n        get;\n        set;\n    } = 5;\n}", "// c", DisplayName = "Expanded list with an initializer behind an end-of-line comment")]
     [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int /** d */\n        D\n    {\n        get;\n        set;\n    }\n}", "/** d */", DisplayName = "Expanded list behind a delimited documentation comment")]
     [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int /* a\n    b */ P { get; set; }\n}", "/* a\n    b */", DisplayName = "List behind a delimited comment spanning lines")]
-    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if X\n        S { get; init; }\n#else\n        S\n    {\n        get;\n        init;\n    }\n#endif\n}", "#if X", DisplayName = "Active name between conditional directives")]
-    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if false\n        dead\n#endif\n        F\n    {\n        get;\n        set;\n    }\n}", "#if false", DisplayName = "Expanded list behind disabled text")]
-    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#pragma warning disable CS0168\n        G { get; set; }\n#pragma warning restore CS0168\n}", "#pragma warning disable CS0168", DisplayName = "List behind a pragma directive")]
     [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        X { get; set; } = 1 +\n                          2;\n}", "// c", DisplayName = "List behind an end-of-line comment with a wrapped binary initializer")]
     [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        Q { get; set; } // t\n        = 5;\n}", "// c", DisplayName = "List followed by a comment and an initializer on the next line")]
     [DataRow(DeclarationTypeNameCommentReason, "partial class K\n{\n    public partial int // c\n        P { get; set; }\n}\n\npartial class K\n{\n    public partial int P\n    {\n        get => 1;\n        set\n        {\n        }\n    }\n}", "// c", DisplayName = "List of a partial property behind an end-of-line comment")]
     [DataRow(DeclarationTypeNameCommentReason, "record R\n{\n    public int // c\n        P\n    {\n        get;\n        init;\n    }\n}", "// c", DisplayName = "Init-only list of a record property behind an end-of-line comment")]
     [DataRow(IndexerBracketCommentReason, "interface I\n{\n    int this /* c */\n        [byte a] { get; }\n}", "/* c */", DisplayName = "List of an indexer behind a comment in front of the opening bracket")]
-    public void DeclarationKeptOverSeveralLinesByTriviaInAGapOfItsHeadIsUnsupported(string reason, string input, string reported)
+    public void DeclarationKeptOverSeveralLinesByACommentInAGapOfItsHeadIsUnsupported(string reason, string input, string reported)
+    {
+        AssertUnsupportedFor(reason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration whose head a directive or disabled text between its type and its name would keep over several lines is
+    /// refused instead of having its accessor list laid out, wherever the list was written
+    /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if X\n        S { get; init; }\n#else\n        S\n    {\n        get;\n        init;\n    }\n#endif\n}", "#if X", DisplayName = "Active name between conditional directives")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if false\n        dead\n#endif\n        F\n    {\n        get;\n        set;\n    }\n}", "#if false", DisplayName = "Expanded list behind disabled text")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#pragma warning disable CS0168\n        G { get; set; }\n#pragma warning restore CS0168\n}", "#pragma warning disable CS0168", DisplayName = "List behind a pragma directive")]
+    public void DeclarationKeptOverSeveralLinesByADirectiveInAGapOfItsHeadIsUnsupported(string reason, string input, string reported)
     {
         AssertUnsupportedFor(reason, input, reported);
     }

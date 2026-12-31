@@ -22,10 +22,8 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     #region Tests
 
     /// <summary>
-    /// Verifies that the fix of a field type that ends its line keeps the lines between the type and the field name as
-    /// written, with the document's line ending: a directive and a comment line keep their column, a comment that starts
-    /// on a later line than the type does not withhold the fix, a whitespace-only line keeps its whitespace, and the
-    /// misindented name keeps its whitespace
+    /// Verifies that the fix of a field type that ends its line keeps the whitespace of the misindented field name and
+    /// of a whitespace-only line in front of it, with the document's line ending
     /// </summary>
     /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -33,10 +31,45 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [TestMethod]
     [DataRow("", "\n", DisplayName = "Name on the next line, LF")]
     [DataRow("", "\r\n", DisplayName = "Name on the next line, CRLF")]
+    [DataRow("        \n", "\n", DisplayName = "Whitespace-only line, LF")]
+    [DataRow("        \n", "\r\n", DisplayName = "Whitespace-only line, CRLF")]
+    [Requirement("RH3103-005")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheWhitespaceBehindAFieldTypeThatEndsItsLineAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindAFieldType(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a field type that ends its line keeps the column of a directive between the type and
+    /// the field name, with the document's line ending
+    /// </summary>
+    /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("    #pragma warning disable CS0169\n", "\n", DisplayName = "Indented #pragma, LF")]
     [DataRow("    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
     [DataRow("    #if false\n    disabled text\n    #endif\n", "\n", DisplayName = "Indented #if false with disabled text, LF")]
     [DataRow("    #if false\n    disabled text\n    #endif\n", "\r\n", DisplayName = "Indented #if false with disabled text, CRLF")]
+    [Requirement("RH3103-005")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheDirectivesBehindAFieldTypeThatEndsItsLineAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindAFieldType(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a field type that ends its line keeps the column of a comment line between the type and
+    /// the field name, with the document's line ending: a comment that starts on a later line than the type does not
+    /// withhold the fix
+    /// </summary>
+    /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("          // off depth\n", "\n", DisplayName = "Off-depth comment line, LF")]
     [DataRow("          // off depth\n", "\r\n", DisplayName = "Off-depth comment line, CRLF")]
     [DataRow("      /* off depth */\n", "\n", DisplayName = "Off-depth block comment line, LF")]
@@ -45,37 +78,12 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [DataRow("      /** off depth */\n", "\r\n", DisplayName = "Off-depth documentation comment line, CRLF")]
     [DataRow("      /// off depth\n", "\n", DisplayName = "Off-depth single-line documentation comment line, LF")]
     [DataRow("      /// off depth\n", "\r\n", DisplayName = "Off-depth single-line documentation comment line, CRLF")]
-    [DataRow("        \n", "\n", DisplayName = "Whitespace-only line, LF")]
-    [DataRow("        \n", "\r\n", DisplayName = "Whitespace-only line, CRLF")]
     [Requirement("RH3103-005")]
     [Requirement("SHARED-FIX-006")]
     [Requirement("SHARED-FIX-008")]
-    public async Task FixKeepsTheLinesBehindAFieldTypeThatEndsItsLineAsWritten(string linesBehind, string endOfLine)
+    public async Task FixKeepsTheCommentLinesBehindAFieldTypeThatEndsItsLineAsWritten(string linesBehind, string endOfLine)
     {
-        var testData = $$"""
-                         using System;
-
-                         class C
-                         {
-                             private {|RH3103:Nullable<int>|}
-                         {{linesBehind}}              _n;
-
-                             int? Read() => _n;
-                         }
-                         """;
-        var fixedData = $$"""
-                          using System;
-
-                          class C
-                          {
-                              private int?
-                          {{linesBehind}}              _n;
-
-                              int? Read() => _n;
-                          }
-                          """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyFixKeepsTheLinesBehindAFieldType(linesBehind, endOfLine);
     }
 
     /// <summary>
@@ -564,8 +572,8 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that a comment behind the reported type withholds the fix for each kind of comment and each place of the
-    /// name, one field at a time, with the document's line ending
+    /// Verifies that an ordinary comment behind the reported type withholds the fix for each kind of comment and each
+    /// place of the name, with the document's line ending
     /// </summary>
     /// <param name="behindType">Text behind the type, up to the name</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -579,6 +587,20 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [DataRow(" /* c */\n        ", "\r\n", DisplayName = "Block comment, name on the next line, CRLF")]
     [DataRow(" // c\n        ", "\n", DisplayName = "Single-line comment, name on the next line, LF")]
     [DataRow(" // c\n        ", "\r\n", DisplayName = "Single-line comment, name on the next line, CRLF")]
+    [Requirement("RH3103-005")]
+    public async Task OrdinaryCommentBehindTheTypeIsReportedWithoutACodeFix(string behindType, string endOfLine)
+    {
+        await VerifyNoCodeFixIsOfferedForAFieldType(behindType, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the reported type withholds the fix for each kind of comment and
+    /// each place of the name, with the document's line ending
+    /// </summary>
+    /// <param name="behindType">Text behind the type, up to the name</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow(" /** c */ ", "\n", DisplayName = "Documentation block comment, name on the same line, LF")]
     [DataRow(" /** c */ ", "\r\n", DisplayName = "Documentation block comment, name on the same line, CRLF")]
     [DataRow("/** c */", "\n", DisplayName = "Touching documentation block comment, name on the same line, LF")]
@@ -590,20 +612,9 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [DataRow(" /** c */\n    #pragma warning disable CS0169\n          // off depth\n        ", "\n", DisplayName = "Documentation block comment, then a directive and a comment line in front of the name, LF")]
     [DataRow(" /** c */\n    #pragma warning disable CS0169\n          // off depth\n        ", "\r\n", DisplayName = "Documentation block comment, then a directive and a comment line in front of the name, CRLF")]
     [Requirement("RH3103-005")]
-    public async Task EachCommentBehindTheTypeIsReportedWithoutACodeFix(string behindType, string endOfLine)
+    public async Task DocumentationCommentBehindTheTypeIsReportedWithoutACodeFix(string behindType, string endOfLine)
     {
-        var testData = $$"""
-                         using System;
-
-                         class C
-                         {
-                             private {|RH3103:Nullable<int>|}{{behindType}}_n;
-
-                             int? Read() => _n;
-                         }
-                         """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+        await VerifyNoCodeFixIsOfferedForAFieldType(behindType, endOfLine);
     }
 
     /// <summary>
@@ -866,6 +877,67 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the fix of a field type that ends its line keeps the lines between the type and the field name as
+    /// written, with the document's line ending
+    /// </summary>
+    /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixKeepsTheLinesBehindAFieldType(string linesBehind, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}
+                         {{linesBehind}}              _n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+        var fixedData = $$"""
+                          using System;
+
+                          class C
+                          {
+                              private int?
+                          {{linesBehind}}              _n;
+
+                              int? Read() => _n;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a field type is reported and no fix is offered, with the document's line ending
+    /// </summary>
+    /// <param name="behindType">Text behind the type, up to the name</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixIsOfferedForAFieldType(string behindType, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}{{behindType}}_n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

@@ -366,8 +366,8 @@ public class BlankLineSpacingPolicyTests
     }
 
     /// <summary>
-    /// Verifies which pairs of neighbouring statements a statement rule separates, read from the syntax alone: by the kind
-    /// of the second statement, or by the closing brace that ends the first, and not by whether they share a line
+    /// Verifies which pairs of neighbouring statements a statement rule separates by the kinds of the two statements, read
+    /// from the syntax alone, and not by whether they share a line
     /// </summary>
     /// <param name="body">The method body, whose last two statements are inspected</param>
     /// <param name="expected">The expected result</param>
@@ -379,19 +379,28 @@ public class BlankLineSpacingPolicyTests
     [DataRow("a++; ;", false)]
     [DataRow("; a++;", false)]
     [DataRow("a++; a--;", false)]
-    [DataRow("if (a > 0) { } a++;", true)]
-    [DataRow("if (a > 0) { } ;", true)]
-    [DataRow("if (a > 0) { }\n\na++;", true)]
     [DataRow("int b = a; Foo(b);", true)]
     [DataRow("a++; /* x\n */ return a;", true)]
     [DataRow("a++; /* x\n */ a--;", false)]
-    public void RequiresBlankLineBetweenStatementsReadsTheStatementRulesFromTheSyntax(string body, bool expected)
+    public void RequiresBlankLineBetweenStatementsReadsTheStatementKindsFromTheSyntax(string body, bool expected)
     {
-        var statements = GetMethodStatements(body);
+        AssertRequiresBlankLineBetweenLastTwoStatements(body, expected);
+    }
 
-        Assert.AreEqual(expected,
-                        BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2],
-                                                                                  statements[statements.Count - 1]));
+    /// <summary>
+    /// Verifies that a statement rule separates a statement from one in front of it that ends with a closing brace, read from
+    /// the syntax alone, and not by whether they share a line
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("if (a > 0) { } a++;", true)]
+    [DataRow("if (a > 0) { } ;", true)]
+    [DataRow("if (a > 0) { }\n\na++;", true)]
+    public void RequiresBlankLineBetweenStatementsReadsTheClosingBraceFromTheSyntax(string body, bool expected)
+    {
+        AssertRequiresBlankLineBetweenLastTwoStatements(body, expected);
     }
 
     /// <summary>
@@ -437,8 +446,7 @@ public class BlankLineSpacingPolicyTests
 
     /// <summary>
     /// Verifies that a deconstruction whose left side holds a declaration expression, directly or inside a nested tuple, is a
-    /// local declaration behind an expression statement, and that a deconstructing assignment or an expression statement that
-    /// declares a variable anywhere else is not
+    /// local declaration behind an expression statement
     /// </summary>
     /// <param name="statement">The statement behind <c>a++;</c></param>
     /// <param name="expected">The expected result</param>
@@ -454,6 +462,19 @@ public class BlankLineSpacingPolicyTests
     [DataRow("(f, var (i, j)) = n;", true)]
     [DataRow("var (k, (l, m)) = n;", true)]
     [DataRow("var (b, c) = (d, e) = t;", true)]
+    public void RequiresBlankLineBetweenStatementsSeparatesDeconstructionDeclarationFromExpressionStatementInFront(string statement, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"a++; {statement}"));
+    }
+
+    /// <summary>
+    /// Verifies that a deconstructing assignment or an expression statement that declares a variable anywhere else than on the
+    /// left side of a deconstruction is no local declaration behind an expression statement
+    /// </summary>
+    /// <param name="statement">The statement behind <c>a++;</c></param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
     [DataRow("(a, f) = t;", false)]
     [DataRow("(_, _) = t;", false)]
     [DataRow("(a, (f, _)) = n;", false)]
@@ -463,14 +484,15 @@ public class BlankLineSpacingPolicyTests
     [DataRow("a = N(out var z);", false)]
     [DataRow("int.TryParse(s, out var p);", false)]
     [DataRow("_ = o is int q;", false)]
-    public void RequiresBlankLineBetweenStatementsSeparatesDeconstructionDeclarationFromExpressionStatementInFront(string statement, bool expected)
+    public void RequiresBlankLineBetweenStatementsKeepsStatementWithoutDeconstructionDeclarationBehindExpressionStatement(string statement,
+                                                                                                                          bool expected)
     {
         Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"a++; {statement}"));
     }
 
     /// <summary>
     /// Verifies that an expression statement that is not an assignment is separated from a deconstruction declaration in front
-    /// of it, and not from a deconstructing assignment or another expression statement that declares a variable elsewhere
+    /// of it
     /// </summary>
     /// <param name="previous">The statement in front of <c>M(a);</c></param>
     /// <param name="expected">The expected result</param>
@@ -486,6 +508,19 @@ public class BlankLineSpacingPolicyTests
     [DataRow("(f, var (i, j)) = n;", true)]
     [DataRow("var (k, (l, m)) = n;", true)]
     [DataRow("var (b, c) = (d, e) = t;", true)]
+    public void RequiresBlankLineBetweenStatementsSeparatesExpressionStatementFromDeconstructionDeclarationInFront(string previous, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"{previous} M(a);"));
+    }
+
+    /// <summary>
+    /// Verifies that an expression statement that is not an assignment is not separated from a deconstructing assignment or
+    /// another expression statement that declares a variable elsewhere in front of it
+    /// </summary>
+    /// <param name="previous">The statement in front of <c>M(a);</c></param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
     [DataRow("(a, f) = t;", false)]
     [DataRow("(_, _) = t;", false)]
     [DataRow("(a, (f, _)) = n;", false)]
@@ -494,15 +529,14 @@ public class BlankLineSpacingPolicyTests
     [DataRow("a = N(out var z);", false)]
     [DataRow("int.TryParse(s, out var p);", false)]
     [DataRow("_ = o is int q;", false)]
-    public void RequiresBlankLineBetweenStatementsSeparatesExpressionStatementFromDeconstructionDeclarationInFront(string previous, bool expected)
+    public void RequiresBlankLineBetweenStatementsKeepsExpressionStatementBehindStatementWithoutDeconstructionDeclaration(string previous,
+                                                                                                                          bool expected)
     {
         Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"{previous} M(a);"));
     }
 
     /// <summary>
-    /// Verifies that a run of local declarations stays together whichever syntax declares its variables, that an assignment
-    /// behind a deconstruction declaration is exempt as behind a local declaration statement, and that a local declaration
-    /// behind a deconstructing assignment without a declaration is separated
+    /// Verifies that a run of local declarations stays together whichever syntax declares its variables
     /// </summary>
     /// <param name="body">The method body, whose last two statements are inspected</param>
     /// <param name="expected">The expected result</param>
@@ -516,15 +550,41 @@ public class BlankLineSpacingPolicyTests
     [DataRow("const int b = 1; var (c, d) = t;", false)]
     [DataRow("using var r = s; var (c, d) = t;", false)]
     [DataRow("var (b, c) = t; using var r = s;", false)]
+    public void RequiresBlankLineBetweenStatementsKeepsARunOfLocalAndDeconstructionDeclarationsTogether(string body, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements(body));
+    }
+
+    /// <summary>
+    /// Verifies that an assignment behind a deconstruction declaration is exempt as behind a local declaration statement, and
+    /// that another expression statement there is separated
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
     [DataRow("var (b, c) = t; a = b;", false)]
     [DataRow("var (b, c) = t; a += b;", false)]
     [DataRow("var (b, c) = t; (a, f) = t;", false)]
     [DataRow("var (b, c) = t; a++;", true)]
     [DataRow("var b = a; (a, f) = t;", false)]
+    [DataRow("var b = a; int.TryParse(s, out var p);", true)]
+    public void RequiresBlankLineBetweenStatementsExemptsOnlyAnAssignmentBehindALocalOrDeconstructionDeclaration(string body, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements(body));
+    }
+
+    /// <summary>
+    /// Verifies that a local declaration or a deconstruction declaration behind a deconstructing assignment without a
+    /// declaration is separated
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
     [DataRow("(a, f) = t; var b = a;", true)]
     [DataRow("(a, f) = t; (var h, f) = t;", true)]
-    [DataRow("var b = a; int.TryParse(s, out var p);", true)]
-    public void RequiresBlankLineBetweenStatementsTreatsDeconstructionDeclarationsAsLocalDeclarationsInARun(string body, bool expected)
+    public void RequiresBlankLineBetweenStatementsSeparatesDeclarationFromDeconstructingAssignmentInFront(string body, bool expected)
     {
         Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements(body));
     }
@@ -615,6 +675,20 @@ public class BlankLineSpacingPolicyTests
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Asserts whether a statement rule separates the last two statements of a method body
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    private static void AssertRequiresBlankLineBetweenLastTwoStatements(string body, bool expected)
+    {
+        var statements = GetMethodStatements(body);
+
+        Assert.AreEqual(expected,
+                        BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2],
+                                                                                  statements[statements.Count - 1]));
+    }
 
     /// <summary>
     /// Gets the statements of the body of a method that holds the given statements

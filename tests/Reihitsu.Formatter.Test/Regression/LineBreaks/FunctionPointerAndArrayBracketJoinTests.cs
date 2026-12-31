@@ -208,7 +208,7 @@ public class FunctionPointerAndArrayBracketJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the line break in every gap of a function-pointer type is removed, a blank line included
+    /// Verifies that the line break in every gap of a function-pointer type without a list of calling conventions is removed
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
@@ -220,6 +220,19 @@ public class FunctionPointerAndArrayBracketJoinTests : FormatterTestsBase
     [DataRow("        delegate* managed\n            <int, void> r = null;", "        delegate* managed<int, void> r = null;", DisplayName = "Behind managed")]
     [DataRow("        delegate*\n            unmanaged<int, void> r = null;", "        delegate* unmanaged<int, void> r = null;", DisplayName = "In front of unmanaged")]
     [DataRow("        delegate* unmanaged\n            <int, void> r = null;", "        delegate* unmanaged<int, void> r = null;", DisplayName = "Behind unmanaged")]
+    public void EveryGapOfAFunctionPointerTypeWithoutCallingConventionsIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the line break in every gap next to and inside the list of calling conventions of a function-pointer type is removed, also
+    /// with a line break in every gap at once, a blank line included
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-102")]
     [DataRow("        delegate* unmanaged\n            [Cdecl, SuppressGCTransition]<int, void> r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "In front of the calling conventions")]
     [DataRow("        delegate* unmanaged[\n            Cdecl, SuppressGCTransition]<int, void> r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "In front of the first calling convention")]
     [DataRow("        delegate* unmanaged[Cdecl\n            , SuppressGCTransition]<int, void> r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "In front of the comma of the calling conventions")]
@@ -228,7 +241,7 @@ public class FunctionPointerAndArrayBracketJoinTests : FormatterTestsBase
     [DataRow("        delegate* unmanaged[Cdecl, SuppressGCTransition]\n            <int, void> r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "Behind the closing bracket")]
     [DataRow("        delegate\n            *\n            unmanaged\n            [\n            Cdecl\n            ,\n            SuppressGCTransition\n            ]\n            <\n            int\n            ,\n            void\n            > r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "Every gap at once")]
     [DataRow("        delegate\n\n            * unmanaged[Cdecl,\n\n            SuppressGCTransition]\n\n            <int, void> r = null;", "        delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> r = null;", DisplayName = "Blank lines")]
-    public void EveryGapOfAFunctionPointerTypeIsJoined(string statement, string expected)
+    public void EveryGapOfAFunctionPointerTypeWithCallingConventionsIsJoined(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }
@@ -257,7 +270,7 @@ public class FunctionPointerAndArrayBracketJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the types are joined in the positions inside a method that the specification example does not show
+    /// Verifies that an array type is joined in the declarations inside a method that the specification example does not show
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
@@ -265,23 +278,48 @@ public class FunctionPointerAndArrayBracketJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-102")]
     [DataRow("        foreach (int[\n            ] v in o)\n        {\n        }", "        foreach (int[] v in o)\n        {\n        }", DisplayName = "Foreach variable")]
     [DataRow("        for (int[\n            ] v = null; v == null; v = null)\n        {\n        }", "        for (int[] v = null; v == null; v = null)\n        {\n        }", DisplayName = "For variable")]
+    [DataRow("        var r = o is int[\n            ] v;", "        var r = o is int[] v;", DisplayName = "Declaration pattern")]
+    [DataRow("        int[\n            ]? r = null;", "        int[]? r = null;", DisplayName = "Nullable array type")]
+    [DataRow("        Read(out int[\n            ] v);", "        Read(out int[] v);", DisplayName = "Out declaration")]
+    [DataRow("        Func<int[], int> r = (int[\n            ] v) => 1;", "        Func<int[], int> r = (int[] v) => 1;", DisplayName = "Lambda parameter")]
+    public void ArrayTypeOfADeclarationInsideAMethodIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that an array type is joined in the expressions that the specification example does not show
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-102")]
     [DataRow("        var r = (int[\n            ])o;", "        var r = (int[])o;", DisplayName = "Cast")]
     [DataRow("        var r = default(int[\n            ]);", "        var r = default(int[]);", DisplayName = "Default")]
     [DataRow("        var r = o as int[\n            ];", "        var r = o as int[];", DisplayName = "As expression")]
     [DataRow("        var r = o is int[\n            ];", "        var r = o is int[];", DisplayName = "Type test")]
-    [DataRow("        var r = o is int[\n            ] v;", "        var r = o is int[] v;", DisplayName = "Declaration pattern")]
     [DataRow("        var r = new int[\n            ] { 1, 2 };", "        var r = new int[] { 1, 2 };", DisplayName = "Array creation with an initializer")]
     [DataRow("        var r = stackalloc int[\n            ] { 1, 2 };", "        var r = stackalloc int[] { 1, 2 };", DisplayName = "Stackalloc with an initializer")]
     [DataRow("        var r = new List<int[\n            ]>();", "        var r = new List<int[]>();", DisplayName = "Type argument")]
-    [DataRow("        int[\n            ]? r = null;", "        int[]? r = null;", DisplayName = "Nullable array type")]
-    [DataRow("        Read(out int[\n            ] v);", "        Read(out int[] v);", DisplayName = "Out declaration")]
-    [DataRow("        Func<int[], int> r = (int[\n            ] v) => 1;", "        Func<int[], int> r = (int[] v) => 1;", DisplayName = "Lambda parameter")]
     [DataRow("        var r = o is int[\n            ] ? 1 : 2;", "        var r = o is int[] ? 1 : 2;", DisplayName = "Conditional expression, which stays on one line")]
+    public void ArrayTypeInsideAnExpressionIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a function-pointer type is joined inside another type and in the positions inside a method that the specification example
+    /// does not show, and an array type as its parameter
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-102")]
     [DataRow("        var r = typeof(delegate\n            *<int, void>);", "        var r = typeof(delegate*<int, void>);", DisplayName = "Function-pointer type in typeof")]
     [DataRow("        delegate*<delegate\n            * unmanaged\n            <int, void>, void> r = null;", "        delegate*<delegate* unmanaged<int, void>, void> r = null;", DisplayName = "Function-pointer type as a parameter of another one")]
     [DataRow("        delegate\n            *<int, void>[\n            ] r = null;", "        delegate*<int, void>[] r = null;", DisplayName = "Array of a function-pointer type")]
     [DataRow("        delegate*<int[\n            ], void> r = null;", "        delegate*<int[], void> r = null;", DisplayName = "Array type as a function-pointer parameter")]
-    public void TypeInsideAMethodIsJoinedWhereverItStands(string statement, string expected)
+    public void FunctionPointerTypeInsideAMethodIsJoined(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }

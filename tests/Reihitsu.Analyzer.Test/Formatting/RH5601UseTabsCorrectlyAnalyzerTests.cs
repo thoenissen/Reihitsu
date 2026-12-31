@@ -1323,8 +1323,8 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
     }
 
     /// <summary>
-    /// Verifies that a tab in front of a later <c>///</c> line is reported wherever the comment stands and whatever its text is, in
-    /// every documentation mode
+    /// Verifies that a tab in front of a later <c>///</c> line is reported whatever the text of the comment and the other whitespace
+    /// in front of the line are, in every documentation mode
     /// </summary>
     /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1338,20 +1338,48 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
     [DataRow("class C\n{\n    /// a\n{|RH5601:→|}{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Two tabs")]
     [DataRow("class C\n{\n{|RH5601:→|}///→a\n{|RH5601:→|}///→b→c\n    int _x;\n}", DisplayName = "Tabs in the text behind the marker")]
     [DataRow("class C\n{\n    /// a\n{|RH5601:→|}///\n    int _x;\n}", DisplayName = "Line without text")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-003")]
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedWhateverTheTextIs(string testData)
+    {
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line is reported where the comment stands in front of a token that starts
+    /// no documented member, in every documentation mode
+    /// </summary>
+    /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C\n{\n    void M(int a, int b)\n    {\n        M(1,\n          /// a\n{|RH5601:→|}/// b\n          2);\n    }\n}", DisplayName = "In front of an argument")]
     [DataRow("class C\n{\n    int _x;\n    /// a\n{|RH5601:→|}/// b\n}", DisplayName = "In front of a closing brace")]
     [DataRow("/// a\n{|RH5601:→|}/// b\nnamespace N;", DisplayName = "In front of a namespace")]
     [DataRow("class C;\n/// a\n{|RH5601:→|}/// b", DisplayName = "At the end of the file")]
+    [DataRow("class C\n{\n    string _s = $@\"{\n        /// a\n{|RH5601:→|}/// b\n        1}\";\n}", DisplayName = "In a hole of an interpolated string")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-003")]
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedWhereTheCommentDocumentsNoMember(string testData)
+    {
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line is reported where the comment stands behind an attribute list, a
+    /// brace, a comma, a directive, or another comment, in every documentation mode
+    /// </summary>
+    /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C\n{\n    [System.Obsolete]\n    /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind an attribute list")]
     [DataRow("class C\n{\n#pragma warning disable CS0169\n    /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind a directive")]
-    [DataRow("class C\n{\n    string _s = $@\"{\n        /// a\n{|RH5601:→|}/// b\n        1}\";\n}", DisplayName = "In a hole of an interpolated string")]
     [DataRow("class C\n{\n{|RH5601:→|}/// a\n{|RH5601:→|}/// b\n    // x\n{|RH5601:→|}/// c\n{|RH5601:→|}/// d\n    int _x;\n}", DisplayName = "Two comments, the first detached")]
     [DataRow("enum E\n{\n    A, /// a\n{|RH5601:→|}/// b\n    B\n}", DisplayName = "Behind an enum member")]
     [DataRow("class C\n{\n    /* a */ /// b\n{|RH5601:→|}/// c\n    int _x;\n}", DisplayName = "Behind a delimited comment")]
     [DataRow("class C\n{ /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind the opening brace of a type")]
     [Requirement("RH5601-001")]
     [Requirement("RH5601-003")]
-    public async Task ATabInFrontOfALaterDocumentationLineIsReportedWhereverTheCommentStands(string testData)
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedBehindOtherCodeOrTrivia(string testData)
     {
         await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
     }

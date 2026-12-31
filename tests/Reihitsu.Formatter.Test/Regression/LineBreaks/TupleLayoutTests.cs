@@ -412,7 +412,48 @@ public class TupleLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every line break between two tokens of a tuple or of the names behind a <c>var</c> is removed, a blank line included
+    /// Verifies that every line break between two tokens of a tuple is removed, a blank line included, wherever the tuple stands
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BLANK-019")]
+    [DataRow("var x = (\n            a\n            ,\n            b\n            );", "var x = (a, b);", DisplayName = "Between any two tokens")]
+    [DataRow("var x = (a,\n\n                 b\n\n                 );", "var x = (a, b);", DisplayName = "Blank lines")]
+    [DataRow("var x = (A:\n                 a,\n                 B:\n                 b);", "var x = (A: a, B: b);", DisplayName = "Names of the elements")]
+    [DataRow("var x = (a,\n                 (b,\n                  c));", "var x = (a, (b, c));", DisplayName = "Tuple in a tuple")]
+    [DataRow("Get((a,\n             b));", "Get((a, b));", DisplayName = "Argument")]
+    [DataRow("var x = (a,\n                 b) == c;", "var x = (a, b) == c;", DisplayName = "Operand")]
+    public void AuthoredLineBreaksOfATupleAreJoined(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that every line break between two tokens of a deconstruction or of the names behind a <c>var</c> is removed, a blank line
+    /// included
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BLANK-019")]
+    [DataRow("(a,\n         b) = (c,\n                  d);", "(a, b) = (c, d);", DisplayName = "Both sides of a deconstruction")]
+    [DataRow("(int a,\n         int b) = c;", "(int a, int b) = c;", DisplayName = "Declared names")]
+    [DataRow("var (a,\n             (b,\n              c)) = d;", "var (a, (b, c)) = d;", DisplayName = "Names behind var")]
+    [DataRow("var (a,\n             b\n\n             ) = c;", "var (a, b) = c;", DisplayName = "Names behind var with a blank line")]
+    [DataRow("foreach (var (a,\n                      b) in c)\n        {\n        }", "foreach (var (a, b) in c)\n        {\n        }", DisplayName = "Names of a foreach statement")]
+    [DataRow("var x = a is var (b,\n                          c);", "var x = a is var (b, c);", DisplayName = "Names of a pattern")]
+    public void AuthoredLineBreaksOfADeconstructionAreJoined(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that every line break inside a list, a chain, an expression, or a pattern in an element of a tuple is removed
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -423,33 +464,21 @@ public class TupleLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-018")]
     [Requirement("FMT-BREAK-022")]
     [Requirement("FMT-BREAK-041")]
-    [Requirement("FMT-BLANK-019")]
     [Requirement("SHARED-CHAIN-005")]
-    [DataRow("var x = (\n            a\n            ,\n            b\n            );", "var x = (a, b);", DisplayName = "Between any two tokens")]
-    [DataRow("var x = (a,\n\n                 b\n\n                 );", "var x = (a, b);", DisplayName = "Blank lines")]
-    [DataRow("var x = (A:\n                 a,\n                 B:\n                 b);", "var x = (A: a, B: b);", DisplayName = "Names of the elements")]
-    [DataRow("var x = (a,\n                 (b,\n                  c));", "var x = (a, (b, c));", DisplayName = "Tuple in a tuple")]
-    [DataRow("(a,\n         b) = (c,\n                  d);", "(a, b) = (c, d);", DisplayName = "Both sides of a deconstruction")]
-    [DataRow("(int a,\n         int b) = c;", "(int a, int b) = c;", DisplayName = "Declared names")]
-    [DataRow("var (a,\n             (b,\n              c)) = d;", "var (a, (b, c)) = d;", DisplayName = "Names behind var")]
-    [DataRow("var (a,\n             b\n\n             ) = c;", "var (a, b) = c;", DisplayName = "Names behind var with a blank line")]
-    [DataRow("foreach (var (a,\n                      b) in c)\n        {\n        }", "foreach (var (a, b) in c)\n        {\n        }", DisplayName = "Names of a foreach statement")]
-    [DataRow("var x = a is var (b,\n                          c);", "var x = a is var (b, c);", DisplayName = "Names of a pattern")]
-    [DataRow("Get((a,\n             b));", "Get((a, b));", DisplayName = "Argument")]
-    [DataRow("var x = (a,\n                 b) == c;", "var x = (a, b) == c;", DisplayName = "Operand")]
     [DataRow("var x = (Get(a,\n                     b), c);", "var x = (Get(a, b), c);", DisplayName = "Argument list in an element")]
     [DataRow("var x = (a.B(c)\n                  .D()\n                  .E(), f);", "var x = (a.B(c).D().E(), f);", DisplayName = "Chain in an element")]
     [DataRow("var x = (a\n                 + b\n                 + c, d);", "var x = (a + b + c, d);", DisplayName = "Operator chain in an element")]
     [DataRow("var x = (a\n                     ? b\n                     : c, d);", "var x = (a ? b : c, d);", DisplayName = "Conditional expression in an element")]
     [DataRow("var x = (a is P\n                   {\n                       A: 1\n                   }, b);", "var x = (a is P { A: 1 }, b);", DisplayName = "Pattern in an element")]
     [DataRow("A x = (\n               [\n                   1,\n                   2\n               ], b);", "A x = ([1, 2], b);", DisplayName = "Collection expression in an element")]
-    public void AuthoredLineBreaksOfATupleAreJoined(string input, string expected)
+    public void AuthoredLineBreaksInsideAnElementOfATupleAreJoined(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>
-    /// Verifies that neither a tuple nor anything inside one breaks because of the length of its line
+    /// Verifies that a tuple, a tuple type, and the names behind a <c>var</c> do not break because of the length of their line, and are joined
+    /// although the joined line is too long
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -457,6 +486,24 @@ public class TupleLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-BREAK-077")]
     [DataRow("var x = (aaaaaaaaaaaaa, bbbbbbbbbbbbbb);", "var x = (aaaaaaaaaaaaa, bbbbbbbbbbbbbb);", DisplayName = "Elements without a break point")]
+    [DataRow("var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", "var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", DisplayName = "Names behind var")]
+    [DataRow("(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", "(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", DisplayName = "Target of a deconstruction")]
+    [DataRow("var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", "var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", DisplayName = "Tuple in front of switch")]
+    [DataRow("var x = (aaaaaaaaaaaaa,\n                 bbbbbbbbbbbbbb);", "var x = (aaaaaaaaaaaaa, bbbbbbbbbbbbbb);", DisplayName = "Wrapped tuple whose joined line is too long")]
+    [DataRow("(Aaaaaaaaaa,\n         Bbbbbbbbbbbbb) c = d;", "(Aaaaaaaaaa, Bbbbbbbbbbbbb) c = d;", DisplayName = "Wrapped tuple type whose joined line is too long")]
+    public void TupleIsNotBrokenBecauseOfItsLength(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that nothing inside an element of a tuple breaks because of the length of its line
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-077")]
     [DataRow("var x = (Get(aaaaaaa, bbbbbbb), cccccc);", "var x = (Get(aaaaaaa, bbbbbbb), cccccc);", DisplayName = "Argument list in an element")]
     [DataRow("var x = (a.Bbbb(c).Dddd().Eeee(), ffff);", "var x = (a.Bbbb(c).Dddd().Eeee(), ffff);", DisplayName = "Chain in an element")]
     [DataRow("var x = (aaaaaaaaaaa + bbbbbbbbbbb, cc);", "var x = (aaaaaaaaaaa + bbbbbbbbbbb, cc);", DisplayName = "Operator chain in an element")]
@@ -464,12 +511,7 @@ public class TupleLayoutTests : FormatterTestsBase
     [DataRow("var x = (a is 1111111 or 2222222, bbbb);", "var x = (a is 1111111 or 2222222, bbbb);", DisplayName = "Pattern in an element")]
     [DataRow("A x = ([aaaaaaaaaa, bbbbbbbbbbb], cccc);", "A x = ([aaaaaaaaaa, bbbbbbbbbbb], cccc);", DisplayName = "Collection expression in an element")]
     [DataRow("var x = (from y in ys orderby y.Abcde, y.Ghijk select y, 1);", "var x = (from y in ys\n                 orderby y.Abcde, y.Ghijk\n                 select y,\n                 1);", DisplayName = "Clause in an element")]
-    [DataRow("var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", "var (aaaaaaaaaaaaaa, bbbbbbbbbbbbb) = c;", DisplayName = "Names behind var")]
-    [DataRow("(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", "(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", DisplayName = "Target of a deconstruction")]
-    [DataRow("var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", "var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", DisplayName = "Tuple in front of switch")]
-    [DataRow("var x = (aaaaaaaaaaaaa,\n                 bbbbbbbbbbbbbb);", "var x = (aaaaaaaaaaaaa, bbbbbbbbbbbbbb);", DisplayName = "Wrapped tuple whose joined line is too long")]
-    [DataRow("(Aaaaaaaaaa,\n         Bbbbbbbbbbbbb) c = d;", "(Aaaaaaaaaa, Bbbbbbbbbbbbb) c = d;", DisplayName = "Wrapped tuple type whose joined line is too long")]
-    public void TupleIsNotBrokenBecauseOfItsLength(string input, string expected)
+    public void NothingInsideATupleIsBrokenBecauseOfItsLength(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }

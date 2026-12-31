@@ -683,8 +683,8 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that every setting without a valid value keeps the default production limit: 60 lines of code are
-    /// not reported and 61 are
+    /// Verifies that every setting without a valid value keeps the default production limit: 60 lines of code are not
+    /// reported and 61 are
     /// </summary>
     /// <param name="configuration">Text of <c>reihitsu.json</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -701,11 +701,26 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     [DataRow("""{ "design": { "maximumMethodLines": null } }""")]
     [DataRow("""{ "design": { "maximumMethodLines": true } }""")]
     [DataRow("""{ "design": { "maximumMethodLines": 2147483648 } }""")]
+    public async Task InvalidSettingKeepsDefaultProductionLimit(string configuration)
+    {
+        await VerifyLines(CreateMethodsAround(60), configuration, LineLimit(0, 61, 60));
+    }
+
+    /// <summary>
+    /// Verifies that an empty configuration and one that is not valid JSON keep the default production limit: 60 lines
+    /// of code are not reported and 61 are
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LINES-002")]
+    [Requirement("RH2008-001")]
+    [Requirement("SHARED-LIMIT-001")]
     [DataRow("")]
     [DataRow("   ")]
     [DataRow("{ } junk")]
     [DataRow("""{ "design": { "maximumMethodLines": 40 """)]
-    public async Task InvalidSettingKeepsDefaultProductionLimit(string configuration)
+    public async Task InvalidConfigurationTextKeepsDefaultProductionLimit(string configuration)
     {
         await VerifyLines(CreateMethodsAround(60), configuration, LineLimit(0, 61, 60));
     }
@@ -746,7 +761,7 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
 
     /// <summary>
     /// Verifies that the method of the SHARED-LINES-003 example is test code, judged against the test limit of three
-    /// and not reported, when one of the two MSBuild properties is <c>true</c> in any letter case
+    /// and not reported, when one of the two MSBuild properties is <c>true</c>, whatever the other one is
     /// </summary>
     /// <param name="globalConfiguration">Global analyzer options of the project</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -759,18 +774,31 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     [DataRow("build_property.IsTestProject = \nbuild_property.IsTestingPlatformApplication = true")]
     [DataRow("build_property.IsTestProject = true\nbuild_property.IsTestingPlatformApplication = ")]
     [DataRow("build_property.IsTestProject = true\nbuild_property.IsTestingPlatformApplication = true")]
-    [DataRow("build_property.IsTestProject = True")]
-    [DataRow("build_property.IsTestProject = TRUE")]
-    [DataRow("build_property.IsTestingPlatformApplication = True")]
-    [DataRow("build_property.IsTestingPlatformApplication = TRUE")]
     public async Task MethodInTestProjectIsJudgedAgainstTestLimit(string globalConfiguration)
     {
         await VerifyLines(ThreeLineMethod.Replace("{|#0:M|}", "M"), ProductionTwoTestThree, globalConfiguration);
     }
 
     /// <summary>
+    /// Verifies that the method of the SHARED-LINES-003 example is test code, judged against the test limit of three
+    /// and not reported, when one of the two MSBuild properties is <c>true</c> in any letter case
+    /// </summary>
+    /// <param name="globalConfiguration">Global analyzer options of the project</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LINES-003")]
+    [DataRow("build_property.IsTestProject = True")]
+    [DataRow("build_property.IsTestProject = TRUE")]
+    [DataRow("build_property.IsTestingPlatformApplication = True")]
+    [DataRow("build_property.IsTestingPlatformApplication = TRUE")]
+    public async Task MethodInTestProjectIsJudgedAgainstTestLimitInAnyLetterCase(string globalConfiguration)
+    {
+        await VerifyLines(ThreeLineMethod.Replace("{|#0:M|}", "M"), ProductionTwoTestThree, globalConfiguration);
+    }
+
+    /// <summary>
     /// Verifies that the method of the SHARED-LINES-003 example is production code, judged against the production limit
-    /// of two and reported, when neither MSBuild property is <c>true</c>
+    /// of two and reported, when the two MSBuild properties are <c>false</c>, empty, or missing
     /// </summary>
     /// <param name="globalConfiguration">Global analyzer options of the project, or <see langword="null"/> for none</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -783,13 +811,27 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     [DataRow("build_property.IsTestingPlatformApplication = false")]
     [DataRow("build_property.IsTestProject = ")]
     [DataRow("build_property.IsTestingPlatformApplication = ")]
+    public async Task MethodOutsideTestProjectIsJudgedAgainstProductionLimit(string globalConfiguration)
+    {
+        await VerifyLines(ThreeLineMethod, ProductionTwoTestThree, globalConfiguration, LineLimit(0, 3, 2));
+    }
+
+    /// <summary>
+    /// Verifies that the method of the SHARED-LINES-003 example is production code, judged against the production limit
+    /// of two and reported, when an MSBuild property has a value other than <c>true</c>, or when another property is
+    /// <c>true</c>
+    /// </summary>
+    /// <param name="globalConfiguration">Global analyzer options of the project, or <see langword="null"/> for none</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LINES-003")]
     [DataRow("build_property.IsTestProject = yes")]
     [DataRow("build_property.IsTestingPlatformApplication = yes")]
     [DataRow("build_property.IsTestProject = 1")]
     [DataRow("build_property.IsTestingPlatformApplication = 1")]
     [DataRow("build_property.IsTestApplication = true")]
     [DataRow("build_property.TestProject = true")]
-    public async Task MethodOutsideTestProjectIsJudgedAgainstProductionLimit(string globalConfiguration)
+    public async Task MethodInProjectWithAnotherValueOrPropertyIsJudgedAgainstProductionLimit(string globalConfiguration)
     {
         await VerifyLines(ThreeLineMethod, ProductionTwoTestThree, globalConfiguration, LineLimit(0, 3, 2));
     }

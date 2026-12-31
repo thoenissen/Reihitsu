@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -14,6 +15,29 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 [TestClass]
 public class MalformedDocumentationTests : DocumentationRulesTestsBase
 {
+    #region Properties
+
+    /// <summary>
+    /// The rules that check a written element, apart from the one that asks a summary for text
+    /// </summary>
+    private static IEnumerable<string> WrittenElementRules => [
+                                                                  "RH8030",
+                                                                  "RH8102",
+                                                                  "RH8103",
+                                                                  "RH8104",
+                                                                  "RH8106",
+                                                                  "RH8109",
+                                                                  "RH8110",
+                                                                  "RH8111",
+                                                                  "RH8201",
+                                                                  "RH8202",
+                                                                  "RH8204",
+                                                                  "RH8306",
+                                                                  "RH8309"
+                                                              ];
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -158,41 +182,40 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that every form of XML that is not well-formed discards the documentation of its declaration
+    /// Verifies that text, an entity, or a comment that is not well-formed XML discards the documentation of its
+    /// declaration
     /// </summary>
     /// <param name="form">The content of the remarks element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("a & b")]
     [DataRow("&nbsp;")]
-    [DataRow("<x:b>a</x:b>")]
-    [DataRow("List<string>")]
-    [DataRow("<b a=\"1\" a=\"2\">a</b>")]
     [DataRow("<!-- a -- b -->")]
-    [DataRow("<b>a")]
-    [DataRow("<b>a</i>")]
-    [DataRow("<b>a\n\n    /// </b>")]
     [DataRow("x < y")]
     [DataRow("&#0;")]
     [Requirement("SHARED-DOC-025")]
-    public async Task VerifyEveryFormOfMalformedXmlDiscardsTheDocumentation(string form)
+    public async Task VerifyMalformedTextDiscardsTheDocumentation(string form)
     {
-        const string source = """
-                              /// <summary>Service</summary>
-                              public class C
-                              {
-                                  /// <summary>Adds</summary>
-                                  /// <param name="value">Value</param>
-                                  /// <returns>Sum</returns>
-                                  /// <remarks>Form</remarks>
-                                  public {|RH8105:int|} {|RH8020:Add|}(int {|RH8101:value|}) => value;
-                              }
-                              """;
+        await VerifyMalformedXmlDiscardsTheDocumentation(form);
+    }
 
-        foreach (var diagnosticId in new[] { "RH8020", "RH8101", "RH8105" })
-        {
-            await VerifyRule(diagnosticId, source.Replace("Form", form, StringComparison.Ordinal));
-        }
+    /// <summary>
+    /// Verifies that a tag that is not well-formed XML, that has no matching end tag, or whose prefix is not declared
+    /// discards the documentation of its declaration
+    /// </summary>
+    /// <param name="form">The content of the remarks element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<x:b>a</x:b>")]
+    [DataRow("List<string>")]
+    [DataRow("<b a=\"1\" a=\"2\">a</b>")]
+    [DataRow("<b>a")]
+    [DataRow("<b>a</i>")]
+    [DataRow("<b>a\n\n    /// </b>")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyMalformedTagsDiscardTheDocumentation(string form)
+    {
+        await VerifyMalformedXmlDiscardsTheDocumentation(form);
     }
 
     /// <summary>
@@ -237,19 +260,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8030")]
-    [DataRow("RH8102")]
-    [DataRow("RH8103")]
-    [DataRow("RH8104")]
-    [DataRow("RH8106")]
-    [DataRow("RH8109")]
-    [DataRow("RH8110")]
-    [DataRow("RH8111")]
-    [DataRow("RH8201")]
-    [DataRow("RH8202")]
-    [DataRow("RH8204")]
-    [DataRow("RH8306")]
-    [DataRow("RH8309")]
+    [DynamicData(nameof(WrittenElementRules))]
     [Requirement("SHARED-DOC-025")]
     public async Task VerifyWrittenElementsOfMalformedDocumentationStayReported(string diagnosticId)
     {
@@ -298,4 +309,33 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that XML that is not well-formed discards the documentation of its declaration
+    /// </summary>
+    /// <param name="form">The content of the remarks element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyMalformedXmlDiscardsTheDocumentation(string form)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public class C
+                              {
+                                  /// <summary>Adds</summary>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Sum</returns>
+                                  /// <remarks>Form</remarks>
+                                  public {|RH8105:int|} {|RH8020:Add|}(int {|RH8101:value|}) => value;
+                              }
+                              """;
+
+        foreach (var diagnosticId in new[] { "RH8020", "RH8101", "RH8105" })
+        {
+            await VerifyRule(diagnosticId, source.Replace("Form", form, StringComparison.Ordinal));
+        }
+    }
+
+    #endregion // Methods
 }

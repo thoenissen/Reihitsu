@@ -108,10 +108,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     #region Tests — recursion (RH2009-003)
 
     /// <summary>
-    /// Verifies which uses of the method count as recursion, in a method with two nested <c>if</c> statements (3): an
-    /// invocation of the method's name with no receiver or on <c>this</c>, also inside a lambda, adds 1 once, whatever its
-    /// arguments are and whatever the name binds to; an invocation on another receiver, an invocation of another method, a
-    /// method group, and a self-call inside a local function add nothing
+    /// Verifies that an invocation of the method's name with no receiver or on <c>this</c>, also inside a lambda, adds
+    /// 1 once, in a method with two nested <c>if</c> statements (3)
     /// </summary>
     /// <param name="call">Statements inside the inner <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -122,30 +120,72 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     [DataRow("this.M(n - 1);", 4)]
     [DataRow("M(n - 1); M(n - 2);", 4)]
     [DataRow("M(n - 1); this.M(n - 2); M(n - 3);", 4)]
-    [DataRow("new C().M(n - 1);", 3)]
-    [DataRow("new C().M(n - 1); M(n - 2);", 4)]
-    [DataRow("new C().M(\"text\");", 3)]
     [DataRow("System.Func<int> f = () => M(n - 1);", 4)]
+    public async Task InvocationByTheOwnNameIsRecursion(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that an invocation of the method's name adds 1, whatever its arguments are and whatever the name binds
+    /// to, in a method with two nested <c>if</c> statements (3)
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("M(\"text\");", 4)]
     [DataRow("this.M(\"text\");", 4)]
     [DataRow("M(n, true);", 4)]
     [DataRow("M(n); int M(int value) { return value; }", 4)]
     [DataRow("System.Func<int, int> M = value => value; M(n);", 4)]
+    public async Task InvocationByTheOwnNameIsRecursionWhateverTheNameBindsTo(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that an invocation on another receiver adds nothing, and that a self-call next to it still adds 1, in a
+    /// method with two nested <c>if</c> statements (3)
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("new C().M(n - 1);", 3)]
+    [DataRow("new C().M(n - 1); M(n - 2);", 4)]
+    [DataRow("new C().M(\"text\");", 3)]
     [DataRow("System.Func<int, int> M = value => value; M.Invoke(n);", 3)]
+    public async Task InvocationOnAnotherReceiverIsNoRecursion(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that an invocation of another method, a method group, the name in <c>nameof</c>, and a self-call inside
+    /// a local function add nothing, in a method with two nested <c>if</c> statements (3)
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("S(n);", 3)]
     [DataRow("G<int>(n);", 3)]
     [DataRow("System.Func<int, int> f = M;", 3)]
     [DataRow("System.Func<int, int> f = this.M;", 3)]
     [DataRow("var name = nameof(M);", 3)]
     [DataRow("Local(n); int Local(int value) { return M(value); }", 3)]
-    public async Task OnlyAnInvocationByTheOwnNameIsRecursion(string call, int complexity)
+    public async Task UseOfTheMethodWithoutAnInvocationByTheOwnNameIsNoRecursion(string call, int complexity)
     {
         await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
     }
 
     /// <summary>
-    /// Verifies the receiver of a call by the own name: it is the expression directly in front of the name, parentheses, a
-    /// <c>!</c>, and a <c>?.</c> do not change it, and only <c>this</c> itself, not a converted one, makes the call count
+    /// Verifies that a call by the own name on <c>this</c> counts: parentheses, a <c>!</c>, and a <c>?.</c> do not
+    /// change the receiver, nor does a chain behind the call
     /// </summary>
     /// <param name="call">Statements inside the inner <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -159,16 +199,58 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     [DataRow("this?.M(n - 1);", 4)]
     [DataRow("(this)?.M(n - 1);", 4)]
     [DataRow("(this!)?.M(n - 1);", 4)]
+    [DataRow("this?.M(n - 1).ToString();", 4)]
+    [DataRow("this?.M(n - 1).ToString()?.Trim();", 4)]
+    public async Task CallOnThisIsRecursionInEverySpelling(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a call counts when the own name, alone or on <c>this</c>, stands in parentheses
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("(this.M)(n - 1);", 4)]
     [DataRow("((this.M))(n - 1);", 4)]
     [DataRow("((this)!.M)(n - 1);", 4)]
     [DataRow("((M))(n - 1);", 4)]
-    [DataRow("this?.M(n - 1).ToString();", 4)]
-    [DataRow("this?.M(n - 1).ToString()?.Trim();", 4)]
+    public async Task CallByAParenthesizedOwnNameIsRecursion(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that only <c>this</c> itself, not a converted one or another expression that can yield it, makes the
+    /// call count
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("((C)this).M(n - 1);", 3)]
     [DataRow("((C)this)?.M(n - 1);", 3)]
     [DataRow("(this as C).M(n - 1);", 3)]
     [DataRow("(((C)this).M)(n - 1);", 3)]
+    [DataRow("(Left ?? this).M(n - 1);", 3)]
+    public async Task CallOnAnExpressionThatYieldsThisIsNoRecursion(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a call by the own name on a property does not count, also when the property is read from
+    /// <c>this</c>: the receiver is the expression directly in front of the name
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("Left.M(n - 1);", 3)]
     [DataRow("(Left).M(n - 1);", 3)]
     [DataRow("Left!.M(n - 1);", 3)]
@@ -179,26 +261,52 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     [DataRow("this?.Left?.M(n - 1);", 3)]
     [DataRow("(this?.Left)?.M(n - 1);", 3)]
     [DataRow("(this?.Left).M(n - 1);", 3)]
+    public async Task CallOnAPropertyIsNoRecursion(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a call by the own name on an element of <c>this</c> or on the result of a call on <c>this</c> does
+    /// not count: the receiver is the expression directly in front of the name
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("this[n].M(n - 1);", 3)]
     [DataRow("this?[n].M(n - 1);", 3)]
     [DataRow("this?[n]?.M(n - 1);", 3)]
     [DataRow("this.Self(n).M(n - 1);", 3)]
     [DataRow("this?.Self(n).M(n - 1);", 3)]
     [DataRow("this?.Self(n)?.M(n - 1);", 3)]
-    [DataRow("(Left ?? this).M(n - 1);", 3)]
-    [DataRow("Left.M(M(n - 1));", 4)]
-    [DataRow("Left?.M(M(n - 1));", 4)]
-    [DataRow("Left?.M(this.M(n - 1));", 4)]
-    [DataRow("Left?.Self(this?.M(n - 1) ?? 0);", 4)]
-    [DataRow("this?.Self(Left?.M(n - 1) ?? 0);", 3)]
-    public async Task ReceiverOfACallByTheOwnNameDecidesWhetherItIsRecursion(string call, int complexity)
+    public async Task CallOnAnElementOrAResultIsNoRecursion(string call, int complexity)
     {
         await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
     }
 
     /// <summary>
-    /// Verifies that a call by the own name counts wherever the body holds it: 3 for the two nested <c>if</c> statements,
-    /// the points of the structure around the call, and 1 for the recursion
+    /// Verifies that a call by the own name inside an argument of another call is judged by its own receiver
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("Left.M(M(n - 1));", 4)]
+    [DataRow("Left?.M(M(n - 1));", 4)]
+    [DataRow("Left?.M(this.M(n - 1));", 4)]
+    [DataRow("Left?.Self(this?.M(n - 1) ?? 0);", 4)]
+    [DataRow("this?.Self(Left?.M(n - 1) ?? 0);", 3)]
+    public async Task CallInsideAnArgumentOfAnotherCallIsJudgedByItsOwnReceiver(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a call by the own name counts wherever the body holds it: 3 for the two nested <c>if</c>
+    /// statements and 1 for the recursion
     /// </summary>
     /// <param name="call">Statements inside the inner <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -215,11 +323,25 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitRecursionTests : Anal
     [DataRow("var values = new[] { M(n - 1) };", 4, DisplayName = "element of an array")]
     [DataRow("var values = from value in new[] { 1 } select M(value);", 4, DisplayName = "query clause")]
     [DataRow("System.Func<int> f = delegate { return M(n - 1); };", 4, DisplayName = "anonymous method")]
+    public async Task CallByTheOwnNameCountsWhereverItStands(string call, int complexity)
+    {
+        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a call by the own name counts in the condition or an arm of a further structure: 3 for the two
+    /// nested <c>if</c> statements, the points of the structure around the call, and 1 for the recursion
+    /// </summary>
+    /// <param name="call">Statements inside the inner <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("while (M(n - 1) > 0) { }", 7, DisplayName = "condition")]
     [DataRow("n = n switch { 1 => M(n - 1), _ => 0 };", 7, DisplayName = "switch arm")]
     [DataRow("n = n switch { 1 when M(n - 1) > 0 => 1, _ => 0 };", 7, DisplayName = "when clause of an arm")]
     [DataRow("switch (n) { case > 1 when M(n - 1) > 0: break; }", 7, DisplayName = "when clause of a case label")]
-    public async Task CallByTheOwnNameCountsWhereverItStands(string call, int complexity)
+    public async Task CallByTheOwnNameCountsInsideAnotherStructure(string call, int complexity)
     {
         await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
     }

@@ -107,21 +107,61 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
     [DataRow("        Func<int, int> f = x /* c */ => x;", "/* c */", DisplayName = "Table row, simple lambda on one line")]
     [DataRow("        Func<int, int> f = (int x) // c\n            => x;", "// c", DisplayName = "Table row, parenthesized lambda")]
     [DataRow("        Func<int, int> f = x // c\n            => { return x; };", "// c", DisplayName = "Table row, block body")]
-    [DataRow("        Func<int> f = () /* c */ => 1;", "/* c */", DisplayName = "Empty parameter list")]
+    public void SpecExampleAndTableRowLambdasAreUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of a lambda's arrow refuses the input at the end of the parameter's line, at the
+    /// start of the arrow's line, over several lines, without whitespace around it, and in front of a second comment, and
+    /// that the first comment is reported
+    /// </summary>
+    /// <param name="statement">The statement that holds the lambda</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        Func<int, int> f = x /* c */\n            => x;", "/* c */", DisplayName = "Block comment at the end of the parameter's line")]
     [DataRow("        Func<int, int> f = x\n            /* c */ => x;", "/* c */", DisplayName = "Block comment at the start of the arrow's line")]
     [DataRow("        Func<int, int> f = x\n            /* c\n               d */\n            => x;", "/* c\n               d */", DisplayName = "Multi-line block comment")]
     [DataRow("        Func<int, int> f = x/* c */=> x;", "/* c */", DisplayName = "Comment without whitespace around it")]
     [DataRow("        Func<int, int> f = x // a\n            // b\n            => x;", "// a", DisplayName = "Two comments, the first reported")]
+    public void CommentInFrontOfTheArrowIsUnsupportedInEveryForm(string statement, string comment)
+    {
+        AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the arrow refuses the input for a lambda with an empty parameter list, a static
+    /// one, an async one, and one with an explicit return type, and that the comment is reported
+    /// </summary>
+    /// <param name="statement">The statement that holds the lambda</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        Func<int> f = () /* c */ => 1;", "/* c */", DisplayName = "Empty parameter list")]
     [DataRow("        Func<int, int> f = static x /* c */ => x;", "/* c */", DisplayName = "Static simple lambda")]
     [DataRow("        Func<int, Task<int>> f = async (int x) /* c */ => await Task.FromResult(x);", "/* c */", DisplayName = "Async parenthesized lambda")]
     [DataRow("        Func<int, int> f = int (int x) /* c */ => x;", "/* c */", DisplayName = "Explicit return type")]
+    public void CommentInFrontOfTheArrowOfEveryKindOfLambdaIsUnsupported(string statement, string comment)
+    {
+        AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the arrow refuses the input for a lambda inside another lambda, an argument, an
+    /// interpolation hole, and a switch arm, and that the comment is reported
+    /// </summary>
+    /// <param name="statement">The statement that holds the lambda</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        Func<int, Func<int, int>> f = x => y /* c */ => x + y;", "/* c */", DisplayName = "Nested lambda, inner arrow")]
     [DataRow("        Use(x // c\n            => x + 1);", "// c", DisplayName = "Argument")]
     [DataRow("        var i = $\"{Apply(x /* c */ => x)}\";", "/* c */", DisplayName = "Interpolation hole")]
     [DataRow("        Func<int, int> s = n switch\n                           {\n                               1 => x /* c */ => x,\n                               _ => x => -x\n                           };", "/* c */", DisplayName = "Expression of a switch arm")]
     [DataRow("        Action g = () =>\n        {\n            Func<int, int> f = x /* c */ => x;\n        };", "/* c */", DisplayName = "Inside the block body of another lambda")]
-    public void CommentInFrontOfTheArrowOfALambdaIsUnsupported(string statement, string comment)
+    public void CommentInFrontOfTheArrowOfANestedLambdaIsUnsupported(string statement, string comment)
     {
         AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod(statement), comment);
     }

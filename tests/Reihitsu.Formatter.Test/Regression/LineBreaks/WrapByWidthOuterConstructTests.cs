@@ -33,7 +33,7 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a construct around a list, a chain, or a clause breaks before it
+    /// Verifies that an operator or a conditional expression around a list or a chain breaks before it
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -48,10 +48,22 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [DataRow("var v = Get(first, second) ?? third;", "var v = Get(first, second)\n                    ?? third;", DisplayName = "Null-coalescing operator")]
     [DataRow("var v = ab ? Get(first, second) : c;", "var v = ab\n                    ? Get(first, second)\n                    : c;", DisplayName = "Conditional expression")]
     [DataRow("var v = a.Where(b).Select(c) || dddddddd;", "var v = a.Where(b).Select(c)\n                || dddddddd;", DisplayName = "Chain inside an operator")]
+    public void OperatorAroundABreakPointBreaksFirst(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an initializer or a collection expression around a list breaks before it
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-079")]
     [DataRow("int[] v = { Get(first, secon), 123 };", "int[] v = {\n                      Get(first, secon),\n                      123\n                  };", DisplayName = "Array initializer")]
     [DataRow("int[] v = [Get(first, secon), abcd];", "int[] v = [\n                      Get(first, secon),\n                      abcd\n                  ];", DisplayName = "Collection expression")]
     [DataRow("var v = new D\n                {\n                    { Get(ab, cd), value }\n                };", "var v = new D\n                {\n                    {\n                        Get(ab, cd),\n                        value\n                    }\n                };", DisplayName = "Complex element initializer")]
-    public void ConstructAroundABreakPointBreaksFirst(string input, string expected)
+    public void InitializerOrCollectionExpressionAroundABreakPointBreaksFirst(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
@@ -77,7 +89,7 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the last of several break points side by side on a line breaks first
+    /// Verifies that an operator or a conditional expression breaks first when it is the last of several break points side by side on a line
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -91,6 +103,20 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [DataRow("Set(first, second).V = abc > defgh;", "Set(first, second).V = abc\n                               > defgh;", DisplayName = "Relational operator")]
     [DataRow("Set(first, second).V = ab ?? defgh;", "Set(first, second).V = ab\n                                   ?? defgh;", DisplayName = "Null-coalescing operator")]
     [DataRow("Set(first, second).V = ab ? cd : e;", "Set(first, second).V = ab\n                                   ? cd\n                                   : e;", DisplayName = "Conditional expression")]
+    [DataRow("names.Where(ab).Select(c).V = ee + ff;", "names.Where(ab).Select(c).V = ee\n                                      + ff;", DisplayName = "Operator on a line within the maximum that is as long as the one in front")]
+    public void OperatorBehindAnotherBreakPointBreaksFirst(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a pattern, an array initializer, or a collection expression breaks first when it is the last of several break points side
+    /// by side on a line
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-080")]
     [DataRow("Set(first, second).V = x is 1 or 2;", "Set(first, second).V = x is 1\n                                 or 2;", DisplayName = "Pattern with or")]
     [DataRow("Set(first, sec).V = x is > 1 and < 9;", "Set(first, sec).V = x is > 1\n                              and < 9;", DisplayName = "Pattern with and")]
     [DataRow("Set(first, sec).V = new[] { 1, 2 };", "Set(first, sec).V = new[]\n                            {\n                                1,\n                                2\n                            };", DisplayName = "Array initializer")]
@@ -98,8 +124,7 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [DataRow("Set(ab, cd).V = aaaaaa is [12, 34];", "Set(ab, cd).V = aaaaaa is [\n                                      12,\n                                      34\n                                  ];", DisplayName = "List pattern")]
     [DataRow("Set(ab, cd).V = aaaaaa is (12, 34);", "Set(ab, cd).V = aaaaaa is (\n                                      12,\n                                      34\n                                  );", DisplayName = "Positional pattern")]
     [DataRow("Set(ab, cd).V = x is { A: 1, B: 2 };", "Set(ab, cd).V = x is\n                          {\n                              A: 1,\n                              B: 2\n                          };", DisplayName = "Property pattern with two properties")]
-    [DataRow("names.Where(ab).Select(c).V = ee + ff;", "names.Where(ab).Select(c).V = ee\n                                      + ff;", DisplayName = "Operator on a line within the maximum that is as long as the one in front")]
-    public void ConstructBehindAnotherBreakPointBreaksFirst(string input, string expected)
+    public void PatternOrCollectionBehindAnotherBreakPointBreaksFirst(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
@@ -118,7 +143,8 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the list in front of a construct that is no break point breaks
+    /// Verifies that the list in front of a collection expression, an array initializer, or a pattern without a second element, which is no
+    /// break point, breaks
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -128,9 +154,21 @@ public class WrapByWidthOuterConstructTests : FormatterTestsBase
     [DataRow("Set(first, secondary).Value = [];", "Set(first,\n            secondary).Value = [];", DisplayName = "Empty collection expression")]
     [DataRow("Set(first, secs).V = new int[] { };", "Set(first,\n            secs).V = new int[] { };", DisplayName = "Empty array initializer")]
     [DataRow("Set(first, secondary).V = [abcdef];", "Set(first,\n            secondary).V = [abcdef];", DisplayName = "Collection expression with one element")]
-    [DataRow("Set(first, second).V = x is string;", "Set(first,\n            second).V = x is string;", DisplayName = "Type test")]
     [DataRow("Set(first, sec).V = x is { A: 123 };", "Set(first,\n            sec).V = x is { A: 123 };", DisplayName = "Property pattern with one property")]
     [DataRow("Set(first, sec).V = xxxx is [12345];", "Set(first,\n            sec).V = xxxx is [12345];", DisplayName = "List pattern with one element")]
+    public void ConstructWithoutASecondElementKeepsNoOtherOnItsLine(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that the list in front of any other construct that is no break point breaks
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-080")]
+    [DataRow("Set(first, second).V = x is string;", "Set(first,\n            second).V = x is string;", DisplayName = "Type test")]
     [DataRow("Set(first, second).V = (abc, defg);", "Set(first,\n            second).V = (abc, defg);", DisplayName = "Tuple")]
     [DataRow("Set(first, second).V = abc == null;", "Set(first,\n            second).V = abc == null;", DisplayName = "Comparison with a literal")]
     [DataRow("Set(first, second).V = ab ??= cdef;", "Set(first,\n            second).V = ab ??= cdef;", DisplayName = "Null-coalescing assignment")]

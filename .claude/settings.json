@@ -29,7 +29,6 @@
       "mcp__claude-code-remote__register_repo_root",
       "mcp__claude-code-remote__request_computer_folder",
       "mcp__claude-code-remote__send_later",
-      "mcp__claude-code-remote__send_message",
       "mcp__claude-code-remote__set_session_tags",
       "mcp__claude-code-remote__set_session_title",
       "mcp__claude-code-remote__unarchive_session",

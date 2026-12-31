@@ -70,8 +70,8 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
     }
 
     /// <summary>
-    /// Verifies the fix is withheld for every empty comment that detaches a documentation comment, whatever its form and the
-    /// whitespace around it, in every documentation mode, under LF and CRLF
+    /// Verifies the fix is withheld for every empty comment that detaches a documentation comment on the lines above
+    /// the declaration, whatever its form and the whitespace around it, in every documentation mode, under LF and CRLF
     /// </summary>
     /// <param name="lines">Lines of the class body</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -80,25 +80,33 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
     [DataRow("/// A\n{|RH3201:/*\n*/|}\n/// B\nint _a;", DisplayName = "Empty comment on two lines")]
     [DataRow("/** A */\n{|RH3201://|}\n/// B\nint _a;", DisplayName = "Delimited comment in front of a triple-slash comment")]
     [DataRow("/// A\n{|RH3201:/**/|}\n/** B */\nint _a;", DisplayName = "Triple-slash comment in front of a delimited comment")]
-    [DataRow("/** A */ {|RH3201:/**/|} /** B */ int _a;", DisplayName = "Comments on the line of the declaration")]
-    [DataRow("/** A */{|RH3201:/**/|}{|RH3201:/**/|}/** B */ int _a;", DisplayName = "Adjacent comments on the line of the declaration")]
     [DataRow("/// A\n\n{|RH3201://|}\n/// B\n{|RH3201://|}\n/// C\nint _a;", DisplayName = "Three documentation comments with an empty comment in each gap")]
     [DataRow("/// A\n{|RH3201://|}\n/// B\n[System.Obsolete]\nint _a;", DisplayName = "Declaration that starts with an attribute list")]
     [DataRow("/** A */\n\n{|RH3201:/** */|}\n{|RH3201:/* */|}\n/** B */\nint _a;", DisplayName = "Empty delimited documentation comment in front of an empty block comment")]
     [DataRow("/// A\n{|RH3201://|}\n\n{|RH3201:/**\n*/|}\n\n{|RH3201://|}\n/// B\nint _a;", DisplayName = "Empty delimited documentation comment on two lines")]
     [DataRow("/// A\n///\n{|RH3201:///|}\n\n{|RH3201://|}\n/// B\nint _a;", DisplayName = "Last of two empty lines of the comment in front")]
+    [Requirement("RH3201-009")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixIsWithheldForADetachingEmptyCommentAboveTheDeclaration(string lines)
+    {
+        await VerifyFixIsWithheldInEveryDocumentationMode(lines);
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for every empty comment that detaches a documentation comment on the line of the
+    /// declaration, whatever its form and the whitespace around it, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="lines">Lines of the class body</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/** A */ {|RH3201:/**/|} /** B */ int _a;", DisplayName = "Comments on the line of the declaration")]
+    [DataRow("/** A */{|RH3201:/**/|}{|RH3201:/**/|}/** B */ int _a;", DisplayName = "Adjacent comments on the line of the declaration")]
     [DataRow("/** A */ {|RH3201:/**/|} {|RH3201:/** */|} {|RH3201:/**/|} /** B */ int _a;", DisplayName = "Empty delimited documentation comment on the line of the declaration")]
     [Requirement("RH3201-009")]
     [Requirement("SHARED-FIX-003")]
-    public async Task FixIsWithheldForEveryFormOfADetachingEmptyComment(string lines)
+    public async Task FixIsWithheldForADetachingEmptyCommentOnTheLineOfTheDeclaration(string lines)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            var source = ConvertEndOfLine($"class C\n{{\n{lines}\n}}", endOfLine);
-
-            await VerifyNoCodeFixIsOffered(source, DocumentationMode.Parse);
-            await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
-        }
+        await VerifyFixIsWithheldInEveryDocumentationMode(lines);
     }
 
     /// <summary>
@@ -552,6 +560,23 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
                                                                                                                   projectId,
                                                                                                                   documentationMode));
                      });
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for the empty comments in a class body, in every documentation mode, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="lines">Lines of the class body</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixIsWithheldInEveryDocumentationMode(string lines)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var source = ConvertEndOfLine($"class C\n{{\n{lines}\n}}", endOfLine);
+
+            await VerifyNoCodeFixIsOffered(source, DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
+        }
     }
 
     #endregion // Methods

@@ -224,7 +224,7 @@ public class TupleTypeLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the line break in every gap of a tuple type is removed, a blank line and one inside the type of an element included
+    /// Verifies that the line break in every gap of a tuple type is removed, a blank line included, whatever the number of elements
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
@@ -240,29 +240,34 @@ public class TupleTypeLayoutTests : FormatterTestsBase
     [DataRow("        (int A,\n\n            int B\n\n            ) r = default;", "        (int A, int B) r = default;", DisplayName = "Blank lines")]
     [DataRow("        (int,\n            int,\n            int) r = default;", "        (int, int, int) r = default;", DisplayName = "Three elements without names")]
     [DataRow("        (int A, int B,\n            int D) r = default;", "        (int A, int B, int D) r = default;", DisplayName = "Partly wrapped")]
-    [DataRow("        (List<int\n            > A, int B) r = default;", "        (List<int> A, int B) r = default;", DisplayName = "Type argument list of an element")]
-    [DataRow("        (int[\n            ] A, int B) r = default;", "        (int[] A, int B) r = default;", DisplayName = "Array brackets of an element")]
-    [DataRow("        (int A, (int,\n            (int,\n            int)) B) r = default;", "        (int A, (int, (int, int)) B) r = default;", DisplayName = "Tuple types nested in each other")]
     public void EveryGapOfATupleTypeIsJoined(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }
 
     /// <summary>
-    /// Verifies that a tuple type is joined in the positions inside a method that the specification example does not show
+    /// Verifies that the line break inside the type of an element of a tuple type is removed
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [DataRow("        (List<int\n            > A, int B) r = default;", "        (List<int> A, int B) r = default;", DisplayName = "Type argument list of an element")]
+    [DataRow("        (int[\n            ] A, int B) r = default;", "        (int[] A, int B) r = default;", DisplayName = "Array brackets of an element")]
+    [DataRow("        (int A, (int,\n            (int,\n            int)) B) r = default;", "        (int A, (int, (int, int)) B) r = default;", DisplayName = "Tuple types nested in each other")]
+    public void GapInsideTheTypeOfATupleElementIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a tuple type is joined in the declarations inside a method that the specification example does not show
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
     [TestMethod]
     [Requirement("FMT-BREAK-100")]
     [DataRow("        for ((int A,\n            int B) v = default; v.A < 3; v.A++)\n        {\n        }", "        for ((int A, int B) v = default; v.A < 3; v.A++)\n        {\n        }", DisplayName = "For variable")]
-    [DataRow("        var r = default((int,\n            int));", "        var r = default((int, int));", DisplayName = "Default")]
-    [DataRow("        var r = new (int,\n            int)[3];", "        var r = new (int, int)[3];", DisplayName = "Array creation")]
-    [DataRow("        var r = Get<(int,\n            int)>();", "        var r = Get<(int, int)>();", DisplayName = "Type argument of an invocation")]
-    [DataRow("        var r = o is (int,\n            int)[];", "        var r = o is (int, int)[];", DisplayName = "Type test")]
-    [DataRow("        var r = o as List<(int,\n            int)>;", "        var r = o as List<(int, int)>;", DisplayName = "As expression")]
-    [DataRow("        var r = o is List<(int,\n            int)> v;", "        var r = o is List<(int, int)> v;", DisplayName = "Declaration pattern")]
-    [DataRow("        var r = o is List<(int,\n            int)> { Count: 1 };", "        var r = o is List<(int, int)> { Count: 1 };", DisplayName = "Recursive pattern")]
     [DataRow("        Read(out (int A,\n            int B) v);", "        Read(out (int A, int B) v);", DisplayName = "Out declaration")]
     [DataRow("        Func<(int, int), int> r = ((int A,\n            int B) v) => 1;", "        Func<(int, int), int> r = ((int A, int B) v) => 1;", DisplayName = "Lambda parameter")]
     [DataRow("        var r = (int,\n            int) (int v) => (v, v);", "        var r = (int, int) (int v) => (v, v);", DisplayName = "Return type of a lambda")]
@@ -270,12 +275,44 @@ public class TupleTypeLayoutTests : FormatterTestsBase
     [DataRow("        (int A,\n            int B)? r = null;", "        (int A, int B)? r = null;", DisplayName = "Nullable tuple type")]
     [DataRow("        (int A,\n            int B)* r = null;", "        (int A, int B)* r = null;", DisplayName = "Pointer to a tuple type")]
     [DataRow("        delegate*<(int,\n            int), void> r = null;", "        delegate*<(int, int), void> r = null;", DisplayName = "Function-pointer parameter")]
+    public void TupleTypeOfADeclarationInsideAMethodIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a tuple type is joined in the expressions and patterns that the specification example does not show
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [DataRow("        var r = default((int,\n            int));", "        var r = default((int, int));", DisplayName = "Default")]
+    [DataRow("        var r = new (int,\n            int)[3];", "        var r = new (int, int)[3];", DisplayName = "Array creation")]
+    [DataRow("        var r = Get<(int,\n            int)>();", "        var r = Get<(int, int)>();", DisplayName = "Type argument of an invocation")]
+    [DataRow("        var r = o is (int,\n            int)[];", "        var r = o is (int, int)[];", DisplayName = "Type test")]
+    [DataRow("        var r = o as List<(int,\n            int)>;", "        var r = o as List<(int, int)>;", DisplayName = "As expression")]
+    [DataRow("        var r = o is List<(int,\n            int)> v;", "        var r = o is List<(int, int)> v;", DisplayName = "Declaration pattern")]
+    [DataRow("        var r = o is List<(int,\n            int)> { Count: 1 };", "        var r = o is List<(int, int)> { Count: 1 };", DisplayName = "Recursive pattern")]
     [DataRow("        var r = $\"{Get<(int,\n            int)>()}\";", "        var r = $\"{Get<(int, int)>()}\";", DisplayName = "Interpolation hole")]
+    public void TupleTypeInsideAnExpressionIsJoined(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a tuple type is joined inside a construct whose layout depends on its line breaks: an argument list, a conditional
+    /// expression, and a tuple stay on one line, while a collection expression counts the removed line break
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
     [DataRow("        Use(new List<(int A,\n            int B)>(), 1);", "        Use(new List<(int A, int B)>(), 1);", DisplayName = "Argument, whose list stays on one line")]
     [DataRow("        var r = o is List<(int A,\n            int B)> ? 1 : 2;", "        var r = o is List<(int A, int B)> ? 1 : 2;", DisplayName = "Conditional expression, which stays on one line")]
     [DataRow("        var r = (new List<(int A,\n            int B)>(), 1);", "        var r = (new List<(int A, int B)>(), 1);", DisplayName = "Tuple expression")]
     [DataRow("        object[] r = [new List<(int A,\n            int B)>(), 1];", "        object[] r = [\n                         new List<(int A, int B)>(),\n                         1\n                     ];", DisplayName = "Collection expression, which counts the removed line break")]
-    public void TupleTypeInsideAMethodIsJoinedWhereverItStands(string statement, string expected)
+    public void ConstructAroundAJoinedTupleTypeCountsTheLineBreakByItsKind(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }
@@ -299,8 +336,8 @@ public class TupleTypeLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, disabled text, or a line break inside the text of a comment gives a tuple type inside an
-    /// expression one element per line, wherever it stands in the type
+    /// Verifies that a comment, a directive, disabled text, or a line break inside the text of a comment between two elements gives a tuple
+    /// type inside an expression one element per line
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
@@ -314,12 +351,27 @@ public class TupleTypeLayoutTests : FormatterTestsBase
     [DataRow("        var r = new List<(int A, /* x\ny */\n                          int B, int D)>();", "        var r = new List<(int A, /* x\ny */\n                          int B,\n                          int D)>();", DisplayName = "Line break inside a block comment")]
     [DataRow("        var r = new List<(int A,\n#pragma warning disable CS0618\n                          int B, int D)>();", "        var r = new List<(int A,\n#pragma warning disable CS0618\n                          int B,\n                          int D)>();", DisplayName = "Pragma directive")]
     [DataRow("        var r = new List<(int A,\n#if X\n                          int B,\n#endif\n                          int D, int E)>();", "        var r = new List<(int A,\n#if X\n                          int B,\n#endif\n                          int D,\n                          int E)>();", DisplayName = "Disabled text")]
+    public void LineBreakThatStaysBetweenTwoElementsGivesATupleTypeOneElementPerLine(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that a comment next to a parenthesis, inside an element, or in only one gap, also next to a line break that is joined, gives a
+    /// tuple type inside an expression one element per line, and a nested tuple type the one around it
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-INDENT-012")]
     [DataRow("        var r = new List<( // c\n                          int A, int B)>();", "        var r = new List<( // c\n                          int A,\n                          int B)>();", DisplayName = "Behind the opening parenthesis")]
     [DataRow("        var r = new List<(int A, int B // c\n                          )>();", "        var r = new List<(int A,\n                          int B // c\n                          )>();", DisplayName = "In front of the closing parenthesis")]
     [DataRow("        var r = new List<(int // c\n                          A, int B)>();", "        var r = new List<(int // c\n                          A,\n                          int B)>();", DisplayName = "Between an element's type and its name")]
     [DataRow("        var r = new List<(int A, // c\n                          int B, List<int\n                          > D)>();", "        var r = new List<(int A, // c\n                          int B,\n                          List<int> D)>();", DisplayName = "Line break in another element")]
     [DataRow("        var r = new List<(int X, (int A, // c\n                          int B) Y, int Z)>();", "        var r = new List<(int X,\n                          (int A, // c\n                           int B) Y,\n                          int Z)>();", DisplayName = "Tuple type in the middle of another one")]
-    public void LineBreakThatStaysGivesATupleTypeOneElementPerLine(string statement, string expected)
+    public void LineBreakThatStaysInAnotherGapGivesATupleTypeOneElementPerLine(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }

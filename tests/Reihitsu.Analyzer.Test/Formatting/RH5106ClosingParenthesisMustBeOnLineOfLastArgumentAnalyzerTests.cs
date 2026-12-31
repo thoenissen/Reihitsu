@@ -797,7 +797,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
+    /// Verifies that a single-line documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
     /// documentation mode, under LF and CRLF line endings
     /// </summary>
     /// <param name="list">The text of the parameter list behind the opening parenthesis, up to the line of the closing one</param>
@@ -810,6 +810,20 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     [DataRow("int a,\n        /// c\n        int b", DocumentationMode.Parse, DisplayName = "Single-line, own line, Parse")]
     [DataRow("int a,\n        /// c\n        int b", DocumentationMode.Diagnose, DisplayName = "Single-line, own line, Diagnose")]
     [DataRow("int a,\n        /// c\n        int b", DocumentationMode.None, DisplayName = "Single-line, own line, None")]
+    [Requirement("RH5106-004")]
+    public async Task SingleLineDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
+    {
+        await VerifyListWithholdsTheFix(list, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
+    /// documentation mode, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis, up to the line of the closing one</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("int a, /** c */ int b,\n        int c", DocumentationMode.Parse, DisplayName = "Delimited, followed by a parameter, Parse")]
     [DataRow("int a, /** c */ int b,\n        int c", DocumentationMode.Diagnose, DisplayName = "Delimited, followed by a parameter, Diagnose")]
     [DataRow("int a, /** c */ int b,\n        int c", DocumentationMode.None, DisplayName = "Delimited, followed by a parameter, None")]
@@ -817,22 +831,9 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     [DataRow("int a, /** c */\n        int b", DocumentationMode.Diagnose, DisplayName = "Delimited, ending the line, Diagnose")]
     [DataRow("int a, /** c */\n        int b", DocumentationMode.None, DisplayName = "Delimited, ending the line, None")]
     [Requirement("RH5106-004")]
-    public async Task DocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
+    public async Task DelimitedDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             void M({{list}}
-                                 {|RH5106:)|}
-                             {
-                             }
-                         }
-                         """;
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
-        }
+        await VerifyListWithholdsTheFix(list, documentationMode);
     }
 
     /// <summary>
@@ -1159,6 +1160,35 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the parameter list keeps the diagnostic and that no fix is offered in the given documentation mode, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis, up to the line of the closing one</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M({{list}}
+                                 {|RH5106:)|}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+        }
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

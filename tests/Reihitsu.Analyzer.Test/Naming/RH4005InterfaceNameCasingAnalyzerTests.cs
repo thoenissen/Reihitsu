@@ -526,8 +526,7 @@ public class RH4005InterfaceNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH40
 
     /// <summary>
     /// Verifies, one name at a time, that an interface without a usable derived name is still reported but not fixed:
-    /// the name has no letter or digit, a digit, a letter without case, or a letter without a one-character uppercase
-    /// mapping would follow the <c>I</c>, or nothing is left behind an existing prefix
+    /// the name has no letter or digit, or nothing is left behind an existing prefix
     /// </summary>
     /// <param name="oldName">The reported interface name</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -537,24 +536,32 @@ public class RH4005InterfaceNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH40
     [DataRow("_")]
     [DataRow("__")]
     [DataRow("___")]
-    [DataRow("_2x")]
-    [DataRow("注文")]
-    [DataRow("ßx")]
     [DataRow("I")]
     [DataRow("i")]
     [DataRow("I_")]
     [DataRow("i_")]
+    public async Task NoFixIsOfferedWhenNothingIsLeftForTheName(string oldName)
+    {
+        await VerifyNoFixIsOfferedForInterfaceName(oldName);
+    }
+
+    /// <summary>
+    /// Verifies, one name at a time, that an interface without a usable derived name is still reported but not fixed: a
+    /// digit, a letter without case, or a letter without a one-character uppercase mapping would follow the <c>I</c>
+    /// </summary>
+    /// <param name="oldName">The reported interface name</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH4005-002")]
+    [Requirement("SHARED-CASING-008")]
+    [DataRow("_2x")]
+    [DataRow("注文")]
+    [DataRow("ßx")]
     [DataRow("i2Factory")]
     [DataRow("i18nService")]
-    public async Task NoFixIsOfferedWhenNoUsableNameCanBeDerived(string oldName)
+    public async Task NoFixIsOfferedWhenThePrefixWouldStandInFrontOfNoUppercaseLetter(string oldName)
     {
-        var testCode = $$"""
-                         public interface {|RH4005:{{oldName}}|}
-                         {
-                         }
-                         """;
-
-        await Verify(testCode, testCode);
+        await VerifyNoFixIsOfferedForInterfaceName(oldName);
     }
 
     /// <summary>
@@ -679,6 +686,26 @@ public class RH4005InterfaceNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH40
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that an interface is reported but not fixed
+    /// </summary>
+    /// <param name="oldName">The reported interface name</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoFixIsOfferedForInterfaceName(string oldName)
+    {
+        var testCode = $$"""
+                         public interface {|RH4005:{{oldName}}|}
+                         {
+                         }
+                         """;
+
+        await Verify(testCode, testCode);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

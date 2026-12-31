@@ -244,15 +244,30 @@ public class KeptDirectiveLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the line of every directive in an uncompiled branch with an opening stays as written from its first character
-    /// on: tabs in front of the <c>#</c>, behind it, between two words, and in the text, a space behind the <c>#</c>, and
-    /// whitespace at the end
+    /// Verifies that the lines of a region and of a conditional group in an uncompiled branch with an opening stay as written from their first
+    /// character on: tabs in front of the <c>#</c>, behind it, between two words, and in the text, a space behind the <c>#</c>, and whitespace
+    /// at the end
     /// </summary>
     /// <param name="directives">The directive lines, where <c>·</c> marks a space and <c>→</c> a tab</param>
     [TestMethod]
     [DataRow("→#region···\n  #endregion··")]
     [DataRow("→#→region→Na→me···\n→#→endregion→//→x→")]
     [DataRow("  # region  odd··\n#endregion//x··")]
+    [DataRow("→#if→FOO··\n→#elif→BAR→\n  #else→\n→#endif→//→x··")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-TAB-002")]
+    public void LinesOfAnInactiveRegionOrConditionalGroupStayAsWritten(string directives)
+    {
+        AssertInactiveDirectivesStayAsWritten(directives);
+    }
+
+    /// <summary>
+    /// Verifies that the line of every directive that stands on its own in an uncompiled branch with an opening stays as written from its first
+    /// character on: tabs in front of the <c>#</c>, between two words, and in the text, and whitespace at the end
+    /// </summary>
+    /// <param name="directives">The directive lines, where <c>·</c> marks a space and <c>→</c> a tab</param>
+    [TestMethod]
     [DataRow("→#pragma→warning→disable→X→//→a··")]
     [DataRow("→#nullable→enable→")]
     [DataRow("→#define→FOO→")]
@@ -260,25 +275,12 @@ public class KeptDirectiveLineTests : FormatterTestsBase
     [DataRow("→#error→a→b→")]
     [DataRow("→#warning→a→b··")]
     [DataRow("→#line→200→\"a→b.cs\"··")]
-    [DataRow("→#if→FOO··\n→#elif→BAR→\n  #else→\n→#endif→//→x··")]
     [Requirement("FMT-PIPE-044")]
     [Requirement("FMT-TAB-001")]
     [Requirement("FMT-TAB-002")]
-    public void LineOfEveryInactiveDirectiveStaysAsWritten(string directives)
+    public void LineOfASingleInactiveDirectiveStaysAsWritten(string directives)
     {
-        const string input = """
-                             class C
-                             {
-                             #if NEVER
-                                 string _s = @"
-                             ⟨directives⟩
-                             ";
-                             #endif
-                                 int _a;
-                             }
-                             """;
-
-        AssertRuleResult(ShowWhitespace(input.Replace("⟨directives⟩", directives, StringComparison.Ordinal)));
+        AssertInactiveDirectivesStayAsWritten(directives);
     }
 
     /// <summary>
@@ -495,6 +497,27 @@ public class KeptDirectiveLineTests : FormatterTestsBase
     {
         return text.Replace('·', ' ')
                    .Replace('→', '\t');
+    }
+
+    /// <summary>
+    /// Asserts that the formatter leaves directives in an uncompiled branch with an opening as written
+    /// </summary>
+    /// <param name="directives">The directive lines, where <c>·</c> marks a space and <c>→</c> a tab</param>
+    private static void AssertInactiveDirectivesStayAsWritten(string directives)
+    {
+        const string input = """
+                             class C
+                             {
+                             #if NEVER
+                                 string _s = @"
+                             ⟨directives⟩
+                             ";
+                             #endif
+                                 int _a;
+                             }
+                             """;
+
+        AssertRuleResult(ShowWhitespace(input.Replace("⟨directives⟩", directives, StringComparison.Ordinal)));
     }
 
     #endregion // Methods
