@@ -21,7 +21,7 @@ internal static class HeaderElementGapUtilities
     /// break and misses none (SHARED-HEADER-002), and a gap with text the parser skips is left as written (SHARED-HEADER-006)
     /// </summary>
     /// <param name="lastToken">Last token of the element</param>
-    /// <param name="nextToken">First token of the element behind it</param>
+    /// <param name="nextToken">First token with text of the element behind it</param>
     /// <param name="insertPositions">
     /// The positions at which the missing empty lines go, each the start of a line. Empty when the blank line is missing but the
     /// fix is withheld: documentation of the next element starts on the element's line (SHARED-HEADER-005), or the next element
@@ -31,6 +31,13 @@ internal static class HeaderElementGapUtilities
     internal static bool IsBlankLineMissing(SyntaxToken lastToken, SyntaxToken nextToken, out ImmutableArray<int> insertPositions)
     {
         insertPositions = [];
+
+        // Text between the two tokens belongs to a token without text that the parser fills in for a missing part, and only text
+        // the parser skips is held by such a token
+        if (lastToken.FullSpan.End != nextToken.FullSpan.Start)
+        {
+            return false;
+        }
 
         var gapAnalysis = TokenGapAnalysis.Between(lastToken, nextToken);
 
