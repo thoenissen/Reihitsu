@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec checker, repair round 1 (`17-spec-checker.md`): three findings on spec text, all for the spec author
-- Next step: spec author (`18-spec-author.md`) and test implementer (`19-test-implementer.md`) at the same time; then cleaner (`20-cleaner.md`), spec checker (`21-spec-checker.md`), auditor on the repair (`22-auditor.md`), validator (`23-validator.md`)
+- Last step finished: spec author, findings of `17-spec-checker.md` (`18-spec-author.md`, commit `fa655dfb`)
+- Next step: test implementer (`19-test-implementer.md`, running, with the two rows of `18-spec-author.md`), then implementer for decision 15 (`20-implementer.md`), cleaner (`21-cleaner.md`), spec checker (`22-spec-checker.md`), auditor on the repair (`23-auditor.md`), validator (`24-validator.md`)
 - Audited SHA: `83c416197af043774d6e4e319ea62a26e5d1b9bd` (first audit, with findings)
 - Open worklist: finding 1 of `10-auditor.md` — missing test rows to the test implementer, code to the implementer; decision 13 to the spec author, the test implementer, and the implementer
 
@@ -66,7 +66,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 12 | Repair 1 | The fix where the gap holds text the parser skips and the compiler reports no error there (`11-test-implementer.md`: the placement differs from FMT-BLANK-026, and `) class C;` is split) | The fix is withheld whenever the gap holds skipped text; the diagnostic stays. This replaces "the fix is offered" for the shape. The formatter's output for it stays as on `main` | A rare input class: refused by a cheap check on its cause (`sdd/policy.md`, *Code-fix coverage*), no placement logic for skipped text | Withholding a fix for a rare class puts no output in question; named in the PR | with the repair |
 | 13 | Repair 1 | The formatter needs two passes for `[assembly: System.CLSCompliant(true)]` / `#pragma foo` / `) class C;` and for the same gap behind an extern alias directive; `main` leaves both unchanged, so the run causes it. Behind a using directive, behind a namespace head, and between two members, `main` needs two passes too (run on both) | The class is refused by its cause: where a gap holds text the parser skips, the blank lines of FMT-BLANK-021 and FMT-BLANK-023 to -028 are not inserted, and the gap stays as written; RH5050 to RH5053 do not report there. Replaces decisions 11 and 12 | A safety rail (idempotency) the run would break; one cheap check in the shared owner answers it for the formatter, the rules, and the fixes. The gaps `main` already fills are an adjacent fix by the same check | Leaving a rare input class as written puts nothing in question; answer 7 reports where the formatter writes a blank line, so where it writes none, nothing is reported; named in the PR | with the repair |
 | 14 | Repair 1 | `using System;` / `where` / `async` / `: x` / `class C;`: the compiler places its error directly behind the `;`, and the error is about a type name missing at the start of the next element | Reported, as implemented | SHARED-HEADER-006: an error inside the next element changes nothing; the element the error is about decides, not its position | Decided by answer 15 (an error elsewhere changes nothing) | `b5d7c01d` |
-| 15 | Repair 1 | FMT-BLANK-011 in a gap that holds skipped text, above or below that text | Not inserted there either, as implemented: decision 13 covers the comment's blank line in the gaps it names. The blank lines of a region directive (FMT-BLANK-013) stay | The gap is left as written by one check on its cause; a separate placement for a comment would be reasoning about the rare class | Leaving a rare input class as written; named in the PR with decision 13 | with the repair |
+| 15 | Repair 1 | FMT-BLANK-011 in a gap that holds skipped text, above or below that text | Not inserted there either: decision 13 covers the comment's blank line in the gaps it names. The blank lines of a region directive (FMT-BLANK-013) stay | The gap is left as written by one check on its cause; a separate placement for a comment would be reasoning about the rare class | Leaving a rare input class as written; named in the PR with decision 13. The code met it for some inputs only (`18-spec-author.md`); the implementer adds the check | with the repair |
 | 16 | Repair 1 | Findings 1 and 2 of `17-spec-checker.md` | SHARED-HEADER-006 states decision 14; the change doc and the *Why* name exactly the blank lines the refusal is about | The texts are wider than the code and the decisions | Spec wording only | with the repair |
 
 ## Follow-up candidates
@@ -77,8 +77,11 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 
 - From `15-implementer.md`, also on `main`: a `///` comment moved off the line of skipped text leaves a trailing blank that a second pass removes. No code damaged, no corpus file named. Mark: `register`.
 - From `15-implementer.md`: a second input of the using phase's two passes, `) using X; [module: B]`; it joins the first entry above.
+- From `18-spec-author.md`: FMT-BLANK-011 above a comment in front of a statement whose gap holds skipped text depends on what else the gap holds. Mark: `register`.
+- From `18-spec-author.md`: FMT-BLANK-013 writes no blank lines around a region directive above skipped text, and RH5031 reports it. Mark: `register`.
 
 ## Notes for the PR
 
 - Decision 13 also changes gaps `main` already fills (behind the using block, behind a file-scoped namespace head, between two members, in front of a switch section) and the code fixes that format them, such as RH3202: name it with an input, *Before*, and *After*.
 - Decisions 6 to 8 are confirmed by the maintainer and need no listing as open to overruling.
+- The example of decision 13 in the PR includes a comment (`18-spec-author.md`); RH5020 can report a comment the formatter leaves as written there.
