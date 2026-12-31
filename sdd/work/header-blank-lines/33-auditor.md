@@ -14,13 +14,13 @@ Repair delta: `git diff 1557d03f9bec042fb49b5566809c3b9c4978a516 HEAD` without `
 |---|---|---|
 | 1 | closed | its members stay tests; no report over skipped text in the sweep below |
 | 2 | closed | 300,000 random broken headers, 9,569 elements with skipped text behind an empty token: no report over skipped text (353 at `1557d03f`), no fix that splits a line or does not converge (306 at `1557d03f`). Exactly those 353 reports went, and none came. 10,892 reports with an empty token without text in the gap stay (decision 14) |
-| 3 | closed | 39,397 files with several using directives, 15,550 of them with skipped text in the first of two seeds: the output is that of `main` in every one |
+| 3 | closed | two runs of about 39,400 files with several using directives each, about 15,500 of them with skipped text: the output is that of `main` in every one |
 | 4 | closed | SHARED-DIAG-010 names the gaps by FMT-BLANK-026. Its example, and a comment between two file attribute lists and between two extern alias directives, are reported as stated. The fix clears the report |
 
 **How it was checked.** Both changed production files and their callers were traced. A disposable program outside the repository, deleted afterwards, ran builds of this code, of `1557d03f`, and of `main` on the same random files, LF and CRLF:
 
 - **Second formatter pass:** about 107,500 files without a syntax error in the largest run, 63,959 of them with skipped text, using blocks in and out of order. Without skipped text, every file is stable. With it, 25 files are stable on `main` and not here: finding 5. The others that need two passes need them on `main` too.
-- **Header rules on formatted output:** no report of RH5050 to RH5053 in about 37,000 files, apart from one file that the formatter returned unformatted.
+- **Header rules on formatted output:** no report of RH5050 to RH5053 in about 60,000 files, apart from one file that the formatter returned unformatted.
 - **RH5020 and RH8303 on formatted output:** the reports in the gaps of FMT-BLANK-026 are those SHARED-DIAG-010 names, apart from the first hint. Where the formatter changed a file again after the fix, the change in the cases read was the known second pass of the using phase, not the inserted blank line.
 
 ## Findings
