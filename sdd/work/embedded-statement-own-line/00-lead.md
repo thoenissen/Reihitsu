@@ -36,6 +36,15 @@ Batch 1 (questions and options in `01-spec-author.md`): the maintainer chose the
 4. **4A** — RH5403 also reports an empty block on one line, for the statements it covers today, whichever line the block stands on; `try` and `finally` stay unreported; no fix for a block that holds a comment.
 5. **5A** — a second new rule reports an `else`, with or without an `if` behind it, on the line of the closing brace in front of it; its fix moves only the `else`. `catch`, `finally`, the `while` of a `do`, and an `else` behind an unbraced body stay unreported.
 
+Batch 2: the maintainer again chose the recommended option of every question, `1B, 2A, 3A, 4A`, and gave no further reason.
+
+1. **1B** (`03-skeptic.md`, question 1) — every reported statement of that question gets the RH5120 fix; where its later lines cannot move along, it is laid out like formatted code, without new braces around it.
+2. **2A** (`03-skeptic.md`, question 2) — the `else` goes under its `if`, also when the `if` does not start its line.
+3. **3A** (`03-skeptic.md`, question 3) — an `else` behind the closing brace of a loop that is the unbraced body of the `if` is not reported.
+4. **4A** (`02-spec-author.md`, question 2) — only the `else` line moves; the later lines of the condition stay as written. The question told the maintainer that RH5302 then reports the condition and that its fix gives the layout of B.
+
+The same message told the maintainer decision 3 below as decided.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -53,4 +62,4 @@ Batch 1 (questions and options in `01-spec-author.md`): the maintainer chose the
 
 ## State
 
-Batch 2 is posted in the chat and waits for the maintainer: (1) `03-skeptic.md` question 1; (2) `03-skeptic.md` question 2; (3) `03-skeptic.md` question 3; (4) `02-spec-author.md` question 2. Option labels are unchanged. Next: record the answers, the spec author amends the draft with them and decisions 3 to 5 (`04-spec-author.md`), then the rule IDs from the coordinator, then the test implementer.
+Batch 2 is answered. Next: the spec author amends the draft with the answers and decisions 3 to 5 (`04-spec-author.md`), then the rule IDs and any shared numbers from the coordinator, then the test implementer.
