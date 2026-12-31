@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: the coordinator assigned RH5050 to RH5053, FMT-BLANK-027, and FMT-BLANK-028, and recorded the prefix SHARED-HEADER; no other run is in progress, so no run holds lower numbers and no merge is waited for
-- Next step: test implementer (`06-test-implementer.md`), then the implementer
+- Last step finished: test implementer (`06-test-implementer.md`, tests in `f88a70a1`), verdict `tests written`; the analyzer and architecture test projects build once the eight types of RH5050 to RH5053 exist
+- Next step: implementer (`07-implementer.md`), then the cleaner
 - Audited SHA: none
 - Open worklist: none
 
