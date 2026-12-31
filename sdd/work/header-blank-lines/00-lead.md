@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: spec author, full draft (`02-spec-author.md`, commit `784a31c`)
-- Next step: skeptic; then the second batch of output questions: 10 to 13 of `02-spec-author.md` and those the skeptic raises
+- Last step finished: skeptic (`03-skeptic.md`), verdict `output question`
+- Next step: wait for the maintainer's answers to the second batch: 10 to 13 (`02-spec-author.md`; 11 with the inputs 4 and 5 of `03-skeptic.md`), 14 to 17 (`03-skeptic.md`), 18 (the code-fix titles of the change doc's section 8), and 19 (escalation 9: one shared owner in `Reihitsu.Core` for the places of the blank lines in a header gap, A; B: gaps with a preprocessor directive are not reported). Then the spec author amends the draft with the answers and the skeptic's internal choices, and the test implementer follows
 - Audited SHA: none
 - Open worklist: none
 
@@ -37,6 +37,7 @@ Output questions 1 to 9 of `01-spec-author.md`, asked in one batch. The maintain
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Internal choices of `01-spec-author.md`: one requirement per gap, FMT-BLANK-026 extended, one shared spec for the new rules | Accepted as proposed | Each gap has its own reason; shared behavior is stated once | Spec wording and ownership only | `784a31c` |
 | 2 | Spec author | Continue the first spec author or spawn a fresh one for the full draft | Fresh | Context growth 120 thousand tokens with a cold cache | Process only | – |
+| 3 | Skeptic | Internal choices of `03-skeptic.md`: state the exemption by the gap as written, state the region clause by its cause (with 14A), insert the line breaks in the fix without calling the formatter | Accepted as proposed; routed to the spec author with the answers of the second batch | Each boundary is then stated by its cause, and a file with a syntax error elsewhere still gets the fix | Spec wording and implementation route; the outputs are questions 14 and 15 | with the amendment |
 
 ## Follow-up candidates
 
