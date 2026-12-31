@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: implementer, repair round 3 (`37-implementer.md`, code in `4126be3b`), verdict `tests pass`
-- Next step: repair round 3 of 3: cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time; then the issue manager for the candidate marked `issue`. A block after it is resolved by narrowing (`squad/repairs.md`)
+- Last step finished: cleaner (`38-cleaner.md`, `clean`) and spec checker (`39-spec-checker.md`, `consistent`) of repair round 3
+- Next step: repair round 3 of 3: auditor on the repair (`40-auditor.md`, running) and validator (`41-validator.md`, running); then the issue manager (`42-issue-manager.md`) for the candidate marked `issue`, and publish. A block is resolved by narrowing (`squad/repairs.md`)
 - Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
 - Open worklist: finding 5 (decisions 25 and 26)
 
