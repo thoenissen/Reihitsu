@@ -176,7 +176,7 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
     }
 
     /// <summary>
-    /// Verifies the other side: a block with the directive and the skipped text in front of its first directive is reported and fixed
+    /// Verifies the other side: a block is reported and fixed where the directive and the skipped text belong to the token in front of the block
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -242,7 +242,7 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
     }
 
     /// <summary>
-    /// Verifies that a block in canonical order with such text and no directive is not reported for its
+    /// Verifies that a block in canonical order with such text, behind one of its directives or in front of the first one, is not reported for its
     /// blank lines, in the documentation mode of a project that generates a documentation file
     /// </summary>
     /// <param name="source">Source text</param>
@@ -252,48 +252,40 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
     [Requirement("SHARED-USING-009")]
     [DataRow("using System;\n\n{|CS1022:)|}\nusing System.Text;\n\nclass C;", DisplayName = "Blank line inside a group")]
     [DataRow("using System;\n/// <see cref=\"A B\"/>\n) using System.Text;\n\nclass C;", DisplayName = "Directive on the line of the text")]
-    public async Task BlockInOrderWithSkippedTextWithoutADirectiveIsNotReported(string source)
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\nusing System;\nusing Microsoft.Win32;\n\nclass C;", DisplayName = "Text in front of the first directive, missing blank line")]
+    [DataRow("#pragma foo\n)\nusing System;\n\nusing System.Text;\n\nclass C;", DisplayName = "Text in front of the first directive, blank line inside a group")]
+    public async Task BlockInOrderWithSkippedTextIsNotReported(string source)
     {
         await Verify(source);
     }
 
     /// <summary>
-    /// Verifies the spec example of the other side: the text in front of the first using directive of the file stands in front of the block, so the
-    /// block is reported and fixed, and the text stays at the top
+    /// Verifies the spec examples: text in front of the first using directive of the file stands in the trivia of a token of the block like any other,
+    /// so the block is reported, without a code fix, whether or not the compiler reports an error about the text
     /// </summary>
-    /// <param name="endOfLine">Line ending of the source</param>
+    /// <param name="front">Text in front of the first using directive</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7207-001")]
     [Requirement("RH7207-004")]
     [Requirement("SHARED-USING-009")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    public async Task SpecExampleBlockBehindSkippedTextAtTheStartOfTheFileIsReportedAndFixed(string endOfLine)
+    [DataRow("#pragma foo\n)\n", DisplayName = "Below a directive")]
+    [DataRow("// Header\n\n{|CS1022:)|}\n", DisplayName = "Below a header and a blank line, with an error")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\n", DisplayName = "Below a malformed reference and a blank line")]
+    [DataRow("/** <see cref=\"A B\"/> */\n\n)\n", DisplayName = "Below a malformed reference in a delimited documentation comment and a blank line")]
+    [DataRow("/// <see cref=\"A B\"/>\n)\n", DisplayName = "Directly below a malformed reference")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n) ", DisplayName = "On the line of the using directive")]
+    public async Task SpecExampleBlockWithSkippedTextInFrontOfItsFirstDirectiveIsReportedWithoutCodeFix(string front)
     {
-        const string testCode = """
-                                #pragma foo
-                                )
-                                using {|RH7207:System.Text|};
-                                using System;
+        var testCode = $"{front}using {{|RH7207:System.Text|}};\nusing System;\n\nclass C;";
 
-                                class C;
-                                """;
-        const string fixedCode = """
-                                 #pragma foo
-                                 )
-                                 using System;
-                                 using System.Text;
-
-                                 class C;
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(testCode, DocumentationMode.Diagnose);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"), DocumentationMode.Diagnose);
     }
 
     /// <summary>
-    /// Verifies the other side: what the parser cannot read in a documentation comment inside the block is part of the comment, so the block is
-    /// reported and fixed, for its order and for its blank lines
+    /// Verifies the other side: what the parser cannot read in a documentation comment in the block or in front of it is part of the comment, so the
+    /// block is reported and fixed, for its order and for its blank lines
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="fixedSource">Expected source</param>
@@ -304,6 +296,7 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsSkippedTextTests : 
     [Requirement("SHARED-USING-009")]
     [DataRow("using {|RH7207:System.Text|};\n/// <see cref=\"A B\"/>\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "Order")]
     [DataRow("using {|RH7207:System|};\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", "using System;\n\n/// <see cref=\"A B\"/>\nusing Microsoft.Win32;\n\nclass C;", DisplayName = "Blank line")]
+    [DataRow("/// <see cref=\"A B\"/>\n\nusing {|RH7207:System.Text|};\nusing System;\n\nclass C;", "/// <see cref=\"A B\"/>\n\nusing System;\nusing System.Text;\n\nclass C;", DisplayName = "In front of the block")]
     public async Task BlockWithAMalformedReferenceInADocumentationCommentIsReportedAndFixed(string source, string fixedSource)
     {
         await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");

@@ -541,7 +541,7 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
-    /// Verifies the other side: a block with the directive and the skipped text in front of its first directive is reported and fixed
+    /// Verifies the other side: a block is reported and fixed where the directive and the skipped text belong to the token in front of the block
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

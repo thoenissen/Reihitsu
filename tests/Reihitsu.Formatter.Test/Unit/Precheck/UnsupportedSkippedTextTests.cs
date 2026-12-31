@@ -118,6 +118,8 @@ public class UnsupportedSkippedTextTests : FormatterTestsBase
     [DataRow("class A\n{\n}\n#pragma foo\n)\nclass C;", 0, DisplayName = "Closing brace of a type")]
     [DataRow("System.Console.WriteLine();\n#pragma foo\n)\nclass C;", 1, DisplayName = "Top-level statement")]
     [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                break;\n#pragma foo\n)\n            case 2:\n                break;\n        }\n    }\n}", 2, DisplayName = "Switch section")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n#pragma foo\n)\n                M(2);\n                break;\n        }\n    }\n}", 2, DisplayName = "Switch label")]
+    [DataRow("class C\n{\n    void M(int x)\n    {\n        if (x > 1)\n            x++;\n#pragma foo\n)\n    }\n}", 2, DisplayName = "Body without braces")]
     [DataRow("class C\n{\n    int P\n    {\n        get;\n#pragma foo\n)\n        set;\n    }\n}", 0, DisplayName = "Accessor")]
     [DataRow("class C\n{\n    int[] M() => [1,\n#pragma foo\n)\n                  2];\n}", 1, DisplayName = "Comma inside an expression")]
     public void EveryTokenCanOwnTheText(string input, int occurrence)

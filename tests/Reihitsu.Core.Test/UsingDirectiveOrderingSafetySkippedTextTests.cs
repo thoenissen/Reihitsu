@@ -5,8 +5,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Reihitsu.Core.Test;
 
 /// <summary>
-/// Contains unit tests for <see cref="UsingDirectiveOrderingSafety"/> with text the parser skips: in the block, it makes the block unsafe, with or
-/// without a preprocessor directive next to it, while text in front of the block or inside a documentation comment does not
+/// Contains unit tests for <see cref="UsingDirectiveOrderingSafety"/> with text the parser skips: in the trivia of any token of the block, the
+/// first one included, it makes the block unsafe, with or without a preprocessor directive next to it, while text that belongs to the token in front
+/// of the block or stands inside a documentation comment does not
 /// </summary>
 [TestClass]
 public class UsingDirectiveOrderingSafetySkippedTextTests
@@ -55,7 +56,7 @@ public class UsingDirectiveOrderingSafetySkippedTextTests
     }
 
     /// <summary>
-    /// Verifies that a directive with skipped text in front of the block does not make it unsafe
+    /// Verifies that a directive with skipped text that belongs to the token in front of the block does not make it unsafe
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     [TestMethod]
@@ -95,17 +96,42 @@ public class UsingDirectiveOrderingSafetySkippedTextTests
     }
 
     /// <summary>
-    /// Verifies the other side: text the parser skips in front of the first directive of the file, with and without a directive next to it, and what
-    /// it cannot read inside a documentation comment of the block do not make the block unsafe
+    /// Verifies that text the parser skips in front of the first directive of the file makes the block unsafe, whatever stands in front of the text
+    /// and behind it, whether or not a preprocessor directive stands next to it, and whether or not the compiler reports an error about it
     /// </summary>
     /// <param name="source">Source text</param>
     [TestMethod]
     [Requirement("SHARED-USING-009")]
     [DataRow(")\nusing System.Text;\nusing System;", DisplayName = "Text at the start of the file")]
-    [DataRow("#pragma foo\n)\nusing System.Text;\nusing System;", DisplayName = "Directive and text at the start of the file")]
+    [DataRow("// Header\n\n)\nusing System.Text;\nusing System;", DisplayName = "Below a header and a blank line")]
+    [DataRow("#pragma foo\n)\nusing System.Text;\nusing System;", DisplayName = "Below a directive")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\nusing System.Text;\nusing System;", DisplayName = "Below a malformed reference and a blank line")]
+    [DataRow("/** <see cref=\"A B\"/> */\n\n)\nusing System.Text;\nusing System;", DisplayName = "Below a malformed reference in a delimited documentation comment and a blank line")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n// note\n\n)\nusing System.Text;\nusing System;", DisplayName = "Below a malformed reference, a comment, and two blank lines")]
+    [DataRow("/// <see cref=\"A B\"/>\n)\nusing System.Text;\nusing System;", DisplayName = "Directly below a malformed reference")]
+    [DataRow("// Header\n\n/// <see cref=\"A B\"/>\n)\nusing System.Text;\nusing System;", DisplayName = "Below a header, a blank line, and a malformed reference")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n) using System.Text;\nusing System;", DisplayName = "On the line of the using directive")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\n// note\nusing System.Text;\nusing System;", DisplayName = "Above a comment")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\n\nusing System.Text;\nusing System;", DisplayName = "Above a blank line")]
+    [DataRow("/// <see cref=\"A B\"/>\n\n)\nglobal using System.Text;\nglobal using System;", DisplayName = "In front of a global using directive")]
+    public void SkippedTextInFrontOfTheFirstDirectiveIsUnsafe(string source)
+    {
+        Assert.IsFalse(CanSafelyReorder(source, "\n", DocumentationMode.Diagnose));
+        Assert.IsFalse(CanSafelyReorder(source, "\r\n", DocumentationMode.Diagnose));
+    }
+
+    /// <summary>
+    /// Verifies the other side: text the parser skips that belongs to the token in front of the block, and what the parser cannot read inside a
+    /// documentation comment in the block or in front of it, do not make the block unsafe
+    /// </summary>
+    /// <param name="source">Source text</param>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("extern alias Foo;\n)\nusing System.Text;\nusing System;", DisplayName = "Text behind an extern alias directive")]
+    [DataRow("/// <see cref=\"A B\"/>\n\nusing System.Text;\nusing System;", DisplayName = "Malformed reference in front of the block")]
     [DataRow("using System.Text;\n/// <see cref=\"A B\"/>\nusing System;", DisplayName = "Malformed reference in a triple-slash comment")]
     [DataRow("using System.Text;\n/** <see cref=\"A B\"/> */\nusing System;", DisplayName = "Malformed reference in a delimited documentation comment")]
-    public void SkippedTextOutsideTheBlockOrInsideADocumentationCommentIsSafe(string source)
+    public void SkippedTextOfThePreviousTokenOrInsideADocumentationCommentIsSafe(string source)
     {
         Assert.IsTrue(CanSafelyReorder(source, "\n", DocumentationMode.Parse));
         Assert.IsTrue(CanSafelyReorder(source, "\r\n", DocumentationMode.Parse));
