@@ -43,5 +43,5 @@ Batch 2 (numbered as in the message; the handover question behind each in parent
 
 ## State
 
-- Batch 2 answered. One rule ID in `RH53##` requested from the coordinator (`@parent`); no `FMT-*` or `SHARED-*` number is needed.
-- Next: a fresh spec author amends the draft (batch 2 answers plus decisions 3 to 5) and sets the change doc to `Accepted`: `04-spec-author.md`; then the assigned number, then the test implementer.
+- Batch 2 answered. The coordinator assigned RH5309 to this run (the draft number, so nothing is renumbered); no other run holds a lower RH53## number, and there is no merge to wait for. If the run ends up not using it, tell the coordinator.
+- Next: a fresh spec author amends the draft (batch 2 answers plus decisions 3 to 5) and sets the change doc to `Accepted`: `04-spec-author.md`; then the test implementer.
