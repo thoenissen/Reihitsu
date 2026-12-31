@@ -42,9 +42,11 @@ public class HeaderElementLineStartTests : FormatterTestsBase
         const string expected = """
                                 extern alias X;
                                 extern alias Y;
+
                                 using System;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -64,9 +66,11 @@ public class HeaderElementLineStartTests : FormatterTestsBase
         const string input = """
                              extern alias X;
                              extern alias Y;
+
                              using System;
 
                              [assembly: CLSCompliant(true)]
+
                              class C
                              {
                                  int x;
@@ -95,6 +99,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System; /* c */
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -155,6 +160,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 namespace N
                                 {
                                     extern alias X;
+
                                     using System;
 
                                     class C
@@ -187,6 +193,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System.Text;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -217,6 +224,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System.Text;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -245,6 +253,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -262,15 +271,15 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     /// <param name="expectedHeader">The expected header</param>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
-    [DataRow("extern alias X;extern alias Y;", "extern alias X;\nextern alias Y;", DisplayName = "Extern alias behind an extern alias")]
-    [DataRow("extern alias X;using System;", "extern alias X;\nusing System;\n", DisplayName = "Using directive behind an extern alias")]
-    [DataRow("extern alias X;[assembly: System.CLSCompliant(true)]", "extern alias X;\n[assembly: System.CLSCompliant(true)]", DisplayName = "Assembly attribute list behind an extern alias")]
-    [DataRow("using System;[assembly: CLSCompliant(true)]", "using System;\n\n[assembly: CLSCompliant(true)]", DisplayName = "Assembly attribute list behind a using directive")]
-    [DataRow("using System;[module: CLSCompliant(true)]", "using System;\n\n[module: CLSCompliant(true)]", DisplayName = "Module attribute list behind a using directive")]
-    [DataRow("using System; [assembly: CLSCompliant(true)]", "using System;\n\n[assembly: CLSCompliant(true)]", DisplayName = "Assembly attribute list behind a using directive and a space")]
-    [DataRow("global using System;[assembly: CLSCompliant(true)]", "global using System;\n\n[assembly: CLSCompliant(true)]", DisplayName = "Assembly attribute list behind a global using directive")]
-    [DataRow("using S = System;[assembly: S.CLSCompliant(true)]", "using S = System;\n\n[assembly: S.CLSCompliant(true)]", DisplayName = "Assembly attribute list behind a using alias")]
-    [DataRow("using static System.Math;[assembly: System.CLSCompliant(true)]", "using static System.Math;\n\n[assembly: System.CLSCompliant(true)]", DisplayName = "Assembly attribute list behind a static using directive")]
+    [DataRow("extern alias X;extern alias Y;", "extern alias X;\nextern alias Y;\n", DisplayName = "Extern alias behind an extern alias")]
+    [DataRow("extern alias X;using System;", "extern alias X;\n\nusing System;\n", DisplayName = "Using directive behind an extern alias")]
+    [DataRow("extern alias X;[assembly: System.CLSCompliant(true)]", "extern alias X;\n\n[assembly: System.CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind an extern alias")]
+    [DataRow("using System;[assembly: CLSCompliant(true)]", "using System;\n\n[assembly: CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind a using directive")]
+    [DataRow("using System;[module: CLSCompliant(true)]", "using System;\n\n[module: CLSCompliant(true)]\n", DisplayName = "Module attribute list behind a using directive")]
+    [DataRow("using System; [assembly: CLSCompliant(true)]", "using System;\n\n[assembly: CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind a using directive and a space")]
+    [DataRow("global using System;[assembly: CLSCompliant(true)]", "global using System;\n\n[assembly: CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind a global using directive")]
+    [DataRow("using S = System;[assembly: S.CLSCompliant(true)]", "using S = System;\n\n[assembly: S.CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind a using alias")]
+    [DataRow("using static System.Math;[assembly: System.CLSCompliant(true)]", "using static System.Math;\n\n[assembly: System.CLSCompliant(true)]\n", DisplayName = "Assembly attribute list behind a static using directive")]
     public void ElementBehindTheDirectiveOnItsLineStartsItsOwnLine(string header, string expectedHeader)
     {
         AssertRuleResult(header + TrailingClass, expectedHeader + TrailingClass);
@@ -297,6 +306,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
                                 [assembly: CLSCompliant(true)]
                                 [module: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -325,6 +335,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -349,6 +360,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System;
 
                                 [assembly: CLSCompliant(true)]
+
                                 Console.WriteLine();
                                 """;
 
@@ -375,6 +387,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
                                 extern alias X;
                                 extern alias Y;
+
                                 using System;
 
                                 class C
@@ -409,6 +422,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 {
                                     extern alias X;
                                     extern alias Y;
+
                                     using System;
 
                                     class C
@@ -448,6 +462,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                     namespace B
                                     {
                                         extern alias X;
+
                                         using System;
 
                                         class C
@@ -481,6 +496,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                 using System; /* c */
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;
@@ -507,6 +523,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                              """;
         const string expected = """
                                 extern alias X; /* c */
+
                                 using System;
 
                                 class C
@@ -530,6 +547,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                              using System; // c
 
                              [assembly: CLSCompliant(true)]
+
                              class C
                              {
                                  int x;
@@ -552,6 +570,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
                              /* c */
                              [assembly: CLSCompliant(true)]
+
                              class C
                              {
                                  int x;
@@ -563,13 +582,14 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that an attribute list behind a <c>#pragma</c> directive on the line between it and the using directive
-    /// already starts its line, and that only the blank line behind the using block is inserted, in front of the
-    /// directive
+    /// already starts its line, and that only the blank lines behind the using block, in front of the directive, and
+    /// behind the attribute list are inserted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
     [Requirement("FMT-BLANK-023")]
     [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-027")]
     public void AttributeListBehindPragmaDirectiveStaysOnItsLine()
     {
         const string input = """
@@ -586,6 +606,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
                                 #pragma warning disable CS3021
                                 [assembly: CLSCompliant(true)]
+
                                 class C
                                 {
                                     int x;

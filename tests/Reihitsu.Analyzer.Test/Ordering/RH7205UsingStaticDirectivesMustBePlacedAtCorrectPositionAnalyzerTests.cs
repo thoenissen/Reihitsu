@@ -175,6 +175,34 @@ public class RH7205UsingStaticDirectivesMustBePlacedAtCorrectPositionAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that a block with a directive that the parser keeps with skipped text behind one of its directives is reported, without a code fix
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7205-001")]
+    [Requirement("RH7205-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockWithADirectiveNextToSkippedTextIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testCode = """
+                                using static {|RH7205:System.Math|};
+                                #pragma foo
+                                )
+                                using System;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a block holding a <c>#region</c> directive is reported, without a code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

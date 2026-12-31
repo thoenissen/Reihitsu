@@ -477,7 +477,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 
     /// <summary>
     /// Determines whether a switch section carries a preprocessor directive or disabled text in the
-    /// section-level trivia of its labels or statements — the trivia that brace insertion carries across
+    /// section-level leading trivia of its labels or statements — trivia that brace insertion carries across
     /// the new braces. What the carry keeps and drops is owned by <c>BlockWrapTriviaUtilities</c>; a directive
     /// is blocked because the carry would either discard it or move it onto a line it does not own
     /// </summary>
@@ -487,8 +487,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     {
         return section.Labels.Cast<SyntaxNode>()
                              .Concat(section.Statements)
-                             .Any(static node => node.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia)
-                                                 || node.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia));
+                             .Any(static node => node.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia));
     }
 
     /// <summary>

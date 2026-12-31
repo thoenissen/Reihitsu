@@ -12,8 +12,8 @@ namespace Reihitsu.Formatter.Pipeline.BlankLines;
 
 /// <summary>
 /// Blank line management — inserts required blank lines before and after
-/// statements and comments, between members and switch sections, and behind the using block and the head of a file-scoped
-/// namespace, removes blank lines after opening braces and between fields of one group, and
+/// statements and comments, between members and switch sections, and behind the extern alias directives, the using block, the
+/// file attribute lists, and the head of a file-scoped namespace, removes blank lines after opening braces and between fields of one group, and
 /// collapses excessive consecutive blank lines. Before C# 11, the phase leaves every interpolation of a
 /// non-verbatim interpolated string as written, because such an interpolation cannot hold a line break there (CS8967)
 /// </summary>

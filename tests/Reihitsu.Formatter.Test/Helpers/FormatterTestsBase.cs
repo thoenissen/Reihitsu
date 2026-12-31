@@ -322,6 +322,11 @@ public abstract class FormatterTestsBase
     /// </summary>
     protected const string CommentClosingLineCodeReason = "code behind the closing line of a comment that spans several lines";
 
+    /// <summary>
+    /// The reason the formatter gives for text the parser skips (FMT-UNSUP-027)
+    /// </summary>
+    protected const string SkippedTextReason = "text the parser skips";
+
     #endregion // Constants
 
     #region Fields

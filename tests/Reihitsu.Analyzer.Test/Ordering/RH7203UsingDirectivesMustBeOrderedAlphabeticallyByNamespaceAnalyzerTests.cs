@@ -513,6 +513,75 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
+    /// Verifies that a block with a directive that the parser keeps with skipped text behind one of its directives is reported, without a code fix
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-001")]
+    [Requirement("RH7203-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockWithADirectiveNextToSkippedTextIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+                                #pragma foo
+                                )
+                                using {|RH7203:System|};
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side: a block is reported and fixed where the directive and the skipped text belong to the token in front of the block
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-001")]
+    [Requirement("RH7203-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockBehindSkippedTextIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N;
+                                #pragma foo
+                                )
+                                using System.Linq;
+                                using {|RH7203:System|};
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace N;
+                                 #pragma foo
+                                 )
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the specification example: in a build that defines the conditional symbol, the compiled directive inside the
     /// conditional group is compared with the earlier directives of the block as well, and both are reported without a code fix
     /// </summary>

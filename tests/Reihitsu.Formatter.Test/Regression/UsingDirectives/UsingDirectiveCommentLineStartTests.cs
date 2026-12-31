@@ -495,7 +495,8 @@ public class UsingDirectiveCommentLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the same behind a <c>;</c> and behind a header, where only a file-scoped namespace gets a blank line below it
+    /// Verifies the same behind a <c>;</c> and behind a header, where an extern alias directive and a file-scoped namespace get a
+    /// blank line below them
     /// </summary>
     /// <param name="front">Text in front of the original first directive</param>
     /// <param name="separator">Blank line the formatter writes below that text</param>
@@ -504,8 +505,8 @@ public class UsingDirectiveCommentLineStartTests : FormatterTestsBase
     [Requirement("FMT-USING-013")]
     [DataRow("namespace N;", "\n", "/* v */")]
     [DataRow("namespace N;", "\n", "/** v */")]
-    [DataRow("extern alias X;", "", "/* v */")]
-    [DataRow("extern alias X;", "", "/** v */")]
+    [DataRow("extern alias X;", "\n", "/* v */")]
+    [DataRow("extern alias X;", "\n", "/** v */")]
     [DataRow("/* h */", "", "/* v */")]
     [DataRow("/* h */", "", "/** v */")]
     public void CommentThatEndsOnTheDirectivesLineStartsItBehindASemicolonOrAHeader(string front, string separator, string comment)

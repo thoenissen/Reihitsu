@@ -166,6 +166,7 @@ public class HeadKeywordJoinTests : FormatterTestsBase
                              """;
         const string expected = """
                                 extern alias Foo;
+
                                 global using System;
 
                                 using System.Text;

@@ -672,6 +672,18 @@
   <data name="RH5032Title" xml:space="preserve">
     <value>Insert blank line after region directive</value>
   </data>
+  <data name="RH5050Title" xml:space="preserve">
+    <value>Insert blank line after extern alias directives</value>
+  </data>
+  <data name="RH5051Title" xml:space="preserve">
+    <value>Insert blank line after using directives</value>
+  </data>
+  <data name="RH5052Title" xml:space="preserve">
+    <value>Insert blank line after assembly and module attributes</value>
+  </data>
+  <data name="RH5053Title" xml:space="preserve">
+    <value>Insert blank line after file-scoped namespace declaration</value>
+  </data>
   <data name="RH7501Title" xml:space="preserve">
     <value>Move break statement after explicit switch case block</value>
   </data>

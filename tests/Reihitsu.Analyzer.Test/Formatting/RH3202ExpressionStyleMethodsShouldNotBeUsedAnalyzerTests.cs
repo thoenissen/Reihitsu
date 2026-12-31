@@ -1732,6 +1732,60 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the change doc's example: the fix is offered for the method that does not hold text the parser skips, and withheld for the one whose
+    /// lambda holds it, because the formatter refuses the method (FMT-UNSUP-027), under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-027")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsWithheldOnlyForTheMethodThatHoldsSkippedText(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    System.Func<int, int> M() {|RH3202:=> x =>
+                                    {
+                                        x++;
+                                #pragma foo
+                                        )
+                                        return x;
+                                    }|};
+
+                                    int N() {|RH3202:=> 2|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     System.Func<int, int> M() {|RH3202:=> x =>
+                                     {
+                                         x++;
+                                 #pragma foo
+                                         )
+                                         return x;
+                                     }|};
+
+                                     int N()
+                                     {
+                                         return 2;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
     /// Verifies that a comment that starts on the label's line of a switch section and ends in front of the section's block, in a
     /// lambda of the method body, withholds the fix, because the fix would split the line on which the comment ends, under LF and
     /// CRLF

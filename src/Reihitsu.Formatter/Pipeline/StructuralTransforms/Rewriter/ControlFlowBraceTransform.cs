@@ -179,7 +179,7 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
     /// <summary>
     /// Determines whether the body of a statement or an <c>else</c> gets braces. A block needs none, and the <c>if</c> of an
     /// <c>else if</c> stays in its chain (FMT-STRUCT-001). A preprocessor directive or disabled text in the
-    /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
+    /// statement's leading trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
     /// such a statement stays unbraced. A conditional directive marks a place where another build has other code, so the
     /// statement also stays unbraced where the braces could change that build
@@ -193,7 +193,6 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
         return statement is not BlockSyntax
                && statement is not IfStatementSyntax { Parent: ElseClauseSyntax }
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(statement, _context.IsRootFollowedByIfDirective) == false
                && (statement is not EmptyStatementSyntax
                    || statement.Parent is not WhileStatementSyntax whileStatement

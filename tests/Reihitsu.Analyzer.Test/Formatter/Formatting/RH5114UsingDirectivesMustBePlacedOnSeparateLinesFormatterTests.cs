@@ -203,11 +203,13 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesFormatterTests : Fo
                              """;
         const string fixedData = """
                                  extern alias X;
+
                                  using System;
 
                                  namespace N
                                  {
                                      extern alias Y;
+
                                      using System.IO;
 
                                      class C

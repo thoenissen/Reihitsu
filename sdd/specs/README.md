@@ -10,7 +10,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [formatter/region-formatting.md](formatter/region-formatting.md) | FMT-REGION | `RegionFormattingPhase`, `RegionNamingRewriter`, `RegionDirectiveUtilities` |
 | [formatter/documentation-comments.md](formatter/documentation-comments.md) | FMT-DOC | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
 | [formatter/using-directives.md](formatter/using-directives.md) | FMT-USING | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| [formatter/blank-lines.md](formatter/blank-lines.md) | FMT-BLANK | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
+| [formatter/blank-lines.md](formatter/blank-lines.md) | FMT-BLANK | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `GapSeparationPoints`, `BraceBlankLinePolicy` |
 | [formatter/line-breaks.md](formatter/line-breaks.md) | FMT-BREAK | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `WidthConstructSurroundings`, `OverlongLine`, `LinePiece`, `MovedLines`, `WidthWrapMarks` |
 | [formatter/line-breaks-statements.md](formatter/line-breaks-statements.md) | FMT-BREAK | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
 | [formatter/line-breaks-declarations.md](formatter/line-breaks-declarations.md) | FMT-BREAK | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
@@ -41,6 +41,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/fluent-chain-layout.md](shared/fluent-chain-layout.md) | SHARED-CHAIN | `FluentChain`, `FluentChainLink`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
 | [shared/generated-files.md](shared/generated-files.md) | SHARED-GEN | `GeneratedFileUtilities` |
 | [shared/get-only-expression-bodies.md](shared/get-only-expression-bodies.md) | SHARED-GETONLY | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
+| [shared/header-blank-lines.md](shared/header-blank-lines.md) | SHARED-HEADER | `HeaderElementGapUtilities`, `HeaderElementBlankLineAnalyzerBase`, `HeaderElementBlankLineCodeFixProviderBase` |
 | [shared/initializer-layout.md](shared/initializer-layout.md) | SHARED-INIT | `InitializerLayoutAnalysisUtilities` |
 | [shared/line-count.md](shared/line-count.md) | SHARED-LINES | `LineCountAnalyzerBase` |
 | [shared/line-join-rules.md](shared/line-join-rules.md) | SHARED-JOIN | `SyntaxTreeErrorVerdictCache`, `ParameterListLayoutPolicy` |
@@ -201,6 +202,10 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5047.md](analyzer/RH5047.md) | RH5047 | `RH5047CommentsMustNotBePlacedInsideAutoPropertyAccessorListAnalyzer` |
 | [analyzer/RH5048.md](analyzer/RH5048.md) | RH5048 | `RH5048CommentsMustNotBePlacedBeforeFirstCallOfWrappedChainAnalyzer` |
 | [analyzer/RH5049.md](analyzer/RH5049.md) | RH5049 | `RH5049CommentsMustNotBePlacedAfterBinaryOperatorAnalyzer` |
+| [analyzer/RH5050.md](analyzer/RH5050.md) | RH5050 | `RH5050ExternAliasDirectivesShouldBeFollowedByABlankLineAnalyzer`, `RH5050ExternAliasDirectivesShouldBeFollowedByABlankLineCodeFixProvider` |
+| [analyzer/RH5051.md](analyzer/RH5051.md) | RH5051 | `RH5051UsingDirectivesShouldBeFollowedByABlankLineAnalyzer`, `RH5051UsingDirectivesShouldBeFollowedByABlankLineCodeFixProvider` |
+| [analyzer/RH5052.md](analyzer/RH5052.md) | RH5052 | `RH5052AssemblyAndModuleAttributesShouldBeFollowedByABlankLineAnalyzer`, `RH5052AssemblyAndModuleAttributesShouldBeFollowedByABlankLineCodeFixProvider` |
+| [analyzer/RH5053.md](analyzer/RH5053.md) | RH5053 | `RH5053FileScopedNamespaceDeclarationsShouldBeFollowedByABlankLineAnalyzer`, `RH5053FileScopedNamespaceDeclarationsShouldBeFollowedByABlankLineCodeFixProvider` |
 | [analyzer/RH5101.md](analyzer/RH5101.md) | RH5101 | `RH5101FirstArgumentShouldBeOnSameLineAnalyzer`, `RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider` |
 | [analyzer/RH5102.md](analyzer/RH5102.md) | RH5102 | `RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer`, `RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider` |
 | [analyzer/RH5103.md](analyzer/RH5103.md) | RH5103 | `RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer`, `RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider` |

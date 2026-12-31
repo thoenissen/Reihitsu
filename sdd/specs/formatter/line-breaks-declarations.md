@@ -870,9 +870,11 @@ class C
 ```csharp
 extern alias X;
 extern alias Y;
+
 using System;
 
 [assembly: CLSCompliant(true)]
+
 class C
 {
     int x;
@@ -895,6 +897,7 @@ class C
 using System; /* c */
 
 [assembly: CLSCompliant(true)]
+
 class C
 {
     int x;
@@ -939,6 +942,7 @@ namespace N
 namespace N
 {
     extern alias X;
+
     using System;
 
     class C
@@ -963,6 +967,7 @@ using System;
 using System.Text;
 
 [assembly: CLSCompliant(true)]
+
 class C
 {
     int x;

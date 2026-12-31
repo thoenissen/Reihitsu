@@ -76,12 +76,12 @@ public class HeaderBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a file attribute list behind the using block is separated from it, while the type behind the attribute
-    /// list keeps its line without a blank line
+    /// Verifies that a file attribute list behind the using block is separated from it, and the type behind the attribute
+    /// list from the list
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-023")]
-    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-027")]
     public void FileAttributeListBehindUsingBlockIsSeparated()
     {
         // Arrange
@@ -96,6 +96,7 @@ public class HeaderBlankLineTests : FormatterTestsBase
                                 using System;
 
                                 [assembly: CLSCompliant(true)]
+
                                 class C;
                                 """;
 
@@ -298,12 +299,13 @@ public class HeaderBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an extern alias directive behind the head of a file-scoped namespace is separated from the head, and
-    /// no blank line is inserted between the extern alias and the using directive behind it
+    /// Verifies that an extern alias directive behind the head of a file-scoped namespace is separated from the head,
+    /// and the using directive behind it from the extern alias directive
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-024")]
     [Requirement("FMT-BLANK-023")]
+    [Requirement("FMT-BLANK-028")]
     public void ExternAliasBehindHeadIsSeparated()
     {
         // Arrange
@@ -317,6 +319,7 @@ public class HeaderBlankLineTests : FormatterTestsBase
                                 namespace N;
 
                                 extern alias X;
+
                                 using System;
 
                                 class C;
