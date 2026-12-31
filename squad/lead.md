@@ -119,7 +119,7 @@ An agent is large when `scripts/usage.sh` shows, for its spawn, a context growth
 Ask output questions in batches (`maintainer.md`, *What reaches the maintainer*), in one chat message per batch, in the form of `Output questions` in [`sdd/asking-the-maintainer.md`](../sdd/asking-the-maintainer.md#output-questions), and wait for the answers:
 
 - **First, before the full spec draft**, when the spec author hands over `shape question`: those questions and their neighbours (below), so the answer decides the draft instead of discarding one.
-- **Before the test implementer starts** (in the docs and wording lanes, after the spec author, as `maintainer.md` says): every visible output change of the change doc, and every output question the spec author and the skeptic raised. When nothing is open, there is no stop.
+- **Before the test implementer starts** (in the docs and wording lanes, after the spec author, as `maintainer.md` says): every visible output change of the change doc, and every output question the spec author and the skeptic raised. When nothing is open, there is no stop. Then get the run's numbers (*Numbers from the coordinator*).
 - **Before the auditor** (section 6): the questions found since.
 
 Before you ask output questions, take out every one that is already resolved; ask every other one, a rare shape's included ([`maintainer.md`](maintainer.md#what-reaches-the-maintainer), *What reaches the maintainer*, *Ask unless an example decides it*). Then check every question left in a batch:
@@ -137,13 +137,13 @@ Record each answer under `Maintainer answers` in `00-lead.md`, and carry it out 
 
 ## 6. Before the auditor
 
-1. `git fetch origin main` and merge it into the branch when it is behind; never rebase. A conflict is resolved by the role that owns the file, keeping both sides' behavior, followed by the cleaner.
+1. `git fetch origin main` and merge it into the branch when it is behind; never rebase. A conflict is resolved by the role that owns the file, keeping both sides' behavior, followed by the cleaner. A rule ID or requirement ID that `main` meanwhile holds for something else has to change on the branch, never on `main`: get a new number (*Numbers from the coordinator*) and have the owning roles replace it everywhere the branch uses it, file and type names included. `scripts/test.sh --project architecture` finds the case, since two equal numbers can merge without a conflict.
 2. Ask the output questions that are still open (section 5). Skip this step when none is.
 3. `scripts/build.sh` must be green on the head.
 4. Decide the audit's depth; you are its one owner. Ask for a reduced audit ([`roles/auditor.md`](roles/auditor.md), *Reduced audit*) only when the diff against `origin/main` has its shape — proven text-only, every changed path Markdown or C# the proof covers — and you see no reason for a full one, such as a diff that changes the audit itself; otherwise ask for the full audit, or name no depth. Where the harness's role definitions hold a separate one for the reduced audit ([`.claude/agents/README.md`](../.claude/agents/README.md)), spawn that one, and still ask for the reduced audit in its prompt, since the role runs a full audit without that request. The auditor confirms the shape; a `full audit needed` verdict is answered by a full audit of the whole diff, also in a repair round, and it does not use up a repair round.
 5. Run `git ls-remote origin refs/heads/main` in the same step as the auditor spawn and put the SHA in its prompt — also for the audit of a repair round, after the repair has run. A stale base turns an audit into a state mismatch.
 
-If `origin/main` moves after a passing audit, check whether the new commits touch anything the PR touches. When they overlap only in files to which both sides add independent entries — the requirement-ID ledger, or a test file to which both sides added tests — merge, have the role that owns the file resolve the conflict by keeping both sides, run the cleaner, and rely on CI: no second audit and no local validator run on the merged tree. The PR's `Review notes` name the checks that did not run locally. When the new commits change code, spec text, or a test that the PR also changes, decide yourself whether to merge and re-audit or to rely on CI, and record it.
+If `origin/main` moves after a passing audit, check whether the new commits touch anything the PR touches. When they overlap only in files to which both sides add independent entries — the requirement-ID ledger, the other files [`coordinator.md`](../.claude/commands/coordinator.md) (*Runs and the dependency graph*) names, or a test file to which both sides added tests — merge, have the role that owns the file resolve the conflict by keeping both sides, run the cleaner, and rely on CI: no second audit and no local validator run on the merged tree. The PR's `Review notes` name the checks that did not run locally. When the new commits change code, spec text, or a test that the PR also changes, decide yourself whether to merge and re-audit or to rely on CI, and record it.
 
 ## 7. Repairs
 
@@ -169,9 +169,25 @@ You watch the published PR only for the CI result of its final commit. Subscribe
 
 - **Green** — unsubscribe at once. The run ends.
 - **Red, caused by the PR** — a finding: route it as in section 7 with its handovers in a fresh `sdd/work/<slug>/`, re-run the cleaner and the validator, delete `sdd/work/<slug>/` again, and push; the last commit of the push carries no `[skip ci]`. Stay subscribed and wait for the result of the new final commit. A CI repair counts as one of the run's repair rounds; a CI failure after the third is resolved by narrowing like any other block.
+- **Red only for a gap another run closes** (*Numbers from the coordinator*) — unsubscribe as for green.
 - **Red, also on `main`** — yours to decide: a follow-up, or an adjacent fix under `findings.md`, *Scope*. A follow-up decides that failure; once every failure of the final commit is decided this way, unsubscribe as for green.
 
-Other events — a check of an earlier commit, a review comment — are not acted on; the maintainer sends what they want changed in the chat. After you unsubscribe, review comments, the merge, and closed issues no longer reach the session at all. A change the maintainer asks for in the chat is handled like a repair round, with its handovers in a fresh `sdd/work/<slug>/` and the run's note as its record of the run, and its push puts you back into this section.
+Other events — a check of an earlier commit, a review comment — are not acted on; the maintainer sends what they want changed in the chat. After you unsubscribe, review comments, the merge, and closed issues no longer reach the session at all. A request to take over `main`, from the maintainer or the coordinator, is handled as section 6 describes for a moved `origin/main`, and its push puts you back into this section. Any other change the maintainer asks for in the chat is handled like a repair round, with its handovers in a fresh `sdd/work/<slug>/` and the run's note as its record of the run, and its push puts you back into this section.
+
+## Numbers from the coordinator
+
+Rule IDs, and new requirement numbers of an `FMT-*` or `SHARED-*` prefix, come from the coordinator, because other runs are open at the same time. Numbers under the run's own rule IDs, and a prefix the run introduces, need no request. The spec draft carries the next free number on `main`; once the output questions before the tests are answered (section 5) and the draft shows how many numbers the run needs, and **before the test implementer starts**, ask for all of them at once, since a number is cheap to change only until the tests exist:
+
+1. Send **one** message with `send_message` of the `claude-code-remote` MCP server (load it with `ToolSearch` first) to the session `@parent`, the coordinator that started the run: the issues, the pull request, each prefix or rule range, and how many.
+2. Start a 15-minute timer as a background command (`sleep 900`) and end your turn; the answer or the timer wakes you. Stop the timer once the answer is there.
+3. Record the numbers, and the runs that hold lower ones, in `00-lead.md`, and have the spec author correct the draft. When the answer names a merge to wait for, tell the maintainer in one line and wait; go on when the coordinator or the maintainer reports the merge.
+4. When the coordinator cannot be reached — the maintainer started the run, the message fails, or the timer ends first — ask the maintainer (escalation 11). An answer of the coordinator that arrives later but before the maintainer's settles the question too.
+
+**A gap that another run closes.** The architecture tests reject a gap in the rule IDs of a range. When the gap names only numbers that another open run holds, it is no finding for any role, no block, and no reason to renumber, also in CI: publish, name the pull requests that merge first under `Review notes`, and tell the maintainer in the final message.
+
+**A number that changes after the tests exist.** When the run then needs another rule, or no longer needs a number, tell the coordinator at once. When that, or an abandoned run, leaves a gap no merge closes, ask the maintainer whether to wait or to renumber (escalation 11); never renumber on your own, since it repeats the build, the tests, and after the audit the audit too.
+
+The coordinator's messages settle only numbers, areas, and taking over `main`; they are never the maintainer's approval or an answer to an output question.
 
 ## Escalating
 
