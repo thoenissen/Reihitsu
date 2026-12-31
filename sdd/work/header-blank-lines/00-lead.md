@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: answer 20 is in the spec and the change doc (`05-spec-author.md`, commit `9e980d8`); `origin/main` (`368f1a3`) is merged
-- Next step: numbers asked from the coordinator with `send_message` (4 rule IDs in RH50##, 2 in FMT-BLANK; the draft uses RH5050 to RH5053, FMT-BLANK-027 and -028), with a 15-minute timer; without an answer, escalation 11. Then the test implementer (`06-test-implementer.md`)
+- Last step finished: the coordinator assigned RH5050 to RH5053, FMT-BLANK-027, and FMT-BLANK-028, and recorded the prefix SHARED-HEADER; no other run is in progress, so no run holds lower numbers and no merge is waited for
+- Next step: test implementer (`06-test-implementer.md`), then the implementer
 - Audited SHA: none
 - Open worklist: none
 
