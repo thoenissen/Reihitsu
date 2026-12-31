@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: auditor on answer 21 (`47-auditor.md`), verdict `findings`: 7, which repeats the class of finding 5, 8, and 9; findings 1 to 6 are closed or superseded. The refusal holds
-- Next step: decisions 32 to 35: test implementer for the fixture (`49-test-implementer.md`, running), spec author (`50-spec-author.md`) and test implementer (`51-test-implementer.md`) at the same time, implementer (`52-implementer.md`), cleaner (`53-cleaner.md`) and spec checker (`54-spec-checker.md`) at the same time, auditor on the change (`55-auditor.md`) and validator (`56-validator.md`) at the same time, issue manager (`57-issue-manager.md`), publish
+- Last step finished: test implementers (`49-test-implementer.md`, the fixture, the whole formatter project passes; `51-test-implementer.md`, decision 33, 20 cases fail)
+- Next step: decisions 33 to 35: implementer (`52-implementer.md`, running) next to the spec author (`50-spec-author.md`, running), cleaner (`53-cleaner.md`) and spec checker (`54-spec-checker.md`) at the same time, auditor on the change (`55-auditor.md`) and validator (`56-validator.md`) at the same time, issue manager (`57-issue-manager.md`), publish
 - Audited SHA: `56a81d50f679f2a4b1ee109b5165528ab42d23d6` (fifth audit, with findings)
 - Open worklist: findings 7 (decision 33), 8 (decision 34), and 9 (decision 35) of `47-auditor.md`
 
