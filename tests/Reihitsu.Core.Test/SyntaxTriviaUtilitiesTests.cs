@@ -894,7 +894,7 @@ public class SyntaxTriviaUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that exactly the <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> directives are conditional directives
+    /// Verifies that the <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> directives are conditional directives
     /// </summary>
     /// <param name="directive">The text of the directive</param>
     /// <param name="isConditional">Whether the directive is a conditional directive</param>
@@ -903,6 +903,18 @@ public class SyntaxTriviaUtilitiesTests
     [DataRow("#elif B", true)]
     [DataRow("#else", true)]
     [DataRow("#endif", true)]
+    public void IsConditionalDirectiveReturnsTrueForConditionalDirectives(string directive, bool isConditional)
+    {
+        AssertIsConditionalDirective(directive, isConditional);
+    }
+
+    /// <summary>
+    /// Verifies that every directive other than <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> is no conditional
+    /// directive
+    /// </summary>
+    /// <param name="directive">The text of the directive</param>
+    /// <param name="isConditional">Whether the directive is a conditional directive</param>
+    [TestMethod]
     [DataRow("#define A", false)]
     [DataRow("#undef B", false)]
     [DataRow("#region R", false)]
@@ -912,12 +924,9 @@ public class SyntaxTriviaUtilitiesTests
     [DataRow("#line default", false)]
     [DataRow("#warning W", false)]
     [DataRow("#error E", false)]
-    public void IsConditionalDirectiveRecognizesExactlyTheConditionalDirectives(string directive, bool isConditional)
+    public void IsConditionalDirectiveReturnsFalseForOtherDirectives(string directive, bool isConditional)
     {
-        var trivia = GetRoot(AllDirectiveKindsSource).DescendantTrivia()
-                                                     .Single(candidate => candidate.IsDirective && candidate.ToFullString().TrimEnd() == directive);
-
-        Assert.AreEqual(isConditional, SyntaxTriviaUtilities.IsConditionalDirective(trivia));
+        AssertIsConditionalDirective(directive, isConditional);
     }
 
     /// <summary>
@@ -1048,6 +1057,19 @@ public class SyntaxTriviaUtilitiesTests
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Asserts whether a directive is a conditional directive
+    /// </summary>
+    /// <param name="directive">The text of the directive</param>
+    /// <param name="isConditional">Whether the directive is a conditional directive</param>
+    private static void AssertIsConditionalDirective(string directive, bool isConditional)
+    {
+        var trivia = GetRoot(AllDirectiveKindsSource).DescendantTrivia()
+                                                     .Single(candidate => candidate.IsDirective && candidate.ToFullString().TrimEnd() == directive);
+
+        Assert.AreEqual(isConditional, SyntaxTriviaUtilities.IsConditionalDirective(trivia));
+    }
 
     /// <summary>
     /// Parses the source and checks the requested span for unbalanced conditional directives

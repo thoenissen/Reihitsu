@@ -126,8 +126,8 @@ public class TypePartJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the places inside a method that the specification example does not show, every last token of an element type, two
-    /// joined gaps in a row, and the constructs around a removed line break
+    /// Verifies the declared types inside a method that the specification example does not show, a caught type and the return type of a lambda
+    /// included
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
@@ -138,6 +138,20 @@ public class TypePartJoinTests : FormatterTestsBase
     [DataRow("        using (IEnumerator\n            <int> e = null)\n        {\n        }", "        using (IEnumerator<int> e = null)\n        {\n        }", DisplayName = "Using variable")]
     [DataRow("        try\n        {\n        }\n        catch (Failure\n            <int>)\n        {\n        }", "        try\n        {\n        }\n        catch (Failure<int>)\n        {\n        }", DisplayName = "Catch declaration")]
     [DataRow("        ref int\n            ? r = ref n;", "        ref int? r = ref n;", DisplayName = "Ref local")]
+    [DataRow("        var r = int\n            ? (int v) => v;", "        var r = int? (int v) => v;", DisplayName = "Return type of a lambda")]
+    public void PartOfTheTypeOfALocalDeclarationJoins(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the types inside an expression or a pattern that the specification example does not show, with the constructs around the
+    /// removed line break
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        var r = default(int\n            ?);", "        var r = default(int?);", DisplayName = "Default")]
     [DataRow("        Span<IntPtr> r = stackalloc Pair\n            <int>[3];", "        Span<IntPtr> r = stackalloc Pair<int>[3];", DisplayName = "Stackalloc")]
     [DataRow("        var r = o as List\n            <int>;", "        var r = o as List<int>;", DisplayName = "As expression")]
@@ -146,30 +160,90 @@ public class TypePartJoinTests : FormatterTestsBase
     [DataRow("        var r = o is List\n            <int> { Count: 1 };", "        var r = o is List<int> { Count: 1 };", DisplayName = "Recursive pattern")]
     [DataRow("        var r = o switch { List\n            <int> => 1, _ => 2 };", "        var r = o switch\n                {\n                    List<int> => 1,\n                    _ => 2\n                };", DisplayName = "Switch arm")]
     [DataRow("        switch (o)\n        {\n            case List\n            <int> l when l.Count > 1:\n                {\n                    Use(l);\n                }\n                break;\n        }", "        switch (o)\n        {\n            case List<int> l when l.Count > 1:\n                {\n                    Use(l);\n                }\n                break;\n        }", DisplayName = "Case label with a when guard")]
-    [DataRow("        var r = int\n            ? (int v) => v;", "        var r = int? (int v) => v;", DisplayName = "Return type of a lambda")]
+    [DataRow("        Use((int\n            ?)o);", "        Use((int?)o);", DisplayName = "Cast inside an argument")]
+    public void PartOfATypeInsideAnExpressionOrAPatternJoins(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the type argument list behind the name of a method, wherever the name stands
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        Func<int> r = Get\n            <int>;", "        Func<int> r = Get<int>;", DisplayName = "Method group")]
     [DataRow("        Get\n            <int>();", "        Get<int>();", DisplayName = "Invocation")]
     [DataRow("        this.Get\n            <int>();", "        this.Get<int>();", DisplayName = "Invocation of a member access")]
     [DataRow("        c?.Get\n            <int>();", "        c?.Get<int>();", DisplayName = "Conditional access")]
     [DataRow("        var r = $\"{Get\n            <int>()}\";", "        var r = $\"{Get<int>()}\";", DisplayName = "Interpolation hole")]
+    public void TypeArgumentListOfAMethodNameJoins(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the types inside another type: a type argument, a nested type argument list, a tuple element, and a function-pointer parameter
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        var r = new List<int\n            ?>();", "        var r = new List<int?>();", DisplayName = "Type argument")]
     [DataRow("        var r = new Dictionary<int, List\n            <int>>();", "        var r = new Dictionary<int, List<int>>();", DisplayName = "Nested type argument list")]
     [DataRow("        (int\n            ?, int) r = default;", "        (int?, int) r = default;", DisplayName = "Tuple element")]
     [DataRow("        delegate*<int\n            ?, void> r = null;", "        delegate*<int?, void> r = null;", DisplayName = "Function-pointer parameter")]
-    [DataRow("        Use((int\n            ?)o);", "        Use((int?)o);", DisplayName = "Cast inside an argument")]
+    public void PartOfATypeInsideAnotherTypeJoins(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the part of a type behind every last token of an element type
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        List<int>\n            ? r = null;", "        List<int>? r = null;", DisplayName = "Behind a type argument list")]
     [DataRow("        int[]\n            ? r = null;", "        int[]? r = null;", DisplayName = "Behind an array rank specifier")]
     [DataRow("        (int, int)\n            ? r = null;", "        (int, int)? r = null;", DisplayName = "Behind a tuple type")]
     [DataRow("        int*\n            * r = null;", "        int** r = null;", DisplayName = "Behind another pointer")]
     [DataRow("        delegate*<int, void>\n            * r = null;", "        delegate*<int, void>* r = null;", DisplayName = "Behind a function-pointer type")]
+    public void PartBehindEveryKindOfElementTypeJoins(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the part of a type with two or more joined gaps in a row, and across a blank line
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        int\n            ?\n            r = null;", "        int? r = null;", DisplayName = "Together with the name behind it")]
     [DataRow("        var r = new int\n            ?\n            [3];", "        var r = new int?[3];", DisplayName = "Together with the rank specifier behind it")]
     [DataRow("        var r = typeof(System\n            .Collections\n            .Generic\n            .List\n            <int>);", "        var r = typeof(System.Collections.Generic.List<int>);", DisplayName = "Together with the parts of a qualified name")]
     [DataRow("        var r = new List\n\n            <int>();", "        var r = new List<int>();", DisplayName = "Across a blank line")]
+    public void PartOfATypeJoinsNextToAnotherJoinedGap(string statement, string expected)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies the constructs around a removed line break: a conditional expression and a chain stay on one line, while a collection
+    /// expression counts the removed line break
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="expected">The statement as laid out</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        var r = b ? new List\n            <int>() : l0;", "        var r = b ? new List<int>() : l0;", DisplayName = "Conditional expression, which stays on one line")]
     [DataRow("        var r = os.OfType\n            <int>().Where(v => v > 0).ToList();", "        var r = os.OfType<int>().Where(v => v > 0).ToList();", DisplayName = "Chain, which stays on one line")]
     [DataRow("        List<int>[] r = [new List\n            <int>(), null];", "        List<int>[] r = [\n                            new List<int>(),\n                            null\n                        ];", DisplayName = "Collection expression, which counts the removed line break")]
-    public void PartOfATypeInsideAMethodJoins(string statement, string expected)
+    public void ConstructAroundAJoinedPartOfATypeCountsTheLineBreakByItsKind(string statement, string expected)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(expected));
     }

@@ -298,7 +298,7 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every operator of a chain of one rank starts a line, the first and the last one alike
+    /// Verifies that every arithmetic or shift operator of a chain of one rank starts a line, the first and the last one alike
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -313,19 +313,45 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("var x = aaaaaaaa << bbbbbbbb >> cccccccc;", "var x = aaaaaaaa\n                << bbbbbbbb\n                >> cccccccc;", DisplayName = "<< and >>")]
     [DataRow("var x = aaaaaaaa >> bbbbbbbb >>> cccccccc;", "var x = aaaaaaaa\n                >> bbbbbbbb\n                >>> cccccccc;", DisplayName = ">> and >>>")]
     [DataRow("var x = aaaaaaaa >>> bbbbbbbb << cccccccc;", "var x = aaaaaaaa\n                >>> bbbbbbbb\n                << cccccccc;", DisplayName = ">>> and <<")]
+    public void ChainOfArithmeticOrShiftOperatorsBreaksInFrontOfEveryOperator(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that every equality or relational operator of a chain of one rank starts a line, the first and the last one alike
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    [Requirement("FMT-BREAK-017")]
     [DataRow("var x = aaaaaaaa == bbbbbbbb != cccccccc;", "var x = aaaaaaaa\n                == bbbbbbbb\n                != cccccccc;", DisplayName = "== and !=")]
     [DataRow("var x = aaaaaaaa != bbbbbbbb == cccccccc;", "var x = aaaaaaaa\n                != bbbbbbbb\n                == cccccccc;", DisplayName = "!= and ==")]
     [DataRow("var x = aaaaaaaa < bbbbbbbb <= cccccccc;", "var x = aaaaaaaa\n                < bbbbbbbb\n                <= cccccccc;", DisplayName = "< and <=")]
     [DataRow("var x = aaaaaaaa > bbbbbbbb >= cccccccc;", "var x = aaaaaaaa\n                > bbbbbbbb\n                >= cccccccc;", DisplayName = "> and >=")]
     [DataRow("var x = aaaaaaaa <= bbbbbbbb < cccccccc;", "var x = aaaaaaaa\n                <= bbbbbbbb\n                < cccccccc;", DisplayName = "<= and <")]
     [DataRow("var x = aaaaaaaa >= bbbbbbbb > cccccccc;", "var x = aaaaaaaa\n                >= bbbbbbbb\n                > cccccccc;", DisplayName = ">= and >")]
+    public void ChainOfComparisonOperatorsBreaksInFrontOfEveryOperator(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that every logical, bitwise, or null-coalescing operator of a chain of one rank starts a line, the first and the last one alike
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    [Requirement("FMT-BREAK-017")]
     [DataRow("var x = aaaaaaaa && bbbbbbbb && cccccccc;", "var x = aaaaaaaa\n                && bbbbbbbb\n                && cccccccc;", DisplayName = "&&")]
     [DataRow("var x = aaaaaaaa || bbbbbbbb || cccccccc;", "var x = aaaaaaaa\n                || bbbbbbbb\n                || cccccccc;", DisplayName = "||")]
     [DataRow("var x = aaaaaaaa & bbbbbbbb & cccccccc;", "var x = aaaaaaaa\n                & bbbbbbbb\n                & cccccccc;", DisplayName = "&")]
     [DataRow("var x = aaaaaaaa | bbbbbbbb | cccccccc;", "var x = aaaaaaaa\n                | bbbbbbbb\n                | cccccccc;", DisplayName = "|")]
     [DataRow("var x = aaaaaaaa ^ bbbbbbbb ^ cccccccc;", "var x = aaaaaaaa\n                ^ bbbbbbbb\n                ^ cccccccc;", DisplayName = "^")]
     [DataRow("var x = aaaaaaaa ?? bbbbbbbb ?? cccccccc;", "var x = aaaaaaaa\n                    ?? bbbbbbbb\n                    ?? cccccccc;", DisplayName = "??")]
-    public void ChainOfOneRankBreaksInFrontOfEveryOperator(string input, string expected)
+    public void ChainOfLogicalBitwiseOrCoalescingOperatorsBreaksInFrontOfEveryOperator(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
@@ -349,7 +375,7 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an operand of another rank or in parentheses breaks only when its line is still over the maximum
+    /// Verifies that an operand of another rank breaks only when its line is still over the maximum
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -366,17 +392,30 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("var x = aaaaa & bbbbb | ccccc & ddddd;", "var x = aaaaa & bbbbb\n                | ccccc & ddddd;", DisplayName = "Bitwise and inside or")]
     [DataRow("var x = aaaaa ^ bbbbb | ccccc ^ ddddd;", "var x = aaaaa ^ bbbbb\n                | ccccc ^ ddddd;", DisplayName = "Exclusive or inside or")]
     [DataRow("var x = aaaaaaaa ?? bbbbbb + cccccc;", "var x = aaaaaaaa\n                    ?? bbbbbb + cccccc;", DisplayName = "Sum inside a null-coalescing operator")]
-    [DataRow("var x = aaaaaaaa + (bbbbbb + cccccc);", "var x = aaaaaaaa\n                + (bbbbbb + cccccc);", DisplayName = "Same rank in parentheses on the right")]
-    [DataRow("var x = (aaaaaa + bbbbbb) + cccccccc;", "var x = (aaaaaa + bbbbbb)\n                + cccccccc;", DisplayName = "Same rank in parentheses on the left")]
-    [DataRow("var x = aaaa + (bbbbbbbbbb + cccccccccc);", "var x = aaaa\n                + (bbbbbbbbbb\n                   + cccccccccc);", DisplayName = "Parentheses on a line that is still too long")]
-    [DataRow("var x = (aaaaaaaaaaaa + bbbbbbbbbbbb);", "var x = (aaaaaaaaaaaa\n                 + bbbbbbbbbbbb);", DisplayName = "Parentheses only")]
     public void OperandOfAnotherRankIsAChainOfItsOwn(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>
-    /// Verifies that a chain breaks in the constructs a statement can hold it in
+    /// Verifies that an operand in parentheses breaks only when its line is still over the maximum
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    [Requirement("FMT-BREAK-079")]
+    [DataRow("var x = aaaaaaaa + (bbbbbb + cccccc);", "var x = aaaaaaaa\n                + (bbbbbb + cccccc);", DisplayName = "Same rank in parentheses on the right")]
+    [DataRow("var x = (aaaaaa + bbbbbb) + cccccccc;", "var x = (aaaaaa + bbbbbb)\n                + cccccccc;", DisplayName = "Same rank in parentheses on the left")]
+    [DataRow("var x = aaaa + (bbbbbbbbbb + cccccccccc);", "var x = aaaa\n                + (bbbbbbbbbb\n                   + cccccccccc);", DisplayName = "Parentheses on a line that is still too long")]
+    [DataRow("var x = (aaaaaaaaaaaa + bbbbbbbbbbbb);", "var x = (aaaaaaaaaaaa\n                 + bbbbbbbbbbbb);", DisplayName = "Parentheses only")]
+    public void OperandInParenthesesIsAChainOfItsOwn(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a chain breaks directly in a statement, in a statement's header, and behind an assignment
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -388,15 +427,28 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("if (aaaaaaaaaaaaa && bbbbbbbbbbbbbb)\n        {\n        }", "if (aaaaaaaaaaaaa\n            && bbbbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of an if statement")]
     [DataRow("while (aaaaaaaaaaaaa && bbbbbbbbbbbb)\n        {\n        }", "while (aaaaaaaaaaaaa\n               && bbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of a while statement")]
     [DataRow("try\n        {\n        }\n        catch (E) when (aaaaaaaa && bbbbbbbb)\n        {\n        }", "try\n        {\n        }\n        catch (E) when (aaaaaaaa\n                        && bbbbbbbb)\n        {\n        }", DisplayName = "Exception filter")]
+    [DataRow("y[aaaa + bbbb] = cccccccc + dddddddd;", "y[aaaa + bbbb] = cccccccc\n                         + dddddddd;", DisplayName = "Behind an assignment with an operator on its left")]
+    [DataRow("x += aaaaaaaaaaaaaa - bbbbbbbbbbbbbbb;", "x += aaaaaaaaaaaaaa\n             - bbbbbbbbbbbbbbb;", DisplayName = "Compound assignment")]
+    public void OperatorChainBreaksDirectlyInAStatement(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a chain breaks inside another expression and in the clause of a query
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    [Requirement("FMT-BREAK-080")]
     [DataRow("var x = !(aaaaaaaaaaa && bbbbbbbbbbb);", "var x = !(aaaaaaaaaaa\n                  && bbbbbbbbbbb);", DisplayName = "Operand of a negation")]
     [DataRow("var x = (aaaaaaaa + bbbbbbbb).Get(c);", "var x = (aaaaaaaa\n                 + bbbbbbbb).Get(c);", DisplayName = "Root of a chain in parentheses")]
     [DataRow("Run((a, b) => aaaaaaaaa && bbbbbbbbb);", "Run((a, b) => aaaaaaaaa\n                      && bbbbbbbbb);", DisplayName = "Body of a lambda")]
-    [DataRow("y[aaaa + bbbb] = cccccccc + dddddddd;", "y[aaaa + bbbb] = cccccccc\n                         + dddddddd;", DisplayName = "Behind an assignment with an operator on its left")]
-    [DataRow("x += aaaaaaaaaaaaaa - bbbbbbbbbbbbbbb;", "x += aaaaaaaaaaaaaa\n             - bbbbbbbbbbbbbbb;", DisplayName = "Compound assignment")]
     [DataRow("var x = k switch\n                {\n                    1 => aaaaaaaa + bbbbbbbb,\n                    _ => c\n                };", "var x = k switch\n                {\n                    1 => aaaaaaaa\n                         + bbbbbbbb,\n                    _ => c\n                };", DisplayName = "Arm of a switch expression")]
     [DataRow("var q = from x in xs\n                orderby x.Aaaaaaaa + x.Bbbbbbb\n                select x;", "var q = from x in xs\n                orderby x.Aaaaaaaa\n                        + x.Bbbbbbb\n                select x;", DisplayName = "Only ordering of a clause")]
     [DataRow("var q = from x in xs\n                orderby x.Aaaaaaa + x.B, x.C\n                select x;", "var q = from x in xs\n                orderby x.Aaaaaaa + x.B,\n                        x.C\n                select x;", DisplayName = "One of two orderings")]
-    public void OperatorChainBreaksWhereverItStands(string input, string expected)
+    public void OperatorChainBreaksInsideAnotherConstruct(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
@@ -459,7 +511,8 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a call in front of a comparison with a literal breaks, and that a line whose left operand has no break point stays long
+    /// Verifies that a call in front of a comparison with <c>null</c>, <c>true</c>, <c>false</c>, or a number breaks, and that the comparison
+    /// stays behind it
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -474,9 +527,22 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("var x = Get(aaaaaaaa, bbbbbbb) <= 0x1F;", "var x = Get(aaaaaaaa,\n                    bbbbbbb) <= 0x1F;", DisplayName = "Hexadecimal number")]
     [DataRow("var x = Get(aaaaaaaa, bbbbbbb) == 1.5m;", "var x = Get(aaaaaaaa,\n                    bbbbbbb) == 1.5m;", DisplayName = "Decimal number")]
     [DataRow("var x = Get(aaaaaaaa, bbbbbbb) != 1_0L;", "var x = Get(aaaaaaaa,\n                    bbbbbbb) != 1_0L;", DisplayName = "Number with separators and a suffix")]
+    public void ComparisonWithALiteralOnTheRightStaysBehindItsLeftOperand(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a line whose left operand has no break point stays long, and that an operator chain in front of a comparison with a
+    /// literal breaks
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-090")]
     [DataRow("var x = aaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0;", "var x = aaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0;", DisplayName = "Left operand without a break point")]
     [DataRow("var x = aaaaaaaaaaa + bbbbbbbbbbbb == 0;", "var x = aaaaaaaaaaa\n                + bbbbbbbbbbbb == 0;", DisplayName = "Operator chain on the left")]
-    public void ComparisonWithALiteralOnTheRightStaysBehindItsLeftOperand(string input, string expected)
+    public void ComparisonWithALiteralStaysBehindAnOperandWithoutACall(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }

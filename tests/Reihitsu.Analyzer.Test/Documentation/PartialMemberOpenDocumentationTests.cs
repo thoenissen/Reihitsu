@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -78,6 +80,31 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                                       """;
 
     #endregion // Constants
+
+    #region Properties
+
+    /// <summary>
+    /// The rules that require an element, each with the required elements in a later documentation comment next to
+    /// every kind of malformed XML, in the first comment and in the last one
+    /// </summary>
+    private static IEnumerable<object[]> ElementRulesAndMalformedComments => new[]
+                                                                             {
+                                                                                 "/// <remarks>a & b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks>a &unknown; b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks><b>a</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks><b>a</i></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks><x:b>a</x:b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks><b a=\"1\" a=\"2\">a</b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>",
+                                                                                 "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>"
+                                                                             }.SelectMany(static comments => new object[][]
+                                                                                                             {
+                                                                                                                 ["RH8101", comments],
+                                                                                                                 ["RH8105", comments],
+                                                                                                                 ["RH8108", comments],
+                                                                                                                 ["RH8020", comments]
+                                                                                                             });
+
+    #endregion // Properties
 
     #region Tests
 
@@ -231,34 +258,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8101", "/// <remarks>a & b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks>a & b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks>a & b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks>a & b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks>a &unknown; b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks>a &unknown; b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks>a &unknown; b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks>a &unknown; b</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks><b>a</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks><b>a</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks><b>a</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks><b>a</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks><b>a</i></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks><b>a</i></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks><b>a</i></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks><b>a</i></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks><x:b>a</x:b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks><x:b>a</x:b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks><x:b>a</x:b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks><x:b>a</x:b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks><b a=\"1\" a=\"2\">a</b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8105", "/// <remarks><b a=\"1\" a=\"2\">a</b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8108", "/// <remarks><b a=\"1\" a=\"2\">a</b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8020", "/// <remarks><b a=\"1\" a=\"2\">a</b></remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>")]
-    [DataRow("RH8101", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
-    [DataRow("RH8105", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
-    [DataRow("RH8108", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
-    [DataRow("RH8020", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
+    [DynamicData(nameof(ElementRulesAndMalformedComments))]
     [Requirement("SHARED-DOC-022")]
     public async Task VerifyElementsOfLaterCommentNextToMalformedXmlDoNotCountForEitherPart(string diagnosticId, string comments)
     {

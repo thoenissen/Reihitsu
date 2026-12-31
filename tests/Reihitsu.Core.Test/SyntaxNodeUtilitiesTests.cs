@@ -194,7 +194,9 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that an argument list whose arguments all start on one line, none of them spanning lines, is not partly wrapped, wherever its parentheses stand and whatever comment or directive keeps the first argument off the line of the opening parenthesis, and that a multi-line argument list in which every argument starts its own line is not partly wrapped either, however many lines an argument spans, under LF and CRLF line endings
+    /// Verifies that an argument list whose arguments all start on one line, none of them spanning lines, is not partly
+    /// wrapped, wherever its parentheses stand and whatever comment or directive keeps the first argument off the line of the
+    /// opening parenthesis, under LF and CRLF line endings
     /// </summary>
     /// <param name="statement">Statement whose outermost invocation holds the argument list, written with LF line endings</param>
     [TestMethod]
@@ -209,13 +211,24 @@ public class SyntaxNodeUtilitiesTests
     [DataRow("Method( /* a\n    b */ 1, 2);")]
     [DataRow("Method(\n#pragma warning disable CS0168\n    1, 2);")]
     [DataRow("Method(\n#region R\n    1, 2\n#endregion // R\n      );")]
+    public void IsPartlyWrappedReturnsFalseForArgumentsThatAllStartOnOneLine(string statement)
+    {
+        AssertArgumentsAreNotPartlyWrapped(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a multi-line argument list in which every argument starts its own line is not partly wrapped, however
+    /// many lines an argument spans, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="statement">Statement whose outermost invocation holds the argument list, written with LF line endings</param>
+    [TestMethod]
+    [Requirement("RH5102-001")]
     [DataRow("Method(1,\n       2);")]
     [DataRow("Method(\n    1,\n    2);")]
     [DataRow("Method(1,\n       () =>\n       {\n       });")]
-    public void IsPartlyWrappedReturnsFalseForArgumentsThatAllStartOnOneLineOrEachOnTheirOwn(string statement)
+    public void IsPartlyWrappedReturnsFalseForArgumentsThatEachStartTheirOwnLine(string statement)
     {
-        Assert.IsFalse(SyntaxNodeUtilities.IsPartlyWrapped(GetArgumentList(statement).Arguments));
-        Assert.IsFalse(SyntaxNodeUtilities.IsPartlyWrapped(GetArgumentList(statement.Replace("\n", "\r\n")).Arguments));
+        AssertArgumentsAreNotPartlyWrapped(statement);
     }
 
     /// <summary>
@@ -1285,6 +1298,16 @@ public class SyntaxNodeUtilitiesTests
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Asserts that the argument list of a statement is not partly wrapped, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="statement">Statement whose outermost invocation holds the argument list, written with LF line endings</param>
+    private static void AssertArgumentsAreNotPartlyWrapped(string statement)
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsPartlyWrapped(GetArgumentList(statement).Arguments));
+        Assert.IsFalse(SyntaxNodeUtilities.IsPartlyWrapped(GetArgumentList(statement.Replace("\n", "\r\n")).Arguments));
+    }
 
     /// <summary>
     /// Parses the source and returns all of its attribute lists

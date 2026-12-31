@@ -259,8 +259,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     }
 
     /// <summary>
-    /// Verifies that no code fix is offered for a reported last element whose attribute value has an opening quote, a
-    /// typographic one included, without a closing one, whatever the value holds and whichever attributes stand in front of it
+    /// Verifies that no code fix is offered for a reported last element whose attribute value has an opening quote
+    /// without a closing one, whatever the value holds and whichever attributes stand in front of it
     /// </summary>
     /// <param name="element">The reported element, up to the end of the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -274,8 +274,34 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [DataRow("<summary cref=\"T:System.Exception the text")]
     [DataRow("<include file=\"a.xml path='x'/>")]
     [DataRow("<param name=\"a\" x=\"1 the text")]
+    [Requirement("RH8309-010")]
+    public async Task VerifyNoCodeFixForReportedElementWithAnUnclosedValue(string element)
+    {
+        await VerifyNoCodeFixForReportedElement(element);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for a reported last element whose attribute value has an opening quote
+    /// without a closing one, when the comment goes on behind the line of the value
+    /// </summary>
+    /// <param name="element">The reported element, up to the end of the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("<summary x=\"1 the text\n    /// goes on\n    /// <remarks>Z</remarks>")]
     [DataRow("<summary x=\"1 the text\n    ///")]
+    [Requirement("RH8309-010")]
+    public async Task VerifyNoCodeFixForReportedElementWithAnUnclosedValueInFrontOfFurtherLines(string element)
+    {
+        await VerifyNoCodeFixForReportedElement(element);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for a reported last element whose attribute value has a typographic opening
+    /// or closing quote, which does not close the value
+    /// </summary>
+    /// <param name="element">The reported element, up to the end of the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("<summary x=“1 the text")]
     [DataRow("<summary x=”1 the text")]
     [DataRow("<summary x=‘1’>S</summary>")]
@@ -285,21 +311,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [DataRow("<include file=“a.xml” path=“x”/>")]
     [DataRow("<summary x=\"1”>S</summary>")]
     [Requirement("RH8309-010")]
-    public async Task VerifyNoCodeFixForReportedElementWithAnUnclosedValue(string element)
+    public async Task VerifyNoCodeFixForReportedElementWithAnUnclosedTypographicValue(string element)
     {
-        const string source = """
-                              class C
-                              {
-                                  /// <returns>R</returns>
-                                  /// {|RH8309:Element
-                              |}    int Run(int a) => a;
-                              }
-                              """;
-
-        var sourceWithElement = source.Replace("Element", element, StringComparison.Ordinal);
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithElement, "\n"));
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithElement, "\r\n"));
+        await VerifyNoCodeFixForReportedElement(element);
     }
 
     /// <summary>
@@ -575,6 +589,32 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that no code fix is offered for a reported last element, under LF and CRLF
+    /// </summary>
+    /// <param name="element">The reported element, up to the end of the comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixForReportedElement(string element)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <returns>R</returns>
+                                  /// {|RH8309:Element
+                              |}    int Run(int a) => a;
+                              }
+                              """;
+
+        var sourceWithElement = source.Replace("Element", element, StringComparison.Ordinal);
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithElement, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithElement, "\r\n"));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

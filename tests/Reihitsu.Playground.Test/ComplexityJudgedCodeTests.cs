@@ -134,8 +134,7 @@ public class ComplexityJudgedCodeTests
     }
 
     /// <summary>
-    /// Verifies that a mark on a property, an indexer, or an event covers each of its accessors and the local functions in them,
-    /// also on either part of a <c>partial</c> one, and that a mark on a type covers the accessors in it
+    /// Verifies that a mark on a property covers each of its accessors
     /// </summary>
     /// <param name="member">The member of the class</param>
     /// <param name="rest">The code behind the class</param>
@@ -150,32 +149,81 @@ public class ComplexityJudgedCodeTests
     [DataRow("[GeneratedCode(\"t\", \"1\")] int P { get => field > 0 ? 1 : 0; set => field = value; } = true ? 1 : 0;", "", DisplayName = "property with an initializer")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int I.P { get { return _a ? 1 : 0; } }", "interface I { int P { get; } }", DisplayName = "explicit property")]
     [DataRow("[System.CodeDom.Compiler.GeneratedCode(\"t\", \"1\")] int P { get { return _a ? 1 : 0; } }", "", DisplayName = "attribute by its full name")]
+    public void AccessorOfAMarkedPropertyHasNoNotes(string member, string rest)
+    {
+        AssertOnlyTheLineIsShown(CreateSource(member, rest));
+    }
+
+    /// <summary>
+    /// Verifies that a mark on an indexer or an event covers each of its accessors
+    /// </summary>
+    /// <param name="member">The member of the class</param>
+    /// <param name="rest">The code behind the class</param>
+    [TestMethod]
+    [Requirement("PLAY-021")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int this[int i] { get { return _a ? 1 : 0; } }", "", DisplayName = "indexer, get block")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int this[int i] { get => _a ? 1 : 0; set => _a = value > 0 || _a; }", "", DisplayName = "indexer, get and set arrow")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] event System.Action E { add { _a = _a ? true : false; } remove { _a = _a ? true : false; } }", "", DisplayName = "event, blocks")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] event System.Action E { add => _a = _a || true; remove => _a = _a || true; }", "", DisplayName = "event, arrows")]
+    public void AccessorOfAMarkedIndexerOrEventHasNoNotes(string member, string rest)
+    {
+        AssertOnlyTheLineIsShown(CreateSource(member, rest));
+    }
+
+    /// <summary>
+    /// Verifies that a mark on a property, an indexer, or an event covers the local functions in its accessors, also those of
+    /// a <c>partial</c> property
+    /// </summary>
+    /// <param name="member">The member of the class</param>
+    /// <param name="rest">The code behind the class</param>
+    [TestMethod]
+    [Requirement("PLAY-021")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int P { get { return L(); int L() { return _a ? 1 : 0; } } }", "", DisplayName = "local function in a property")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int this[int i] { get { return L(); int L() { return _a ? 1 : 0; } } }", "", DisplayName = "local function in an indexer")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] event System.Action E { add { L(); void L() { _a = _a ? true : false; } } remove { } }", "", DisplayName = "local function in an event")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int P { get { return L(); [GeneratedCode(\"t\", \"1\")] int L() { return _a ? 1 : 0; } } }", "", DisplayName = "marked local function in a marked property")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] int P { get { return L(); int L() { return K(); int K() { return _a ? 1 : 0; } } } }", "", DisplayName = "nested local functions in a property")]
+    [DataRow("[GeneratedCode(\"t\", \"1\")] partial int P { get; }", "partial class C { partial int P { get { return L(); int L() { return _a ? 1 : 0; } } } }", DisplayName = "local function in a partial property")]
+    public void LocalFunctionInAnAccessorOfAMarkedMemberHasNoNotes(string member, string rest)
+    {
+        AssertOnlyTheLineIsShown(CreateSource(member, rest));
+    }
+
+    /// <summary>
+    /// Verifies that a mark on either part of a <c>partial</c> property, indexer, or event covers each of its accessors
+    /// </summary>
+    /// <param name="member">The member of the class</param>
+    /// <param name="rest">The code behind the class</param>
+    [TestMethod]
+    [Requirement("PLAY-021")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] partial int P { get; }", "partial class C { partial int P { get { return _a ? 1 : 0; } } }", DisplayName = "partial property, marked on the part without a body")]
     [DataRow("partial int P { get; }", "partial class C { [GeneratedCode(\"t\", \"1\")] partial int P { get { return _a ? 1 : 0; } } }", DisplayName = "partial property, marked on the part with the body")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] partial int this[int i] { get; }", "partial class C { partial int this[int i] { get { return _a ? 1 : 0; } } }", DisplayName = "partial indexer, marked on the part without a body")]
     [DataRow("partial int this[int i] { get; }", "partial class C { [GeneratedCode(\"t\", \"1\")] partial int this[int i] { get { return _a ? 1 : 0; } } }", DisplayName = "partial indexer, marked on the part with the body")]
     [DataRow("[GeneratedCode(\"t\", \"1\")] partial event System.Action E;", "partial class C { partial event System.Action E { add { _a = _a ? true : false; } remove { } } }", DisplayName = "partial event, marked on the part without a body")]
     [DataRow("partial event System.Action E;", "partial class C { [GeneratedCode(\"t\", \"1\")] partial event System.Action E { add { _a = _a ? true : false; } remove { } } }", DisplayName = "partial event, marked on the part with the body")]
-    [DataRow("[GeneratedCode(\"t\", \"1\")] partial int P { get; }", "partial class C { partial int P { get { return L(); int L() { return _a ? 1 : 0; } } } }", DisplayName = "local function in a partial property")]
-    [DataRow("", "[GeneratedCode(\"t\", \"1\")] class D { bool _a; int P { get { return _a ? 1 : 0; } } }", DisplayName = "accessor in a marked type")]
-    [DataRow("", "[GeneratedCode(\"t\", \"1\")] class D { class E { bool _a; int P { get { return _a ? 1 : 0; } } } }", DisplayName = "accessor in a type inside a marked type")]
-    public void AccessorCoveredByAMarkHasNoNotes(string member, string rest)
+    public void AccessorOfAPartialMemberMarkedOnEitherPartHasNoNotes(string member, string rest)
     {
         AssertOnlyTheLineIsShown(CreateSource(member, rest));
     }
 
     /// <summary>
-    /// Verifies the other side of <see cref="AccessorCoveredByAMarkHasNoNotes"/>: an accessor that no mark covers, and a marked
-    /// one that RH2009 judges all the same, have their notes
+    /// Verifies that a mark on a type covers the accessors in it
+    /// </summary>
+    /// <param name="member">The member of the class</param>
+    /// <param name="rest">The code behind the class</param>
+    [TestMethod]
+    [Requirement("PLAY-021")]
+    [DataRow("", "[GeneratedCode(\"t\", \"1\")] class D { bool _a; int P { get { return _a ? 1 : 0; } } }", DisplayName = "accessor in a marked type")]
+    [DataRow("", "[GeneratedCode(\"t\", \"1\")] class D { class E { bool _a; int P { get { return _a ? 1 : 0; } } } }", DisplayName = "accessor in a type inside a marked type")]
+    public void AccessorInAMarkedTypeHasNoNotes(string member, string rest)
+    {
+        AssertOnlyTheLineIsShown(CreateSource(member, rest));
+    }
+
+    /// <summary>
+    /// Verifies the other side of <see cref="AccessorOfAMarkedPropertyHasNoNotes"/> and of the marks on other members and on
+    /// types: an accessor that no mark covers, and a marked one that RH2009 judges all the same, have their notes
     /// </summary>
     /// <param name="member">The member of the class</param>
     /// <param name="rest">The code behind the class</param>

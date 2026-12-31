@@ -446,12 +446,9 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a region directive refuses the input at every position inside a member: in a body, a nested block, a local
-    /// function, a lambda, a switch section and in front of a switch label, between an if block and its else, in a method chain,
-    /// in an initializer, an object initializer, a collection expression, a switch expression, a pattern, an argument list, an
-    /// accessor list, an accessor body, an event's accessor list, a parameter list, an attribute's arguments, between two attribute
-    /// lists, between a parameter list and the body, between an expression body and its semicolon, in an enum member, and in a
-    /// constructor, an indexer, an operator, and a delegate
+    /// Verifies that a region directive refuses the input between the statements of a body: in a method body, a nested block,
+    /// a local function and around one, a lambda, a switch section and in front of a switch label, and between an if block
+    /// and its else
     /// </summary>
     /// <param name="members">The members of the class <c>C</c></param>
     /// <param name="reported">The text that is reported</param>
@@ -465,6 +462,19 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    void M(int a)\n    {\n        switch (a)\n        {\n            case 1:\n                #region R\n                break;\n                #endregion\n        }\n    }", "#region R", DisplayName = "Switch section")]
     [DataRow("    void M(int a)\n    {\n        switch (a)\n        {\n            #region R\n            case 1:\n                break;\n            #endregion\n        }\n    }", "#region R", DisplayName = "In front of a switch label")]
     [DataRow("    void M(bool a)\n    {\n        if (a)\n        {\n        }\n        #region R\n        else\n        {\n        }\n        #endregion\n    }", "#region R", DisplayName = "Between an if block and its else")]
+    public void RegionBetweenTheStatementsOfABodyIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input inside an expression: in a method chain, a collection expression,
+    /// an initializer, an anonymous object, a switch expression, a pattern, and an argument list
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    void M(string a)\n    {\n        var x = a\n            #region R\n            .Trim();\n            #endregion\n    }", "#region R", DisplayName = "Method chain")]
     [DataRow("    int[] F = [\n        #region R\n        1,\n        #endregion\n        2\n    ];", "#region R", DisplayName = "Collection expression of a field")]
     [DataRow("    int[] P { get; } = [\n        #region R\n        1,\n        #endregion\n        2\n    ];", "#region R", DisplayName = "Collection expression of a property")]
@@ -475,10 +485,37 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    bool M(object o)\n    {\n        return o is [\n            #region R\n            1,\n            #endregion\n            2\n        ];\n    }", "#region R", DisplayName = "List pattern")]
     [DataRow("    bool M(object o)\n    {\n        return o is (\n            #region R\n            1 or 2\n            #endregion\n        );\n    }", "#region R", DisplayName = "Parenthesized pattern")]
     [DataRow("    void M(int a, int b)\n    {\n        M(\n            #region R\n            1,\n            #endregion\n            2);\n    }", "#region R", DisplayName = "Argument list")]
+    public void RegionInsideAnExpressionIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input in the accessor list of a property, an indexer, and an event, and
+    /// in an accessor body
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    int P\n    {\n        #region R\n        get;\n        #endregion\n        set;\n    }", "#region R", DisplayName = "Property accessor list")]
     [DataRow("    int P\n    {\n        get\n        {\n            #region R\n            return 1;\n            #endregion\n        }\n    }", "#region R", DisplayName = "Accessor body")]
     [DataRow("    int this[int i]\n    {\n        #region R\n        get => i;\n        #endregion\n    }", "#region R", DisplayName = "Indexer accessor list")]
     [DataRow("    event System.Action E\n    {\n        #region R\n        add\n        {\n        }\n        #endregion\n        remove\n        {\n        }\n    }", "#region R", DisplayName = "Event accessor list")]
+    public void RegionInsideAnAccessorListIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input in a parameter list, also of a delegate, in an attribute's
+    /// arguments, between two attribute lists, between a parameter list and the body, between an expression body and its
+    /// semicolon, and in the body of a constructor and an operator
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    void M(int a,\n           #region R\n           int b)\n           #endregion\n    {\n    }", "#region R", DisplayName = "Parameter list")]
     [DataRow("    [System.Obsolete(\n        #region R\n        \"a\")]\n        #endregion\n    void M()\n    {\n    }", "#region R", DisplayName = "Attribute arguments")]
     [DataRow("    [System.Obsolete]\n    #region R\n    [System.CLSCompliant(false)]\n    #endregion\n    void M()\n    {\n    }", "#region R", DisplayName = "Between two attribute lists")]
@@ -487,7 +524,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    C()\n    {\n        #region R\n        #endregion\n    }", "#region R", DisplayName = "Constructor body")]
     [DataRow("    public static C operator +(C a, C b)\n    {\n        #region R\n        return a;\n        #endregion\n    }", "#region R", DisplayName = "Operator body")]
     [DataRow("    delegate void D(int a,\n                    #region R\n                    int b);\n    #endregion", "#region R", DisplayName = "Delegate parameter list")]
-    public void RegionInsideAMemberIsUnsupported(string members, string reported)
+    public void RegionInsideAMembersHeadOrBodyIsUnsupported(string members, string reported)
     {
         AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
     }
@@ -565,10 +602,9 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every position between members is supported: around an assembly and a module attribute list, an extern alias,
-    /// a using directive inside a block-scoped namespace, the types of a file-scoped namespace up to the end of the file, the
-    /// members of an enum up to its closing brace, the types of a namespace up to its closing brace, a delegate, an event field, an
-    /// attributed member, the members of an interface and of a struct, and a nested type at depth two and its members
+    /// Verifies that a region is supported around an assembly and a module attribute list, an extern alias, a using directive
+    /// inside a block-scoped namespace, the types of a file-scoped namespace and a type up to the end of the file, and the
+    /// types of a namespace up to its closing brace
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
@@ -578,16 +614,28 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("#region Aliases\nextern alias A;\n#endregion\n\nclass C\n{\n}", DisplayName = "Extern alias")]
     [DataRow("namespace N\n{\n    #region Usings\n    using System;\n    #endregion\n\n    class C\n    {\n    }\n}", DisplayName = "Using directive inside a namespace")]
     [DataRow("namespace N;\n\n#region Types\nclass C\n{\n}\n#endregion", DisplayName = "File-scoped namespace up to the end of the file")]
-    [DataRow("enum E\n{\n    #region Values\n    A,\n    B\n    #endregion\n}", DisplayName = "Members of an enum up to its closing brace")]
     [DataRow("namespace N\n{\n    #region Types\n    class C\n    {\n    }\n    #endregion\n}", DisplayName = "Types of a namespace up to its closing brace")]
+    [DataRow("#region Types\nclass C\n{\n}\n#endregion", DisplayName = "Type up to the end of the file")]
+    public void RegionAroundATopLevelDeclarationIsSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
+    /// Verifies that a region is supported around the members of an enum up to its closing brace, a delegate, an event field,
+    /// an attributed member, the members of an interface and of a struct, and a nested type at depth two and its members
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
+    [DataRow("enum E\n{\n    #region Values\n    A,\n    B\n    #endregion\n}", DisplayName = "Members of an enum up to its closing brace")]
     [DataRow("class C\n{\n    #region Delegates\n    delegate void D(int a);\n    #endregion\n}", DisplayName = "Delegate")]
     [DataRow("class C\n{\n    #region Events\n    event System.Action E;\n    #endregion\n}", DisplayName = "Event field")]
     [DataRow("class C\n{\n    #region Methods\n    [System.Obsolete]\n    void M()\n    {\n    }\n    #endregion\n}", DisplayName = "Attributed member")]
     [DataRow("interface I\n{\n    #region Methods\n    void M();\n    #endregion\n}", DisplayName = "Members of an interface")]
     [DataRow("struct S\n{\n    #region Fields\n    int _a;\n    #endregion\n}", DisplayName = "Members of a struct")]
     [DataRow("class A\n{\n    class B\n    {\n        #region Types\n        class D\n        {\n            #region Fields\n            int _a;\n            #endregion\n        }\n        #endregion\n    }\n}", DisplayName = "Nested type at depth two and its members")]
-    [DataRow("#region Types\nclass C\n{\n}\n#endregion", DisplayName = "Type up to the end of the file")]
-    public void RegionBetweenMembersIsSupported(string input)
+    public void RegionAroundTheMembersOfATypeIsSupported(string input)
     {
         AssertSupported(input);
     }

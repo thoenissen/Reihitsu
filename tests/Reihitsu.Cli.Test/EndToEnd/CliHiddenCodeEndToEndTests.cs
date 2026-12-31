@@ -629,11 +629,11 @@ public class CliHiddenCodeEndToEndTests
     }
 
     /// <summary>
-    /// Verifies the visible output examples of FMT-UNSUP-013: files with a comment, a directive, or a conditional group between the
-    /// arrow of an expression body and the code in front of it, of a property, an indexer, an accessor, a method, a constructor with
-    /// an initializer, a method with a constraint clause, and a local function, behind the token in front of the arrow, on a line of
-    /// its own, directly at the arrow, and on one line beside code the formatter would correct, are each left unchanged, reported
-    /// with the reason and the first comment's or directive's line and column, and the run exits with code 2
+    /// Verifies the visible output examples of FMT-UNSUP-013 with a comment: files with a comment between the arrow of an
+    /// expression body and the code in front of it, of a property, an indexer, an accessor, a method, a constructor with an
+    /// initializer, and a local function, behind the token in front of the arrow, on a line of its own, directly at the arrow,
+    /// and on one line beside code the formatter would correct, are each left unchanged, reported with the reason and the
+    /// first comment's line and column, and the run exits with code 2
     /// </summary>
     /// <param name="source">The file's text</param>
     /// <param name="line">The reported line</param>
@@ -649,22 +649,28 @@ public class CliHiddenCodeEndToEndTests
     [DataRow(LeadingArrowSameLineSource, 2, 11, DisplayName = "Block comment in front of the arrow on one line")]
     [DataRow(LeadingArrowConstructorSource, 12, 26, DisplayName = "Comment behind a constructor initializer")]
     [DataRow(LeadingArrowLocalFunctionSource, 5, 21, DisplayName = "Comment behind the signature of a local function")]
+    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
+    {
+        await AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(source, line, column);
+    }
+
+    /// <summary>
+    /// Verifies the visible output examples of FMT-UNSUP-013 with a directive: files with a directive or a conditional group
+    /// between the arrow of an expression body and the code in front of it are each left unchanged, reported with the reason
+    /// and the first directive's line and column, and the run exits with code 2
+    /// </summary>
+    /// <param name="source">The file's text</param>
+    /// <param name="line">The reported line</param>
+    /// <param name="column">The reported column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-013")]
     [DataRow(LeadingArrowDirectiveSource, 4, 1, DisplayName = "Conditional group that chooses the arrow")]
     [DataRow(LeadingArrowRegionSource, 4, 9, DisplayName = "Region directive in front of the arrow")]
     [DataRow(LeadingArrowSharedArrowSource, 9, 1, DisplayName = "Conditional groups that close in front of a shared arrow")]
-    public async Task CommentOrDirectiveInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
+    public async Task DirectiveInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile("e.cs", source);
-
-            var (exitCode, _, error) = await Run([filePath]);
-
-            Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." },
-                                    Lines(error));
-            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
-        }
+        await AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(source, line, column);
     }
 
     /// <summary>
@@ -952,6 +958,29 @@ public class CliHiddenCodeEndToEndTests
     private static string Join(params string[] lines)
     {
         return string.Concat(lines.Select(line => line + Environment.NewLine));
+    }
+
+    /// <summary>
+    /// Asserts that a file with a comment or directive between the arrow of an expression body and the code in front of it is
+    /// left unchanged and reported with the reason and the given position, and that the run exits with code 2
+    /// </summary>
+    /// <param name="source">The file's text</param>
+    /// <param name="line">The reported line</param>
+    /// <param name="column">The reported column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(string source, int line, int column)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("e.cs", source);
+
+            var (exitCode, _, error) = await Run([filePath]);
+
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." },
+                                    Lines(error));
+            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+        }
     }
 
     #endregion // Methods

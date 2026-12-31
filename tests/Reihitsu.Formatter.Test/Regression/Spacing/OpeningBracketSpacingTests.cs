@@ -302,9 +302,7 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the array rank specifiers behind every kind of token that can end an element type, wherever the type stands, and the
-    /// anonymous methods, attributes, and lambdas that can stand in a statement; the text and the format text of an interpolated
-    /// string stay as written
+    /// Verifies the array rank specifier of a local's type behind every kind of token that can end an element type
     /// </summary>
     /// <param name="spaced">The code with a gap in front of the bracket</param>
     /// <param name="tight">The code without that gap</param>
@@ -314,15 +312,40 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("        List<int> [] b = null;", "        List<int>[] b = null;", DisplayName = "Type argument list")]
     [DataRow("        global::System.Int32 [,] c = null;", "        global::System.Int32[,] c = null;", DisplayName = "Alias-qualified name")]
     [DataRow("        dynamic [] d = null;", "        dynamic[] d = null;", DisplayName = "Contextual type name")]
-    [DataRow("        int [] [,] [] e = null;", "        int[][,][] e = null;", DisplayName = "Several rank specifiers")]
     [DataRow("        int? [] f = null;", "        int?[] f = null;", DisplayName = "Nullable type")]
     [DataRow("        (int, int) [] g = null;", "        (int, int)[] g = null;", DisplayName = "Tuple type")]
     [DataRow("        int* [] h = null;", "        int*[] h = null;", DisplayName = "Pointer type")]
     [DataRow("        void* [] i = null;", "        void*[] i = null;", DisplayName = "Void pointer type")]
     [DataRow("        delegate*<void> [] j = null;", "        delegate*<void>[] j = null;", DisplayName = "Function pointer type")]
     [DataRow("        @class [] k = null;", "        @class[] k = null;", DisplayName = "Verbatim identifier")]
+    public void GapInFrontOfTheRankSpecifierOfEveryElementTypeIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInMethod(spaced), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies the gaps in front of several rank specifiers, a gap of several spaces, and a tab
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
+    [DataRow("        int [] [,] [] e = null;", "        int[][,][] e = null;", DisplayName = "Several rank specifiers")]
     [DataRow("        int   [] l = null;", "        int[] l = null;", DisplayName = "Several spaces")]
     [DataRow("        int\t[] m = null;", "        int[] m = null;", DisplayName = "Tab")]
+    public void GapOfAnyWidthInFrontOfEveryRankSpecifierIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInMethod(spaced), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies the array rank specifiers of an array creation and of a <c>stackalloc</c> behind every kind of token that can end an element
+    /// type
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("        var n = new int [n] [] [,];", "        var n = new int[n][][,];", DisplayName = "Array creation with several rank specifiers")]
     [DataRow("        var o = new int [] { 1 };", "        var o = new int[] { 1 };", DisplayName = "Array creation with an initializer")]
     [DataRow("        var p = new int? [2];", "        var p = new int?[2];", DisplayName = "Array creation of a nullable type")]
@@ -330,6 +353,19 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("        var r = new (int, int) [2];", "        var r = new (int, int)[2];", DisplayName = "Array creation of a tuple type keeps the space behind new")]
     [DataRow("        var s = stackalloc int [3];", "        var s = stackalloc int[3];", DisplayName = "Stackalloc with a size")]
     [DataRow("        var t = stackalloc int [] { 1 };", "        var t = stackalloc int[] { 1 };", DisplayName = "Stackalloc of an element type with an initializer")]
+    public void GapInFrontOfTheRankSpecifierOfAnArrayCreationIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInMethod(spaced), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies the array rank specifiers wherever the type stands in an expression or a pattern; the text and the format text of an
+    /// interpolated string stay as written
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("        var u = default(int []);", "        var u = default(int[]);", DisplayName = "Operand of default")]
     [DataRow("        var v = (int [])o;", "        var v = (int[])o;", DisplayName = "Cast")]
     [DataRow("        var w = o as int [];", "        var w = o as int[];", DisplayName = "Behind as")]
@@ -337,19 +373,30 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("        Use(out int [] z);", "        Use(out int[] z);", DisplayName = "Out variable")]
     [DataRow("        var z = $\"a [1] (2) {new int [2].Length:x (1) [2]} b (3)\";", "        var z = $\"a [1] (2) {new int[2].Length:x (1) [2]} b (3)\";", DisplayName = "Interpolation hole next to text and a format text")]
     [DataRow("        var z = \"\"\"a [1] (2)\"\"\" + $\"\"\"b [1] {new int [2].Length} (3)\"\"\";", "        var z = \"\"\"a [1] (2)\"\"\" + $\"\"\"b [1] {new int[2].Length} (3)\"\"\";", DisplayName = "Hole of a raw string")]
-    [DataRow("        Action<int> a = async delegate (int x) { };", "        Action<int> a = async delegate(int x)\n                        {\n                        };", DisplayName = "Anonymous method behind async")]
-    [DataRow("        Action<int> a = static delegate (int x) { };", "        Action<int> a = static delegate(int x)\n                               {\n                               };", DisplayName = "Anonymous method behind static")]
-    [DataRow("        var a = [Foo (1)] (int x) => x;", "        var a = [Foo(1)] (int x) => x;", DisplayName = "Attribute of a lambda")]
-    [DataRow("        var a = int [] () => null;", "        var a = int[] () => null;", DisplayName = "Return type of a lambda keeps the space in front of the parameter list")]
-    public void GapInFrontOfTheBracketInsideAStatementIsRemoved(string spaced, string tight)
+    public void GapInFrontOfTheRankSpecifierInsideAnExpressionIsRemoved(string spaced, string tight)
     {
         AssertRuleResult(WrapInMethod(spaced), WrapInMethod(tight));
     }
 
     /// <summary>
-    /// Verifies the parameter lists of the members behind every kind of token that can end a member's head — each kind of operator
-    /// symbol, each kind of type of a conversion operator, names that are contextual keywords or verbatim identifiers, and type
-    /// parameter lists — and the attributes of members and parameters
+    /// Verifies the brackets of the anonymous methods, attributes, and lambdas that can stand in a statement
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
+    [DataRow("        Action<int> a = async delegate (int x) { };", "        Action<int> a = async delegate(int x)\n                        {\n                        };", DisplayName = "Anonymous method behind async")]
+    [DataRow("        Action<int> a = static delegate (int x) { };", "        Action<int> a = static delegate(int x)\n                               {\n                               };", DisplayName = "Anonymous method behind static")]
+    [DataRow("        var a = [Foo (1)] (int x) => x;", "        var a = [Foo(1)] (int x) => x;", DisplayName = "Attribute of a lambda")]
+    [DataRow("        var a = int [] () => null;", "        var a = int[] () => null;", DisplayName = "Return type of a lambda keeps the space in front of the parameter list")]
+    public void GapInFrontOfTheBracketOfAnAnonymousFunctionIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInMethod(spaced), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies the parameter lists behind the symbols of the arithmetic, shift, negation, and complement operators, a checked, a compound
+    /// assignment, and an instance operator included
     /// </summary>
     /// <param name="spaced">The code with a gap in front of the bracket</param>
     /// <param name="tight">The code without that gap</param>
@@ -357,18 +404,42 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-043")]
     [DataRow("    public static C operator - (C a);", "    public static C operator -(C a);", DisplayName = "Operator -")]
     [DataRow("    public static C operator * (C a);", "    public static C operator *(C a);", DisplayName = "Operator *")]
-    [DataRow("    public static C operator > (C a);", "    public static C operator >(C a);", DisplayName = "Operator >")]
-    [DataRow("    public static C operator < (C a);", "    public static C operator <(C a);", DisplayName = "Operator <")]
     [DataRow("    public static C operator >>> (C a);", "    public static C operator >>>(C a);", DisplayName = "Operator >>>")]
     [DataRow("    public static C operator ! (C a);", "    public static C operator !(C a);", DisplayName = "Operator !")]
     [DataRow("    public static C operator ~ (C a);", "    public static C operator ~(C a);", DisplayName = "Operator ~")]
-    [DataRow("    public static C operator == (C a);", "    public static C operator ==(C a);", DisplayName = "Operator ==")]
-    [DataRow("    public static C operator true (C a);", "    public static C operator true(C a);", DisplayName = "Operator true")]
-    [DataRow("    public static C operator false (C a);", "    public static C operator false(C a);", DisplayName = "Operator false")]
     [DataRow("    public static C operator ++ (C a);", "    public static C operator ++(C a);", DisplayName = "Operator ++")]
     [DataRow("    public static C operator checked - (C a);", "    public static C operator checked -(C a);", DisplayName = "Checked operator")]
     [DataRow("    public void operator += (C a);", "    public void operator +=(C a);", DisplayName = "Compound assignment operator")]
     [DataRow("    public void operator ++ ();", "    public void operator ++();", DisplayName = "Instance increment operator")]
+    public void GapInFrontOfTheParameterListOfAnArithmeticOperatorIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
+    }
+
+    /// <summary>
+    /// Verifies the parameter lists behind the symbols of the comparison operators and behind <c>true</c> and <c>false</c>
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
+    [DataRow("    public static C operator > (C a);", "    public static C operator >(C a);", DisplayName = "Operator >")]
+    [DataRow("    public static C operator < (C a);", "    public static C operator <(C a);", DisplayName = "Operator <")]
+    [DataRow("    public static C operator == (C a);", "    public static C operator ==(C a);", DisplayName = "Operator ==")]
+    [DataRow("    public static C operator true (C a);", "    public static C operator true(C a);", DisplayName = "Operator true")]
+    [DataRow("    public static C operator false (C a);", "    public static C operator false(C a);", DisplayName = "Operator false")]
+    public void GapInFrontOfTheParameterListOfAComparisonOrTruthOperatorIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
+    }
+
+    /// <summary>
+    /// Verifies the parameter lists behind each kind of type of a conversion operator
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("    public static explicit operator int [] (C c);", "    public static explicit operator int[](C c);", DisplayName = "Conversion operator to an array type")]
     [DataRow("    public static explicit operator int? (C c);", "    public static explicit operator int?(C c);", DisplayName = "Conversion operator to a nullable type")]
     [DataRow("    public static explicit operator int* (C c);", "    public static explicit operator int*(C c);", DisplayName = "Conversion operator to a pointer type")]
@@ -376,6 +447,19 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("    public static explicit operator delegate*<void> (C c);", "    public static explicit operator delegate*<void>(C c);", DisplayName = "Conversion operator to a function pointer type")]
     [DataRow("    public static explicit operator @class (C c);", "    public static explicit operator @class(C c);", DisplayName = "Conversion operator to a verbatim identifier")]
     [DataRow("    public static explicit operator checked int (C c);", "    public static explicit operator checked int(C c);", DisplayName = "Checked conversion operator")]
+    public void GapInFrontOfTheParameterListOfAConversionOperatorIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
+    }
+
+    /// <summary>
+    /// Verifies the parameter lists behind the names of methods that are contextual keywords or verbatim identifiers, behind a type parameter
+    /// list, and behind a gap of several spaces or a tab
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("    void when (int a);", "    void when(int a);", DisplayName = "Method name: contextual keyword when")]
     [DataRow("    void await (int a);", "    void await(int a);", DisplayName = "Method name: contextual keyword await")]
     [DataRow("    void nameof (int a);", "    void nameof(int a);", DisplayName = "Method name: contextual keyword nameof")]
@@ -384,12 +468,36 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("    void async<T> (int a);", "    void async<T>(int a);", DisplayName = "Method name: type parameter list")]
     [DataRow("    void M  ();", "    void M();", DisplayName = "Empty parameter list behind several spaces")]
     [DataRow("    void M\t(int a);", "    void M(int a);", DisplayName = "Tab in front of a parameter list")]
+    public void GapInFrontOfTheParameterListOfAMethodIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
+    }
+
+    /// <summary>
+    /// Verifies the parameter lists of an explicit interface implementation, a constructor, a delegate, and an indexer
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("    int [] I<int []>.M (int a);", "    int[] I<int[]>.M(int a);", DisplayName = "Explicit interface implementation")]
     [DataRow("    static C ();", "    static C();", DisplayName = "Static constructor")]
     [DataRow("    partial C (int a);", "    partial C(int a);", DisplayName = "Partial constructor")]
     [DataRow("    delegate int [] D<T> (int a);", "    delegate int[] D<T>(int a);", DisplayName = "Generic delegate")]
     [DataRow("    int this [int i, int j] => i;", "    int this[int i, int j] => i;", DisplayName = "Indexer")]
     [DataRow("    int I.this [int i] => i;", "    int I.this[int i] => i;", DisplayName = "Indexer of an explicit interface implementation")]
+    public void GapInFrontOfTheParameterListOfAnotherMemberIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
+    }
+
+    /// <summary>
+    /// Verifies the brackets inside the types of parameters and in the attributes of members and parameters
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("    void M(params int [] [,] c);", "    void M(params int[][,] c);", DisplayName = "Parameter type")]
     [DataRow("    void M(delegate* unmanaged [Cdecl, SuppressGCTransition]<void> c);", "    void M(delegate* unmanaged[Cdecl, SuppressGCTransition]<void> c);", DisplayName = "Calling convention in a parameter type")]
     [DataRow("    [Foo<int> (1)]\n    void M();", "    [Foo<int>(1)]\n    void M();", DisplayName = "Generic attribute")]
@@ -397,13 +505,13 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("    [A.Foo ()]\n    void M();", "    [A.Foo()]\n    void M();", DisplayName = "Attribute with a qualified name and no arguments")]
     [DataRow("    [return: Foo (1)]\n    int M();", "    [return: Foo(1)]\n    int M();", DisplayName = "Attribute behind a target")]
     [DataRow("    void M<[Foo (1)] T>([Foo (2)] int a);", "    void M<[Foo(1)] T>([Foo(2)] int a);", DisplayName = "Attributes of a type parameter and a parameter")]
-    public void GapInFrontOfTheBracketOfAMemberIsRemoved(string spaced, string tight)
+    public void GapInFrontOfTheBracketOfAParameterTypeOrAnAttributeIsRemoved(string spaced, string tight)
     {
         AssertRuleResult(WrapInClass(spaced), WrapInClass(tight));
     }
 
     /// <summary>
-    /// Verifies the brackets outside a type or in the head of a type declaration, whatever its keyword
+    /// Verifies the brackets outside a type: in an assembly or module attribute, a <c>using</c> alias, and a delegate
     /// </summary>
     /// <param name="spaced">The code with a gap in front of the bracket</param>
     /// <param name="tight">The code without that gap</param>
@@ -413,6 +521,18 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("[module: Foo (1)]", "[module: Foo(1)]", DisplayName = "Module attribute")]
     [DataRow("using A = int [];", "using A = int[];", DisplayName = "Using alias")]
     [DataRow("delegate void D (int a);", "delegate void D(int a);", DisplayName = "Delegate")]
+    public void GapInFrontOfTheBracketOutsideATypeIsRemoved(string spaced, string tight)
+    {
+        AssertRuleResult(spaced, tight, _cSharp15);
+    }
+
+    /// <summary>
+    /// Verifies the brackets in the head of a type declaration, whatever its keyword, and of an extension block
+    /// </summary>
+    /// <param name="spaced">The code with a gap in front of the bracket</param>
+    /// <param name="tight">The code without that gap</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-043")]
     [DataRow("class K<T> (T t) : List<int []>\n{\n    T P => t;\n}", "class K<T>(T t) : List<int[]>\n{\n    T P => t;\n}", DisplayName = "Generic class and an array type in the base list")]
     [DataRow("class K () : B (1)\n{\n    int P => 1;\n}", "class K() : B(1)\n{\n    int P => 1;\n}", DisplayName = "Class with an empty list and base arguments")]
     [DataRow("readonly ref struct S (int a)\n{\n    int P => a;\n}", "readonly ref struct S(int a)\n{\n    int P => a;\n}", DisplayName = "Struct with modifiers")]
@@ -421,7 +541,7 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("interface I (int a)\n{\n    int P { get; }\n}", "interface I(int a)\n{\n    int P { get; }\n}", DisplayName = "Interface, which parses but does not compile")]
     [DataRow("union U<T> (int [], T);", "union U<T>(int[], T);", DisplayName = "Generic union")]
     [DataRow("static class E\n{\n    extension<T> (T s)\n    {\n        int P => 1;\n    }\n\n    extension (int [])\n    {\n        int Q => 1;\n    }\n}", "static class E\n{\n    extension<T>(T s)\n    {\n        int P => 1;\n    }\n\n    extension(int[])\n    {\n        int Q => 1;\n    }\n}", DisplayName = "Extension blocks")]
-    public void GapInFrontOfTheBracketOfATopLevelDeclarationIsRemoved(string spaced, string tight)
+    public void GapInFrontOfTheBracketOfATypeDeclarationIsRemoved(string spaced, string tight)
     {
         AssertRuleResult(spaced, tight, _cSharp15);
     }

@@ -164,7 +164,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix, wherever it stands, whether or not it moves the anchor, and whichever links of the chain start a line, including none
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix
+    /// next to an operator, whether or not it moves the anchor
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -174,21 +175,60 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [DataRow("(a +→a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind an operator")]
     [DataRow("(a + →a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a space")]
     [DataRow("(a +→→a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Two tabs")]
-    [DataRow("a[→0]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a bracket")]
-    [DataRow("a[0,→1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a comma")]
-    [DataRow("a→.B?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of a member access")]
-    [DataRow("a.→B?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a dot")]
     [DataRow("(p ?→a : a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind the question mark of a conditional expression")]
     [DataRow("(a→?? a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Next to a null-coalescing operator")]
     [DataRow("(o→as A)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of as")]
     [DataRow("(new→A())?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind new")]
     [DataRow("((A)→o)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a cast")]
+    public async Task TabNextToAnOperatorInFrontOfTheAssignmentWithholdsTheFix(string statement)
+    {
+        await VerifyTabWithholdsTheFix(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix
+    /// next to a bracket, a comma, or a dot, whether or not it moves the anchor
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("a[→0]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a bracket")]
+    [DataRow("a[0,→1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a comma")]
+    [DataRow("a→.B?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of a member access")]
+    [DataRow("a.→B?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a dot")]
     [DataRow("a[$\"{1,→2}\"]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In an interpolation's alignment")]
+    public async Task TabNextToABracketACommaOrADotInFrontOfTheAssignmentWithholdsTheFix(string statement)
+    {
+        await VerifyTabWithholdsTheFix(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix
+    /// next to a comment, whether or not it moves the anchor
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("a→/* c */?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of a comment")]
     [DataRow("a[0, /* c */→1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a comment")]
     [DataRow("a[0,\n          /* c */→1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a comment that starts a line")]
     [DataRow("a[0, /* c\n */→1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a comment that ends on the line")]
     [DataRow("a[0,→// c\n          1]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of a comment that ends the line")]
+    public async Task TabNextToACommentInFrontOfTheAssignmentWithholdsTheFix(string statement)
+    {
+        await VerifyTabWithholdsTheFix(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix,
+    /// wherever in the chain it stands, whether or not it moves the anchor
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("a[0,→N(1,\n               2)]?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "On an earlier line than the anchor")]
     [DataRow("a→?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind the root")]
     [DataRow("a.E(1 +→1)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind the anchor")]
@@ -196,20 +236,43 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [DataRow("a?→.B?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind the outer conditional access's question mark")]
     [DataRow("a?→{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Directly in front of the assignment")]
     [DataRow("a[0,→1]?{|RH5111:[0, 1]\n          .C =\n            5|};", DisplayName = "In front of a link that joins the line")]
+    public async Task TabInEveryPlaceOfTheChainInFrontOfTheAssignmentWithholdsTheFix(string statement)
+    {
+        await VerifyTabWithholdsTheFix(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix,
+    /// also when the assignment is a compound one or the value of a declaration's initializer
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("a[0,→1]?{|RH5111:.B\n          .C +=\n            5|};", DisplayName = "Compound assignment")]
     [DataRow("var v = (a +→a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Value of a declaration's initializer")]
+    public async Task TabInFrontOfEveryFormOfTheAssignmentWithholdsTheFix(string statement)
+    {
+        await VerifyTabWithholdsTheFix(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix,
+    /// whichever links of the chain start a line, including none
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("(a +→a)?{|RH5111:.B.C =\n            5|};", DisplayName = "No wrapped link, wrapped value")]
     [DataRow("(a +→a)?{|RH5111:.B.C\n            = 5|};", DisplayName = "No wrapped link, wrapped operator")]
     [DataRow("a[0,→1]?.B?{|RH5111:.C =\n            5|};", DisplayName = "No wrapped link, nested conditional access")]
     [DataRow("a[0,→1]?{|RH5111:.B!\n          .C =\n            5|};", DisplayName = "Null-forgiving operator that ends the line in front of the link")]
     [DataRow("a[0,→1].E(0)\n               .E(1)?{|RH5111:.E(2).E(3).C =\n            5|};", DisplayName = "Wrapped link in front of the assignment only, several links behind it")]
     [DataRow("a[0,→1].E(0)\n               .E(1)?{|RH5111:.C =\n            5|};", DisplayName = "Wrapped link in front of the assignment only, one link behind it")]
-    public async Task TabInsideALineOfTheChainInFrontOfTheAssignmentWithholdsTheFix(string statement)
+    public async Task TabInFrontOfTheAssignmentWithholdsTheFixWhicheverLinksStartALine(string statement)
     {
-        var source = ExpandWhitespaceMarkers(StatementDocument.Replace("$statement$", statement));
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+        await VerifyTabWithholdsTheFix(statement);
     }
 
     /// <summary>
@@ -501,6 +564,19 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
         await VerifyStatementUnderBothLineEndings(statement.Replace('→', ' '), fixedStatement.Replace('→', ' '));
+    }
+
+    /// <summary>
+    /// Verifies that the assignment in the given statement is reported and that no fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyTabWithholdsTheFix(string statement)
+    {
+        var source = ExpandWhitespaceMarkers(StatementDocument.Replace("$statement$", statement));
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     #endregion // Methods

@@ -717,8 +717,27 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads something else than comments, white space,
-    /// and line breaks in it: code, a directive, the text a directive excludes, a conflict marker, or a comment that is never closed
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads a directive in it, or the text
+    /// a directive excludes
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */\n#region x */""")]
+    [DataRow("""/* a */\n#nullable enable\n/* c */""")]
+    [DataRow("""/* a */\r\n#nullable enable\r\n/* c */""")]
+    [DataRow("""/* a */\n#pragma warning disable CS1591\n/* c */""")]
+    [DataRow("""/* a */\n#region x\n#endregion\n/* c */""")]
+    [DataRow("""/* a */\n#if X\nb\n#endif\n/* c */""")]
+    public async Task DelimitedHeaderHoldingADirectiveIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads code, a conflict marker, or a
+    /// comment that is never closed in it
     /// </summary>
     /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -726,16 +745,10 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-006")]
     [DataRow("""/* a */ b /* c */""")]
     [DataRow("""/* a */ using System; /* c */""")]
-    [DataRow("""/* a */\n#region x */""")]
-    [DataRow("""/* a */\n#nullable enable\n/* c */""")]
-    [DataRow("""/* a */\r\n#nullable enable\r\n/* c */""")]
-    [DataRow("""/* a */\n#pragma warning disable CS1591\n/* c */""")]
-    [DataRow("""/* a */\n#region x\n#endregion\n/* c */""")]
-    [DataRow("""/* a */\n#if X\nb\n#endif\n/* c */""")]
     [DataRow("""/* a */\n<<<<<<< x\n/* c */""")]
     [DataRow("""/*/""")]
     [DataRow("""/* a */ /*/""")]
-    public async Task DelimitedHeaderHoldingMoreThanCommentsIsReported(string copyrightText)
+    public async Task DelimitedHeaderHoldingCodeAConflictMarkerOrAnUnclosedCommentIsReported(string copyrightText)
     {
         await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
     }
@@ -1272,8 +1285,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that every value that is not a JSON number written as a whole number from 1 to 2147483647 is reported
-    /// on the value
+    /// Verifies that a whole number below 1 or above 2147483647 is reported on the value
     /// </summary>
     /// <param name="value">Invalid value</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1282,6 +1294,21 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("0")]
     [DataRow("-1")]
     [DataRow("-60")]
+    [DataRow("2147483648")]
+    [DataRow("99999999999999999999")]
+    public async Task NumberOutsideTheRangeIsReported(string value)
+    {
+        await VerifyInvalidMaximumMethodLines(value);
+    }
+
+    /// <summary>
+    /// Verifies that a number written with a fraction or an exponent is reported on the value, also when it is a whole
+    /// number
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
     [DataRow("2.5")]
     [DataRow("50.0")]
     [DataRow("1.0")]
@@ -1289,19 +1316,26 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("5e1")]
     [DataRow("5E1")]
     [DataRow("1e+2")]
-    [DataRow("2147483648")]
-    [DataRow("99999999999999999999")]
+    public async Task NumberWithAFractionOrAnExponentIsReported(string value)
+    {
+        await VerifyInvalidMaximumMethodLines(value);
+    }
+
+    /// <summary>
+    /// Verifies that a value that is not a JSON number is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
     [DataRow("null")]
     [DataRow("true")]
     [DataRow("false")]
     [DataRow("[ 50 ]")]
     [DataRow("{ }")]
-    public async Task NonWholeNumberValueIsReported(string value)
+    public async Task ValueOtherThanANumberIsReported(string value)
     {
-        await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": {{value}} } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
-                                                       1,
-                                                       37));
+        await VerifyInvalidMaximumMethodLines(value);
     }
 
     /// <summary>
@@ -2293,8 +2327,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that every value of <c>maximumLineLength</c> that is not a JSON number written as a whole number from 1 to
-    /// 2147483647 is reported on the value
+    /// Verifies that a <c>maximumLineLength</c> below 1 or above 2147483647 is reported on the value
     /// </summary>
     /// <param name="value">Invalid value</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2302,23 +2335,45 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-011")]
     [DataRow("0")]
     [DataRow("-1")]
+    [DataRow("2147483648")]
+    public async Task MaximumLineLengthOutsideTheRangeIsReported(string value)
+    {
+        await VerifyInvalidMaximumLineLength(value);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>maximumLineLength</c> written with a fraction or an exponent is reported on the value, also
+    /// when it is a whole number
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
     [DataRow("2.5")]
     [DataRow("120.0")]
     [DataRow("150.0")]
     [DataRow("1e2")]
     [DataRow("1E2")]
     [DataRow("1.2e2")]
-    [DataRow("2147483648")]
+    public async Task MaximumLineLengthWithAFractionOrAnExponentIsReported(string value)
+    {
+        await VerifyInvalidMaximumLineLength(value);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>maximumLineLength</c> that is not a JSON number is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
     [DataRow("null")]
     [DataRow("true")]
     [DataRow("[ 120 ]")]
     [DataRow("{ }")]
-    public async Task NonWholeNumberMaximumLineLengthIsReported(string value)
+    public async Task MaximumLineLengthOtherThanANumberIsReported(string value)
     {
-        await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": {{value}} } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
-                                                       1,
-                                                       40));
+        await VerifyInvalidMaximumLineLength(value);
     }
 
     /// <summary>
@@ -2625,6 +2680,32 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static async Task VerifyConfiguration(string configuration, params DiagnosticResult[] expected)
     {
         await Verify(TestCode, test => test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration)), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a value of <c>maximumMethodLines</c> is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyInvalidMaximumMethodLines(string value)
+    {
+        await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": {{value}} } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       37));
+    }
+
+    /// <summary>
+    /// Verifies that a value of <c>maximumLineLength</c> is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyInvalidMaximumLineLength(string value)
+    {
+        await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": {{value}} } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40));
     }
 
     #endregion // Methods

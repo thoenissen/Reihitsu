@@ -20,6 +20,41 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 [TestClass]
 public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests : AnalyzerTestsBase<RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer>
 {
+    #region Properties
+
+    /// <summary>
+    /// Every pair of the reference kinds of a base and a derived parameter, and whether the two match
+    /// </summary>
+    private static IEnumerable<object[]> PairsOfReferenceKinds => [
+                                                                      [string.Empty, string.Empty, true],
+                                                                      [string.Empty, "ref", false],
+                                                                      [string.Empty, "out", false],
+                                                                      [string.Empty, "in", false],
+                                                                      [string.Empty, "ref readonly", false],
+                                                                      ["ref", string.Empty, false],
+                                                                      ["ref", "ref", true],
+                                                                      ["ref", "out", false],
+                                                                      ["ref", "in", false],
+                                                                      ["ref", "ref readonly", false],
+                                                                      ["out", string.Empty, false],
+                                                                      ["out", "ref", false],
+                                                                      ["out", "out", true],
+                                                                      ["out", "in", false],
+                                                                      ["out", "ref readonly", false],
+                                                                      ["in", string.Empty, false],
+                                                                      ["in", "ref", false],
+                                                                      ["in", "out", false],
+                                                                      ["in", "in", true],
+                                                                      ["in", "ref readonly", true],
+                                                                      ["ref readonly", string.Empty, false],
+                                                                      ["ref readonly", "ref", false],
+                                                                      ["ref readonly", "out", false],
+                                                                      ["ref readonly", "in", true],
+                                                                      ["ref readonly", "ref readonly", true]
+                                                                  ];
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -139,31 +174,7 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     /// <param name="isMatch">Whether the two match</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("", "", true)]
-    [DataRow("", "ref", false)]
-    [DataRow("", "out", false)]
-    [DataRow("", "in", false)]
-    [DataRow("", "ref readonly", false)]
-    [DataRow("ref", "", false)]
-    [DataRow("ref", "ref", true)]
-    [DataRow("ref", "out", false)]
-    [DataRow("ref", "in", false)]
-    [DataRow("ref", "ref readonly", false)]
-    [DataRow("out", "", false)]
-    [DataRow("out", "ref", false)]
-    [DataRow("out", "out", true)]
-    [DataRow("out", "in", false)]
-    [DataRow("out", "ref readonly", false)]
-    [DataRow("in", "", false)]
-    [DataRow("in", "ref", false)]
-    [DataRow("in", "out", false)]
-    [DataRow("in", "in", true)]
-    [DataRow("in", "ref readonly", true)]
-    [DataRow("ref readonly", "", false)]
-    [DataRow("ref readonly", "ref", false)]
-    [DataRow("ref readonly", "out", false)]
-    [DataRow("ref readonly", "in", true)]
-    [DataRow("ref readonly", "ref readonly", true)]
+    [DynamicData(nameof(PairsOfReferenceKinds))]
     [Requirement("RH8203-003")]
     public async Task VerifyEveryPairOfReferenceKinds(string baseKind, string derivedKind, bool isMatch)
     {
@@ -390,8 +401,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     }
 
     /// <summary>
-    /// Verifies two parameter types match exactly when the compiler refuses two constructors of one class that differ only in them, at
-    /// any depth of the type
+    /// Verifies two parameter types that differ only in <c>dynamic</c>, the name of a native integer, or the
+    /// nullability of a reference type, at any depth of the type, match, as the compiler refuses two constructors of
+    /// one class that differ only in them
     /// </summary>
     /// <param name="baseType">Type of the parameter of the base constructor</param>
     /// <param name="derivedType">Type of the parameter of the derived constructor</param>
@@ -402,6 +414,25 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("dynamic", "object", true)]
     [DataRow("List<object>", "List<dynamic>", true)]
     [DataRow("G<object>.N", "G<dynamic>.N", true)]
+    [DataRow("IntPtr", "nint", true)]
+    [DataRow("nuint[]", "UIntPtr[]", true)]
+    [DataRow("string", "string?", true)]
+    [DataRow("string?[]", "string[]?", true)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyDifferentlyWrittenParameterTypesMatch(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two parameter types that are or hold tuples match exactly when the compiler refuses two constructors of
+    /// one class that differ only in them, at any depth of the type
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("(int A, int B)?", "(int C, int D)?", true)]
     [DataRow("G<(int A, int B)>.N", "G<(int C, int D)>.N", true)]
     [DataRow("(int A, int B)", "ValueTuple<int, int>", true)]
@@ -409,10 +440,24 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("(int, int)", "(int A, int B)", true)]
     [DataRow("(int A, int B, int C, int D, int E, int F, int G, int H)", "(int, int, int, int, int, int, int, int)", true)]
     [DataRow("((int A, int B) E, object F)", "((int C, int D) G, dynamic H)", true)]
-    [DataRow("IntPtr", "nint", true)]
-    [DataRow("nuint[]", "UIntPtr[]", true)]
-    [DataRow("string", "string?", true)]
-    [DataRow("string?[]", "string[]?", true)]
+    [DataRow("(int A, int B)", "(int A, int B)?", false)]
+    [DataRow("(int A, int B)", "(int A, int B, int C)", false)]
+    [DataRow("(object A, object B)", "(string A, string B)", false)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyTupleParameterTypesMatchWhenTheCompilerRefusesTwoConstructors(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two parameter types that differ in an array rank, a pointer, a type argument, or the type itself do not
+    /// match, as the compiler accepts two constructors of one class that differ only in them
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("int[]", "int[,]", false)]
     [DataRow("int[]", "int[][]", false)]
     [DataRow("int*", "void*", false)]
@@ -422,12 +467,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("List<object>", "IList<dynamic>", false)]
     [DataRow("G<int>.N", "G<long>.N", false)]
     [DataRow("dynamic", "string", false)]
-    [DataRow("(int A, int B)", "(int A, int B)?", false)]
-    [DataRow("(int A, int B)", "(int A, int B, int C)", false)]
-    [DataRow("(object A, object B)", "(string A, string B)", false)]
     [DataRow("nint", "nuint", false)]
     [Requirement("RH8203-003")]
-    public async Task VerifyParameterTypesMatchWhenTheCompilerRefusesTwoConstructors(string baseType, string derivedType, bool isMatch)
+    public async Task VerifyDifferentParameterTypesDoNotMatch(string baseType, string derivedType, bool isMatch)
     {
         await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
     }
@@ -501,8 +543,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     }
 
     /// <summary>
-    /// Verifies two types that are or hold function pointers match exactly when the compiler refuses two constructors of one class that
-    /// differ only in them
+    /// Verifies two function pointer types that differ only in how a parameter or the return value is passed by
+    /// reference match, as the compiler refuses two constructors of one class that differ only in them
     /// </summary>
     /// <param name="baseType">Type of the parameter of the base constructor</param>
     /// <param name="derivedType">Type of the parameter of the derived constructor</param>
@@ -516,6 +558,40 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("delegate*<out int, void>", "delegate*<ref readonly int, void>", true)]
     [DataRow("delegate*<in int, void>", "delegate*<ref readonly int, void>", true)]
     [DataRow("delegate*<ref readonly long>", "delegate*<ref long>", true)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyFunctionPointerTypesThatDifferInTheKindOfReferenceMatch(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two function pointer types of which only one passes a parameter or the return value by reference do not
+    /// match, as the compiler accepts two constructors of one class that differ only in them
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("delegate*<in int, void>", "delegate*<int, void>", false)]
+    [DataRow("delegate*<int, void>", "delegate*<out int, void>", false)]
+    [DataRow("delegate*<int, void>", "delegate*<ref readonly int, void>", false)]
+    [DataRow("delegate*<ref readonly long>", "delegate*<long>", false)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyFunctionPointerTypesThatDifferInPassingByReferenceDoNotMatch(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two types that hold function pointers match exactly when the compiler refuses two constructors of one
+    /// class that differ only in them
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("delegate*<ref int, void>[]", "delegate*<in int, void>[]", true)]
     [DataRow("List<delegate*<ref int, void>[]>", "List<delegate*<in int, void>[]>", true)]
     [DataRow("G<delegate*<ref int, void>[]>.N", "G<delegate*<in int, void>[]>.N", true)]
@@ -523,32 +599,62 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("(delegate*<ref int, void>[] A, int B)", "(delegate*<in int, void>[] C, int D)", true)]
     [DataRow("delegate*<delegate*<ref int, void>, void>", "delegate*<delegate*<out int, void>, void>", true)]
     [DataRow("delegate*<delegate*<ref int, void>>", "delegate*<delegate*<out int, void>>", true)]
+    [DataRow("delegate*<delegate*<ref int, void>, void>", "delegate*<delegate*<int, void>, void>", false)]
+    [DataRow("List<delegate*<ref int, void>[]>", "List<delegate*<int, void>[]>", false)]
+    [DataRow("delegate*<ref int, void>", "delegate*<in int, void>*", false)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyTypesThatHoldFunctionPointersMatchWhenTheCompilerRefusesTwoConstructors(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two function pointer types that differ in the types or the number of their parameters or in their
+    /// return type match exactly when the compiler refuses two constructors of one class that differ only in them
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("delegate*<object, void>", "delegate*<dynamic, void>", true)]
     [DataRow("delegate*<(int A, int B)>", "delegate*<(int C, int D)>", true)]
     [DataRow("delegate*<string, void>", "delegate*<string?, void>", true)]
     [DataRow("delegate*<ref (int A, int B), void>", "delegate*<in (int C, int D), void>", true)]
     [DataRow("delegate*<ref object, ref long>", "delegate*<out dynamic, ref readonly long>", true)]
-    [DataRow("delegate* unmanaged[Cdecl]<ref int, void>", "delegate* unmanaged[Cdecl]<in int, void>", true)]
-    [DataRow("delegate* unmanaged[Cdecl, SuppressGCTransition]<void>", "delegate* unmanaged[SuppressGCTransition, Cdecl]<void>", true)]
-    [DataRow("delegate*<in int, void>", "delegate*<int, void>", false)]
-    [DataRow("delegate*<int, void>", "delegate*<out int, void>", false)]
-    [DataRow("delegate*<int, void>", "delegate*<ref readonly int, void>", false)]
-    [DataRow("delegate*<ref readonly long>", "delegate*<long>", false)]
     [DataRow("delegate*<ref int, void>", "delegate*<in long, void>", false)]
     [DataRow("delegate*<ref int>", "delegate*<ref readonly long>", false)]
     [DataRow("delegate*<ref int, void>", "delegate*<in int, int, void>", false)]
     [DataRow("delegate*<ref int, int, void>", "delegate*<int, in int, void>", false)]
     [DataRow("delegate*<ref int, void>", "delegate*<in int, int>", false)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyFunctionPointerTypesWithOtherTypesMatchWhenTheCompilerRefusesTwoConstructors(string baseType,
+                                                                                                         string derivedType,
+                                                                                                         bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifies two function pointer types with calling conventions match exactly when the compiler refuses two
+    /// constructors of one class that differ only in them
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("delegate* unmanaged[Cdecl]<ref int, void>", "delegate* unmanaged[Cdecl]<in int, void>", true)]
+    [DataRow("delegate* unmanaged[Cdecl, SuppressGCTransition]<void>", "delegate* unmanaged[SuppressGCTransition, Cdecl]<void>", true)]
     [DataRow("delegate*<int, void>", "delegate* unmanaged<int, void>", false)]
     [DataRow("delegate*<ref int, void>", "delegate* unmanaged<in int, void>", false)]
     [DataRow("delegate* unmanaged[Cdecl]<ref int, void>", "delegate* unmanaged[Stdcall]<in int, void>", false)]
     [DataRow("delegate* unmanaged<ref int, void>", "delegate* unmanaged[SuppressGCTransition]<in int, void>", false)]
     [DataRow("delegate* unmanaged[Cdecl, SuppressGCTransition]<void>", "delegate* unmanaged[SuppressGCTransition]<void>", false)]
-    [DataRow("delegate*<delegate*<ref int, void>, void>", "delegate*<delegate*<int, void>, void>", false)]
-    [DataRow("List<delegate*<ref int, void>[]>", "List<delegate*<int, void>[]>", false)]
-    [DataRow("delegate*<ref int, void>", "delegate*<in int, void>*", false)]
     [Requirement("RH8203-003")]
-    public async Task VerifyFunctionPointerTypesMatchWhenTheCompilerRefusesTwoConstructors(string baseType, string derivedType, bool isMatch)
+    public async Task VerifyFunctionPointerTypesWithCallingConventionsMatchWhenTheCompilerRefusesTwoConstructors(string baseType,
+                                                                                                                 string derivedType,
+                                                                                                                 bool isMatch)
     {
         await VerifyParameterTypes(baseType, derivedType, isMatch, TestReferenceAssemblies.Value);
     }
@@ -599,8 +705,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     }
 
     /// <summary>
-    /// Verifies native integers and pointer structures match exactly when the compiler refuses two constructors of one class that differ
-    /// only in them, on a target framework that makes them two types
+    /// Verifies native integers and pointer structures match exactly when the compiler refuses two constructors of one
+    /// class that differ only in them, on a target framework that makes them two types
     /// </summary>
     /// <param name="baseType">Type of the parameter of the base constructor</param>
     /// <param name="derivedType">Type of the parameter of the derived constructor</param>
@@ -613,14 +719,29 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorTests :
     [DataRow("List<IntPtr>", "List<nint>", true)]
     [DataRow("IntPtr[]", "nint[]", true)]
     [DataRow("(IntPtr A, int B)", "(nint C, int D)", true)]
-    [DataRow("delegate*<IntPtr, void>", "delegate*<nint, void>", true)]
-    [DataRow("delegate*<ref IntPtr, void>", "delegate*<in nint, void>", true)]
     [DataRow("IntPtr", "nuint", false)]
     [DataRow("nint", "UIntPtr", false)]
     [DataRow("List<IntPtr>", "List<int>", false)]
-    [DataRow("delegate*<ref IntPtr, void>", "delegate*<nint, void>", false)]
     [Requirement("RH8203-003")]
     public async Task VerifyNativeIntegerTypesOnFrameworkThatMakesThemTwoTypes(string baseType, string derivedType, bool isMatch)
+    {
+        await VerifyParameterTypes(baseType, derivedType, isMatch, ReferenceAssemblies.NetStandard.NetStandard20);
+    }
+
+    /// <summary>
+    /// Verifies function pointer types with native integers and pointer structures match exactly when the compiler
+    /// refuses two constructors of one class that differ only in them, on a target framework that makes them two types
+    /// </summary>
+    /// <param name="baseType">Type of the parameter of the base constructor</param>
+    /// <param name="derivedType">Type of the parameter of the derived constructor</param>
+    /// <param name="isMatch">Whether the compiler refuses two constructors of one class that differ only in them</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("delegate*<IntPtr, void>", "delegate*<nint, void>", true)]
+    [DataRow("delegate*<ref IntPtr, void>", "delegate*<in nint, void>", true)]
+    [DataRow("delegate*<ref IntPtr, void>", "delegate*<nint, void>", false)]
+    [Requirement("RH8203-003")]
+    public async Task VerifyNativeIntegerTypesInFunctionPointersOnFrameworkThatMakesThemTwoTypes(string baseType, string derivedType, bool isMatch)
     {
         await VerifyParameterTypes(baseType, derivedType, isMatch, ReferenceAssemblies.NetStandard.NetStandard20);
     }

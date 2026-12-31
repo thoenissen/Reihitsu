@@ -497,8 +497,8 @@ public class ArgumentListClosingParenthesisJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the closing parenthesis joins the last argument whatever the number of arguments, also when the last
-    /// argument is written like an earlier one, and next to the other joins of the phase around the argument list
+    /// Verifies that the closing parenthesis joins the last argument whatever the number of arguments, also when the last argument is written
+    /// like an earlier one, and next to the other joins of the phase inside the argument list
     /// </summary>
     /// <param name="input">The statements as written</param>
     /// <param name="expected">The expected statements</param>
@@ -511,13 +511,26 @@ public class ArgumentListClosingParenthesisJoinTests : FormatterTestsBase
     [DataRow("Foo\n    (a\n    );", "Foo(a);", DisplayName = "Line break in front of the opening parenthesis too")]
     [DataRow("Foo(\n    a, b\n    );", "Foo(a, b);", DisplayName = "Line break behind the opening parenthesis too")]
     [DataRow("Foo(a\n    , b\n    );", "Foo(a,\n    b);", DisplayName = "Comma that starts a line")]
+    public void ClosingParenthesisJoinsTheLastArgument(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the closing parenthesis joins the last argument whatever stands behind the argument list, also next to the joins of the
+    /// phase behind it
+    /// </summary>
+    /// <param name="input">The statements as written</param>
+    /// <param name="expected">The expected statements</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-059")]
     [DataRow("Foo(a\n    )\n    ;", "Foo(a);", DisplayName = "Semicolon on the next line")]
     [DataRow("var e = Foo(a\n    )[0];", "var e = Foo(a)[0];", DisplayName = "Element access behind the parenthesis")]
     [DataRow("var e = Foo(a\n    )\n    [0];", "var e = Foo(a)[0];", DisplayName = "Element access on the next line")]
     [DataRow("var f = Foo(a\n    )!;", "var f = Foo(a)!;", DisplayName = "Null-forgiving operator behind the parenthesis")]
     [DataRow("var g = Mk(1\n    )(2);", "var g = Mk(1)(2);", DisplayName = "Invocation of the result")]
     [DataRow("var g = Mk(1\n    )\n    (2\n    );", "var g = Mk(1)(2);", DisplayName = "Invocation of the result on the next line")]
-    public void ClosingParenthesisJoinsTheLastArgument(string input, string expected)
+    public void ClosingParenthesisJoinsTheLastArgumentInFrontOfOtherCode(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected));
     }

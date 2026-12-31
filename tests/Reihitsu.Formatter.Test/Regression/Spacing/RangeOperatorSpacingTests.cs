@@ -272,10 +272,8 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the cells of the dot boundary on both sides of a range's <c>..</c>: the token in front of it ends with a dot (an
-    /// outer range's <c>..</c> in front of an inner range's <c>..</c>), the token behind it starts with a dot (an inner range's
-    /// <c>..</c>, or a real literal without its integer part and with each suffix), and a run of spaces or a tab in such a gap
-    /// collapses to one space. The range's gap on the other side is removed in every cell
+    /// Verifies the cells of the dot boundary between the <c>..</c> of two ranges: an outer range's <c>..</c> in front of an inner range's
+    /// <c>..</c> keeps one space, and a run of spaces in such a gap collapses to it. The range's gap on the other side is removed in every cell
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="formatted">The statement as formatted</param>
@@ -286,13 +284,26 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     [DataRow("        var c = arr[.. .. i];", "        var c = arr[.. ..i];", DisplayName = "Outer range in front of an inner range with a right operand")]
     [DataRow("        var d = arr[i .. ..];", "        var d = arr[i.. ..];", DisplayName = "Inner range without operands")]
     [DataRow("        var e = arr[i ..   ..2];", "        var e = arr[i.. ..2];", DisplayName = "Run of spaces between two ranges collapses")]
+    public void GapBetweenTwoRangesKeepsOneSpace(string statement, string formatted)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(formatted));
+    }
+
+    /// <summary>
+    /// Verifies the cells of the dot boundary between a range's <c>..</c> and a real literal without its integer part, with each suffix: the
+    /// gap keeps one space, and a tab in such a gap collapses to it. The range's gap on the other side is removed in every cell
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="formatted">The statement as formatted</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
     [DataRow("        var f = arr[i .. .5];", "        var f = arr[i.. .5];", DisplayName = "Real literal without integer part")]
     [DataRow("        var g = arr[i .. .5f];", "        var g = arr[i.. .5f];", DisplayName = "Float literal without integer part")]
     [DataRow("        var h = arr[i .. .5m];", "        var h = arr[i.. .5m];", DisplayName = "Decimal literal without integer part")]
     [DataRow("        var k = arr[i .. .5e1];", "        var k = arr[i.. .5e1];", DisplayName = "Literal with exponent without integer part")]
     [DataRow("        var l = arr[..\t.5];", "        var l = arr[.. .5];", DisplayName = "Tab in front of a literal collapses")]
     [DataRow("        var m = arr[^1 .. .5];", "        var m = arr[^1.. .5];", DisplayName = "Index left operand in front of a literal")]
-    public void GapBetweenARangeAndADotKeepsItsSpacing(string statement, string formatted)
+    public void GapBetweenARangeAndALiteralThatStartsWithADotKeepsOneSpace(string statement, string formatted)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(formatted));
     }

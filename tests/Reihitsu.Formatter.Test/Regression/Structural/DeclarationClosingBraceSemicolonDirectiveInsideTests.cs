@@ -147,11 +147,9 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
     }
 
     /// <summary>
-    /// Verifies the cells of the declaration condition of FMT-STRUCT-031, each on its own and parsed without symbols <c>X</c>,
-    /// <c>Y</c>, and <c>DEBUG</c>: a conditional directive in the trivia of the closing brace, of a member, of the opening
-    /// brace, of an attribute list behind the first one, or of a token in a member's body keeps the semicolon, with or without
-    /// disabled text, whether the group is balanced inside the declaration or reaches out of it, and whether the semicolon
-    /// stands on a line of its own or on the brace's line; the input is left unchanged
+    /// Verifies the cells of the declaration condition of FMT-STRUCT-031 for a group that reaches out of the declaration, each on its own and
+    /// parsed without the symbol <c>X</c>: a conditional directive in the trivia of the closing brace, of a member, or of the opening brace
+    /// keeps the semicolon; the input is left unchanged
     /// </summary>
     /// <param name="input">The declaration with the kept semicolon, already laid out</param>
     [TestMethod]
@@ -160,6 +158,20 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
     [DataRow("class B\n{\n#if X\n    void M()\n    {\n        System.Action a = () =>\n        {\n#endif\n    int _y;\n}\n;\n#if X\n    }\n}\n#endif", DisplayName = "member's trivia, a group that opens a lambda body in disabled text")]
     [DataRow("#if X\nclass Outer\n{\n    void M()\n    {\n        System.Action a = () =>\n#else\nclass C\n#endif\n{\n    int _y;\n}\n;\n#if X\n    }\n}\n#endif", DisplayName = "opening brace's trivia, another build's lambda body")]
     [DataRow("class D\n{\n#if X\n    int[] _a =\n    {\n#endif\n}\n;\n#if X\n}\n#endif", DisplayName = "empty type, closing brace's trivia")]
+    public void ConditionalGroupThatReachesOutOfTheDeclarationKeepsTheSemicolon(string input)
+    {
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies the cells of the declaration condition of FMT-STRUCT-031 for a group that is balanced inside the declaration, each on its own
+    /// and parsed without symbols <c>X</c>, <c>Y</c>, and <c>DEBUG</c>: a conditional directive in the trivia of a member, of the closing
+    /// brace, of an attribute list behind the first one, or of a token in a member's body keeps the semicolon, with or without disabled text,
+    /// and whether the semicolon stands on a line of its own or on the brace's line; the input is left unchanged
+    /// </summary>
+    /// <param name="input">The declaration with the kept semicolon, already laid out</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
     [DataRow("class A\n{\n    int _y;\n#if X\n    int _x;\n#endif\n}\n;", DisplayName = "balanced group with disabled text")]
     [DataRow("class A\n{\n#if !X\n    int _x;\n#endif\n}\n;", DisplayName = "balanced group without disabled text")]
     [DataRow("class A\n{\n#if X\n    int _x;\n#else\n    int _y;\n#endif\n}\n;", DisplayName = "group with an else")]
@@ -168,7 +180,7 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
     [DataRow("class A\n{\n    void M()\n    {\n#if !X\n        M();\n#endif\n    }\n}\n;", DisplayName = "trivia of a token in a member's body")]
     [DataRow("class A\n{\n#if DEBUG\n    int _x;\n#endif\n};", DisplayName = "semicolon on the brace's line")]
     [DataRow("class E\n{\n#if DEBUG\n#endif\n}\n;", DisplayName = "empty type, balanced group without disabled text")]
-    public void ConditionalDirectiveInsideTheDeclarationKeepsTheSemicolon(string input)
+    public void BalancedConditionalGroupInsideTheDeclarationKeepsTheSemicolon(string input)
     {
         AssertRuleResult(input);
     }

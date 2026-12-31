@@ -22,7 +22,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
 
     /// <summary>
     /// Verifies the blank line is reported and no fix is offered when the comments behind the brace make the line necessary and a
-    /// directive or a comment follows it, under LF and CRLF
+    /// directive follows it, under LF and CRLF
     /// </summary>
     /// <param name="comment">Text behind the opening brace</param>
     /// <param name="content">Lines below the blank line</param>
@@ -35,6 +35,23 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
     [DataRow("/** a */ /* b */ /// c", "#pragma warning disable CS0168\n        a++;\n")]
     [DataRow("/** a */ /* b */ /// c", "#nullable enable\n        a++;\n")]
     [DataRow("/** a */ /* b */ /// c", "        #region R\n\n        a++;\n\n        #endregion // R\n")]
+    [Requirement("RH5022-001")]
+    [Requirement("RH5022-004")]
+    [Requirement("SHARED-BLANK-011")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyBlankLineThatDirectiveNeedsIsReportedWithoutFix(string comment, string content)
+    {
+        await VerifyBlankLineIsReportedWithoutFix(comment, content);
+    }
+
+    /// <summary>
+    /// Verifies the blank line is reported and no fix is offered when the comments behind the brace make the line necessary and a
+    /// comment follows it, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="content">Lines below the blank line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("/** a */ /* b */ /// c", "        // d\n        a++;\n")]
     [DataRow("/** a */ /* b */ /// c", "        /// d\n        a++;\n")]
     [DataRow("/** a */ /* b */ /// c", "        /* d */ a++;\n")]
@@ -43,20 +60,9 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
     [Requirement("RH5022-004")]
     [Requirement("SHARED-BLANK-011")]
     [Requirement("SHARED-DIAG-010")]
-    public async Task VerifyBlankLineThatDirectiveNeedsIsReportedWithoutFix(string comment, string content)
+    public async Task VerifyBlankLineInFrontOfCommentIsReportedWithoutFix(string comment, string content)
     {
-        var testCode = $$"""
-                         class C
-                         {
-                             void M(int a)
-                             { {{comment}}
-                         {|RH5022:
-                         |}{{content}}    }
-                         }
-                         """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+        await VerifyBlankLineIsReportedWithoutFix(comment, content);
     }
 
     /// <summary>
@@ -221,6 +227,32 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the blank line below an opening brace is reported and no fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="content">Lines below the blank line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyBlankLineIsReportedWithoutFix(string comment, string content)
+    {
+        var testCode = $$"""
+                         class C
+                         {
+                             void M(int a)
+                             { {{comment}}
+                         {|RH5022:
+                         |}{{content}}    }
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

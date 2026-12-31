@@ -287,7 +287,7 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every assignment operator refuses the input, on one line and across lines
+    /// Verifies that a simple assignment and every arithmetic compound assignment refuse the input on one line
     /// </summary>
     /// <param name="statement">The statement that holds the assignment</param>
     /// <param name="reported">The text that is reported</param>
@@ -299,6 +299,19 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("        x *= /* c */ 1;", "/* c */", DisplayName = "*=")]
     [DataRow("        x /= /* c */ 1;", "/* c */", DisplayName = "/=")]
     [DataRow("        x %= /* c */ 1;", "/* c */", DisplayName = "%=")]
+    public void SimpleAndArithmeticAssignmentOnOneLineIsUnsupported(string statement, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies that every bitwise and shift compound assignment and the null-coalescing assignment refuse the input on one
+    /// line
+    /// </summary>
+    /// <param name="statement">The statement that holds the assignment</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("        x &= /* c */ 1;", "/* c */", DisplayName = "&=")]
     [DataRow("        x |= /* c */ 1;", "/* c */", DisplayName = "|=")]
     [DataRow("        x ^= /* c */ 1;", "/* c */", DisplayName = "^=")]
@@ -306,18 +319,29 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("        x >>= /* c */ 1;", "/* c */", DisplayName = ">>=")]
     [DataRow("        x >>>= /* c */ 1;", "/* c */", DisplayName = ">>>=")]
     [DataRow("        n ??= /* c */ 1;", "/* c */", DisplayName = "??=")]
-    [DataRow("        x = // c\n            1;", "// c", DisplayName = "= across lines")]
-    [DataRow("        x -= // c\n            1;", "// c", DisplayName = "-= across lines")]
-    [DataRow("        n ??= // c\n            1;", "// c", DisplayName = "??= across lines")]
-    public void EveryAssignmentOperatorIsUnsupported(string statement, string reported)
+    public void BitwiseShiftAndNullCoalescingAssignmentOnOneLineIsUnsupported(string statement, string reported)
     {
         AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
     }
 
     /// <summary>
-    /// Verifies that an assignment refuses the input wherever it stands: in an argument, a lambda, a <c>for</c> incrementor, a
-    /// chain of assignments, a ref assignment, every kind of deconstruction, the member of an initializer, a declaration's
-    /// initializer value, a switch arm and its <c>when</c> clause, an anonymous-object member, and a lambda inside a member
+    /// Verifies that a simple, a compound, and a null-coalescing assignment refuse the input across lines
+    /// </summary>
+    /// <param name="statement">The statement that holds the assignment</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
+    [DataRow("        x = // c\n            1;", "// c", DisplayName = "= across lines")]
+    [DataRow("        x -= // c\n            1;", "// c", DisplayName = "-= across lines")]
+    [DataRow("        n ??= // c\n            1;", "// c", DisplayName = "??= across lines")]
+    public void AssignmentAcrossLinesIsUnsupported(string statement, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies that an assignment refuses the input inside an argument, a lambda, a <c>for</c> incrementor, a collection
+    /// element, and an interpolation hole
     /// </summary>
     /// <param name="statement">The statement that holds the assignment</param>
     /// <param name="reported">The text that is reported</param>
@@ -327,25 +351,63 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("        Action f = () => x = /* c */ 1;", "/* c */", DisplayName = "Lambda with an expression body")]
     [DataRow("        Action g = () =>\n                   {\n                       x += // c\n                           3;\n                   };", "// c", DisplayName = "Statement in a lambda's block")]
     [DataRow("        for (var i = 0; i < 3; i = /* c */ i + 1)\n        {\n        }", "/* c */", DisplayName = "For incrementor")]
+    [DataRow("        int[] q = [y -= // c\n            2];", "// c", DisplayName = "Collection element")]
+    [DataRow("        var q = $\"{(x = /* c */ 1)}\";", "/* c */", DisplayName = "Interpolation hole")]
+    public void AssignmentInsideAnotherExpressionOrAForHeaderIsUnsupported(string statement, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies that each assignment of a chain, a ref assignment, and every kind of deconstruction refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the assignment</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("        x = y = /* c */ 1;", "/* c */", DisplayName = "Inner assignment of a chain")]
     [DataRow("        x = /* c */ y = 1;", "/* c */", DisplayName = "Outer assignment of a chain")]
     [DataRow("        ref int k = ref x;\n        k = /* c */ ref y;", "/* c */", DisplayName = "Ref assignment")]
     [DataRow("        (x, y) = /* c */ t;", "/* c */", DisplayName = "Deconstruction")]
     [DataRow("        var (a, b) = // c\n            t;", "// c", DisplayName = "Deconstruction declaration")]
     [DataRow("        (var a, y) = /* c */ t;", "/* c */", DisplayName = "Mixed deconstruction")]
+    public void ChainedRefAndDeconstructingAssignmentIsUnsupported(string statement, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies that the assignment of an object, <c>with</c>, or index initializer's member and an assignment inside an
+    /// anonymous-object member refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the assignment</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("        var q = new R { A = /* c */ 3 };", "/* c */", DisplayName = "Object-initializer member in a declaration's initializer value")]
     [DataRow("        var q = r with { A = /* c */ 3 };", "/* c */", DisplayName = "With-initializer member in a declaration's initializer value")]
     [DataRow("        var q = new Dictionary<int, int> { [0] = /* c */ 1 };", "/* c */", DisplayName = "Index-initializer member in a declaration's initializer value")]
     [DataRow("        o = new R { A = // c\n            3 };", "// c", DisplayName = "Object-initializer member across lines")]
     [DataRow("        o = new R\n            {\n                A =\n                    // c\n                    3\n            };", "// c", DisplayName = "Object-initializer member, comment on its own line")]
+    [DataRow("        var q = new { A = x = /* c */ 3 };", "/* c */", DisplayName = "Anonymous-object member")]
+    [DataRow("        var q = new { A = (Func<int>)(() => x += /* c */ 1) };", "/* c */", DisplayName = "Lambda inside an anonymous-object member")]
+    public void AssignmentInsideAnInitializerIsUnsupported(string statement, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
+    }
+
+    /// <summary>
+    /// Verifies that an assignment refuses the input in the expression and the <c>when</c> clause of a switch arm, also of a
+    /// nested switch expression
+    /// </summary>
+    /// <param name="statement">The statement that holds the assignment</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("        var q = y switch\n                {\n                    1 => x = /* c */ 2,\n                    _ => 0,\n                };", "/* c */", DisplayName = "Arm expression")]
     [DataRow("        var q = y switch\n                {\n                    int i when (x += /* c */ i) > 0 => 1,\n                    _ => 0,\n                };", "/* c */", DisplayName = "When clause of an arm")]
     [DataRow("        var q = y switch\n                {\n                    1 => y switch\n                         {\n                             2 => x = /* c */ 2,\n                             _ => 0,\n                         },\n                    _ => 0,\n                };", "/* c */", DisplayName = "Arm of a nested switch expression")]
-    [DataRow("        var q = new { A = x = /* c */ 3 };", "/* c */", DisplayName = "Anonymous-object member")]
-    [DataRow("        var q = new { A = (Func<int>)(() => x += /* c */ 1) };", "/* c */", DisplayName = "Lambda inside an anonymous-object member")]
-    [DataRow("        int[] q = [y -= // c\n            2];", "// c", DisplayName = "Collection element")]
-    [DataRow("        var q = $\"{(x = /* c */ 1)}\";", "/* c */", DisplayName = "Interpolation hole")]
-    public void AssignmentIsUnsupportedWhereverItStands(string statement, string reported)
+    public void AssignmentInsideASwitchArmIsUnsupported(string statement, string reported)
     {
         AssertUnsupportedFor(AssignmentCommentReason, WrapInMethod(statement), reported);
     }
@@ -454,10 +516,8 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>=</c> of every owner of an equals-value clause refuses the input: a property, an enum member, the
-    /// default value of a parameter of a method, a local function, a lambda, an indexer, a constructor, and a record, and a
-    /// directive behind the <c>=</c> of a variable declarator of a local, a field, an event field, a constant, a <c>using</c>
-    /// statement, a <c>fixed</c> statement, and a <c>for</c> initializer
+    /// Verifies that the <c>=</c> of a property's initializer and of an enum member refuses the input, in front of a comment
+    /// and in front of a directive
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="reported">The text that is reported</param>
@@ -468,12 +528,39 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("class C\n{\n    int P { get; } =\n#pragma warning disable CS0168\n        1;\n}", "#pragma warning disable CS0168", DisplayName = "Property, directive")]
     [DataRow("enum E\n{\n    A = /* c */ 1,\n    B = 2\n}", "/* c */", DisplayName = "Enum member, one line")]
     [DataRow("enum E\n{\n    A = 1,\n    B =\n#if X\n        2\n#else\n        3\n#endif\n}", "#if X", DisplayName = "Enum member, directive")]
+    public void EqualsOfAPropertyAndAnEnumMemberIsUnsupported(string input, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>=</c> of a parameter's default value refuses the input for every owner of the parameter: a
+    /// method, a local function, a lambda, an indexer, a constructor, and a record
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("class C\n{\n    void M(int y = // c\n               1)\n    {\n    }\n}", "// c", DisplayName = "Parameter of a method")]
     [DataRow("class C\n{\n    void M()\n    {\n        void L(int y = /* c */ 1)\n        {\n        }\n    }\n}", "/* c */", DisplayName = "Parameter of a local function")]
     [DataRow("class C\n{\n    void M()\n    {\n        var f = (int y = /* c */ 1) => y;\n    }\n}", "/* c */", DisplayName = "Parameter of a lambda")]
     [DataRow("class C\n{\n    int this[int i = /* c */ 0] => i;\n}", "/* c */", DisplayName = "Parameter of an indexer")]
     [DataRow("class C\n{\n    C(int y = /* c */ 1)\n    {\n    }\n}", "/* c */", DisplayName = "Parameter of a constructor")]
     [DataRow("record R(int Y = /* c */ 1);", "/* c */", DisplayName = "Parameter of a record")]
+    public void EqualsOfEveryParameterDefaultValueIsUnsupported(string input, string reported)
+    {
+        AssertUnsupportedFor(AssignmentCommentReason, input, reported);
+    }
+
+    /// <summary>
+    /// Verifies that a directive behind the <c>=</c> of a variable declarator refuses the input for every owner of the
+    /// declarator: a local, a field, an event field, a constant, a <c>using</c> statement, a <c>fixed</c> statement, and a
+    /// <c>for</c> initializer
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-020")]
     [DataRow("class C\n{\n    void M()\n    {\n        int x =\n#if X\n            1;\n#else\n            2;\n#endif\n    }\n}", "#if X", DisplayName = "Local declarator, directive")]
     [DataRow("class C\n{\n    int _x =\n#pragma warning disable CS0168\n        1;\n}", "#pragma warning disable CS0168", DisplayName = "Field declarator, directive")]
     [DataRow("using System;\n\nclass C\n{\n    event Action E =\n#pragma warning disable CS0168\n        null;\n}", "#pragma warning disable CS0168", DisplayName = "Event field declarator, directive")]
@@ -481,7 +568,7 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("using System.IO;\n\nclass C\n{\n    void M()\n    {\n        using (var s =\n#pragma warning disable CS0168\n               new MemoryStream())\n        {\n        }\n    }\n}", "#pragma warning disable CS0168", DisplayName = "Using statement declarator, directive")]
     [DataRow("class C\n{\n    unsafe void M(int[] a)\n    {\n        fixed (int* p =\n#pragma warning disable CS0168\n               a)\n        {\n        }\n    }\n}", "#pragma warning disable CS0168", DisplayName = "Fixed statement declarator, directive")]
     [DataRow("class C\n{\n    void M()\n    {\n        for (var i =\n#pragma warning disable CS0168\n                 0; i < 3; i++)\n        {\n        }\n    }\n}", "#pragma warning disable CS0168", DisplayName = "For initializer declarator, directive")]
-    public void EqualsOfEveryOwnerOfAnEqualsValueClauseIsUnsupported(string input, string reported)
+    public void DirectiveBehindTheEqualsOfEveryVariableDeclaratorIsUnsupported(string input, string reported)
     {
         AssertUnsupportedFor(AssignmentCommentReason, input, reported);
     }

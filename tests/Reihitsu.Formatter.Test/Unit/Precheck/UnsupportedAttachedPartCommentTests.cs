@@ -212,10 +212,8 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the argument list of every owner FMT-BREAK-039 names refuses the input: an invocation of a
-    /// name, of a generic name, of a parenthesized expression, of an invocation, and of <c>nameof</c>, an object creation, an
-    /// implicit object creation, a <c>base</c> and a <c>this</c> constructor initializer, a primary-constructor base type, and the
-    /// <c>with(…)</c> element of a collection expression
+    /// Verifies that a comment in front of the argument list of every invocation FMT-BREAK-039 names refuses the input: of a
+    /// name, of a generic name, of a parenthesized expression, of an invocation, and of <c>nameof</c>
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
@@ -225,13 +223,26 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("using System;\n\nclass C\n{\n    void M(Func<int, int> f, Func<int, int> g)\n    {\n        (f ?? g) /* c */ (1);\n    }\n}", DisplayName = "Invocation of a parenthesized expression")]
     [DataRow("using System;\n\nclass C\n{\n    void M()\n    {\n        Make(1) /* c */ (2);\n    }\n\n    Func<int, int> Make(int x)\n    {\n        return y => y;\n    }\n}", DisplayName = "Invocation of an invocation")]
     [DataRow("class C\n{\n    void M()\n    {\n        Use(nameof /* c */ (C));\n    }\n\n    void Use(string s)\n    {\n    }\n}", DisplayName = "Invocation of nameof")]
+    public void CommentInFrontOfTheArgumentListOfEveryInvocationIsUnsupported(string input)
+    {
+        AssertUnsupportedFor(AttachedPartCommentReason, input, "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the argument list of every other owner FMT-BREAK-039 names refuses the input: an
+    /// object creation, an implicit object creation, a <c>base</c> and a <c>this</c> constructor initializer, a
+    /// primary-constructor base type, and the <c>with(…)</c> element of a collection expression
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-014")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        Use(new List<int> /* c */ (4));\n    }\n\n    void Use(object o)\n    {\n    }\n}", DisplayName = "Object creation")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        List<int> k;\n\n        k = new /* c */ (4);\n    }\n}", DisplayName = "Implicit object creation")]
     [DataRow("class B\n{\n    public B(int x)\n    {\n    }\n}\n\nclass D : B\n{\n    public D()\n        : base /* c */ (1)\n    {\n    }\n}", DisplayName = "Base constructor initializer")]
     [DataRow("class D\n{\n    public D()\n        : this /* c */ (1)\n    {\n    }\n\n    public D(int x)\n    {\n    }\n}", DisplayName = "This constructor initializer")]
     [DataRow("class B(int x)\n{\n}\n\nclass E() : B /* c */ (2);", DisplayName = "Primary-constructor base type")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        Use([with /* c */ (4), 1]);\n    }\n\n    void Use(HashSet<int> s)\n    {\n    }\n}", DisplayName = "With element of a collection expression")]
-    public void CommentInFrontOfTheArgumentListOfEveryOwnerIsUnsupported(string input)
+    public void CommentInFrontOfTheArgumentListOfEveryCreationAndInitializerIsUnsupported(string input)
     {
         AssertUnsupportedFor(AttachedPartCommentReason, input, "/* c */");
     }
@@ -301,9 +312,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every kind of comment refuses the input in each position of the gap: behind the token in front of the part on
-    /// its line, as a comment line, behind a blank line, in front of the part on its line, at the start of the part's line, on one
-    /// line, as a multi-line block comment, without whitespace around it, behind a tab, and as two comments
+    /// Verifies that a comment refuses the input in each position of a gap that holds a line break: behind the token in front
+    /// of the part on its line, as a comment line, next to a blank line, in front of the part on its line, and at the start
+    /// of the part's line
     /// </summary>
     /// <param name="statement">The statement that holds the part</param>
     /// <param name="comment">The comment that is reported</param>
@@ -316,20 +327,33 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(arr\n            // c\n\n            [0]);", "// c", DisplayName = "Comment line in front of a blank line")]
     [DataRow("        Use(arr\n            /* c */ [0]);", "/* c */", DisplayName = "Block comment in front of the part on its line")]
     [DataRow("        Use(arr\n/* c */ [0]);", "/* c */", DisplayName = "Block comment at the start of the part's line")]
-    [DataRow("        Use(arr /* c */ [0]);", "/* c */", DisplayName = "Block comment on one line")]
-    [DataRow("        Use(arr /* c\n            d */ [0]);", "/* c\n            d */", DisplayName = "Multi-line block comment")]
-    [DataRow("        Use(arr/* c */[0]);", "/* c */", DisplayName = "Block comment without whitespace")]
-    [DataRow("        Use(arr\t/* c */ [0]);", "/* c */", DisplayName = "Block comment behind a tab")]
-    [DataRow("        Use(arr /* c */ /* d */ [0]);", "/* c */", DisplayName = "Two block comments")]
     [DataRow("        Use(arr // c\n            // d\n            [0]);", "// c", DisplayName = "Line comment behind the token and a comment line")]
-    public void EveryCommentPositionInTheGapIsUnsupported(string statement, string comment)
+    public void CommentInAGapWithALineBreakIsUnsupportedInEveryPosition(string statement, string comment)
     {
         AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod(statement), comment);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in a gap refuses the input in every documentation mode, in which it is a structured
-    /// documentation comment or an ordinary comment, behind the token in front of the part and on a line of its own
+    /// Verifies that a block comment refuses the input when the part follows on the comment's line: on one line, as a
+    /// multi-line block comment, without whitespace around it, behind a tab, and as two comments
+    /// </summary>
+    /// <param name="statement">The statement that holds the part</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-014")]
+    [DataRow("        Use(arr /* c */ [0]);", "/* c */", DisplayName = "Block comment on one line")]
+    [DataRow("        Use(arr /* c\n            d */ [0]);", "/* c\n            d */", DisplayName = "Multi-line block comment")]
+    [DataRow("        Use(arr/* c */[0]);", "/* c */", DisplayName = "Block comment without whitespace")]
+    [DataRow("        Use(arr\t/* c */ [0]);", "/* c */", DisplayName = "Block comment behind a tab")]
+    [DataRow("        Use(arr /* c */ /* d */ [0]);", "/* c */", DisplayName = "Two block comments")]
+    public void BlockCommentInAGapWithoutALineBreakIsUnsupportedInEveryForm(string statement, string comment)
+    {
+        AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment in a gap, behind the token in front of the part or on a line of its own, refuses
+    /// the input in every documentation mode, in which it is a structured documentation comment or an ordinary comment
     /// </summary>
     /// <param name="statement">The statement that holds the part</param>
     /// <param name="comment">The comment that is reported</param>
@@ -342,6 +366,25 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(Foo\n            /** c */\n            (1));", "/** c */", DocumentationMode.Parse)]
     [DataRow("        Use(Foo\n            /** c */\n            (1));", "/** c */", DocumentationMode.None)]
     [DataRow("        Use(Foo\n            /** c */\n            (1));", "/** c */", DocumentationMode.Diagnose)]
+    public void DelimitedDocumentationCommentInAGapIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                         string comment,
+                                                                                         DocumentationMode documentationMode)
+    {
+        AssertUnsupportedFor(AttachedPartCommentReason,
+                             WrapInMethod(statement),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment in a gap, behind the token in front of the part or on a line of its own, refuses
+    /// the input in every documentation mode, in which it is a structured documentation comment or an ordinary comment
+    /// </summary>
+    /// <param name="statement">The statement that holds the part</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-014")]
     [DataRow("        Use(s\n            /// <summary>x</summary>\n            !);", "/// <summary>x</summary>", DocumentationMode.Parse)]
     [DataRow("        Use(s\n            /// <summary>x</summary>\n            !);", "/// <summary>x</summary>", DocumentationMode.None)]
     [DataRow("        Use(s\n            /// <summary>x</summary>\n            !);", "/// <summary>x</summary>", DocumentationMode.Diagnose)]
@@ -350,7 +393,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(n /// x\n            ?[0]);", "/// x", DocumentationMode.Diagnose)]
     [DataRow("        Use(n?\n            /// x\n            [0]);", "/// x", DocumentationMode.Parse)]
     [DataRow("        Use(n?\n            /// x\n            [0]);", "/// x", DocumentationMode.None)]
-    public void DocumentationCommentInAGapIsUnsupportedInEveryDocumentationMode(string statement, string comment, DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentInAGapIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                          string comment,
+                                                                                          DocumentationMode documentationMode)
     {
         AssertUnsupportedFor(AttachedPartCommentReason,
                              WrapInMethod(statement),
@@ -415,12 +460,10 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side: a comment in front of a parenthesis, a bracket, a question mark, or an
-    /// exclamation mark that starts no part FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input under this
-    /// requirement — an attribute's argument list, a parenthesized expression, a cast, a tuple, <c>typeof</c>, <c>default</c>, a statement's
-    /// parenthesis, an implicit element access, <c>new[]</c>, a collection
-    /// expression, a list pattern, an attribute list, an indexer's parameter list, a conditional member access, a conditional
-    /// expression, a <c>!</c> followed by <c>.</c> or <c>?.</c>, and a logical negation
+    /// Verifies the first condition's other side: a comment in front of a parenthesis or a bracket that starts no part
+    /// FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input under this requirement — a parenthesized expression, a
+    /// cast, a tuple, <c>typeof</c>, <c>default</c>, a statement's parenthesis, an implicit element access, and a collection
+    /// expression
     /// </summary>
     /// <param name="statement">The statement or member that holds the comment</param>
     [TestMethod]
@@ -433,12 +476,25 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        if /* c */ (b)\n        {\n            Use(1);\n        }", DisplayName = "Parenthesis of an if statement")]
     [DataRow("        Use(new Dictionary<string, int> { /* c */ [\"a\"] = 1 });", DisplayName = "Implicit element access")]
     [DataRow("        Use(/* c */ [1]);", DisplayName = "Collection expression")]
+    public void CommentInFrontOfAParenthesisOrABracketThatStartsNoSuchPartIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment in front of a question mark or an exclamation mark that starts no
+    /// part FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input under this requirement — a conditional member
+    /// access, a conditional expression, a <c>!</c> followed by <c>.</c> or <c>?.</c>, and a logical negation
+    /// </summary>
+    /// <param name="statement">The statement or member that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-014")]
     [DataRow("        Use(n /* c */ ?.Length);", DisplayName = "Conditional member access")]
     [DataRow("        Use(b /* c */ ? 1 : 2);", DisplayName = "Conditional expression")]
     [DataRow("        Use(s // c\n            !.Length);", DisplayName = "Null-forgiving operator followed by a dot")]
     [DataRow("        Use(s /* c */ !?.Length);", DisplayName = "Null-forgiving operator followed by a conditional member access")]
     [DataRow("        if (/* c */ !b)\n        {\n            Use(1);\n        }", DisplayName = "Logical negation")]
-    public void CommentInFrontOfATokenThatStartsNoSuchPartIsSupported(string statement)
+    public void CommentInFrontOfAQuestionMarkOrAnExclamationMarkThatStartsNoSuchPartIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }
@@ -811,9 +867,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the formatter never writes the shape: parts joined onto the line in front of them next to comments behind
-    /// the part, behind the opening parenthesis or bracket, inside the part, above the statement, and behind a link operator's
-    /// <c>!</c>, in every documentation mode, are formatted, and their output, formatted again, is neither refused nor changed
+    /// Verifies that the formatter never writes the shape: argument lists and element accesses joined onto the line in front
+    /// of them next to comments behind the part, behind its opening parenthesis or bracket, and inside it are formatted, and
+    /// their output, formatted again, is neither refused nor changed
     /// </summary>
     /// <param name="statement">The statement that holds the part</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
@@ -826,36 +882,45 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(arr\n            [ // c\n                0]);", DocumentationMode.Parse, DisplayName = "Comment behind the opening bracket of a joined element access")]
     [DataRow("        Use(Foo\n            (\n                // c\n                1));", DocumentationMode.Parse, DisplayName = "Comment line inside a joined argument list")]
     [DataRow("        Use(n\n            ?[/* c */ 0]);", DocumentationMode.Parse, DisplayName = "Comment inside a joined conditional element access")]
+    public void OutputOfFormattedArgumentListsAndElementAccessesIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: null-forgiving operators joined onto the line in front of them
+    /// next to comments above and behind the statement, and a link operator's <c>!</c> behind a comment, are formatted, and
+    /// their output, formatted again, is neither refused nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the part</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-014")]
     [DataRow("        // c\n        Use(s\n            !);", DocumentationMode.Parse, DisplayName = "Comment above a statement with a joined null-forgiving operator")]
     [DataRow("        Use(s\n            !); /* c */", DocumentationMode.Parse, DisplayName = "Comment behind a statement with a joined null-forgiving operator")]
     [DataRow("        Use(s // c\n            !.Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a link operator's null-forgiving operator")]
+    public void OutputOfFormattedNullForgivingOperatorsIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: element accesses joined onto the line in front of them next to a
+    /// documentation comment above or behind the statement, in every documentation mode, are formatted, and their output,
+    /// formatted again, is neither refused nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the part</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-014")]
     [DataRow("        /// <summary>x</summary>\n        Use(arr\n            [0]);", DocumentationMode.Parse, DisplayName = "Documentation comment above a statement with a joined element access")]
     [DataRow("        Use(arr\n            [0]); /** c */", DocumentationMode.None, DisplayName = "Delimited documentation comment behind a statement, mode None")]
     [DataRow("        Use(arr\n            [0]); /// c", DocumentationMode.Diagnose, DisplayName = "Single-line documentation comment behind a statement, mode Diagnose")]
-    public void OutputOfFormattedAttachedPartsIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    public void OutputOfFormattedElementAccessesNextToADocumentationCommentIsNotUnsupported(string statement, DocumentationMode documentationMode)
     {
-        var input = WrapInMethod(statement);
-        var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
-                                                                                      parseOptions,
-                                                                                      cancellationToken: TestContext.CancellationToken),
-                                                           cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
-
-            var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
-                                                                                       parseOptions,
-                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                            cancellationToken: TestContext.CancellationToken);
-
-            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
-            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
-        }
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -924,6 +989,35 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == name);
+    }
+
+    /// <summary>
+    /// Formats the input, then formats its output again, under LF and CRLF line endings, and verifies that neither pass
+    /// refuses its input and that the second pass changes nothing
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="parseOptions">The parse options</param>
+    private void AssertFormattedOutputIsNotRefused(string input, CSharpParseOptions parseOptions)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
+
+            var output = first.Output.ToString();
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
+            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
+        }
     }
 
     #endregion // Methods

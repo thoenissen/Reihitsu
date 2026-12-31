@@ -59,9 +59,9 @@ public sealed class AnalyzerViolationReportTests
     }
 
     /// <summary>
-    /// Verifies that the rows and the exempted analyzers together are exactly the C# analyzers Roslyn's own discovery finds
-    /// in the analyzer assembly, the way the compiler loads them from the package: no analyzer the compiler runs goes
-    /// without a row unless it is exempted, and no row or exemption names a type the compiler would not load
+    /// Verifies that the rows are exactly the C# analyzers Roslyn's own discovery finds in the analyzer assembly, the way
+    /// the compiler loads them from the package: no analyzer the compiler runs goes without a row, and no row runs a type
+    /// the compiler would not load
     /// </summary>
     [TestMethod]
     public void AnalyzerRowsMatchTheAnalyzersTheCompilerLoadsFromTheAnalyzerAssembly()
@@ -78,17 +78,14 @@ public sealed class AnalyzerViolationReportTests
                                              .Select(analyzer => analyzer.GetType().Name)
                                              .ToHashSet(StringComparer.Ordinal);
         var rowNames = AnalyzerSelfHostingTests.AnalyzerNames.ToHashSet(StringComparer.Ordinal);
-        var accountedNames = rowNames.Union(AnalyzerSelfHostingTests.ExemptedAnalyzerNames, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
-        var unaccountedAnalyzers = compilerAnalyzerNames.Except(accountedNames, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        var namesWithoutAnalyzer = accountedNames.Except(compilerAnalyzerNames, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var analyzersWithoutRow = compilerAnalyzerNames.Except(rowNames, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var rowsWithoutAnalyzer = rowNames.Except(compilerAnalyzerNames, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
         // Assert
         Assert.IsEmpty(loadFailures, $"Roslyn failed to load analyzers:\n{string.Join("\n", loadFailures)}");
         Assert.IsGreaterThan(0, compilerAnalyzerNames.Count, "Roslyn found no analyzer in the analyzer assembly.");
-        Assert.IsEmpty(unaccountedAnalyzers,
-                       $"Analyzers the compiler loads but no row runs and no exemption names: {string.Join(", ", unaccountedAnalyzers)}");
-        Assert.IsEmpty(namesWithoutAnalyzer,
-                       $"Rows or exemptions for types the compiler does not load as analyzers: {string.Join(", ", namesWithoutAnalyzer)}");
+        Assert.IsEmpty(analyzersWithoutRow, $"Analyzers the compiler loads but no row runs: {string.Join(", ", analyzersWithoutRow)}");
+        Assert.IsEmpty(rowsWithoutAnalyzer, $"Rows for types the compiler does not load as analyzers: {string.Join(", ", rowsWithoutAnalyzer)}");
     }
 
     /// <summary>

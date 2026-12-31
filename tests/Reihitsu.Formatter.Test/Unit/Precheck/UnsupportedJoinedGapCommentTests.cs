@@ -294,8 +294,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the refused example of every row of the table: the input is refused with the row's reason, and the comment is
-    /// reported
+    /// Verifies the refused examples of the table's rows for a keyword and its operand: <c>return</c>, <c>throw</c>,
+    /// <c>await</c>, and <c>new</c>: the input is refused with the row's reason, and the comment is reported
     /// </summary>
     /// <param name="reason">The reason of the row</param>
     /// <param name="statement">The statement that holds the gap</param>
@@ -312,11 +312,39 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow(KeywordOperandCommentReason, "        var n = new // c\n            List<int>();", "// c", DisplayName = "Object creation")]
     [DataRow(KeywordOperandCommentReason, "        int[] m = new /* c */ [] { 1 };", "/* c */", DisplayName = "Implicitly typed array creation")]
     [DataRow(KeywordOperandCommentReason, "        var m = new /* c */ int[1];", "/* c */", DisplayName = "Array creation")]
+    public void CommentBehindTheKeywordInFrontOfAnOperandIsUnsupported(string reason, string statement, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies the refused examples of the table's rows for a pattern: behind <c>is</c>, a combinator, and <c>not</c>: the
+    /// input is refused with the row's reason, and the comment is reported
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="statement">The statement that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(IsPatternCommentReason, "        var p = o is /* c */ not null;", "/* c */", DisplayName = "Is pattern")]
     [DataRow(IsPatternCommentReason, "        var p = o is // c\n            (int or long);", "// c", DisplayName = "Is pattern with a parenthesized pattern")]
     [DataRow(PatternCombinatorCommentReason, "        var k = x is 1 or // c\n            2;", "// c", DisplayName = "Or")]
     [DataRow(PatternCombinatorCommentReason, "        var k = x is > 1 and /* c */ < 3;", "/* c */", DisplayName = "And")]
     [DataRow(PatternCombinatorCommentReason, "        var p = o is not /* c */ null;", "/* c */", DisplayName = "Not")]
+    public void CommentInAGapOfAPatternIsUnsupported(string reason, string statement, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies the refused examples of the table's rows for a switch arm, a <c>catch</c> filter, and the header of a
+    /// <c>for</c> and a <c>foreach</c> statement: the input is refused with the row's reason, and the comment is reported
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="statement">The statement that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(SwitchArmWhenCommentReason, "        var r = o switch\n                {\n                    int i /* c */ when i > 0 => 1,\n                    _ => 0,\n                };", "/* c */", DisplayName = "When of a switch arm")]
     [DataRow(SwitchArmArrowCommentReason, "        var r = x switch\n                {\n                    1 /* c */ => 2,\n                    _ => 0,\n                };", "/* c */", DisplayName = "Arrow of a switch arm behind the pattern")]
     [DataRow(SwitchArmArrowCommentReason, "        var r = o switch\n                {\n                    int i when i > 0 // c\n                        => 1,\n                    _ => 0,\n                };", "// c", DisplayName = "Arrow of a switch arm behind the when clause")]
@@ -324,30 +352,71 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow(ForHeaderCommentReason, "        for (var i = 0; // c\n            i < 3; i++)\n        {\n        }", "// c", DisplayName = "First semicolon of a for header")]
     [DataRow(ForHeaderCommentReason, "        for (var i = 0; i < 3; /* c */ i++)\n        {\n        }", "/* c */", DisplayName = "Second semicolon of a for header")]
     [DataRow(ForEachExpressionCommentReason, "        foreach (var y in /* c */ a)\n        {\n        }", "/* c */", DisplayName = "Foreach expression")]
+    public void CommentInAGapOfASwitchArmACatchClauseOrALoopHeaderIsUnsupported(string reason, string statement, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies the refused examples of the table's rows for a cast, the arrow of a lambda, and <c>with</c>: the input is
+    /// refused with the row's reason, and the comment is reported
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="statement">The statement that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(CastCommentReason, "        var c = (int) /* c */ x;", "/* c */", DisplayName = "Cast, one line")]
     [DataRow(CastCommentReason, "        var c = (int) // c\n            x;", "// c", DisplayName = "Cast, line comment")]
     [DataRow(LambdaArrowCommentReason, "        Func<int> u = () => /* c */ 1;", "/* c */", DisplayName = "Lambda, one line")]
     [DataRow(LambdaArrowCommentReason, "        Func<int, int> f = y => // c\n            y + 1;", "// c", DisplayName = "Simple lambda, line comment")]
     [DataRow(WithCommentReason, "        var w = r /* c */ with { };", "/* c */", DisplayName = "With, one line")]
     [DataRow(WithCommentReason, "        var w = new R() // c\n            with { };", "// c", DisplayName = "With, line comment")]
+    public void CommentInAGapOfACastALambdaOrAWithExpressionIsUnsupported(string reason, string statement, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies the refused examples of the table's rows for the <c>=</c> of an anonymous-object member and of a <c>let</c>
+    /// clause: the input is refused with the row's reason, and the comment or directive is reported
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="statement">The statement that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A /* c */ = 1 };", "/* c */", DisplayName = "In front of the equals of an anonymous-object member")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A = // c\n            1 };", "// c", DisplayName = "Behind the equals of an anonymous-object member")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A\n#pragma warning disable CS0168\n            = 1 };", "#pragma warning disable CS0168", DisplayName = "Pragma directive in front of the equals of an anonymous-object member")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A =\n#pragma warning disable CS0168\n            1 };", "#pragma warning disable CS0168", DisplayName = "Pragma directive behind the equals of an anonymous-object member")]
     [DataRow(LetClauseEqualsCommentReason, "        var q = from v in a\n                let u /* c */ = v\n                select u;", "/* c */", DisplayName = "In front of the equals of a let clause")]
     [DataRow(LetClauseEqualsCommentReason, "        var q = from v in a\n                let u = // c\n                    v\n                select u;", "// c", DisplayName = "Behind the equals of a let clause")]
-    [DataRow(ModifierCommentReason, "        static // c\n            int Local()\n        {\n            return 1;\n        }", "// c", DisplayName = "Modifier of a local function")]
-    [DataRow(ModifierCommentReason, "        Func<int, int> f = static /* c */ y => y;", "/* c */", DisplayName = "Modifier of a lambda")]
-    [DataRow(ModifierCommentReason, "        Func<int> g = static /* c */ delegate { return 1; };", "/* c */", DisplayName = "Modifier of an anonymous method")]
-    public void EveryRowOfTheTableIsUnsupported(string reason, string statement, string comment)
+    public void CommentOrDirectiveNextToTheEqualsOfAnAnonymousMemberOrALetClauseIsUnsupported(string reason, string statement, string comment)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
     }
 
     /// <summary>
-    /// Verifies the modifier and base-list rows for declarations: a comment behind a modifier of a method, a type, a constructor,
-    /// a delegate, an accessor, a parameter, and a function-pointer parameter outside a variable declaration, and a comment in front of the <c>:</c> of a base list of a class and an enum,
-    /// each refuses the input with the row's reason
+    /// Verifies the refused examples of the table's rows for the modifier of a local function, a lambda, and an anonymous
+    /// method: the input is refused with the row's reason, and the comment is reported
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="statement">The statement that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(ModifierCommentReason, "        static // c\n            int Local()\n        {\n            return 1;\n        }", "// c", DisplayName = "Modifier of a local function")]
+    [DataRow(ModifierCommentReason, "        Func<int, int> f = static /* c */ y => y;", "/* c */", DisplayName = "Modifier of a lambda")]
+    [DataRow(ModifierCommentReason, "        Func<int> g = static /* c */ delegate { return 1; };", "/* c */", DisplayName = "Modifier of an anonymous method")]
+    public void CommentBehindAModifierInsideAMethodIsUnsupported(string reason, string statement, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInMethod(statement), comment);
+    }
+
+    /// <summary>
+    /// Verifies the modifier row for declarations: a comment behind a modifier of a method, a type, a constructor, a
+    /// delegate, an accessor, a parameter, and a conversion operator refuses the input with the row's reason
     /// </summary>
     /// <param name="reason">The reason of the row</param>
     /// <param name="member">The member that holds the gap</param>
@@ -362,13 +431,41 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow(ModifierCommentReason, "    public int P { get; private /* c */ set; }", "/* c */", DisplayName = "Modifier of an accessor")]
     [DataRow(ModifierCommentReason, "    static void E(this /* c */ int x)\n    {\n    }", "/* c */", DisplayName = "Modifier of a parameter")]
     [DataRow(ModifierCommentReason, "    public static /* c */ implicit operator int(C c)\n    {\n        return 1;\n    }", "/* c */", DisplayName = "Modifier of a conversion operator")]
+    public void CommentBehindAModifierOfADeclarationIsUnsupported(string reason, string member, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), comment);
+    }
+
+    /// <summary>
+    /// Verifies the modifier row for declarations: a comment behind the modifier of a function-pointer parameter outside a
+    /// variable declaration refuses the input with the row's reason
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="member">The member that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(ModifierCommentReason, "    static unsafe delegate*<ref // c\n    int, void> P => null;", "// c", DisplayName = "Line comment behind a function-pointer parameter's modifier in a property's type")]
     [DataRow(ModifierCommentReason, "    static unsafe delegate*<ref /* c */ int, void> Q => null;", "/* c */", DisplayName = "Block comment behind a function-pointer parameter's modifier in a property's type")]
     [DataRow(ModifierCommentReason, "    static unsafe void F(delegate*<ref /* c */ int, void> p)\n    {\n    }", "/* c */", DisplayName = "Block comment behind a function-pointer parameter's modifier in a method's parameter")]
     [DataRow(ModifierCommentReason, "    static unsafe void G(delegate*<in // c\n    int, void> p)\n    {\n    }", "// c", DisplayName = "Line comment behind a function-pointer parameter's modifier in a method's parameter")]
+    public void CommentBehindAModifierOfAFunctionPointerParameterIsUnsupported(string reason, string member, string comment)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), comment);
+    }
+
+    /// <summary>
+    /// Verifies the base-list row: a comment in front of the <c>:</c> of a base list of a class and an enum refuses the input
+    /// with the row's reason
+    /// </summary>
+    /// <param name="reason">The reason of the row</param>
+    /// <param name="member">The member that holds the gap</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(BaseListCommentReason, "    class D2 // c\n        : B\n    {\n    }", "// c", DisplayName = "Base list of a class")]
     [DataRow(BaseListCommentReason, "    enum E /* c */ : byte\n    {\n    }", "/* c */", DisplayName = "Base list of an enum")]
-    public void EveryRowOfTheTableIsUnsupportedInDeclarations(string reason, string member, string comment)
+    public void CommentInFrontOfTheColonOfABaseListIsUnsupported(string reason, string member, string comment)
     {
         AssertUnsupportedFor(reason, WrapInClass(member), comment);
     }
@@ -448,8 +545,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side: a comment, a directive, or disabled text next to the same tokens but outside
-    /// the gaps does not refuse the input
+    /// Verifies the first condition's other side: a comment next to the keyword and the operand of a statement, a
+    /// <c>catch</c> filter, or a <c>for</c> header but outside the gaps does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
@@ -458,18 +555,42 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow("        return x; // c", DisplayName = "Behind the statement")]
     [DataRow("        Use(await t /* c */);", DisplayName = "Behind the operand")]
     [DataRow("        return M2(/* c */ 1);", DisplayName = "Inside the expression behind its first token")]
+    [DataRow("        try\n        {\n        }\n        catch (Exception e) when /* c */ (e != null)\n        {\n        }", DisplayName = "Behind the when of a catch filter")]
+    [DataRow("        for (/* c */ ;;)\n        {\n        }", DisplayName = "Behind the opening parenthesis of a for header")]
+    public void CommentOutsideTheGapsOfAStatementIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment behind or inside a pattern or in front of a combinator does not
+    /// refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        Use(o is { } /* c */);", DisplayName = "Behind the pattern")]
     [DataRow("        var p = o is string { Length: /* c */ 2 };", DisplayName = "Inside the pattern")]
     [DataRow("        var k = x is 1 /* c */ or 2;", DisplayName = "In front of a combinator")]
-    [DataRow("        try\n        {\n        }\n        catch (Exception e) when /* c */ (e != null)\n        {\n        }", DisplayName = "Behind the when of a catch filter")]
-    [DataRow("        for (/* c */ ;;)\n        {\n        }", DisplayName = "Behind the opening parenthesis of a for header")]
+    public void CommentOutsideTheGapsOfAPatternIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment next to the tokens of a cast, a lambda, a <c>with</c> expression,
+    /// or an anonymous object but outside the gaps does not refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        var c = (int /* c */) x;", DisplayName = "Inside the parentheses of a cast")]
     [DataRow("        Func<int, int, int> u = (int y /* c */, int z) => y + z;", DisplayName = "Inside a lambda's parameter list, in front of its last token")]
     [DataRow("        Action b = () => // c\n        {\n        };", DisplayName = "Behind the arrow of a lambda with a block body")]
     [DataRow("        var w = r with /* c */ { };", DisplayName = "Behind with")]
     [DataRow("        var n = new /* c */ { A = 1 };", DisplayName = "Behind the new of an anonymous object")]
     [DataRow("        var w = new { A = 1 /* c */ };", DisplayName = "Behind the value of an anonymous-object member")]
-    public void CommentOutsideTheGapsIsSupported(string statement)
+    public void CommentOutsideTheGapsOfACastALambdaOrACreationIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }
