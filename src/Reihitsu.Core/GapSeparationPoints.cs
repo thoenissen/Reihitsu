@@ -64,21 +64,6 @@ public sealed class GapSeparationPoints
     #region Methods
 
     /// <summary>
-    /// Determines whether a gap holds text the parser skips (FMT-UNSUP-027), on either of its sides. The rules for the blank
-    /// line behind a header element ask it (SHARED-HEADER-006); the formatter refuses an input that holds such text. The words
-    /// behind a directive and a malformed reference inside a documentation comment belong to the directive or the comment, and
-    /// do not count
-    /// </summary>
-    /// <param name="trailingTrivia">The trailing trivia of the last token of the code in front of the gap</param>
-    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
-    /// <returns><see langword="true"/> if the gap holds such text</returns>
-    public static bool HoldsSkippedText(SyntaxTriviaList trailingTrivia, SyntaxTriviaList leadingTrivia)
-    {
-        return trailingTrivia.Any(SyntaxKind.SkippedTokensTrivia)
-               || leadingTrivia.Any(SyntaxKind.SkippedTokensTrivia);
-    }
-
-    /// <summary>
     /// Determines whether a comment of the gap starts its line: a comment on its own line, or one glued to the token that
     /// starts the token's line. A comment that continues the line of the code in front of the gap, such as a documentation
     /// comment written behind a field (FMT-BLANK-012), does not

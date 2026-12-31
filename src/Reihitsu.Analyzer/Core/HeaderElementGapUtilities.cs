@@ -42,7 +42,7 @@ internal static class HeaderElementGapUtilities
         var gapAnalysis = TokenGapAnalysis.Between(lastToken, nextToken);
 
         if (gapAnalysis.HasLineBreak == false
-            || GapSeparationPoints.HoldsSkippedText(lastToken.TrailingTrivia, nextToken.LeadingTrivia))
+            || HoldsSkippedText(lastToken.TrailingTrivia, nextToken.LeadingTrivia))
         {
             return false;
         }
@@ -91,6 +91,20 @@ internal static class HeaderElementGapUtilities
 
         return documentingIndex >= 0
                && gapTrivia.Take(documentingIndex).Any(SyntaxTriviaUtilities.EndsLine) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a gap holds text the parser skips, on either of its sides (SHARED-HEADER-006). The words behind a
+    /// directive and a malformed reference inside a documentation comment belong to the directive or the comment, and do not
+    /// count
+    /// </summary>
+    /// <param name="trailingTrivia">The trailing trivia of the last token of the code in front of the gap</param>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <returns><see langword="true"/> if the gap holds such text</returns>
+    private static bool HoldsSkippedText(SyntaxTriviaList trailingTrivia, SyntaxTriviaList leadingTrivia)
+    {
+        return trailingTrivia.Any(SyntaxKind.SkippedTokensTrivia)
+               || leadingTrivia.Any(SyntaxKind.SkippedTokensTrivia);
     }
 
     #endregion // Methods
