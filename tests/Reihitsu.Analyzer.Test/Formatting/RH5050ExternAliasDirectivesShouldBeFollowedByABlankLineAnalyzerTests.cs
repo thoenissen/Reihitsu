@@ -214,6 +214,21 @@ public class RH5050ExternAliasDirectivesShouldBeFollowedByABlankLineAnalyzerTest
     }
 
     /// <summary>
+    /// Verifies that a directive of a namespace is not reported when the parser skips text over several lines between it and the next
+    /// element, up to the line the next element starts on
+    /// </summary>
+    /// <param name="source">Source with a mark for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("namespace N;\n\nextern alias X;\n(\n[module: B] using System;")]
+    [DataRow("namespace N\n{\n    extern alias X;\n    (\n    [module: B] using System;\n}")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedTextBehindTheDirectiveOfANamespaceSilencesTheRule(string source)
+    {
+        await VerifyReported(source);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

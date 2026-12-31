@@ -509,6 +509,25 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     }
 
     /// <summary>
+    /// Verifies that the element is not reported when a syntax error stands between it and the next element and the code behind that
+    /// error, on one line with the next element, is an error too
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the element of the rule</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("<E>\n#error E\nusing class C;")]
+    [DataRow("<E>\n}\nusing class C;")]
+    [DataRow("<E>\n#endregion\nusing class C;")]
+    [DataRow("<E>\n#unknown\nusing class C;")]
+    [DataRow("<E>\n#error E\nusing namespace M;")]
+    [DataRow("<E>\n}\nusing namespace M;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SyntaxErrorBehindTheElementInFrontOfAnotherOneSilencesTheRule(string source)
+    {
+        await VerifyNotReported(source);
+    }
+
+    /// <summary>
     /// Verifies that the element is reported, and its fix is offered, when a syntax error stands anywhere but in the element and
     /// the gap behind it: in the code behind the gap, in front of the element, or in a directive of an inactive branch
     /// </summary>
@@ -522,6 +541,10 @@ public abstract class HeaderElementBlankLineTestsBase<TAnalyzer, TCodeFix> : Bat
     [DataRow("#error E\n<E>\nclass C;", "#error E\n<E>\n\nclass C;")]
     [DataRow("#endregion\n<E>\nclass C;", "#endregion\n<E>\n\nclass C;")]
     [DataRow("<E>\nclass C;\n#error E", "<E>\n\nclass C;\n#error E")]
+    [DataRow("}\n<E>\nclass C;", "}\n<E>\n\nclass C;")]
+    [DataRow("} <E>\nclass C;", "} <E>\n\nclass C;")]
+    [DataRow("<E>\n[\nclass C;", "<E>\n\n[\nclass C;")]
+    [DataRow("<E>\nclass C\n{\n    )\n}", "<E>\n\nclass C\n{\n    )\n}")]
     [Requirement("SHARED-HEADER-006")]
     [Requirement("SHARED-HEADER-004")]
     public async Task SyntaxErrorElsewhereChangesNothing(string source, string fixedSource)

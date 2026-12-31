@@ -174,6 +174,26 @@ public class RH5052AssemblyAndModuleAttributesShouldBeFollowedByABlankLineAnalyz
     }
 
     /// <summary>
+    /// Verifies that a list is not reported when the parser skips a <c>using</c> keyword or directive between it and the next element,
+    /// also when the skipped text stands on the line of the next element
+    /// </summary>
+    /// <param name="source">Source with a mark for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("[assembly: System.CLSCompliant(true)]\nusing class C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\nusing namespace N;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\nusing /* a */ class C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n// note\nusing class C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\n#pragma warning disable CS0169\nusing class C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\nusing\nclass C;")]
+    [DataRow("[assembly: System.CLSCompliant(true)]\nusing X;\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedUsingKeywordOrDirectiveBehindTheListSilencesTheRule(string source)
+    {
+        await VerifyReported(source);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

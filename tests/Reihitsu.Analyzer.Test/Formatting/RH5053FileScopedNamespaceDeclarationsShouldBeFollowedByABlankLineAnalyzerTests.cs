@@ -144,6 +144,43 @@ public class RH5053FileScopedNamespaceDeclarationsShouldBeFollowedByABlankLineAn
     }
 
     /// <summary>
+    /// Verifies that a head is not reported when the parser skips text between it and the next element, also when the skipped text stands
+    /// on the line of the next element, alone or behind another syntax error
+    /// </summary>
+    /// <param name="source">Source with a mark for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("namespace N;\nx extern alias X;")]
+    [DataRow("namespace N;\n#error E\nx extern alias X;")]
+    [DataRow("namespace N;\n#endregion\nx extern alias X;")]
+    [DataRow("namespace N;\n[assembly: A]\nx extern alias X;")]
+    [DataRow("namespace N;\n;\nx extern alias X;")]
+    [DataRow("namespace N;\n}\nx extern alias X;")]
+    [DataRow("namespace N;\n[assembly: A]\nclass C;")]
+    [Requirement("SHARED-HEADER-006")]
+    public async Task SkippedTextBehindTheHeadSilencesTheRule(string source)
+    {
+        await VerifyReported(source);
+    }
+
+    /// <summary>
+    /// Verifies that a head is reported, and its fix is offered, when a syntax error at its first token is about the unfinished directive
+    /// in front of it, or one at the first token of the next element is about that element
+    /// </summary>
+    /// <param name="source">Source with a mark for every expected diagnostic</param>
+    /// <param name="fixedSource">Expected source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("using {|RH5053:namespace N;|}\nclass C;", "using namespace N;\n\nclass C;")]
+    [DataRow("{|RH5053:namespace N;|}\nglobal class C;", "namespace N;\n\nglobal class C;")]
+    [Requirement("SHARED-HEADER-006")]
+    [Requirement("SHARED-HEADER-004")]
+    public async Task SyntaxErrorOfANeighborChangesNothing(string source, string fixedSource)
+    {
+        await VerifyFix(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies that the rule reports its own element, and none of the others, in a header without any blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
