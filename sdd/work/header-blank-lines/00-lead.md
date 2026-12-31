@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: cleaner (`53-cleaner.md`, `clean`) and spec checker (`54-spec-checker.md`): one text-only finding on a bullet of the change doc (decision 36)
-- Next step: spec author for that bullet (`57-spec-author.md`, running), auditor on the change (`55-auditor.md`, running), and validator (`56-validator.md`, running) at the same time; then the issue manager (`58-issue-manager.md`) and publish
-- Audited SHA: `56a81d50f679f2a4b1ee109b5165528ab42d23d6` (fifth audit, with findings)
-- Open worklist: findings 7 (decision 33), 8 (decision 34), and 9 (decision 35) of `47-auditor.md`
+- Last step finished: auditor on decisions 32 to 35 (`55-auditor.md`), verdict `pass`; spec author for decision 36 (`57-spec-author.md`), a text-only change after the audited commit
+- Next step: validator (`56-validator.md`, running) and issue manager (`58-issue-manager.md`, running) for the two candidates marked `issue`; then publish (`squad/lead.md`, section 8)
+- Audited SHA: `7be6b6ea17cdbf23a9b90908db698ba037fcdbf8` (sixth audit, passed)
+- Open worklist: none
 
 ## Maintainer answers
 
