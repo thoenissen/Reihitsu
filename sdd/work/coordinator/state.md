@@ -26,13 +26,13 @@ Open issues (18): #2565, #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026,
 
 Runs in progress:
 - #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; no pull request yet
+- #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
 
-Start-now set (10 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
+Start-now set (9 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
 1. `#1827 #1739`
 2. #2001
-4. #2233 (SHARED-BLOCK, SHARED-BRACE)
 5. #1560
 6. #2359 (SHARED-WS, SHARED-SPACING)
 7. `#1637 #1638`
