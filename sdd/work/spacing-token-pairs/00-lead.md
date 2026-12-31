@@ -5,7 +5,7 @@
 - Lane: behavior-change — the issue asks for new diagnostics and names output questions. All eight roles run.
 - Last step finished: claim, intake check, lane. Spec author's first pass ended in `shape question` (`01-spec-author.md`, 9 questions).
 - First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
-- Waiting for: the second batch, the 5 questions of `03-skeptic.md`, asked in the chat. Next step: record the answers; a fresh spec author amends the draft with them and with *For the spec author's amendment*; request the two rule IDs from the coordinator; then the test implementer.
+- Second batch answered (*Maintainer answers*). Running: a fresh spec author amends the draft (`04-spec-author.md`). Rule IDs requested from the coordinator: 2 (RH6026, RH6027 provisional); no new FMT or SHARED number, FMT-SPACE-037 is widened in place. Next step: final numbers into the draft, accept the change doc, then the test implementer.
 
 ## For the spec author's amendment
 
@@ -37,6 +37,14 @@ First batch, the 9 questions of `01-spec-author.md`: the maintainer answered "as
 9. RH6009 also reports a missing space behind every `{` except an interpolation's.
 
 Every reported pair gets the code fix its question shows. The two new rules are approved with answers 5 and 8 (escalation 5).
+
+Second batch, the 5 questions of `03-skeptic.md`: the maintainer answered "as recommended", which is option A of every question:
+
+1. RH6006 also reports the `new()` constraint and the parentheses of a local function, an anonymous method, an extension block, and a union; with the first batch the list is complete.
+2. RH6027 reports only a side of a range that has a bound.
+3. RH6009 does not report a `{` directly followed by a `;`; RH6003 stays as it is.
+4. The formatter writes the space behind every brace except an interpolation's, also inside a one-line interpolation before C# 11, and RH6009 reports a brace without it. This settles the deferred entry `one-line-interpolation-block-brace-spacing.md`.
+5. RH6026: title and message `Keywords must be preceded by exactly one space`; code fix `Fix space in front of keyword`.
 
 Working rule for every role: make slow commands finish sooner — run independent parts (test projects, filters, rule sweeps) at the same time in one call where `scripts/README.md`, *Scripts that run at the same time*, allows it, and keep a self-written check to about a minute — without dropping or thinning any required check, and without overloading the machine (4 cores, 15 GB) or making a result less reliable. The cost tests stay serial.
 
