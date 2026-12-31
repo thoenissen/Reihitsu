@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: validator (`34-validator.md`, `pass`, every project of the default run) and auditor on repair round 2 (`33-auditor.md`), verdict `findings`: 5, PR-introduced, no repeat; findings 1 to 4 are closed
-- Next step: repair round 3 of 3: spec author (`35-spec-author.md`) and test implementer (`36-test-implementer.md`) at the same time, implementer (`37-implementer.md`), cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time. A block after it is resolved by narrowing (`squad/repairs.md`)
+- Last step finished: spec author (`35-spec-author.md`) and test implementer (`36-test-implementer.md`, tests in `406c0d1a`); 72 formatter, 19 analyzer, and 4 core cases fail
+- Next step: repair round 3 of 3: implementer (`37-implementer.md`), cleaner (`38-cleaner.md`) and spec checker (`39-spec-checker.md`) at the same time, auditor on the repair (`40-auditor.md`) and validator (`41-validator.md`) at the same time. A block after it is resolved by narrowing (`squad/repairs.md`)
 - Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
 - Open worklist: finding 5 (decisions 25 and 26)
 
@@ -78,6 +78,7 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 24 | Repair 2 | Finding of `30-spec-checker.md`: the exception in SHARED-DIAG-010 is wider than the refusal of FMT-BLANK-026 | The exception names the gaps in which FMT-BLANK-026 withholds the blank line above a comment, by reference; the auditor checks the wording instead of another spec check | One statement of the gaps; a text-only change in one sentence | Spec wording only | with the repair |
 | 25 | Audit 3 | Finding 5: an unordered using block with a preprocessor directive that the parser keeps with skipped text in trailing trivia is reordered, and the formatter then needs two passes | The block is not reordered and the fixes of RH7201 to RH7207 are withheld for it, as SHARED-USING-009 asks for every other block with a directive among its directives; the guard reads the trailing trivia too | A safety rail (idempotency) the run breaks; the guard's premise that a directive stands in leading trivia alone is wrong, and on `main` a using directive also moves across such a directive, out of an `#if` group | Leaving a rare input class as written, and withholding a fix for it; named in the PR | with the repair |
 | 26 | Audit 3 | The gap between two using directives that holds skipped text, once the using phase no longer lays such a block out | Left as written, like every other gap of decisions 13 and 15, the comment's blank line included. Replaces decisions 17, 21, and 23; the exception and the code for it are removed | One refusal by its cause, without an exception that another phase's behavior would have to decide | Leaving a rare input class as written; named in the PR | with the repair |
+| 27 | Repair 3 | A directive with skipped text behind the last using directive of a block | Makes the block unsafe too (`35-spec-author.md`) | It stands in that directive's trailing trivia and would move with it; no exception to the check | Leaving a rare input class as written; named in the PR with decision 25 | `dfaf9c0d` |
 
 ## Follow-up candidates
 
@@ -89,6 +90,7 @@ The two passes over skipped text that `12-spec-author.md` names are repaired by 
 - Two or more blank lines above skipped text are not reduced to one (`20-implementer.md`). Mark: `register`.
 - RH5020 reports a comment above skipped text, or on its line, although a comment or a directive stands directly in front of it, against RH5020-003 (`33-auditor.md`). Mark: `register`.
 - The entries about the using phase over skipped text (`13-spec-author.md`, `15-implementer.md`, `21-spec-author.md`, `27-test-implementer.md`, `33-auditor.md`) are answered by decisions 25 and 26; the auditor or the lead runs their inputs again before the register is written, and one that still shows two passes is registered.
+- A conditional directive with skipped text in front of a using block, behind another header element, does not keep the block from being reordered, as on `main` (`35-spec-author.md`; the input is there). Mark: `register`.
 
 ## Notes for the PR
 
