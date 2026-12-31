@@ -36,8 +36,8 @@ public class ExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment line in front of the arrow is refused as unsupported for every other kind of member the formatter converts, and
-    /// behind a constraint clause: the input is returned unchanged, and the comment is reported
+    /// Verifies that a comment line in front of the arrow is refused as unsupported for a local function, a finalizer, an operator, and a
+    /// conversion operator, and behind the constraint clause of a method: the input is returned unchanged, and the comment is reported
     /// </summary>
     /// <param name="members">The members of the class</param>
     /// <param name="comment">The comment that is reported</param>

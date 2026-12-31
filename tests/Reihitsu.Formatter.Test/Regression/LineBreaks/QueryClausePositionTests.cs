@@ -108,7 +108,8 @@ public class QueryClausePositionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a query on one line in every kind of initializer, in a collection expression, and in front of an initializer
+    /// Verifies a query on one line in a collection, an index, and an element initializer, in an anonymous object, in a collection expression,
+    /// in an implicitly typed and a two-dimensional array, and in front of an initializer
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -144,7 +145,7 @@ public class QueryClausePositionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a query on one line in the header of every kind of statement
+    /// Verifies a query on one line in the header of an <c>if</c>, a <c>while</c>, a <c>do</c>, a <c>using</c>, a <c>lock</c>, and a <c>switch</c> statement
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>

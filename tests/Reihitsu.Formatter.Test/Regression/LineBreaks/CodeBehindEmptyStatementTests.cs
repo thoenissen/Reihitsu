@@ -549,7 +549,8 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the statement behind an empty statement starts its own line in the block of every kind of member
+    /// Verifies that the statement behind an empty statement starts its own line in the block of an accessor, an event accessor, a constructor,
+    /// a finalizer, and an operator
     /// </summary>
     /// <param name="member">The member that holds the block</param>
     [TestMethod]
@@ -565,7 +566,8 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the statement behind an empty statement starts its own line in the block of every kind of statement
+    /// Verifies that the statement behind an empty statement starts its own line in the block of a <c>try</c>, a <c>catch</c>, a <c>finally</c>, and a
+    /// <c>do</c> statement
     /// </summary>
     /// <param name="member">The member that holds the block</param>
     [TestMethod]
@@ -580,8 +582,8 @@ public class CodeBehindEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the statement behind an empty statement starts its own line in the block of a lambda and of an anonymous method, wherever
-    /// the lambda stands
+    /// Verifies that the statement behind an empty statement starts its own line in the block of a lambda and of an anonymous method, also where
+    /// the lambda stands in an object or array initializer, an anonymous object, or a switch arm
     /// </summary>
     /// <param name="member">The member that holds the block</param>
     [TestMethod]

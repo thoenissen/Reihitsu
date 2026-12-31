@@ -473,7 +473,7 @@ public class ContinuationJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gaps behind the keywords in front of an expression or a declaration one at a time: each statement written with a line break
+    /// Verifies the gaps behind <c>return</c>, <c>throw</c>, <c>await</c>, and <c>const</c> one at a time: each statement written with a line break
     /// in its gap is joined
     /// </summary>
     /// <param name="statement">The statement with the line break in the gap</param>
@@ -492,8 +492,9 @@ public class ContinuationJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gap behind the <c>new</c> or the <c>stackalloc</c> of every kind of creation: each statement written with a line break in
-    /// its gap is joined, across a blank line as well
+    /// Verifies the gap behind the <c>new</c> of an object, an array, and an implicitly typed array creation and behind the <c>stackalloc</c> of
+    /// an array and an implicitly typed array creation: each statement written with a line break in its gap is joined, the one with a blank
+    /// line in the gap of a <c>stackalloc</c> as well
     /// </summary>
     /// <param name="statement">The statement with the line break in the gap</param>
     /// <param name="joined">The joined statement</param>

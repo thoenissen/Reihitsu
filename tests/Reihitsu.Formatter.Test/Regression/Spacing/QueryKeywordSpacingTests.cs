@@ -276,8 +276,8 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the <c>select</c> of a query written on one line in front of every kind of literal and of an operator: it gets one space in
-    /// front of that token
+    /// Verifies the <c>select</c> of a query written on one line in front of a plain, verbatim, interpolated, and raw string literal, a character
+    /// literal, and a bitwise complement: it gets one space in front of that token
     /// </summary>
     /// <param name="query">The query, written without the space</param>
     /// <param name="spaced">The query with the space</param>
@@ -295,8 +295,8 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other keywords inside a clause that a punctuation token stands behind, written on one line: each gets one space in front of
-    /// that token
+    /// Verifies <c>where</c>, <c>orderby</c>, <c>group</c>, <c>join</c>, <c>on</c>, and <c>equals</c> inside a clause that a punctuation token stands behind,
+    /// written on one line: each gets one space in front of that token
     /// </summary>
     /// <param name="query">The query, written without the space</param>
     /// <param name="spaced">The query with the space</param>

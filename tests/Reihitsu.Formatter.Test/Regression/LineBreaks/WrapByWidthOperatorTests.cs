@@ -511,7 +511,8 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a call in front of a comparison with every kind of literal breaks, and that the comparison stays behind it
+    /// Verifies that a call in front of a comparison with <c>null</c>, <c>true</c>, <c>false</c>, or a number breaks, and that the comparison
+    /// stays behind it
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>

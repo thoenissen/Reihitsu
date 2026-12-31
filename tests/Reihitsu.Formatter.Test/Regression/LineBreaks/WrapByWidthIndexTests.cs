@@ -343,7 +343,8 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an operator of every kind directly in the size of an array stays, whatever the number of dimensions, and behind a comment
+    /// Verifies that an addition, a subtraction, a conditional expression, and a pattern chain directly in the size of an array stay, in arrays
+    /// of one, two, or three dimensions, in an array of arrays, in a <c>stackalloc</c>, and behind a comment
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]

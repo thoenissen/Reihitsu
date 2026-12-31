@@ -557,8 +557,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     }
 
     /// <summary>
-    /// Verifies that a simple and a compound assignment are reported and joined in every clause of a query, and that the code around
-    /// them stays as written, under LF and CRLF
+    /// Verifies that a simple and a compound assignment are reported and joined in a <c>where</c>, an <c>orderby</c>, a <c>let</c>, and a <c>select</c>
+    /// clause of a query, and that the code around them stays as written, under LF and CRLF
     /// </summary>
     /// <param name="position">The statement with the place of the assignment</param>
     /// <param name="target">The target of the assignment</param>
@@ -601,8 +601,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionTests 
     }
 
     /// <summary>
-    /// Verifies that a simple and a compound assignment are reported and joined in the arrow body of every kind of member, and that
-    /// the code around them stays as written, under LF and CRLF
+    /// Verifies that a simple and a compound assignment are reported and joined in the arrow body of a method, a property, an accessor, an
+    /// operator, and a constructor, and that the code around them stays as written, under LF and CRLF
     /// </summary>
     /// <param name="position">The member with the place of the assignment</param>
     /// <param name="target">The target of the assignment</param>
