@@ -9,17 +9,17 @@
 
 ## Next step
 
-Handover 01 returned `shape question`. Batch 1 is posted in the chat; waiting for the maintainer. Then route the answers to the spec author for the full draft.
+Spec author: full draft on the answers below (handover 02), then the skeptic.
 
 ## Maintainer answers
 
-Batch 1, asked, not answered yet:
+Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs and outputs of questions 1 to 3 are in handover 01.
 
-1. Which code is judged (handover 01, question 1).
-2. Which uses are reported (handover 01, question 2).
-3. The message (handover 01, question 3).
-4. Escalation 6, asked early: this repository's own 8 uses in 8 test files. 4A: change them in this run, with a suppression at a single use, with its reason, only where a test cannot work below the test directory; 4B: exempt the rule for this repository with a follow-up issue; 4C: change them all, no suppression.
-5. The rule's basics: title, Design, Warning, enabled by default, no code fix, span on the method as written.
+1. Which code is judged — A: all code of a test project, decided as RH2008 and RH2111 decide it; nothing outside a test project.
+2. Which uses are reported — A: `Path.GetTempPath`, `Path.GetTempFileName`, `Directory.CreateTempSubdirectory`, and `Microsoft.VisualBasic.FileIO.FileSystem.GetTempFileName`, as a call or a method group, also through `using static` or an alias. The list is complete; the environment variables, `nameof`, `Path.GetRandomFileName`, wrappers and mocks, and literal paths are not reported.
+3. The message — A: "Tests should not use the system's temporary directory. Use the test directory instead." in every project; the rule page names the directory of each of the three frameworks.
+4. Escalation 6, this repository's own 8 uses in 8 test files — A: change them in this run; a suppression with its reason is allowed at a single use, only where a test cannot work below the test directory. No exemption of the rule and no severity change.
+5. The rule's basics — A: title "Tests should not use the system's temporary directory", Design, Warning, enabled by default, no code fix, the method as written is marked, once per use.
 
 ## Decisions taken
 
