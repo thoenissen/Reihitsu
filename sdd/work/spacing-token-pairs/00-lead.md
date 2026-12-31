@@ -5,7 +5,7 @@
 - Lane: behavior-change — the issue asks for new diagnostics and names output questions. All eight roles run.
 - Last step finished: claim, intake check, lane. Spec author's first pass ended in `shape question` (`01-spec-author.md`, 9 questions).
 - First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
-- Second batch answered (*Maintainer answers*). Running: a fresh spec author amends the draft (`04-spec-author.md`). Rule IDs requested from the coordinator: 2 (RH6026, RH6027 provisional); no new FMT or SHARED number, FMT-SPACE-037 is widened in place. Next step: final numbers into the draft, accept the change doc, then the test implementer.
+- Second batch answered (*Maintainer answers*). Running: a fresh spec author amends the draft (`04-spec-author.md`). Rule IDs: RH6026 and RH6027 are final, assigned by the coordinator; no other open run holds a lower RH60## ID and there is no merge to wait for. No FMT or SHARED number is assigned; a returned number is reported to the coordinator. Next step: accept the change doc, then the test implementer.
 
 ## For the spec author's amendment
 
