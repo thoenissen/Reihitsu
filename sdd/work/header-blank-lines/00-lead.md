@@ -12,8 +12,8 @@
 
 ## State
 
-- Last step finished: implementer, answer 21 (`44-implementer.md`, code in `e732796b`), verdict `tests pass`
-- Next step: the change of answer 21 and decisions 30 and 31, which refuses a class and is no fourth repair round: cleaner (`45-cleaner.md`) and spec checker (`46-spec-checker.md`) at the same time, auditor on the change (`47-auditor.md`) and validator (`48-validator.md`) at the same time, issue manager (`49-issue-manager.md`), publish
+- Last step finished: cleaner (`45-cleaner.md`, `clean`) and spec checker (`46-spec-checker.md`, `consistent`) of answer 21
+- Next step: auditor on the change (`47-auditor.md`, running) and validator (`48-validator.md`, running); then the issue manager (`49-issue-manager.md`) and publish
 - Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
 - Open worklist: answer 21, which answers finding 6, and decisions 30 and 31
 
