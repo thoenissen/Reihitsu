@@ -12,10 +12,10 @@
 
 ## State
 
-- Last step finished: validator (`41-validator.md`): every project passes except one case of `Reihitsu.Tooling.Test`, `ScriptsStartedAtOnceSucceed` for `lane-check.sh` (`printf: write error: Broken pipe`, line 125 of the script). The lead ran the whole project again on the same code: 642 passed, 0 failed (timing log)
-- Next step: repair round 3 of 3: auditor on the repair (`40-auditor.md`, running); then the issue manager (`42-issue-manager.md`) for the candidates marked `issue`, and publish. A block is resolved by narrowing (`squad/repairs.md`)
-- Audited SHA: `ccc116637f951ead3a5c7bc8aaf554f7c9aeb162` (third audit, with a finding)
-- Open worklist: finding 5 (decisions 25 and 26)
+- Last step finished: auditor on repair round 3 (`40-auditor.md`), verdict `findings`: 6, which repeats the class of finding 3; findings 1, 2, 4, and 5 are closed. Validator: `41-validator.md` with decision 28
+- Next step: STOP, escalation 10 is asked as question 21: declare text the parser skips without a compiler error unsupported in the formatter, in this run (A, recommended), in a change of its own (B), or not (C). Under B and C the run refuses the class locally (decision 29). In every case decision 30 joins the run. The work after the answer refuses a class (`squad/findings.md`, *Architecture findings*) and is no fourth repair round: spec author, test implementer, implementer, cleaner, spec checker, auditor on the change, validator; A needs a new FMT-UNSUP number from the coordinator first
+- Audited SHA: `0fd408024f1a2891b4b732c0060c68444405ebb3` (fourth audit, with a finding)
+- Open worklist: finding 6, and follow-up candidate 1 of `40-auditor.md` (decision 30)
 
 ## Maintainer answers
 
@@ -80,6 +80,8 @@ After answer 20 the maintainer reviewed all points again with examples, answers 
 | 26 | Audit 3 | The gap between two using directives that holds skipped text, once the using phase no longer lays such a block out | Left as written, like every other gap of decisions 13 and 15, the comment's blank line included. Replaces decisions 17, 21, and 23; the exception and the code for it are removed | One refusal by its cause, without an exception that another phase's behavior would have to decide | Leaving a rare input class as written; named in the PR | with the repair |
 | 27 | Repair 3 | A directive with skipped text behind the last using directive of a block | Makes the block unsafe too (`35-spec-author.md`) | It stands in that directive's trailing trivia and would move with it; no exception to the check | Leaving a rare input class as written; named in the PR with decision 25 | `dfaf9c0d` |
 | 28 | Validation | The failing case of `Reihitsu.Tooling.Test` | Not the run's: neither `scripts/`, `src/Reihitsu.Tooling`, nor the test differs from `main`, and the case passes on a second run; a follow-up | An intermittent failure that exists on `main` | No visible surface of the run | – |
+| 29 | Audit 4 | Finding 6, architecture finding: the refusal of decisions 13 and 15 lists the elements behind the gap, and the end of the file is missing from the list | Refused by its cause unless the maintainer chooses 21A: skipped text in a gap alone decides, in every gap, and the list goes | The second finding of the class; narrowing back to `main` would bring back finding 5 | Leaving a rare input class as written; named in the PR | after the answer |
+| 30 | Audit 4 | The fixes of RH7201 to RH7207 can write code that does not compile where a using block holds skipped text without a directive next to it (`40-auditor.md`, candidate 1), also on `main` | Adjacent fix in this run: skipped text in the block withholds them, instead of a directive in trailing trivia | The same guard this run changes, a few lines, with a test | Withholding a fix for a rare class; named in the PR | after the answer |
 
 ## Follow-up candidates
 
