@@ -19,20 +19,21 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (18): #2558, #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556).
+Open issues (17): #2544, #2543, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560).
 
-Runs in progress:
-- #2558 — session_01DjPkKwEfet4G8zPPzF1wmQ, started 2026-12-30 22:37 UTC, PR #2560
+Runs in progress: none.
 
 Graph: `inventory/plan-1.12.0.md` (c2cfb76f) and `inventory/plan-1.12.0-additions.md` (b6708279). Shared registry files include `Reihitsu.sln`; the formatter specs whose P11 *Why* names analyzer gaps are shared too.
 
-Start-now set: empty while #2558 runs. It holds the registry slot (`.editorconfig`) and edits about 288 test methods in 166 test files, so nothing that writes tests runs beside it.
+Start-now set (2026-12-31 (o)): `/squad #2543` (the registry run; predecessors #2541, #2542, #2362 merged). Every other open run needs the registry slot or, for #2254, all others merged.
 
 After-merge list:
-- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2558 → #2543 → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
+- registry chain (one open at a time; priority order — when one merges, start the first later one whose other predecessors have merged): #2543 → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #2233 → #1560 → #2359 → #1159 → #2064 → `#1637 #1638` (also needs #2359) → #2026 → #2544
 - after every other run that touches a code fix → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2026-12-31 (o): batch — merges since (n): #2560 (#2558); no open PR, nothing in progress. Asked: which runs to start (`/squad #2543`; `all` or `none`) — recommended `all`.
 
 Status 2026-12-30 (n): PR #2561 merged — the coordinator command on `main` starts runs with the worded prompt and a session title.
 
@@ -62,4 +63,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-After #2558 (PR #2560) merges, `/coordinator batch` (next: #2543), with the command as it is on `main`.
+Apply the maintainer's answer to Status (o): start `/squad #2543` when approved, with the worded prompt and a title as the coordinator command on `main` prescribes. Without an answer, `/coordinator batch` asks again. After #2543 merges, `/coordinator batch` (next: `#1827 #1739`).
