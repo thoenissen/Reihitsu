@@ -2,7 +2,6 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -188,37 +187,6 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether the specified token starts a member, a header element, or a switch section, in front of which a gap
-    /// with text the parser skips is left as written (FMT-BLANK-026). The gaps between two enum members and between two
-    /// top-level statements are none of these (FMT-BLANK-021)
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token starts such an element</returns>
-    private static bool StartsMemberHeaderElementOrSwitchSection(SyntaxToken token)
-    {
-        for (var node = token.Parent; node != null && node.FullSpan.Start == token.FullSpan.Start; node = node.Parent)
-        {
-            switch (node)
-            {
-                case GlobalStatementSyntax:
-                    return node.Parent is CompilationUnitSyntax compilationUnit && compilationUnit.Members[0] == node;
-
-                case EnumMemberDeclarationSyntax:
-                    return false;
-
-                case MemberDeclarationSyntax:
-                case ExternAliasDirectiveSyntax:
-                case UsingDirectiveSyntax:
-                case AttributeListSyntax { Parent: CompilationUnitSyntax }:
-                case SwitchSectionSyntax:
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Ensures exactly one blank line exists before the first comment in the specified token's leading trivia
     /// </summary>
     /// <param name="token">The token whose leading trivia should be checked</param>
@@ -228,8 +196,7 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
     /// No blank line is inserted when the comment is immediately preceded by a preprocessor directive,
     /// mirroring the exemption RH5020 applies, and none when the comment is glued to the token
     /// (<see cref="BraceBlankLinePolicy.FindGluedCommentIndex"/>), whatever the token is: the rules for the blank lines
-    /// directly before the token decide the blank lines above such a comment (FMT-BLANK-018). None is inserted either in a gap
-    /// in front of a member, a header element, or a switch section that holds text the parser skips (FMT-BLANK-026).
+    /// directly before the token decide the blank lines above such a comment (FMT-BLANK-018).
     /// <para>
     /// Blank lines are counted on the trivia between the preceding token and the comment, so a line break inside
     /// comment text - such as the inner line of a multi-line block comment behind the preceding token - is never
@@ -273,12 +240,6 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
         var blankLineCount = BlankLineEditor.AnalyzeGapBeforeLeadingTriviaIndex(token, commentIndex, previousTokenFacts).BlankLineCount;
 
         if (blankLineCount == 1 || (localBlankLineCount == 0 && BlankLineEditor.HasBlankLineBeforeIndex(trivia, commentIndex)))
-        {
-            return token;
-        }
-
-        if (GapSeparationPoints.HoldsSkippedText(previousTokenFacts.TrailingTrivia, trivia)
-            && StartsMemberHeaderElementOrSwitchSection(token))
         {
             return token;
         }

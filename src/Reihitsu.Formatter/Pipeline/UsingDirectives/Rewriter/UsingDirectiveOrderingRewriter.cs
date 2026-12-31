@@ -419,7 +419,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Separates directives that share a line in a block that cannot be reordered safely. The order, the
-    /// blank lines, and every comment, preprocessor directive, and text the parser skips stay as they
+    /// blank lines and every leading trivia — which holds every preprocessor directive — stay as they
     /// are; only a directive whose successor would otherwise share its line, as decided by
     /// <see cref="UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak"/>, has the whitespace at the end
     /// of its trailing trivia replaced by a line break, and its successor is placed at the scope's
