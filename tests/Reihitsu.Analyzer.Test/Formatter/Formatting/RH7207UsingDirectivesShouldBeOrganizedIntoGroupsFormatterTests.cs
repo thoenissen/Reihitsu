@@ -558,6 +558,29 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsFormatterTests : Fo
     }
 
     /// <summary>
+    /// Verifies that the formatter keeps a reported block with a directive that the parser keeps with skipped text behind one of its directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
+    public async Task FormatterKeepsAReportedBlockWithADirectiveNextToSkippedText()
+    {
+        const string input = """
+                             using {|RH7207:System.Linq|};
+                             #pragma foo
+                             )
+                             using System;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+
+        await VerifyFormatterKeepsReportedShape(input);
+    }
+
+    /// <summary>
     /// Verifies the specification example: the analyzer reports a block whose first directive is led by a nullable directive, and the formatter reorders it with the directive at the top so that it is no longer reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

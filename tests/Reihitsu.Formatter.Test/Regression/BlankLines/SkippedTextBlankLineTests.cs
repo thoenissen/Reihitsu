@@ -287,99 +287,101 @@ public class SkippedTextBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example of the exception: between two using directives, a comment below the skipped text gets its blank line
+    /// Verifies the gap between two using directives: a comment below the skipped text gets no blank line there either
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-011")]
-    public void SpecExampleCommentBelowSkippedTextBetweenUsingDirectivesGetsTheBlankLine()
+    public void SpecExampleCommentBelowSkippedTextBetweenUsingDirectivesGetsNoBlankLine()
     {
-        const string input = """
-                             using System;
-                             #pragma foo
-                             )
-                             // c
-                             using System.Text;
+        const string source = """
+                              using System;
+                              #pragma foo
+                              )
+                              // c
+                              using System.Text;
 
-                             class C;
-                             """;
-        const string expected = """
-                                using System;
-                                #pragma foo
-                                )
+                              class C;
+                              """;
 
-                                // c
-                                using System.Text;
-
-                                class C;
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(source);
     }
 
     /// <summary>
-    /// Verifies that a comment on its own line below the skipped text gets its blank line between two using directives, whatever stands around
+    /// Verifies that a comment on its own line below the skipped text gets no blank line between two using directives, whatever stands around
     /// the skipped text, whichever comment it is, and whatever directive stands below it
     /// </summary>
-    /// <param name="source">Source text</param>
-    /// <param name="expected">Expected output</param>
+    /// <param name="source">Source the formatter leaves unchanged</param>
     [TestMethod]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) /* n */\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) /* n */\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n/* n */ )\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n/* n */ )\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n\n#pragma foo\n)\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n\n#pragma foo\n)\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n\n)\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n\n)\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#warning W\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#warning W\n) // note\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n/* c */\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n/* c */\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n/// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n/// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n/** c */\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n/** c */\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n// d\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n// d\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#pragma foo\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#pragma foo\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable restore\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#nullable restore\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if NEVER\nusing System.IO;\n#endif\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#if NEVER\nusing System.IO;\n#endif\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#region R\n\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;", "using System;\n\n#pragma foo\n)\n\n/// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;", "using System;\n\n#pragma foo\n)\n\n/// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n\n#pragma foo\n)\n\n/// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#pragma warning disable X\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n/* n */ )\n\n/* c */\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n/* n */ )\n\n/* c */\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n/* n */ )\n\n/* c */\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) /* n */\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n/* n */ )\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n\n)\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#warning W\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n/* c */\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n/// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n/** c */\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n// d\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#pragma foo\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable restore\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if NEVER\nusing System.IO;\n#endif\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-011")]
-    public void CommentBelowSkippedTextAndAboveADirectiveBetweenUsingDirectivesGetsTheBlankLine(string source, string expected)
+    public void CommentBelowSkippedTextAndAboveADirectiveBetweenUsingDirectivesGetsNoBlankLine(string source)
     {
-        AssertRuleResult(source, expected);
+        AssertRuleResult(source);
     }
 
     /// <summary>
-    /// Verifies that a comment between skipped text and a directive gets its blank line in front of every using directive but the first one of its
-    /// block: in a file, in a namespace of both forms, in front of a directive of another kind, and in front of the second and the third directive
+    /// Verifies that a region directive below such a comment between two using directives gets its blank lines, and the comment gets none
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="expected">Expected output</param>
     [TestMethod]
-    [DataRow("namespace N;\n\nusing System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "namespace N;\n\nusing System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("namespace N\n{\n    using System;\n#pragma foo\n) // note\n    // c\n#nullable enable\n    using System.Text;\n\n    class C;\n}", "namespace N\n{\n    using System;\n#pragma foo\n) // note\n\n    // c\n#nullable enable\n    using System.Text;\n\n    class C;\n}")]
-    [DataRow("global using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nglobal using System.Text;\n\nclass C;", "global using System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nglobal using System.Text;\n\nclass C;")]
-    [DataRow("using System;\nusing System.IO;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\nusing System.IO;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing static System.Math;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing static System.Math;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing S = System;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing S = System;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.IO;\n#pragma foo\n) // note\n// d\n#nullable enable\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#nullable enable\nusing System.IO;\n#pragma foo\n) // note\n\n// d\n#nullable enable\nusing System.Text;\n\nclass C;")]
-    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if !NEVER\nusing System.Text;\n#endif\n\nclass C;", "using System;\n#pragma foo\n) // note\n\n// c\n#if !NEVER\nusing System.Text;\n#endif\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#region R\n\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n) // note\n// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n\n#pragma foo\n)\n/// c\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n\n#pragma foo\n)\n/// c\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n/* n */ )\n/* c */\n#region R\n#endregion // R\nusing System.Text;\n\nclass C;", "using System;\n#pragma foo\n/* n */ )\n/* c */\n\n#region R\n\n#endregion // R\n\nusing System.Text;\n\nclass C;")]
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-011")]
-    public void CommentBelowSkippedTextInFrontOfALaterUsingDirectiveGetsTheBlankLine(string source, string expected)
+    [Requirement("FMT-BLANK-013")]
+    public void RegionDirectiveBelowACommentAndSkippedTextBetweenUsingDirectivesGetsItsBlankLines(string source, string expected)
     {
         AssertRuleResult(source, expected);
     }
 
     /// <summary>
-    /// Verifies the other side: a comment between skipped text and a directive gets no blank line in front of the first using directive of its
-    /// block, behind an extern alias directive and behind the head of a file-scoped namespace
+    /// Verifies that a comment between skipped text and a directive gets no blank line in front of any later using directive of its block: in a
+    /// file, in a namespace of both forms, in front of a directive of another kind, and in front of the second and the third directive
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("namespace N;\n\nusing System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("namespace N\n{\n    using System;\n#pragma foo\n) // note\n    // c\n#nullable enable\n    using System.Text;\n\n    class C;\n}")]
+    [DataRow("global using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nglobal using System.Text;\n\nclass C;")]
+    [DataRow("using System;\nusing System.IO;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing static System.Math;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing S = System;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#nullable enable\nusing System.IO;\n#pragma foo\n) // note\n// d\n#nullable enable\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n) // note\n// c\n#if !NEVER\nusing System.Text;\n#endif\n\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    public void CommentBelowSkippedTextInFrontOfALaterUsingDirectiveGetsNoBlankLine(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies the same in front of the first using directive of its block, behind an extern alias directive and behind the head of a
+    /// file-scoped namespace
     /// </summary>
     /// <param name="source">Source the formatter leaves unchanged</param>
     [TestMethod]
@@ -394,8 +396,7 @@ public class SkippedTextBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Characterizes the gap between two using directives in which skipped text stands alone on its line, directly above a comment with a
-    /// directive below it: the formatter leaves it as written
+    /// Verifies the same where the skipped text stands alone on its line, directly above a comment with a directive below it
     /// </summary>
     /// <param name="source">Source the formatter leaves unchanged</param>
     [TestMethod]
@@ -403,9 +404,63 @@ public class SkippedTextBlankLineTests : FormatterTestsBase
     [DataRow("using System;\n#pragma foo\n)\n// c\n\n#nullable enable\nusing System.Text;\n\nclass C;")]
     [DataRow("using System;\n#pragma foo\n)\n// c\n#pragma warning disable X\nusing System.Text;\n\nclass C;")]
     [DataRow("using System;\n#pragma foo\n)\n// c\n#if NEVER\n#endif\nusing System.Text;\n\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
     public void CommentBelowALineOfNothingButSkippedTextAndAboveADirectiveBetweenUsingDirectivesIsLeftAsWritten(string source)
     {
         AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment above the skipped text, or on both sides of it, gets no blank line between two using directives, and that a blank
+    /// line of the author is kept there
+    /// </summary>
+    /// <param name="source">Source the formatter leaves unchanged</param>
+    [TestMethod]
+    [DataRow("using System;\n// c\n#pragma foo\n)\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n// c\n#pragma foo\n)\n// d\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n\n// c\n#pragma foo\n)\nusing System.Text;\n\nclass C;")]
+    [DataRow("using System;\n#pragma foo\n)\n\n// c\nusing System.Text;\n\nclass C;")]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    public void CommentAboveSkippedTextBetweenUsingDirectivesGetsNoBlankLine(string source)
+    {
+        AssertRuleResult(source);
+    }
+
+    /// <summary>
+    /// Verifies the other side: skipped text decides for its own gap only, so a comment in another gap of the same using block gets its blank line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    public void CommentInAnotherGapOfTheUsingBlockGetsItsBlankLine()
+    {
+        const string input = """
+                             using System;
+                             #pragma foo
+                             )
+                             // c
+                             using System.IO;
+                             // d
+                             using System.Text;
+
+                             class C;
+                             """;
+        const string expected = """
+                                using System;
+                                #pragma foo
+                                )
+                                // c
+                                using System.IO;
+
+                                // d
+                                using System.Text;
+
+                                class C;
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

@@ -699,6 +699,68 @@ public class UsingDirectiveOrderingSafetyTests
         Assert.IsTrue(CanSafelyReorder(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a directive the parser keeps with skipped text behind a directive of the block makes the block unsafe
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void DirectiveWithSkippedTextBetweenDirectivesIsUnsafe(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+                              #pragma foo
+                              )
+                              using System;
+                              """;
+
+        Assert.IsFalse(CanSafelyReorder(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a directive the parser keeps with skipped text behind the last directive, which it would move with, makes the block unsafe
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void DirectiveWithSkippedTextBehindTheLastDirectiveIsUnsafe(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+                              using System;
+                              #pragma foo
+                              )
+                              class C;
+                              """;
+
+        Assert.IsFalse(CanSafelyReorder(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a directive with skipped text in front of the block does not make it unsafe
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    [TestMethod]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void DirectiveWithSkippedTextInFrontOfTheBlockIsSafe(string endOfLine)
+    {
+        const string source = """
+                              extern alias Foo;
+                              #pragma foo
+                              )
+                              using System.Linq;
+                              using System;
+                              """;
+
+        Assert.IsTrue(CanSafelyReorder(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -216,6 +216,34 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
     }
 
     /// <summary>
+    /// Verifies that a block with a directive that the parser keeps with skipped text behind one of its directives is reported, without a code fix
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7204-001")]
+    [Requirement("RH7204-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockWithADirectiveNextToSkippedTextIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testCode = """
+                                using B = System.Text;
+                                #pragma foo
+                                )
+                                using {|RH7204:A|} = System.IO;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a block holding a <c>#pragma</c> directive is reported, without a code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
