@@ -876,4 +876,10 @@
   <data name="RH5123Title" xml:space="preserve">
     <value>Move statement to a new line</value>
   </data>
+  <data name="RH5124Title" xml:space="preserve">
+    <value>Move opening parenthesis</value>
+  </data>
+  <data name="RH5125Title" xml:space="preserve">
+    <value>Move comma</value>
+  </data>
 </root>

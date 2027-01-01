@@ -265,39 +265,41 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of a comment in front of an attribute's argument list: the space behind the comment goes,
-    /// the one in front of it stays
+    /// Verifies the specification example of a comment in front of a calling-convention list in a cast: the space behind the
+    /// comment goes, the one in front of it stays
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-043")]
     [Requirement("FMT-SPACE-013")]
-    public void SpecExampleCommentInFrontOfAnAttributesArgumentListKeepsItsPlace()
+    public void SpecExampleCommentInFrontOfACallingConventionListKeepsItsPlace()
     {
-        // Arrange
         const string input = """
-                             using System;
-
-                             class C
+                             unsafe class D
                              {
-                                 [Obsolete /* c */ ("x")]
-                                 void M()
+                                 void P(void* p)
+                                 {
+                                     M((delegate* unmanaged /* c */ [Cdecl]<int, void>)p);
+                                 }
+
+                                 void M(void* x)
                                  {
                                  }
                              }
                              """;
         const string expected = """
-                                using System;
-
-                                class C
+                                unsafe class D
                                 {
-                                    [Obsolete /* c */("x")]
-                                    void M()
+                                    void P(void* p)
+                                    {
+                                        M((delegate* unmanaged /* c */[Cdecl]<int, void>)p);
+                                    }
+
+                                    void M(void* x)
                                     {
                                     }
                                 }
                                 """;
 
-        // Act & Assert
         AssertRuleResult(input, expected);
     }
 
@@ -681,9 +683,9 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comments in front of an attribute's argument list and a calling-convention list that the formatter does not
-    /// refuse: the space behind the last comment goes, and no other whitespace of the
-    /// gap is inserted or removed, apart from the space of a comment that touches the attribute's name
+    /// Verifies the comments in front of a calling-convention list that the formatter does not refuse: the space behind the last
+    /// comment goes, and no other whitespace of the gap is inserted or removed, apart from the space of a comment that touches
+    /// <c>unmanaged</c>
     /// </summary>
     /// <param name="spaced">The code with a gap in front of the bracket</param>
     /// <param name="tight">The code without that gap</param>
@@ -691,8 +693,8 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-043")]
     [Requirement("FMT-SPACE-013")]
     [Requirement("FMT-SPACE-046")]
-    [DataRow("    [Obsolete/* a */ (\"x\")]\n    void M();", "    [Obsolete /* a */(\"x\")]\n    void M();", DisplayName = "No space in front of the comment")]
-    [DataRow("    [Obsolete /* a */ /* b */ (\"x\")]\n    void M();", "    [Obsolete /* a */ /* b */(\"x\")]\n    void M();", DisplayName = "Two comments")]
+    [DataRow("    object _a = (delegate* unmanaged/* a */ [Cdecl]<void>)P;", "    object _a = (delegate* unmanaged /* a */[Cdecl]<void>)P;", DisplayName = "No space in front of the comment")]
+    [DataRow("    object _a = (delegate* unmanaged /* a */ /* b */ [Cdecl]<void>)P;", "    object _a = (delegate* unmanaged /* a */ /* b */[Cdecl]<void>)P;", DisplayName = "Two comments")]
     [DataRow("    object _a = (delegate* unmanaged /* c */ [Cdecl]<void>)P;", "    object _a = (delegate* unmanaged /* c */[Cdecl]<void>)P;", DisplayName = "Calling convention in a cast")]
     [DataRow("    object _b = typeof(delegate* unmanaged /* c */ [Cdecl]<void>);", "    object _b = typeof(delegate* unmanaged /* c */[Cdecl]<void>);", DisplayName = "Calling convention in typeof")]
     public void SpaceBehindTheLastCommentOfTheGapIsRemoved(string spaced, string tight)
@@ -701,23 +703,15 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a gap that keeps a line break is left as written, the space behind a comment on the bracket's line included: a
-    /// comment or a directive in front of an attribute's argument list, and a line break in front of a fixed-size buffer's size and
-    /// of a calling-convention list, which the line-break phase does not join
+    /// Verifies that a gap that keeps a line break is left as written: one in front of a fixed-size buffer's size, which the
+    /// line-break phase does not join
     /// </summary>
-    /// <param name="member">The member that holds the gap</param>
     [TestMethod]
     [Requirement("FMT-SPACE-043")]
     [Requirement("FMT-SPACE-001")]
-    [DataRow("    [Obsolete // e\n     (\"x\")]\n    void M();", DisplayName = "Comment at the end of the line")]
-    [DataRow("    [Obsolete\n     /* a */ (\"x\")]\n    void M();", DisplayName = "Comment on the line of the bracket")]
-    [DataRow("    [Obsolete\n\n     /** d */ (\"x\")]\n    void M();", DisplayName = "Documentation comment on the line of the bracket")]
-    [DataRow("    [Obsolete\n#pragma warning disable CS0618\n     (\"x\")]\n    void M();", DisplayName = "Pragma directive")]
-    [DataRow("    [Obsolete\n#if X\n#endif\n     (\"x\")]\n    void M();", DisplayName = "Conditional directives")]
-    [DataRow("    fixed int _b\n        [4];", DisplayName = "Fixed-size buffer")]
-    public void GapThatKeepsALineBreakIsLeftAsWritten(string member)
+    public void GapThatKeepsALineBreakIsLeftAsWritten()
     {
-        AssertRuleResult(WrapInClass(member));
+        AssertRuleResult(WrapInClass("    fixed int _b\n        [4];"));
     }
 
     #endregion // Tests

@@ -206,6 +206,8 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5121](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5121.md)| An else must start on its own line.| ✔| ✔| ✔|
 | [RH5122](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5122.md)| Switch labels must start on their own line.| ✔| ✔| ✔|
 | [RH5123](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5123.md)| The first statement of a switch section must start on its own line.| ✔| ✔| ✔|
+| [RH5124](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5124.md)| Opening parenthesis of an argument list must not start a line.| ✔| ✔| ✔|
+| [RH5125](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5125.md)| Comma must be on same line as previous argument.| ✔| ✔| ✔|
 | [RH5201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5201.md)| Member-access chains should be aligned.| ✔| ✔| ✔|
 | [RH5202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5202.md)| Raw string literals should be formatted correctly.| ✔| ✔| ✔|
 | [RH5203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5203.md)| Multi-line arguments should be aligned.| ✔| ✔| ✔|

@@ -74,7 +74,6 @@ public class RH6025CommentsMustNotTouchCodeFormatterTests : FormatterTestsBase<R
     [Requirement("SHARED-DIAG-010")]
     [DataRow("Use(typeof§(int));", "Use(typeof /* c */(int));", DisplayName = "typeof")]
     [DataRow("Use(default§(int));", "Use(default /* c */(int));", DisplayName = "default")]
-    [DataRow("[Obsolete§(\"x\")]\n        void L()\n        {\n        }", "[Obsolete /* c */(\"x\")]\n        void L()\n        {\n        }", DisplayName = "Attribute arguments")]
     [DataRow("if§(a > 1)\n        {\n        }", "if /* c */ (a > 1)\n        {\n        }", DisplayName = "Statement keyword")]
     [DataRow("Use(o is R§(1, 2));", "Use(o is R /* c */(1, 2));", DisplayName = "Positional pattern behind its type")]
     public async Task VerifyFormatterFixesViolationInFrontOfAnOpeningParenthesis(string code, string formatted)

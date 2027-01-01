@@ -232,6 +232,8 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5121.md](analyzer/RH5121.md) | RH5121 | `RH5121ElseMustStartOnItsOwnLineAnalyzer`, `RH5121ElseMustStartOnItsOwnLineCodeFixProvider` |
 | [analyzer/RH5122.md](analyzer/RH5122.md) | RH5122 | `RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer`, `RH5122SwitchLabelsMustStartOnTheirOwnLineCodeFixProvider` |
 | [analyzer/RH5123.md](analyzer/RH5123.md) | RH5123 | `RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer`, `RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider` |
+| [analyzer/RH5124.md](analyzer/RH5124.md) | RH5124 | `RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzer`, `RH5124OpeningParenthesisOfArgumentListMustNotStartLineCodeFixProvider` |
+| [analyzer/RH5125.md](analyzer/RH5125.md) | RH5125 | `RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer`, `RH5125CommaMustBeOnSameLineAsPreviousArgumentCodeFixProvider` |
 | [analyzer/RH5201.md](analyzer/RH5201.md) | RH5201 | `RH5201MethodChainsShouldBeAlignedAnalyzer`, `RH5201MethodChainsShouldBeAlignedCodeFixProvider` |
 | [analyzer/RH5202.md](analyzer/RH5202.md) | RH5202 | `RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer`, `RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider` |
 | [analyzer/RH5203.md](analyzer/RH5203.md) | RH5203 | `RH5203MultiLineArgumentsShouldBeAlignedAnalyzer`, `RH5203MultiLineArgumentsShouldBeAlignedCodeFixProvider` |

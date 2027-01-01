@@ -79,6 +79,8 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5118ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5119ExternAliasDirectivesMustBePlacedOnSeparateLinesCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5124OpeningParenthesisOfArgumentListMustNotStartLineCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5125CommaMustBeOnSameLineAsPreviousArgumentCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5204IndentationMustUseFourSpacesPerScopeLevelAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests",

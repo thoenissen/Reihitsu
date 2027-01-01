@@ -124,6 +124,24 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
     }
 
     /// <summary>
+    /// Verifies that another analyzer reports nothing on a source
+    /// </summary>
+    /// <typeparam name="TOther">The other analyzer</typeparam>
+    /// <param name="source">The source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyIsCleanAsync<TOther>(string source)
+        where TOther : DiagnosticAnalyzer, new()
+    {
+        var test = new CSharpAnalyzerVerifierTest<TOther>
+                   {
+                       TestCode = source,
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
+                   };
+
+        await test.RunAsync(CancellationToken.None);
+    }
+
+    /// <summary>
     /// Verifies the analyzer reports exactly the diagnostics marked in the source when the source is parsed with the given
     /// preprocessor symbols defined, which selects the build configuration the analyzer judges
     /// </summary>

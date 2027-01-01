@@ -11,6 +11,8 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <summary>
 /// Tests for the time <see cref="RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesAnalyzer"/>,
 /// <see cref="RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer"/>,
+/// <see cref="RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzer"/>,
+/// <see cref="RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer"/>,
 /// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>,
 /// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/>, and
 /// <see cref="RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer"/> take on a list with many elements
@@ -96,6 +98,71 @@ public class WrappedListAnalysisCostTests
                                                                                                                                     BaseDepth,
                                                                                                                                     depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("M(1, ", depth)}2{AnalysisCostVerifier.Repeat(" /* c */\n)", depth)};\n}}",
                                                                                                                                     _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many calls, each with the opening parenthesis of its argument list on a later line, are analyzed in time
+    /// proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyArgumentListsBelowTheirNamesAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzer>(TestContext,
+                                                                                                                                        DocumentationMode.Parse,
+                                                                                                                                        BaseSize,
+                                                                                                                                        size => $"class C\n{{\nobject[] _a = {{ {AnalysisCostVerifier.Repeat("M\n(1), ", size)}}};\n}}",
+                                                                                                                                        size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list whose commas all start a line is analyzed in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyCommasBelowTheirArgumentsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer>(TestContext,
+                                                                                                                               DocumentationMode.Parse,
+                                                                                                                               BaseSize,
+                                                                                                                               size => $"class C\n{{\nobject _a = M({AnalysisCostVerifier.Repeat("1\n, ", size)}2);\n}}",
+                                                                                                                               size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that argument lists nested in each other, each behind its name, are analyzed in time proportional to the
+    /// nesting depth. None of them is reported, because the time the compiler takes to look for a suppression around each
+    /// reported diagnostic grows with its depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedArgumentListsWithTheirParenthesesInPlaceAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzer>(TestContext,
+                                                                                                                                        DocumentationMode.Parse,
+                                                                                                                                        BaseDepth,
+                                                                                                                                        depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("M(1,\n", depth)}2{AnalysisCostVerifier.Repeat(")", depth)};\n}}",
+                                                                                                                                        _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that argument lists nested in each other, each with its comma behind its argument, are analyzed in time
+    /// proportional to the nesting depth. None of them is reported, because the time the compiler takes to look for a
+    /// suppression around each reported diagnostic grows with its depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedArgumentListsWithTheirCommasInPlaceAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer>(TestContext,
+                                                                                                                               DocumentationMode.Parse,
+                                                                                                                               BaseDepth,
+                                                                                                                               depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("M(", depth)}2{AnalysisCostVerifier.Repeat(",\n1)", depth)};\n}}",
+                                                                                                                               _ => 0)
                                   .ConfigureAwait(false);
     }
 

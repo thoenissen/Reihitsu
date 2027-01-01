@@ -7,14 +7,14 @@
 | Code owners | `FluentChain`, `FluentChainLink`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
 | Uses | FMT-BREAK-077, FMT-BREAK-099, FMT-PIPE-002, FMT-PIPE-017, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-014, SHARED-LIMIT-003 |
 
-This spec covers the layout of member-access chains (`items.Where(…).Select(…)`) that the analyzer and the formatter must agree on: what a chain is, when it counts as wrapped, which links must start a line, and the column wrapped links align to. The analyzer rules RH5112, RH5201, and RH5048 report against this policy, and the code fixes of RH5112, RH5201, RH5115, and RH5116 lay a chain out by it; the formatter's line-break phase (FMT-BREAK) and indentation phase (FMT-INDENT) produce it.
+This spec covers the layout of member-access chains (`items.Where(…).Select(…)`) that the analyzer and the formatter must agree on: what a chain is, when it counts as wrapped, which links must start a line, and the column wrapped links align to. The analyzer rules RH5112, RH5201, and RH5048 report against this policy, and the code fixes of RH5112, RH5201, RH5115, RH5116, and RH5124 lay a chain out by it; the formatter's line-break phase (FMT-BREAK) and indentation phase (FMT-INDENT) produce it.
 
 ## Non-goals
 
 - Reporting a chain because its line is long. No analyzer rule does.
 - Which chains the formatter wraps because their line is long, and in which order with other constructs — FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-082.
 - Comments between later links of a wrapped chain — only a comment in front of the first link has a rule.
-- How the formatter rejoins a member name split from its dot or an attached part split from its element — specified in FMT-BREAK; RH5115 reports an element access or a conditional element access split from its element, and RH5116 a null-forgiving operator.
+- How the formatter rejoins a member name split from its dot or an attached part split from its element — specified in FMT-BREAK; RH5115 reports an element access or a conditional element access split from its element, RH5116 a null-forgiving operator, and RH5124 an argument list.
 
 ## Requirements
 
