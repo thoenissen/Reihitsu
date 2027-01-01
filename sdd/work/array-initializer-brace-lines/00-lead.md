@@ -84,5 +84,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `16` (answer 14 implemented, no handling of broken code left in the rule, focused tests pass). Running: cleaner (`17`). Then spec checker (`18`), `origin/main` check, Release build, full audit (`19`), validator, publish.
+Done: `01` to `17` (cleaner: clean); `origin/main` merged at 695fa7a without conflicts, Release build green; SHARED-FIX-021 from that merge does not reach RH5310, whose positions are braces. Running: spec checker (`18`) on the merged tree. Then the full audit (`19`), validator, issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
