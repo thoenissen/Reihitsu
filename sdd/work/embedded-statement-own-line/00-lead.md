@@ -78,6 +78,7 @@ The reason the question gave for B: the same body gets the same layout under eve
 | 9 | Implementer | Scope: the RH5405 and RH5417 analyzers got an `IsReported` method the handovers did not name | Kept | The two fixes read what these rules report instead of repeating their conditions | What the two rules report is unchanged | `55ebe3c9` |
 | 10 | Spec author, repair 2 | RH5120-009 also changes the layout under owners other than `do`, which batch 5 did not show: `for(;;) if (b)` with braces one level deeper, `while (a) N(c,` with an argument two levels deeper (`13-spec-author.md`, *Output questions*) | Laid out like formatted code, as RH5120-009 states | The reason of batch 5, the same body gets the same layout under every statement the rule covers, gives exactly one output | Answered pattern; listed in the PR with both inputs and outputs | `f0126076` |
 | 11 | Spec author, repair 2 | `LaterLineInTheColumnOfTheOwnerDecidesWhetherTheBodyKeepsItsLines` asserts the other output for a `while` | The test implementer changes it to RH5120-009 | It pinned the general boundary of FMT-PIPE-035, which no answer showed | Follows row 10 | open (test implementer) |
+| 12 | Merge of `main` | RH5309, new on `main`, reports a wrapped pattern behind a moved `else`, as RH5302 does for `&&`; RH5121 and the change doc name only RH5302 (`17-spec-author.md`) | Texts unchanged | They name RH5302 for their own `&&` example, which stays true | Answer 4A of batch 2 covers the output: only the `else` line moves | – |
 
 ## Follow-up candidates
 
@@ -100,4 +101,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Repair round 2: every worklist item is done (`13-` to `15-implementer.md`, code in `6506897a`). Next: cleaner (`16-cleaner.md`), spec checker on the repair (`17-spec-checker.md`), auditor on the repair since `ec696968` (`18-auditor.md`), validator (`19-validator.md`), publishing.
+Repair round 2 is done and cleaned (`16-cleaner.md`), and `main` is merged up to `011226db` (`67a06a28`). Next: spec checker on the repair and the merge (`18-spec-checker.md`), auditor on the repair since `ec696968` (`19-auditor.md`), validator (`20-validator.md`), publishing.
