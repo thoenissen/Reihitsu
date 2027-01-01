@@ -14,15 +14,17 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Where the boundary of the refusal runs | The fix is withheld when the trivia of any token of the using declaration, the trailing trivia of its `;` included, holds text the parser skips; it stays offered for skipped text in front of the declaration and between or behind the moved statements | It is the cause the failing cells share; separating the harmless cells would model the parser | SHARED-FIX-003 demands the failing cells; the harmless cells inside the boundary are a refusal for a rare input class | pending |
-| 2 | Skeptic | Whether the RH7004 spec records the refusal | Yes: one clarifying requirement, no change doc; the spec author runs for it | `sdd/policy.md`, *Code-fix coverage*, asks for the gap in the rule's spec | It writes down what decision 1 and SHARED-FIX-003 give | pending |
-| 3 | Skeptic | Whether the tests cover only the issue's one input | No: cells 1 to 10 of `01-skeptic.md` | The issue's "Done when" is narrower than the class | No output changes by it | pending |
+| 1 | Skeptic | Where the boundary of the refusal runs | The fix is withheld when the trivia of any token of the using declaration, the trailing trivia of its `;` included, holds text the parser skips; it stays offered for skipped text in front of the declaration and between or behind the moved statements | It is the cause the failing cells share; separating the harmless cells would model the parser | SHARED-FIX-003 demands the failing cells; the harmless cells inside the boundary are a refusal for a rare input class | 332784f |
+| 2 | Skeptic | Whether the RH7004 spec records the refusal | Yes: one clarifying requirement, no change doc; the spec author runs for it | `sdd/policy.md`, *Code-fix coverage*, asks for the gap in the rule's spec | It writes down what decision 1 and SHARED-FIX-003 give | 5f5c072 |
+| 3 | Skeptic | Whether the tests cover only the issue's one input | No: cells 1 to 10 of `01-skeptic.md` | The issue's "Done when" is narrower than the class | No output changes by it | 1c4f44a |
 | 4 | Spec author | Whether the skeptic runs again on RH7004-009 | No; the spec checker checks the text | It states the boundary the skeptic recommended and examined, and the spec author ran its examples | No output changes by it | 5f5c072 |
+| 5 | Implementer | Disputed test `FixAllCorrectsOnlyTheDeclarationBehindTheSkippedText` | The test's way of verifying changes, its source and expected text stay; a fresh test implementer does it, since the first one is large | The expected text is the Fix All example of RH7004-009; the helper applies single fixes to the first diagnostic in document order, which that requirement withholds | The asserted output is unchanged | pending |
 
 ## Follow-up candidates
 
 - `register` — a using declaration inside a lambda loses its RH7004 fix when `#pragma warning restore RH7004` stands in front of the lambda's `{` and the lambda holds `#pragma foo` with a skipped `,` (`03-test-implementer.md`). Damages no user code, no corpus hit: passes no condition of the follow-up filter.
+- `register` — the inline look for skipped text in the RH7004 code fix is one more place, over a whole node, for the cleanup entry `squad/deferred/skipped-text-look-copies.md` (`04-implementer.md`).
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a, 19 red). Next: implementer (`04-implementer.md`), then lane check, cleaner (`05`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Next: test implementer for decision 5 (`05-test-implementer.md`), cleaner (`06`), spec checker (`07`), auditor (`08`), validator (`09`).
