@@ -1,5 +1,8 @@
+using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -696,7 +699,35 @@ public class RH7004UsingDeclarationsShouldNotBeUsedSkippedTextTests : BatchCodeF
                                    }
                                    """;
 
-        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(source, fixedSource, endOfLine, 1);
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+        // The single fix and one Fix All in the document, the project, and the solution give the expected text
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     static test =>
+                            {
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+
+        var plainSource = RemoveMarkup(sourceWithEndOfLine);
+
+        Assert.IsNull(await TryApplyCodeFixAsync(plainSource), "No fix may be offered for the first declaration.");
+
+        var result = await TryApplyCodeFixAtAsync(plainSource,
+                                                  RH7004UsingDeclarationsShouldNotBeUsedAnalyzer.DiagnosticId,
+                                                  static root => root.DescendantNodes()
+                                                                     .OfType<LocalDeclarationStatementSyntax>()
+                                                                     .Last()
+                                                                     .UsingKeyword
+                                                                     .GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(fixedSourceWithEndOfLine), result);
+
+        await VerifyNoCodeFixIsOffered(fixedSourceWithEndOfLine);
     }
 
     /// <summary>
