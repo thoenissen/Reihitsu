@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | the new spec RH5310; FMT-BREAK-046 (its reason names the rule, and it names the line terminators it already covers; no change of the requirement) |
+| Affected requirements | the new spec RH5310; FMT-BREAK-046 (its reason names the rule, and it names the line terminators it already covers and the exception for an initializer in a tuple that FMT-BREAK-100 already makes; no change of the requirement) |
 
 ## What
 
