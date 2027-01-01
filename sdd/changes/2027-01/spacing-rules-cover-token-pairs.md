@@ -584,20 +584,42 @@ The fixes of the other rules named change their result in the same way: `{i++; }
 | RH6026 | Keywords must be preceded by exactly one space | Fix space in front of keyword |
 | RH6027 | Range operators must be spaced correctly | Fix range operator spacing |
 
-Both rules get a page of their own. The pages of RH6001, RH6006, RH6007, RH6009, and RH6016 describe what their rule now reports, with one more case in the examples of the last four.
+Both rules get a page of their own, which says:
+
+| Page | Section | Text |
+|---|---|---|
+| RH6026 | Description | The `switch` of a switch expression, the `with` of a `with` expression, and `when` must be separated from the code in front of them on the same line by exactly one space. |
+| RH6026 | How to fix it | Use a single space in front of the keyword. |
+| RH6027 | Description | No space may appear between the range operator `..` and its bounds. |
+| RH6027 | How to fix it | Remove the spaces around the range operator. |
+
+The pages of the existing rules describe what their rule now reports:
+
+| Page | Section | Before | After |
+|---|---|---|---|
+| RH6001 | Description | The rule covers `if`, `while`, `for`, `foreach`, `switch`, `catch`, `fixed`, `lock`, `using`, `return`, and `throw`. | The rule covers `if`, `while`, `for`, `foreach`, `switch`, `catch`, `fixed`, `lock`, `using`, `return`, `throw`, and `when`. |
+| RH6006 | Description | No space may appear immediately after an opening parenthesis. | The same, and: No space may appear in front of one either when the parenthesis belongs to what stands before it: the arguments of a call, an object creation, or an attribute, the parameters of a type, a member, a local function, or an anonymous method, and the parentheses of `typeof`, `default`, `sizeof`, `checked`, and `unchecked`. |
+| RH6006 | How to fix it | Remove the space immediately after the opening parenthesis. | Remove the space next to the opening parenthesis. |
+| RH6007 | Description | No space may appear immediately after an opening square bracket `[`. | The same, and: No space may appear in front of the bracket either when it belongs to what stands before it: an element access (`values[0]`), an array type or size (`int[]`), or the parameters of an indexer (`this[int index]`). |
+| RH6007 | How to fix it | Remove the space immediately after the opening square bracket. | Remove the space next to the opening square bracket. |
+| RH6009 | Description | An opening brace `{` must be separated by a space from whatever precedes it on the same line. | An opening brace `{` must be separated by a space from whatever precedes it and from whatever follows it on the same line. |
+| RH6009 | How to fix it | Insert a single space before the opening brace. | Insert a single space on the side of the opening brace where it is missing. |
+| RH6016 | Description | The rule covers the member access operator `.`, the `?` that opens a conditional access (`?.` and `?[`), and the pointer member access operator `->`. | The rule covers the member access operator `.`, the `?` that opens a conditional access (`?.` and `?[`), the pointer member access operator `->`, and the `::` behind an alias such as `global`. |
+
+The reasons on the pages of RH6001, RH6006, RH6007, and RH6009 cover the new cases as well, and the examples on the pages of RH6006, RH6007, RH6009, and RH6016 show one.
 
 ## Decisions
 
 ### The decided outputs
 
-The maintainer decided each output in two question batches, choosing the recommended option each time. The first batch:
+The maintainer decided each output in three question batches, choosing the recommended option each time. The first batch:
 
 - RH6006 and RH6007 report both sides of their bracket, declarations, types, and attributes included, instead of a new rule for the front side or a report on calls and element accesses only. `void N ()` is as wrong as `N ()`, and one rule for both sides also matches the comma and the member-access dot.
 - The space behind `typeof`, `default`, `sizeof`, `checked`, and `unchecked` is RH6006's, not RH6001's, which is about a missing space. The five keywords are a complete list.
 - `when` joins RH6001 in front of a `(` only; `when!b`, `case(3)`, `await(t)`, and `is(1)` are not reported.
 - The gap in front of `switch`, `with`, and `when` gets a rule of its own, which asks for exactly one space.
 - `::` joins RH6016.
-- A range's `..` gets a rule of its own; the `..` of a spread element and of a slice pattern is not reported.
+- A range's `..` gets a rule of its own, RH6027, with the title and message `Range operators must be spaced correctly`; the `..` of a spread element and of a slice pattern is not reported.
 - RH6009 reports every `{` except an interpolation's, not only those of an initializer and a property pattern.
 
 The second batch:
@@ -606,7 +628,12 @@ The second batch:
 - RH6027 reports only a side of a range that has a bound. A space on the other side belongs to the bracket or the comma there, whose own rule reports it.
 - RH6009 does not report a `{` directly followed by a `;`, and RH6003 stays as it is. No other token but the `}` raises the question.
 - The formatter writes the space behind every `{` except an interpolation's, also inside a one-line interpolation before C# 11, and RH6009 reports a brace without it. Otherwise running the formatter would create a diagnostic.
-- The title and message of RH6026 say "exactly one space", as RH6005's do; "a space" would tell the user of `i  switch` nothing.
+- The title and message of RH6026 are `Keywords must be preceded by exactly one space`. They say "exactly one space", as RH6005's do; "a space" would tell the user of `i  switch` nothing. Its code-fix title is `Fix space in front of keyword`.
+
+The third batch:
+
+- The code-fix title of RH6027 is `Fix range operator spacing`.
+- The pages of RH6001, RH6006, RH6007, RH6009, RH6016, RH6026, and RH6027 read as listed above, with their examples. They leave out rare cases, which the specs list: the page of RH6009 does not say that the braces of an interpolated string are not covered, and the page of RH6027 does not say so of the `..` of a spread element and of a slice pattern.
 
 ### Cases that follow these answers
 
