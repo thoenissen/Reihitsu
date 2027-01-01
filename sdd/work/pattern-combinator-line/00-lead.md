@@ -102,3 +102,5 @@ With that answer, the maintainer said to do everything further in this run as re
   2. Test implementer: a test row for decision 19; finding 5, the cost test (`28-test-implementer.md`).
      Done: commit e141757.
   3. Running at the same time: the spec checker (`30-spec-checker.md`) and the auditor (`31-auditor.md`, the delta since cc0b07e); then the validator (`32-validator.md`).
+- Auditor: pass on the delta, audited SHA b80623c (`31-auditor.md`, commits 9297872, fc104a9); all six findings closed. Spec checker: one sentence of the change doc (`30-spec-checker.md`, commit 353fa4d), which the auditor names as a hint too.
+- Next: the spec author corrects that sentence (`33-spec-author.md`), proven with `scripts/verify-text-only.sh --base b80623c --head worktree`, so no second audit; then the validator (`32-validator.md`), the run's note, and publishing. No candidate is marked `issue`, so the issue manager does not run.
