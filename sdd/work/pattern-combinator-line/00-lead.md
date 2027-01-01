@@ -50,8 +50,9 @@ With that answer, the maintainer said to do everything further in this run as re
 | 12 | spec checker | Repair round 2 changes only spec and change-doc text: which roles run again? | Spec author, then the spec checker and the auditor at the same time; no cleaner | No C# or build file changes, and neither role changes the tree | Order of work only | - |
 | 13 | auditor | Finding 1 and its architecture finding: the fix of a chain behind a one-line tested expression that the formatter spreads over several lines does not converge | Refuse the whole class by its cause: the `is` would not keep its column when the formatter lays out the `is` expression. RH5309-008 states that cause, which covers decision 3 as one member; the guard is a cheap check on it or reads a computed result, never the auditor's list of members. No new formatter fact. Name the class under the PR's `Review notes` | The refusal of decision 3 covered only the members found then; the shape is rare | Withholding for a rare input class | pending |
 | 14 | auditor | Finding 2: the check is quadratic in the number of wrapped chains in one condition | Repair, with a cost test that varies the number of sibling chains | PR-introduced, FC-046 | Running time only | pending |
-| 15 | auditor | Finding 3: the fix for a first pattern that opens its multi-line `{` or `(` on the line of the `is` is not recorded or pinned | Keep the output for both, record it in RH5309-006 and the change doc, and pin it with tests; list both in the PR with input and output | FMT-INDENT-026, FMT-PIPE-017 and FMT-PIPE-018, and RH5309-006 give exactly this output; the auditor's first recommendation | Unchanged requirements decide the output | pending |
+| 15 | auditor | Finding 3: the fix for a first pattern that opens its multi-line `{` or `(` on the line of the `is` is not recorded or pinned | Keep the output for both, record it in RH5309-006 and the change doc, and pin it with tests; list both in the PR with input and output | FMT-INDENT-026, FMT-PIPE-017 and FMT-PIPE-018, and RH5309-006 give exactly this output; the auditor's first recommendation | Unchanged requirements decide the output | a969454 |
 | 16 | auditor | Hint: the joined-construct fact for a lambda's block inside a tuple that is itself the formatting target | No change, no follow-up | No output depends on it, in any caller | No effect | - |
+| 17 | spec author | RH5309-008 also withholds the fix in a tuple and a `for` header, where it would converge behind a one-line `switch` expression | Keep it: one condition without an exception | The shape is rare, and an exception would add a case to the guard | Withholding for a rare input class | a969454 |
 
 ## Follow-up candidates
 
@@ -85,7 +86,7 @@ With that answer, the maintainer said to do everything further in this run as re
   Done: commit 4c17674; the Release build is green there.
 - Spec checker: consistent (`19-spec-checker.md`, commit 164b46d). Auditor: 1 high, 2 medium (`20-auditor.md`, audited SHA e04d4f0).
 - Repair round 3 of 3, worklist; a block after it is resolved by narrowing:
-  1. Spec author: decisions 13 and 15 in RH5309-008, RH5309-006, and the change doc (`21-spec-author.md`).
+  1. Spec author: decisions 13 and 15 in RH5309-008, RH5309-006, and the change doc (`21-spec-author.md`). Done: commit a969454.
   2. Test implementer: tests for decisions 13 (both sides of the boundary, every member the auditor names), 14, and 15 (`22-test-implementer.md`).
   3. Implementer: decisions 13 and 14 (`23-implementer.md`).
   4. Cleaner (`24`), then the spec checker (`25`) and the auditor (`26`, the repair only) at the same time.
