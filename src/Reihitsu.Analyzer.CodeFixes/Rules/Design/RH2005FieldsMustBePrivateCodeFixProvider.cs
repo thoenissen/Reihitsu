@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Composition;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -25,6 +26,24 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Design;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH2005FieldsMustBePrivateCodeFixProvider))]
 public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderBase
 {
+    #region Constants
+
+    /// <summary>
+    /// Text of the <see langword="required"/> modifier
+    /// </summary>
+    private const string RequiredText = "required";
+
+    #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// Finds the whole word <c>required</c>
+    /// </summary>
+    private static readonly Regex _requiredWord = new($@"\b{RequiredText}\b", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -49,6 +68,30 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
         var updatedRoot = root.ReplaceNode(fieldDeclaration, updatedFieldDeclaration);
 
         return document.WithSyntaxRoot(updatedRoot);
+    }
+
+    /// <summary>
+    /// Checks whether another build of the file could make a field of it <see langword="required"/> (RH2005-006): the
+    /// file holds a conditional directive, and the word <c>required</c> in the code such a directive excludes, comments
+    /// and literals included, or as a modifier or a name in active code
+    /// </summary>
+    /// <param name="root">Root of the file</param>
+    /// <returns><see langword="true"/> if another build could make a field of the file <see langword="required"/></returns>
+    private static bool CanAnotherBuildRequireField(SyntaxNode root)
+    {
+        var directiveTrivia = root.DescendantTrivia(static node => node.ContainsDirectives);
+
+        if (directiveTrivia.Any(SyntaxTriviaUtilities.IsConditionalDirective) == false)
+        {
+            return false;
+        }
+
+        // The text of an interpolated string is a token of its own and is neither a modifier nor a name
+        return directiveTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                                                    && _requiredWord.IsMatch(trivia.ToString()))
+               || root.DescendantTokens()
+                      .Any(static token => token.Text == RequiredText
+                                           && token.IsKind(SyntaxKind.InterpolatedStringTextToken) == false);
     }
 
     /// <summary>
@@ -156,7 +199,9 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
 
-        if (root != null)
+        // A private field cannot be required in any build (RH2005-006)
+        if (root != null
+            && CanAnotherBuildRequireField(root) == false)
         {
             foreach (var diagnostic in context.Diagnostics)
             {
@@ -168,6 +213,7 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
 
                 // A comment or directive next to an accessibility modifier behind another modifier withholds the fix (RH2005-005)
                 if (fieldDeclaration != null
+                    && fieldDeclaration.Modifiers.Any(SyntaxKind.RequiredKeyword) == false
                     && DeclarationModifierUtilities.HasCommentOrDirectiveNextToLaterAccessibilityModifier(fieldDeclaration.Modifiers) == false
                     && await IsReferencedOutsideContainingTypeAsync(context.Document,
                                                                     fieldDeclaration,
