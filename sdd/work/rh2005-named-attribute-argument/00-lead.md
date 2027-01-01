@@ -30,11 +30,17 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Is a change doc required, since RH2005-004 changes its text? | No; bug-fix lane with a clarification | SHARED-FIX-003, unchanged, forbids the result; RH2005-004 states a reason that is false for this case | An unchanged requirement demands the withheld fix | - |
 | 2 | Order | Does the skeptic run before the spec author? | Yes | In a bug fix the skeptic checks the premise, and the clarification then starts from the class it enumerates | Order of roles only | - |
+| 3 | Skeptic | Which excluded code inside the type's body withholds the fix (internal choice 1)? | Option A: a field's name whose next token is `=`, or which ends its piece of excluded text | It follows the cause and closes every failing cell of group 2; the excluded assignment it also refuses is rare (no corpus hit) | SHARED-FIX-003 demands the withheld fix; refusing the rare class next to it is `sdd/policy.md`, *Code-fix coverage* | - |
+| 4 | Skeptic | Is an active named argument that names the field only in another build part of the run (internal choice 2)? | Yes: in a file with a conditional directive, an active named attribute argument inside the body counts by its name; without one, by what it binds to | Same position, same CS0617, a cheap check | As row 3 | - |
+| 5 | Skeptic | Where does the requirement live (internal choice 3)? | A requirement of its own, RH2005-007, stated by its cause; RH2005-004 points to it | RH2005-004 is about references outside the type | Spec structure only | - |
 
 ## Follow-up candidates
 
-None.
+| # | Candidate | Handover | Decided |
+|---|---|---|---|
+| 1 | RH2005: active code outside the type names the field only in another build; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 1 | issue (damages user code: the result does not compile) |
+| 2 | RH2005: excluded code that starts inside the type's body and closes it, then reads the field; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 2 | issue (damages user code: the result does not compile) |
 
 ## State
 
-Next: skeptic.
+Done: skeptic (proceed). Next: spec author (RH2005-007 and RH2005-004), then the output-question check, then the test implementer.
