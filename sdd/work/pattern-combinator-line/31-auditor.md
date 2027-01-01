@@ -42,12 +42,12 @@ _N/A — the delta adds or changes no predicate, guard, or exemption. The text o
 ## Assertion adequacy
 | Test | Invariant | Falsifying observation | Helper | Verdict |
 |---|---|---|---|---|
-| `…AnalysisCostTests.ChainsNextToMultiLinePatternsInOneConditionInATuple…` | the search for the tuple is linear in the number of chains | ratio over 20 | `AssertNodeAnalysisGrowsLinearlyAsync`. Head: 4.1 to 5.2 (lower of the two ratios). Analyzer A, which keeps the answer of the chain only: fails, 34.2. Analyzer B, which also looks only the chain up: fails, 34.8 | ok |
-| `…AnalysisCostTests.ChainsNestedInParenthesesInATuple…` | the same for the depth | ratio over 20 | the same. Head: 5.1 to 6.9. A passes, because each chain stops at the one around it and the input stays linear; B fails, 47.6 | ok |
+| `…AnalysisCostTests.ChainsNextToMultiLinePatternsInOneConditionInATuple…` | the search for the tuple is linear in the number of chains | ratio over 20 | `AssertNodeAnalysisGrowsLinearlyAsync`. Head: passes. Analyzer A, which keeps the answer of the chain only: fails, 34.2. Analyzer B, which also looks only the chain up: fails | ok |
+| `…AnalysisCostTests.ChainsNestedInParenthesesInATuple…` | the same for the depth | ratio over 20 | the same. Head: passes. A passes, because each chain stops at the one around it and the input stays linear; B fails | ok |
 | `…WithheldFixTests.SpecExampleQueryInAnInterpolatedString…` | the diagnostic is reported and gets no action | an action | `VerifyNoCodeFixIsOffered`, LF and CRLF; the source is that of the spec example | ok |
 | `…CodeFixTests.FixPlacesAClosingDelimiter…`, 2 rows | exact output in one application | other text, a second iteration | `VerifyFixOfAStatement`, LF and CRLF | ok |
 
-Which of the two failing ratios belongs to which test under B follows from the order of the tests in the output; both fail.
+Ratios, the lower of processor time and wall clock: on the head 2.8 to 6.9 over both tests and both line endings, one run; under B 34.8 and 47.6, one per test, not attributed to a test because the output was sorted.
 
 Visible output: the two new expected texts follow from RH5309-006 and FMT-PIPE-017, and the withheld fix from decision 19, which the change doc records. No expected value is undecided.
 
@@ -59,7 +59,7 @@ Visible output: the two new expected texts follow from RH5309-006 and FMT-PIPE-0
 - FC-017, FC-046: see *Assertion adequacy*. The other six cost tests of the rule have a line break next to a combinator, stand on one line, or have no multi-line pattern next to a combinator, so the analyzer does not ask its table for them, and replaying the calls on one tree is right there.
 - FC-028: the divergence of the detached layout is what RH5309-008 now states.
 - FC-031: the summaries of the cost test class, the new constant, and the new helper describe the new code; no `TODO`, commented-out code, or tracker number.
-- FC-033 to FC-035: the query row is the spec example byte for byte; the expected texts of the other rows come from the layout requirements and agree with the formatter's placement of the same patterns in a `case` label.
+- FC-033 to FC-035: the source of the query test equals the spec example; the expected texts of the other rows follow from the layout requirements, and the fixtures with an `int[]` and a tuple give the same layout.
 - FC-037: not claimed; the delta changes tests.
 
 ## Architecture findings
