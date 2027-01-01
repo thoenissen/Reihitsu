@@ -75,6 +75,7 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 | 17 | Spec author, `24` | Who owns `ArrayInitializerUtilities` after its move to `Reihitsu.Core`? | RH5310's spec alone; decision 10 stands, its reason "only RH5310 uses it" no longer holds | A type has at most one owning spec, and the behavior it implements decides | Spec metadata only | - |
 | 18 | Spec checker, `26` | Repair the two text findings on FMT-BREAK-046 and the change doc's header row without a further repair round? | Yes, by the spec author after the passing audit, proven text-only against ca5bbfa; no second audit (`lead.md`, section 7) | Documentation alone; the audit of ca5bbfa passed | The formatter's output stays, only the sentence is narrowed to it | spec author's repair |
 | 19 | Lead, before the validator | `ArrayIsLaidOutFromItsOwnColumnInEveryStatement` has 11 data rows, RH2010 allows 10, and the default run does not show it | Repair round 3: the test implementer brings it within the limit; then cleaner and the audit of that delta | The self-hosting scan in CI reports it | Test structure only, every row stays | test implementer's repair |
+| 20 | Repair round 3 | Run a cleaner after the data-row repair, and wait with the validator for the audit of the delta? | No cleaner; validator and auditor run at the same time, the auditor in its own worktree | The test implementer formatted the one file and built Release without warnings; the delta is one test property and two sentences. An audit finding re-runs the validator | No output changes | - |
 
 ## Follow-up candidates
 
@@ -96,5 +97,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `27` and `29` (follow-up filed as #2578); the audit of ca5bbfa73e33db8ac9a0e2f8f4f01a3c6d0e2575 passed without findings. Running in parallel: the two text repairs of `26` (`28-spec-author.md`) and repair round 3, the data rows (`30-test-implementer.md`). Then cleaner (`31`), audit of the delta (`32`), validator (`33`, plus the self-hosting rows of RH2010) on the final tree, run note, register entries, trigger commit, PR text, ready for review, CI.
+Done: `01` to `30`, except a cleaner pass (decision 20). Running in parallel on the final tree: the audit of the delta since ca5bbfa (`32-auditor.md`) and the validator (`33-validator.md`). Then the run note, the register entries (drafts in /tmp/deferred; three new ones and a sighting in `fix-all-uncached-construct-guard-cost.md`), deletion of this folder, trigger commit, PR text, ready for review, CI.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts. The RH2010 limit is in no role file, and no role saw the 11 rows.
