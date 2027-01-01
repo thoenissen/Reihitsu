@@ -104,4 +104,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Batch 6 is carried out (`19-spec-author.md`, `20-test-implementer.md`). Next: auditor on the repair since `ec696968` (`21-auditor.md`), validator (`22-validator.md`), publishing.
+Audited SHA: `ece80523`; verdict pass, text cleanup (`21-auditor.md`). Two text findings run now: #5 (spec author, `22-spec-author.md`) and #6 (cleaner, `23-cleaner.md`). Then the proof `scripts/verify-text-only.sh --base ece80523 --head worktree`, the validator (`24-validator.md`), publishing.
