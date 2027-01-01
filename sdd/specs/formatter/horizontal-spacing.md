@@ -3447,7 +3447,7 @@ The conditions, each with both sides:
 - **An array rank specifier, not the brackets of an implicitly typed creation.** The `[` of `stackalloc [] { 1, 2 }` and of `new[] { 1 }` opens no rank specifier of an element type: `stackalloc` keeps its one space (FMT-SPACE-024), and `new[]` is tight by FMT-SPACE-012.
 - **In front of the bracket.** The space between an operator declaration's `operator` keyword and its symbol is FMT-SPACE-012's (`operator +`), and the whitespace behind the opening bracket is FMT-SPACE-004's.
 - **Written on one line or joined.** Where the line-break phase joins a line break in the gap, it writes no space there (FMT-BREAK-031), and this rule gives the gap the author wrote on one line the same output. A line break that phase does not join, such as the one in front of the size of a fixed-size buffer, stays (FMT-SPACE-001).
-- **A comment in the gap.** Where the formatter does not refuse a comment in the gap, FMT-SPACE-013 applies: `[Obsolete /* c */ ("x")]` becomes `[Obsolete /* c */("x")]`.
+- **A comment in the gap.** Where the formatter does not refuse a comment in the gap, FMT-SPACE-013 applies: in a cast, `delegate* unmanaged /* c */ [Cdecl]<int, void>` becomes `delegate* unmanaged /* c */[Cdecl]<int, void>`. In front of an attribute's argument list, it refuses one (FMT-UNSUP-014).
 
 This requirement specifies the outcome only for the lists it names.
 
@@ -3645,27 +3645,31 @@ class C
 }
 ```
 
-Example — a comment in front of an attribute's argument list:
+Example — a comment in front of a calling-convention list in a cast:
 
 ```csharp
-using System;
-
-class C
+unsafe class D
 {
-    [Obsolete /* c */ ("x")]
-    void M()
+    void P(void* p)
+    {
+        M((delegate* unmanaged /* c */ [Cdecl]<int, void>)p);
+    }
+
+    void M(void* x)
     {
     }
 }
 ```
 
 ```csharp
-using System;
-
-class C
+unsafe class D
 {
-    [Obsolete /* c */("x")]
-    void M()
+    void P(void* p)
+    {
+        M((delegate* unmanaged /* c */[Cdecl]<int, void>)p);
+    }
+
+    void M(void* x)
     {
     }
 }

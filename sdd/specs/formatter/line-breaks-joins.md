@@ -527,15 +527,13 @@ is returned unchanged and reported as unsupported.
 
 ### FMT-BREAK-107 — An attribute's argument list starts on the line of the attribute's name
 
-When a line break separates the opening parenthesis of an attribute argument list from the attribute's name, the parenthesis MUST be joined onto the name's line, whatever owns the attribute and also when the list holds no arguments. Blank lines in the gap go with the join (FMT-BREAK-030).
-
-A comment, a preprocessor directive, or disabled text in that gap keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line.
+When a line break separates the opening parenthesis of an attribute argument list from the attribute's name, the parenthesis MUST be joined onto the name's line, whatever owns the attribute and also when the list holds no arguments. This requirement is the one owner of that gap; FMT-BREAK-015 leaves it to it. Blank lines in the gap go with the join (FMT-BREAK-030).
 
 This requirement specifies the line break only; the spaces of a gap on one line are FMT-SPACE's.
 
-Why: The arguments of an attribute belong to its name as those of a call do (FMT-BREAK-039). Unlike a comment in front of any other argument list (FMT-UNSUP-014), one in this gap is not refused: the gap is no gap of an attached part, and the list is left where the author put it. RH5124 reports an opening parenthesis that starts a line in both cases.
+Why: The arguments of an attribute belong to its name as those of a call do (FMT-BREAK-039). RH5124 reports an opening parenthesis that starts a line. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
 
-Example — the last two attributes of `C` keep the line break, because a comment or a directive stands in front of the parenthesis:
+Example:
 
 ```csharp
 using System;
@@ -545,11 +543,6 @@ using System;
 [A
 
     ()]
-[A // c
-    (1)]
-[A
-#pragma warning disable CS0168
-    (2)]
 class C
 {
     void M([A
@@ -572,11 +565,6 @@ using System;
 
 [A(1)]
 [A()]
-[A // c
- (1)]
-[A
-#pragma warning disable CS0168
- (2)]
 class C
 {
     void M([A(1)] int a, int b)
@@ -592,6 +580,23 @@ class A : Attribute
     }
 }
 ```
+
+Example — a comment, a directive, or disabled text in the gap refuses the input as a whole (FMT-UNSUP-014):
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete // old
+        ("old")]
+    void M()
+    {
+    }
+}
+```
+
+is returned unchanged and reported as unsupported.
 
 ### FMT-BREAK-040 — An element access or a null-forgiving operator starts on the line of the code in front of it
 

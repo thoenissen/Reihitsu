@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-CLEAN-005, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-012, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-031, FMT-USING-005, FMT-USING-007, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
+| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-BREAK-107, FMT-CLEAN-005, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-012, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-031, FMT-USING-005, FMT-USING-007, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -921,7 +921,7 @@ class C
 
 ### FMT-UNSUP-014 — Comments and directives in front of an argument list, an element access, or a null-forgiving operator are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands in one of the gaps of an argument list, an element access, a conditional element access, or a null-forgiving operator of the kinds whose gap FMT-BREAK-039 or FMT-BREAK-040 joins:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands in one of the gaps of an argument list, an attribute's included, an element access, a conditional element access, or a null-forgiving operator of the kinds whose gap FMT-BREAK-039, FMT-BREAK-107, or FMT-BREAK-040 joins:
 
 - the gap in front of the part's first token: in the trailing trivia of the token in front of it, or in the leading trivia of that first token;
 - the gap between the `?` and the `[` of a conditional element access: in the trailing trivia of the `?`, or in the leading trivia of the `[`.
@@ -929,14 +929,15 @@ An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` �
 The part's first token is decided by the syntax tree alone:
 
 - the `(` of an `ArgumentListSyntax` whose parent is an invocation, an object creation, an implicit object creation, a constructor initializer, a primary-constructor base type, or the `with(…)` element of a collection expression — the argument lists FMT-BREAK-039 names: `Foo /* c */ (1)`, `new List<int> // c⏎(4)`, `: base /* c */ (1)`;
+- the `(` of an `AttributeArgumentListSyntax`, whatever owns the attribute — the argument list FMT-BREAK-107 names: `[Obsolete // c⏎("x")]`, `[Obsolete /* c */ ("x")]`;
 - the `[` of the bracketed argument list of an `ElementAccessExpressionSyntax`: `arr // c⏎[0]`, `this /* c */ [0]`;
 - the `?` of a `ConditionalAccessExpressionSyntax` whose next token is the `[` of an `ElementBindingExpressionSyntax`'s bracketed argument list: `n // c⏎?[0]`, also behind a null-forgiving operator (`x! /* c */ ?[0]`);
 - the `!` of a null-forgiving operator (`SuppressNullableWarningExpression`) that is not followed by `.` or by the `?.` of a conditional member access: `Get() /* c */ !`, `s // c⏎! + ""`, `x /* c */ !?[0]`.
 
 The conditions, each with both sides:
 
-- **The parts FMT-BREAK-039 and FMT-BREAK-040 join.** Every other `(`, `[`, `?`, and `!` is not this shape: the `(` of a parameter list (`void M /* c */ (int x)`), which FMT-UNSUP-017 refuses with its own reason, of an attribute's argument list (`[Obsolete /* c */ ("x")]`), of a parenthesized expression, a cast, or a tuple; the `[` of an implicit element access (`["a"] = 1`), an array rank specifier, `new[]`, `stackalloc []` (in front of which FMT-UNSUP-017 refuses one), a collection expression, a list pattern, an attribute list, or an indexer's parameter list; the `?` of a conditional member access (`n /* c */ ?.Length`) and of a conditional expression; and a `!` followed by `.` or `?.`, which is the first token of a link operator (SHARED-CHAIN-001) whose gap the chain layout decides (`s // c⏎!.Length`). The `!` of a logical negation is a prefix operator, not a null-forgiving operator.
-- **In front of the part, and between `?` and `[`.** Only the gap between the part's first token and the token in front of it counts, and, for a conditional element access, the gap between its `?` and its `[` (`n? /* c */ [0]`, `n? // c⏎[0]`, also behind a null-forgiving operator: `x!? /* c */ [0]`). These are all the gaps between the tokens a part starts with: an argument list, an element access, and a null-forgiving operator start with one token, a conditional element access with its `?` and `[`. A comment, a directive, or disabled text in front of the token in front of the part — above the statement, or on the line above it — does not refuse the input, and neither does one inside the part's brackets or parentheses (`Foo(/* c */ 1)`, `arr[/* c */ 0]`, `n?[/* c */ 0]`) or behind the part (`arr[0] /* c */`).
+- **The parts FMT-BREAK-039, FMT-BREAK-107, and FMT-BREAK-040 join.** Every other `(`, `[`, `?`, and `!` is not this shape: the `(` of a parameter list (`void M /* c */ (int x)`), which FMT-UNSUP-017 refuses with its own reason, of a parenthesized expression, a cast, or a tuple; the `[` of an implicit element access (`["a"] = 1`), an array rank specifier, `new[]`, `stackalloc []` (in front of which FMT-UNSUP-017 refuses one), a collection expression, a list pattern, an attribute list, or an indexer's parameter list; the `?` of a conditional member access (`n /* c */ ?.Length`) and of a conditional expression; and a `!` followed by `.` or `?.`, which is the first token of a link operator (SHARED-CHAIN-001) whose gap the chain layout decides (`s // c⏎!.Length`). The `!` of a logical negation is a prefix operator, not a null-forgiving operator.
+- **In front of the part, and between `?` and `[`.** Only the gap between the part's first token and the token in front of it counts, and, for a conditional element access, the gap between its `?` and its `[` (`n? /* c */ [0]`, `n? // c⏎[0]`, also behind a null-forgiving operator: `x!? /* c */ [0]`). These are all the gaps between the tokens a part starts with: an argument list, an element access, and a null-forgiving operator start with one token, a conditional element access with its `?` and `[`. A comment, a directive, or disabled text in front of the token in front of the part — above the statement, or on the line above it — does not refuse the input, and neither does one inside the part's brackets or parentheses (`Foo(/* c */ 1)`, `[Obsolete(/* c */ "x")]`, `arr[/* c */ 0]`, `n?[/* c */ 0]`) or behind the part (`arr[0] /* c */`).
 - **On any line.** Whether the gap holds a line break does not matter: `Foo /* c */ (1)` on one line is refused like `Foo // c⏎(1)` and like a comment on a line of its own between `Foo` and `(1)`, and so is `[with /* size */ (4)]` (FMT-SPACE-028) and `n? /* c */ [0]`.
 - **Every part.** Each part is checked with its own gap, whatever expression stands in front of it — in a chain with links or in an expression without any, inside a list element, an interpolation hole, a lambda, or any other construct. A token in disabled text is no token of the input: a part inside disabled text is not checked.
 
@@ -944,12 +945,12 @@ The gap lies between two tokens, so a node-level input holds the shape only when
 
 Where FMT-UNSUP-004 or FMT-UNSUP-010 refuses the same comment, directive, or disabled text, both shapes start at it, and FMT-UNSUP-001's first shape in the text does not decide; the reason and the location are then FMT-UNSUP-004's or FMT-UNSUP-010's:
 
-- **FMT-UNSUP-004** excepts the inside of an initializer value, and the gap in front of a part inside a value is always inside it, so the two meet only outside a value, such as in an attribute argument of a declaration: `[Obsolete(nameof /* c */ (C))] private int _e;` gives FMT-UNSUP-004's reason, while `int c = Foo /* c */ (1);` gives this requirement's.
+- **FMT-UNSUP-004** excepts the inside of an initializer value, and the gap in front of a part inside a value is always inside it, so the two meet only outside a value, such as in an attribute of a declaration, in front of its argument list or inside it: `[Obsolete /* c */ ("x")] private int _e;` and `[Obsolete(nameof /* c */ (C))] private int _e;` give FMT-UNSUP-004's reason, while `int c = Foo /* c */ (1);` gives this requirement's.
 - **FMT-UNSUP-010** excepts no initializer value: a directive or disabled text in front of a part anywhere in a field declaration with several declarators, also inside a value, gives FMT-UNSUP-010's reason. In a field with one declarator, the same directive gives this requirement's.
 
 The reason the formatter gives for this shape is `a comment or directive in front of an argument list, an element access, or a null-forgiving operator`, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: The line-break phase joins an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line of the token in front of it (FMT-BREAK-039, FMT-BREAK-040). A comment, a directive, or disabled text in that gap kept the part off that line, so the phase refused the join (FMT-BREAK-001), and the part started a line that no requirement places: outside a chain with links it took the column of the enclosing statement, in a chain with links the indentation phase gave it a column of its own, and the branches of a conditional group around it could get different columns. A comment between an expression and its argument list or index is rare, and a comment that explains the part belongs behind the line or above the statement, where the phases carry it as they do for every statement. A conditional group that chooses between two argument lists is rare as well; the same choice written around the whole statement is formatted. Directives and disabled text are part of the shape because the join refusal and the column of a part kept below test them alike: with comments alone, both would have to stay. The shape is the same on one line, as for the operators of FMT-UNSUP-008 and FMT-UNSUP-011: the boundary is a place in the syntax tree, not a question of line breaks. The gap between a conditional element access's `?` and `[` is in the shape as well: FMT-BREAK-040 removes a line break there, and a comment there kept the `[` on a line of its own that the chain layout aligned under the `?`; with the gap in the shape, no gap between the tokens a part starts with ever keeps a line break, and neither the join nor the indentation phase has to handle one. The inside of a part's brackets or parentheses is not in the shape: a comment there is handled as before. No phase writes a comment, a directive, or disabled text into either gap (FMT-UNSUP-005): the joins of FMT-BREAK-039 and FMT-BREAK-040 carry only whitespace into it, and no transform creates such a part or moves trivia in front of one or between its `?` and `[`. A comment in an attribute argument of a declaration and a directive in a field declaration with several declarators were refused under FMT-UNSUP-004 and FMT-UNSUP-010 before this requirement existed, and keep the reason they gave.
+Why: The line-break phase joins an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line of the token in front of it (FMT-BREAK-039, FMT-BREAK-040). A comment, a directive, or disabled text in that gap kept the part off that line, so the phase refused the join (FMT-BREAK-001), and the part started a line that no requirement places: outside a chain with links it took the column of the enclosing statement, in a chain with links the indentation phase gave it a column of its own, and the branches of a conditional group around it could get different columns. A comment between an expression and its argument list or index is rare, and a comment that explains the part belongs behind the line or above the statement, where the phases carry it as they do for every statement. A conditional group that chooses between two argument lists is rare as well; the same choice written around the whole statement is formatted. Directives and disabled text are part of the shape because the join refusal and the column of a part kept below test them alike: with comments alone, both would have to stay. The shape is the same on one line, as for the operators of FMT-UNSUP-008 and FMT-UNSUP-011: the boundary is a place in the syntax tree, not a question of line breaks. The gap between a conditional element access's `?` and `[` is in the shape as well: FMT-BREAK-040 removes a line break there, and a comment there kept the `[` on a line of its own that the chain layout aligned under the `?`; with the gap in the shape, no gap between the tokens a part starts with ever keeps a line break, and neither the join nor the indentation phase has to handle one. The argument list of an attribute is in the shape for the same reasons: FMT-BREAK-107 joins it onto the line of the attribute's name as FMT-BREAK-039 joins that of a call, and a comment there is as rare. The maintainer declared it, so that a call and an attribute behave alike. The inside of a part's brackets or parentheses is not in the shape: a comment there is handled as before. No phase writes a comment, a directive, or disabled text into either gap (FMT-UNSUP-005): the joins of FMT-BREAK-039 and FMT-BREAK-040 carry only whitespace into it, and no transform creates such a part or moves trivia in front of one or between its `?` and `[`. A comment in an attribute of a field declaration and a directive in a field declaration with several declarators were refused under FMT-UNSUP-004 and FMT-UNSUP-010 before this requirement existed, and keep the reason they gave.
 
 Example — each part is refused, and the input that holds it is returned unchanged:
 
@@ -1006,6 +1007,26 @@ class C
 
 The location is the span of `#if DEBUG`, which starts in line 6, column 1.
 
+Example — a comment in front of the argument list of an attribute, on a later line and on one line:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete // old
+        ("old")]
+    int Foo() => 1;
+
+    [Obsolete /* old */ ("old")]
+    void Bar()
+    {
+    }
+}
+```
+
+The input is returned unchanged. The location is the span of `// old`, which starts in line 5, column 15.
+
 Example — the other side: none of these comments refuses the input under this requirement, and the input is formatted:
 
 ```csharp
@@ -1015,7 +1036,7 @@ using System;
 
 class C
 {
-    [Obsolete /* c1 */ ("x")]
+    [Obsolete(/* c1 */ "x")]
     int M(int[] arr, int[]? n, string? s)
     {
         // c2
