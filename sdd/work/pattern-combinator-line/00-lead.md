@@ -65,7 +65,7 @@ With that answer, the maintainer said to do everything further in this run as re
 - Cleaner done: `09-cleaner.md`, commit 4064dff. `origin/main` d50842a merged; the Release build is green on the merge.
 - Spec checker: 2 findings (`10-spec-checker.md`, commit e82dd1e). Repair round 1 of 3, worklist:
   1. Spec author: record decision 7 in the change doc's `Decisions`, and cover the case in RH5309-004; refer to SHARED-COMMENT-012 where decision 10 needs it (`11-spec-author.md`).
-     Done: commit e710e98. Amended for batch 3 (A) in RH5309-001, RH5309-003, and the change doc: `12-spec-author.md`.
+     Done: commit e710e98. Amended for batch 3 (A) in RH5309-001, RH5309-003, and the change doc: `12-spec-author.md`, commit b8a9ed8.
   2. Test implementer: tests for decision 10 and batch 3, on each side of the boundary, and the two rows that batch 3 changes (`13-test-implementer.md`).
   3. Implementer: decision 10 and batch 3 (`14-implementer.md`).
   4. Cleaner (`15`), spec checker (`16`), auditor (`17`; its first audit, so the whole diff).
