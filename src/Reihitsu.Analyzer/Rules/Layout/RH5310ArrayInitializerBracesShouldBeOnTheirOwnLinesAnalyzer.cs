@@ -69,8 +69,7 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer : Diagn
 
     /// <summary>
     /// Reports the misplaced braces of an array initializer and of its rows. An initializer on one line holds only rows on one
-    /// line, so nothing in it is reported (RH5310-003). A missing brace is not reported, and the written one is judged as if
-    /// both were there (RH5310-007)
+    /// line, so nothing in it is reported (RH5310-003)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="initializer">Array initializer</param>
@@ -82,14 +81,12 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer : Diagn
             return;
         }
 
-        if (initializer.OpenBraceToken.IsMissing == false
-            && IsOpenBraceMisplaced(initializer))
+        if (IsOpenBraceMisplaced(initializer))
         {
             context.ReportDiagnostic(CreateDiagnostic(initializer.OpenBraceToken.GetLocation()));
         }
 
-        if (initializer.CloseBraceToken.IsMissing == false
-            && IsCloseBraceMisplaced(initializer, nextElement))
+        if (IsCloseBraceMisplaced(initializer, nextElement))
         {
             context.ReportDiagnostic(CreateDiagnostic(initializer.CloseBraceToken.GetLocation()));
         }
@@ -111,15 +108,30 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer : Diagn
 
     /// <summary>
     /// Analyzing all <see cref="SyntaxKind.ArrayInitializerExpression"/> occurrences. A row is analyzed with the initializer
-    /// around it, which knows the element behind the row without searching for it
+    /// around it, which knows the element behind the row without searching for it. Nothing is reported in a file with a syntax
+    /// error (SHARED-JOIN-002)
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnArrayInitializer(SyntaxNodeAnalysisContext context)
+    /// <param name="errorVerdicts">Syntax error verdict per tree</param>
+    private void OnArrayInitializer(SyntaxNodeAnalysisContext context, SyntaxTreeErrorVerdictCache errorVerdicts)
     {
-        if (ArrayInitializerUtilities.IsRow(context.Node) == false)
+        if (ArrayInitializerUtilities.IsRow(context.Node) == false
+            && errorVerdicts.ContainsError(context.Node.SyntaxTree, context.CancellationToken) == false)
         {
             ReportMisplacedBraces(context, (InitializerExpressionSyntax)context.Node, null);
         }
+    }
+
+    /// <summary>
+    /// Starts the analysis of a compilation
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnCompilationStart(CompilationStartAnalysisContext context)
+    {
+        var errorVerdicts = new SyntaxTreeErrorVerdictCache();
+
+        context.RegisterSyntaxNodeAction(nodeContext => OnArrayInitializer(nodeContext, errorVerdicts),
+                                         SyntaxKind.ArrayInitializerExpression);
     }
 
     #endregion // Methods
@@ -131,7 +143,7 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer : Diagn
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnArrayInitializer, SyntaxKind.ArrayInitializerExpression);
+        context.RegisterCompilationStartAction(OnCompilationStart);
     }
 
     #endregion // DiagnosticAnalyzer
