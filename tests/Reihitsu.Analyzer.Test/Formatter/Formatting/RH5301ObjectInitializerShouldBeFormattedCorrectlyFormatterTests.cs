@@ -394,5 +394,132 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that assigned initializers of each kind as the formatter lays them out, with comments among them, are not reported
+    /// and stay as they are
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5301-001")]
+    [Requirement("RH5301-002")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterKeepsLaidOutAssignedInitializersStable()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    int P { get; set; }
+
+                                    int Q { get; set; }
+
+                                    C Inner { get; set; }
+
+                                    List<int> Items { get; } = new();
+
+                                    Dictionary<string, int> Headers { get; } = new();
+
+                                    Dictionary<int, C> Map { get; } = new();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    Items = {
+                                                            },
+                                                    Inner = { // why
+                                                                P = 1, // one
+
+                                                                // own
+                                                                /* front */ Q = 2
+                                                            },
+                                                    Headers = {
+                                                                  ["a"] = 1
+                                                              },
+                                                    /* lead */ Map = {
+                                                                         [0] = {
+                                                                                   P = int.Parse("1")
+                                                                               }
+                                                                     }
+                                                };
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter lays out an assigned initializer with a misplaced brace and one with a misplaced member, so that
+    /// neither is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5301-001")]
+    [Requirement("RH5301-002")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterFixesAssignedInitializers()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    int P { get; set; }
+
+                                    int Q { get; set; }
+
+                                    C Inner { get; set; }
+
+                                    Dictionary<string, int> Headers { get; } = new();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    {|RH5301:Inner = { P = 1,
+                                                              Q = 2 }|},
+                                                    Headers = {
+                                                                  ["a"] = 1
+                                                                , {|RH5301:["b"] = 2|}
+                                                              }
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     int P { get; set; }
+
+                                     int Q { get; set; }
+
+                                     C Inner { get; set; }
+
+                                     Dictionary<string, int> Headers { get; } = new();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     Inner = {
+                                                                 P = 1,
+                                                                 Q = 2
+                                                             },
+                                                     Headers = {
+                                                                   ["a"] = 1,
+                                                                   ["b"] = 2
+                                                               }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 }

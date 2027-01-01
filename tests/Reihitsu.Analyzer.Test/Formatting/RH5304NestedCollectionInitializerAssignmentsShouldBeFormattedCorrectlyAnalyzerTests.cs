@@ -2897,6 +2897,371 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that an assignment inside a nested object initializer whose opening brace stands below the equals sign is reported, and
+    /// that the fix changes only that assignment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-001")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task ASplitAssignmentInsideANestedObjectInitializerIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    int P { get; set; }
+                                    C Inner { get; set; }
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    Inner = {
+                                                                P=1,
+                                                                {|RH5304:L =
+                                                                {
+                                                                    1
+                                                                }|}
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     int P { get; set; }
+                                     C Inner { get; set; }
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     Inner = {
+                                                                 P=1,
+                                                                 L = {
+                                                                         1
+                                                                     }
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an element and a closing brace in their columns behind the last line of an element are reported, and so is an
+    /// element out of its column inside a nested object initializer
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-002")]
+    [Requirement("RH5304-003")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-INIT-001")]
+    public async Task ElementsAndBracesBehindAnElementAndInsideANestedObjectInitializerAreReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    C Inner { get; } = new C();
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    {|RH5304:L = {
+                                                            int.Parse(
+                                        "1"),               2
+                                                        }|}
+                                                };
+                                        var b = new C
+                                                {
+                                                    {|RH5304:L = {
+                                                            int.Parse(
+                                        "1")            }|}
+                                                };
+                                        var c = new C
+                                                {
+                                                    Inner = {
+                                                                {|RH5304:L = {
+                                                                      1
+                                                                    }|}
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     C Inner { get; } = new C();
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     L = {
+                                                             int.Parse("1"),
+                                                             2
+                                                         }
+                                                 };
+                                         var b = new C
+                                                 {
+                                                     L = {
+                                                             int.Parse("1")
+                                                         }
+                                                 };
+                                         var c = new C
+                                                 {
+                                                     Inner = {
+                                                                 L = {
+                                                                         1
+                                                                     }
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 3);
+    }
+
+    /// <summary>
+    /// Verifies that an assignment with an element behind a comma at the start of its line is reported in every comma-first layout,
+    /// also with the element in its column
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-002")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-INIT-001")]
+    public async Task ElementsBehindACommaAtTheStartOfTheirLineAreReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    {|RH5304:L = {
+                                                            1
+                                                            , 2
+                                                        }|}
+                                                };
+                                        var b = new C
+                                                {
+                                                    {|RH5304:L = {
+                                                              1
+                                                            , 2
+                                                        }|}
+                                                };
+                                        var c = new C
+                                                {
+                                                    {|RH5304:L = {
+                                                            1
+                                                          , 2
+                                                        }|}
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     L = {
+                                                             1,
+                                                             2
+                                                         }
+                                                 };
+                                         var b = new C
+                                                 {
+                                                     L = {
+                                                             1,
+                                                             2
+                                                         }
+                                                 };
+                                         var c = new C
+                                                 {
+                                                     L = {
+                                                             1,
+                                                             2
+                                                         }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 3);
+    }
+
+    /// <summary>
+    /// Verifies that a collection initializer is reported inside an object initializer assigned to an index, and as the value of an
+    /// index inside such an initializer
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-001")]
+    [Requirement("RH5304-002")]
+    [Requirement("RH5304-004")]
+    public async Task AssignmentsInsideAnIndexedInitializerAndToAnIndexAreReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    List<int> L { get; } = new List<int>();
+                                    Dictionary<int, C> Map { get; } = new();
+                                    Dictionary<int, Dictionary<int, List<int>>> Lists { get; } = new();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    Map = {
+                                                              [1] = {
+                                                                        {|RH5304:L = {
+                                                                                1
+                                                                        }|}
+                                                                    }
+                                                          },
+                                                    Lists = {
+                                                                [0] = {
+                                                                          {|RH5304:[0] = {
+                                                                                      1
+                                                                          }|},
+                                                                          {|RH5304:[1] =
+                                                                          {
+                                                                              2
+                                                                          }|}
+                                                                      }
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     List<int> L { get; } = new List<int>();
+                                     Dictionary<int, C> Map { get; } = new();
+                                     Dictionary<int, Dictionary<int, List<int>>> Lists { get; } = new();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     Map = {
+                                                               [1] = {
+                                                                         L = {
+                                                                                 1
+                                                                             }
+                                                                     }
+                                                           },
+                                                     Lists = {
+                                                                 [0] = {
+                                                                           [0] = {
+                                                                                     1
+                                                                                 },
+                                                                           [1] = {
+                                                                                     2
+                                                                                 }
+                                                                       }
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 3);
+    }
+
+    /// <summary>
+    /// Verifies that a collection initializer on one line and one laid out as a block are not reported inside nested object
+    /// initializers
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-001")]
+    [Requirement("RH5304-002")]
+    public async Task LaidOutAndOneLineCollectionInitializersInsideNestedObjectInitializersAreNotReported(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    C Inner { get; set; }
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    Inner = {
+                                                                Inner = {
+                                                                            L = { 1, 2 }
+                                                                        },
+                                                                L = {
+                                                                        1,
+                                                                        2
+                                                                    }
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

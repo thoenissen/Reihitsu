@@ -551,5 +551,64 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         await Verify(input, Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays out a collection initializer inside a nested object initializer, so that it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5304-002")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterFixesACollectionInitializerInsideANestedObjectInitializer()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    C Inner { get; set; }
+
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    Inner = {
+                                                                {|RH5304:L = {
+                                                                      1
+                                                                    , 2
+                                                                    }|}
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     C Inner { get; set; }
+
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     Inner = {
+                                                                 L = {
+                                                                         1,
+                                                                         2
+                                                                     }
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 }
