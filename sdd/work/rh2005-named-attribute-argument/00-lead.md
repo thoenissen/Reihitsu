@@ -51,4 +51,4 @@ None.
 
 ## State
 
-Audited a1a0a1d (07-auditor.md): one high finding, closed by repair round 1 (RH2005-008, a0cb2e9). Audited cbf0fc3 (15-auditor.md): one medium finding, test only. Repair round 2 worklist: finding 2 -> test implementer; then cleaner, spec checker, auditor on the repair, validator. Done: test implementer (3ce4b57), issue manager (issues 2585 and 2586). Running: cleaner; then spec checker, auditor, and validator side by side.
+Audited a1a0a1d (07-auditor.md): one high finding, closed by repair round 1 (RH2005-008, a0cb2e9). Audited cbf0fc3 (15-auditor.md): one medium finding, test only. Repair round 2 worklist: finding 2 -> test implementer; then cleaner, spec checker, auditor on the repair, validator. Done: test implementer (3ce4b57), issue manager (issues 2585 and 2586). Cleaner: clean. Running side by side: spec checker, auditor (repair round 2), validator. Then publish.
