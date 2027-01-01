@@ -28,6 +28,12 @@ Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and option 
 
 Checked with `scripts/format.sh` for the follow-up: the formatter refuses `new B // c⏎(4)` and `: base // c⏎(4)`, joins `[Obsolete⏎("old")]`, and keeps the `(` of `[Obsolete // old⏎("old")]` on its own line.
 
+Batch 2 (questions 8 and 10), answered "as recommended":
+
+- 8A, with the boundary and the initializer shown in `03-skeptic.md`.
+- 10A: declared in this work. 2B stands: RH5124 still reports such a `(` on a later line without a fix.
+- Shown to the maintainer for information, without an objection: decision 3 (a comment that spans lines), and a lambda whose brace keeps its offset when the RH5125 fix moves it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -44,10 +50,9 @@ Checked with `scripts/format.sh` for the follow-up: the formatter refuses `new B
 
 - `register`: RH5115 and RH5116 report a token behind a comment that spans lines (`x /* o⏎ne */ [0]`), against SHARED-COMMENT-012 (`03-skeptic.md`). Damages no user code; no corpus hit in `src/`, Scruffy not checked.
 
-## Open output questions (batch 2, asked in the chat, waiting)
+## Open output questions
 
-- 8 of `02-spec-author.md`, with the initializer input of `03-skeptic.md`: RH5124 fix for an object creation in front of a wrapped chain.
-- 10 of `03-skeptic.md` (escalation 10): declare a comment or a directive in front of an attribute's `(` unsupported. The special cases it removes are in the specs, which `sdd/policy.md` names as a place where a special case costs, so it is asked.
+None.
 
 ## Numbers
 
@@ -55,4 +60,4 @@ Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107. To request from the co
 
 ## State
 
-Done: 01, 02 spec author, 03 skeptic. Next: answers to batch 2; then one spec-author pass (`04-spec-author.md`) for decisions 3 to 5 and the answers; then the numbers; then the test implementer.
+Done: 01, 02 spec author, 03 skeptic, batch 2 answered. Next: spec author (`04-spec-author.md`) for the answers 8A and 10A and decisions 3 to 5; then the numbers; then the test implementer.
