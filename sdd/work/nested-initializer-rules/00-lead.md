@@ -68,8 +68,8 @@ Batch 2, answered by the maintainer: the recommended option on all three questio
 
 ## Follow-up candidates
 
-None yet.
+- RH5301 now shares the known cost of the document-order Fix All for thousands of diagnostics in one document (`10-auditor.md`, hint): `register`, a sighting in `squad/deferred/fix-all-cost-many-constructs-per-document.md`.
 
 ## State
 
-Spec checker: consistent, no findings (`09-spec-checker.md`). `origin/main` is still the run's base; no output question is open. Next step: full audit, then validator.
+Auditor: pass (`10-auditor.md`), audited SHA a99abecc40b0e8dddcb2a421bf7eab61d68df465, zero repair rounds. Next step: validator, then publish (lead.md section 8). No issue manager: no candidate is marked `issue`.
