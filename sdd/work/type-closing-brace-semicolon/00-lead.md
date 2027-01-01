@@ -43,6 +43,7 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 11 | Spec checker | The change doc misses the changed RH5110 fix result of decision 1 | Listed with the RH5404 one, as blocks; repair round 1, without the cleaner when only Markdown changes | `sdd/README.md`, *Change docs* | Same rare class and refusal as decision 1 | 4fe5d0d |
 | 12 | Spec author | No test pins the changed RH5110 result, nor the RH5404 result on a class around the extension block | Both get a test in repair round 1, unless an existing test pins the value | The run changed the clause of RH5110-003; tests are cheap | Same outputs as decision 1 | faf2e0b |
 | 13 | Auditor | Findings 1 and 2 and the hint on the reason of FMT-STRUCT-031 | All repaired in repair round 2; no extra test for the U+FEFF input | Same change, a few lines; the shared helper owns the whitespace decision and has its own tests | Finding 1 brings the fix back to RH3108-005; the others are text | 40533e6, e56536e |
+| 14 | Publishing | `main` moved to 0b87500 (thoenissen/Reihitsu#2574, SHARED-FIX-021) after the audit and the full test run | Merged without a conflict; the cleaner runs, then CI decides; no second audit and no second full local run | The only file both sides change is the requirement-ID ledger. The RH3108 fix derives from the base class that holds the new check, and its diagnostic is on a token, where the new requirement withholds nothing | No output of this run changes | merge commit |
 
 ## Follow-up candidates
 
@@ -50,4 +51,4 @@ None yet.
 
 ## Next step
 
-Audited SHA: 56f7b21 (pass). Validator (`20-validator.md`) is running; then publishing (`squad/lead.md`, section 8). No follow-up candidates, so no issue manager; no open escalation 10.
+Audited SHA: 56f7b21 (pass). Full local test run passed at 3b9c7c2, before the merge of `main` 0b87500. Cleaner on the merged tree (`21-cleaner.md`), then publishing (`squad/lead.md`, section 8). No follow-up candidates, so no issue manager; no open escalation 10.
