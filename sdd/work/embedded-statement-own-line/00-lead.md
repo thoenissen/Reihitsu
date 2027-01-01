@@ -59,6 +59,9 @@ Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended
 | 3 | Skeptic | Both new fixes can remove the fix of RH5403, RH5405, or RH5417 when the reported construct stands in a one-line block or an unbraced `if`/`else` body that one of these rules reports (`03-skeptic.md`, D2) | Withhold both fixes there, stated by the cause and checked cheaply; the diagnostics stay; the `else while` example of RH5120-004 moves to the withheld side | The class is rare: another rule reports every member, and once it is fixed the new fix is offered | Withholding a fix for a rare input class (`sdd/policy.md`) | open (spec author) |
 | 4 | Skeptic | RH5121-004 can pick a chain token in the middle of a line | An `else` or `}` counts only when it starts its line; otherwise the column of the chain's first `if` or its label decides, whose own case is batch 2, question 2 | SHARED-FIX-007 asks for the formatter's column | An unchanged requirement decides it | open (spec author) |
 | 5 | Skeptic | Wording: the labeled statement in RH5120-001 does not compile; `await foreach` and `await using` are unnamed; RH5120-004 does not say that RH5204 reports the result behind an owner that does not start its line, nor that a part the formatter cannot keep is laid out by it; change doc item 7 claims "any order" without RH5204 | Amend all | The statements are wrong or incomplete | Text only | open (spec author) |
+| 6 | Spec author | Cases batch 3 did not show (`05-spec-author.md`, *Internal choices*): an expression-bodied local function inside a laid-out statement; the header and the condition of a `do`; a closing brace behind a comment | The function keeps its `=>` and no braces are added in the other two either (answer 1B of batch 3); the `else` behind such a brace goes under its `if` (answer 2A of batch 2) | The answers give exactly one output each | Answered patterns; the first is listed in the PR with its input and output | `13a4ed7f` |
+| 7 | Spec author | `if (b) c++; else N(…)` inside a laid-out statement | The `else` gets its own line, `c++;` stays | Answer 1B of batch 2 and the unchanged FMT-BREAK-073 | An answer and an unchanged requirement decide it | `13a4ed7f` |
+| 8 | Spec author | Whether to accept the change doc | Accepted, with no second skeptic run after the amendments | All questions are answered; each example ran in a prototype | Every visible change is covered by batches 1 to 3 | `13a4ed7f` |
 
 ## Follow-up candidates
 
@@ -71,4 +74,4 @@ Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeh
 
 ## State
 
-Batch 3 is answered; the numbers are final. Next: the spec author adds the answers and accepts the change doc (`05-spec-author.md`), then the test implementer (`06-test-implementer.md`). One owner in code for the condition RH5120-008 and RH5121-007 share.
+The change doc is Accepted and the specs are final. Next: test implementer (`06-test-implementer.md`), implementer (`07-implementer.md`), cleaner, spec checker, auditor, validator. One owner in code for the condition RH5120-008 and RH5121-007 share.
