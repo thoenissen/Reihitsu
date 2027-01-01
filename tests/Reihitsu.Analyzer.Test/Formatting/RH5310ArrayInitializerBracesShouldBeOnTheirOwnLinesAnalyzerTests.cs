@@ -301,7 +301,7 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzerTests : 
     [Requirement("RH5310-001")]
     [Requirement("RH5310-002")]
     [Requirement("RH5310-003")]
-    public async Task OpeningBraceIsReportedForEveryLineBreakInsideTheBraces()
+    public async Task OpeningOrClosingBraceIsReportedForASingleLineBreakInsideTheBraces()
     {
         const string source = """
                               class C
