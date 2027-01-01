@@ -27,7 +27,7 @@
 | 15 | output question | Code-fix title of RH6027 | As drafted | yes |
 | 16 | output question | Wording of the seven rule pages | As drafted, without two exception notes | yes |
 
-Asked besides, without stopping: may the three settled entries of the deferred register be deleted? Unanswered when this note was written, so they stay with their new output.
+Asked besides, without stopping: may the three settled entries of the deferred register be deleted? The maintainer said yes after CI was green; they were deleted in a commit of their own.
 
 ## Cost
 
