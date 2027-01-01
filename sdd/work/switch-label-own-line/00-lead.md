@@ -23,10 +23,10 @@ None.
 - Open worklist: none.
 - Claimed and `scripts/prepare.sh` done (SDK 11.0.101 in `/root/.dotnet`); spec author done with verdict `shape question`, handover `01-spec-author.md`.
 - First batch answered (below). Draft (`02-spec-author.md`) and skeptic (`03-skeptic.md`, verdict output question) done and pushed.
-- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Implementation done (`06-implementer.md`, 5289295), cost tests green on the real analyzers. Cleaner done (`07-cleaner.md`, a04e928), Release build green. Spec checker: two findings (`08-spec-checker.md`) — repair round 1 of 3. Finding 1 repaired and `main` at 0b87500 merged (`09-spec-author.md`). Running: an implementer for finding 2 (`10-implementer.md`). Next: the cleaner, the spec checker, then the full audit.
+- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Implementation done (`06-implementer.md`, 5289295), cost tests green on the real analyzers. Cleaner done (`07-cleaner.md`, a04e928), Release build green. Spec checker: two findings (`08-spec-checker.md`) — repair round 1 of 3. Finding 1 repaired and `main` at 0b87500 merged (`09-spec-author.md`). Finding 2 repaired (`10-implementer.md`, 3762bcb). Running: the cleaner (`11-cleaner.md`). Next: the spec checker, then the full audit.
 - Carry forward: the register entry `rh5011-label-behind-break-on-one-line.md` is deleted with the run's note; the spec checker compares the two code-fix titles with item 9 of the change doc, because no test quotes them.
 - Numbers (coordinator): RH5122 and RH5123 are assigned, as drafted; no open run holds a lower RH51## ID and no merge has to come first. No FMT-*/SHARED-* number. Tell the coordinator when one is not used.
-- `main` at 0b87500 (PR #2574, SHARED-FIX-021) is taken over in df053f2; the auditor covers the merged tree.
+- `main` at 0b87500 (PR #2574, SHARED-FIX-021) is taken over in df053f2, and 448730e (PR #2575, RH2112) after it without a conflict; the auditor covers the merged tree.
 
 ## Running commands
 
