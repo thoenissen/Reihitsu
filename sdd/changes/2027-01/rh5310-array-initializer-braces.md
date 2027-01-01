@@ -516,6 +516,39 @@ The editor offers the fix under this title:
 Put the braces of the array initializer on their own lines
 ```
 
+### Bug fix in the formatter: U+0085, U+2028, and U+2029 inside a string
+
+This change has no number because no answer decided it: FMT-BREAK-046, which does not change, demands the output. In the code below, `⏎` stands for one of the three characters inside a string that can span lines:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[] { @"a⏎b" };
+        var b = new[] { "a\u2028b" };
+    }
+}
+```
+
+Before, the formatter left this code unchanged. After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[]
+                {
+                    @"a⏎b"
+                };
+        var b = new[] { "a\u2028b" };
+    }
+}
+```
+
+The array `b` stays on one line, because an escape sequence is not a line break.
+
 ## Decisions
 
 The maintainer decided the nine cases of *Visible output changes*; the numbers below are the numbers there.
