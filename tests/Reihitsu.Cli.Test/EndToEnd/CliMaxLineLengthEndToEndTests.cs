@@ -302,9 +302,9 @@ public class CliMaxLineLengthEndToEndTests
     }
 
     /// <summary>
-    /// Verifies the CLI-026 example on the real file system: a line of 110 characters stays below a <c>reihitsu.json</c> with the
-    /// length 120, below one without the setting, and below none, and is wrapped below one with the length 100; the option
-    /// overrides every file
+    /// Verifies the configuration files of the CLI-026 example on the real file system: a line of 110 characters stays below a
+    /// <c>reihitsu.json</c> with the length 120 and below one without the setting, also in a second directory of the run, and is
+    /// wrapped below one with the length 100; the option overrides every file
     /// </summary>
     /// <param name="arguments">The options of the run, separated by spaces, or an empty text for none</param>
     /// <param name="wrappedFiles">The names of the files whose line is wrapped, separated by spaces</param>
