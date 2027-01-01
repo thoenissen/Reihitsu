@@ -72,4 +72,4 @@ None yet.
 
 ## State
 
-Cleaner: clean (`08-cleaner.md`, commit f2e8b74), Release build without warnings. Next step: spec checker, then merge of `origin/main` when behind, auditor (full audit), validator.
+Spec checker: consistent, no findings (`09-spec-checker.md`). `origin/main` is still the run's base; no output question is open. Next step: full audit, then validator.
