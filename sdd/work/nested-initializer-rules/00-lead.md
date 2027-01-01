@@ -44,6 +44,8 @@ The batch as asked: questions 1 to 5 of `01-spec-author.md` with unchanged label
 | 2 | Spec author | Change RH5301-001 to RH5301-004 or add parallel requirements for the nested form | Change them | A parallel set states the member and comment rules twice | Spec wording | pending |
 | 3 | Spec author | Remove the unreachable recursion in `FindFirstComplexElementMisalignment` | Remove it in this run as an adjacent cleanup | The shape it needs is a parse error, and the run changes this code anyway; #1244 asked for it | No input reaches it | pending |
 | 4 | Spec author | #2052's preferred layout (closing brace under the member name) | Drop the goal | FMT-INDENT-023, unchanged, gives exactly one output, the opening brace's column | An unchanged requirement decides it | none |
+| 5 | Spec author | Initializers assigned to an index (`[0] = { … }`) | Reported like an initializer assigned to a member, following answer 1A | The reason of 1A (the same braces are judged alike in both places) gives one output | Covered by a maintainer answer; listed in the PR | e8993db |
+| 6 | Spec author | Expressions and the closing brace of a wrapped `{ key, value }` element behind other code | Reported, following answers 5A and 6A | The reason of 5A (a matching column is a coincidence) gives one output | Covered by a maintainer answer; listed in the PR | e8993db |
 
 ## Follow-up candidates
 
@@ -51,4 +53,10 @@ None yet.
 
 ## State
 
-Batch 1 answered. Next step: the spec author writes the full draft on the answers, then the skeptic.
+Draft written (`02-spec-author.md`, commit e8993db). Next step: the skeptic, then batch 2 to the maintainer before the test implementer.
+
+Open for batch 2, before the test implementer:
+
+- Question 7 and question 8 of `02-spec-author.md`.
+- Question 9, comma-first code (`, Q = 2` at the start of a line, the member in its column): 5A and 6A as drafted report it. The batch did not show it, and people write this style, so it is asked instead of being taken as covered.
+- What the skeptic raises.
