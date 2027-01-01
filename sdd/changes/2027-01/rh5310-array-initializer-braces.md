@@ -458,9 +458,40 @@ class C
 }
 ```
 
+### 8. An initializer with a missing brace
+
+Unfinished code, which does not compile; `a`, `b`, and the outer initializer of `c` have no closing brace:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[] {|RH5310:{|} 1,
+                        2;
+        var b = new[] {|RH5310:{|}
+            1,
+            2;
+        int[,] c = {|RH5310:{|} {|RH5310:{|}
+            1, 2
+        {|RH5310:}|}, { 3, 4 };
+    }
+}
+```
+
+Each written brace is judged as in complete code, and the missing brace is never marked. No code fix is offered, because the formatter leaves a file with a syntax error unchanged.
+
+### 9. The title of the code fix
+
+The editor offers the fix under this title:
+
+```text
+Put the braces of the array initializer on their own lines
+```
+
 ## Decisions
 
-The maintainer decided the seven cases of *Visible output changes*; the numbers below are the numbers there.
+The maintainer decided the nine cases of *Visible output changes*; the numbers below are the numbers there.
 
 ### 1. The rule, with one diagnostic per brace
 
@@ -491,6 +522,14 @@ When the first brace starts its line, moving the last one corrects the code. Rep
 ### 7. The fix leaves the code of a row on one line as written
 
 Nothing is out of place in such a row, and the spacing rules report its spacing. Correcting its spaces and removing its last comma was rejected.
+
+### 8. An initializer with a missing brace is no exception
+
+Each written brace of it and of its rows is judged as in complete code, and the missing brace itself is never marked. RH5303 and RH5305 report unfinished code too, and the rule needs no exception. Reporting neither such an initializer nor its rows was rejected.
+
+### 9. The title of the code fix
+
+The title is `Put the braces of the array initializer on their own lines`.
 
 ### A comment in front of the array counts as for a collection expression
 
