@@ -30,16 +30,16 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | F1: another build can read an extension block and its semicolon as the tail of `new extension(C) { };` | Adjacent fix in this run: keep the semicolon of an extension block with a conditional directive in front of its first token, as one cheap condition in the helper that owns FMT-STRUCT-031's boundary, with the requirement and its reason corrected | The new rule refers to that boundary and would otherwise ship a fix that breaks another build | Leaving a construct as written for a rare input class is no output question (`sdd/policy.md`); no corpus file holds it. Declaring it unsupported deletes no special case, so it is no option | pending |
+| 1 | Skeptic | F1: another build can read an extension block and its semicolon as the tail of `new extension(C) { };` | Adjacent fix in this run: keep the semicolon of an extension block with a conditional directive in front of its first token, as one cheap condition in the helper that owns FMT-STRUCT-031's boundary, with the requirement and its reason corrected | The new rule refers to that boundary and would otherwise ship a fix that breaks another build | Leaving a construct as written for a rare input class is no output question (`sdd/policy.md`); no corpus file holds it. Declaring it unsupported deletes no special case, so it is no option | 69cb7cf, bf34ef5 |
 | 2 | Skeptic | `}; }` with the enclosing brace on the same line | Gives `} }` | Follows answer 5A | Answered pattern: what shared the brace's line stays there; SHARED-FIX-007 agrees | 419a845 |
-| 3 | Skeptic | RH3108-002 speaks only of empty declarations | Requirement stays; one added test for `class C { int _x; };`, which RH5404 reports too | RH3108-001 decides it | Same output | pending |
+| 3 | Skeptic | RH3108-002 speaks only of empty declarations | Requirement stays; one added test for `class C { int _x; };`, which RH5404 reports too | RH3108-001 decides it | Same output | df1a7ee |
 | 4 | Skeptic | The issue's goal that the fix result equals whole-document formatting | Dropped; the PR says so | Answers 2A, 4A, 5A | Answered by the maintainer | pending |
 | 5 | Spec author | Blank lines above a semicolon that starts its line with something behind it | They stay | SHARED-FIX-006, unchanged | An unchanged requirement decides it | 69cb7cf |
 | 6 | Spec author | Whitespace behind the removed semicolon; conditional directives in attribute lists of an extension block | As drafted in `04-spec-author.md`, internal choices 2 and 3 | Smallest edit; cheap check | Whitespace behind an untouched brace stays as written; rare input class | 69cb7cf |
 | 7 | Spec author | Accept the change doc | Accepted | Every visible change is answered or decided by the rare-class rule | As stated in the rows above | 69cb7cf |
-| 8 | Test implementer | RH3108-003's reason says it holds in every build, but class `V` of the third example is reported only in the build without `X` | The normative sentence stays; the spec author corrects the reason | The requirement already decides by the analyzed build's syntax tree, as the formatter does | Answer 3A: reported is exactly what formatting removes in the analyzed build | pending |
+| 8 | Test implementer | RH3108-003's reason says it holds in every build, but class `V` of the third example is reported only in the build without `X` | The normative sentence stays; the spec author corrects the reason | The requirement already decides by the analyzed build's syntax tree, as the formatter does | Answer 3A: reported is exactly what formatting removes in the analyzed build | 5993356 |
 | 9 | Test implementer | No test for the cost on deeply nested types | Accepted | The compiler's own analysis is already quadratic there, measured in `05-test-implementer.md` | Cost is no visible output | df1a7ee |
-| 10 | Spec author | SHARED-DIAG-008 does not allow a silence whose reason holds in only some builds | It gains the sentence `06-spec-author.md` proposes | The silence protects another build, which the analyzed build cannot rule out | Answer 3A decides the report; no report or output changes | pending |
+| 10 | Spec author | SHARED-DIAG-008 does not allow a silence whose reason holds in only some builds | It gains the sentence `06-spec-author.md` proposes | The silence protects another build, which the analyzed build cannot rule out | Answer 3A decides the report; no report or output changes | 59a3355 |
 
 ## Follow-up candidates
 
@@ -47,4 +47,4 @@ None yet.
 
 ## Next step
 
-Implementer (`07-implementer.md`), with the spec author on decision 8 beside it (`06-spec-author.md`); then cleaner, spec checker, auditor, validator.
+Cleaner (`08-cleaner.md`), then spec checker, auditor, validator.
