@@ -65,6 +65,9 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 | 7 | Test implementer | No cost test for hundreds of nested unclosed array initializers, where reading the last written token can grow quadratically? | Accept, no test | 65 ms at 400 levels; nobody writes that in unfinished code, and a linear bound would need shared state | Timing only, no diagnostic changes | - |
 | 8 | Spec author | Widen RH5310-007 to an initializer whose next token stands on a later line, also when the compiler does not read that line as elements (`return;`)? | Yes | The reason of 10A, "the line ends before the array is closed", gives exactly this output | Answered pattern of 10A; goes into the PR's `Review notes` | 9f6efc0 |
 | 9 | Maintainer's answer 14 | What becomes of decisions 7 and 8? | They fall away with RH5310-007 | The cases they decide are no longer analyzed | Answer 14 decides the output | - |
+| 10 | Spec checker, `18` | Name `ArrayInitializerUtilities` as a code owner of RH5310? | Yes, repair round 1, spec author | Only RH5310's analyzer and fix use it, and RH5310 specifies what it does (`sdd/README.md`, *Spec format*) | Spec metadata only | spec author's repair |
+| 11 | Spec checker, `18` | List the formatter fix for U+0085, U+2028, U+2029 under the change doc's `Visible output changes` as well? | Yes, as a bug fix decided by the unchanged FMT-BREAK-046 | The section lists every visible change, and the formatter's output for such a string changes | The unchanged requirement demands the output | spec author's repair |
+| 12 | Repair round 1 | Run the cleaner again after a diff of Markdown alone? | No; the spec checker checks the repair while the auditor audits the whole diff | Nothing to format or build | No output changes | - |
 
 ## Follow-up candidates
 
@@ -84,5 +87,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `17` (cleaner: clean); `origin/main` merged at 695fa7a without conflicts, Release build green; SHARED-FIX-021 from that merge does not reach RH5310, whose positions are braces. Running: spec checker (`18`) on the merged tree. Then the full audit (`19`), validator, issue manager, publish.
+Done: `01` to `18`; `origin/main` merged at 695fa7a. Repair round 1 (documentation only, decisions 10 and 11): running, spec author (`19`). Then, in parallel, spec checker on the repair (`20`) and the full audit (`21`); then validator (`22`), issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
