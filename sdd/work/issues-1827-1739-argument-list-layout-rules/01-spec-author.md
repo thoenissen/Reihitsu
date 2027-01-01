@@ -22,6 +22,7 @@ Every input below was compiled (`scripts/compile-fixture.sh`: every block compil
 - Question 4: RH5107 and RH5102 report none of the commas; RH5307 reports `grid[1⏎, 2]`.
 - Question 5: the formatter refuses the file.
 - Question 6: `scripts/apply-fix.sh RH5118` on the same lists, each with its `)` on a line of its own, gives the layouts of A, and no fix for the two lists with a comment between the arguments.
+- Question 7: that RH5107 reports in a file with a syntax error is read from its analyzer, which has no check for one, not run (`apply-fix.sh` refuses such a fixture).
 
 ## Output questions
 
