@@ -15,6 +15,24 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer, RH6027RangeOperatorsMustBeSpacedCorrectlyCodeFixProvider>
 {
+    #region Methods
+
+    /// <summary>
+    /// Verifies that whitespace on either side of the operator, and on both, is reported once and deleted
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for the operator and the gaps next to it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyWhitespaceOnEitherSideIsReportedAndDeleted(string code)
+    {
+        var fixedSource = code.Replace("@", "..");
+
+        await Verify(code.Replace("@", " {|RH6027:..|} "), fixedSource);
+        await Verify(code.Replace("@", "  {|RH6027:..|}"), fixedSource);
+        await Verify(code.Replace("@", "{|RH6027:..|}  "), fixedSource);
+    }
+
+    #endregion // Methods
+
     #region Tests
 
     /// <summary>
@@ -153,7 +171,7 @@ public class RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeF
 
     /// <summary>
     /// Verifies that whitespace on either side of the operator, and on both, is reported once and deleted, whatever token starts
-    /// or ends the bound and wherever the range stands
+    /// or ends the bound
     /// </summary>
     /// <param name="code">The code, with <c>@</c> for the operator and the gaps next to it</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -165,6 +183,21 @@ public class RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeF
     [DataRow("class C { string M(string s, int[] n) => s[n[0]@n[1]]; }", DisplayName = "Bracket in front")]
     [DataRow("class C { string M(string s, int n) => s[-n@-n]; }", DisplayName = "Prefix operators")]
     [DataRow("class C { string M(string s, int n) => s[n++@n]; }", DisplayName = "Postfix operator in front")]
+    [Requirement("RH6027-001")]
+    [Requirement("RH6027-003")]
+    [Requirement("RH6027-004")]
+    public async Task WhitespaceNextToEveryKindOfBoundIsReportedAndDeleted(string code)
+    {
+        await VerifyWhitespaceOnEitherSideIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace on either side of the operator, and on both, is reported once and deleted, wherever the range
+    /// stands
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for the operator and the gaps next to it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object M() => 1@2; }", DisplayName = "Expression body")]
     [DataRow("class C { object M() { return 1@2; } }", DisplayName = "Return value")]
     [DataRow("class C { System.Range[] F = [1@2]; }", DisplayName = "Collection-expression element")]
@@ -174,13 +207,9 @@ public class RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeF
     [Requirement("RH6027-001")]
     [Requirement("RH6027-003")]
     [Requirement("RH6027-004")]
-    public async Task WhitespaceNextToEveryBoundIsReportedAndDeleted(string code)
+    public async Task WhitespaceInARangeIsReportedAndDeletedWhereverTheRangeStands(string code)
     {
-        var fixedSource = code.Replace("@", "..");
-
-        await Verify(code.Replace("@", " {|RH6027:..|} "), fixedSource);
-        await Verify(code.Replace("@", "  {|RH6027:..|}"), fixedSource);
-        await Verify(code.Replace("@", "{|RH6027:..|}  "), fixedSource);
+        await VerifyWhitespaceOnEitherSideIsReportedAndDeleted(code);
     }
 
     /// <summary>

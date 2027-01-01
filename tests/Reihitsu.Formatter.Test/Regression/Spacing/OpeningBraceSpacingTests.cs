@@ -450,7 +450,8 @@ public class OpeningBraceSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the brace of every construct that stays on one line in an interpolation with C# 10 gets one space behind it
+    /// Verifies that the brace of a block, a statement, or a function body that stays on one line in an interpolation with C# 10
+    /// gets one space behind it
     /// </summary>
     /// <param name="statement">The statements of the lambda in the interpolation</param>
     /// <param name="spaced">The statements the formatter writes</param>
@@ -463,14 +464,40 @@ public class OpeningBraceSpacingTests : FormatterTestsBase
     [DataRow("int G() {return 1; }", "int G() { return 1; }", DisplayName = "Local function body")]
     [DataRow("Action a = () => {i++; };", "Action a = () => { i++; };", DisplayName = "Lambda body")]
     [DataRow("Action a = delegate {i++; };", "Action a = delegate { i++; };", DisplayName = "Anonymous method body")]
+    [Requirement("FMT-SPACE-037")]
+    public void BraceOfABlockOrStatementInAOneLineInterpolationIsSpaced(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an anonymous object or a switch expression that stays on one line in an interpolation with C#
+    /// 10 gets one space behind it
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
     [DataRow("var a = new {X = 1, Y = new {Z = 2 } };", "var a = new { X = 1, Y = new { Z = 2 } };", DisplayName = "Nested anonymous objects")]
     [DataRow("var a = i switch {1 => 2, _ => 3 };", "var a = i switch { 1 => 2, _ => 3 };", DisplayName = "Switch expression")]
+    [Requirement("FMT-SPACE-037")]
+    public void BraceOfAnExpressionInAOneLineInterpolationIsSpaced(string statement, string spaced)
+    {
+        AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that a brace that stays on one line in an interpolation with C# 10 gets exactly one space behind it, whatever
+    /// whitespace or token stands behind it
+    /// </summary>
+    /// <param name="statement">The statements of the lambda in the interpolation</param>
+    /// <param name="spaced">The statements the formatter writes</param>
+    [TestMethod]
     [DataRow("{    i++; }", "{ i++; }", DisplayName = "Run of spaces")]
     [DataRow("{(i, i) = (1, 2); }", "{ (i, i) = (1, 2); }", DisplayName = "Parenthesis behind the brace")]
     [DataRow("{++i; }", "{ ++i; }", DisplayName = "Prefix operator behind the brace")]
     [DataRow("{{i++; } }", "{ { i++; } }", DisplayName = "Two braces next to each other")]
     [Requirement("FMT-SPACE-037")]
-    public void BraceOfEveryConstructInAOneLineInterpolationIsSpaced(string statement, string spaced)
+    public void BraceInAOneLineInterpolationIsSpacedWhateverStandsBehindIt(string statement, string spaced)
     {
         AssertRuleResult(WrapInInterpolation(statement), WrapInInterpolation(spaced), new CSharpParseOptions(LanguageVersion.CSharp10));
     }

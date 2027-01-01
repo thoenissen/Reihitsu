@@ -17,6 +17,20 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer, RH6006OpeningParenthesisMustBeSpacedCorrectlyCodeFixProvider>
 {
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the space in the checked gap is reported once, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpaceIsReportedAndDeleted(string code)
+    {
+        await Verify(code.Replace("@", "{|RH6006: |}"), code.Replace("@", string.Empty));
+    }
+
+    #endregion // Methods
+
     #region Tests
 
     /// <summary>
@@ -329,8 +343,8 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the space in front of each kind of argument list is reported once, whatever token stands in front of it, and
-    /// that the fix deletes it
+    /// Verifies that the space in front of the argument list of an invocation, of <c>nameof</c>, and of <c>__arglist</c> is
+    /// reported once, whatever token stands in front of it, and that the fix deletes it
     /// </summary>
     /// <param name="code">The code, with <c>@</c> in the checked gap</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -343,6 +357,22 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("class C { void M(System.Action a) { a!@(); } }", DisplayName = "Invocation behind a null-forgiving operator")]
     [DataRow("class C { string M(int a) => nameof@(a); }", DisplayName = "nameof")]
     [DataRow("class C { void M(__arglist) { M(__arglist@(1)); } }", DisplayName = "__arglist")]
+    [Requirement("RH6006-002")]
+    [Requirement("RH6006-003")]
+    [Requirement("RH6006-004")]
+    public async Task SpaceInFrontOfAnInvocationArgumentListIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the argument list of an object creation, a constructor initializer, a
+    /// primary-constructor base type, and the <c>with</c> element of a collection expression is reported once, and that the fix
+    /// deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object M() => new C@(); }", DisplayName = "Object creation")]
     [DataRow("class C { object M() => new System.Collections.Generic.List<int>@(); }", DisplayName = "Generic object creation")]
     [DataRow("class C { C M() => new@(); }", DisplayName = "Target-typed object creation")]
@@ -350,19 +380,33 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("class C { C() : this@(1) { } C(int a) { } }", DisplayName = "This constructor initializer")]
     [DataRow("class B(int a) { int F = a; } class C(int a) : B@(a);", DisplayName = "Primary-constructor base type")]
     [DataRow("class C { System.Collections.Generic.List<int> M() => [with@(4), 1]; }", DisplayName = "Collection-expression with element")]
+    [Requirement("RH6006-002")]
+    [Requirement("RH6006-003")]
+    [Requirement("RH6006-004")]
+    public async Task SpaceInFrontOfAConstructorArgumentListIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the argument list of an attribute is reported once, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("[System.Obsolete@(\"old\")] class C;", DisplayName = "Attribute")]
     [DataRow("class A<T> : System.Attribute; [A<int>@()] class C;", DisplayName = "Generic attribute")]
     [Requirement("RH6006-002")]
     [Requirement("RH6006-003")]
     [Requirement("RH6006-004")]
-    public async Task SpaceInFrontOfEveryArgumentListIsReportedAndDeleted(string code)
+    public async Task SpaceInFrontOfAnAttributeArgumentListIsReportedAndDeleted(string code)
     {
-        await Verify(code.Replace("@", "{|RH6006: |}"), code.Replace("@", string.Empty));
+        await VerifySpaceIsReportedAndDeleted(code);
     }
 
     /// <summary>
-    /// Verifies that the space in front of each kind of parameter list, of the case types of a union, and of the <c>new()</c>
-    /// constraint is reported once, and that the fix deletes it
+    /// Verifies that the space in front of the parameter list of a method, a constructor, a finalizer, a local function, and an
+    /// anonymous method is reported once, and that the fix deletes it
     /// </summary>
     /// <param name="code">The code, with <c>@</c> in the checked gap</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -372,11 +416,44 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("interface I { void M@(); } class C : I { void I.M@() { } }", DisplayName = "Explicit interface implementation")]
     [DataRow("class C { C@() { } static C@() { } }", DisplayName = "Constructors")]
     [DataRow("class C { ~C@() { } }", DisplayName = "Finalizer")]
+    [DataRow("class C { void M() { void L@(int a) { } } }", DisplayName = "Local function")]
+    [DataRow("class C { System.Action<int> F = delegate@(int a) { }; }", DisplayName = "Anonymous method")]
+    [DataRow("class C { System.Action<int> F = static delegate@(int a) { }; }", DisplayName = "Static anonymous method")]
+    [Requirement("RH6006-002")]
+    [Requirement("RH6006-003")]
+    [Requirement("RH6006-004")]
+    public async Task SpaceInFrontOfAMethodOrFunctionParameterListIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the parameter list of an operator is reported once, whatever token stands in front of
+    /// it, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { public static C operator +@(C a, C b) => a; }", DisplayName = "Operator symbol")]
     [DataRow("class C { public static bool operator true@(C a) => true; public static bool operator false@(C a) => false; }", DisplayName = "Operator keyword")]
     [DataRow("class C { public static implicit operator int@(C a) => 0; }", DisplayName = "Conversion operator")]
     [DataRow("class C { public static implicit operator (int, int)@(C a) => default; }", DisplayName = "Conversion operator to a tuple")]
     [DataRow("class C { public static implicit operator int[]@(C a) => null; }", DisplayName = "Conversion operator to an array")]
+    [Requirement("RH6006-002")]
+    [Requirement("RH6006-003")]
+    [Requirement("RH6006-004")]
+    public async Task SpaceInFrontOfAnOperatorParameterListIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the parameter list of a delegate, a primary constructor, and an extension block, and
+    /// of the case types of a union, is reported once, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("delegate void D@(int a);", DisplayName = "Delegate")]
     [DataRow("delegate void D<T>@(T a);", DisplayName = "Generic delegate")]
     [DataRow("class C@(int a) { int F = a; }", DisplayName = "Class with a primary constructor")]
@@ -386,16 +463,28 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("static class C { extension@(string s) { } }", DisplayName = "Extension block")]
     [DataRow("static class C { extension<T>@(T s) { } }", DisplayName = "Generic extension block")]
     [DataRow("union U@(int, string);", DisplayName = "Union")]
-    [DataRow("class C { void M() { void L@(int a) { } } }", DisplayName = "Local function")]
-    [DataRow("class C { System.Action<int> F = delegate@(int a) { }; }", DisplayName = "Anonymous method")]
-    [DataRow("class C { System.Action<int> F = static delegate@(int a) { }; }", DisplayName = "Static anonymous method")]
+    [Requirement("RH6006-002")]
+    [Requirement("RH6006-003")]
+    [Requirement("RH6006-004")]
+    public async Task SpaceInFrontOfATypeParenthesisIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the parenthesis of the <c>new()</c> constraint is reported once, and that the fix
+    /// deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C<T> where T : new@() { }", DisplayName = "Constructor constraint")]
     [Requirement("RH6006-002")]
     [Requirement("RH6006-003")]
     [Requirement("RH6006-004")]
-    public async Task SpaceInFrontOfEveryParameterListIsReportedAndDeleted(string code)
+    public async Task SpaceInFrontOfAConstructorConstraintParenthesisIsReportedAndDeleted(string code)
     {
-        await Verify(code.Replace("@", "{|RH6006: |}"), code.Replace("@", string.Empty));
+        await VerifySpaceIsReportedAndDeleted(code);
     }
 
     /// <summary>
@@ -494,8 +583,8 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a space in front of a parenthesis that neither list of the requirements names is not reported, also where
-    /// its neighbours look like those of a list
+    /// Verifies that a space in front of the parenthesis of an operand behind a keyword or a cast, of a typed-reference keyword,
+    /// and of a statement header is not reported
     /// </summary>
     /// <param name="code">The code, without a reported gap</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -504,20 +593,46 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("class C { async System.Threading.Tasks.Task M(System.Threading.Tasks.Task t) { await (t); } }", DisplayName = "await")]
     [DataRow("class C { void M(System.Exception e) { throw (e); } }", DisplayName = "throw")]
     [DataRow("class C { void M(int[] x) { foreach (var a in (x)) { } } }", DisplayName = "in of a foreach statement")]
+    [DataRow("class C { object M(object o) => (string) (o); }", DisplayName = "Cast operand")]
+    [DataRow("class C { void M(int a) { var r = __makeref (a); var t = __reftype (r); var v = __refvalue (r, int); } }", DisplayName = "Typed references")]
+    [DataRow("class C { void M(int a) { if (a > 0) { } while (a > 0) { } lock (this) { } } }", DisplayName = "Statement headers")]
+    [Requirement("RH6006-006")]
+    public async Task SpaceInFrontOfAnOperandOrAStatementHeaderIsNotReported(string code)
+    {
+        await Verify(code);
+    }
+
+    /// <summary>
+    /// Verifies that a space in front of the parenthesis of a positional pattern, a parenthesized pattern, and a <c>when</c>
+    /// condition is not reported
+    /// </summary>
+    /// <param name="code">The code, without a reported gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int M(object o) => o switch { System.ValueTuple<int, int> (1, 2) => 1, _ => 0 }; }", DisplayName = "Positional pattern in an arm")]
     [DataRow("class C { bool M(object o) => o is not (1 or 2); }", DisplayName = "Parenthesized pattern")]
     [DataRow("class C { int M(int a) => a switch { 1 when (a > 0) => 1, _ => 0 }; }", DisplayName = "when")]
-    [DataRow("class C { object M(object o) => (string) (o); }", DisplayName = "Cast operand")]
+    [Requirement("RH6006-006")]
+    public async Task SpaceInFrontOfAPatternOrAGuardIsNotReported(string code)
+    {
+        await Verify(code);
+    }
+
+    /// <summary>
+    /// Verifies that a space in front of the parenthesis of a tuple type, a parenthesized designation, and a lambda parameter
+    /// list is not reported, also where its neighbours look like those of a parameter list
+    /// </summary>
+    /// <param name="code">The code, without a reported gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object M() => new (int, int)[2]; }", DisplayName = "Tuple type behind new")]
     [DataRow("class C { static (int, int) M() => (1, 2); }", DisplayName = "Tuple type behind a modifier")]
     [DataRow("class C { void M() { var (a, b) = (1, 2); } }", DisplayName = "Parenthesized designation")]
     [DataRow("class C { System.Func<int, System.Threading.Tasks.Task<int>> F = async (a) => await System.Threading.Tasks.Task.FromResult(a); }", DisplayName = "Asynchronous lambda")]
     [DataRow("class C { System.Func<int, int> F = static (a) => a; }", DisplayName = "Static lambda")]
     [DataRow("class C { System.Func<int, int> F = int (int a) => a; }", DisplayName = "Lambda with a return type")]
-    [DataRow("class C { void M(int a) { var r = __makeref (a); var t = __reftype (r); var v = __refvalue (r, int); } }", DisplayName = "Typed references")]
-    [DataRow("class C { void M(int a) { if (a > 0) { } while (a > 0) { } lock (this) { } } }", DisplayName = "Statement headers")]
     [Requirement("RH6006-006")]
-    public async Task SpaceInFrontOfAParenthesisOutsideTheListsIsNotReported(string code)
+    public async Task SpaceInFrontOfATupleTypeADesignationOrALambdaParameterListIsNotReported(string code)
     {
         await Verify(code);
     }

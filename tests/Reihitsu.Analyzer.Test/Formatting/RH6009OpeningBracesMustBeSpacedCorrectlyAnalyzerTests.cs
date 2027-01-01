@@ -19,6 +19,20 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer, RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider>
 {
+    #region Methods
+
+    /// <summary>
+    /// Verifies that a brace glued to the token behind it is reported once, and that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyGluedBraceIsReportedAndFixed(string code)
+    {
+        await Verify(code.Replace("@", "{|RH6009:{|}"), code.Replace("@", "{ "));
+    }
+
+    #endregion // Methods
+
     #region Tests
 
     /// <summary>
@@ -501,8 +515,8 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a brace glued to the token behind it is reported once and that the fix inserts one space behind it, for each
-    /// construct a brace opens and each kind of token behind it
+    /// Verifies that the brace of a type, namespace, or extension block body glued to the token behind it is reported once and
+    /// that the fix inserts one space behind it
     /// </summary>
     /// <param name="code">The code, with <c>@</c> for each reported brace</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -514,6 +528,21 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     [DataRow("enum E @A }", DisplayName = "Enum body")]
     [DataRow("namespace N @class C; }", DisplayName = "Namespace body")]
     [DataRow("static class C { extension(string s) @public int L => 1; } }", DisplayName = "Extension block body")]
+    [Requirement("RH6009-003")]
+    [Requirement("RH6009-004")]
+    [Requirement("RH6009-005")]
+    public async Task GluedBraceOfATypeOrNamespaceBodyIsReportedAndFixed(string code)
+    {
+        await VerifyGluedBraceIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an accessor list or of the body of an accessor, a method, or another function glued to the
+    /// token behind it is reported once and that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int P @get; set; } }", DisplayName = "Accessor list")]
     [DataRow("class C { int P { get @return 1; } } }", DisplayName = "Accessor body")]
     [DataRow("class C { event System.Action E @add { } remove { } } }", DisplayName = "Event accessor list")]
@@ -521,12 +550,41 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     [DataRow("class C { void M() { void L() @M(); } } }", DisplayName = "Local function body")]
     [DataRow("class C { System.Action F = () => @F2(); }; static void F2() { } }", DisplayName = "Lambda body")]
     [DataRow("class C { System.Action F = delegate @F2(); }; static void F2() { } }", DisplayName = "Anonymous method body")]
+    [Requirement("RH6009-003")]
+    [Requirement("RH6009-004")]
+    [Requirement("RH6009-005")]
+    public async Task GluedBraceOfAMemberOrFunctionBodyIsReportedAndFixed(string code)
+    {
+        await VerifyGluedBraceIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a block or a <c>switch</c> statement inside a method glued to the token behind it is reported
+    /// once and that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { void M() { if (true) @M(); } } }", DisplayName = "if body")]
     [DataRow("class C { void M() { try @M(); } finally @M(); } } }", DisplayName = "try and finally bodies")]
     [DataRow("class C { void M() { checked @M(); } } }", DisplayName = "checked statement")]
     [DataRow("class C { void M() { @M(); } } }", DisplayName = "Nested block")]
     [DataRow("class C { void M(int a) { switch (a) @case 1: break; } } }", DisplayName = "switch statement")]
-    [DataRow("class C { int M(int a) => a switch @_ => 1 }; }", DisplayName = "Switch expression")]
+    [Requirement("RH6009-003")]
+    [Requirement("RH6009-004")]
+    [Requirement("RH6009-005")]
+    public async Task GluedBraceOfAStatementIsReportedAndFixed(string code)
+    {
+        await VerifyGluedBraceIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an array, object, or collection initializer, of an anonymous object, or of a <c>with</c>
+    /// initializer glued to the token behind it is reported once and that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object F = new int[] @1 }; }", DisplayName = "Array creation")]
     [DataRow("class C { object F = new[] @1 }; }", DisplayName = "Implicitly typed array creation")]
     [DataRow("class C { int[] F = @1 }; }", DisplayName = "Array value written as braces")]
@@ -535,7 +593,38 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     [DataRow("class C { object F = new System.Collections.Generic.List<int> @1 }; }", DisplayName = "Collection initializer")]
     [DataRow("class C { object F = new @X = 1 }; }", DisplayName = "Anonymous object")]
     [DataRow("record R(int X) { R M() => this with @X = 1 }; }", DisplayName = "with initializer")]
+    [Requirement("RH6009-003")]
+    [Requirement("RH6009-004")]
+    [Requirement("RH6009-005")]
+    public async Task GluedBraceOfAnInitializerIsReportedAndFixed(string code)
+    {
+        await VerifyGluedBraceIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a switch expression or a property pattern glued to the token behind it is reported once and
+    /// that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C { int M(int a) => a switch @_ => 1 }; }", DisplayName = "Switch expression")]
     [DataRow("class C { bool M(object o) => o is string @Length: 1 }; }", DisplayName = "Property pattern")]
+    [Requirement("RH6009-003")]
+    [Requirement("RH6009-004")]
+    [Requirement("RH6009-005")]
+    public async Task GluedBraceOfASwitchExpressionOrAPropertyPatternIsReportedAndFixed(string code)
+    {
+        await VerifyGluedBraceIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that a brace glued to an operator, a parenthesis, a string literal, or a bracket behind it is reported once and
+    /// that the fix inserts one space behind it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for each reported brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object F = new[] @-1 }; }", DisplayName = "Prefix operator behind the brace")]
     [DataRow("class C { object F = new[] @(1, 2) }; }", DisplayName = "Parenthesis behind the brace")]
     [DataRow("class C { object F = new[] @\"x\" }; }", DisplayName = "String literal behind the brace")]
@@ -544,9 +633,9 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     [Requirement("RH6009-003")]
     [Requirement("RH6009-004")]
     [Requirement("RH6009-005")]
-    public async Task BraceGluedToTheTokenBehindItIsReportedAndFixed(string code)
+    public async Task BraceGluedToATokenThatIsNoWordIsReportedAndFixed(string code)
     {
-        await Verify(code.Replace("@", "{|RH6009:{|}"), code.Replace("@", "{ "));
+        await VerifyGluedBraceIsReportedAndFixed(code);
     }
 
     /// <summary>

@@ -15,6 +15,30 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH6026KeywordsMustBePrecededBySpaceAnalyzerTests : BatchCodeFixTestsBase<RH6026KeywordsMustBePrecededBySpaceAnalyzer, RH6026KeywordsMustBePrecededBySpaceCodeFixProvider>
 {
+    #region Methods
+
+    /// <summary>
+    /// Verifies that a keyword glued to the token in front of it is reported, and that the fix writes one space there
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyGluedKeywordIsReportedAndFixed(string code)
+    {
+        await Verify(Regex.Replace(code, "@([a-z]+)", "{|RH6026:$1|}", RegexOptions.None, Regex.InfiniteMatchTimeout), code.Replace("@", " "));
+    }
+
+    /// <summary>
+    /// Verifies that a keyword behind two spaces is reported, and that the fix leaves one space
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyKeywordBehindTwoSpacesIsReportedAndFixed(string code)
+    {
+        await Verify(Regex.Replace(code, "@([a-z]+)", "  {|RH6026:$1|}", RegexOptions.None, Regex.InfiniteMatchTimeout), code.Replace("@", " "));
+    }
+
+    #endregion // Methods
+
     #region Tests
 
     /// <summary>
@@ -114,8 +138,8 @@ public class RH6026KeywordsMustBePrecededBySpaceAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a keyword that is glued to the token in front of it is reported on the keyword, whatever that token is, and
-    /// that the fix writes one space there
+    /// Verifies that a <c>switch</c> that is glued to the token in front of it is reported on the keyword, whatever that token
+    /// is, and that the fix writes one space there
     /// </summary>
     /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -130,9 +154,39 @@ public class RH6026KeywordsMustBePrecededBySpaceAnalyzerTests : BatchCodeFixTest
     [DataRow("class C { int M(int a) => a switch { _ => 1 }@switch { _ => 1 }; }", DisplayName = "switch behind another switch expression")]
     [DataRow("class C { int M(System.Range r) => r.End..@switch { _ => 1 }; }", DisplayName = "switch behind a range without a right bound")]
     [DataRow("class C { int M(int a) => typeof(System.Collections.Generic.List<int>)@switch { _ => 1 }; }", DisplayName = "switch behind a typeof expression")]
+    [Requirement("RH6026-001")]
+    [Requirement("RH6026-003")]
+    [Requirement("RH6026-004")]
+    public async Task GluedSwitchIsReportedAndFixed(string code)
+    {
+        await VerifyGluedKeywordIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>with</c> that is glued to the token in front of it is reported on the keyword, whatever that token is,
+    /// and that the fix writes one space there
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("record R(int X) { R M(R r) => M(r)@with { X = 1 }; }", DisplayName = "with behind a parenthesis")]
     [DataRow("record R(int X) { R M(R r) => r with { X = 2 }@with { X = 1 }; }", DisplayName = "with behind another with expression")]
     [DataRow("record R(int X) { R M(R[] r) => r[0]@with { X = 1 }; }", DisplayName = "with behind a bracket")]
+    [Requirement("RH6026-001")]
+    [Requirement("RH6026-003")]
+    [Requirement("RH6026-004")]
+    public async Task GluedWithIsReportedAndFixed(string code)
+    {
+        await VerifyGluedKeywordIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>when</c> that is glued to the token in front of it is reported on the keyword, whatever that token is
+    /// and whichever construct it guards, and that the fix writes one space there
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int M(int a, bool b) => a switch { (1)@when b => 1, _ => 0 }; }", DisplayName = "when of an arm")]
     [DataRow("class C { int M(string a, bool b) => a switch { \"a\"@when b => 1, _ => 0 }; }", DisplayName = "when behind a string literal")]
     [DataRow("class C { int M(string a, bool b) => a switch { { }@when b => 1, _ => 0 }; }", DisplayName = "when behind a property pattern")]
@@ -142,34 +196,79 @@ public class RH6026KeywordsMustBePrecededBySpaceAnalyzerTests : BatchCodeFixTest
     [Requirement("RH6026-001")]
     [Requirement("RH6026-003")]
     [Requirement("RH6026-004")]
-    public async Task KeywordGluedToTheTokenInFrontOfItIsReportedAndFixed(string code)
+    public async Task GluedWhenIsReportedAndFixed(string code)
     {
-        await Verify(Regex.Replace(code, "@([a-z]+)", "{|RH6026:$1|}", RegexOptions.None, Regex.InfiniteMatchTimeout), code.Replace("@", " "));
+        await VerifyGluedKeywordIsReportedAndFixed(code);
     }
 
     /// <summary>
-    /// Verifies that two spaces in front of a keyword are reported on the keyword, whatever token stands in front of them, and
-    /// that the fix leaves one space
+    /// Verifies that two spaces between an identifier or a literal and a <c>switch</c> are reported on the keyword, also in an
+    /// interpolation, and that the fix leaves one space
     /// </summary>
     /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("class C { int M(int a) => a@switch { _ => 1 }; }", DisplayName = "switch behind an identifier")]
-    [DataRow("class C { int M(int a) => (a)@switch { _ => 1 }; }", DisplayName = "switch behind a parenthesis")]
-    [DataRow("class C { int M(int[] a) => a[0]@switch { _ => 1 }; }", DisplayName = "switch behind a bracket")]
     [DataRow("class C { int M() => \"x\"@switch { _ => 1 }; }", DisplayName = "switch behind a string literal")]
     [DataRow("class C { int M() => 'x'@switch { _ => 1 }; }", DisplayName = "switch behind a character literal")]
+    [DataRow("class C { string M(int a) => $\"{a@switch { _ => 1 }}\"; }", DisplayName = "switch in an interpolation")]
+    [Requirement("RH6026-001")]
+    [Requirement("RH6026-003")]
+    [Requirement("RH6026-004")]
+    public async Task SwitchTwoSpacesBehindAnIdentifierOrALiteralIsReportedAndFixed(string code)
+    {
+        await VerifyKeywordBehindTwoSpacesIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that two spaces between a closing delimiter or an operator and a <c>switch</c> are reported on the keyword, and
+    /// that the fix leaves one space
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C { int M(int a) => (a)@switch { _ => 1 }; }", DisplayName = "switch behind a parenthesis")]
+    [DataRow("class C { int M(int[] a) => a[0]@switch { _ => 1 }; }", DisplayName = "switch behind a bracket")]
     [DataRow("class C { int M(string a) => a!@switch { _ => 1 }; }", DisplayName = "switch behind a null-forgiving operator")]
     [DataRow("class C { int M(int a) => a++@switch { _ => 1 }; }", DisplayName = "switch behind a postfix operator")]
     [DataRow("class C { int M() => new int[] { 1 }@switch { _ => 1 }; }", DisplayName = "switch behind a brace")]
     [DataRow("class C { int M(int a) => a switch { _ => 1 }@switch { _ => 1 }; }", DisplayName = "switch behind another switch expression")]
     [DataRow("class C { int M(System.Range r) => r.End..@switch { _ => 1 }; }", DisplayName = "switch behind a range without a right bound")]
     [DataRow("class C { int M(int a) => typeof(System.Collections.Generic.List<int>)@switch { _ => 1 }; }", DisplayName = "switch behind a typeof expression")]
-    [DataRow("class C { string M(int a) => $\"{a@switch { _ => 1 }}\"; }", DisplayName = "switch in an interpolation")]
+    [Requirement("RH6026-001")]
+    [Requirement("RH6026-003")]
+    [Requirement("RH6026-004")]
+    public async Task SwitchTwoSpacesBehindPunctuationIsReportedAndFixed(string code)
+    {
+        await VerifyKeywordBehindTwoSpacesIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that two spaces in front of a <c>with</c> are reported on the keyword, whatever token stands in front of them,
+    /// and that the fix leaves one space
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("record R(int X) { R M(R r) => r@with { X = 1 }; }", DisplayName = "with behind an identifier")]
     [DataRow("record R(int X) { R M(R r) => M(r)@with { X = 1 }; }", DisplayName = "with behind a parenthesis")]
     [DataRow("record R(int X) { R M(R r) => r with { X = 2 }@with { X = 1 }; }", DisplayName = "with behind another with expression")]
     [DataRow("record R(int X) { R M(R[] r) => r[0]@with { X = 1 }; }", DisplayName = "with behind a bracket")]
+    [Requirement("RH6026-001")]
+    [Requirement("RH6026-003")]
+    [Requirement("RH6026-004")]
+    public async Task WithBehindTwoSpacesIsReportedAndFixed(string code)
+    {
+        await VerifyKeywordBehindTwoSpacesIsReportedAndFixed(code);
+    }
+
+    /// <summary>
+    /// Verifies that two spaces in front of a <c>when</c> are reported on the keyword, whatever token stands in front of them
+    /// and whichever construct it guards, and that the fix leaves one space
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the gap in front of the keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int M(int a, bool b) => a switch { (1)@when b => 1, _ => 0 }; }", DisplayName = "when of an arm")]
     [DataRow("class C { int M(string a, bool b) => a switch { \"a\"@when b => 1, _ => 0 }; }", DisplayName = "when behind a string literal")]
     [DataRow("class C { int M(string a, bool b) => a switch { { }@when b => 1, _ => 0 }; }", DisplayName = "when behind a property pattern")]
@@ -179,9 +278,9 @@ public class RH6026KeywordsMustBePrecededBySpaceAnalyzerTests : BatchCodeFixTest
     [Requirement("RH6026-001")]
     [Requirement("RH6026-003")]
     [Requirement("RH6026-004")]
-    public async Task KeywordBehindTwoSpacesIsReportedAndFixed(string code)
+    public async Task WhenBehindTwoSpacesIsReportedAndFixed(string code)
     {
-        await Verify(Regex.Replace(code, "@([a-z]+)", "  {|RH6026:$1|}", RegexOptions.None, Regex.InfiniteMatchTimeout), code.Replace("@", " "));
+        await VerifyKeywordBehindTwoSpacesIsReportedAndFixed(code);
     }
 
     /// <summary>

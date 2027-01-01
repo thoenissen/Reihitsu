@@ -17,6 +17,20 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer, RH6007OpeningSquareBracketsMustBeSpacedCorrectlyCodeFixProvider>
 {
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the space in the checked gap is reported once, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpaceIsReportedAndDeleted(string code)
+    {
+        await Verify(code.Replace("@", "{|RH6007: |}"), code.Replace("@", string.Empty));
+    }
+
+    #endregion // Methods
+
     #region Tests
 
     /// <summary>
@@ -267,8 +281,8 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the space in front of each kind of bracket that belongs to what it follows is reported once, whatever token
-    /// stands in front of it, and that the fix deletes it
+    /// Verifies that the space in front of the bracket of an element access is reported once, whatever token stands in front of
+    /// it, and that the fix deletes it
     /// </summary>
     /// <param name="code">The code, with <c>@</c> in the checked gap</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -281,6 +295,21 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     [DataRow("class C { int this[int i] => this@[i]; }", DisplayName = "Element access of this")]
     [DataRow("class C { int[] F; int? M(C c) => c?.F@[0]; }", DisplayName = "Element access in a conditional access")]
     [DataRow("class C { int? M(int[][] n) => n?[0]@[1]; }", DisplayName = "Element access behind a conditional element access")]
+    [Requirement("RH6007-002")]
+    [Requirement("RH6007-003")]
+    [Requirement("RH6007-004")]
+    public async Task SpaceInFrontOfAnElementAccessBracketIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the bracket of an array type is reported once, whatever token its element type ends
+    /// with, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int@[] F; }", DisplayName = "Array type")]
     [DataRow("class C { int[]@[] F; }", DisplayName = "Array type behind a rank specifier")]
     [DataRow("class C { int@[,] F; }", DisplayName = "Array type with two dimensions")]
@@ -289,10 +318,40 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     [DataRow("class C { (int, int)@[] F; }", DisplayName = "Array of a tuple type")]
     [DataRow("unsafe class C { int*@[] F; }", DisplayName = "Array of a pointer type")]
     [DataRow("class C { object M() => typeof(int@[]); }", DisplayName = "Array type in typeof")]
+    [Requirement("RH6007-002")]
+    [Requirement("RH6007-003")]
+    [Requirement("RH6007-004")]
+    public async Task SpaceInFrontOfAnArrayTypeBracketIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the bracket of an array creation and a stack allocation is reported once, and that
+    /// the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { object M() => new int@[3]; }", DisplayName = "Array creation with a size")]
     [DataRow("class C { object M() => new int?@[3]; }", DisplayName = "Array creation of a nullable type")]
     [DataRow("class C { object M() => new int@[] { 1 }; }", DisplayName = "Array creation with an initializer")]
     [DataRow("class C { void M() { System.Span<int> s = stackalloc int@[3]; } }", DisplayName = "Stack allocation")]
+    [Requirement("RH6007-002")]
+    [Requirement("RH6007-003")]
+    [Requirement("RH6007-004")]
+    public async Task SpaceInFrontOfAnArrayCreationBracketIsReportedAndDeleted(string code)
+    {
+        await VerifySpaceIsReportedAndDeleted(code);
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of the bracket of an indexer, a fixed-size buffer, and the calling conventions of a
+    /// function pointer is reported once, and that the fix deletes it
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("class C { int this@[int i] => i; }", DisplayName = "Indexer")]
     [DataRow("interface I { int this[int i] { get; } } class C : I { int I.this@[int i] => i; }", DisplayName = "Explicit interface indexer")]
     [DataRow("unsafe struct S { public fixed int F@[4]; }", DisplayName = "Fixed-size buffer")]
@@ -300,9 +359,9 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     [Requirement("RH6007-002")]
     [Requirement("RH6007-003")]
     [Requirement("RH6007-004")]
-    public async Task SpaceInFrontOfEveryAttachedBracketIsReportedAndDeleted(string code)
+    public async Task SpaceInFrontOfADeclarationOrCallingConventionBracketIsReportedAndDeleted(string code)
     {
-        await Verify(code.Replace("@", "{|RH6007: |}"), code.Replace("@", string.Empty));
+        await VerifySpaceIsReportedAndDeleted(code);
     }
 
     /// <summary>
