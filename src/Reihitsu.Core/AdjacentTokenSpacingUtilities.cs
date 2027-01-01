@@ -231,8 +231,7 @@ public static class AdjacentTokenSpacingUtilities
                                && char.IsWhiteSpace(sourceText[openBrace.SpanStart - 1]) == false
                                && TouchesCommentInFront(openBrace, sourceText) == false;
         var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(openBrace);
-        var isMissingBehind = nextToken != default
-                              && nextToken.SpanStart == openBrace.Span.End
+        var isMissingBehind = nextToken.SpanStart == openBrace.Span.End
                               && nextToken.IsKind(SyntaxKind.CloseBraceToken) == false
                               && nextToken.IsKind(SyntaxKind.SemicolonToken) == false;
 
