@@ -8,7 +8,8 @@
 - Second batch answered. Amended draft: `04-spec-author.md`, commit `7199b2b`; change doc accepted; lane check confirmed. Rule IDs RH6026 and RH6027 are final, assigned by the coordinator (an unused one is reported back). Tests: `05-test-implementer.md`, commits `59b16bb`, `1c71966`. Implementation: `06-implementer.md`, commits `0354101`, `d7144ad`; verdict test disputed (row 11). Corrected tests: `07-test-implementer.md`, commit `b10067b`; change doc moved: `08-spec-author.md`, commit `70d92c2`. `origin/main` (`d50842a`) merged in `a338ec4` without a conflict; architecture tests 375 passed on it. Cleaner: `09-cleaner.md`, clean, Release build without warnings. Spec checker: `10-spec-checker.md`, commit `d0b2b5f`, 3 findings.
 - Third batch answered (*Maintainer answers*).
 - Repair round 1 done: `11-spec-author.md`, commit `3cec18a`, Markdown only. Spec checker on it: `12-spec-checker.md`, consistent. Full audit of `6178926a`: `13-auditor.md`, 1 medium and 3 low findings, no defect in an output.
-- Running: repair round 2. Worklist: finding 3, dead condition (implementer, `14-implementer.md`); then finding 1, two missing form-feed rows, and finding 4, rename of `InitializerBraceSpacingTests` (test implementer, `15-test-implementer.md`); finding 2 is accepted (row 18). Then cleaner, spec checker, Release build, auditor on the repair only, validator, publish.
+- Repair round 2 written: finding 3 in `dfaca26` (`14-implementer.md`), findings 1 and 4 in `0c9c1d5` (`15-test-implementer.md`); finding 2 accepted (row 18). Next step: cleaner (`16-cleaner.md`, with the Release build), then together the spec checker (`17-spec-checker.md`) and the auditor on the repair only (`18-auditor.md`), then the validator (`19-validator.md`) and publishing.
+- Asked in the chat, not blocking: delete the three settled entries of the deferred register? Without an answer before publishing they stay, with a sighting and the corrected `Output today`; the register's README leaves a deletion to the maintainer.
 
 ## For the spec author's amendment (done in `7199b2b`)
 
@@ -83,4 +84,4 @@ Working rule for every role: make slow commands finish sooner — run independen
 
 - `13-auditor.md`: the formatter needs a second pass for a `/** */` comment behind the last `}` in front of `#endregion`; on `main` too, no damage, no corpus hit - `register`, new entry.
 - `13-auditor.md`, hint: for `o is ({A: 1})` the fixes of RH6009 and RH6006 undo each other, as on `main` - `register`, sighting in `rh6009-brace-behind-parenthesis-in-pattern.md`.
-- Deferred register: `space-in-front-of-declaration-bracket-not-reported.md`, `tight-spread-operator-not-reported.md`, and `one-line-interpolation-block-brace-spacing.md` are settled by the answers; the entries are deleted with the run's note.
+- Deferred register: `space-in-front-of-declaration-bracket-not-reported.md`, `tight-spread-operator-not-reported.md`, and `one-line-interpolation-block-brace-spacing.md` are settled by the answers; their deletion is the maintainer's (asked in the chat).
