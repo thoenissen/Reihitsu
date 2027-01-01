@@ -45,6 +45,7 @@ Batch 2 (questions 8 and 10), answered "as recommended":
 | 5 | Skeptic | RH5107-003 says "never a single line" | Adjacent fix in this run | One sentence, same mistake as RH5125-004, in the counterpart rule | Spec text only | – |
 | 6 | Skeptic | Who moves the later lines of an argument | The formatter's layout-only mode stays the one owner; the handover's sentence is no requirement on the fix | No second owner | Same output | – |
 | 7 | Skeptic | `FindChainNodeWithLinks` and `GapsContainCommentOrDirective` would be needed by the new fixes | Reuse or move them to a shared place; no copies | One owner per decision | Internal | – |
+| 8 | Spec author | Accept the change doc | Accepted | Skeptic's amendments and all answers are in | Batches 1 and 2 cover its visible outputs | ae7cc59 |
 
 ## Follow-up candidates
 
@@ -56,8 +57,8 @@ None.
 
 ## Numbers
 
-Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107. To request from the coordinator once the questions before the tests are answered.
+Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107; no new SHARED-*. Requested from the coordinator; waiting.
 
 ## State
 
-Done: 01, 02 spec author, 03 skeptic, batch 2 answered. Next: spec author (`04-spec-author.md`) for the answers 8A and 10A and decisions 3 to 5; then the numbers; then the test implementer.
+Done: 01, 02, 04 spec author, 03 skeptic. Next: record the numbers, correct the draft when they differ, then the test implementer (`05-test-implementer.md`).
