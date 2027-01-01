@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -19,6 +20,128 @@ namespace Reihitsu.Analyzer.Test.Design;
 [TestClass]
 public class RH2005FieldsMustBePrivateNamedAttributeArgumentTests : BatchCodeFixTestsBase<RH2005FieldsMustBePrivateAnalyzer, RH2005FieldsMustBePrivateCodeFixProvider>
 {
+    #region Properties
+
+    /// <summary>
+    /// Members of the attribute class that hold the attribute with the named argument, each with both line breaks of the document
+    /// </summary>
+    private static IEnumerable<object[]> MembersWithTheNamedArgument
+    {
+        get
+        {
+            string[] cases = [
+                                 "[My(Value = 1)] public MyAttribute() { }",
+                                 "[My(Value = 1)] ~MyAttribute() { }",
+                                 "[My(Value = 1)] public static MyAttribute operator +(MyAttribute a) => a;",
+                                 "[My(Value = 1)] public static implicit operator int(MyAttribute a) => 0;",
+                                 "[My(Value = 1)] public int Count { get; set; }",
+                                 "public int Count { [My(Value = 1)] get; set; }",
+                                 "[My(Value = 1)] public int this[int index] => index;",
+                                 "[My(Value = 1)] private int _count;",
+                                 "[My(Value = 1)] public event EventHandler Changed;",
+                                 "[My(Value = 1)] public event EventHandler Changed { add { } remove { } }",
+                                 "public void M([My(Value = 1)] int number) { }",
+                                 "[return: My(Value = 1)] public int M() => 0;",
+                                 "public void M<[My(Value = 1)] T>() { }",
+                                 "public void M() { [My(Value = 1)] void Local() { } }",
+                                 "public Action Create() => [My(Value = 1)] () => { };",
+                                 "[My(Value = 1)] private class Nested { }",
+                                 "[My(Value = 1)] private struct Nested { }",
+                                 "[My(Value = 1)] private interface INested { }",
+                                 "[My(Value = 1)] private enum Kind { }",
+                                 "private enum Kind { [My(Value = 1)] First }",
+                                 "[My(Value = 1)] private delegate void Callback();",
+                                 "private record Nested([property: My(Value = 1)] int Number);",
+                                 "private class Nested { [My(Value = 1)] public void M() { } }"
+                             ];
+
+            foreach (var member in cases)
+            {
+                yield return [member, "\n"];
+                yield return [member, "\r\n"];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Attribute lists with the named argument in every spelling, each with both line breaks of the document
+    /// </summary>
+    private static IEnumerable<object[]> SpellingsOfTheNamedArgument
+    {
+        get
+        {
+            string[] cases = [
+                                 "[My(@Value = 1)]",
+                                 "[My(V\\u0061lue = 1)]",
+                                 "[My(1, Value = 2)]",
+                                 "[My(Other = 1, Value = 2)]",
+                                 "[My(/* note */ Value /* note */ = 1)]",
+                                 "[My(\n        Value\n        =\n        1)]",
+                                 "[MyAttribute(Value = 1)]",
+                                 "[global::MyAttribute(Value = 1)]",
+                                 "[Alias(Value = 1)]"
+                             ];
+
+            foreach (var attribute in cases)
+            {
+                yield return [attribute, "\n"];
+                yield return [attribute, "\r\n"];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Attribute lists with the named argument that a conditional directive excludes, each with both line breaks of the document
+    /// </summary>
+    private static IEnumerable<object[]> ExcludedNamedArguments
+    {
+        get
+        {
+            string[] cases = [
+                                 "[My(Value = 1)]",
+                                 "[My(@Value = 1)]",
+                                 "[My(V\\u0061lue = 1)]",
+                                 "[Derived(Value = 1)]",
+                                 "[My(Value /* note */ = 1)]",
+                                 "[My(Value // note\n        = 1)]",
+                                 "[My(Value\n#if NEVER\n        = 1\n#else\n        = 2\n#endif\n        )]",
+                                 "[My(Value // note\n#pragma warning disable CS0618\n        = 1)]"
+                             ];
+
+            foreach (var attribute in cases)
+            {
+                yield return [attribute, "\n"];
+                yield return [attribute, "\r\n"];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Excluded code that holds no name in front of an equals sign, each with both line breaks of the document
+    /// </summary>
+    private static IEnumerable<object[]> ExcludedCodeWithoutTheNameInFrontOfAnEqualsSign
+    {
+        get
+        {
+            string[] cases = [
+                                 "Value += 1;",
+                                 "M(Value: 1);",
+                                 "M(nameof(Value));",
+                                 "Values = 1;",
+                                 "// Value = 1",
+                                 "M(\"Value = 1\");"
+                             ];
+
+            foreach (var code in cases)
+            {
+                yield return [code, "\n"];
+                yield return [code, "\r\n"];
+            }
+        }
+    }
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -132,52 +255,7 @@ public class RH2005FieldsMustBePrivateNamedAttributeArgumentTests : BatchCodeFix
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("[My(Value = 1)] public MyAttribute() { }", "\n")]
-    [DataRow("[My(Value = 1)] public MyAttribute() { }", "\r\n")]
-    [DataRow("[My(Value = 1)] ~MyAttribute() { }", "\n")]
-    [DataRow("[My(Value = 1)] ~MyAttribute() { }", "\r\n")]
-    [DataRow("[My(Value = 1)] public static MyAttribute operator +(MyAttribute a) => a;", "\n")]
-    [DataRow("[My(Value = 1)] public static MyAttribute operator +(MyAttribute a) => a;", "\r\n")]
-    [DataRow("[My(Value = 1)] public static implicit operator int(MyAttribute a) => 0;", "\n")]
-    [DataRow("[My(Value = 1)] public static implicit operator int(MyAttribute a) => 0;", "\r\n")]
-    [DataRow("[My(Value = 1)] public int Count { get; set; }", "\n")]
-    [DataRow("[My(Value = 1)] public int Count { get; set; }", "\r\n")]
-    [DataRow("public int Count { [My(Value = 1)] get; set; }", "\n")]
-    [DataRow("public int Count { [My(Value = 1)] get; set; }", "\r\n")]
-    [DataRow("[My(Value = 1)] public int this[int index] => index;", "\n")]
-    [DataRow("[My(Value = 1)] public int this[int index] => index;", "\r\n")]
-    [DataRow("[My(Value = 1)] private int _count;", "\n")]
-    [DataRow("[My(Value = 1)] private int _count;", "\r\n")]
-    [DataRow("[My(Value = 1)] public event EventHandler Changed;", "\n")]
-    [DataRow("[My(Value = 1)] public event EventHandler Changed;", "\r\n")]
-    [DataRow("[My(Value = 1)] public event EventHandler Changed { add { } remove { } }", "\n")]
-    [DataRow("[My(Value = 1)] public event EventHandler Changed { add { } remove { } }", "\r\n")]
-    [DataRow("public void M([My(Value = 1)] int number) { }", "\n")]
-    [DataRow("public void M([My(Value = 1)] int number) { }", "\r\n")]
-    [DataRow("[return: My(Value = 1)] public int M() => 0;", "\n")]
-    [DataRow("[return: My(Value = 1)] public int M() => 0;", "\r\n")]
-    [DataRow("public void M<[My(Value = 1)] T>() { }", "\n")]
-    [DataRow("public void M<[My(Value = 1)] T>() { }", "\r\n")]
-    [DataRow("public void M() { [My(Value = 1)] void Local() { } }", "\n")]
-    [DataRow("public void M() { [My(Value = 1)] void Local() { } }", "\r\n")]
-    [DataRow("public Action Create() => [My(Value = 1)] () => { };", "\n")]
-    [DataRow("public Action Create() => [My(Value = 1)] () => { };", "\r\n")]
-    [DataRow("[My(Value = 1)] private class Nested { }", "\n")]
-    [DataRow("[My(Value = 1)] private class Nested { }", "\r\n")]
-    [DataRow("[My(Value = 1)] private struct Nested { }", "\n")]
-    [DataRow("[My(Value = 1)] private struct Nested { }", "\r\n")]
-    [DataRow("[My(Value = 1)] private interface INested { }", "\n")]
-    [DataRow("[My(Value = 1)] private interface INested { }", "\r\n")]
-    [DataRow("[My(Value = 1)] private enum Kind { }", "\n")]
-    [DataRow("[My(Value = 1)] private enum Kind { }", "\r\n")]
-    [DataRow("private enum Kind { [My(Value = 1)] First }", "\n")]
-    [DataRow("private enum Kind { [My(Value = 1)] First }", "\r\n")]
-    [DataRow("[My(Value = 1)] private delegate void Callback();", "\n")]
-    [DataRow("[My(Value = 1)] private delegate void Callback();", "\r\n")]
-    [DataRow("private record Nested([property: My(Value = 1)] int Number);", "\n")]
-    [DataRow("private record Nested([property: My(Value = 1)] int Number);", "\r\n")]
-    [DataRow("private class Nested { [My(Value = 1)] public void M() { } }", "\n")]
-    [DataRow("private class Nested { [My(Value = 1)] public void M() { } }", "\r\n")]
+    [DynamicData(nameof(MembersWithTheNamedArgument))]
     [Requirement("RH2005-007")]
     public async Task VerifyNoFixIsOfferedWhateverTheAttributeWithTheNamedArgumentBelongsTo(string member, string endOfLine)
     {
@@ -228,24 +306,7 @@ public class RH2005FieldsMustBePrivateNamedAttributeArgumentTests : BatchCodeFix
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("[My(@Value = 1)]", "\n")]
-    [DataRow("[My(@Value = 1)]", "\r\n")]
-    [DataRow("[My(V\\u0061lue = 1)]", "\n")]
-    [DataRow("[My(V\\u0061lue = 1)]", "\r\n")]
-    [DataRow("[My(1, Value = 2)]", "\n")]
-    [DataRow("[My(1, Value = 2)]", "\r\n")]
-    [DataRow("[My(Other = 1, Value = 2)]", "\n")]
-    [DataRow("[My(Other = 1, Value = 2)]", "\r\n")]
-    [DataRow("[My(/* note */ Value /* note */ = 1)]", "\n")]
-    [DataRow("[My(/* note */ Value /* note */ = 1)]", "\r\n")]
-    [DataRow("[My(\n        Value\n        =\n        1)]", "\n")]
-    [DataRow("[My(\n        Value\n        =\n        1)]", "\r\n")]
-    [DataRow("[MyAttribute(Value = 1)]", "\n")]
-    [DataRow("[MyAttribute(Value = 1)]", "\r\n")]
-    [DataRow("[global::MyAttribute(Value = 1)]", "\n")]
-    [DataRow("[global::MyAttribute(Value = 1)]", "\r\n")]
-    [DataRow("[Alias(Value = 1)]", "\n")]
-    [DataRow("[Alias(Value = 1)]", "\r\n")]
+    [DynamicData(nameof(SpellingsOfTheNamedArgument))]
     [Requirement("RH2005-007")]
     public async Task VerifyNoFixIsOfferedForAnySpellingOfTheNamedArgument(string attribute, string endOfLine)
     {
@@ -1396,22 +1457,7 @@ public class RH2005FieldsMustBePrivateNamedAttributeArgumentTests : BatchCodeFix
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("[My(Value = 1)]", "\n")]
-    [DataRow("[My(Value = 1)]", "\r\n")]
-    [DataRow("[My(@Value = 1)]", "\n")]
-    [DataRow("[My(@Value = 1)]", "\r\n")]
-    [DataRow("[My(V\\u0061lue = 1)]", "\n")]
-    [DataRow("[My(V\\u0061lue = 1)]", "\r\n")]
-    [DataRow("[Derived(Value = 1)]", "\n")]
-    [DataRow("[Derived(Value = 1)]", "\r\n")]
-    [DataRow("[My(Value /* note */ = 1)]", "\n")]
-    [DataRow("[My(Value /* note */ = 1)]", "\r\n")]
-    [DataRow("[My(Value // note\n        = 1)]", "\n")]
-    [DataRow("[My(Value // note\n        = 1)]", "\r\n")]
-    [DataRow("[My(Value\n#if NEVER\n        = 1\n#else\n        = 2\n#endif\n        )]", "\n")]
-    [DataRow("[My(Value\n#if NEVER\n        = 1\n#else\n        = 2\n#endif\n        )]", "\r\n")]
-    [DataRow("[My(Value // note\n#pragma warning disable CS0618\n        = 1)]", "\n")]
-    [DataRow("[My(Value // note\n#pragma warning disable CS0618\n        = 1)]", "\r\n")]
+    [DynamicData(nameof(ExcludedNamedArguments))]
     [Requirement("RH2005-007")]
     public async Task VerifyNoFixIsOfferedForAnExcludedNamedArgument(string attribute, string endOfLine)
     {
@@ -1778,18 +1824,7 @@ public class RH2005FieldsMustBePrivateNamedAttributeArgumentTests : BatchCodeFix
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("Value += 1;", "\n")]
-    [DataRow("Value += 1;", "\r\n")]
-    [DataRow("M(Value: 1);", "\n")]
-    [DataRow("M(Value: 1);", "\r\n")]
-    [DataRow("M(nameof(Value));", "\n")]
-    [DataRow("M(nameof(Value));", "\r\n")]
-    [DataRow("Values = 1;", "\n")]
-    [DataRow("Values = 1;", "\r\n")]
-    [DataRow("// Value = 1", "\n")]
-    [DataRow("// Value = 1", "\r\n")]
-    [DataRow("M(\"Value = 1\");", "\n")]
-    [DataRow("M(\"Value = 1\");", "\r\n")]
+    [DynamicData(nameof(ExcludedCodeWithoutTheNameInFrontOfAnEqualsSign))]
     [Requirement("RH2005-007")]
     public async Task VerifyFixIsOfferedForExcludedCodeThatHoldsNoNameInFrontOfAnEqualsSign(string code, string endOfLine)
     {

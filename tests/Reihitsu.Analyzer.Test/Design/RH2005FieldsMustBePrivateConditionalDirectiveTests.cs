@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -19,6 +20,41 @@ namespace Reihitsu.Analyzer.Test.Design;
 [TestClass]
 public class RH2005FieldsMustBePrivateConditionalDirectiveTests : BatchCodeFixTestsBase<RH2005FieldsMustBePrivateAnalyzer, RH2005FieldsMustBePrivateCodeFixProvider>
 {
+    #region Properties
+
+    /// <summary>
+    /// Declarations with a conditional directive at each place inside them, each with both line breaks of the document
+    /// </summary>
+    private static IEnumerable<object[]> DeclarationsWithAConditionalDirectiveInside
+    {
+        get
+        {
+            string[] cases = [
+                                 "public\n#if NEVER\n        static\n#endif\n        int {|RH2005:A|};",
+                                 "public static\n#if NEVER\n        volatile\n#endif\n        int {|RH2005:A|};",
+                                 "public\n#if NEVER\n        new\n#endif\n        static volatile int {|RH2005:A|};",
+                                 "static\n#if NEVER\n        new\n#endif\n        volatile public int {|RH2005:A|};",
+                                 "static public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        ;",
+                                 "public\n#if NEVER\n        long\n#else\n        int\n#endif\n        {|RH2005:A|};",
+                                 "public int\n#if NEVER\n        []\n#endif\n        {|RH2005:A|};",
+                                 "public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        = 1;",
+                                 "public int {|RH2005:A|},\n#if NEVER\n        B,\n#endif\n        D;",
+                                 "public int {|RH2005:A|} = 1\n#if NEVER\n        , B = 2\n#endif\n        ;",
+                                 "public int {|RH2005:A|} = 1\n#if NEVER\n        + 1\n#elif OTHER\n        + 2\n#endif\n        + 3;",
+                                 "public int[] {|RH2005:A|} =\n    {\n        1,\n#if NEVER\n        2,\n#endif\n        3\n    };",
+                                 "public Func<int> {|RH2005:A|} = () =>\n    {\n#if NEVER\n        return 1;\n#else\n        return 2;\n#endif\n    };"
+                             ];
+
+            foreach (var declaration in cases)
+            {
+                yield return [declaration, "\n"];
+                yield return [declaration, "\r\n"];
+            }
+        }
+    }
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -231,32 +267,7 @@ public class RH2005FieldsMustBePrivateConditionalDirectiveTests : BatchCodeFixTe
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("public\n#if NEVER\n        static\n#endif\n        int {|RH2005:A|};", "\n")]
-    [DataRow("public\n#if NEVER\n        static\n#endif\n        int {|RH2005:A|};", "\r\n")]
-    [DataRow("public static\n#if NEVER\n        volatile\n#endif\n        int {|RH2005:A|};", "\n")]
-    [DataRow("public static\n#if NEVER\n        volatile\n#endif\n        int {|RH2005:A|};", "\r\n")]
-    [DataRow("public\n#if NEVER\n        new\n#endif\n        static volatile int {|RH2005:A|};", "\n")]
-    [DataRow("public\n#if NEVER\n        new\n#endif\n        static volatile int {|RH2005:A|};", "\r\n")]
-    [DataRow("static\n#if NEVER\n        new\n#endif\n        volatile public int {|RH2005:A|};", "\n")]
-    [DataRow("static\n#if NEVER\n        new\n#endif\n        volatile public int {|RH2005:A|};", "\r\n")]
-    [DataRow("static public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        ;", "\n")]
-    [DataRow("static public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        ;", "\r\n")]
-    [DataRow("public\n#if NEVER\n        long\n#else\n        int\n#endif\n        {|RH2005:A|};", "\n")]
-    [DataRow("public\n#if NEVER\n        long\n#else\n        int\n#endif\n        {|RH2005:A|};", "\r\n")]
-    [DataRow("public int\n#if NEVER\n        []\n#endif\n        {|RH2005:A|};", "\n")]
-    [DataRow("public int\n#if NEVER\n        []\n#endif\n        {|RH2005:A|};", "\r\n")]
-    [DataRow("public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        = 1;", "\n")]
-    [DataRow("public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        = 1;", "\r\n")]
-    [DataRow("public int {|RH2005:A|},\n#if NEVER\n        B,\n#endif\n        D;", "\n")]
-    [DataRow("public int {|RH2005:A|},\n#if NEVER\n        B,\n#endif\n        D;", "\r\n")]
-    [DataRow("public int {|RH2005:A|} = 1\n#if NEVER\n        , B = 2\n#endif\n        ;", "\n")]
-    [DataRow("public int {|RH2005:A|} = 1\n#if NEVER\n        , B = 2\n#endif\n        ;", "\r\n")]
-    [DataRow("public int {|RH2005:A|} = 1\n#if NEVER\n        + 1\n#elif OTHER\n        + 2\n#endif\n        + 3;", "\n")]
-    [DataRow("public int {|RH2005:A|} = 1\n#if NEVER\n        + 1\n#elif OTHER\n        + 2\n#endif\n        + 3;", "\r\n")]
-    [DataRow("public int[] {|RH2005:A|} =\n    {\n        1,\n#if NEVER\n        2,\n#endif\n        3\n    };", "\n")]
-    [DataRow("public int[] {|RH2005:A|} =\n    {\n        1,\n#if NEVER\n        2,\n#endif\n        3\n    };", "\r\n")]
-    [DataRow("public Func<int> {|RH2005:A|} = () =>\n    {\n#if NEVER\n        return 1;\n#else\n        return 2;\n#endif\n    };", "\n")]
-    [DataRow("public Func<int> {|RH2005:A|} = () =>\n    {\n#if NEVER\n        return 1;\n#else\n        return 2;\n#endif\n    };", "\r\n")]
+    [DynamicData(nameof(DeclarationsWithAConditionalDirectiveInside))]
     [Requirement("RH2005-008")]
     public async Task VerifyNoFixIsOfferedForAConditionalDirectiveAnywhereInsideTheDeclaration(string declaration, string endOfLine)
     {
