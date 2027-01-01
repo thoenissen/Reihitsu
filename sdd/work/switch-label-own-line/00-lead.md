@@ -23,7 +23,7 @@ None.
 - Open worklist: none.
 - Claimed and `scripts/prepare.sh` done (SDK 11.0.101 in `/root/.dotnet`); spec author done with verdict `shape question`, handover `01-spec-author.md`.
 - First batch answered (below). Draft (`02-spec-author.md`) and skeptic (`03-skeptic.md`, verdict output question) done and pushed.
-- Waiting: second batch posted — 1: question 1 of `03-skeptic.md` (options A to D, A recommended; replaces question 1 of `02-spec-author.md`); 2: question 2 of `02-spec-author.md` (A, B; A recommended). Next: record the answers; 2 rule IDs from the coordinator (0 FMT-*/SHARED-*); a fresh spec author amends the draft with the answers and decisions 1 to 4 and sets `Status: Accepted`; then the test implementer.
+- Second batch answered (below). Running: a fresh spec author amends the draft (`04-spec-author.md`). Asked the coordinator for 2 RH51xx rule IDs (0 FMT-*/SHARED-*), 15-minute timer; without an answer, escalation 11. Next: correct the numbers if they differ from RH5122/RH5123, then the test implementer — not before the numbers are settled.
 
 ## Running commands
 
@@ -46,6 +46,13 @@ First batch: the maintainer chose the recommended option of every question, as `
 
 The questions also stated that in every option both fixes are withheld, and the diagnostic stays, when a comment, directive, disabled code, or stray `;` stands in the gap.
 
+Second batch: the maintainer again chose the recommended option of both questions.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Question 1 of `03-skeptic.md`: the column the fixes of RH5011, RH5405, RH5406, and RH5407 (a complete list) give a label behind the code they correct | A: where the RH5122 fix puts it; inputs and outputs as shown there |
+| 2 | Question 2 of `02-spec-author.md`: a statement behind a stray `;` below the label | A: not reported; only a statement on the label's line is |
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -54,10 +61,10 @@ The questions also stated that in every option both fixes are withheld, and the 
 | 2 | Spec author | RH5122 fix inside code another rule reports for standing on one line | Withheld (RH5122-007) | Same reason as RH5120-008 | Withheld for a rare class | d6a0d68 |
 | 3 | Spec author | RH5123 fix while the section's first label stands behind other code | Withheld (RH5123-006) | The column would come from foreign code; RH5122 reports that label | Withheld for a rare class | d6a0d68 |
 | 4 | Skeptic | Summaries of `ReportedSingleLineCodeUtilities` name two consumers only | The implementer updates them with the third consumer | The change touches the helper's use | Comment only | implementer |
-| 5 | Skeptic | Architecture finding: three components decide the column of a moved label | Decided by the answer to question 1 of the second batch | The column is visible output | It is asked | amendment |
+| 5 | Skeptic | Architecture finding: three components decide the column of a moved label | Answer 1A of the second batch: one statement of the column (RH5122-004) serves the RH5122 fix, the RH5011 fix, and the fixes of RH5405 to RH5407; no component keeps a column of its own for a label | The column is visible output | It is asked | amendment |
 
 ## Follow-up candidates
 
 - Sighting for the register entry `rh3102-fix-drops-indentation-of-next-statement.md` (`02-spec-author.md`) — `register`.
-- Register entry `rh5011-label-behind-break-on-one-line.md`: deleted when question 1 of `02-spec-author.md` is answered A, otherwise a sighting — `register`.
-- The RH5011 fix splits a one-line block that RH5403 reports and so ends that report (`03-skeptic.md`): no damage, no corpus hit — `register`; dropped when question 1 is answered C.
+- Register entry `rh5011-label-behind-break-on-one-line.md`: the second batch's answer 1 specifies it, so the entry is deleted once the fix is in — `register`.
+- The RH5011 fix splits a one-line block that RH5403 reports and so ends that report (`03-skeptic.md`): no damage, no corpus hit — `register`.
