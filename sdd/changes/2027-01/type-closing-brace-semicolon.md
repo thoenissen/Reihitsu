@@ -2,16 +2,18 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH3108-001 to RH3108-007 (new rule); wording only: FMT-STRUCT-031, the non-goals of RH3102 |
+| Affected requirements | RH3108-001 to RH3108-007 (new rule); FMT-STRUCT-031; wording only: RH5110-003, RH5404-004, the non-goals of RH3102 |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](../2026-12/type-semicolon-removal.md), [A semicolon behind a closing brace that another build reads differently stays](../2026-12/type-semicolon-other-builds.md) |
 
 ## What
 
 A new rule, RH3108 "Declarations must not have a semicolon behind their closing brace", in the category Clarity, with severity warning and on by default, reports the semicolon behind the closing brace of a class, struct, interface, record, record struct, union, enum, extension block, or namespace. Its code fix, with Fix All, removes the semicolon.
 
-Not changed: the formatter's output, the command-line tool, the Playground page, and every existing rule and code fix.
+The formatter, whose boundary the rule uses, keeps one more semicolon that another build can need: the one behind an extension block with a conditional directive directly in front of it.
+
+Not changed: every other output of the formatter, the options and messages of the command-line tool, the Playground page, and every existing rule and code fix, apart from the one result of the RH5404 fix shown below.
 
 ## Why
 
@@ -164,7 +166,7 @@ class A
 }
 ```
 
-Where the semicolon starts the line, the result is the same, because the line break in front of the semicolon goes with it:
+### Something behind a semicolon that starts its line
 
 ```csharp
 class A
@@ -175,7 +177,94 @@ class A
 {
     int _x;
 }
+{|RH3108:;|} /// <summary>C</summary>
+class C
+{
+    struct S
+    {
+        int _x;
+    }
+    {|RH3108:;|} int _y;
+}
 ```
+
+```csharp
+class A
+{
+    int _x;
+}
+class B
+{
+    int _x;
+}
+/// <summary>C</summary>
+class C
+{
+    struct S
+    {
+        int _x;
+    }
+    int _y;
+}
+```
+
+### The formatter keeps the semicolon of an extension block below a conditional directive
+
+In a build that does not define `X`:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    extension(C)
+    {
+    };
+}
+
+class C
+{
+    int _x;
+}
+```
+
+Before, formatting the document removed the semicolon behind the extension block:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    extension(C)
+    {
+    }
+}
+
+class C
+{
+    int _x;
+}
+```
+
+which does not compile in the build that defines `X` (CS1002). After the change, formatting leaves the input unchanged, and RH3108 does not report the semicolon. The RH5404 fix on such a block written on one line, `extension(C) { public static int P => 1; };`, keeps the semicolon behind the closing brace too; before, it removed it.
 
 ## Decisions
 
@@ -191,17 +280,21 @@ The maintainer decided that the semicolon of an empty type is reported beside th
 
 The maintainer decided that a semicolon the formatter keeps for another build is not reported, because removing it can break that build. The price is a semicolon that no build needs but that stays unreported when an `#if` stands inside the declaration.
 
+### An extension block below a conditional directive keeps its semicolon
+
+The formatter's boundary rested on the statement that a type declaration parses only as a type declaration. That is not true of an extension block: `extension(C) { }` is also the end of an object creation of a type named `extension`, so a build that compiles `new` in front of it needs the semicolon. The semicolon therefore stays when a conditional directive stands in the leading trivia of the block's first token. The condition belongs to FMT-STRUCT-031, so the formatter, the new rule, and the code fixes that format the block share it. It also keeps a semicolon that no build needs; telling the two apart would mean reading disabled text. The shape is rare, no file of the corpus holds it, and leaving it as written is decided by [*Special cases do not grow the source*](../../policy.md#code-fix-coverage).
+
 ### No fix behind a comment or a directive
 
 The maintainer decided that the semicolon is reported there and no code fix is offered. The shape is rare, and one plain condition is enough.
 
 ### A following declaration is not given a line of its own
 
-The maintainer decided that the fix leaves a following declaration where removing the semicolon puts it, because the diagnostic is about the semicolon only. This departs from the issue, which asks for a fix result equal to formatting the whole document.
+The maintainer decided that the fix leaves a declaration that follows the semicolon on the closing brace's line there, because the diagnostic is about the semicolon only. This departs from the issue, which asks for a fix result equal to formatting the whole document.
 
-### One removal for every position of the semicolon
+### What follows a semicolon that starts its line keeps that line
 
-The fix always removes the semicolon together with the whitespace and line breaks in front of it, whatever follows. That a semicolon at the start of its line, with a declaration behind it, gives the same result as one on the brace's line follows from the maintainer's answers: the line break in front of the semicolon goes with it, the fix is offered whenever only whitespace and line breaks stand there, and the following declaration gets no line of its own.
+The maintainer decided that what stands behind a semicolon that starts its line stays on that line, in the semicolon's column, and that a semicolon alone on its line goes with its line. The following declaration did not share the closing brace's line before, so the fix does not put it there. The same holds for a documentation comment of the next declaration and for the closing brace of the declaration around it. Blank lines in front of the semicolon's line stay, because no fix changes the blank lines around the code its diagnostic is about (SHARED-FIX-006).
 
 ## Alternatives considered
 
@@ -212,3 +305,6 @@ The fix always removes the semicolon together with the whitespace and line break
 - **Reporting a semicolon that another build may need, without a fix** — rejected: the report would ask for a change that can break that build.
 - **A fix that keeps a comment in front of the semicolon** — rejected: it needs exceptions for documentation comments, regions, and conditional groups, for a rare shape.
 - **A fix that gives a following declaration its own line** — rejected: the diagnostic says nothing about that line.
+- **Joining what follows a semicolon that starts its line to the closing brace's line** — rejected: it turns two lines into one that formatting the document splits again.
+- **Withholding only the new fix for an extension block below a conditional directive** — rejected: the boundary would be stated twice, and the formatter would still break the other build.
+- **Declaring that extension block unsupported** — rejected: it would refuse whole files and make no special case unnecessary.
