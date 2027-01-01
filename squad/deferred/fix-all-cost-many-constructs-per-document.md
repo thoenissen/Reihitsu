@@ -45,3 +45,4 @@ Measured on `main` at `e2e198d0` with a file-based harness that references `Reih
 |---|---|---|
 | 2026-12-12 | issue #2306 | #2296 |
 | 2027-01-01 | spacing-token-pairs, for RH6009, which needs `DocumentOrderFixAllProvider` because two adjacent braces share one gap: 1,000 reported braces take about 20 s, against 3.4 s with the batch fixer before; RH6016 takes as long | #2570 |
+| 2027-01-01 | switch-label-own-line, for RH5122, which needs `DocumentOrderFixAllProvider` because the column of a label of a nested `switch` depends on the label moved before it: 800 and 1,600 labels behind another label take 4.1 s and 15.2 s, against 1.1 s and 2.4 s with the batch fixer | #2572 |

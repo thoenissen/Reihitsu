@@ -38,3 +38,4 @@ Only whitespace is lost, and whole-document formatting restores it. The formatte
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-30 | attribute-list-in-front | #2549 |
+| 2027-01-01 | switch-label-own-line, for `; break;` on the line below a `case` label: `break;` lands in the first column | #2572 |
