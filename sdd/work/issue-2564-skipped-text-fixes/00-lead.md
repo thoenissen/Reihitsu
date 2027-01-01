@@ -21,14 +21,15 @@ None yet.
 | 3 | Skeptic | Does the refusal also look for a syntax error or a malformed comment? | No | The verdict stays the same in the modes `Parse` and `Diagnose`, and the check stays cheap | As 2 | — |
 | 4 | Skeptic | Where is it specified, and is a change doc required? | One new shared requirement next to SHARED-FIX-003, referenced where a rule's spec lists what withholds its fix; no change doc, the lane stays bug-fix | It brings the code back to SHARED-FIX-003 and records the gap the refusal leaves | As 2 | — |
 | 5 | Spec author | Does the fix of RH5601 get an exception, as in SHARED-FIX-015? | No | One rule without exceptions for a rare class; the author removes the stray token | As 2 | — |
+| 6 | Test implementer | The RH7303 exception also takes the fix from a region elsewhere in the document, which SHARED-FIX-021 does not withhold: in this run? | Yes, as an adjacent fix; the test that pins it is written | Same component, small, and the refusal is not complete for the document without it | The unchanged RH7303 spec demands the fix for that other region | — |
 
 ## Follow-up candidates
 
 All from `01-skeptic.md`, *Follow-up candidates*:
 
 - 1, RH7004 next to skipped text does not compile — `issue` (damages user code)
-- 2, RH5022 removes the blank line that keeps a directive valid — expected to be covered by decision 2, to be confirmed by a test; otherwise `issue` (damages user code)
-- 3, RH7303 throws next to skipped text — as 2; otherwise `register` (no damage, no corpus hit)
+- 2, RH5022 removes the blank line that keeps a directive valid — covered by SHARED-FIX-021, confirmed by a test; no follow-up
+- 3, RH7303 throws next to skipped text — covered by SHARED-FIX-021 and decision 6; no follow-up
 - 4, RH2005 makes a `required` field `private` — `issue` (damages user code)
 - Cleanup: three private looks for skipped text (`HeaderElementGapUtilities`, `TargetAttributePlacementCodeFixProviderBase`, `UsingDirectiveOrderingSafety`) — `register`
 
@@ -38,5 +39,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 
 ## State
 
-- Last step: spec author (`02-spec-author.md`), number confirmed; no output question is open
-- Next step: test implementer
+- Last step: test implementer (`03-test-implementer.md`, reproduced, 39 red and 7 green)
+- Next step: implementer
