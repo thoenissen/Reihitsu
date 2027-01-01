@@ -36,6 +36,12 @@ Batch 1, answered by the maintainer: the recommended option on all six questions
 
 The batch as asked: questions 1 to 5 of `01-spec-author.md` with unchanged labels, and question 6, added by the lead as the neighbour of question 5: whether RH5303 and RH5304 report an element, or a closing brace, that stands in the right column behind other code. Options: 6A both rules report it, 6B unchanged. Observed on `main` with `scripts/apply-fix.sh`: neither rule reports `int.Parse(⏎"1"),       2` with `2` in the element column, and RH5304 does not report a closing brace behind such an end; both rules report an element on the opening brace's line.
 
+Batch 2, answered by the maintainer: the recommended option on all three questions, so **7A, 8A, 9A**.
+
+- 7A: an assignment that is misplaced and also has a misplaced brace gets one diagnostic, and its fix lays out the whole object creation.
+- 8A: the fix of a nested initializer formats the whole assignment, the code inside its members included (`1+2` becomes `1 + 2`, a wrapped call is joined); code outside the assignment stays.
+- 9A: comma-first code with the member or element in its column behind the comma (`, Q = 2`, the comma two columns left) is reported, by RH5301, and by RH5303 and RH5304 for elements. The two other comma-first layouts are reported as on `main`.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -59,6 +65,4 @@ None yet.
 
 ## State
 
-Skeptic: proceed (`03-skeptic.md`). Batch 2 is asked: questions 7 and 8 of `02-spec-author.md` with unchanged labels, question 8 with a wrapped call added to its example, and question 9 on comma-first code (9A: report `, Q = 2` with the member in its column, as 5A and 6A say; 9B: leave that one layout unreported as today). No number is needed from the coordinator.
-
-Next step: record the answers; one spec-author follow-up with the answers and decisions 7, 8, and 11, setting `Status: Accepted`; then the test implementer.
+Batch 2 answered; no question is open. Next step: the spec author carries out answers 7A, 8A, 9A and decisions 7, 8, and 11, and sets `Status: Accepted`; then the test implementer.
