@@ -32,7 +32,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// A gap that another owner already lays out is never joined: list boundaries (separators, element starts, closers),
 /// the opening parenthesis of every parameter list except that of a parenthesized lambda without a return type (the gap
 /// behind a return type is <see cref="LineBreakListRewriter"/>'s), the gaps of an attached part - in front of an
-/// argument list, an element access, a conditional element access, or a null-forgiving operator, and between the
+/// argument list, an attribute's included, an element access, a conditional element access, or a null-forgiving operator, and between the
 /// <c>?</c> and the <c>[</c> of a conditional element access (<see cref="AttachedPartLineStartRewriter"/>) -, operator wraps of binary, conditional, member-access, postfix,
 /// is-pattern, and assignment expressions, the gap behind the <c>=</c> of an equals-value clause such as a parameter's default
 /// value (<see cref="LineBreakAssignmentRewriter"/>), every gap <see cref="JoinedGapUtilities.GetGap"/> states except the one

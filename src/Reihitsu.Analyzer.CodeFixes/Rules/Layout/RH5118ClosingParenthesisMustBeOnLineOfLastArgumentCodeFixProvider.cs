@@ -11,8 +11,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
-using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -43,23 +41,6 @@ public class RH5118ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
                                                                            keepsLinesAboveParts: true,
                                                                            cancellationToken)
                                                    .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Determines whether a comment, a preprocessor directive, or disabled text stands in a gap the fix lays out: between two
-    /// of the parentheses, the arguments, and the commas, or in the leading trivia of the opening parenthesis (RH5118-004).
-    /// The trivia inside an argument moves with it and is not inspected, and neither is the trailing trivia of the closing
-    /// parenthesis, which the formatter restores
-    /// </summary>
-    /// <param name="argumentList">Argument list or attribute argument list</param>
-    /// <param name="closingToken">Closing parenthesis of the list</param>
-    /// <returns><see langword="true"/> if a gap holds such trivia; otherwise, <see langword="false"/></returns>
-    private static bool GapsContainCommentOrDirective(SyntaxNode argumentList, SyntaxToken closingToken)
-    {
-        return argumentList.ChildNodesAndTokens()
-                           .Any(child => SyntaxTriviaUtilities.ContainsUnjoinableTrivia(child.GetLeadingTrivia())
-                                         || (child != closingToken
-                                             && SyntaxTriviaUtilities.ContainsUnjoinableTrivia(child.GetTrailingTrivia())));
     }
 
     #endregion // Methods
@@ -94,12 +75,10 @@ public class RH5118ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var closingToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
-            var argumentList = closingToken.Parent;
+            var argumentList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
             if (argumentList is not (ArgumentListSyntax or AttributeArgumentListSyntax)
-                || GapsContainCommentOrDirective(argumentList, closingToken)
-                || ReihitsuFormatter.FindUnsupportedSyntax(argumentList) != null)
+                || ConstructPartsCodeFixUtilities.MayLayOutAroundArguments(argumentList) == false)
             {
                 continue;
             }

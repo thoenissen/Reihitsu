@@ -700,8 +700,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
     /// <summary>
     /// Finds the first comment, directive, or disabled text in a gap of an attached part (FMT-UNSUP-014): in front of the
-    /// first token of an argument list, an element access, a conditional element access, or a null-forgiving operator, or
-    /// between the <c>?</c> and the <c>[</c> of a conditional element access
+    /// first token of an argument list, an attribute's included, an element access, a conditional element access, or a
+    /// null-forgiving operator, or between the <c>?</c> and the <c>[</c> of a conditional element access
     /// (<see cref="AttachedPartGapUtilities.IsAttachedPartGap"/>), in the trailing trivia of the token in front of the gap or
     /// in the leading trivia of the token behind it. The gap lies between two tokens, so a gap whose token in front lies
     /// outside the node is not looked at (FMT-UNSUP-003). The node's tokens are walked once in text order

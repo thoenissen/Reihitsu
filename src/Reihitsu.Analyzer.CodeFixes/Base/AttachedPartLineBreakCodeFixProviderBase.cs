@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -16,14 +15,16 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.CodeFixes.Base;
 
 /// <summary>
-/// Base class for the code fixes that move an attached part — an index access (RH5115) or a null-forgiving operator
-/// (RH5116) — onto the line of the token in front of it. The reported token is the part's first token; its gaps are the
-/// gap in front of it and, for the <c>?</c> of a conditional element access, the gap between the <c>?</c> and the
-/// <c>[</c>, as the attached-part predicate states them (<see cref="AttachedPartGapUtilities"/>). The fix is withheld when
-/// a gap holds a comment, a directive, or disabled text. When the part is an attached part of a chain with at least one
-/// link, the fix lays out that chain through the formatter; otherwise it deletes the gaps and changes nothing else. Fix All
-/// applies the fixes of a document one after another in document order (<see cref="DocumentOrderFixAllProvider"/>), so a
-/// part joined inside a chain that a later fix lays out reaches that fix already joined
+/// Base class for the code fixes that move an attached part — an index access (RH5115), a null-forgiving operator
+/// (RH5116), or an argument list, an attribute's included (RH5124) — onto the line of the token in front of it. The
+/// reported token is the part's first token; its gaps are the gap in front of it and, for the <c>?</c> of a conditional
+/// element access, the gap between the <c>?</c> and the <c>[</c>, as the attached-part predicate states them
+/// (<see cref="AttachedPartGapUtilities"/>). The fix is withheld when a gap holds a comment, a directive, or disabled
+/// text. When the part is an attached part of a chain with at least one link, or the argument list of the object creation
+/// such a chain starts with, the fix lays out that chain through the formatter; otherwise it deletes the gaps and changes
+/// nothing else, unless the rule's fix lays out more (<see cref="JoinOutsideChainAsync"/>). Fix All applies the fixes of
+/// a document one after another in document order (<see cref="DocumentOrderFixAllProvider"/>), so a part joined inside a
+/// chain that a later fix lays out reaches that fix already joined
 /// </summary>
 public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFixProviderBase
 {
@@ -102,38 +103,13 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Gets the outermost node of the chain with at least one link that the part a token starts is an attached part of
-    /// (SHARED-CHAIN-001)
-    /// </summary>
-    /// <param name="firstToken">The part's first token</param>
-    /// <returns>The outermost chain node, or <see langword="null"/> when the part belongs to no chain with a link</returns>
-    private static SyntaxNode FindChainNodeWithLinks(SyntaxToken firstToken)
-    {
-        var partNode = firstToken.Parent is BracketedArgumentListSyntax argumentList
-                           ? argumentList.Parent
-                           : firstToken.Parent;
-
-        if (partNode == null
-            || FluentChain.IsChainNode(partNode) == false)
-        {
-            return null;
-        }
-
-        var chainNode = FluentChain.GetOutermostChainNode(partNode);
-
-        return FluentChain.Create(chainNode) != null
-                   ? chainNode
-                   : null;
-    }
-
-    /// <summary>
     /// Deletes the gaps of a part, so that the part directly follows the token in front of it (SHARED-WS-003)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="gaps">The gaps to delete</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> JoinAsync(Document document, List<TextSpan> gaps, CancellationToken cancellationToken)
+    protected static async Task<Document> JoinAsync(Document document, IReadOnlyList<TextSpan> gaps, CancellationToken cancellationToken)
     {
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var changes = new List<TextChange>(gaps.Count);
@@ -144,6 +120,33 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
         }
 
         return document.WithText(sourceText.WithChanges(changes));
+    }
+
+    /// <summary>
+    /// Determines whether the fix may be offered for a part that <see cref="JoinOutsideChainAsync"/> moves, when its gaps
+    /// hold no comment, directive, or disabled text
+    /// </summary>
+    /// <param name="firstToken">The part's first token</param>
+    /// <returns><see langword="true"/> if the fix may be offered; otherwise, <see langword="false"/></returns>
+    protected virtual bool MayJoinOutsideChain(SyntaxToken firstToken)
+    {
+        return true;
+    }
+
+    /// <summary>
+    /// Moves a part whose fix lays out no chain onto the line of the token in front of it
+    /// </summary>
+    /// <param name="document">Document</param>
+    /// <param name="firstToken">The part's first token</param>
+    /// <param name="gaps">The gaps of the part that are not empty</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The updated document</returns>
+    protected virtual Task<Document> JoinOutsideChainAsync(Document document,
+                                                           SyntaxToken firstToken,
+                                                           IReadOnlyList<TextSpan> gaps,
+                                                           CancellationToken cancellationToken)
+    {
+        return JoinAsync(document, gaps, cancellationToken);
     }
 
     #endregion // Methods
@@ -180,7 +183,7 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
         {
             var firstToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
-            if (AttachedPartGapUtilities.StartsAttachedPart(firstToken) == false)
+            if (AttachedPartGapUtilities.IsAttachedPartGap(firstToken) == false)
             {
                 continue;
             }
@@ -192,14 +195,20 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
                 continue;
             }
 
-            var chainNode = FindChainNodeWithLinks(firstToken);
+            var chainNode = FluentChainCodeFixHelper.FindChainNodeWithLinks(firstToken);
 
             if (chainNode == null)
             {
-                context.RegisterCodeFix(CodeAction.Create(_title,
-                                                          cancellationToken => JoinAsync(context.Document, gaps, cancellationToken),
-                                                          GetType().Name),
-                                        diagnostic);
+                if (MayJoinOutsideChain(firstToken))
+                {
+                    context.RegisterCodeFix(CodeAction.Create(_title,
+                                                              cancellationToken => JoinOutsideChainAsync(context.Document,
+                                                                                                         firstToken,
+                                                                                                         gaps,
+                                                                                                         cancellationToken),
+                                                              GetType().Name),
+                                            diagnostic);
+                }
             }
             else if (FluentChainCodeFixHelper.IsFormattingRefused(chainNode) == false)
             {

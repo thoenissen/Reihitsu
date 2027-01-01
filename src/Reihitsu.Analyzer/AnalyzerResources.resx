@@ -2379,4 +2379,16 @@
   <data name="RH5123MessageFormat" xml:space="preserve">
     <value>The first statement of a switch section must start on its own line</value>
   </data>
+  <data name="RH5124Title" xml:space="preserve">
+    <value>Opening parenthesis of an argument list must not start a line</value>
+  </data>
+  <data name="RH5124MessageFormat" xml:space="preserve">
+    <value>Opening parenthesis of an argument list must not start a line</value>
+  </data>
+  <data name="RH5125Title" xml:space="preserve">
+    <value>Comma must be on same line as previous argument</value>
+  </data>
+  <data name="RH5125MessageFormat" xml:space="preserve">
+    <value>Comma must be on same line as previous argument</value>
+  </data>
 </root>
