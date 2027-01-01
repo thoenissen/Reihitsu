@@ -27,7 +27,7 @@ Open issues (17): #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026, #2001,
 Runs in progress:
 - #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; draft PR #2566; assigned RH5309 (no FMT/SHARED number)
 - #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; draft PR #2567; assigned RH5120, RH5121, FMT-PIPE-045 (no SHARED number)
-- #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; draft PR #2570; assigned RH6026, RH6027 (no FMT/SHARED number)
+- #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; PR #2570 ready for review, not merged; assigned RH6026, RH6027 (no FMT/SHARED number)
 - #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; PR #2568 ready for review, not merged; assigned RH2011 (no FMT/SHARED number)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
