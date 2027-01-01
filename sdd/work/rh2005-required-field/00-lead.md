@@ -35,5 +35,5 @@ None.
 
 - Audited SHA: none
 - Open worklist: none
-- Last step finished: spec author, first draft `6f409c9`, amended `eee9b9e` and `10d0a55`
-- Next step: the same spec author carries out decision 7; the condition is final after that, then test implementer
+- Last step finished: spec author, first draft `6f409c9`, amended to its final form in `2690ed6` (decisions 1, 3, 6, 7, 8)
+- Next step: test implementer, then implementer
