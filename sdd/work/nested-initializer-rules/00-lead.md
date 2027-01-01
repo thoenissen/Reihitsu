@@ -72,4 +72,4 @@ None yet.
 
 ## State
 
-Disputed tests corrected (`07-test-implementer.md`, commit 291fa96); RH5301, RH5303, and RH5304 tests: 400 passed. Next step: cleaner, then spec checker, merge of `origin/main` when behind, auditor, validator.
+Cleaner: clean (`08-cleaner.md`, commit f2e8b74), Release build without warnings. Next step: spec checker, then merge of `origin/main` when behind, auditor (full audit), validator.
