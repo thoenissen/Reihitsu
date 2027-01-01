@@ -12,9 +12,9 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: spec checker, consistent (`08-spec-checker.md`).
-- Next: full audit (`09-auditor.md`), then the validator (`10-validator.md`), then publishing (`squad/lead.md`, section 8).
-- Audited SHA: none.
+- Last step: full audit passed without findings (`09-auditor.md`).
+- Next: validator (`10-validator.md`), then publishing (`squad/lead.md`, section 8).
+- Audited SHA: 155b0b5c025f477a8032d92c86f4b80f63e2e5be, against `main` 92b97eed6b798a8169edbc5a6ce30ce204c9a88e.
 
 ## Maintainer answers
 
@@ -44,6 +44,7 @@ Not answered: question 3 (location), question 4 (partial types). Question 5's re
 | 1 | Skeptic | Is a nested `static` class that is `protected internal`, `protected`, or `private protected` reported? | Only `protected internal` is reported | The answered pattern of question 6: the class's public interface consists only of extensions, and members other code cannot use are fine. Code outside the class can use a `protected internal` class (checked) and cannot use the other two (CS0122) | The maintainer's stated reason gives exactly this output for each of the three; the PR lists it under `Review notes` so the maintainer can overrule it | a6f585c |
 | 2 | Spec author | An extension block in a generated part, a nested type whose own rule is turned off, and one report per part of a nested `partial` `static` class | As drafted | Answers 4A, the nested-type answer, and 3A with SHARED-NESTED-002 | Recorded answers and unchanged requirements give each output | 37f44f5 |
 | 3 | Skeptic | Accept the change doc and the skeptic's wording findings | Accepted; routed to the spec author | The findings change no diagnostic and state the boundaries by their cause | No output changes | a6f585c |
+| 4 | Auditor | Two non-blocking hints: a missing comment on nested types, and `[GeneratedCode]` on one part of a partial method | No change for either | The spec states the nested-type reason; the second is the analyzer driver's behavior for every rule and SHARED-DIAG-001 covers it | An unchanged requirement gives the output | – |
 
 ## Follow-up candidates
 
