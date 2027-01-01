@@ -10,7 +10,6 @@ using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
-using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Utilities;
 
@@ -158,7 +157,7 @@ internal static class ReihitsuFormatterHelpers
         }
 
         if (target is PatternSyntax
-            && PatternLineStartUtilities.IsIntroducedByCaseLabel(target, RootConstructs.None))
+            && PatternLineStartUtilities.IsIntroducedByCaseLabel(target, false))
         {
             facts |= RootConstructs.CaseLabelPattern;
         }
@@ -171,7 +170,7 @@ internal static class ReihitsuFormatterHelpers
 
         var surroundings = WidthConstructSurroundings.Of(target);
 
-        if (surroundings.IsInTuple || surroundings.IsInForHeader)
+        if (JoinedConstructScopeUtilities.IsInJoinedConstruct(target))
         {
             facts |= RootConstructs.JoinedConstruct;
         }
