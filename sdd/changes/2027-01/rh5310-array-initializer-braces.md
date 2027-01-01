@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | the new spec RH5310; FMT-BREAK-046 (its reason names the rule, and it names the line terminators it already covers; no change of the requirement) |
 
@@ -460,21 +460,41 @@ class C
 
 ## Decisions
 
-### One diagnostic per brace
+The maintainer decided the seven cases of *Visible output changes*; the numbers below are the numbers there.
 
-The diagnostic marks the brace that has to move and not the whole initializer, because an array can be long and most of its lines may be in order. One application of the fix corrects every brace of the array and its rows.
+### 1. The rule, with one diagnostic per brace
 
-### The fix lays out the whole array
+RH5310 is a new rule, a warning enabled by default. The diagnostic marks each brace that has to move and not the whole initializer, because an array can be long and most of its lines may be in order.
 
-The column of a row depends on the braces around it, so the fix lays out the outermost array initializer with its rows as one piece. An array creation inside an element is a construct of its own. For a declaration, the piece starts at the `=`, because the opening brace belongs on its line.
+One application of the fix corrects an array with all its rows: the column of a row depends on the braces around it, so the fix lays out the outermost array initializer with its rows as one piece. An array creation inside an element is a construct of its own. For a declaration, the piece starts at the `=`, because the opening brace belongs on its line.
+
+### 2. An opening brace at the end of the line of `new` or `stackalloc` is reported
+
+The formatter moves this brace, and RH5303 reports the same brace of a collection initializer. A brace behind the `=` of a declaration is in order and not reported. Reporting an opening brace only when it shares its line with an element or another brace was rejected.
+
+### 3. The fix joins a declaration's reported brace to the `=`
+
+When the opening brace stands below the `=` and is reported, the fix moves it behind the `=`, which is the formatter's layout and the one the fix of RH5111 gives. Withholding the fix until the RH5111 fix is applied was rejected.
+
+### 4. An array the formatter puts on one line is reported
+
+Whether an initializer spans several lines is read from the code as written, also where the formatter would remove every line break inside it. The fix then writes the initializer on one line. RH5305 treats a collection expression the same way. Leaving these arrays unreported was rejected.
+
+### 5. A comment or a directive on a line of its own does not withhold the fix
+
+It keeps its place between the same two tokens when the brace next to it moves, and a comment above the first element is common. The fix stays withheld where it would change a line that a comment shares with code, and where the formatter does not support the shape. Withholding it also for a comment or directive directly next to a brace that moves was rejected.
+
+### 6. Of `} }`, only the last brace is reported
+
+When the first brace starts its line, moving the last one corrects the code. Reporting both was rejected.
+
+### 7. The fix leaves the code of a row on one line as written
+
+Nothing is out of place in such a row, and the spacing rules report its spacing. Correcting its spaces and removing its last comma was rejected.
 
 ### A comment in front of the array counts as for a collection expression
 
-The fix is withheld for a comment in front of the array that another rule reports at its place, such as one between `=` and `new[]` (SHARED-FIX-019), as the fix of RH5305 is for a collection expression.
-
-### The lines as written decide
-
-Whether an initializer spans several lines is read from the code as written, as for RH5305, also where the formatter would remove the only line break inside it. The fix then writes the initializer on one line.
+The fix is withheld for a comment in front of the array that another rule reports at its place, such as one between `=` and `new[]` (SHARED-FIX-019), as the fix of RH5305 is for a collection expression. This is a rare input class, so it follows from the code-fix policy and not from an answer.
 
 ## Alternatives considered
 
