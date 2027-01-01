@@ -601,6 +601,75 @@ public class EmbeddedStatementRuleOrderTests
         await VerifyEveryOrderAsync(source, expected, "RH5122", "RH5123", "RH5403");
     }
 
+    /// <summary>
+    /// Verifies that the fix for a label of a <c>switch</c> behind other code releases the fix that wraps the body in front of
+    /// that label, and that both end in one layout, whichever runs first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5122-004")]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task LabelThatWithholdsTheBracesOfTheBodyInFrontOfItGetsOneLayoutInEveryOrder()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int x, int y, bool b)
+                                  {
+                                      switch (x)
+                                      {
+                                          case 1:
+                                              if (b) return 1;
+                                              else return 2; case 2: switch (y) { case 5:
+                                              if (b) return 5;
+                                              else return 6; case 6:
+                                              return 7; }
+                                              return 0;
+                                      }
+
+                                      return 0;
+                                  }
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                if (b)
+                                                {
+                                                    return 1;
+                                                }
+                                                else
+                                                {
+                                                    return 2;
+                                                }
+                                            case 2: switch (y) {
+                                                case 5:
+                                                if (b)
+                                                {
+                                                    return 5;
+                                                }
+                                                else
+                                                {
+                                                    return 6;
+                                                }
+                                                case 6:
+                                                return 7; }
+                                                return 0;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+
+        await VerifyEveryOrderAsync(source, expected, "RH5122", "RH5405");
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -1,6 +1,12 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Immutable;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -16,6 +22,15 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixTests : BatchCodeFixTestsBase<RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer, RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider>
 {
+    #region Properties
+
+    /// <summary>
+    /// Test context
+    /// </summary>
+    public TestContext TestContext { get; set; }
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -729,6 +744,61 @@ public class RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixTest
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All decides every fix on the starting document. A Fix All that registers each fix on the result of
+    /// the fix in front of it parses the document once per diagnostic, which costs the square of their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixAllRegistersNoFixOnAChangedDocument()
+    {
+        const int sectionCount = 20;
+
+        var sections = Enumerable.Range(0, sectionCount).Select(static index => $"            case {index}: return {index};\n");
+        var source = $"class C\n{{\n    int M(int x)\n    {{\n        switch (x)\n        {{\n{string.Concat(sections)}        }}\n\n        return 0;\n    }}\n}}\n";
+
+        using (var workspace = new AdhocWorkspace())
+        {
+            var document = workspace.AddProject("Test", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(source));
+            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+
+            Assert.IsNotNull(root, "The document must have a syntax root.");
+
+            var descriptor = new RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer().SupportedDiagnostics[0];
+            var diagnostics = root.DescendantNodes()
+                                  .OfType<SwitchSectionSyntax>()
+                                  .Select(section => Microsoft.CodeAnalysis.Diagnostic.Create(descriptor, section.Statements[0].GetLocation()))
+                                  .ToImmutableArray();
+
+            Assert.HasCount(sectionCount, diagnostics, "Every section must hold a diagnostic.");
+
+            var codeFixProvider = new RecordingCodeFixProvider(new RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider());
+            var fixAllContext = new FixAllContext(document,
+                                                  codeFixProvider,
+                                                  FixAllScope.Document,
+                                                  nameof(RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider),
+                                                  codeFixProvider.FixableDiagnosticIds,
+                                                  new FixedDiagnosticProvider(document, diagnostics),
+                                                  TestContext.CancellationToken);
+            var action = await codeFixProvider.GetFixAllProvider().GetFixAsync(fixAllContext);
+
+            Assert.IsNotNull(action, "The Fix All must be offered.");
+
+            var operations = await action.GetOperationsAsync(TestContext.CancellationToken);
+            var changedDocument = operations.OfType<ApplyChangesOperation>()
+                                            .Single()
+                                            .ChangedSolution
+                                            .GetDocument(document.Id);
+
+            Assert.IsNotNull(changedDocument, "The Fix All must keep the document.");
+
+            var changedText = await changedDocument.GetTextAsync(TestContext.CancellationToken);
+
+            Assert.HasCount(source.Count(static character => character == '\n') + sectionCount + 1, changedText.Lines, "Every statement must move.");
+            Assert.IsEmpty(codeFixProvider.RegisteredTexts.Where(text => text != source), "No fix may be registered on a changed document.");
+        }
     }
 
     #endregion // Tests

@@ -258,6 +258,46 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies that one Fix All application, in the document, the project, and the solution, and the single fixes applied one
+    /// after another give the same text for a source in which the fix of at least one diagnostic is withheld, and that the
+    /// result still reports exactly the diagnostics marked in it, for which no fix is offered. The single fixes are also
+    /// applied to the raw text
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, with markup for every diagnostic that stays</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="singleFixCount">Number of single fixes, applied one after another in document order, that give the expected text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(string source,
+                                                                                  string fixedSource,
+                                                                                  string endOfLine,
+                                                                                  int singleFixCount)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = singleFixCount;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        var currentSource = RemoveMarkup(sourceWithEndOfLine);
+
+        for (var fixIndex = 0; fixIndex < singleFixCount; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource).ConfigureAwait(false);
+        }
+
+        Assert.AreEqual(RemoveMarkup(fixedSourceWithEndOfLine), currentSource);
+        Assert.IsNull(await TryApplyCodeFixAsync(currentSource).ConfigureAwait(false), "No fix may be offered on the result.");
+    }
+
+    /// <summary>
     /// Verifies the sources that repeated applications of the code fix give, one after another: each source reports exactly
     /// the diagnostics marked in it, and both one single fix and one Fix All application, in the document, the project, and
     /// the solution, turn it into the next one. Used where the fix of a further diagnostic is offered only on the result of

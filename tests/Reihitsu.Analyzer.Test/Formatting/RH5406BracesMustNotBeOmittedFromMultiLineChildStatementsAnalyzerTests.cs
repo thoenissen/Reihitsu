@@ -1705,8 +1705,9 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that the label of a <c>switch</c> nested on the line of a moved label takes its column from the line
-    /// that label starts once it has moved
+    /// Verifies that the fix of a body is withheld when the label behind it would take its column from the line of a
+    /// <c>{</c> that starts with a label of an outer <c>switch</c>, in front of the fixes for the other bodies and behind them,
+    /// and that Fix All and the single fixes correct every other body
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1714,9 +1715,9 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-BRACE-002")]
-    [Requirement("RH5122-004")]
+    [Requirement("SHARED-BRACE-003")]
     [Requirement("SHARED-FIX-002")]
-    public async Task FixAllMovesTheLabelsOfNestedSwitchesBehindTheBodiesInDocumentOrder(string endOfLine)
+    public async Task FixIsWithheldForALabelBehindTheBodyWhoseColumnAnotherFixCanChange(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1759,13 +1760,64 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
                                              case 2: switch (y) { case 5:
                                                  if (b) { return 5; }
                                                  else
-                                                 {
-                                                     return M(x,
-                                                              2, b);
-                                                 }
-                                                 case 6:
+                                                     {|RH5406:return M(x,
+                                                              2, b);|} case 6:
                                                  return 7; }
                                                  return 0;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(testData, fixedData, endOfLine, 1);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All writes the closing brace of each of three bodies that end at the same token, of which two stand
+    /// in one column and the third one deeper
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixAllWrapsBodiesThatEndAtOneToken(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, bool a, bool b)
+                                    {
+                                        if (a)
+                                        {|RH5406:if (b)
+                                            {|RH5406:if (x > 1)
+                                                {|RH5406:return M(x,
+                                                         a, b);|}|}|}
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, bool a, bool b)
+                                     {
+                                         if (a)
+                                         {
+                                         if (b)
+                                         {
+                                             if (x > 1)
+                                             {
+                                                 return M(x,
+                                                          a, b);
+                                             }
+                                         }
                                          }
 
                                          return 0;

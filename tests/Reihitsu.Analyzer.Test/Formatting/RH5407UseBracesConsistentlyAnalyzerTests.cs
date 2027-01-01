@@ -1167,8 +1167,9 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies that the label of a <c>switch</c> nested on the line of a moved label takes its column from the line
-    /// that label starts once it has moved
+    /// Verifies that the fix of a body is withheld when the label behind it would take its column from the line of a
+    /// <c>{</c> that starts with a label of an outer <c>switch</c>, in front of the fixes for the other bodies and behind them,
+    /// and that Fix All and the single fixes correct every other body
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1176,9 +1177,9 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-BRACE-002")]
-    [Requirement("RH5122-004")]
+    [Requirement("SHARED-BRACE-003")]
     [Requirement("SHARED-FIX-002")]
-    public async Task FixAllMovesTheLabelsOfNestedSwitchesBehindTheBodiesInDocumentOrder(string endOfLine)
+    public async Task FixIsWithheldForALabelBehindTheBodyWhoseColumnAnotherFixCanChange(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1215,16 +1216,76 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
                                                  }
                                              case 2: switch (y) { case 5:
                                                  if (b) { return 5; }
-                                                 else
-                                                 {
-                                                     return 6;
-                                                 }
-                                                 case 6:
+                                                 else {|RH5407:return 6;|} case 6:
                                                  return 7; }
                                                  return 0;
                                          }
 
                                          return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(testData, fixedData, endOfLine, 1);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All writes the closing braces of two bodies that end at the same token when the <c>else</c> of the
+    /// outer <c>if</c> follows, on a line of its own and on the line of the bodies
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixAllWrapsBodiesThatEndAtOneTokenInFrontOfTheElseOfTheOuterOne(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        if (a)
+                                            {|RH5407:if (b) { return 1; }
+                                            else {|RH5407:return 2;|}|}
+                                        else { b = a; }
+
+                                        if (a)
+                                            {|RH5407:if (b) { return 3; }
+                                            else {|RH5407:return 4;|}|} else { return 5; }
+
+                                        return 6;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         if (a)
+                                         {
+                                             if (b) { return 1; }
+                                             else
+                                             {
+                                                 return 2;
+                                             }
+                                         }
+                                         else { b = a; }
+
+                                         if (a)
+                                         {
+                                             if (b) { return 3; }
+                                             else
+                                             {
+                                                 return 4;
+                                             }
+                                         } else { return 5; }
+
+                                         return 6;
                                      }
                                  }
                                  """;
