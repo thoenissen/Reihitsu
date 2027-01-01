@@ -100,4 +100,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Repair round 2: items 1 (spec) and 3 are done (`13-spec-author.md`). Next: test implementer (`14-test-implementer.md`), implementer for items 1, 2, and 4 (`15-implementer.md`), cleaner, spec checker, auditor on the repair, validator.
+Repair round 2: every worklist item is done (`13-` to `15-implementer.md`, code in `6506897a`). Next: cleaner (`16-cleaner.md`), spec checker on the repair (`17-spec-checker.md`), auditor on the repair since `ec696968` (`18-auditor.md`), validator (`19-validator.md`), publishing.
