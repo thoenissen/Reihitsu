@@ -7,7 +7,7 @@
 - First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
 - Second batch answered. Amended draft: `04-spec-author.md`, commit `7199b2b`; change doc accepted; lane check confirmed. Rule IDs RH6026 and RH6027 are final, assigned by the coordinator (an unused one is reported back). Tests: `05-test-implementer.md`, commits `59b16bb`, `1c71966`. Implementation: `06-implementer.md`, commits `0354101`, `d7144ad`; verdict test disputed (row 11). Corrected tests: `07-test-implementer.md`, commit `b10067b`; change doc moved: `08-spec-author.md`, commit `70d92c2`. `origin/main` (`d50842a`) merged in `a338ec4` without a conflict; architecture tests 375 passed on it. Cleaner: `09-cleaner.md`, clean, Release build without warnings. Spec checker: `10-spec-checker.md`, commit `d0b2b5f`, 3 findings.
 - Third batch answered (*Maintainer answers*).
-- Running: repair round 1, all for a fresh spec author (`11-spec-author.md`): finding 1a and 1b (record every answered text in the change doc's `Decisions`), finding 2 (take the two "not covered" sentences off `RH6009.md` and `RH6027.md`), and the answers. Then the cleaner only if a C# file changed, the spec checker on the repair, Release build, auditor, validator.
+- Repair round 1 done: `11-spec-author.md`, commit `3cec18a`, Markdown only. Running at the same time: spec checker on the repair (`12-spec-checker.md`) and the full audit (`13-auditor.md`). Next step: route findings, else validator (`14-validator.md`), then publish.
 
 ## For the spec author's amendment (done in `7199b2b`)
 
@@ -75,6 +75,7 @@ Working rule for every role: make slow commands finish sooner — run independen
 | 14 | Merge | Merge `main` before the cleaner instead of before the auditor | Accept | The cleaner, the spec checker, and the auditor see the same tree | No output | a338ec4 |
 | 15 | Spec check | Finding 3: no test the diff adds or newly tags carries RH6009-002 or FMT-BREAK-044 | No new test | Both are pinned by tests that already carry the tags (`coverage-first.md`); only wording and examples changed | No output changes | - |
 | 16 | Spec check | Finding 2: notes on what RH6009 and RH6027 do not cover stand on the rule pages | Remove them | `create-rule-doc` keeps exceptions off the pages; the specs state both | An unchanged repository rule decides it; shown in the third batch | - |
+| 17 | Audit | Run the spec checker on the repair next to the auditor instead of before it | Accept | The repair is Markdown only and both roles only read the tree; a finding in the documents is proven text-only afterwards | No output | - |
 
 ## Follow-up candidates
 
