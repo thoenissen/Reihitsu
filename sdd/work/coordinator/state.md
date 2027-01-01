@@ -28,13 +28,13 @@ Open issues (10): #2577, #2576, #2254, #2052, #1827, #1739, #1638, #1637, #1271,
 
 Runs in progress:
 - #1827 #1739: session https://claude.ai/code/session_01DjPkKxyoFqHxxyQsWUtwUi, started 2027-01-01 16:55 UTC; no pull request yet
+- #2576: session https://claude.ai/code/session_01DjPkKwD4AxZ6JactAx8Pmx, started 2027-01-01 16:55 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 80f77a3d for the runs below.
 
-Start-now set (4 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
+Start-now set (3 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
 2. `#1271 #2052` (SHARED-INIT)
 3. `#1637 #1638`
-4. #2576
 5. #2577
 
 Certain files: 1 `line-breaks-joins.md` FMT-BREAK-039, `RH5102/5105/5107.md`; 2 `RH5301/5304`, `line-breaks-lists-expressions.md` FMT-BREAK-021; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`; 4 the RH7004 fix; 5 the RH2005 fix. FMT-BREAK-012 names no comma gap, so 1 has nothing to correct in the file of 2. To watch when a run asks for numbers: `ConstructPartsCodeFixUtilities` (1, 2, 3) and `shared/code-fixes.md` (2, 4, 5); a SHARED-FIX number goes to one run at a time. Merge order: RH51## is shared by `#1827 #1739` and perhaps #1637, the lower ID first.
