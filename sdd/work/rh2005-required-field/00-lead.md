@@ -34,7 +34,7 @@ None.
 
 ## State
 
-- Audited SHA: none
-- Open worklist: after the audit, the wording note of `08-spec-checker.md` on RH2005-006 ("an excluded branch there opens"); the PR states why there is no change doc
-- Last step finished: spec checker, `34f5e18`: consistent, no findings; Release build green on the compiled tree of the head (`56d4b44`)
-- Next step: auditor (full), then validator
+- Audited SHA: `8b86eadbdfcdde8c89d80769b6e5ed51b4cff9c2` (full audit, pass, text cleanup)
+- Open worklist: finding 1 of `09-auditor.md` (spec wording, spec author); the PR states why there is no change doc and names the refused rare class
+- Last step finished: auditor, `c6421a0`
+- Next step: spec author (finding 1) and issue manager (candidate 1), text-only proof against the audited SHA, validator, publish
