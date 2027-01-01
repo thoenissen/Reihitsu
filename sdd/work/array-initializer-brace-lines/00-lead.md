@@ -26,4 +26,4 @@ _None yet._
 
 ## State
 
-Next step: spec author.
+Spec author done (`01-spec-author.md`, change doc Draft, rule drafted as RH5310). Its output questions wait for the first batch, after the skeptic. Next step: skeptic.
