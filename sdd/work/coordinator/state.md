@@ -26,11 +26,11 @@ Open issues (13): #2564, #2254, #2064, #2052, #2026, #2001, #1827, #1739, #1638,
 
 Runs in progress:
 - #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; no pull request yet
+- #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
-Start-now set (6 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
-2. #1560
+Start-now set (5 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
 3. #2064
 4. #2026
 5. #2564
