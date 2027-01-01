@@ -22,6 +22,10 @@ Batch 1 (`01-spec-author.md`, questions 1 to 5): every question answered as reco
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | F1: another build can read an extension block and its semicolon as the tail of `new extension(C) { };` | Adjacent fix in this run: keep the semicolon of an extension block with a conditional directive in front of its first token, as one cheap condition in the helper that owns FMT-STRUCT-031's boundary, with the requirement and its reason corrected | The new rule refers to that boundary and would otherwise ship a fix that breaks another build | Leaving a construct as written for a rare input class is no output question (`sdd/policy.md`); no corpus file holds it. Declaring it unsupported deletes no special case, so it is no option | pending |
+| 2 | Skeptic | `}; }` with the enclosing brace on the same line | Gives `} }` | Follows answer 5A | Answered pattern: what shared the brace's line stays there; SHARED-FIX-007 agrees | 419a845 |
+| 3 | Skeptic | RH3108-002 speaks only of empty declarations | Requirement stays; one added test for `class C { int _x; };`, which RH5404 reports too | RH3108-001 decides it | Same output | pending |
+| 4 | Skeptic | The issue's goal that the fix result equals whole-document formatting | Dropped; the PR says so | Answers 2A, 4A, 5A | Answered by the maintainer | pending |
 
 ## Follow-up candidates
 
@@ -29,6 +33,4 @@ None yet.
 
 ## Next step
 
-Skeptic (`03-skeptic.md`), then output question batch 2, then the rule number from the coordinator.
-
-Open for batch 2: a semicolon that starts its line with a declaration behind it (`}` / `; class B`, RH3108-006, second example). The lead does not read answers 1A, 4A, and 5A as deciding it: question 5 and its reason cover only a declaration that shared the brace's line.
+Batch 2 (`03-skeptic.md`, output question 1) is asked in the chat. On the answer: spec author (`04-spec-author.md`) for the answer and decision 1, then the rule number from the coordinator, then the test implementer.
