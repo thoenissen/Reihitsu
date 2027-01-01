@@ -94,5 +94,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `23` and `25` (cleaner: clean, Release build green). Running: one clause in FMT-BREAK-046 by the spec author (`24`, continued). Then spec checker (`26`, without builds) and the audit of repair round 2 (`27`) in parallel; then validator (`28`), issue manager, publish.
+Done: `01` to `25` (repair round 2 complete). Running in parallel: spec checker (`26`, without builds) and the audit of repair round 2 (`27`). Then validator (`28`) and issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
