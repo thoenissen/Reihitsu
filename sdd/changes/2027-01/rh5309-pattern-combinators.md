@@ -637,6 +637,8 @@ class C
 ### RH5309 — a tested expression in which the formatter moves the `is`
 
 ```csharp
+using System.Linq;
+
 class C
 {
     void M(int x)
@@ -646,11 +648,13 @@ class C
             2;
         var b = x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}
             2;
+        var c = $"{(from v in new[] { 1, 2 } select v).Count() is 1 {|RH5309:or|}
+            2}";
     }
 }
 ```
 
-Both combinators are reported, and no code fix is offered for either of them: in `a` the `is` stands on a later line than the start of the tested expression, and in `b` the formatter would write the `switch` expression on several lines and move the `is` with it. Behind a tested expression that stays on one line, such as `System.Math.Max(1, x)`, the fix is offered.
+All three combinators are reported, and no code fix is offered for any of them: in `a` the `is` stands on a later line than the start of the tested expression, in `b` the formatter would write the `switch` expression on several lines and move the `is` with it, and in `c` it would do so with the query when it lays out the `is` expression by itself, although it leaves the query on its line inside an interpolated string. Behind a tested expression that stays on one line, such as `System.Math.Max(1, x)`, the fix is offered.
 
 ### Texts
 
@@ -707,11 +711,11 @@ The maintainer decided that the fix formats the code inside the patterns of the 
 
 A fix formats only the node its diagnostic is about (SHARED-FIX-006). The parentheses around a chain, the tested expression, and the line break behind the `is` therefore stay as written, also where formatting the document would lay out a parenthesized pattern over several lines or join the pattern with its `is`.
 
-The first token of the chain stays where it is written for the same reason. An opening brace or parenthesis with which the chain starts therefore stays on the line of the `is`, where formatting the document would give it a line of its own, while its content and its closing delimiter are laid out as the formatter lays them out (FMT-INDENT-026, FMT-PIPE-017).
+The first token of the chain stays where it is written for the same reason. An opening delimiter on the line of the `is` therefore stays there, also where formatting the document would give it a line of its own, and every other line of the chain gets the column the formatter gives it from there (FMT-PIPE-017).
 
 ### The fix is withheld when the `is` would not keep its column
 
-The combinators stand under the `is`. When the tested expression spans several lines, or the formatter would write it on several lines, the formatter gives the `is` a column of its own, while the fix keeps the tested expression as written, so the result would still be reported. The class is rare, so the fix is withheld for it as a whole, without a new fact in the formatter ([Code-fix coverage](../../policy.md#code-fix-coverage)); the diagnostic stays.
+The combinators stand under the `is`. When the tested expression spans several lines, or the formatter would write it on several lines, the formatter can move the `is`, while the fix keeps the tested expression as written, so the combinators of a chain that stays wrapped could still be reported. The layout that decides is that of the `is` expression by itself, without the code around it. The fix is therefore also withheld for a chain in a `for` header or a tuple, which it would write on one line, and behind a query in an interpolated string, which the formatter leaves on its line there (FMT-BREAK-106), so that one condition decides without an exception. The class is rare, so the fix is withheld for it as a whole, without a new fact in the formatter ([Code-fix coverage](../../policy.md#code-fix-coverage)); the diagnostic stays.
 
 ### The texts
 
