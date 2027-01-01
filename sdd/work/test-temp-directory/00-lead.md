@@ -9,7 +9,7 @@
 
 ## Next step
 
-Cleaner done (handover 07, clean at d936302). Now the spec checker (08; it also compares the message with the change doc's wording, which no test may quote), then `git fetch` and the auditor (09), then the validator (10). Not run on Windows so far. Before publishing: move the change doc to the month of the merge when that is 2027-01.
+Spec check passed (handover 08). `main` merged up to d50842a (no shared files), Release build green, change doc moved to 2027-01 (handover 09). Now the full audit (handover 10), then the validator (11), then publishing. Nothing was run on Windows.
 
 ## Maintainer answers
 
@@ -33,6 +33,7 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 | 6 | skeptic | Accept the change doc? | Accepted, `Status` set with the amendment | Every visible output change has the maintainer's answer | Decided by the answers | spec amendment |
 | 7 | spec | Name the Windows Forms `Computer().FileSystem` members in the spec too? | Change doc only | The statement of RH2011-003 covers them, and an example would not compile in the test projects | Spec wording | d909cb8 |
 | 8 | tests | Who changes this repository's own 8 uses? | The test implementer | They lie in test files, which it owns | Internal | – |
+| 9 | audit | Depth of the audit | Full | The diff adds an analyzer | Internal | – |
 
 ## Follow-up candidates
 
