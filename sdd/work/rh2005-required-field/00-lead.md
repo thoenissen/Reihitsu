@@ -36,5 +36,5 @@ None.
 
 - Audited SHA: none
 - Open worklist: none
-- Last step finished: test implementer, `333d44b` (decision 9): every RH2005 test and every architecture test passes
-- Next step: cleaner, spec checker, merge of `origin/main` when behind, auditor (full)
+- Last step finished: cleaner, `56d4b44`: clean, Release build without warnings
+- Next step: spec checker, merge of `origin/main` when behind, auditor (full)
