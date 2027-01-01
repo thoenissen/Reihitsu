@@ -35,6 +35,7 @@ None.
 | 5 | Skeptic | Where does the requirement live (internal choice 3)? | A requirement of its own, RH2005-007, stated by its cause; RH2005-004 points to it | RH2005-004 is about references outside the type | Spec structure only | - |
 | 6 | Spec author | Does an active name in an attribute's argument list also count when a conditional directive hides the token behind it (internal choice 1)? | Yes, as written in RH2005-007 | Same CS0617 in the other build, same cheap test as row 3 | As row 3 | - |
 | 7 | Spec author | Which file decides whether there is a conditional directive (internal choice 2)? | The file that holds the name | The field's file would miss another part of a `partial` type | As row 3 | - |
+| 8 | Implementer | The change touches the shared `ExcludedCodeUtilities` | Keep it | Only RH2005 uses the changed overload; the RH2001 and casing-rename tests pass | Structure only | 286d6ba |
 
 ## Follow-up candidates
 
@@ -45,4 +46,4 @@ None.
 
 ## State
 
-Done: skeptic (proceed), spec author (RH2005-007 added, RH2005-004 clarified), test implementer (reproduced); no output question is open. Next: implementer, then cleaner.
+Done: skeptic (proceed), spec author, test implementer (reproduced), implementer (tests pass, 286d6ba); no output question is open. Next: cleaner, spec checker, auditor.
