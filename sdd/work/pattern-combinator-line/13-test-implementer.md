@@ -13,7 +13,18 @@ Repair round 1, worklist item 2. The prompt carried no intended fix beyond the l
 | `ChainOfLoneCombinatorsAboveParenthesesIsCheckedInLinearTime` | 20.4 | fails |
 | `ChainOnOneLineIsCheckedInLinearTime`, `ChainsNestedInParenthesesInATupleAreCheckedInLinearTime` | within 20 | pass |
 
-All six cost tests passed at both sizes with the scratch rule described below, so linear growth is reachable at size 300. The base size of 100 is too small to show the growth reliably: with 300 the tests fail by a wide margin. I did not change it, because the implementer has already worked against these tests; the lead decides whether `BaseSize` becomes 300.
+All six cost tests passed at both sizes with the scratch rule described below, so linear growth is reachable at size 300. The base size of 100 was too small to show the growth reliably.
+
+**Decision 11 carried out:** `BaseSize` is 300. One run of the cost tests on this head (300 and 2400 combinators, LF, bound 20):
+
+| Test | Result | Ratio per check (processor time) |
+|---|---|---|
+| `ChainWrappedBehindIsIsCheckedInLinearTime` | fails | 38.9 |
+| `ChainOfAnArmIsCheckedInLinearTime` | fails | 38.2 |
+| `ChainOfLoneCombinatorsAboveParenthesesIsCheckedInLinearTime` | fails, close to the bound, so it may pass in another run | 20.2 |
+| `ChainWithCommentsThatSpanLinesIsCheckedInLinearTime` | fails before the measurement: its input is still reported (batch 3, decision 10) | - |
+| `ChainOnOneLineIsCheckedInLinearTime` | passes | within 20 |
+| `ChainsNestedInParenthesesInATupleAreCheckedInLinearTime` | passes | within 20 |
 
 ## Tests
 

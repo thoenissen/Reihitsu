@@ -32,7 +32,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     /// <summary>
     /// The number of combinators of the base input
     /// </summary>
-    private const int BaseSize = 100;
+    private const int BaseSize = 300;
 
     /// <summary>
     /// The column of the first token of the returned expression
