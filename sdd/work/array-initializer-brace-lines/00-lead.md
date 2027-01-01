@@ -84,5 +84,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `15` (answer 14 specified and tested; one test fails as intended). Running: implementer (`16`). Then cleaner (`17`), spec checker (`18`), `origin/main` check, Release build, full audit (`19`), validator, publish.
+Done: `01` to `16` (answer 14 implemented, no handling of broken code left in the rule, focused tests pass). Running: cleaner (`17`). Then spec checker (`18`), `origin/main` check, Release build, full audit (`19`), validator, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
