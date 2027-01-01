@@ -27,21 +27,6 @@ internal static class SameLinePrecedingWhitespaceAnalysis
     }
 
     /// <summary>
-    /// Gets the run <see cref="GetSpan(SourceText, SyntaxToken)"/> gets, unless the token starts its line. The run of such a
-    /// token is indentation, also where another whitespace character, such as a form feed, stands in front of it on the line
-    /// </summary>
-    /// <param name="sourceText">Source text backing the token</param>
-    /// <param name="token">Token behind the whitespace run</param>
-    /// <returns>The whitespace span, or <see langword="null"/> when there is no run, the token starts its line, or a comment stands in front of the run</returns>
-    internal static TextSpan? GetSpanBehindPreviousToken(SourceText sourceText, SyntaxToken token)
-    {
-        return GetSpan(sourceText, token) is { } whitespaceSpan
-               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(token), token) == false
-                   ? whitespaceSpan
-                   : null;
-    }
-
-    /// <summary>
     /// Gets the horizontal whitespace run immediately before a source position when the run follows source on the same line
     /// </summary>
     /// <param name="sourceText">Source text to inspect</param>
@@ -61,6 +46,21 @@ internal static class SameLinePrecedingWhitespaceAnalysis
         return start > lineStart
                && start < position
                    ? TextSpan.FromBounds(start, position)
+                   : null;
+    }
+
+    /// <summary>
+    /// Gets the run <see cref="GetSpan(SourceText, SyntaxToken)"/> gets, unless the token starts its line. The run of such a
+    /// token is indentation, also where another whitespace character, such as a form feed, stands in front of it on the line
+    /// </summary>
+    /// <param name="sourceText">Source text backing the token</param>
+    /// <param name="token">Token behind the whitespace run</param>
+    /// <returns>The whitespace span, or <see langword="null"/> when there is no run, the token starts its line, or a comment stands in front of the run</returns>
+    internal static TextSpan? GetSpanBehindPreviousToken(SourceText sourceText, SyntaxToken token)
+    {
+        return GetSpan(sourceText, token) is { } whitespaceSpan
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(token), token) == false
+                   ? whitespaceSpan
                    : null;
     }
 
