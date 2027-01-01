@@ -248,6 +248,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5307.md](analyzer/RH5307.md) | RH5307 | `RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzer`, `RH5307IndexerBracketedArgumentsShouldBeSingleLinedCodeFixProvider` |
 | [analyzer/RH5308.md](analyzer/RH5308.md) | RH5308 | `RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer`, `RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvider` |
 | [analyzer/RH5309.md](analyzer/RH5309.md) | RH5309 | `RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer`, `RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixProvider` |
+| [analyzer/RH5310.md](analyzer/RH5310.md) | RH5310 | `RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer`, `RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesCodeFixProvider`, `ArrayInitializerUtilities` |
 | [analyzer/RH5401.md](analyzer/RH5401.md) | RH5401 | `RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzer`, `RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixProvider` |
 | [analyzer/RH5402.md](analyzer/RH5402.md) | RH5402 | `RH5402BracesForMultiLineStatementsMustNotShareLineAnalyzer`, `RH5402BracesForMultiLineStatementsMustNotShareLineCodeFixProvider` |
 | [analyzer/RH5403.md](analyzer/RH5403.md) | RH5403 | `RH5403StatementMustNotBeOnSingleLineAnalyzer`, `RH5403StatementMustNotBeOnSingleLineCodeFixProvider` |

@@ -82,6 +82,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5204IndentationMustUseFourSpacesPerScopeLevelAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5404ElementMustNotBeOnSingleLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5517FieldAttributesMustFollowPlacementRulesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH6025CommentsMustNotTouchCodeCostTests",
