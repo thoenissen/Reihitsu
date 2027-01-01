@@ -735,7 +735,7 @@ public sealed class BuildConfigurationTests
     /// <returns>The entries the scan finds; one when it reads the file, none when it skips it</returns>
     private static List<string> FindEntriesOfNestedEditorConfig(string rootDirectory, string editorConfigDirectory)
     {
-        var temporaryDirectory = Directory.CreateTempSubdirectory("ReihitsuSelfHostingTest").FullName;
+        var temporaryDirectory = Path.Combine(AppContext.BaseDirectory, "ReihitsuSelfHostingTest", Guid.NewGuid().ToString("N"));
 
         try
         {

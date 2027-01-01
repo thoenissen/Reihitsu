@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -15,7 +16,7 @@ public sealed class BuildOutputDirectoriesTests
     /// <summary>
     /// Root directory the checked paths lie below; only its path is used, nothing is read or written
     /// </summary>
-    private static readonly string _root = Path.Combine(Path.GetTempPath(), "ReihitsuBuildOutputTest");
+    private static readonly string _root = Path.Combine(Path.GetPathRoot(AppContext.BaseDirectory), "ReihitsuBuildOutputTest");
 
     #endregion // Fields
 

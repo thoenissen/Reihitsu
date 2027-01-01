@@ -27,6 +27,7 @@ public class AnalyzerPackageMetadataTests
 
                                                                                               // Message states a concrete remediation step or configuration pointer the title omits
                                                                                               "RH0002",
+                                                                                              "RH2011",
                                                                                               "RH2109",
                                                                                               "RH4009",
                                                                                               "RH7004",

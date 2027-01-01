@@ -121,14 +121,15 @@ public sealed class RuleSeverityTests
     }
 
     /// <summary>
-    /// Verifies that the <c>.editorconfig</c> enables the limit rules RH2008, RH2009, RH2010, and RH2111 as warnings, like
-    /// every other rule it enables
+    /// Verifies that the <c>.editorconfig</c> enables RH2011 and the limit rules RH2008, RH2009, RH2010, and RH2111
+    /// as warnings, like every other rule it enables
     /// </summary>
     /// <param name="ruleId">Rule ID</param>
     [TestMethod]
     [DataRow("RH2008")]
     [DataRow("RH2009")]
     [DataRow("RH2010")]
+    [DataRow("RH2011")]
     [DataRow("RH2111")]
     public void EditorConfigReportsDesignRuleAsWarning(string ruleId)
     {
