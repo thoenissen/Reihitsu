@@ -35,6 +35,6 @@ None.
 ## State
 
 - Audited SHA: none
-- Open worklist: decision 9, test implementer
-- Last step finished: implementer, `0993289`: every new test passes but the disputed one
-- Next step: fresh test implementer for decision 9, then cleaner
+- Open worklist: none
+- Last step finished: test implementer, `333d44b` (decision 9): every RH2005 test and every architecture test passes
+- Next step: cleaner, spec checker, merge of `origin/main` when behind, auditor (full)
