@@ -27,4 +27,4 @@ None.
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Decision 5 done (`05`, 100d3b0, class green). Next: cleaner (`06-cleaner.md`), spec checker (`07`), auditor (`08`), validator (`09`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Decision 5 done (`05`, 100d3b0, class green). Cleaner clean (`06`). Next: spec checker (`07-spec-checker.md`), auditor (`08`), validator (`09`).
