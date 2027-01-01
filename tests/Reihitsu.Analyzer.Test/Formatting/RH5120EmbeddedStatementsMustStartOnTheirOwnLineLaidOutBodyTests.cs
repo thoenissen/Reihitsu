@@ -292,8 +292,8 @@ public class RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaidOutBodyTests : B
     }
 
     /// <summary>
-    /// Verifies both sides of the limit: a later line that the move puts into the column of the owner stays as written, and one
-    /// that it would put one column further left makes the fix lay the body out
+    /// Verifies that a body with a later line left of its first token is laid out, whether moving the body as one piece would
+    /// put that line into the column of the owner or one column further left
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -301,7 +301,8 @@ public class RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaidOutBodyTests : B
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5120-005")]
-    public async Task LaterLineInTheColumnOfTheOwnerDecidesWhetherTheBodyKeepsItsLines(string endOfLine)
+    [Requirement("RH5120-009")]
+    public async Task LaterLineLeftOfTheBodyLaysItOutWhereverTheMoveWouldPutIt(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -326,7 +327,7 @@ public class RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaidOutBodyTests : B
                                      {
                                          while (a)
                                              N(c,
-                                         c+1);
+                                               c + 1);
                                          while (b)
                                              N(c,
                                                c + 1);
@@ -407,6 +408,75 @@ public class RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaidOutBodyTests : B
                                                             static root => GetBodyLocation<WhileStatementSyntax>(root, 1),
                                                             static root => GetBodyLocation<WhileStatementSyntax>(root, 0),
                                                             static root => GetBodyLocation<UsingStatementSyntax>(root, 0));
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), outerFirst);
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), innerFirst);
+    }
+
+    /// <summary>
+    /// Verifies that fixing a loop in the body of a <c>do</c> first gives the same layout as fixing the <c>do</c> first, for
+    /// later lines written from the <c>do</c> and from the innermost statement
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5120-005")]
+    [Requirement("RH5120-009")]
+    public async Task ResultForADoDoesNotDependOnWhetherTheOuterOrTheInnerBodyIsFixedFirst(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, bool b, int c)
+                                    {
+                                        do while (b) N(c+1,
+                                            c); while (a);
+                                        do while (b) N(c+1,
+                                                       c); while (a);
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, bool b, int c)
+                                     {
+                                         do
+                                             while (b)
+                                                 N(c + 1,
+                                                   c);
+                                         while (a);
+                                         do
+                                             while (b)
+                                                 N(c+1,
+                                                   c);
+                                         while (a);
+                                     }
+
+                                     void N(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var outerFirst = await ApplyCodeFixesAtInOrderAsync(source,
+                                                            RH5120EmbeddedStatementsMustStartOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                            static root => GetBodyLocation<DoStatementSyntax>(root, 0),
+                                                            static root => GetBodyLocation<DoStatementSyntax>(root, 1),
+                                                            static root => GetBodyLocation<WhileStatementSyntax>(root, 1));
+        var innerFirst = await ApplyCodeFixesAtInOrderAsync(source,
+                                                            RH5120EmbeddedStatementsMustStartOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                            static root => GetBodyLocation<WhileStatementSyntax>(root, 0),
+                                                            static root => GetBodyLocation<DoStatementSyntax>(root, 0),
+                                                            static root => GetBodyLocation<WhileStatementSyntax>(root, 1),
+                                                            static root => GetBodyLocation<DoStatementSyntax>(root, 1));
 
         Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), outerFirst);
         Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), innerFirst);

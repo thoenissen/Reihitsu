@@ -153,6 +153,94 @@ public class ReihitsuFormatterLayoutOnlyModeEmbeddedStatementTests : FormatterTe
     }
 
     /// <summary>
+    /// Verifies that the body of a <c>do</c> that is a part and has a later line one level right of the <c>do</c> is laid out
+    /// without braces, although the line would not land left of the <c>do</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-045")]
+    [Requirement("RH5120-009")]
+    public async Task BodyThatIsAPartWithALineWrittenFromTheDoIsLaidOut()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b, int c)
+                                 {
+                                     do N(c,
+                                         c+1); while ( a );
+                                 }
+
+                                 void N(int x, int y)
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b, int c)
+                                    {
+                                        do
+                                            N(c,
+                                              c + 1);
+                                        while ( a );
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormats<DoStatementSyntax>(input, expected, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a later line of the body in the column of its first argument moves with the body, which keeps
+    /// its code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-045")]
+    [Requirement("RH5120-009")]
+    public async Task BodyThatIsAPartWithALineWrittenFromItselfKeepsItsCode()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b, int c)
+                                 {
+                                     do N(c,
+                                          c+1); while ( a );
+                                 }
+
+                                 void N(int x, int y)
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b, int c)
+                                    {
+                                        do
+                                            N(c,
+                                              c+1);
+                                        while ( a );
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormats<DoStatementSyntax>(input, expected, true);
+    }
+
+    /// <summary>
     /// Verifies that no part of a <c>do</c> gets braces, also in a condition that cannot keep its lines: the unbraced <c>if</c>
     /// and the expression-bodied local function in it stay as they are
     /// </summary>

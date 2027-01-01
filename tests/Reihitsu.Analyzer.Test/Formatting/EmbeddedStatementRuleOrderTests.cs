@@ -192,6 +192,44 @@ public class EmbeddedStatementRuleOrderTests
     }
 
     /// <summary>
+    /// Verifies that an <c>if</c> with its block behind a <c>do</c> ends in the same layout in every order, also when the fixes
+    /// of RH5403 and RH5204 run first and leave the braces under the <c>if</c> or one level right of the <c>do</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5120-004")]
+    [Requirement("RH5120-009")]
+    [Requirement("RH5403-003")]
+    public async Task IfWithABlockBehindADoGetsOneLayoutInEveryOrder()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, bool b, int c)
+                                  {
+                                      do if (b) { c--; } while (a);
+                                  }
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b, int c)
+                                    {
+                                        do
+                                            if (b)
+                                            {
+                                                c--;
+                                            }
+                                        while (a);
+                                    }
+                                }
+                                """;
+
+        await VerifyEveryOrderAsync(source, expected, "RH5120", "RH5121", "RH5204", "RH5403");
+    }
+
+    /// <summary>
     /// Verifies that two <c>using</c> headers above a common block end in the same layout in every order
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
