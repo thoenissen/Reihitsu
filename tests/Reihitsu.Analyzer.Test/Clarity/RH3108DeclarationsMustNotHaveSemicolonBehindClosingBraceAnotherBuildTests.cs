@@ -208,8 +208,8 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceAnotherBuil
     }
 
     /// <summary>
-    /// Verifies each condition that keeps the semicolon on its own, and for the kinds of declarations the other tests do not
-    /// show: the semicolon is not reported where the symbol <c>X</c> is not defined
+    /// Verifies that a conditional directive inside the declaration keeps the semicolon on its own, and for the kinds of
+    /// declarations the other tests do not show: the semicolon is not reported where the symbol <c>X</c> is not defined
     /// </summary>
     /// <param name="source">The source text, in which nothing is reported</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -221,14 +221,46 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceAnotherBuil
     [DataRow("static class S\n{\n    extension(int i)\n    {\n#if X\n        public int P => i;\n#endif\n    };\n}", DisplayName = "extension block, directive inside")]
     [DataRow("class E\n{\n#if X\n#endif\n}\n;", DisplayName = "empty class, directive inside")]
     [DataRow("class A\n{\n    int _x;\n#if X\n    int[] _a =\n    {\n#endif\n}\n;\n#if X\n}\n#endif", DisplayName = "group that opens an initializer")]
+    public async Task ConditionalDirectiveInsideTheDeclarationKeepsTheSemicolonFromBeingReported(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(source.Replace("\n", endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies each condition on the text between the closing brace and the semicolon that keeps the semicolon on its own: the
+    /// semicolon is not reported where the symbol <c>X</c> is not defined
+    /// </summary>
+    /// <param name="source">The source text, in which nothing is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3108-003")]
     [DataRow("enum E\n{\n    A\n}\n#if X\nclass D\n#endif\n;", DisplayName = "enum, disabled text in the gap")]
     [DataRow("namespace N\n{\n}\n#if X\nclass D\n#endif\n;", DisplayName = "namespace, disabled text in the gap")]
     [DataRow("class P\n{\n    int _p;\n}\n\n#if !X\nclass E\n{\n    int _x;\n}\n#endif\n;", DisplayName = "endif in the gap, its if in front")]
     [DataRow("class P\n{\n    int _p;\n}\n\n#if !X\nclass E\n{\n    int _x;\n}\n#else\n#endif\n;", DisplayName = "else in the gap, its if in front")]
     [DataRow("class D\n{\n    int _x;\n}\n#if !X\n;\n#elif Y\n;\n#endif", DisplayName = "if of a group with an elif")]
+    public async Task ConditionalDirectiveInFrontOfTheSemicolonKeepsItFromBeingReported(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(source.Replace("\n", endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a conditional group directly in front of an extension block keeps the semicolon on its own: the semicolon
+    /// is not reported where the symbol <c>X</c> is not defined
+    /// </summary>
+    /// <param name="source">The source text, in which nothing is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3108-003")]
     [DataRow("static class S\n{\n#if X\n#endif\n    extension(int i)\n    {\n        public int P => i;\n    }\n    ;\n}", DisplayName = "extension block below an empty group")]
     [DataRow("static class S\n{\n#if !X\n    extension(int i)\n    {\n        public int P => i;\n    };\n#endif\n}", DisplayName = "extension block in a group of one branch")]
-    public async Task ConditionThatKeepsTheSemicolonKeepsItFromBeingReported(string source)
+    public async Task ConditionalDirectiveInFrontOfAnExtensionBlockKeepsTheSemicolonFromBeingReported(string source)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {

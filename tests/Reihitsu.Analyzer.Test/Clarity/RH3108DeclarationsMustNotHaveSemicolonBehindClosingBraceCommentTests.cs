@@ -63,36 +63,59 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCommentTest
     }
 
     /// <summary>
-    /// Verifies every kind of comment and directive, in every place between the closing brace of a class, an enum, and a
-    /// namespace and the semicolon: the semicolon is reported, and no fix is offered, in any documentation mode
+    /// Verifies every kind of comment other than a documentation comment, in every place between the closing brace of a class, an enum,
+    /// and a namespace and the semicolon: the semicolon is reported, and no fix is offered, in any documentation mode
+    /// </summary>
+    /// <param name="gap">The text between the closing brace and the semicolon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3108-007")]
+    [DataRow(" /* c */", DisplayName = "delimited comment on the line of both")]
+    [DataRow(" /* c */\n", DisplayName = "delimited comment on the line of the brace")]
+    [DataRow("\n/* c */\n", DisplayName = "delimited comment on a line of its own")]
+    [DataRow("\n/* c */ ", DisplayName = "delimited comment on the line of the semicolon")]
+    [DataRow("\n/* c\n   d */ ", DisplayName = "delimited comment over two lines")]
+    [DataRow(" // c\n", DisplayName = "line comment on the line of the brace")]
+    [DataRow("\n\n// c\n\n", DisplayName = "line comment between blank lines")]
+    public async Task CommentInFrontOfTheSemicolonOffersNoFix(string gap)
+    {
+        await VerifyTextInFrontOfTheSemicolonOffersNoFix(gap, string.Empty);
+    }
+
+    /// <summary>
+    /// Verifies every kind of directive between the closing brace of a class, an enum, and a namespace and the semicolon: the
+    /// semicolon is reported, and no fix is offered, in any documentation mode
     /// </summary>
     /// <param name="gap">The text between the closing brace and the semicolon</param>
     /// <param name="behind">The text behind the semicolon that closes what the gap opens</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3108-007")]
-    [DataRow(" /* c */", "", DisplayName = "delimited comment on the line of both")]
-    [DataRow(" /* c */\n", "", DisplayName = "delimited comment on the line of the brace")]
-    [DataRow("\n/* c */\n", "", DisplayName = "delimited comment on a line of its own")]
-    [DataRow("\n/* c */ ", "", DisplayName = "delimited comment on the line of the semicolon")]
-    [DataRow("\n/* c\n   d */ ", "", DisplayName = "delimited comment over two lines")]
-    [DataRow(" // c\n", "", DisplayName = "line comment on the line of the brace")]
-    [DataRow("\n\n// c\n\n", "", DisplayName = "line comment between blank lines")]
     [DataRow("\n#pragma warning disable CS0169\n", "", DisplayName = "pragma")]
     [DataRow("\n#region R\n", "\n#endregion // R", DisplayName = "region")]
     [DataRow("\n#if !X\n", "\n#endif", DisplayName = "group of one branch")]
     [DataRow("\n#if X\n#endif\n", "", DisplayName = "closed group without disabled text")]
-    [DataRow(" /** c */", "", DisplayName = "delimited documentation comment on the line of both")]
-    [DataRow("\n/** c */\n", "", DisplayName = "delimited documentation comment on a line of its own")]
-    [DataRow("\n/** c */ ", "", DisplayName = "delimited documentation comment on the line of the semicolon")]
-    [DataRow(" /// c\n", "", DisplayName = "documentation comment on the line of the brace")]
-    [DataRow("\n/// c\n", "", DisplayName = "documentation comment on a line of its own")]
-    public async Task TextInFrontOfTheSemicolonOffersNoFix(string gap, string behind)
+    public async Task DirectiveInFrontOfTheSemicolonOffersNoFix(string gap, string behind)
     {
-        foreach (var declaration in new[] { "class A\n{\n    int _x;\n}", "enum E\n{\n    A\n}", "namespace N\n{\n    class C;\n}" })
-        {
-            await VerifyNoCodeFixIsOfferedInEveryDocumentationMode($"{declaration}{gap}{{|RH3108:;|}}{behind}");
-        }
+        await VerifyTextInFrontOfTheSemicolonOffersNoFix(gap, behind);
+    }
+
+    /// <summary>
+    /// Verifies every kind of documentation comment, in every place between the closing brace of a class, an enum,
+    /// and a namespace and the semicolon: the semicolon is reported, and no fix is offered, in any documentation mode
+    /// </summary>
+    /// <param name="gap">The text between the closing brace and the semicolon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3108-007")]
+    [DataRow(" /** c */", DisplayName = "delimited documentation comment on the line of both")]
+    [DataRow("\n/** c */\n", DisplayName = "delimited documentation comment on a line of its own")]
+    [DataRow("\n/** c */ ", DisplayName = "delimited documentation comment on the line of the semicolon")]
+    [DataRow(" /// c\n", DisplayName = "documentation comment on the line of the brace")]
+    [DataRow("\n/// c\n", DisplayName = "documentation comment on a line of its own")]
+    public async Task DocumentationCommentInFrontOfTheSemicolonOffersNoFix(string gap)
+    {
+        await VerifyTextInFrontOfTheSemicolonOffersNoFix(gap, string.Empty);
     }
 
     /// <summary>
@@ -280,6 +303,25 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCommentTest
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies for a class, an enum, and a namespace that text between the closing brace and the semicolon leaves the reported
+    /// diagnostic without a fix, in any documentation mode
+    /// </summary>
+    /// <param name="gap">The text between the closing brace and the semicolon</param>
+    /// <param name="behind">The text behind the semicolon that closes what the gap opens</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyTextInFrontOfTheSemicolonOffersNoFix(string gap, string behind)
+    {
+        foreach (var declaration in new[] { "class A\n{\n    int _x;\n}", "enum E\n{\n    A\n}", "namespace N\n{\n    class C;\n}" })
+        {
+            await VerifyNoCodeFixIsOfferedInEveryDocumentationMode($"{declaration}{gap}{{|RH3108:;|}}{behind}");
+        }
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
