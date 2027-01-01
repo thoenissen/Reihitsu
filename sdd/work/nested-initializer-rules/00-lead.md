@@ -24,7 +24,17 @@ Run on `main` with `scripts/apply-fix.sh --diagnostics-only` for RH5301, RH5303,
 
 ## Maintainer answers
 
-None yet. Batch 1 asked: questions 1 to 5 of `01-spec-author.md` with unchanged labels, and question 6, added by the lead as the neighbour of question 5: whether RH5303 and RH5304 report an element, or a closing brace, that stands in the right column behind other code. Options: 6A both rules report it, 6B unchanged. Observed on `main` with `scripts/apply-fix.sh`: neither rule reports `int.Parse(⏎"1"),       2` with `2` in the element column, and RH5304 does not report a closing brace behind such an end; both rules report an element on the opening brace's line.
+Batch 1, answered by the maintainer: the recommended option on all six questions, so **1A, 2A, 3A, 4A, 5A, 6A**.
+
+- 1A: RH5301 also reports empty and dictionary initializers assigned to a member. The list of kinds is complete; plain elements belong to RH5304.
+- 2A: a nested initializer whose braces stand on one line is not reported.
+- 3A: a misplaced brace is reported on the whole assignment, a misplaced member on that member.
+- 4A: with `{` below the `=`, RH5301 measures the block from its own `{` and reports it only when it is misaligned from there; RH5111 is unchanged.
+- 5A: every member and both braces have to be the first code on their line, for an object creation and for a nested initializer; a comment in front is judged as today.
+- 6A: RH5303 (on the element) and RH5304 (on the assignment) report an element in the right column behind other code; a closing brace behind such code is reported too, on the whole creation or assignment.
+- Told to the maintainer with the batch, not asked as a question: the new diagnostics get a fix that lays out the reported assignment or creation, an ordinary trailing comment (`P = 1, // one`) keeps its fix, and the fix is withheld only for rare shapes where it could move or damage a comment or directive.
+
+The batch as asked: questions 1 to 5 of `01-spec-author.md` with unchanged labels, and question 6, added by the lead as the neighbour of question 5: whether RH5303 and RH5304 report an element, or a closing brace, that stands in the right column behind other code. Options: 6A both rules report it, 6B unchanged. Observed on `main` with `scripts/apply-fix.sh`: neither rule reports `int.Parse(⏎"1"),       2` with `2` in the element column, and RH5304 does not report a closing brace behind such an end; both rules report an element on the opening brace's line.
 
 ## Decisions taken
 
@@ -41,4 +51,4 @@ None yet.
 
 ## State
 
-Spec author handed over `shape question` (`01-spec-author.md`). Waiting for the maintainer's answers to batch 1. Next step: record the answers and have the spec author write the full draft (a fresh agent when the first one is large and its cache cold).
+Batch 1 answered. Next step: the spec author writes the full draft on the answers, then the skeptic.
