@@ -81,6 +81,7 @@ Batch 6 (the finding of `18-spec-checker.md`, with inputs of the lead): the main
 | 10 | Spec author, repair 2 | RH5120-009 also changes the layout under owners other than `do`, which batch 5 did not show: `for(;;) if (b)` with braces one level deeper, `while (a) N(c,` with an argument two levels deeper (`13-spec-author.md`, *Output questions*) | Laid out like formatted code, as RH5120-009 states | The reason of batch 5, the same body gets the same layout under every statement the rule covers, gives exactly one output | Answered pattern; listed in the PR with both inputs and outputs | `f0126076` |
 | 11 | Spec author, repair 2 | `LaterLineInTheColumnOfTheOwnerDecidesWhetherTheBodyKeepsItsLines` asserts the other output for a `while` | The test implementer changes it to RH5120-009 | It pinned the general boundary of FMT-PIPE-035, which no answer showed | Follows row 10 | open (test implementer) |
 | 12 | Merge of `main` | RH5309, new on `main`, reports a wrapped pattern behind a moved `else`, as RH5302 does for `&&`; RH5121 and the change doc name only RH5302 (`17-spec-author.md`) | Texts unchanged | They name RH5302 for their own `&&` example, which stays true | Answer 4A of batch 2 covers the output: only the `else` line moves | – |
+| 13 | Repair 2 | No further spec checker run after batch 6 | Skipped | The change is the recorded answer, one example, and its test; the architecture tests check the tags, and the auditor checks the text | No output changed | – |
 
 ## Follow-up candidates
 
@@ -103,4 +104,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Batch 6 is answered; no output question is open. Next: a spec author records the answer (`19-spec-author.md`; RH5120-009 and the code stay as they are), then the auditor on the repair since `ec696968` (`20-auditor.md`), validator (`21-validator.md`), publishing.
+Batch 6 is carried out (`19-spec-author.md`, `20-test-implementer.md`). Next: auditor on the repair since `ec696968` (`21-auditor.md`), validator (`22-validator.md`), publishing.
