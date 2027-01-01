@@ -22,13 +22,12 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (12): #2254, #2064, #2052, #2026, #2001, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574).
+Open issues (11): #2254, #2064, #2052, #2001, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112).
 
 Runs in progress:
 - #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; draft PR #2571; assigned RH5310 (no FMT/SHARED number); edits `line-breaks-lists-expressions.md`
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; draft PR #2572; assigned RH5122, RH5123 (no FMT/SHARED number); edits SHARED-FIX-007 in `code-fixes.md`, SHARED-STMT-007, SHARED-BRACE-002
-- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; PR #2573 published, CI running, not merged; assigned RH3108 (no FMT/SHARED number)
-- #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; PR #2575 ready for review, not merged; assigned RH2112 (no FMT/SHARED number)
+- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; PR #2573 ready for review, not merged; assigned RH3108 (no FMT/SHARED number)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
@@ -44,6 +43,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ao): #2575 merged (#2026). #2064 is ready for review (PR #2573); PR #2572 (#1560) has taken over `main` and no longer conflicts.
 
 Status 2027-01-01 (an): #2574 merged (#2564). #2026 is ready for review (PR #2575). PR #2572 (#1560) is dirty since that merge; its run is told to take over `main`.
 
