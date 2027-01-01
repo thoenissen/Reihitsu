@@ -91,6 +91,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH2109.md](analyzer/RH2109.md) | RH2109 | `RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer` |
 | [analyzer/RH2110.md](analyzer/RH2110.md) | RH2110 | `RH2110NestedUnionsShouldNotBeUsedAnalyzer` |
 | [analyzer/RH2111.md](analyzer/RH2111.md) | RH2111 | `RH2111TypesShouldNotExceedTheLineLimitAnalyzer` |
+| [analyzer/RH2112.md](analyzer/RH2112.md) | RH2112 | `RH2112TypesWithExtensionBlocksShouldOnlyExposeExtensionsAnalyzer` |
 | [analyzer/RH3001.md](analyzer/RH3001.md) | RH3001 | `RH3001NotOperatorShouldNotBeUsedAnalyzer`, `RH3001NotOperatorShouldNotBeUsedCodeFixProvider` |
 | [analyzer/RH3002.md](analyzer/RH3002.md) | RH3002 | `RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer`, `RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider` |
 | [analyzer/RH3003.md](analyzer/RH3003.md) | RH3003 | `RH3003UseStringEmptyForEmptyStringsAnalyzer`, `RH3003UseStringEmptyForEmptyStringsCodeFixProvider` |
