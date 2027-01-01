@@ -19,9 +19,9 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// statement blank-line fixes, the RH3208 fix, and the RH5030 fix put in front of a statement (SHARED-STMT-004,
 /// SHARED-AFTERBRACE-001, SHARED-AFTERBRACE-002); the RH5011 fix still inserts its blank line below <c>break</c> with its
 /// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, the RH5123 fix, and the RH5011
-/// fix move to a line of its own (SHARED-STMT-007), the indentation of every <c>case</c> or <c>default</c> label that a fix
-/// moves onto a new line (RH5122-004), and the copy of a line's indentation that every fix writes in front of code
-/// (SHARED-FIX-016)
+/// fix move to a line of its own (SHARED-STMT-007), the indentation of a <c>case</c> or <c>default</c> label that a fix
+/// moves onto a new line without laying out the label's <c>switch</c> statement (RH5122-004), and the copy of a line's
+/// indentation that every fix writes in front of code (SHARED-FIX-016)
 /// </summary>
 internal static class BlankLineCodeFixUtilities
 {
@@ -71,11 +71,11 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Gets the indentation of a <c>case</c> or <c>default</c> label that a code fix moves to the start of a new line
-    /// (RH5122-004): that of the closest label in front of it that belongs to the same <c>switch</c> statement and starts its
-    /// line, whichever section it belongs to, and otherwise that of the line on which the <c>{</c> of the <c>switch</c>
-    /// statement stands, whatever starts that line, followed by one indentation level. Either is copied as
-    /// <see cref="CopyLineIndentation"/> states
+    /// Gets the indentation of a <c>case</c> or <c>default</c> label that a code fix moves to the start of a new line without
+    /// laying out the label's <c>switch</c> statement (RH5122-004): that of the closest label in front of it that belongs to
+    /// the same <c>switch</c> statement and starts its line, whichever section it belongs to, and otherwise that of the line
+    /// on which the <c>{</c> of the <c>switch</c> statement stands, whatever starts that line, followed by one indentation
+    /// level. Either is copied as <see cref="CopyLineIndentation"/> states
     /// </summary>
     /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
     /// <param name="label">Label that is moved. Must belong to a <c>switch</c> statement</param>
