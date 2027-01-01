@@ -1,15 +1,13 @@
-﻿using System.Collections.Immutable;
-using System.Composition;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.Composition;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Spacing;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
 
@@ -18,54 +16,58 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
 /// </summary>
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider))]
-public class RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider : ReihitsuCodeFixProviderBase
+public class RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanReplacementCodeFixProviderBase
 {
-    #region Methods
+    #region Constructor
 
     /// <summary>
-    /// Applies the code fix
+    /// Constructor
     /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="diagnosticSpan">Diagnostic span</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    public RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider()
+        : base(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, CodeFixResources.RH6009Title)
     {
-        var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-
-        return document.WithText(sourceText.Replace(TextSpan.FromBounds(diagnosticSpan.Start, diagnosticSpan.Start), " "));
     }
 
-    #endregion // Methods
+    #endregion // Constructor
 
     #region CodeFixProvider
 
     /// <inheritdoc/>
-    public sealed override ImmutableArray<string> FixableDiagnosticIds => [RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId];
-
-    /// <inheritdoc/>
+    /// <remarks>
+    /// Two adjacent braces share the gap between them, and each fix alone writes the space it lacks, so the fixes are applied
+    /// one after another, each registered on the code the fixes in front of it produced (SHARED-FIX-002)
+    /// </remarks>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer());
     }
 
     #endregion // CodeFixProvider
 
-    #region ReihitsuCodeFixProviderBase
+    #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected sealed override Task RegisterCodeFixesCoreAsync(CodeFixContext context)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
-        foreach (var diagnostic in context.Diagnostics)
-        {
-            context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH6009Title,
-                                                      token => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, token),
-                                                      nameof(RH6009OpeningBracesMustBeSpacedCorrectlyCodeFixProvider)),
-                                    diagnostic);
-        }
+        var token = root.FindToken(diagnosticSpan.Start);
 
-        return Task.CompletedTask;
+        // The analyzer's own decision tells which sides lack a space, so the fix writes only the reported ones, and none into
+        // a gap that the fix of an adjacent brace has already corrected
+        var (isMissingInFront, isMissingBehind) = AdjacentTokenSpacingUtilities.DetermineMissingOpeningBraceSpaces(token, sourceText);
+
+        var spaceInFront = isMissingInFront ? " " : string.Empty;
+        var spaceBehind = isMissingBehind ? " " : string.Empty;
+
+        guardSpan = replacementSpan = token.Span;
+        replacementText = $"{spaceInFront}{token.Text}{spaceBehind}";
+
+        return isMissingInFront || isMissingBehind;
     }
 
-    #endregion // ReihitsuCodeFixProviderBase
+    #endregion // CommentSafeSpanReplacementCodeFixProviderBase
 }

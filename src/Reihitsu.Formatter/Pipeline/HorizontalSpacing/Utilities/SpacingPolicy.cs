@@ -22,7 +22,7 @@ internal static class SpacingPolicy
     /// modifier and prefix keyword → <c>with</c> → lambda return type → function-pointer calling convention → the <c>in</c>
     /// of a <c>foreach</c> statement → a query clause's keyword → a keyword in front of an identifier written with <c>@</c> →
     /// the <c>checked</c> of an operator head → an argument list or an element access → a keyword's own parenthesis → the alias
-    /// qualifier → the opening brace of an initializer or a property pattern → a declaration's modifier in front of a tuple
+    /// qualifier → an opening brace → a declaration's modifier in front of a tuple
     /// type → the <c>switch</c> of a switch expression → a range operator → the token behind <c>when</c>
     /// → the opening bracket of a type, a declaration, or an attribute → the <c>..</c> of a spread element or a slice pattern
     /// </summary>
@@ -54,7 +54,7 @@ internal static class SpacingPolicy
                                                         new ArgumentListSpacingRule(),
                                                         new KeywordParenthesisSpacingRule(),
                                                         new AliasQualifierSpacingRule(),
-                                                        new InitializerBraceSpacingRule(),
+                                                        new OpeningBraceSpacingRule(),
                                                         new ModifierTupleTypeSpacingRule(),
                                                         new SwitchExpressionKeywordSpacingRule(),
                                                         new RangeOperatorSpacingRule(),

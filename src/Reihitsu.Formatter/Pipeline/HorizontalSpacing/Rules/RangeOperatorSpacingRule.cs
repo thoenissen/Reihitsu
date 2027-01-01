@@ -16,26 +16,6 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// </summary>
 internal sealed class RangeOperatorSpacingRule : ISpacingRule
 {
-    #region Methods
-
-    /// <summary>
-    /// Determines whether the token on the other side of a range's <c>..</c> touches it with a dot, so that removing the
-    /// gap would put three dots in a row: the token in front of the range's <c>..</c> ends with a dot, or the token behind
-    /// it starts with one
-    /// </summary>
-    /// <param name="left">The token in front of the gap</param>
-    /// <param name="right">The token behind the gap</param>
-    /// <returns><see langword="true"/> if the other token touches the range's <c>..</c> with a dot; otherwise, <see langword="false"/></returns>
-    private static bool TouchesWithADot(SyntaxToken left, SyntaxToken right)
-    {
-        return (TightTokenUtilities.IsRangeOperator(left)
-                && right.Text.StartsWith(".", StringComparison.Ordinal))
-               || (TightTokenUtilities.IsRangeOperator(right)
-                   && left.Text.EndsWith(".", StringComparison.Ordinal));
-    }
-
-    #endregion // Methods
-
     #region ISpacingRule
 
     /// <inheritdoc/>
@@ -43,7 +23,7 @@ internal sealed class RangeOperatorSpacingRule : ISpacingRule
     {
         if ((TightTokenUtilities.IsRangeOperator(left)
              || TightTokenUtilities.IsRangeOperator(right))
-            && TouchesWithADot(left, right) == false)
+            && TightTokenUtilities.TouchesRangeOperatorWithDot(left, right) == false)
         {
             return 0;
         }

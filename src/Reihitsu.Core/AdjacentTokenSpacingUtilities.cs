@@ -1,5 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Reihitsu.Core;
@@ -116,7 +117,7 @@ public static class AdjacentTokenSpacingUtilities
     /// <summary>
     /// Determines whether the leading and trailing sides of <paramref name="token"/> are spaced, each decided on its own: the
     /// whitespace on the side is exactly one space character, the side has a line break, or it touches a comment, as
-    /// <see cref="IsSpacedBehind"/> states for the trailing side. Use this for rules that require one space on both sides of a
+    /// <see cref="IsSpacedInFront"/> and <see cref="IsSpacedBehind"/> state. Use this for rules that require one space on both sides of a
     /// token (for example a base-list or constructor-initializer colon), where a side that starts a continuation line is left
     /// to indentation handling and must never be reported or rewritten
     /// </summary>
@@ -125,12 +126,23 @@ public static class AdjacentTokenSpacingUtilities
     /// <returns>A tuple indicating whether the leading and trailing side are spaced</returns>
     public static (bool IsLeadingSideSpaced, bool IsTrailingSideSpaced) DetermineLineBreakTolerantSpacing(SyntaxToken token, SourceText sourceText)
     {
-        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
-        var isLeadingSideSpaced = IsOneSpace(GetWhitespaceRunInFront(token, sourceText), sourceText)
-                                  || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
-                                  || TouchesCommentInFront(token, sourceText);
+        return (IsSpacedInFront(token, sourceText), IsSpacedBehind(token, sourceText));
+    }
 
-        return (isLeadingSideSpaced, IsSpacedBehind(token, sourceText));
+    /// <summary>
+    /// Determines whether the leading side of <paramref name="token"/> is spaced: the whitespace in front of it is exactly one
+    /// space character, a line break separates it from the token in front of it (SHARED-BLANK-008), or the side touches a
+    /// comment (SHARED-SPACING-001). Use this for rules that require one space in front of a token (for example the
+    /// <c>switch</c> of a switch expression)
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <param name="sourceText">Source text backing the token</param>
+    /// <returns><see langword="true"/> if the leading side is spaced; otherwise, <see langword="false"/></returns>
+    public static bool IsSpacedInFront(SyntaxToken token, SourceText sourceText)
+    {
+        return IsOneSpace(GetWhitespaceRunInFront(token, sourceText), sourceText)
+               || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(token), token)
+               || TouchesCommentInFront(token, sourceText);
     }
 
     /// <summary>
@@ -179,6 +191,52 @@ public static class AdjacentTokenSpacingUtilities
                                && TouchesCommentBehind(token, sourceText) == false;
 
         return (hasLeadingSpace, hasTrailingSpace);
+    }
+
+    /// <summary>
+    /// Determines on which sides the <c>..</c> of a range carries a same-line space or tab between itself and a bound, as
+    /// <see cref="DetermineSameLineAdjacentSpacing"/> states for each side. A side without a bound counts as carrying none,
+    /// because the whitespace there belongs to the token next to the operator, and so does a side on which the other token
+    /// touches the operator with a dot (<see cref="TightTokenUtilities.TouchesRangeOperatorWithDot"/>)
+    /// </summary>
+    /// <param name="range">Range expression to inspect</param>
+    /// <param name="sourceText">Source text backing the range</param>
+    /// <returns>A tuple indicating whether the side of the left and of the right bound carries such whitespace</returns>
+    public static (bool HasLeadingSpace, bool HasTrailingSpace) DetermineRangeBoundSpacing(RangeExpressionSyntax range, SourceText sourceText)
+    {
+        var operatorToken = range.OperatorToken;
+        var (hasLeadingSpace, hasTrailingSpace) = DetermineSameLineAdjacentSpacing(operatorToken, sourceText);
+        var isLeadingSideChecked = range.LeftOperand != null
+                                   && TightTokenUtilities.TouchesRangeOperatorWithDot(SyntaxTokenNavigationUtilities.GetPreviousToken(operatorToken),
+                                                                                      operatorToken) == false;
+        var isTrailingSideChecked = range.RightOperand != null
+                                    && TightTokenUtilities.TouchesRangeOperatorWithDot(operatorToken,
+                                                                                       SyntaxTokenNavigationUtilities.GetNextToken(operatorToken)) == false;
+
+        return (hasLeadingSpace && isLeadingSideChecked, hasTrailingSpace && isTrailingSideChecked);
+    }
+
+    /// <summary>
+    /// Determines on which sides an opening brace lacks a space: in front of it when it directly follows another character
+    /// than whitespace, and behind it when the next token directly follows it. A closing brace and a semicolon need no space
+    /// behind the brace, because their own rules decide that gap. A side that touches a comment lacks none
+    /// (SHARED-SPACING-001)
+    /// </summary>
+    /// <param name="openBrace">Opening brace to inspect</param>
+    /// <param name="sourceText">Source text backing the brace</param>
+    /// <returns>A tuple indicating whether a space is missing in front of and behind the brace</returns>
+    public static (bool IsMissingInFront, bool IsMissingBehind) DetermineMissingOpeningBraceSpaces(SyntaxToken openBrace, SourceText sourceText)
+    {
+        var isMissingInFront = openBrace.SpanStart > 0
+                               && char.IsWhiteSpace(sourceText[openBrace.SpanStart - 1]) == false
+                               && TouchesCommentInFront(openBrace, sourceText) == false;
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(openBrace);
+        var isMissingBehind = nextToken != default
+                              && nextToken.SpanStart == openBrace.Span.End
+                              && nextToken.IsKind(SyntaxKind.CloseBraceToken) == false
+                              && nextToken.IsKind(SyntaxKind.SemicolonToken) == false;
+
+        return (isMissingInFront, isMissingBehind);
     }
 
     /// <summary>
