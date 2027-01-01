@@ -520,9 +520,60 @@ class C
 
 No code fix is offered in any of these cases, because the formatter leaves a file with a syntax error unchanged.
 
+### 11. A comma without an element in front of it
+
+Code with a stray comma, which does not compile; the closing brace of `d` is missing:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[]
+                {
+                    , 1
+                };
+        int[] b = {
+                      , 1
+                  };
+        int[,] c = {
+                       {
+                           1
+                       },
+                       , { 2 }
+                   };
+        var d = new[]
+                {
+                    , 1;
+    }
+}
+```
+
+No brace is reported, because the comma starts its line. When the comma stands on the line of the brace, the brace is reported:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[]
+                {|RH5310:{|} , 1
+                };
+        int[,] b = {
+                       {
+                           1
+                       {|RH5310:}|},,
+                       { 2 }
+                   };
+    }
+}
+```
+
+No code fix is offered in any of these cases, because the formatter leaves a file with a syntax error unchanged.
+
 ## Decisions
 
-The maintainer decided the ten cases of *Visible output changes*; the numbers below are the numbers there.
+The maintainer decided the eleven cases of *Visible output changes*; the numbers below are the numbers there.
 
 ### 1. The rule, with one diagnostic per brace
 
@@ -565,6 +616,10 @@ The title is `Put the braces of the array initializer on their own lines`.
 ### 10. An unclosed array whose line ends is reported
 
 When the line of an array ends before its closing brace is written, the written opening brace is reported, whatever stands on the next line. An array without a closing brace is not reported when everything written of it and the next token, such as a `;`, share one line. RH5305 treats an unclosed collection expression the same way. Not reporting the brace, because everything written of the array stands on one line, was rejected.
+
+### 11. A stray comma on a line of its own does not make a brace reported
+
+Where an element is missing in front of a comma, the comma is judged in the element's place. A brace on a line of its own is fine, and moving it could not remove the report. A stray comma on the brace's own line is still reported. Reporting the brace in both cases was rejected.
 
 ### A comment in front of the array counts as for a collection expression
 
