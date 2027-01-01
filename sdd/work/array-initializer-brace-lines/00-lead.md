@@ -70,6 +70,13 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 
 - `register` — no rule reports a comma that starts a line in an array initializer, although the formatter moves it (FMT-BREAK-038); damages no code, no corpus hit (`02-skeptic.md`).
 - `register` (cleanup) — `PrecheckPhase.VisitGapTrivia` tests only `\r` and `\n` for a line break, a private copy of `LineEndingUtilities.ContainsLineTerminator` (`06-implementer.md`); a sighting in `line-start-and-line-terminator-copies.md` if that entry fits.
+- `issue` (the maintainer asked for it, 2027-01-01) — **Should the analyzers look at files with a syntax error at all?** Question in general whether a rule should report in a file that does not parse, and, if the answer is no or differs by kind of rule, state it once in a shared spec instead of per rule. Facts:
+  - SHARED-JOIN-002 (`sdd/specs/shared/line-join-rules.md`) already says "a file with a syntax error is not analyzed", but only for the rules that name it: RH5105, RH5106, RH5115, RH5116, RH5118, RH7101, and now RH5310. It stands in the spec of the line-join rules, where a general rule would not be looked for.
+  - Other rules behave differently: RH5301, RH5303, and RH5305 report unfinished code (`var a = new List<int> { 1,⏎2;`, `List<int> a = [1,⏎2;`, run in this run); SHARED-HEADER-006 silences a rule only for the element at the error.
+  - The formatter leaves such a file untouched (FMT-PIPE-005), and a fix that uses it is not offered there (SHARED-FIX-011), so a diagnostic in such a file often has no fix.
+  - Trade-off to decide: silence in the whole file also hides reports on intact code while the author types; they return once the file parses. Rules that do not depend on the structure around the error, such as naming or documentation rules, may be judged differently.
+  - Cost of not deciding it: in this run, single shapes of broken code took four questions and two requirement drafts before one sentence replaced them.
+  - It changes diagnostics of many rules, so it is the maintainer's decision, as output questions, in a run of its own. No rule but RH5310 changes in this run.
 
 ## Numbers
 
