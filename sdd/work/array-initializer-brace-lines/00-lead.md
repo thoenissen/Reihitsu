@@ -71,9 +71,6 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `12`; 11A specified as RH5310-008 (`13`). The spec author read the requirements as a whole for code with missing tokens; two cases stay open and are posted to the maintainer as questions 12 and 13, as `13-spec-author.md` words its questions 1 and 2, before the test implementer starts:
+Done: `01` to `12`; 11A specified as RH5310-008 (`13`). Instead of answering questions 12 and 13, the maintainer asked why files with syntax errors are analyzed at all and whether this escalates needlessly. Question 14 is posted and waits for the answer: RH5310 reports nothing in a file with a syntax error, as SHARED-JOIN-002 states it for RH5105, RH5106, RH5115, RH5116, RH5118, and RH7101 (recommended). The batch of question 8 should have shown this option and did not (for the run's note).
 
-- 12: two commas on a line of their own behind a multi-line row; A (recommended) not reported, B (today) the row's `}` reported.
-- 13: a stray character the compiler skips in front of a brace or an element; A (recommended, today) not reported, B reported, as RH5303 and RH5305 do.
-
-Afterwards: spec author states both (`14`), test implementer (`15`), implementer (`16`), cleaner (`17`), spec checker (`18`); then `origin/main` check, Release build, full audit (`19`), validator, publish.
+If yes: 8A, 10A, and 11A are superseded, 12 and 13 fall away; spec author replaces RH5310-007 and -008 (new on this branch, not on `main`) by the use of SHARED-JOIN-002, the test implementer and the implementer follow; decisions 7 and 8 fall away. Then cleaner, spec checker, `origin/main` check, Release build, full audit, validator, publish.
