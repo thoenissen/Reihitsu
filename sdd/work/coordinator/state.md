@@ -29,11 +29,11 @@ Runs in progress:
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; no pull request yet
 - #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; no pull request yet
 - #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; no pull request yet
+- #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
-Start-now set (3 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
-5. #2564
+Start-now set (2 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
 6. `#1827 #1739`
 7. `#1637 #1638`
 
