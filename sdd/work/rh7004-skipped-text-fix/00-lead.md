@@ -18,7 +18,7 @@ None.
 | 2 | Skeptic | Whether the RH7004 spec records the refusal | Yes: one clarifying requirement, no change doc; the spec author runs for it | `sdd/policy.md`, *Code-fix coverage*, asks for the gap in the rule's spec | It writes down what decision 1 and SHARED-FIX-003 give | 5f5c072 |
 | 3 | Skeptic | Whether the tests cover only the issue's one input | No: cells 1 to 10 of `01-skeptic.md` | The issue's "Done when" is narrower than the class | No output changes by it | 1c4f44a |
 | 4 | Spec author | Whether the skeptic runs again on RH7004-009 | No; the spec checker checks the text | It states the boundary the skeptic recommended and examined, and the spec author ran its examples | No output changes by it | 5f5c072 |
-| 5 | Implementer | Disputed test `FixAllCorrectsOnlyTheDeclarationBehindTheSkippedText` | The test's way of verifying changes, its source and expected text stay; a fresh test implementer does it, since the first one is large | The expected text is the Fix All example of RH7004-009; the helper applies single fixes to the first diagnostic in document order, which that requirement withholds | The asserted output is unchanged | pending |
+| 5 | Implementer | Disputed test `FixAllCorrectsOnlyTheDeclarationBehindTheSkippedText` | The test's way of verifying changes, its source and expected text stay; a fresh test implementer does it, since the first one is large | The expected text is the Fix All example of RH7004-009; the helper applies single fixes to the first diagnostic in document order, which that requirement withholds | The asserted output is unchanged | 100d3b0 |
 
 ## Follow-up candidates
 
@@ -27,4 +27,4 @@ None.
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Next: test implementer for decision 5 (`05-test-implementer.md`), cleaner (`06`), spec checker (`07`), auditor (`08`), validator (`09`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Decision 5 done (`05`, 100d3b0, class green). Next: cleaner (`06-cleaner.md`), spec checker (`07`), auditor (`08`), validator (`09`).
