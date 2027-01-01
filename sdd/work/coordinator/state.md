@@ -29,7 +29,7 @@ Open issues (7): #2582, #2254, #2052, #1638, #1637, #1271, #1159. Merged since s
 
 Runs in progress:
 - #1271 #2052: session https://claude.ai/code/session_01DjPkKu2TPcFGrFstaU11vu, started 2027-01-01 21:21 UTC; PR #2583 published, CI pending on 954bab8c; no new rule ID or FMT/SHARED number
-- #2582: session https://claude.ai/code/session_01DjPkKxVnmfteSTbpRhdeiN, started 2027-01-01 21:21 UTC; PR #2584 published, CI pending on e8a567f2
+- #2582: session https://claude.ai/code/session_01DjPkKxVnmfteSTbpRhdeiN, started 2027-01-01 21:21 UTC; PR #2584 ready for review, CI green, not merged
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 909710e6 for the runs below.
 
