@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Date | 2027-01 |
-| Affected requirements | the new spec RH5310; FMT-BREAK-046 (its reason names the rule, no change of output) |
+| Affected requirements | the new spec RH5310; FMT-BREAK-046 (its reason names the rule, and it names the line terminators it already covers; no change of the requirement) |
 
 ## What
 
@@ -15,7 +15,9 @@ A new layout rule, RH5310 — Braces of multi-line array initializers should be 
 - the closing brace does not start its line, or
 - the element behind a row that spans several lines does not start its line; the row's closing brace is reported.
 
-It is a warning, enabled by default. Its code fix supports Fix All and lays out the braces of the whole array, its rows included, as the formatter does; the elements and the rows on one line keep their code. The formatter's output does not change.
+It is a warning, enabled by default. Its code fix supports Fix All and lays out the braces of the whole array, its rows included, as the formatter does; the elements and the rows on one line keep their code, and the comma behind the last element goes.
+
+The formatter's requirement does not change. One bug against it is fixed with the rule, because the rule and the formatter would otherwise disagree for good: FMT-BREAK-046 puts the braces on lines of their own when a line break stands inside a token, but the formatter did not see U+0085, U+2028, or U+2029 inside a string that can span lines, so it left `new[] { @"a⏎b" }` on one line when `⏎` is one of the three.
 
 ## Why
 
@@ -23,14 +25,14 @@ The formatter puts the braces of a multi-line array initializer on lines of thei
 
 ## Visible output changes
 
-Before this change, RH5310 does not exist: none of the marked braces below is reported. The message of every diagnostic is `Braces of multi-line array initializers should be on their own lines.`, and the code fix is titled `Put the braces of the array initializer on their own lines`.
+Before this change, RH5310 does not exist: none of the marked braces below is reported, and no other rule reports the line of a brace, apart from RH5111, which reports a value below the `=`. The message of every diagnostic is `Braces of multi-line array initializers should be on their own lines.`, and the code fix is titled `Put the braces of the array initializer on their own lines`.
 
-### RH5310 — braces that share a line with an element or another brace
+### 1. A new rule for braces that share a line with an element or another brace
 
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
         int[,] b = {|RH5310:{|} {|RH5310:{|}
             1, 2
@@ -38,17 +40,19 @@ class C
         var d = new[]
                 {
                     1,
-                    2 {|RH5310:}|};
+                    2, {|RH5310:}|};
+        int[][] e = {|RH5310:{|} new[] {|RH5310:{|} 1,
+                              2 {|RH5310:}|} {|RH5310:}|};
     }
 }
 ```
 
-After the code fix, applied once to each array:
+After the code fix; the array creation inside `e` is fixed by an application of its own, every other array by one application:
 
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
         int[,] b = {
                        {
@@ -61,6 +65,13 @@ class C
                     1,
                     2
                 };
+        int[][] e = {
+                        new[]
+                        {
+                            1,
+                            2
+                        }
+                    };
     }
 }
 ```
@@ -70,14 +81,14 @@ An initializer on one line, rows on one line that share a line, and an array cre
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
         var a = new[] { 1, 2 };
-        int[,] b = {
+        int[,] c = {
                        { 1, 2 }, { 3, 4 },
                        { 5, 6 }
                    };
-        int[][] c = {
+        int[][] f = {
                         new[]
                         {
                             1
@@ -87,19 +98,46 @@ class C
 }
 ```
 
-### RH5310 — an opening brace behind `new` or `stackalloc`
+The code fix of RH5301 writes an object initializer over several lines and leaves the braces of the array around it, so RH5310 reports them afterwards. From `var g = new[] { new X { A = 1 } };`, which RH5310 does not report, it gives:
+
+```csharp
+class X
+{
+    public int A { get; set; }
+}
+
+class C
+{
+    void M(int y)
+    {
+        var g = new[] {|RH5310:{|} new X
+                        {
+                            A = 1
+                        } {|RH5310:}|};
+    }
+}
+```
+
+### 2. An opening brace behind `new` or `stackalloc`
 
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
         var e = new[] {|RH5310:{|}
             1, 2
         };
+        System.Span<int> s = stackalloc int[] {|RH5310:{|}
+            1, 2
+        };
+        var g = new int[] {|RH5310:{|}
+        };
         int[] f = {
                       1, 2
                   };
+        int[] h = {
+        };
     }
 }
 ```
@@ -109,64 +147,90 @@ After the code fix:
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
         var e = new[]
                 {
                     1, 2
                 };
+        System.Span<int> s = stackalloc int[]
+                             {
+                                 1, 2
+                             };
+        var g = new int[]
+                {
+                };
         int[] f = {
                       1, 2
                   };
-    }
-}
-```
-
-The brace behind the `=` of `f` is not reported.
-
-### RH5310 — the opening brace of a declaration below the `=`
-
-```csharp
-class C
-{
-    void M()
-    {
-        int[] a =
-        {|RH5310:{|} 1,
-          2
+        int[] h = {
         };
     }
 }
 ```
 
-After the code fix, the brace joins the `=`:
+The braces behind the `=` of `f` and `h` are not reported.
 
-```csharp
-class C
-{
-    void M()
-    {
-        int[] a = {
-                      1,
-                      2
-                  };
-    }
-}
-```
-
-With the first element on the line below the brace, RH5310 reports nothing; RH5111 reports the brace below the `=`, as before.
-
-### RH5310 — an initializer the formatter puts on one line
+### 3. The opening brace of a declaration below the `=`
 
 ```csharp
 class C
 {
     void M(int y)
     {
+        int[] a =
+        {|RH5310:{|} 1,
+          2
+        };
+        int[] b =
+        {
+            1,
+            2
+        };
+    }
+}
+```
+
+After the code fix, the brace of `a` joins the `=`:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        int[] a = {
+                      1,
+                      2
+                  };
+        int[] b =
+        {
+            1,
+            2
+        };
+    }
+}
+```
+
+RH5310 does not report `b`. RH5111 reports the value below the `=` in `a` and `b`, as before.
+
+### 4. An initializer the formatter puts on one line
+
+```csharp
+class C
+{
+    void Use(params object[] values)
+    {
+    }
+
+    void M(int y)
+    {
         var a = new[] {|RH5310:{|} (int)
                           y {|RH5310:}|};
         (int, int[]) b = (1, new[] {|RH5310:{|} 1,
                                      2 {|RH5310:}|});
+        Use(new[]
+            {|RH5310:{|} (int)
+              y {|RH5310:}|}, 3);
 
         for (int[] c = {|RH5310:{|} 1,
                          2 {|RH5310:}|}; c.Length > 0; c = new int[0])
@@ -181,10 +245,15 @@ After the code fix:
 ```csharp
 class C
 {
+    void Use(params object[] values)
+    {
+    }
+
     void M(int y)
     {
         var a = new[] { (int)y };
         (int, int[]) b = (1, new[] { 1, 2 });
+        Use(new[] { (int)y }, 3);
 
         for (int[] c = { 1, 2 }; c.Length > 0; c = new int[0])
         {
@@ -193,54 +262,198 @@ class C
 }
 ```
 
-### RH5310 — comments and directives next to a brace
+A line break the formatter does not remove keeps the array on several lines:
 
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
+    {
+        var d = new[] {|RH5310:{|} y +
+                        2 {|RH5310:}|};
+        (int, string[]) e = (1, new[] {|RH5310:{|} @"a
+b" {|RH5310:}|});
+    }
+}
+```
+
+After the code fix:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        var d = new[]
+                {
+                    y +
+                    2
+                };
+        (int, string[]) e = (1, new[]
+                                {
+                                    @"a
+b"
+                                });
+    }
+}
+```
+
+### 5. Comments and directives
+
+```csharp
+class C
+{
+    void M(int y)
     {
         var a = new[] {|RH5310:{|}
             // one
-            1,
-            2
+            1
         };
         var b = new[] {|RH5310:{|}
 #pragma warning disable CS0618
-            1,
-#pragma warning restore CS0618
-            2
+            1
         };
         var c = new[] {|RH5310:{|} // numbers
             1
+        };
+        var d = new[] {|RH5310:{|}
+            1,
+            // two
+            2
+        };
+        var e = new[] {|RH5310:{|}
+            1,
+            2, // two
+        };
+        int[] f = { // numbers
+                      1 {|RH5310:}|};
+    }
+}
+```
+
+After the code fix, which is offered for `a`, `b`, `d`, and `f` and withheld for `c` and `e`, where the fix would change the line the comment shares with code:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        var a = new[]
+                {
+                    // one
+                    1
+                };
+        var b = new[]
+                {
+#pragma warning disable CS0618
+                    1
+                };
+        var c = new[] {|RH5310:{|} // numbers
+            1
+        };
+        var d = new[]
+                {
+                    1,
+
+                    // two
+                    2
+                };
+        var e = new[] {|RH5310:{|}
+            1,
+            2, // two
+        };
+        int[] f = { // numbers
+                      1
+                  };
+    }
+}
+```
+
+Where the formatter does not support the shape, as for a region inside a member, the brace is reported and no code fix is offered:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        var g = new[] {|RH5310:{|}
+            1,
+#region Two
+            2
+#endregion // Two
         };
     }
 }
 ```
 
-After the code fix, which is offered for `a` and `b` and withheld for `c`, where the comment shares the line of the brace:
+### 6. Two closing braces on one line
 
 ```csharp
 class C
 {
-    void M()
+    void M(int y)
     {
-        var a = new[]
-                {
-                    // one
-                    1,
-                    2
-                };
-        var b = new[]
-                {
-#pragma warning disable CS0618
-                    1,
-#pragma warning restore CS0618
-                    2
-                };
-        var c = new[] {|RH5310:{|} // numbers
-            1
-        };
+        int[,] a = {
+                       {
+                           1, 2
+                       } {|RH5310:}|};
+        int[,] c = {
+                       {
+                           1, 2
+                       {|RH5310:}|}, { 3, 4 } {|RH5310:}|};
+    }
+}
+```
+
+Only the last brace of `a` is reported. In `c`, the row's brace is reported as well, because the next row starts behind it. After the code fix:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        int[,] a = {
+                       {
+                           1, 2
+                       }
+                   };
+        int[,] c = {
+                       {
+                           1, 2
+                       },
+                       { 3, 4 }
+                   };
+    }
+}
+```
+
+### 7. The code inside a row on one line
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        int[,] b = {|RH5310:{|} {1,2+3}, {4,5,}, {|RH5310:{|}6,
+                                       7+8{|RH5310:}|} {|RH5310:}|};
+    }
+}
+```
+
+After the code fix, the rows on one line keep their spacing and their trailing comma:
+
+```csharp
+class C
+{
+    void M(int y)
+    {
+        int[,] b = {
+                       {1,2+3}, {4,5,},
+                       {
+                           6,
+                           7+8
+                       }
+                   };
     }
 }
 ```
@@ -254,6 +467,10 @@ The diagnostic marks the brace that has to move and not the whole initializer, b
 ### The fix lays out the whole array
 
 The column of a row depends on the braces around it, so the fix lays out the outermost array initializer with its rows as one piece. An array creation inside an element is a construct of its own. For a declaration, the piece starts at the `=`, because the opening brace belongs on its line.
+
+### A comment in front of the array counts as for a collection expression
+
+The fix is withheld for a comment in front of the array that another rule reports at its place, such as one between `=` and `new[]` (SHARED-FIX-019), as the fix of RH5305 is for a collection expression.
 
 ### The lines as written decide
 

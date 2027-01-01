@@ -2794,7 +2794,7 @@ is left unchanged.
 
 The array initializers are the initializer of an array creation (`new int[] { … }`, `new int[2] { … }`, `new int[,] { … }`), of an implicit array creation (`new[] { … }`), of a `stackalloc` array creation (`stackalloc int[] { … }`), and of an implicit `stackalloc` array creation (`stackalloc[] { … }`), the array initializer of a declaration (`int[] a = { … }`, the value of an equals-value clause), and a row of a multi-dimensional array (an array initializer whose parent is an array initializer). Each of them is judged on its own, also when it stands inside another one, and on the lines the other requirements of this phase leave inside it, not on the lines the author wrote; a line break a join of this phase removes inside it does not count (FMT-BREAK-063):
 
-- **On one line** — once the other requirements of this phase have placed and removed their line breaks inside it, no line break stands in the text from the end of its opening brace to the start of its closing brace, in the trivia between its tokens or inside one of its tokens: the formatter MUST NOT break a line inside it. `{ 3, 4 }` inside a multi-line initializer is on one line, and so is `new[] { (int)⏎x }`, whose cast FMT-BREAK-041 joins onto `x`'s line; `{ 1,⏎2 }` is not, and neither is `{ "x", // c⏎"y" }`, whose `//` comment ends its line, nor `{ @"a⏎b" }`, whose verbatim string holds a line break, nor `new[] { new X { A = 1 } }`, whose object initializer FMT-BREAK-021 lays out over several lines. When the line is longer than the maximum line length, the wrap by width may break it (FMT-BREAK-095).
+- **On one line** — once the other requirements of this phase have placed and removed their line breaks inside it, no line break stands in the text from the end of its opening brace to the start of its closing brace, in the trivia between its tokens or inside one of its tokens: the formatter MUST NOT break a line inside it. `{ 3, 4 }` inside a multi-line initializer is on one line, and so is `new[] { (int)⏎x }`, whose cast FMT-BREAK-041 joins onto `x`'s line; `{ 1,⏎2 }` is not, and neither is `{ "x", // c⏎"y" }`, whose `//` comment ends its line, nor `{ @"a⏎b" }`, whose verbatim string holds a line break, nor `new[] { new X { A = 1 } }`, whose object initializer FMT-BREAK-021 lays out over several lines. Each line terminator C# recognizes is a line break, also inside a token: `\r\n`, `\n`, a lone `\r`, U+0085, U+2028, and U+2029; an escape sequence such as `\u2028` in a string is none. When the line is longer than the maximum line length, the wrap by width may break it (FMT-BREAK-095).
 
   A line break in front of the opening brace does not stand inside the initializer and decides nothing about this. When the initializer stands inside an element of a list FMT-BREAK-015 names, and its opening brace does not start a line inside a nested construct that lays out its own lines, as FMT-BREAK-015 defines it, the formatter MUST join that line break, so `Use(new[]⏎{ 1 })` becomes `Use(new[] { 1 })`; the blank lines of the gap go with the join, and a comment, a directive, or disabled text in the gap keeps it (FMT-BREAK-001). The list and every other construct around the initializer is judged on the lines this join leaves (FMT-BREAK-063). Everywhere else — outside a list element, and between the delimiters of a nested construct inside one, such as an enclosing array initializer — the line break in front of the brace stays as written.
 - **Spanning several lines** — the formatter MUST put the opening brace on a line of its own: the brace starts its line, and the first element starts the line behind it. When the initializer is the value of a declaration's `=` (`int[,] b = { … }`), the opening brace instead stays on the line of the `=`, where FMT-BREAK-016 keeps or joins it, and still ends its line; with `new[]`, `new T[…]`, `stackalloc T[]`, or `stackalloc[]`, and for a row, the brace starts its own line, where FMT-INDENT-022 and FMT-INDENT-023 give it its column. The formatter MUST put the closing brace on a line of its own as well: the brace starts its line, and when the initializer is a row of a multi-dimensional array, the element behind the comma that follows the row starts the next line. Only a row moves the element behind it: in a jagged array, where the element is an array creation (`new[] { … }`, `new int[] { … }`) and not a row, the line break in front of the element behind a multi-line creation stays as written, so `{ new[] {⏎1⏎}, new[] { 2 } }` keeps `}, new[] { 2 }` on one line, while the row `{ {⏎1⏎}, { 2 } }` puts `{ 2 }` on the line below its `},`. A token behind the closing brace that is not an element of the enclosing initializer — the `,` or `}` of that initializer, the `;` of a declaration, a `)`, the `.` of a member access — stays on the brace's line.
@@ -2871,6 +2871,33 @@ class C
     }
 }
 ```
+
+Example — a verbatim string that holds U+2028, written here as `⏎`:
+
+```text
+class C
+{
+    void M()
+    {
+        var a = new[] { @"a⏎b" };
+    }
+}
+```
+
+```text
+class C
+{
+    void M()
+    {
+        var a = new[]
+                {
+                    @"a⏎b"
+                };
+    }
+}
+```
+
+The same holds with U+0085 or U+2029 in place of U+2028.
 
 Example — the braces are decided on the lines the other requirements leave, for `stackalloc` as for `new`, and a comment in front of a row's opening brace keeps its line:
 
