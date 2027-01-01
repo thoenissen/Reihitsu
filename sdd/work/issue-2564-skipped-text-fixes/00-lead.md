@@ -40,5 +40,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 
 ## State
 
-- Last step: test implementer for decision 7 (`05-test-implementer.md`, class green)
-- Next step: cleaner, then spec checker, merge of `origin/main` when behind, auditor, validator
+- Last step: spec checker (`07-spec-checker.md`, consistent). The PR states why there is no change doc
+- Next step: full audit, then validator and publishing
