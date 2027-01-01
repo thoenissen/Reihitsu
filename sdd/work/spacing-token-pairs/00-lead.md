@@ -5,7 +5,7 @@
 - Lane: behavior-change — the issue asks for new diagnostics and names output questions. All eight roles run.
 - Last step finished: claim, intake check, lane. Spec author's first pass ended in `shape question` (`01-spec-author.md`, 9 questions).
 - First batch answered (*Maintainer answers*). Spec draft: `02-spec-author.md`, commit `982cd3b`. Skeptic: `03-skeptic.md`, commit `334ef68`, verdict output question.
-- Second batch answered. Amended draft: `04-spec-author.md`, commit `7199b2b`; change doc accepted; lane check confirmed. Rule IDs RH6026 and RH6027 are final, assigned by the coordinator (an unused one is reported back). Tests: `05-test-implementer.md`, commits `59b16bb`, `1c71966`. Implementation: `06-implementer.md`, commits `0354101`, `d7144ad`; verdict test disputed (row 11). Running at the same time: test implementer (`07-test-implementer.md`: cost tests, severity rows) and spec author (`08-spec-author.md`: change doc move). Next step: cleaner (`09-cleaner.md`), then merge `origin/main` (one commit behind), spec checker, build, auditor. Due before the spec checker: a spec author moves the change doc to `sdd/changes/2027-01/`, with its links (`04-spec-author.md`).
+- Second batch answered. Amended draft: `04-spec-author.md`, commit `7199b2b`; change doc accepted; lane check confirmed. Rule IDs RH6026 and RH6027 are final, assigned by the coordinator (an unused one is reported back). Tests: `05-test-implementer.md`, commits `59b16bb`, `1c71966`. Implementation: `06-implementer.md`, commits `0354101`, `d7144ad`; verdict test disputed (row 11). Corrected tests: `07-test-implementer.md`, commit `b10067b`; change doc moved: `08-spec-author.md`, commit `70d92c2`. `origin/main` (`d50842a`) merged in `a338ec4` without a conflict; architecture tests 375 passed on it. Next step: cleaner (`09-cleaner.md`), then spec checker (`10-spec-checker.md`), Release build, auditor (`11-auditor.md`), validator.
 
 ## For the spec author's amendment (done in `7199b2b`)
 
@@ -64,6 +64,8 @@ Working rule for every role: make slow commands finish sooner — run independen
 | 10 | Tests | The date passed into January 2027 | Move the change doc to `sdd/changes/2027-01/` before the spec checker | The folder names the month of the merge | Document location only | - |
 | 11 | Implementation | Three cost tests measure no analyzer: their helper asks for syntax-tree diagnostics only, and RH6026 and RH6027 register syntax-node actions | The dispute is right; the test implementer corrects the tests | Confirmed in the code; `ChainedKeywordsAreAnalyzedInLinearTime` passed without measuring anything | Cost of the analysis only | - |
 | 12 | Implementation | Four new public members in `Reihitsu.Core`, one helper in the code-fix base class | Accept | They carry out rows 6 and 7 | Structure only | 0354101 |
+| 13 | Tests | The nesting cost tests of RH6006, RH6007, RH6009 hold their wrong gap behind the nesting, not at its innermost level | Accept | Reported at the innermost level, the time grows with Roslyn's own work, shown with an analyzer without repository code | Cost of the analysis only | b10067b |
+| 14 | Merge | Merge `main` before the cleaner instead of before the auditor | Accept | The cleaner, the spec checker, and the auditor see the same tree | No output | a338ec4 |
 
 ## Follow-up candidates
 
