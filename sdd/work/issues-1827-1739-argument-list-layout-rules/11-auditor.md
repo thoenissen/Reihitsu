@@ -74,7 +74,7 @@ Cannot reach the change:
 - FC-011 — no loop until stable is added.
 - FC-018, FC-023, FC-024, FC-025, FC-036, FC-045 — no name, type, or member kind decides anything.
 - FC-029 — no paired key and value layout.
-- FC-032 — every project result quoted by the cleaner is younger than the last compiled change.
+- FC-032 — production code did not change after the cleaner's runs. Its CLI and cost runs came before its last edit, which moved test data of the analyzer and formatter tests into properties; those two projects ran again after it.
 - FC-033, FC-034 — no bug reproduction; the tests use the shapes of the issues.
 - FC-035 — the test handover derives every value from the specs, which agree with the recorded answers.
 - FC-037 — no change is claimed to be text only.
