@@ -21,8 +21,8 @@ None.
 
 ## Follow-up candidates
 
-None.
+- `register` — a using declaration inside a lambda loses its RH7004 fix when `#pragma warning restore RH7004` stands in front of the lambda's `{` and the lambda holds `#pragma foo` with a skipped `,` (`03-test-implementer.md`). Damages no user code, no corpus hit: passes no condition of the follow-up filter.
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072). Next: test implementer (`03-test-implementer.md`), then implementer (`04`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a, 19 red). Next: implementer (`04-implementer.md`), then lane check, cleaner (`05`).
