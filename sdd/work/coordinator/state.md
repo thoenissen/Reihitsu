@@ -28,8 +28,8 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (7): #2582, #2254, #2052, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107).
 
 Runs in progress:
-- #1271 #2052: session https://claude.ai/code/session_01DjPkKu2TPcFGrFstaU11vu, started 2027-01-01 21:21 UTC; draft PR #2583; waiting for the maintainer (six output questions in its chat); no new rule ID planned
-- #2582: session https://claude.ai/code/session_01DjPkKxVnmfteSTbpRhdeiN, started 2027-01-01 21:21 UTC; draft PR #2584
+- #1271 #2052: session https://claude.ai/code/session_01DjPkKu2TPcFGrFstaU11vu, started 2027-01-01 21:21 UTC; PR #2583 published, CI pending on 954bab8c; no new rule ID or FMT/SHARED number
+- #2582: session https://claude.ai/code/session_01DjPkKxVnmfteSTbpRhdeiN, started 2027-01-01 21:21 UTC; PR #2584 published, CI pending on e8a567f2
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 909710e6 for the runs below.
 
@@ -43,6 +43,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (bc): both runs are published (#2583, #2584), CI pending, not merged. `#1271 #2052` left `ConstructPartsCodeFixUtilities` unchanged, so `#1637 #1638` no longer overlaps it there. New issues without a milestone: #2585, #2586 (RH2005 fix); `/coordinator triage` places them.
 
 Status 2027-01-01 (bb): answered as recommended (`1, 2`). Starting `#1271 #2052`, #2582 in this order; `Runs in progress` shows which have started. Held for the possible overlap in `ConstructPartsCodeFixUtilities`: `#1637 #1638`; the next `batch` asks about it.
 
