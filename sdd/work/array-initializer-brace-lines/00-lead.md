@@ -71,4 +71,9 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `12`; question 11 answered (11A). Carrying out 11A: spec author (`13`), test implementer (`14`), implementer (`15`); then cleaner (`16`), spec checker (`17`), `origin/main` check, Release build, full audit (`18`), validator, publish.
+Done: `01` to `12`; 11A specified as RH5310-008 (`13`). The spec author read the requirements as a whole for code with missing tokens; two cases stay open and are posted to the maintainer as questions 12 and 13, as `13-spec-author.md` words its questions 1 and 2, before the test implementer starts:
+
+- 12: two commas on a line of their own behind a multi-line row; A (recommended) not reported, B (today) the row's `}` reported.
+- 13: a stray character the compiler skips in front of a brace or an element; A (recommended, today) not reported, B reported, as RH5303 and RH5305 do.
+
+Afterwards: spec author states both (`14`), test implementer (`15`), implementer (`16`), cleaner (`17`), spec checker (`18`); then `origin/main` check, Release build, full audit (`19`), validator, publish.
