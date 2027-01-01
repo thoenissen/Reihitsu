@@ -40,7 +40,7 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 | 6 | skeptic | Amend the draft before or after batch 2? | After, in one pass with the answers | The answers change the same requirements; no question depends on the amendment | Order of work only | - |
 | 7 | spec author | `} or null or Q` behind a multi-line property pattern: is the second `or` reported too? | Yes, both `or` are reported | Follows answer 4 of batch 1 and answer 2 of batch 2, whose reason (the formatter gives the combinator a line of its own in a wrapped chain) holds for the second `or` alike and gives one output. List it in the PR: input and output | Answered pattern | d64d939 |
 | 8 | test implementer | Three fix examples of the spec (RH5309-006 second pair `b`; RH5309-007 last pair `b` and the `N(…)` line) show a fix that SHARED-FIX-017 withholds | The spec is wrong, the tests stay: amend the examples and the sentence in RH5309-006 | SHARED-FIX-017 is unchanged and applies in addition to other requirements about comments | An unchanged requirement decides the output | 627a632 |
-| 9 | implementer | The change doc lies under `2026-12`, and the run publishes in January 2027 | Move it to `sdd/changes/2027-01/` and change its date, by the spec author, before the spec checker | `sdd/README.md`: by the month of the merge | File location only | pending |
+| 9 | implementer | The change doc lies under `2026-12`, and the run publishes in January 2027 | Move it to `sdd/changes/2027-01/` and change its date, by the spec author, before the spec checker | `sdd/README.md`: by the month of the merge | File location only | dab2e81 |
 
 ## Follow-up candidates
 
@@ -55,4 +55,5 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 - Decision 8 carried out: `06-spec-author.md`, commit 627a632.
 - Implementer done: `07-implementer.md`, commit c411b58; its focused tests and the architecture tests pass.
 - Escalation 9 answered: the shared types stay.
-- Next: the spec author carries out decision 9 (`08-spec-author.md`), then the cleaner (`09-cleaner.md`), the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
+- Decision 9 carried out: `08-spec-author.md`, commit dab2e81.
+- Next: the cleaner (`09-cleaner.md`), the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
