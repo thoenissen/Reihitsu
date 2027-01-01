@@ -163,29 +163,24 @@ public class CliConfigurationCheckEndToEndTests
     }
 
     /// <summary>
-    /// Verifies the first row of the CLI-027 example: without a configuration file, with a valid one, and with a valid one after
-    /// a UTF-8 byte order mark, the run writes nothing on standard error, the summary of a run that needs no formatting, and
-    /// exits with code 0
+    /// Verifies the two cases with a configuration file in the first row of the CLI-027 example: with a valid one, and with a
+    /// valid one after a UTF-8 byte order mark, the run writes nothing on standard error, the summary of a run that needs no
+    /// formatting, and exits with code 0
     /// </summary>
-    /// <param name="kind">The configuration file: <c>absent</c>, <c>valid</c>, or <c>valid-bom</c></param>
+    /// <param name="hasByteOrderMark">Whether the configuration file starts with a UTF-8 byte order mark</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
     [TestMethod]
     [Requirement("CLI-027")]
-    [DataRow("absent")]
-    [DataRow("valid")]
-    [DataRow("valid-bom")]
-    public async Task AbsentOrValidConfigurationFileLetsTheCheckRunGoOn(string kind)
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task ValidConfigurationFileLetsTheCheckRunGoOn(bool hasByteOrderMark)
     {
         using (var tempDir = new TemporaryDirectoryFixture())
         {
             tempDir.CreateFile(Path.Combine("src", "A.cs"), FormattedSource);
-
-            if (kind != "absent")
-            {
-                tempDir.CreateFile(Path.Combine("src", "reihitsu.json"),
-                                   """{ "formatting": { "maximumLineLength": 120 } }""",
-                                   new UTF8Encoding(encoderShouldEmitUTF8Identifier: kind == "valid-bom"));
-            }
+            tempDir.CreateFile(Path.Combine("src", "reihitsu.json"),
+                               """{ "formatting": { "maximumLineLength": 120 } }""",
+                               new UTF8Encoding(encoderShouldEmitUTF8Identifier: hasByteOrderMark));
 
             var (exitCode, output, error) = await Run(["--check", Path.Combine(tempDir.Path, "src")]);
 

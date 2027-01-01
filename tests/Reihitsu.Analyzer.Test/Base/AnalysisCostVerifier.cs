@@ -75,17 +75,18 @@ internal static class AnalysisCostVerifier
                                                                            bool readsSymbols = false)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        await AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(testContext,
-                                                          documentationMode,
-                                                          baseSize,
-                                                          createSource,
-                                                          getExpectedCount,
-                                                          readsSymbols,
-                                                          readsSymbols
-                                                              ? static (compilationWithAnalyzers,
-                                                                        _,
-                                                                        token) => compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(token)
-                                                              : GetSyntaxTreeDiagnosticsAsync).ConfigureAwait(false);
+        await AssertAnalysisGrowsLinearlyAsync(testContext,
+                                               documentationMode,
+                                               baseSize,
+                                               createSource,
+                                               getExpectedCount,
+                                               (parsedTree, cancellationToken) => AnalyzeAsync<TAnalyzer>(parsedTree,
+                                                                                                          readsSymbols,
+                                                                                                          null,
+                                                                                                          readsSymbols
+                                                                                                              ? GetAllDiagnosticsAsync
+                                                                                                              : GetSyntaxTreeDiagnosticsAsync,
+                                                                                                          cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -106,17 +107,21 @@ internal static class AnalysisCostVerifier
                                                                                Func<int, int> getExpectedCount)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        await AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(testContext,
-                                                          documentationMode,
-                                                          baseSize,
-                                                          createSource,
-                                                          getExpectedCount,
-                                                          false,
-                                                          GetSyntaxNodeDiagnosticsAsync).ConfigureAwait(false);
+        await AssertAnalysisGrowsLinearlyAsync(testContext,
+                                               documentationMode,
+                                               baseSize,
+                                               createSource,
+                                               getExpectedCount,
+                                               (parsedTree, cancellationToken) => AnalyzeAsync<TAnalyzer>(parsedTree,
+                                                                                                          false,
+                                                                                                          null,
+                                                                                                          GetSyntaxNodeDiagnosticsAsync,
+                                                                                                          cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Asserts the number of diagnostics and the growth of the time under each line ending
+    /// Asserts the same as <see cref="AssertAnalysisGrowsLinearlyAsync{TAnalyzer}(TestContext, DocumentationMode, int, Func{int, string}, Func{int, int}, bool)"/>
+    /// for an analyzer that reads symbols, in a project that the build marks as a test project
     /// </summary>
     /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
     /// <param name="testContext">Test context the times are written to</param>
@@ -124,17 +129,44 @@ internal static class AnalysisCostVerifier
     /// <param name="baseSize">The size of the base input</param>
     /// <param name="createSource">Creates the source of an input of the given size, with LF line endings</param>
     /// <param name="getExpectedCount">Gets the number of diagnostics of an input of the given size</param>
-    /// <param name="withReferences">Whether the compilation references the framework</param>
-    /// <param name="getDiagnostics">Runs the analyzer on the tree of a compilation</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(TestContext testContext,
-                                                                          DocumentationMode documentationMode,
-                                                                          int baseSize,
-                                                                          Func<int, string> createSource,
-                                                                          Func<int, int> getExpectedCount,
-                                                                          bool withReferences,
-                                                                          Func<CompilationWithAnalyzers, SyntaxTree, CancellationToken, Task<ImmutableArray<Diagnostic>>> getDiagnostics)
+    internal static async Task AssertTestProjectAnalysisGrowsLinearlyAsync<TAnalyzer>(TestContext testContext,
+                                                                                      DocumentationMode documentationMode,
+                                                                                      int baseSize,
+                                                                                      Func<int, string> createSource,
+                                                                                      Func<int, int> getExpectedCount)
         where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        var options = new AnalyzerOptions([], new TestProjectAnalyzerConfigOptionsProvider());
+
+        await AssertAnalysisGrowsLinearlyAsync(testContext,
+                                               documentationMode,
+                                               baseSize,
+                                               createSource,
+                                               getExpectedCount,
+                                               (parsedTree, cancellationToken) => AnalyzeAsync<TAnalyzer>(parsedTree,
+                                                                                                          true,
+                                                                                                          options,
+                                                                                                          GetAllDiagnosticsAsync,
+                                                                                                          cancellationToken)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Asserts the number of diagnostics and the growth of the time under each line ending
+    /// </summary>
+    /// <param name="testContext">Test context the times are written to</param>
+    /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
+    /// <param name="baseSize">The size of the base input</param>
+    /// <param name="createSource">Creates the source of an input of the given size, with LF line endings</param>
+    /// <param name="getExpectedCount">Gets the number of diagnostics of an input of the given size</param>
+    /// <param name="analyze">Analyzes a new tree with the content of a parsed one and gets the number of reported diagnostics</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertAnalysisGrowsLinearlyAsync(TestContext testContext,
+                                                               DocumentationMode documentationMode,
+                                                               int baseSize,
+                                                               Func<int, string> createSource,
+                                                               Func<int, int> getExpectedCount,
+                                                               Func<SyntaxTree, CancellationToken, Task<int>> analyze)
     {
         var largeSize = baseSize * LinearCostVerifier.GrowthFactor;
         var cancellationToken = testContext.CancellationToken;
@@ -146,10 +178,10 @@ internal static class AnalysisCostVerifier
             var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode, cancellationToken);
 
             Assert.AreEqual(getExpectedCount(baseSize),
-                            await AnalyzeAsync<TAnalyzer>(baseInput, withReferences, getDiagnostics, cancellationToken).ConfigureAwait(false),
+                            await analyze(baseInput, cancellationToken).ConfigureAwait(false),
                             $"The number of diagnostics of the base input under {endingName} line endings.");
             Assert.AreEqual(getExpectedCount(largeSize),
-                            await AnalyzeAsync<TAnalyzer>(largeInput, withReferences, getDiagnostics, cancellationToken).ConfigureAwait(false),
+                            await analyze(largeInput, cancellationToken).ConfigureAwait(false),
                             $"The number of diagnostics of the large input under {endingName} line endings.");
 
             await LinearCostVerifier.AssertGrowsLinearlyAsync(testContext,
@@ -157,14 +189,8 @@ internal static class AnalysisCostVerifier
                                                               $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
                                                               "analysis",
                                                               new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
-                                                              () => AnalyzeAsync<TAnalyzer>(baseInput,
-                                                                                            withReferences,
-                                                                                            getDiagnostics,
-                                                                                            cancellationToken),
-                                                              () => AnalyzeAsync<TAnalyzer>(largeInput,
-                                                                                            withReferences,
-                                                                                            getDiagnostics,
-                                                                                            cancellationToken))
+                                                              () => analyze(baseInput, cancellationToken),
+                                                              () => analyze(largeInput, cancellationToken))
                                     .ConfigureAwait(false);
         }
     }
@@ -186,6 +212,20 @@ internal static class AnalysisCostVerifier
         Assert.IsEmpty(syntaxTree.GetDiagnostics(cancellationToken).Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         return syntaxTree;
+    }
+
+    /// <summary>
+    /// Runs every action of an analyzer
+    /// </summary>
+    /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
+    /// <param name="syntaxTree">Syntax tree, the only one of the compilation</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The reported diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetAllDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
+                                                                                 SyntaxTree syntaxTree,
+                                                                                 CancellationToken cancellationToken)
+    {
+        return await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -225,11 +265,13 @@ internal static class AnalysisCostVerifier
     /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
     /// <param name="parsedTree">Parsed syntax tree, which is not analyzed itself</param>
     /// <param name="withReferences">Whether the compilation references the framework</param>
+    /// <param name="options">Options the analyzer reads, or <see langword="null"/> for none</param>
     /// <param name="getDiagnostics">Runs the analyzer on the tree of a compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The number of reported diagnostics</returns>
     private static async Task<int> AnalyzeAsync<TAnalyzer>(SyntaxTree parsedTree,
                                                            bool withReferences,
+                                                           AnalyzerOptions options,
                                                            Func<CompilationWithAnalyzers, SyntaxTree, CancellationToken, Task<ImmutableArray<Diagnostic>>> getDiagnostics,
                                                            CancellationToken cancellationToken)
         where TAnalyzer : DiagnosticAnalyzer, new()
@@ -243,7 +285,7 @@ internal static class AnalysisCostVerifier
                                                                                              [syntaxTree],
                                                                                              withReferences ? HostMetadataReferences.Create() : []),
                                                                     ImmutableArray.Create<DiagnosticAnalyzer>(analyzer),
-                                                                    new CompilationWithAnalyzersOptions(null, null, false, false));
+                                                                    new CompilationWithAnalyzersOptions(options, null, false, false));
         var diagnostics = await getDiagnostics(compilationWithAnalyzers, syntaxTree, cancellationToken).ConfigureAwait(false);
         var expectedId = analyzer.SupportedDiagnostics.Single().Id;
 

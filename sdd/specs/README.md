@@ -79,6 +79,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH2008.md](analyzer/RH2008.md) | RH2008 | `RH2008MethodsShouldNotExceedTheLineLimitAnalyzer`, `MemberBodyUtilities` |
 | [analyzer/RH2009.md](analyzer/RH2009.md) | RH2009 | `RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer`, `CognitiveComplexityWalker`, `CognitiveComplexity`, `CognitiveComplexityIncrement`, `CognitiveComplexityJudgment` |
 | [analyzer/RH2010.md](analyzer/RH2010.md) | RH2010 | `RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalyzer` |
+| [analyzer/RH2011.md](analyzer/RH2011.md) | RH2011 | `RH2011TestsShouldNotUseTheSystemTemporaryDirectoryAnalyzer` |
 | [analyzer/RH2101.md](analyzer/RH2101.md) | RH2101 | `RH2101NestedClassesShouldNotBeUsedAnalyzer` |
 | [analyzer/RH2102.md](analyzer/RH2102.md) | RH2102 | `RH2102ClassesShouldNotUseParameterizedPrimaryConstructorsAnalyzer` |
 | [analyzer/RH2103.md](analyzer/RH2103.md) | RH2103 | `RH2103StructsShouldNotUseParameterizedPrimaryConstructorsAnalyzer` |

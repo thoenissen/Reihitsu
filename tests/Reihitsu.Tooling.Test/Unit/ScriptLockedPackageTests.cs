@@ -11,7 +11,7 @@ namespace Reihitsu.Tooling.Test.Unit;
 /// Tests for the repository scripts that build a project with a NuGet package, <c>src/Reihitsu.Cli</c> or
 /// <c>src/Reihitsu.Analyzer.Package</c>: they succeed while another process writes that package, as a direct
 /// <c>dotnet build</c> that runs at the same time does. The test takes the place of the
-/// other process: it holds an outdated package open for exclusive access, in a package directory outside the repository
+/// other process: it holds an outdated package open for exclusive access, in a package directory of its own
 /// that the build reads from an environment variable
 /// </summary>
 [TestClass]

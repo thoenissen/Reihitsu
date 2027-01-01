@@ -62,10 +62,14 @@ public class FormatCommandHandlerMaximumLineLengthTests
         using (var tempDir = new TemporaryDirectoryFixture())
         {
             var filePath = tempDir.CreateFile(Path.Combine("src", "A.cs"), Source);
+            var fileSystem = new RecordingFileSystem();
 
-            var lengths = await RunAndCollectLengths(["--check", tempDir.Path]);
+            fileSystem.HideConfigurationFilesAbove(tempDir.Path);
+
+            var lengths = await RunAndCollectLengths(["--check", tempDir.Path], fileSystem);
 
             AssertLengths(lengths, (filePath, null));
+            Assert.IsEmpty(fileSystem.GetConfigurationFileReads(), "No configuration file may lie above the file.");
         }
     }
 
@@ -143,9 +147,14 @@ public class FormatCommandHandlerMaximumLineLengthTests
                 work.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"), """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
                 work.CreateFile(Path.Combine("tools", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
 
-                var lengths = await RunAndCollectLengths(["--check", work.Path, dPath]);
+                var fileSystem = new RecordingFileSystem();
+
+                fileSystem.HideConfigurationFilesAbove(other.Path);
+
+                var lengths = await RunAndCollectLengths(["--check", work.Path, dPath], fileSystem);
 
                 AssertLengths(lengths, (aPath, 120), (bPath, null), (cPath, 100), (dPath, null));
+                Assert.HasCount(3, fileSystem.GetConfigurationFileReads(), "No configuration file may lie above D.cs.");
             }
         }
     }
@@ -297,7 +306,8 @@ public class FormatCommandHandlerMaximumLineLengthTests
     }
 
     /// <summary>
-    /// Verifies that every degree of parallelism passes every file the same length (CLI-022)
+    /// Verifies that every degree of parallelism passes every file the same length (CLI-022), also the files below no
+    /// configuration file
     /// </summary>
     /// <param name="degree">The degree of parallelism</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
@@ -321,9 +331,14 @@ public class FormatCommandHandlerMaximumLineLengthTests
             tempDir.CreateFile(Path.Combine("dir0", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
             tempDir.CreateFile(Path.Combine("dir1", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 101 } }""");
 
-            var lengths = await RunAndCollectLengths(["--check", "--max-parallelism", degree, tempDir.Path]);
+            var fileSystem = new RecordingFileSystem();
+
+            fileSystem.HideConfigurationFilesAbove(tempDir.Path);
+
+            var lengths = await RunAndCollectLengths(["--check", "--max-parallelism", degree, tempDir.Path], fileSystem);
 
             AssertLengths(lengths, [.. expected]);
+            Assert.HasCount(2, fileSystem.GetConfigurationFileReads(), "No configuration file may lie above the files of dir2.");
         }
     }
 
@@ -348,8 +363,9 @@ public class FormatCommandHandlerMaximumLineLengthTests
     /// maximum line length it is passed for each file
     /// </summary>
     /// <param name="arguments">The command-line arguments</param>
+    /// <param name="fileSystem">The file system of the run, or <see langword="null"/> for the real one as it is</param>
     /// <returns>The length passed for each file, by the file path</returns>
-    private async Task<IReadOnlyDictionary<string, int?>> RunAndCollectLengths(string[] arguments)
+    private async Task<IReadOnlyDictionary<string, int?>> RunAndCollectLengths(string[] arguments, IFileSystem fileSystem = null)
     {
         var lengths = new ConcurrentDictionary<string, int?>(StringComparer.Ordinal);
         var formatter = Substitute.For<ISourceFormatter>();
@@ -365,7 +381,7 @@ public class FormatCommandHandlerMaximumLineLengthTests
                           });
 
         var result = Program.ParseArguments(arguments);
-        var dependencies = new FormatCommandDependencies(new DefaultFileSystem(),
+        var dependencies = new FormatCommandDependencies(fileSystem ?? new DefaultFileSystem(),
                                                          new CapturedConsoleOutput(),
                                                          Substitute.For<IConsoleInput>(),
                                                          formatter,

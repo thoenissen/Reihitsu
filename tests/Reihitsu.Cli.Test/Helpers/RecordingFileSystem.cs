@@ -10,8 +10,8 @@ using Reihitsu.Cli.Abstractions;
 namespace Reihitsu.Cli.Test.Helpers;
 
 /// <summary>
-/// A file system that works on the real file system, records every path it reads and writes, and can make the read of chosen
-/// paths fail
+/// A file system that works on the real file system, records every path it reads and writes, can make the read of chosen
+/// paths fail, and can hide the configuration files above a directory
 /// </summary>
 internal sealed class RecordingFileSystem : IFileSystem
 {
@@ -26,6 +26,11 @@ internal sealed class RecordingFileSystem : IFileSystem
     /// The paths whose read fails, with the exception the read throws
     /// </summary>
     private readonly ConcurrentDictionary<string, Exception> _failingReads = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The paths at which no file exists for the run, whatever the real file system holds
+    /// </summary>
+    private readonly HashSet<string> _hiddenFiles = [with(StringComparer.Ordinal)];
 
     /// <summary>
     /// The paths read through <see cref="ReadFileAsync"/> and <see cref="ReadTextWithReplacementAsync"/>, in the order of the reads
@@ -76,6 +81,20 @@ internal sealed class RecordingFileSystem : IFileSystem
     }
 
     /// <summary>
+    /// Hides the <c>reihitsu.json</c> of every directory above a directory, up to the root of the file system, so that a file
+    /// below the directory can have no configuration file above it, which the real file system cannot offer below the test
+    /// directory of a repository with such a file. To be called before the run
+    /// </summary>
+    /// <param name="directory">The full path of the directory, whose own files stay visible</param>
+    public void HideConfigurationFilesAbove(string directory)
+    {
+        for (var current = Path.GetDirectoryName(directory); current != null; current = Path.GetDirectoryName(current))
+        {
+            _hiddenFiles.Add(Path.Combine(current, "reihitsu.json"));
+        }
+    }
+
+    /// <summary>
     /// Gets every path read, through any reading member, whose file name ends
     /// with <c>.cs</c>
     /// </summary>
@@ -114,7 +133,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     /// <inheritdoc/>
     public bool FileExists(string path)
     {
-        return _inner.FileExists(path);
+        return _hiddenFiles.Contains(path) == false && _inner.FileExists(path);
     }
 
     /// <inheritdoc/>

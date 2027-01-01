@@ -3,7 +3,7 @@ using System.IO;
 namespace Reihitsu.Tooling.Test.Helpers;
 
 /// <summary>
-/// A diagnostic that every project a build compiles reports, injected through a targets file outside the repository, which
+/// A diagnostic that every project a build compiles reports, injected through a targets file no project names, which
 /// MSBuild imports because an environment variable names it. Every reporting project leaves a marker file with its name, so a
 /// test can tell a build that reported nothing from one whose diagnostics went elsewhere
 /// </summary>

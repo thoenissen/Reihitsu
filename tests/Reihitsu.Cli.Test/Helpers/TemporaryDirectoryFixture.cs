@@ -4,10 +4,23 @@ using System.Text;
 namespace Reihitsu.Cli.Test.Helpers;
 
 /// <summary>
-/// Creates and cleans up temporary directories for test isolation
+/// Creates and cleans up temporary directories below the test directory for test isolation. The directory above each one ends
+/// the search for the <c>.editorconfig</c> and <c>reihitsu.json</c> files of a formatted file, so the files of the repository
+/// that holds the test directory never apply to a test. The nearest <c>reihitsu.json</c> of a file is therefore one without any
+/// setting when the test creates none; a test of a file below no <c>reihitsu.json</c> at all hides the files above the directory
+/// with <see cref="RecordingFileSystem.HideConfigurationFilesAbove"/>
 /// </summary>
 internal sealed class TemporaryDirectoryFixture : IDisposable
 {
+    #region Fields
+
+    /// <summary>
+    /// Full path of the directory that holds the temporary directory and the configuration files that end the search
+    /// </summary>
+    private readonly string _isolationDirectory;
+
+    #endregion // Fields
+
     #region Properties
 
     /// <summary>
@@ -24,9 +37,13 @@ internal sealed class TemporaryDirectoryFixture : IDisposable
     /// </summary>
     public TemporaryDirectoryFixture()
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReihitsuCliTest", Guid.NewGuid().ToString("N"));
+        _isolationDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "ReihitsuCliTest", Guid.NewGuid().ToString("N"));
+
+        Path = System.IO.Path.Combine(_isolationDirectory, "files");
 
         Directory.CreateDirectory(Path);
+        File.WriteAllText(System.IO.Path.Combine(_isolationDirectory, ".editorconfig"), "root = true\n");
+        File.WriteAllText(System.IO.Path.Combine(_isolationDirectory, "reihitsu.json"), "{}\n");
     }
 
     #endregion // Constructor
@@ -86,9 +103,9 @@ internal sealed class TemporaryDirectoryFixture : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        if (Directory.Exists(Path))
+        if (Directory.Exists(_isolationDirectory))
         {
-            Directory.Delete(Path, recursive: true);
+            Directory.Delete(_isolationDirectory, recursive: true);
         }
     }
 

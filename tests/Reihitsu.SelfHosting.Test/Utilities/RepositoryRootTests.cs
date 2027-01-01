@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -15,7 +16,7 @@ public sealed class RepositoryRootTests
     /// <summary>
     /// Directory the checked roots lie in; only its path is used, nothing is read or written
     /// </summary>
-    private static readonly string _parentDirectory = Path.Combine(Path.GetTempPath(), "ReihitsuRepositoryRootTest");
+    private static readonly string _parentDirectory = Path.Combine(Path.GetPathRoot(AppContext.BaseDirectory), "ReihitsuRepositoryRootTest");
 
     #endregion // Fields
 

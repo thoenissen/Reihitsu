@@ -29,7 +29,7 @@ public sealed class AnalyzerViolationReportTests
     /// <summary>
     /// Root that the synthetic source files are placed under; it is only used as a path prefix and never created
     /// </summary>
-    private static readonly string _solutionRoot = Path.Combine(Path.GetTempPath(), "reihitsu-self-hosting-report");
+    private static readonly string _solutionRoot = Path.Combine(Path.GetPathRoot(AppContext.BaseDirectory), "reihitsu-self-hosting-report");
 
     #endregion // Fields
 
