@@ -61,4 +61,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic, numbers. Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
+Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer (tests written; the analyzer test project compiles once the production types exist). Next: implementer (`06-implementer.md`), cleaner, merge `origin/main`, spec checker, auditor, validator.
