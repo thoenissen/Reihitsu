@@ -36,7 +36,12 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 
 ## Open output questions for the second batch, before the auditor
 
-- Is an array initializer with a missing brace (unfinished code) reported? The implementer reports neither it nor its rows; `02-skeptic.md` expected no exception; the spec decides nothing. Show real outputs, and what RH5303 and RH5305 do for the same shape.
+- Is an array initializer with a missing brace (unfinished code) reported? The implementer reports neither it nor its rows; `02-skeptic.md` expected no exception; the spec decides nothing. Outputs, run with the Release analyzers on 07's head (a scratch program outside the repository, since `apply-fix.sh` refuses a parse error):
+  - `var a = new[] { 1,⏎2;` — no RH5310; the same for a missing outer brace in front of complete rows, a missing row brace, and a declaration.
+  - `var a = new List<int> { 1,⏎2;` — RH5303 reports it, as it does the complete code; `List<int> a = [1,⏎2;` — RH5305 reports it too.
+  - `int x = ; var a = new[] { 1,⏎2 };` — a syntax error elsewhere: RH5310 reports both braces.
+  - Posted as question 8: A (recommended) no exception, every written brace is judged as in complete code and a missing one is never marked; B today's implementation, neither the initializer nor its rows are reported. A was run with a scratch build of the analyzer without the early return.
+- Question 9: the code-fix title `Put the braces of the array initializer on their own lines`, which the first batch did not show (`08-spec-checker.md`, note 2).
 
 ## Follow-up candidates
 
@@ -49,4 +54,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`), tests (`05`), implementer (`06`, tests pass). Next: cleaner (`07`), spec checker (`08`), the second batch of output questions, then `origin/main` check, Release build, full audit (`09`), validator.
+Done: `01` to `08` (spec checker: consistent, no findings); `origin/main` is merged (nothing new at 2027-01-01). The second batch, questions 8 and 9, is posted to the maintainer and waits for the answers; no role works until then. Afterwards: record the answers; for 8A the spec author states the case in RH5310-003, the test implementer tests it, the implementer removes the early return, then cleaner and spec checker; then Release build, full audit, validator.
