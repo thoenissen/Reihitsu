@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -14,6 +15,31 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesCodeFixTests : BatchCodeFixTestsBase<RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer, RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesCodeFixProvider>
 {
+    #region Properties
+
+    /// <summary>
+    /// The places an array creation can stand at as an expression: the code in front of the creation and the code behind it
+    /// </summary>
+    public static IEnumerable<object[]> ExpressionPositions
+    {
+        get
+        {
+            yield return ["N(y, ", ");"];
+            yield return ["N(y, ", ", 3);"];
+            yield return ["System.Func<int[]> f = () => ", ";"];
+            yield return ["var c = (object)", ".Length;"];
+            yield return ["var t = $\"{", "}\";"];
+            yield return ["foreach (var i in ", ")\n        {\n        }"];
+            yield return ["var c = s == null ? null : ", ";"];
+            yield return ["object[] c = [", ", 3];"];
+            yield return ["var c = new System.Collections.Generic.List<int[]> { ", " };"];
+            yield return ["y = y switch { 1 => 2, _ => N(", ") };"];
+            yield return ["int[] L() => ", ";"];
+        }
+    }
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -744,17 +770,7 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesCodeFixTests : B
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5310-005")]
-    [DataRow("N(y, ", ");")]
-    [DataRow("N(y, ", ", 3);")]
-    [DataRow("System.Func<int[]> f = () => ", ";")]
-    [DataRow("var c = (object)", ".Length;")]
-    [DataRow("var t = $\"{", "}\";")]
-    [DataRow("foreach (var i in ", ")\n        {\n        }")]
-    [DataRow("var c = s == null ? null : ", ";")]
-    [DataRow("object[] c = [", ", 3];")]
-    [DataRow("var c = new System.Collections.Generic.List<int[]> { ", " };")]
-    [DataRow("y = y switch { 1 => 2, _ => N(", ") };")]
-    [DataRow("int[] L() => ", ";")]
+    [DynamicData(nameof(ExpressionPositions))]
     public async Task ArrayIsLaidOutFromItsOwnColumnInEveryStatement(string prefix, string suffix)
     {
         var alignment = new string(' ', 8 + prefix.Length);
