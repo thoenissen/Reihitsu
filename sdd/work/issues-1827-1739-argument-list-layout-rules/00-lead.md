@@ -62,4 +62,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` (a185460) merged, 07 cleaner, 08 to 10 spec check and its repair (round 1), Release build green. Next: auditor (`11-auditor.md`, full audit), validator (`12-validator.md`).
+Done: 01 to 11; the full audit of 7fd761d has two low findings in test code and one comment hint, none in production code or output. Repair round 2: test implementer (`12-test-implementer.md`) on findings 1 and 2; cleaner (`13-cleaner.md`), with the 194-character comment line of `AttachedPartLineStartRewriter.cs`; spec checker (`14-spec-checker.md`) and auditor (`15-auditor.md`) on the repair; validator (`16-validator.md`).
