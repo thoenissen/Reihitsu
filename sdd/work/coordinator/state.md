@@ -29,7 +29,7 @@ Runs in progress:
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; draft PR #2572; assigned RH5122, RH5123 (no FMT/SHARED number); edits SHARED-FIX-007 in `code-fixes.md`, SHARED-STMT-007, SHARED-BRACE-002
 - #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; assigned RH3108 (no FMT/SHARED number)
 - #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; draft PR #2575; assigned RH2112 (no FMT/SHARED number)
-- #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; draft PR #2574; assigned SHARED-FIX-021 (no rule ID); adds a common refusal in `ReihitsuCodeFixProviderBase`, edits `code-fixes.md`
+- #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; PR #2574 ready for review, not merged; assigned SHARED-FIX-021 (no rule ID); adds a common refusal in `ReihitsuCodeFixProviderBase`, edits `code-fixes.md`
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
@@ -45,6 +45,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (am): #2564 is ready for review (PR #2574). New issues without a milestone: #2576 (RH7004), #2577 (RH2005); `/coordinator triage` places them.
 
 Status 2027-01-01 (al): #1560 asked for two rule IDs; assigned RH5122 and RH5123 (free on `main`; no other run in progress holds an ID of RH51##). New overlap: #1560 and #2564 both edit `sdd/specs/shared/code-fixes.md`, in different requirements; a trial merge conflicts only there. Whichever merges second takes over `main`.
 
