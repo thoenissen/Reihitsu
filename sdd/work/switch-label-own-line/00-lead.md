@@ -23,10 +23,10 @@ None.
 - Open worklist: none.
 - Claimed and `scripts/prepare.sh` done (SDK 11.0.101 in `/root/.dotnet`); spec author done with verdict `shape question`, handover `01-spec-author.md`.
 - First batch answered (below). Draft (`02-spec-author.md`) and skeptic (`03-skeptic.md`, verdict output question) done and pushed.
-- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Implementation done (`06-implementer.md`, 5289295), cost tests green on the real analyzers. Cleaner done (`07-cleaner.md`, a04e928), Release build green. Running: the spec checker, handover `08-spec-checker.md`. Next: section 6 of the playbook (main, green build), then the full audit.
+- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Implementation done (`06-implementer.md`, 5289295), cost tests green on the real analyzers. Cleaner done (`07-cleaner.md`, a04e928), Release build green. Spec checker: two findings (`08-spec-checker.md`) — repair round 1 of 3. Running: a spec author takes finding 1 and merges `main` (`09-spec-author.md`). Next: an implementer for finding 2 (`10-implementer.md`), the cleaner, the spec checker, then the full audit.
 - Carry forward: the register entry `rh5011-label-behind-break-on-one-line.md` is deleted with the run's note; the spec checker compares the two code-fix titles with item 9 of the change doc, because no test quotes them.
 - Numbers (coordinator): RH5122 and RH5123 are assigned, as drafted; no open run holds a lower RH51## ID and no merge has to come first. No FMT-*/SHARED-* number. Tell the coordinator when one is not used.
-- Shared file: the run on thoenissen/Reihitsu#2564 (PR #2574) adds SHARED-FIX-021 and changes the `Uses` line of `sdd/specs/shared/code-fixes.md`, which this branch changes too. Whichever merges second takes over `main` and keeps both sets of entries.
+- Take over `main` after the spec checker and before the audit: PR #2574 has merged (0b87500) and conflicts in the `Uses` line of `sdd/specs/shared/code-fixes.md`; the spec author resolves it, keeping both sets of entries. `main` now holds SHARED-FIX-021 (no code fix next to text the parser skips), which applies to the fixes of RH5122 and RH5123 and to the changed Fix All of RH5405 to RH5407.
 
 ## Running commands
 
@@ -66,6 +66,7 @@ Second batch: the maintainer again chose the recommended option of both question
 | 4 | Skeptic | Summaries of `ReportedSingleLineCodeUtilities` name two consumers only | The implementer updates them with the third consumer | The change touches the helper's use | Comment only | implementer |
 | 5 | Skeptic | Architecture finding: three components decide the column of a moved label | Answer 1A of the second batch: one statement of the column (RH5122-004) serves the RH5122 fix, the RH5011 fix, and the fixes of RH5405 to RH5407; no component keeps a column of its own for a label | The column is visible output | It is asked | amendment |
 | 6 | Spec author | Fix All of RH5405 to RH5407 uses the batch fixer, while a label's column now depends on earlier fixes in nested switches | In scope: their Fix All gives the document-order result of SHARED-FIX-002; tested on the input of `04-spec-author.md` | The change causes the dependency | The output follows from unchanged SHARED-FIX-002 and answer 1A of the second batch | implementer |
+| 7 | Spec checker | Question 1 of the second batch told the maintainer that every fix but the four named leaves such a label where it is; the fixes of RH5301, RH5205, and RH3208 move it too, in the formatter's layout | Narrow the texts to fixes that move only the label; correct the statement to the maintainer in the chat | A fix that formats its construct follows the shared requirements on formatter results | The run changes none of these three outputs, and unchanged requirements decide them | repair round 1 |
 
 ## Follow-up candidates
 
