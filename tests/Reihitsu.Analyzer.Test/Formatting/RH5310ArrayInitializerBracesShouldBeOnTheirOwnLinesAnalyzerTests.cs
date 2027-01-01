@@ -31,6 +31,19 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that exactly the marked braces of unfinished code are reported, and that no code fix is offered for any of them, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnfinishedCode(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
     /// Creates the source of a class whose method holds the given statement
     /// </summary>
     /// <param name="statement">The statement, in which <c>«</c> and <c>»</c> stand for a reported opening and closing brace and whose lines behind the first one carry their own indentation</param>
@@ -562,17 +575,164 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that an initializer whose closing brace is not written yet is analyzed without an exception
+    /// Verifies that each written brace of an array with a missing brace, and of its rows, is judged as in complete code, and that the missing brace is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    [Requirement("SHARED-FIX-011")]
+    public async Task WrittenBracesOfAnInitializerWithAMissingBraceAreReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var a = new[] {|RH5310:{|} 1,
+                                                      2;
+                                      var b = new[] {|RH5310:{|}
+                                          1,
+                                          2;
+                                      int[,] c = {|RH5310:{|} {|RH5310:{|}
+                                          1, 2
+                                      {|RH5310:}|}, { 3, 4 };
+                                      var d = new[]
+                                                  1,
+                                                  2 {|RH5310:}|};
+                                      var e = new[]
+                                              {
+                                                  1,
+                                                  2;
+                                      var f = new[] { 1, 2;
+                                  }
+                              }
+                              """;
+
+        await VerifyUnfinishedCode(source);
+    }
+
+    /// <summary>
+    /// Verifies that the opening brace is reported where the line ends before the closing brace is written, and not where the statement ends on that line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    [Requirement("SHARED-FIX-011")]
+    public async Task OpeningBraceIsReportedWhenTheLineEndsBeforeTheClosingBraceIsWritten()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var a = new[] {|RH5310:{|} 1, 2
+                                      var b = 3;
+                                      var c = new[] { 1, 2;
+                                      var d = new[] { 1, 2 };
+                                  }
+
+                                  void N()
+                                  {
+                                      int[,] e = {|RH5310:{|} { 1, 2 }, {|RH5310:{|} 3, 4
+                                      return;
+                                  }
+                              }
+                              """;
+
+        await VerifyUnfinishedCode(source);
+    }
+
+    /// <summary>
+    /// Verifies that the opening brace is reported when the array is the last statement of a method, whose closing brace the compiler reads as the one of the array
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    [Requirement("SHARED-FIX-011")]
+    public async Task OpeningBraceOfAnUnclosedInitializerAtTheEndOfAMethodIsReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var a = new[] {|RH5310:{|} 1, 2
+                                  }
+                              }
+                              """;
+
+        await VerifyUnfinishedCode(source);
+    }
+
+    /// <summary>
+    /// Verifies every place of the line break that makes an initializer with a missing brace span several lines
+    /// </summary>
+    /// <param name="statement">The unfinished statement, in which <c>«</c> and <c>»</c> stand for a reported opening and closing brace, with the code behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    [DataRow("var a = new[] « 1, 2,\n        return;", DisplayName = "A comma behind the last element")]
+    [DataRow("var a = new[] « 1, 2 // c\n        return;", DisplayName = "A comment behind the last element")]
+    [DataRow("var a = new[] « 1, 2 /* x\n        y */;", DisplayName = "A line break inside a comment behind the last element")]
+    [DataRow("var a = new[] « 1, 2\n#pragma warning disable CS0618\n        return;", DisplayName = "A directive behind the last element")]
+    [DataRow("var a = new[] « @\"x\ny\";", DisplayName = "A line break inside the last token of an unclosed initializer")]
+    [DataRow("var a = new[] @\"x\ny\" »;", DisplayName = "A line break inside the first token of an initializer without its opening brace")]
+    [DataRow("var a = new int[] «\n        return;", DisplayName = "No elements")]
+    [DataRow("int[] a = « 1, 2\n        return;", DisplayName = "The initializer of a declaration")]
+    [DataRow("var a = new[]\n        « 1, 2\n        return;", DisplayName = "An opening brace that starts its line")]
+    public async Task BraceIsReportedWhenAnInitializerWithAMissingBraceSpansSeveralLines(string statement)
+    {
+        await VerifyUnfinishedCode(CreateSource(statement));
+    }
+
+    /// <summary>
+    /// Verifies that an initializer with a missing brace is not reported when its written code stands on one line and nothing ends that line before the closing brace, and that neither a brace in its place nor a missing one is reported
+    /// </summary>
+    /// <param name="statement">The unfinished statement, with the code behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    [DataRow("var a = new[] { 1, 2 /* c */;", DisplayName = "A comment on the line of the unclosed initializer")]
+    [DataRow("int[,] a = { { 1, 2 }, { 3, 4 };", DisplayName = "Rows on one line")]
+    [DataRow("var a = new[]\n        { 1, 2;", DisplayName = "A line break in front of the opening brace")]
+    [DataRow("int[] a = {\n        return;", DisplayName = "The brace of a declaration that ends its line")]
+    [DataRow("var a = new[] 1, 2 };", DisplayName = "One line without the opening brace")]
+    [DataRow("var a = new[]\n        1, 2 };", DisplayName = "A line break in front of the first element without the opening brace")]
+    [DataRow("var a = new[] 1, 2 }\n        ;", DisplayName = "A line break behind the closing brace without the opening brace")]
+    [DataRow("var a = new[]\n            1,\n            2\n        };", DisplayName = "A closing brace that starts its line without the opening brace")]
+    [DataRow("var a = new[] 1,\n            2;", DisplayName = "Neither brace")]
+    public async Task InitializerWithAMissingBraceIsNotReported(string statement)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(CreateSource(statement), endOfLine), static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an initializer the file ends in is not reported while the file ends on its line
     /// </summary>
     /// <param name="statement">The unfinished statement</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5310-007")]
     [DataRow("var a = new[] { 1,")]
     [DataRow("int[,] a = { { 1, 2 }, {")]
     [DataRow("var a = new int[] {")]
-    public async Task InitializerWithoutAClosingBraceIsAnalyzed(string statement)
+    public async Task InitializerWithoutAClosingBraceIsNotReportedWhenTheFileEndsOnItsLine(string statement)
     {
         await Verify($"class C {{ void M() {{ {statement}", static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the opening brace is reported when the file ends on a line below the unclosed initializer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5310-007")]
+    public async Task InitializerWithoutAClosingBraceIsReportedWhenTheFileEndsOnALaterLine()
+    {
+        await VerifyUnfinishedCode("class C { void M() { var a = new[] {|RH5310:{|} 1, 2\n");
     }
 
     #endregion // Tests
