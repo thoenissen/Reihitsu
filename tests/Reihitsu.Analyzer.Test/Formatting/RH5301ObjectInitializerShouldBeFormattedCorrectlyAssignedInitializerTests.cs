@@ -1,6 +1,8 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -713,7 +715,30 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAssignedInitialize
                                  }
                                  """;
 
-        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(testData, fixedData, endOfLine, 1);
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        // The object creation, whose fix is withheld, is the first diagnostic in the document, so the raw text is fixed at the assignment
+        var rawFixedSource = await TryApplyCodeFixAtAsync(RemoveMarkup(source),
+                                                          RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                          root => root.DescendantNodes()
+                                                                      .OfType<AssignmentExpressionSyntax>()
+                                                                      .First()
+                                                                      .GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), rawFixedSource);
+
+        await VerifyNoCodeFixIsOffered(fixedSource);
     }
 
     /// <summary>

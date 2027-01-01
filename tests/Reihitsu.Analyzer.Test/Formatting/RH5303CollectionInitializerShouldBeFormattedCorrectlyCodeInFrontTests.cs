@@ -261,7 +261,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeInFrontTes
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 2);
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 1);
     }
 
     /// <summary>
@@ -321,7 +321,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeInFrontTes
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 2);
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine, 1);
     }
 
     #endregion // Tests
