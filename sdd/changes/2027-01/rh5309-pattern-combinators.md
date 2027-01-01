@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12 |
+| Date | 2027-01 |
 | Affected requirements | the new spec RH5309; FMT-BREAK-017 (its wording and its reason, no change of output) |
 
 ## What
