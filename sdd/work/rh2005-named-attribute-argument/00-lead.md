@@ -46,4 +46,4 @@ None.
 
 ## State
 
-Done: skeptic, spec author, test implementer, implementer (286d6ba), cleaner (clean); no output question is open. Next: spec checker, then auditor (full).
+Done: skeptic, spec author, test implementer, implementer (286d6ba), cleaner (clean), spec checker (consistent); no output question is open. Next: auditor (full), then validator and issue manager.
