@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -20,16 +19,12 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// Base class for code fixes that wrap the body of an <c>if</c> or <c>else</c> in braces. The fix edits the text around
 /// the body and changes nothing else (SHARED-BRACE-002): the header, the other body, and the body's own lines stay as
 /// written, and it is withheld where the body cannot be wrapped as written (SHARED-BRACE-003) or where a conditional
-/// directive marks a place where the braces could change another build (SHARED-BRACE-004)
+/// directive marks a place where the braces could change another build (SHARED-BRACE-004). Fix All decides every fix on
+/// the code it starts from and applies all of them at once
 /// </summary>
 public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProviderBase
 {
     #region Fields
-
-    /// <summary>
-    /// Analyzer that reports the diagnostics the code fix corrects
-    /// </summary>
-    private readonly DiagnosticAnalyzer _analyzer;
 
     /// <summary>
     /// Diagnostic ID
@@ -48,12 +43,10 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="analyzer">Analyzer that reports the diagnostics the code fix corrects</param>
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="title">Code fix title</param>
-    protected StatementBracesCodeFixProviderBase(DiagnosticAnalyzer analyzer, string diagnosticId, string title)
+    protected StatementBracesCodeFixProviderBase(string diagnosticId, string title)
     {
-        _analyzer = analyzer;
         _diagnosticId = diagnosticId;
         _title = title;
     }
@@ -63,24 +56,56 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     #region Methods
 
     /// <summary>
-    /// Applies the code fix
+    /// Wraps the bodies of one or more diagnostics of a document, except those whose fix is withheld. Every change is created
+    /// from the document as it is, and the facts of the whole document are read once, so the cost stays in proportion to the
+    /// number of bodies. The result is the one of wrapping the bodies one after another (SHARED-FIX-002): the changes of two
+    /// bodies meet only where both end at the same token, and there the closing braces follow each other from the inner body
+    /// to the outer one, in front of the code behind the body, which is written once
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="diagnosticSpan">Diagnostic span</param>
+    /// <param name="diagnosticSpans">Spans of the diagnostics</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixesAsync(Document document,
+                                                            IEnumerable<TextSpan> diagnosticSpans,
+                                                            CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
-        if (root == null
-            || TryCreateChanges(root, text, diagnosticSpan, out var changes) == false)
+        if (root == null)
         {
             return document;
         }
 
-        return document.WithText(text.WithChanges(changes));
+        var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
+        var changes = new List<TextChange>();
+        var closingChanges = new Dictionary<TextSpan, (string Before, string Braces, string Behind)>();
+
+        // An outer body starts in front of the bodies inside it, so the innermost of the bodies that end at one token comes first
+        foreach (var diagnosticSpan in diagnosticSpans.Distinct().OrderByDescending(static span => span.Start))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (TryCreateChanges(root, text, diagnosticSpan, endOfLine, out var openingChange, out var closingChange) == false)
+            {
+                continue;
+            }
+
+            var innerBraces = closingChanges.TryGetValue(closingChange.Span, out var innerChange)
+                                  ? innerChange.Braces + endOfLine
+                                  : string.Empty;
+
+            changes.Add(openingChange);
+            closingChanges[closingChange.Span] = (closingChange.Before, innerBraces + closingChange.Brace, closingChange.Behind);
+        }
+
+        changes.AddRange(closingChanges.Select(static change => new TextChange(change.Key,
+                                                                               $"{change.Value.Before}{change.Value.Braces}{change.Value.Behind}")));
+
+        return changes.Count == 0
+                   ? document
+                   : document.WithText(text.WithChanges(changes.OrderBy(static change => change.Span)));
     }
 
     /// <summary>
@@ -90,11 +115,19 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="root">Syntax root</param>
     /// <param name="text">Source text</param>
     /// <param name="diagnosticSpan">The diagnostic's span</param>
-    /// <param name="changes">The text changes</param>
+    /// <param name="endOfLine">The document's line ending</param>
+    /// <param name="openingChange">The text change in front of the body</param>
+    /// <param name="closingChange">The text change behind the body, as <see cref="CreateClosingChange"/> returns it</param>
     /// <returns><see langword="true"/> when the fix applies; otherwise, <see langword="false"/></returns>
-    private static bool TryCreateChanges(SyntaxNode root, SourceText text, TextSpan diagnosticSpan, out List<TextChange> changes)
+    private static bool TryCreateChanges(SyntaxNode root,
+                                         SourceText text,
+                                         TextSpan diagnosticSpan,
+                                         string endOfLine,
+                                         out TextChange openingChange,
+                                         out (TextSpan Span, string Before, string Brace, string Behind) closingChange)
     {
-        changes = null;
+        openingChange = default;
+        closingChange = default;
 
         var body = root.FindNode(diagnosticSpan).FirstAncestorOrSelf<StatementSyntax>();
 
@@ -116,23 +149,8 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
 
         var firstToken = body.GetFirstToken();
         var lastToken = body.GetLastToken();
-        var gapTrivia = headerEnd.TrailingTrivia.Concat(firstToken.LeadingTrivia).ToList();
 
-        // A directive or disabled text between the header and the body (SHARED-BRACE-003)
-        if (gapTrivia.Exists(trivia => trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia)))
-        {
-            return false;
-        }
-
-        // A conditional directive next to the body, where the braces could change another build (SHARED-BRACE-004)
-        if (SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(body, isRootFollowedByIfDirective: false))
-        {
-            return false;
-        }
-
-        // The opening brace in front of the body's first token and the closing brace behind its last token would split
-        // a directive pair: one directive inside the body, its partner outside it (SHARED-BRACE-003, SHARED-FIX-003)
-        if (SyntaxTriviaUtilities.SplitsDirectivePair(root, firstToken.SpanStart, lastToken.Span.End))
+        if (IsWithheldForDirective(root, headerEnd, body))
         {
             return false;
         }
@@ -160,7 +178,13 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
-        var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
+        // A label behind the body whose indentation another fix can change (SHARED-BRACE-003)
+        if (bodyLineEnd == null
+            && nextToken.Parent is SwitchLabelSyntax label
+            && BlankLineCodeFixUtilities.IsMovedLabelIndentedFromOtherCode(text, label))
+        {
+            return false;
+        }
 
         // Another line ending in the code the fix moves, through the line break that ends the body's last line (SHARED-BRACE-003)
         if (LineEndingUtilities.HoldsOtherLineBreak(text,
@@ -171,15 +195,44 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
-        var openingChange = headerLineEnd is int belowHeader
-                                ? CreateOpeningChangeBelowHeader(text, belowHeader, firstToken, indentation, endOfLine)
-                                : CreateOpeningChangeOnHeaderLine(text, headerEnd, firstToken, indentation, endOfLine);
+        openingChange = headerLineEnd is int belowHeader
+                            ? CreateOpeningChangeBelowHeader(text, belowHeader, firstToken, indentation, endOfLine)
+                            : CreateOpeningChangeOnHeaderLine(text, headerEnd, firstToken, indentation, endOfLine);
 
-        var closingChange = CreateClosingChange(text, body, lastToken, nextToken, bodyLineEnd, indentation, endOfLine);
-
-        changes = [openingChange, closingChange];
+        closingChange = CreateClosingChange(text, body, lastToken, nextToken, bodyLineEnd, indentation, endOfLine);
 
         return true;
+    }
+
+    /// <summary>
+    /// Determines whether a directive or disabled text at the body withholds the fix (SHARED-BRACE-003, SHARED-BRACE-004)
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="headerEnd">The token that ends the header</param>
+    /// <param name="body">The body</param>
+    /// <returns><see langword="true"/> when the fix is withheld; otherwise, <see langword="false"/></returns>
+    private static bool IsWithheldForDirective(SyntaxNode root, SyntaxToken headerEnd, StatementSyntax body)
+    {
+        var firstToken = body.GetFirstToken();
+
+        // A directive or disabled text between the header and the body (SHARED-BRACE-003)
+        if (headerEnd.TrailingTrivia.Concat(firstToken.LeadingTrivia)
+                                    .Any(static trivia => trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia)))
+        {
+            return true;
+        }
+
+        // A conditional directive next to the body, where the braces could change another build (SHARED-BRACE-004)
+        if (SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(body, isRootFollowedByIfDirective: false))
+        {
+            return true;
+        }
+
+        // The opening brace in front of the body's first token and the closing brace behind its last token would split
+        // a directive pair: one directive inside the body, its partner outside it (SHARED-BRACE-003, SHARED-FIX-003). Only a
+        // body that holds a directive needs the walk over the directives of the document
+        return body.ContainsDirectives
+               && SyntaxTriviaUtilities.SplitsDirectivePair(root, firstToken.SpanStart, body.GetLastToken().Span.End);
     }
 
     /// <summary>
@@ -307,23 +360,25 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="bodyLineEnd">The position behind the line break that ends the body's line, or <see langword="null"/> when other code or the end of the file follows on it</param>
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
-    /// <returns>The text change</returns>
-    private static TextChange CreateClosingChange(SourceText text,
-                                                  StatementSyntax body,
-                                                  SyntaxToken lastToken,
-                                                  SyntaxToken nextToken,
-                                                  int? bodyLineEnd,
-                                                  string indentation,
-                                                  string endOfLine)
+    /// <returns>The replaced span, which is the same for all bodies that end at one token, and the three parts of its new text: the text in front of the line of the closing brace, the closing brace with its indentation, and the text behind it</returns>
+    private static (TextSpan Span, string Before, string Brace, string Behind) CreateClosingChange(SourceText text,
+                                                                                                   StatementSyntax body,
+                                                                                                   SyntaxToken lastToken,
+                                                                                                   SyntaxToken nextToken,
+                                                                                                   int? bodyLineEnd,
+                                                                                                   string indentation,
+                                                                                                   string endOfLine)
     {
+        var brace = $"{indentation}}}";
+
         if (bodyLineEnd is int lineEnd)
         {
-            return new TextChange(new TextSpan(lineEnd, 0), $"{indentation}}}{endOfLine}");
+            return (new TextSpan(lineEnd, 0), string.Empty, brace, endOfLine);
         }
 
         if (nextToken.IsKind(SyntaxKind.EndOfFileToken))
         {
-            return new TextChange(new TextSpan(nextToken.SpanStart, 0), $"{endOfLine}{indentation}}}");
+            return (new TextSpan(nextToken.SpanStart, 0), endOfLine, brace, string.Empty);
         }
 
         // The documentation of a declaration behind the body belongs to that declaration
@@ -336,14 +391,14 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
 
         if (isElseOfSameStatement)
         {
-            return new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}} ");
+            return (tail, bodyTail + endOfLine, brace, " ");
         }
 
         var nextIndentation = nextToken.Parent is SwitchLabelSyntax label
                                   ? BlankLineCodeFixUtilities.GetMovedLabelIndentation(text, label)
                                   : indentation;
 
-        return new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}}{endOfLine}{nextIndentation}");
+        return (tail, bodyTail + endOfLine, brace, endOfLine + nextIndentation);
     }
 
     #endregion // Methods
@@ -356,9 +411,9 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        // A label behind a wrapped body is indented from the line of another label or of the brace of its switch statement,
-        // which an earlier fix can move, so the fixes run one after another (SHARED-FIX-002, RH5122-004)
-        return DocumentOrderFixAllProvider.Create(_analyzer);
+        return CreateFixAllProvider(static (context, document, diagnostics) => ApplyCodeFixesAsync(document,
+                                                                                                   diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan),
+                                                                                                   context.CancellationToken));
     }
 
     #endregion // CodeFixProvider
@@ -376,16 +431,17 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
         }
 
         var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+        var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (TryCreateChanges(root, text, diagnostic.Location.SourceSpan, out _) == false)
+            if (TryCreateChanges(root, text, diagnostic.Location.SourceSpan, endOfLine, out _, out _) == false)
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(_title,
-                                                      token => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => ApplyCodeFixesAsync(context.Document, [diagnostic.Location.SourceSpan], token),
                                                       GetType().Name),
                                     diagnostic);
         }

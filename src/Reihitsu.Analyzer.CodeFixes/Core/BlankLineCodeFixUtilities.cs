@@ -82,20 +82,34 @@ internal static class BlankLineCodeFixUtilities
     /// <returns>The whitespace that starts the moved label's line</returns>
     public static string GetMovedLabelIndentation(SourceText sourceText, SwitchLabelSyntax label)
     {
-        var switchStatement = (SwitchStatementSyntax)label.Parent.Parent;
-        var labelAbove = switchStatement.Sections.SelectMany(static section => section.Labels)
-                                                 .TakeWhile(currentLabel => currentLabel != label)
-                                                 .Reverse()
-                                                 .FirstOrDefault(currentLabel => StartsLine(sourceText, currentLabel));
-
-        if (labelAbove != null)
+        if (FindLabelAbove(sourceText, label) is { } labelAbove)
         {
             return CopyLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(labelAbove.SpanStart));
         }
 
-        var openingLine = sourceText.Lines.GetLineFromPosition(switchStatement.OpenBraceToken.SpanStart);
+        var openingLine = sourceText.Lines.GetLineFromPosition(((SwitchStatementSyntax)label.Parent.Parent).OpenBraceToken.SpanStart);
 
         return CopyLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
+    }
+
+    /// <summary>
+    /// Determines whether <see cref="GetMovedLabelIndentation"/> takes the indentation of a label from the line of the
+    /// <c>{</c> of its <c>switch</c> statement while that line starts neither with the <c>switch</c> keyword nor with the
+    /// <c>{</c>. A fix for the code that starts the line can then put a line break in front of the <c>{</c> and change the
+    /// indentation
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
+    /// <param name="label">Label that is moved. Must belong to a <c>switch</c> statement</param>
+    /// <returns><see langword="true"/> when other code starts the line the indentation is taken from; otherwise, <see langword="false"/></returns>
+    public static bool IsMovedLabelIndentedFromOtherCode(SourceText sourceText, SwitchLabelSyntax label)
+    {
+        var switchStatement = (SwitchStatementSyntax)label.Parent.Parent;
+        var openingLine = sourceText.Lines.GetLineFromPosition(switchStatement.OpenBraceToken.SpanStart);
+        var lineStart = openingLine.Start + CopyLineIndentation(sourceText, openingLine).Length;
+
+        return lineStart != switchStatement.SwitchKeyword.SpanStart
+               && lineStart != switchStatement.OpenBraceToken.SpanStart
+               && FindLabelAbove(sourceText, label) == null;
     }
 
     /// <summary>
@@ -630,6 +644,21 @@ internal static class BlankLineCodeFixUtilities
         var line = sourceText.Lines.GetLineFromPosition(label.SpanStart);
 
         return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, label.SpanStart));
+    }
+
+    /// <summary>
+    /// Finds the closest label in front of a label that belongs to the same <c>switch</c> statement and starts its line
+    /// (RH5122-004)
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
+    /// <param name="label">Label. Must belong to a <c>switch</c> statement</param>
+    /// <returns>The label, or <see langword="null"/> when no label in front of it starts its line</returns>
+    private static SwitchLabelSyntax FindLabelAbove(SourceText sourceText, SwitchLabelSyntax label)
+    {
+        return ((SwitchStatementSyntax)label.Parent.Parent).Sections.SelectMany(static section => section.Labels)
+                                                                    .TakeWhile(currentLabel => currentLabel != label)
+                                                                    .Reverse()
+                                                                    .FirstOrDefault(currentLabel => StartsLine(sourceText, currentLabel));
     }
 
     #endregion // Methods

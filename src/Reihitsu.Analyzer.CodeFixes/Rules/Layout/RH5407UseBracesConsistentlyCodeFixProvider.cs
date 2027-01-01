@@ -21,7 +21,7 @@ public class RH5407UseBracesConsistentlyCodeFixProvider : StatementBracesCodeFix
     /// Constructor
     /// </summary>
     public RH5407UseBracesConsistentlyCodeFixProvider()
-        : base(new RH5407UseBracesConsistentlyAnalyzer(), RH5407UseBracesConsistentlyAnalyzer.DiagnosticId, CodeFixResources.RH5407Title)
+        : base(RH5407UseBracesConsistentlyAnalyzer.DiagnosticId, CodeFixResources.RH5407Title)
     {
     }
 

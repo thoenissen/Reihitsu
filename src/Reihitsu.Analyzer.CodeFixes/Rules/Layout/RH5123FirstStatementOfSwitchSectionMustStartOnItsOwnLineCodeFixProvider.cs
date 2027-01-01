@@ -77,9 +77,7 @@ public class RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProv
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        // A moved statement is indented from the line on which its section's first label starts, which an earlier fix can move,
-        // so the fixes run one after another (SHARED-FIX-002, SHARED-STMT-007)
-        return DocumentOrderFixAllProvider.Create(new RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer());
+        return WellKnownFixAllProviders.BatchFixer;
     }
 
     #endregion // CodeFixProvider

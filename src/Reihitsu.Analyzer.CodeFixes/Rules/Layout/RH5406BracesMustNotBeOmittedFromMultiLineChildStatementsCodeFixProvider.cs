@@ -21,9 +21,7 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsCodeFixProv
     /// Constructor
     /// </summary>
     public RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsCodeFixProvider()
-        : base(new RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzer(),
-               RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzer.DiagnosticId,
-               CodeFixResources.RH5406Title)
+        : base(RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzer.DiagnosticId, CodeFixResources.RH5406Title)
     {
     }
 
