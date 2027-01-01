@@ -22,10 +22,9 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (9): #2254, #2052, #2001, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123).
+Open issues (8): #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310).
 
-Runs in progress:
-- #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; PR #2571 ready for review, not merged; assigned RH5310 (no FMT/SHARED number); edits `line-breaks-lists-expressions.md`
+Runs in progress: none.
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
@@ -41,6 +40,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ar): #2571 merged (#2001); the second batch is complete, nothing in progress. Triage — asked: 1 placements of the three issues without a milestone: #2576 → 1.12.0, a run of its own; #2577 → 1.12.0, a run of its own; #2578 (OQ) → vNext. 1A apply as proposed (recommended); 1B change rows (`1B: #2578 → 1.12.0`: it then runs alone, after every other run but before #2254).
 
 Status 2027-01-01 (aq): #2572 merged (#1560). #2001 is ready for review (PR #2571), the last run in progress.
 
@@ -128,4 +129,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When runs of the second batch have merged: `/coordinator batch` re-derives the start-now set and asks about `#1827 #1739` (held for #2001 and #2564, conditional overlaps), `#1637 #1638` (held for #2064, conditional overlap), and the after-merge list.
+Apply the maintainer's answer to (ar): set the milestones, comment on each placed issue, update `Plan`. Then `/coordinator batch` re-derives the start-now set; candidates: `#1827 #1739`, `#1637 #1638`, `#1271 #2052`, and #2576 and #2577 when placed in 1.12.0.
