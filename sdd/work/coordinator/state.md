@@ -25,11 +25,11 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (13): #2564, #2254, #2064, #2052, #2026, #2001, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121).
 
 Runs in progress:
-- #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; draft PR #2571
+- #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; draft PR #2571; RH5310 on its branch, not requested yet; edits `line-breaks-lists-expressions.md`
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; draft PR #2572
-- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; waiting for the maintainer (five output questions in its chat)
+- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; RH3108 on its branch, not requested yet
 - #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; draft PR #2575; waiting for the maintainer (five output questions in its chat); expects one RH2### ID, not requested yet
-- #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; draft PR #2574
+- #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; draft PR #2574; assigned SHARED-FIX-021 (no rule ID); adds a common refusal in `ReihitsuCodeFixProviderBase`, edits `code-fixes.md`
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
@@ -45,6 +45,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ah): #2564 asked for one SHARED-FIX number; assigned SHARED-FIX-021 (free on `main`; no other run in progress adds to SHARED-FIX). The prefix is held until PR #2574 merges.
 
 Status 2027-01-01 (ag): answered `1 to 5`: #2001, #1560, #2064, #2026, #2564. Starting them in this order; `Runs in progress` shows which have started. `#1827 #1739` and `#1637 #1638` are not approved; the next `batch` asks about them.
 
