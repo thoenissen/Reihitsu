@@ -23,6 +23,22 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 - 6A: of two closing braces on one line, only the last is reported when the first one starts its line; in `2 } }` both are out of place and both are reported (RH5310-002, example `e` of question 1).
 - 7A: the fix leaves the code of a row on one line as written.
 
+Second batch, answered 2027-01-01 by the maintainer in the chat: both as recommended, option A.
+
+- 8A: an array initializer with a missing brace (unfinished code) is no exception: each written brace of it and of its rows is judged as in complete code, and the missing brace itself is never marked. Reason given with the option: RH5303 and RH5305 report such code too, and the rule needs no exception. No fix is offered, because the formatter leaves a file with a syntax error unchanged.
+- 9A: the code-fix title is `Put the braces of the array initializer on their own lines`.
+
+Facts behind question 8:
+
+- Is an array initializer with a missing brace (unfinished code) reported? The implementer reports neither it nor its rows; `02-skeptic.md` expected no exception; the spec decides nothing. Outputs, run with the Release analyzers on 07's head (a scratch program outside the repository, since `apply-fix.sh` refuses a parse error):
+  - `var a = new[] { 1,⏎2;` — no RH5310; the same for a missing outer brace in front of complete rows, a missing row brace, and a declaration.
+  - `var a = new List<int> { 1,⏎2;` — RH5303 reports it, as it does the complete code; `List<int> a = [1,⏎2;` — RH5305 reports it too.
+  - `int x = ; var a = new[] { 1,⏎2 };` — a syntax error elsewhere: RH5310 reports both braces.
+  - Posted as question 8: A (recommended) no exception, every written brace is judged as in complete code and a missing one is never marked; B today's implementation, neither the initializer nor its rows are reported. A was run with a scratch build of the analyzer without the early return.
+- Question 9: the code-fix title `Put the braces of the array initializer on their own lines`, which the first batch did not show (`08-spec-checker.md`, note 2).
+
+Under 8A, run with the scratch build: `var a = new[] { 1,⏎2;` and `var a = new[] {⏎1,⏎2;` report the `{`; `int[,] b = { {⏎1, 2⏎}, { 3, 4 };` reports both `{` and the first row's `}`.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,15 +49,6 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 | 4 | Skeptic | Are the report on `} }` and the spacing of a one-line row internal choices, as the spec author listed them? | No, output questions 6 and 7 of the first batch | Both change a diagnostic or a fix result | They are asked | - |
 | 5 | Spec author, amendment | Accept the new option B of question 3 and the narrower options B of questions 5 and 6? | Yes | The old 3B showed an output the layout-only mode does not write; the narrower ones avoid a fix that changes nothing and follow the issue's wording | They are asked | - |
 | 6 | Implementer | Extract `CommentPositionUtilities.StartsLine` from `StartsLineInColumn`, used by RH5207, RH5305, RH5306, RH5309? | Yes | Avoids a second copy of the line-start rule; a few lines | No output of those rules changes; their tests pass | ed68058 |
-
-## Open output questions for the second batch, before the auditor
-
-- Is an array initializer with a missing brace (unfinished code) reported? The implementer reports neither it nor its rows; `02-skeptic.md` expected no exception; the spec decides nothing. Outputs, run with the Release analyzers on 07's head (a scratch program outside the repository, since `apply-fix.sh` refuses a parse error):
-  - `var a = new[] { 1,⏎2;` — no RH5310; the same for a missing outer brace in front of complete rows, a missing row brace, and a declaration.
-  - `var a = new List<int> { 1,⏎2;` — RH5303 reports it, as it does the complete code; `List<int> a = [1,⏎2;` — RH5305 reports it too.
-  - `int x = ; var a = new[] { 1,⏎2 };` — a syntax error elsewhere: RH5310 reports both braces.
-  - Posted as question 8: A (recommended) no exception, every written brace is judged as in complete code and a missing one is never marked; B today's implementation, neither the initializer nor its rows are reported. A was run with a scratch build of the analyzer without the early return.
-- Question 9: the code-fix title `Put the braces of the array initializer on their own lines`, which the first batch did not show (`08-spec-checker.md`, note 2).
 
 ## Follow-up candidates
 
@@ -54,4 +61,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `08` (spec checker: consistent, no findings); `origin/main` is merged (nothing new at 2027-01-01). The second batch, questions 8 and 9, is posted to the maintainer and waits for the answers; no role works until then. Afterwards: record the answers; for 8A the spec author states the case in RH5310-003, the test implementer tests it, the implementer removes the early return, then cleaner and spec checker; then Release build, full audit, validator.
+Done: `01` to `08`; second batch answered (8A, 9A). Carrying out 8A: spec author (`09-spec-author.md`), test implementer (`10`), implementer (`11`), cleaner (`12`), spec checker (`13`). Then `origin/main` check, Release build, full audit (`14`), validator, publish.
