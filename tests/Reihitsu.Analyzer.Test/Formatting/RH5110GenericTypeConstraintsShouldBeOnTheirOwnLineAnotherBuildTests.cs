@@ -209,6 +209,54 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
     }
 
     /// <summary>
+    /// Verifies that the fix, parsed without a symbol <c>X</c>, keeps the semicolon of an extension block below a conditional
+    /// directive where it lays out the body, because the line of the closing brace starts left of the block
+    /// </summary>
+    /// <param name="closing">The closing brace of the extension block and its semicolon</param>
+    /// <param name="fixedClosing">The same code in the expected result</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("};", "};", "\n", DisplayName = "Semicolon on the line of the brace, LF")]
+    [DataRow("};", "};", "\r\n", DisplayName = "Semicolon on the line of the brace, CRLF")]
+    [DataRow("}\n;", "}\n    ;", "\n", DisplayName = "Semicolon on a line of its own, LF")]
+    [DataRow("}\n;", "}\n    ;", "\r\n", DisplayName = "Semicolon on a line of its own, CRLF")]
+    public async Task VerifySemicolonOfAnExtensionBlockBelowAConditionalDirectiveStaysWhenTheBodyIsLaidOut(string closing,
+                                                                                                           string fixedClosing,
+                                                                                                           string endOfLine)
+    {
+        const string testData = """
+                                static class S
+                                {
+                                #if X
+                                    static int _a;
+                                #endif
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public int P => 1;
+                                SEMI
+                                }
+                                """;
+        const string fixedData = """
+                                 static class S
+                                 {
+                                 #if X
+                                     static int _a;
+                                 #endif
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public int P => 1;
+                                     SEMI
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData.Replace("SEMI", closing), fixedData.Replace("SEMI", fixedClosing), endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the fix, which keeps the members of the type as written, leaves the lines of the inactive directives between
     /// two members as written where the formatter would remove one of the blank lines next to them
     /// </summary>
