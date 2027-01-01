@@ -50,4 +50,4 @@ None yet.
 
 ## Next step
 
-Audited SHA: 23ba32c (full audit, findings; both repaired). Repair round 2 goes on with the cleaner (`17-cleaner.md`), spec check (`18-spec-checker.md`), audit of the repair (`19-auditor.md`), validator (`20-validator.md`).
+Audited SHA: 23ba32c (full audit, findings; both repaired, cleaned, and spec-checked). Audit of the repair (`19-auditor.md`) is running; then the validator (`20-validator.md`), then publishing (`squad/lead.md`, section 8).
