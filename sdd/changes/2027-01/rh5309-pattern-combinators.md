@@ -579,6 +579,79 @@ class C
 }
 ```
 
+### RH5309 — a first pattern that opens its brace or parenthesis on the line of the `is`
+
+The opening delimiter stays on its line, and the lines behind it are laid out:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class C
+{
+    void M(P p, int x)
+    {
+        var a = p is {
+            A: 1,
+            B: 2
+        } {|RH5309:or|} null;
+        var b = x is (1
+                      or 2) {|RH5309:or|}
+            4;
+    }
+}
+```
+
+After the code fix:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class C
+{
+    void M(P p, int x)
+    {
+        var a = p is {
+                      A: 1,
+                      B: 2
+                  }
+                  or null;
+        var b = x is (
+                         1
+                         or 2
+                  )
+                  or 4;
+    }
+}
+```
+
+### RH5309 — a tested expression in which the formatter moves the `is`
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        var a = System.Math
+                      .Max(1, x) is 1 {|RH5309:or|}
+            2;
+        var b = x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}
+            2;
+    }
+}
+```
+
+Both combinators are reported, and no code fix is offered for either of them: in `a` the `is` stands on a later line than the start of the tested expression, and in `b` the formatter would write the `switch` expression on several lines and move the `is` with it. Behind a tested expression that stays on one line, such as `System.Math.Max(1, x)`, the fix is offered.
+
 ### Texts
 
 | Text | Before | After |
@@ -634,9 +707,11 @@ The maintainer decided that the fix formats the code inside the patterns of the 
 
 A fix formats only the node its diagnostic is about (SHARED-FIX-006). The parentheses around a chain, the tested expression, and the line break behind the `is` therefore stay as written, also where formatting the document would lay out a parenthesized pattern over several lines or join the pattern with its `is`.
 
-### The fix is withheld when the `is` stands below the start of its tested expression
+The first token of the chain stays where it is written for the same reason. An opening brace or parenthesis with which the chain starts therefore stays on the line of the `is`, where formatting the document would give it a line of its own, while its content and its closing delimiter are laid out as the formatter lays them out (FMT-INDENT-026, FMT-PIPE-017).
 
-The combinators stand under the `is`. The formatter gives the `is` of a tested expression that spans several lines a column of its own, while the fix keeps that expression as written, so the result could still be reported. The class is rare, and one syntactic check recognizes it, so the fix is withheld for it as a whole ([Code-fix coverage](../../policy.md#code-fix-coverage)); the diagnostic stays.
+### The fix is withheld when the `is` would not keep its column
+
+The combinators stand under the `is`. When the tested expression spans several lines, or the formatter would write it on several lines, the formatter gives the `is` a column of its own, while the fix keeps the tested expression as written, so the result would still be reported. The class is rare, so the fix is withheld for it as a whole, without a new fact in the formatter ([Code-fix coverage](../../policy.md#code-fix-coverage)); the diagnostic stays.
 
 ### The texts
 
@@ -650,4 +725,4 @@ The maintainer accepted the title, the message, the code-fix title, and the rule
 - **Report only a combinator that ends its line** — rejected by the maintainer: the other three layouts hide the combinator or break its column just the same.
 - **The fix keeps the code inside each pattern and moves the pattern as one piece** — rejected by the maintainer: the lines behind a moved brace would stand out of line, and nothing would report them.
 - **Report every wrapped chain in a `for` header or a tuple** — rejected by the maintainer: the combinators in the right column stand where the rule asks for them, and the formatter itself breaks a header that is too long, so the rule and the formatter would undo each other.
-- **Give the formatter the column of the `is` as a fact of its own, so that the fix covers a tested expression on several lines** — rejected: a special case in the formatter for a shape people seldom write.
+- **Give the formatter the column of the `is` as a fact of its own, so that the fix covers a tested expression that spans several lines or that the formatter writes on several lines** — rejected: a special case in the formatter for a shape people seldom write.
