@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -332,21 +333,7 @@ public class RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzerTests : BatchC
     [TestMethod]
     [Requirement("RH5125-002")]
     [Requirement("RH5125-005")]
-    [DataRow(" // c\n            ", DisplayName = "Line comment behind the name")]
-    [DataRow(" /* c */\n            ", DisplayName = "Block comment behind the name")]
-    [DataRow("\n            // c\n            ", DisplayName = "Line comment on a line of its own")]
-    [DataRow("\n            /* c */\n            ", DisplayName = "Block comment on a line of its own")]
-    [DataRow("\n\n            // c\n\n            ", DisplayName = "Comment between blank lines")]
-    [DataRow("\n            /* c */ ", DisplayName = "Block comment in front of the token")]
-    [DataRow(" // c\n            /* a\n b */ ", DisplayName = "Comment that spans lines below a line comment")]
-    [DataRow(" /* a\n b */\n            ", DisplayName = "Line break behind a comment that spans lines")]
-    [DataRow(" /* a\n b */ // c\n            ", DisplayName = "Line comment behind a comment that spans lines")]
-    [DataRow("\n            /* a\n b */ /* c */ ", DisplayName = "Comment that spans lines on a later line, with another one behind it")]
-    [DataRow("\n#pragma warning disable CS0168\n            ", DisplayName = "Pragma directive")]
-    [DataRow("\n#nullable disable\n            ", DisplayName = "Nullable directive")]
-    [DataRow("\n#region r\n#endregion\n            ", DisplayName = "Region directives")]
-    [DataRow("\n#if X\n            , 2)\n#endif\n            ", DisplayName = "Disabled text")]
-    [DataRow("\n#if !X\n#endif\n            ", DisplayName = "Conditional directives without disabled text")]
+    [DynamicData(nameof(GapsInFrontOfTheComma))]
     public async Task EveryKindOfTriviaInFrontOfTheCommaIsReportedWithoutFix(string gap)
     {
         var testCode = CreateGapSource(gap, true);
@@ -1596,6 +1583,80 @@ public class RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzerTests : BatchC
     }
 
     #endregion // Tests
+
+    #region Properties
+
+    /// <summary>
+    /// The gaps with every kind of comment and directive between the argument and the comma
+    /// </summary>
+    private static IEnumerable<TestDataRow<string>> GapsInFrontOfTheComma
+    {
+        get
+        {
+            yield return new TestDataRow<string>(" // c\n            ")
+                         {
+                             DisplayName = "Line comment behind the name"
+                         };
+            yield return new TestDataRow<string>(" /* c */\n            ")
+                         {
+                             DisplayName = "Block comment behind the name"
+                         };
+            yield return new TestDataRow<string>("\n            // c\n            ")
+                         {
+                             DisplayName = "Line comment on a line of its own"
+                         };
+            yield return new TestDataRow<string>("\n            /* c */\n            ")
+                         {
+                             DisplayName = "Block comment on a line of its own"
+                         };
+            yield return new TestDataRow<string>("\n\n            // c\n\n            ")
+                         {
+                             DisplayName = "Comment between blank lines"
+                         };
+            yield return new TestDataRow<string>("\n            /* c */ ")
+                         {
+                             DisplayName = "Block comment in front of the token"
+                         };
+            yield return new TestDataRow<string>(" // c\n            /* a\n b */ ")
+                         {
+                             DisplayName = "Comment that spans lines below a line comment"
+                         };
+            yield return new TestDataRow<string>(" /* a\n b */\n            ")
+                         {
+                             DisplayName = "Line break behind a comment that spans lines"
+                         };
+            yield return new TestDataRow<string>(" /* a\n b */ // c\n            ")
+                         {
+                             DisplayName = "Line comment behind a comment that spans lines"
+                         };
+            yield return new TestDataRow<string>("\n            /* a\n b */ /* c */ ")
+                         {
+                             DisplayName = "Comment that spans lines on a later line, with another one behind it"
+                         };
+            yield return new TestDataRow<string>("\n#pragma warning disable CS0168\n            ")
+                         {
+                             DisplayName = "Pragma directive"
+                         };
+            yield return new TestDataRow<string>("\n#nullable disable\n            ")
+                         {
+                             DisplayName = "Nullable directive"
+                         };
+            yield return new TestDataRow<string>("\n#region r\n#endregion\n            ")
+                         {
+                             DisplayName = "Region directives"
+                         };
+            yield return new TestDataRow<string>("\n#if X\n            , 2)\n#endif\n            ")
+                         {
+                             DisplayName = "Disabled text"
+                         };
+            yield return new TestDataRow<string>("\n#if !X\n#endif\n            ")
+                         {
+                             DisplayName = "Conditional directives without disabled text"
+                         };
+        }
+    }
+
+    #endregion // Properties
 
     #region Methods
 

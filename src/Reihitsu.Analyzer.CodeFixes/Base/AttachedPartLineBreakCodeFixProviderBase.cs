@@ -67,42 +67,6 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
     #region Methods
 
     /// <summary>
-    /// Gets the gaps of the part a token starts: the gap in front of the token and, when the token is the <c>?</c> of a
-    /// conditional element access, the gap between it and the <c>[</c> behind it
-    /// </summary>
-    /// <param name="firstToken">The part's first token</param>
-    /// <returns>The gaps that are not empty, each from the end of the token in front of it to the start of the token behind it</returns>
-    private static List<TextSpan> GetGaps(SyntaxToken firstToken)
-    {
-        var gaps = new List<TextSpan>();
-
-        AddGap(gaps, SyntaxTokenNavigationUtilities.GetPreviousToken(firstToken), firstToken);
-
-        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(firstToken);
-
-        if (AttachedPartGapUtilities.IsElementBindingOpenBracket(nextToken))
-        {
-            AddGap(gaps, firstToken, nextToken);
-        }
-
-        return gaps;
-    }
-
-    /// <summary>
-    /// Adds the gap between two adjacent tokens, when it is not empty
-    /// </summary>
-    /// <param name="gaps">The gaps</param>
-    /// <param name="previousToken">The token in front of the gap</param>
-    /// <param name="token">The token behind the gap</param>
-    private static void AddGap(List<TextSpan> gaps, SyntaxToken previousToken, SyntaxToken token)
-    {
-        if (token.SpanStart > previousToken.Span.End)
-        {
-            gaps.Add(TextSpan.FromBounds(previousToken.Span.End, token.SpanStart));
-        }
-    }
-
-    /// <summary>
     /// Deletes the gaps of a part, so that the part directly follows the token in front of it (SHARED-WS-003)
     /// </summary>
     /// <param name="document">Document</param>
@@ -147,6 +111,42 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
                                                            CancellationToken cancellationToken)
     {
         return JoinAsync(document, gaps, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the gaps of the part a token starts: the gap in front of the token and, when the token is the <c>?</c> of a
+    /// conditional element access, the gap between it and the <c>[</c> behind it
+    /// </summary>
+    /// <param name="firstToken">The part's first token</param>
+    /// <returns>The gaps that are not empty, each from the end of the token in front of it to the start of the token behind it</returns>
+    private static List<TextSpan> GetGaps(SyntaxToken firstToken)
+    {
+        var gaps = new List<TextSpan>();
+
+        AddGap(gaps, SyntaxTokenNavigationUtilities.GetPreviousToken(firstToken), firstToken);
+
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(firstToken);
+
+        if (AttachedPartGapUtilities.IsElementBindingOpenBracket(nextToken))
+        {
+            AddGap(gaps, firstToken, nextToken);
+        }
+
+        return gaps;
+    }
+
+    /// <summary>
+    /// Adds the gap between two adjacent tokens, when it is not empty
+    /// </summary>
+    /// <param name="gaps">The gaps</param>
+    /// <param name="previousToken">The token in front of the gap</param>
+    /// <param name="token">The token behind the gap</param>
+    private static void AddGap(List<TextSpan> gaps, SyntaxToken previousToken, SyntaxToken token)
+    {
+        if (token.SpanStart > previousToken.Span.End)
+        {
+            gaps.Add(TextSpan.FromBounds(previousToken.Span.End, token.SpanStart));
+        }
     }
 
     #endregion // Methods

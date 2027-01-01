@@ -72,16 +72,12 @@ public class RH5124OpeningParenthesisOfArgumentListMustNotStartLineCodeFixProvid
         return ConstructPartsCodeFixUtilities.MayLayOutAroundArguments(firstToken.Parent);
     }
 
-    /// <summary>
+    /// <inheritdoc/>
+    /// <remarks>
     /// Moves the opening parenthesis and delegates the layout of the list to the shared formatter, with its arguments as the
     /// parts that keep their own code (RH5124-004, SHARED-FIX-013). The formatter moves the later lines of an argument with its
     /// first token only when it moves that token itself, so the code on the parenthesis's line first keeps its line and column
-    /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="firstToken">The reported parenthesis</param>
-    /// <param name="gaps">The gap in front of the parenthesis</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated document</returns>
+    /// </remarks>
     protected override async Task<Document> JoinOutsideChainAsync(Document document,
                                                                   SyntaxToken firstToken,
                                                                   IReadOnlyList<TextSpan> gaps,

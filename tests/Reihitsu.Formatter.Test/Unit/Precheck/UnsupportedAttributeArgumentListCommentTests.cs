@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -18,6 +19,150 @@ namespace Reihitsu.Formatter.Test.Unit.Precheck;
 [TestClass]
 public class UnsupportedAttributeArgumentListCommentTests : FormatterTestsBase
 {
+    #region Properties
+
+    /// <summary>
+    /// The gaps with every kind of comment, directive, and disabled text, each with the text that is reported
+    /// </summary>
+    private static IEnumerable<TestDataRow<(string Gap, string Trivia)>> GapsWithTrivia
+    {
+        get
+        {
+            yield return new TestDataRow<(string Gap, string Trivia)>((" // c\n     ", "// c"))
+                         {
+                             DisplayName = "Line comment behind the name"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /* c */\n     ", "/* c */"))
+                         {
+                             DisplayName = "Block comment behind the name"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n     // c\n     ", "// c"))
+                         {
+                             DisplayName = "Comment on a line of its own"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n\n     // c\n\n     ", "// c"))
+                         {
+                             DisplayName = "Comment between blank lines"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n     /* c */ ", "/* c */"))
+                         {
+                             DisplayName = "Block comment in front of the parenthesis"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /* c */ ", "/* c */"))
+                         {
+                             DisplayName = "Block comment on one line"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("/* c */", "/* c */"))
+                         {
+                             DisplayName = "Block comment that touches both tokens"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /* c */ /* d */ ", "/* c */"))
+                         {
+                             DisplayName = "Two block comments"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /* c\n d */ ", "/* c\n d */"))
+                         {
+                             DisplayName = "Comment that spans lines"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /** c */ ", "/** c */"))
+                         {
+                             DisplayName = "Delimited documentation comment on one line"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n     /** c */\n     ", "/** c */"))
+                         {
+                             DisplayName = "Delimited documentation comment on a line of its own"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>((" /// c\n     ", "/// c"))
+                         {
+                             DisplayName = "Single-line documentation comment behind the name"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n     /// c\n     ", "/// c"))
+                         {
+                             DisplayName = "Single-line documentation comment on a line of its own"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n#pragma warning disable CS0618\n     ", "#pragma warning disable CS0618"))
+                         {
+                             DisplayName = "Pragma directive"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n#region R\n#endregion\n     ", "#region R"))
+                         {
+                             DisplayName = "Region directives inside a member"
+                         };
+            yield return new TestDataRow<(string Gap, string Trivia)>(("\n#if false\n     (\"y\")\n#endif\n     ", "#if false"))
+                         {
+                             DisplayName = "Disabled text"
+                         };
+        }
+    }
+
+    /// <summary>
+    /// The code of attributes with every kind of owner, name, and place, each with a comment in front of the argument list
+    /// </summary>
+    private static IEnumerable<TestDataRow<string>> AttributesOfEveryOwner
+    {
+        get
+        {
+            yield return new TestDataRow<string>("[assembly: System.CLSCompliant /* c */ (true)]")
+                         {
+                             DisplayName = "Assembly"
+                         };
+            yield return new TestDataRow<string>("[Obsolete /* c */ (\"x\")]\nclass C\n{\n}")
+                         {
+                             DisplayName = "Type"
+                         };
+            yield return new TestDataRow<string>("class C<[A /* c */ (1)] T>\n{\n}")
+                         {
+                             DisplayName = "Type parameter"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    void M([A /* c */ (1)] int a)\n    {\n    }\n}")
+                         {
+                             DisplayName = "Parameter"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    [return: A /* c */ (1)]\n    int M()\n    {\n        return 1;\n    }\n}")
+                         {
+                             DisplayName = "Return value"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    public int P\n    {\n        [Obsolete /* c */ (\"x\")]\n        get;\n    }\n}")
+                         {
+                             DisplayName = "Accessor"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    void M()\n    {\n        [Obsolete /* c */ (\"x\")]\n        void L()\n        {\n        }\n\n        L();\n    }\n}")
+                         {
+                             DisplayName = "Local function"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    void M()\n    {\n        Action a = [Obsolete /* c */ (\"x\")] () => { };\n    }\n}")
+                         {
+                             DisplayName = "Lambda"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    private Action _a = [Obsolete /* c */ (\"x\")] () => { };\n}")
+                         {
+                             DisplayName = "Lambda in the value of a field"
+                         };
+            yield return new TestDataRow<string>("enum E\n{\n    [Obsolete /* c */ (\"x\")]\n    X\n}")
+                         {
+                             DisplayName = "Enum member"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    [G<int> /* c */ (1)]\n    void M()\n    {\n    }\n}")
+                         {
+                             DisplayName = "Generic name"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    [global::A /* c */ (1)]\n    void M()\n    {\n    }\n}")
+                         {
+                             DisplayName = "Qualified name"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    [Obsolete, A(1), A /* c */ (2)]\n    void M()\n    {\n    }\n}")
+                         {
+                             DisplayName = "Last of three attributes"
+                         };
+            yield return new TestDataRow<string>("class C\n{\n    [A /* c */ ()]\n    void M()\n    {\n    }\n}")
+                         {
+                             DisplayName = "List without arguments"
+                         };
+        }
+    }
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -55,22 +200,7 @@ public class UnsupportedAttributeArgumentListCommentTests : FormatterTestsBase
     /// <param name="trivia">The comment or directive that is reported</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
-    [DataRow(" // c\n     ", "// c", DisplayName = "Line comment behind the name")]
-    [DataRow(" /* c */\n     ", "/* c */", DisplayName = "Block comment behind the name")]
-    [DataRow("\n     // c\n     ", "// c", DisplayName = "Comment on a line of its own")]
-    [DataRow("\n\n     // c\n\n     ", "// c", DisplayName = "Comment between blank lines")]
-    [DataRow("\n     /* c */ ", "/* c */", DisplayName = "Block comment in front of the parenthesis")]
-    [DataRow(" /* c */ ", "/* c */", DisplayName = "Block comment on one line")]
-    [DataRow("/* c */", "/* c */", DisplayName = "Block comment that touches both tokens")]
-    [DataRow(" /* c */ /* d */ ", "/* c */", DisplayName = "Two block comments")]
-    [DataRow(" /* c\n d */ ", "/* c\n d */", DisplayName = "Comment that spans lines")]
-    [DataRow(" /** c */ ", "/** c */", DisplayName = "Delimited documentation comment on one line")]
-    [DataRow("\n     /** c */\n     ", "/** c */", DisplayName = "Delimited documentation comment on a line of its own")]
-    [DataRow(" /// c\n     ", "/// c", DisplayName = "Single-line documentation comment behind the name")]
-    [DataRow("\n     /// c\n     ", "/// c", DisplayName = "Single-line documentation comment on a line of its own")]
-    [DataRow("\n#pragma warning disable CS0618\n     ", "#pragma warning disable CS0618", DisplayName = "Pragma directive")]
-    [DataRow("\n#region R\n#endregion\n     ", "#region R", DisplayName = "Region directives inside a member")]
-    [DataRow("\n#if false\n     (\"y\")\n#endif\n     ", "#if false", DisplayName = "Disabled text")]
+    [DynamicData(nameof(GapsWithTrivia))]
     public void EveryKindOfTriviaInTheGapIsUnsupported(string gap, string trivia)
     {
         foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose })
@@ -105,20 +235,7 @@ public class UnsupportedAttributeArgumentListCommentTests : FormatterTestsBase
     /// <param name="code">The code that holds the attribute</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
-    [DataRow("[assembly: System.CLSCompliant /* c */ (true)]", DisplayName = "Assembly")]
-    [DataRow("[Obsolete /* c */ (\"x\")]\nclass C\n{\n}", DisplayName = "Type")]
-    [DataRow("class C<[A /* c */ (1)] T>\n{\n}", DisplayName = "Type parameter")]
-    [DataRow("class C\n{\n    void M([A /* c */ (1)] int a)\n    {\n    }\n}", DisplayName = "Parameter")]
-    [DataRow("class C\n{\n    [return: A /* c */ (1)]\n    int M()\n    {\n        return 1;\n    }\n}", DisplayName = "Return value")]
-    [DataRow("class C\n{\n    public int P\n    {\n        [Obsolete /* c */ (\"x\")]\n        get;\n    }\n}", DisplayName = "Accessor")]
-    [DataRow("class C\n{\n    void M()\n    {\n        [Obsolete /* c */ (\"x\")]\n        void L()\n        {\n        }\n\n        L();\n    }\n}", DisplayName = "Local function")]
-    [DataRow("class C\n{\n    void M()\n    {\n        Action a = [Obsolete /* c */ (\"x\")] () => { };\n    }\n}", DisplayName = "Lambda")]
-    [DataRow("class C\n{\n    private Action _a = [Obsolete /* c */ (\"x\")] () => { };\n}", DisplayName = "Lambda in the value of a field")]
-    [DataRow("enum E\n{\n    [Obsolete /* c */ (\"x\")]\n    X\n}", DisplayName = "Enum member")]
-    [DataRow("class C\n{\n    [G<int> /* c */ (1)]\n    void M()\n    {\n    }\n}", DisplayName = "Generic name")]
-    [DataRow("class C\n{\n    [global::A /* c */ (1)]\n    void M()\n    {\n    }\n}", DisplayName = "Qualified name")]
-    [DataRow("class C\n{\n    [Obsolete, A(1), A /* c */ (2)]\n    void M()\n    {\n    }\n}", DisplayName = "Last of three attributes")]
-    [DataRow("class C\n{\n    [A /* c */ ()]\n    void M()\n    {\n    }\n}", DisplayName = "List without arguments")]
+    [DynamicData(nameof(AttributesOfEveryOwner))]
     public void CommentIsUnsupportedWhateverOwnsTheAttribute(string code)
     {
         AssertUnsupportedFor(AttachedPartCommentReason, $"using System;\n\n{code}", "/* c */");
