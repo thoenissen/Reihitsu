@@ -259,6 +259,33 @@ The snippets stand in a method body. A mark shows the reported span.
        }
    ```
 
+   A later line can fit both: under `do Push(c+1,`, the column of `c+1` is also two levels right of the `do`. Such a body is laid out, so `c+1` becomes `c + 1`. The same body of a `while`, and a shorter call behind a `do`, keep their code:
+
+   ```csharp
+   // input; before: no diagnostic about the line the inner statement starts on
+   do Push(c+1,
+           c); while (a);
+   do N(c+1,
+        c); while (a);
+   while (a) Push(c+1,
+                  c);
+   ```
+
+   ```csharp
+   // after
+   do
+       Push(c + 1,
+            c);
+   while (a);
+   do
+       N(c+1,
+         c);
+   while (a);
+   while (a)
+       Push(c+1,
+            c);
+   ```
+
 4. RH5403 — an empty block on one line, whichever line it stands on, is reported and laid out. A block that holds only a comment is reported without a fix, as a block with a comment and a statement is today. The blocks of `try` and `finally` stay unreported:
 
    ```csharp
@@ -477,6 +504,8 @@ The maintainer decided that every reported statement gets the RH5120 fix; where 
 
 The maintainer decided that this holds for the body of a `do` as for that of a `while`: with braces in the column of the `do`, and with a wrapped argument or braces one level deeper, it is laid out like formatted code, and with its later lines already aligned with its own first token, it moves as one piece. The reason is that the same body gets the same layout under every statement the rule covers. So the columns of the later lines against the body decide, not the place they would land in (RH5120-009). By the same reason, a body under a short header, such as `for(;;)`, with lines left of its first token is laid out, which the general condition of the layout-only mode (FMT-PIPE-035) alone would keep, because the lines still land right of the owner's line or in its column.
 
+The maintainer decided further that a body is also laid out when its later lines are aligned inside it in a column that is one or two levels right of its owner as well, as in `do Push(c+1,` with `c` under `c+1`. The lines stand in the same place either way, and keeping the code would need a special case only for the spacing.
+
 ### A body that is only `;` is not reported by RH5120
 
 The maintainer decided this: RH3102 reports the `;`, which is to be replaced.
@@ -515,6 +544,7 @@ The maintainer decided the titles, the messages, and the code-fix titles of RH51
 - **The RH5120 fix writes what formatting the document writes, braces included** — rejected: it changes more than the diagnostic names.
 - **No RH5120 fix for a body that cannot keep its lines** — rejected: the order RH5403, RH5204, RH5120 would leave the issue's input with a diagnostic without a fix.
 - **The body of a `do` moves as one piece whenever its lines do not land left of the `do`** — rejected: `do ` is narrower than one level, so braces under the `do` would stand one column right of it, where nothing stands.
+- **A body whose later lines fit both readings keeps its code** — rejected: it needs a special case only for the spacing.
 - **Braces around such a body, as formatting the document writes them** — rejected: the fix adds no braces.
 - **Braces only inside such a body** — rejected: the fix is about the line, and the result would depend on whether an outer or a nested statement is fixed first.
 - **The RH5121 fix puts the `else` where the line starts** — rejected: behind a loop header, the `else` would look like a part of the loop.
