@@ -40,5 +40,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 
 ## State
 
-- Last step: implementer (`04-implementer.md`; new tests green, one existing test disputed, decision 7)
-- Next step: test implementer for decision 7, then cleaner
+- Last step: test implementer for decision 7 (`05-test-implementer.md`, class green)
+- Next step: cleaner, then spec checker, merge of `origin/main` when behind, auditor, validator
