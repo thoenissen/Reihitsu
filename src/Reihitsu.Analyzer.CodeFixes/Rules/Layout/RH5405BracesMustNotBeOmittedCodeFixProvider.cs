@@ -21,7 +21,7 @@ public class RH5405BracesMustNotBeOmittedCodeFixProvider : StatementBracesCodeFi
     /// Constructor
     /// </summary>
     public RH5405BracesMustNotBeOmittedCodeFixProvider()
-        : base(RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId, CodeFixResources.RH5405Title)
+        : base(new RH5405BracesMustNotBeOmittedAnalyzer(), RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId, CodeFixResources.RH5405Title)
     {
     }
 

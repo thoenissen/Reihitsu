@@ -8,8 +8,10 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Base;
@@ -23,6 +25,11 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProviderBase
 {
     #region Fields
+
+    /// <summary>
+    /// Analyzer that reports the diagnostics the code fix corrects
+    /// </summary>
+    private readonly DiagnosticAnalyzer _analyzer;
 
     /// <summary>
     /// Diagnostic ID
@@ -41,10 +48,12 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <summary>
     /// Constructor
     /// </summary>
+    /// <param name="analyzer">Analyzer that reports the diagnostics the code fix corrects</param>
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="title">Code fix title</param>
-    protected StatementBracesCodeFixProviderBase(string diagnosticId, string title)
+    protected StatementBracesCodeFixProviderBase(DiagnosticAnalyzer analyzer, string diagnosticId, string title)
     {
+        _analyzer = analyzer;
         _diagnosticId = diagnosticId;
         _title = title;
     }
@@ -288,7 +297,8 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// follow it, gets the closing brace on the line below. A body that ends the document without a line break behind it
     /// gets the closing brace on a new last line, with nothing behind it. Otherwise the closing brace takes the next line,
     /// and the code behind the body follows: the <c>else</c> of the same <c>if</c> statement behind the brace on its line,
-    /// and any other code on the line below it
+    /// and any other code on the line below it, a <c>case</c> or <c>default</c> label with the indentation RH5122-004 states
+    /// and everything else in the column of the brace (SHARED-BRACE-002)
     /// </summary>
     /// <param name="text">Source text</param>
     /// <param name="body">The body</param>
@@ -324,9 +334,16 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
         var isElseOfSameStatement = body.Parent is IfStatementSyntax { Else: { } elseClause }
                                     && elseClause.ElseKeyword == nextToken;
 
-        return isElseOfSameStatement
-                   ? new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}} ")
-                   : new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}}{endOfLine}{indentation}");
+        if (isElseOfSameStatement)
+        {
+            return new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}} ");
+        }
+
+        var nextIndentation = nextToken.Parent is SwitchLabelSyntax label
+                                  ? BlankLineCodeFixUtilities.GetMovedLabelIndentation(text, label)
+                                  : indentation;
+
+        return new TextChange(tail, $"{bodyTail}{endOfLine}{indentation}}}{endOfLine}{nextIndentation}");
     }
 
     #endregion // Methods
@@ -339,7 +356,9 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // A label behind a wrapped body is indented from the line of another label or of the brace of its switch statement,
+        // which an earlier fix can move, so the fixes run one after another (SHARED-FIX-002, RH5122-004)
+        return DocumentOrderFixAllProvider.Create(_analyzer);
     }
 
     #endregion // CodeFixProvider

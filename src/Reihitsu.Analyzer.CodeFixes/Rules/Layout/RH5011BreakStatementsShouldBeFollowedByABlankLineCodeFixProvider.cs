@@ -47,9 +47,8 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
     /// <summary>
     /// Applies the code fix. When a line break outside any comment follows the <c>break</c> statement, one empty line is
     /// inserted directly below the line that break ends, with the document's line ending (RH5011-004, RH5011-007, SHARED-FIX-008); when the next
-    /// statement starts on the <c>break</c> line, it is moved onto a line of its own below an empty line, indented as
-    /// SHARED-STMT-007 states (RH5011-005). Code behind the <c>break</c> line that does not start a statement of a block or
-    /// switch section, such as the label of the next switch section, is indented like the <c>break</c> line
+    /// statement or switch label starts on the <c>break</c> line, it is moved onto a line of its own below an empty line,
+    /// indented as <see cref="GetMovedCodeIndentation"/> states (RH5011-005, RH5011-010)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="breakStatement">Break statement to update</param>
@@ -92,25 +91,38 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
             return document;
         }
 
-        var nextStatement = nextToken.Parent?.FirstAncestorOrSelf<StatementSyntax>();
-
-        if (nextStatement == null)
-        {
-            return document;
-        }
-
-        var indentation = nextStatement.GetFirstToken() == nextToken
-                          && nextStatement.Parent is BlockSyntax or SwitchSectionSyntax
-                              ? BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, nextStatement)
-                              : BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, breakLine);
+        var indentation = GetMovedCodeIndentation(sourceText, breakLine, nextToken);
         var gap = TextSpan.FromBounds(breakStatement.SemicolonToken.Span.End, nextToken.SpanStart);
 
         return document.WithText(sourceText.Replace(gap, $"{endOfLine}{endOfLine}{indentation}"));
     }
 
     /// <summary>
+    /// Gets the indentation of the code that the fix moves off the <c>break</c> line: a <c>case</c> or <c>default</c> label is
+    /// indented as RH5122-004 states (RH5011-010), and a statement of a block or switch section as SHARED-STMT-007 states
+    /// (RH5011-005). Any other code, such as a top-level statement, is indented like the <c>break</c> line
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="breakLine">Line of the <c>break</c> statement</param>
+    /// <param name="nextToken">First token of the moved code</param>
+    /// <returns>The whitespace that starts the line of the moved code</returns>
+    private static string GetMovedCodeIndentation(SourceText sourceText, TextLine breakLine, SyntaxToken nextToken)
+    {
+        if (nextToken.Parent is SwitchLabelSyntax label)
+        {
+            return BlankLineCodeFixUtilities.GetMovedLabelIndentation(sourceText, label);
+        }
+
+        return nextToken.Parent?.FirstAncestorOrSelf<StatementSyntax>() is { Parent: BlockSyntax or SwitchSectionSyntax } statement
+               && statement.GetFirstToken() == nextToken
+                   ? BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, statement)
+                   : BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, breakLine);
+    }
+
+    /// <summary>
     /// Determines whether the code fix can be offered. It is offered when a line break outside any comment follows the
-    /// <c>break</c> statement, and when the next statement starts on the <c>break</c> line behind nothing but whitespace.
+    /// <c>break</c> statement, and when the next statement or switch label starts on the <c>break</c> line behind nothing but
+    /// whitespace (RH5011-006).
     /// When every line break in front of the next token lies inside a comment, that token starts behind the comment on its
     /// last line, and the fix is withheld (RH5011-007)
     /// </summary>
@@ -153,8 +165,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        // A moved statement is indented from the line on which its list opens, which an earlier fix can move, so the fixes
-        // run one after another (SHARED-FIX-002, SHARED-STMT-007)
+        // A moved statement is indented from the line on which its list opens, and a moved label from the line of another
+        // label or of the brace of its switch statement, which an earlier fix can move, so the fixes run one after another
+        // (SHARED-FIX-002, SHARED-STMT-007, RH5122-004)
         return DocumentOrderFixAllProvider.Create(new RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer());
     }
 

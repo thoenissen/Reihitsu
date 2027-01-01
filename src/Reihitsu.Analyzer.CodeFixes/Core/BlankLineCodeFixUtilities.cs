@@ -18,8 +18,9 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// Shared helpers for code fixes that insert blank lines or give a member lines of its own. It owns the blank line that the
 /// statement blank-line fixes, the RH3208 fix, and the RH5030 fix put in front of a statement (SHARED-STMT-004,
 /// SHARED-AFTERBRACE-001, SHARED-AFTERBRACE-002); the RH5011 fix still inserts its blank line below <c>break</c> with its
-/// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, and the RH5011 fix move to a
-/// line of its own (SHARED-STMT-007), and the copy of a line's indentation that every fix writes in front of code
+/// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, the RH5123 fix, and the RH5011
+/// fix move to a line of its own (SHARED-STMT-007), the indentation of every <c>case</c> or <c>default</c> label that a fix
+/// moves onto a new line (RH5122-004), and the copy of a line's indentation that every fix writes in front of code
 /// (SHARED-FIX-016)
 /// </summary>
 internal static class BlankLineCodeFixUtilities
@@ -67,6 +68,48 @@ internal static class BlankLineCodeFixUtilities
         var openingLine = sourceText.Lines.GetLineFromPosition(openingToken.SpanStart);
 
         return CopyLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
+    }
+
+    /// <summary>
+    /// Gets the indentation of a <c>case</c> or <c>default</c> label that a code fix moves to the start of a new line
+    /// (RH5122-004): that of the closest label in front of it that belongs to the same <c>switch</c> statement and starts its
+    /// line, whichever section it belongs to, and otherwise that of the line on which the <c>{</c> of the <c>switch</c>
+    /// statement stands, whatever starts that line, followed by one indentation level. Either is copied as
+    /// <see cref="CopyLineIndentation"/> states
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
+    /// <param name="label">Label that is moved. Must belong to a <c>switch</c> statement</param>
+    /// <returns>The whitespace that starts the moved label's line</returns>
+    public static string GetMovedLabelIndentation(SourceText sourceText, SwitchLabelSyntax label)
+    {
+        var switchStatement = (SwitchStatementSyntax)label.Parent.Parent;
+        var labelAbove = switchStatement.Sections.SelectMany(static section => section.Labels)
+                                                 .TakeWhile(currentLabel => currentLabel != label)
+                                                 .Reverse()
+                                                 .FirstOrDefault(currentLabel => StartsLine(sourceText, currentLabel));
+
+        if (labelAbove != null)
+        {
+            return CopyLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(labelAbove.SpanStart));
+        }
+
+        var openingLine = sourceText.Lines.GetLineFromPosition(switchStatement.OpenBraceToken.SpanStart);
+
+        return CopyLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
+    }
+
+    /// <summary>
+    /// Determines whether only whitespace stands in front of a label on its line (RH5122-004). The text is read because finding
+    /// the token in front of each label costs time in proportion to the number of its siblings
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
+    /// <param name="label">Label to inspect</param>
+    /// <returns><see langword="true"/> if the label starts its line; otherwise, <see langword="false"/></returns>
+    private static bool StartsLine(SourceText sourceText, SwitchLabelSyntax label)
+    {
+        var line = sourceText.Lines.GetLineFromPosition(label.SpanStart);
+
+        return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, label.SpanStart));
     }
 
     /// <summary>
