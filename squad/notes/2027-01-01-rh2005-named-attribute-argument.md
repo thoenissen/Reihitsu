@@ -15,10 +15,11 @@ None.
 
 ## Cost
 
-No stops. Two repair rounds, neither caused by a validator failure:
+No stops. Three repair rounds, none caused by a validator failure:
 
 - **Round 1** (audit finding, high): a conditional directive inside the field declaration lets another build declare a further field, which the guard did not look for. It added RH2005-008 and ran spec author, test implementer, implementer, cleaner, spec checker, and auditor again.
 - **Round 2** (audit finding, medium, test only): no test pinned the lower boundary of RH2005-008. A changed boundary left all 401 RH2005 tests green.
+- **Round 3** (CI, `selfhosting`): `AnalyzerReportsNoViolationsOnOwnSourceCode` for RH2010 in `Reihitsu.SelfHosting.Test` reported five new test methods with more than 10 data rows. The cases moved to `[DynamicData]`; all 407 RH2005 tests stayed. No local run covered that row: the default set leaves the project out, and the line-count rows select only RH2008 and RH2111. The test implementer, the cleaner, and the validator ran once more for it, which `Usage` and `Time` below leave out.
 
 Spawned more than once: the spec author twice; the test implementer, cleaner, spec checker, and auditor three times; the implementer twice. The validator was spawned three times: the first two runs were started before the audit verdict and stopped when it held a finding. Their logged builds and test runs took about 15 minutes, and the runs cut off are not in the log.
 
@@ -78,10 +79,11 @@ Builds through `scripts/build.sh`: cleaner 3 (198 seconds), validator 3 (194 sec
 
 ## Decisions taken
 
-Thirteen. The ones the maintainer may want to see: the fix is also withheld for harmless fields that cannot be told apart cheaply (an excluded assignment, another attribute's argument of the same name in a file with a conditional directive, a conditional initializer); the run has no change doc, because SHARED-FIX-003 already demands the withheld fix; the skeptic ran before the spec author; and the default test set ran in two lanes next to the audit, against `squad/roles/validator.md`, which says never to split it.
+Fourteen. The ones the maintainer may want to see: the fix is also withheld for harmless fields that cannot be told apart cheaply (an excluded assignment, another attribute's argument of the same name in a file with a conditional directive, a conditional initializer); the run has no change doc, because SHARED-FIX-003 already demands the withheld fix; the skeptic ran before the spec author; and the default test set ran in two lanes next to the audit, against `squad/roles/validator.md`, which says never to split it.
 
 ## Suggestions
 
+- **Add RH2010 to the line-count rows.** It limits test methods as RH2008 and RH2111 limit size, and a filtered run already pays for the whole analyzer pass, so the row costs nothing more. It would have saved round 3.
 - **Ask which names another build declares.** When a guard looks for a declaration's names, the skeptic should also vary the declaration itself across builds, not only the uses. The first audit found that axis, and it cost a full repair round.
 - **Mutate each boundary of a new guard.** The test implementer should run a new guard's tests against a moved boundary once the guard exists. The second audit's finding would not have reached it.
 - **Let the validator split the default run.** Two lanes over one Release build finished in about 13 minutes, where the runs sum to about 26.
