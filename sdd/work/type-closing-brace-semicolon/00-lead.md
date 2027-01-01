@@ -18,6 +18,10 @@ Batch 1 (`01-spec-author.md`, questions 1 to 5): every question answered as reco
 4. 4A — a comment or directive between brace and semicolon: reported, no code fix offered.
 5. 5A — the fix leaves a following declaration on its line; this departs from the issue's goal that the fix equals whole-document formatting.
 
+Batch 2 (`03-skeptic.md`, output question 1): answered as recommended.
+
+6. B — when the semicolon starts its line and something stands behind it on that line, what follows stays on its own line, in the semicolon's column. A semicolon alone on its line goes with its line.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,4 +37,4 @@ None yet.
 
 ## Next step
 
-Batch 2 (`03-skeptic.md`, output question 1) is asked in the chat. On the answer: spec author (`04-spec-author.md`) for the answer and decision 1, then the rule number from the coordinator, then the test implementer.
+Spec author (`04-spec-author.md`) for answer 6 and decision 1. One rule ID in the Clarity range is requested from the coordinator (`RH3108` proposed); no new `FMT-*` or `SHARED-*` number is needed. Then the test implementer.
