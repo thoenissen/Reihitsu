@@ -48,6 +48,10 @@ With that answer, the maintainer said to do everything further in this run as re
 | 10 | spec checker | `x is 1 /* a⏎b */ or 2`, one combinator, nothing else wrapped: reported today by the new analyzer, covered by no RH5309 requirement | The code is wrong, not reported: the spec refers to SHARED-COMMENT-012, a test pins it, the implementer corrects the analyzer | SHARED-COMMENT-012, last sentence of its second item: a token behind code on the comment's first line is judged as the rule judges a token behind code on its line; that gives one output | An unchanged requirement decides the output | 9bed035 |
 | 11 | test implementer | The analyzer's check of a wrapped chain grows faster than linearly (FC-046); the cost tests show it only sometimes at `BaseSize` 100 | Same requirement, part of this round: `BaseSize` of the RH5309 cost tests becomes 300, and the implementer makes the check linear | A test that fails in 3 of 4 runs is no reliable signal; a defect the change introduces is repaired in the run | Running time only | 9bed035 |
 | 12 | spec checker | Repair round 2 changes only spec and change-doc text: which roles run again? | Spec author, then the spec checker and the auditor at the same time; no cleaner | No C# or build file changes, and neither role changes the tree | Order of work only | - |
+| 13 | auditor | Finding 1 and its architecture finding: the fix of a chain behind a one-line tested expression that the formatter spreads over several lines does not converge | Refuse the whole class by its cause: the `is` would not keep its column when the formatter lays out the `is` expression. RH5309-008 states that cause, which covers decision 3 as one member; the guard is a cheap check on it or reads a computed result, never the auditor's list of members. No new formatter fact. Name the class under the PR's `Review notes` | The refusal of decision 3 covered only the members found then; the shape is rare | Withholding for a rare input class | pending |
+| 14 | auditor | Finding 2: the check is quadratic in the number of wrapped chains in one condition | Repair, with a cost test that varies the number of sibling chains | PR-introduced, FC-046 | Running time only | pending |
+| 15 | auditor | Finding 3: the fix for a first pattern that opens its multi-line `{` or `(` on the line of the `is` is not recorded or pinned | Keep the output for both, record it in RH5309-006 and the change doc, and pin it with tests; list both in the PR with input and output | FMT-INDENT-026, FMT-PIPE-017 and FMT-PIPE-018, and RH5309-006 give exactly this output; the auditor's first recommendation | Unchanged requirements decide the output | pending |
+| 16 | auditor | Hint: the joined-construct fact for a lambda's block inside a tuple that is itself the formatting target | No change, no follow-up | No output depends on it, in any caller | No effect | - |
 
 ## Follow-up candidates
 
@@ -79,4 +83,10 @@ With that answer, the maintainer said to do everything further in this run as re
   Done: `17-spec-author.md`, commit 2202ee6.
   3. Test implementer: two existing tests pin the new withheld example of RH5309-007 and lack its tag, as `17-spec-author.md` names them (`18-test-implementer.md`).
   Done: commit 4c17674; the Release build is green there.
-- Running: the spec checker (`19-spec-checker.md`) and the auditor (`20-auditor.md`; its first audit, full, of the whole diff), at the same time on one tree.
+- Spec checker: consistent (`19-spec-checker.md`, commit 164b46d). Auditor: 1 high, 2 medium (`20-auditor.md`, audited SHA e04d4f0).
+- Repair round 3 of 3, worklist; a block after it is resolved by narrowing:
+  1. Spec author: decisions 13 and 15 in RH5309-008, RH5309-006, and the change doc (`21-spec-author.md`).
+  2. Test implementer: tests for decisions 13 (both sides of the boundary, every member the auditor names), 14, and 15 (`22-test-implementer.md`).
+  3. Implementer: decisions 13 and 14 (`23-implementer.md`).
+  4. Cleaner (`24`), then the spec checker (`25`) and the auditor (`26`, the repair only) at the same time.
+- Before the RH5302 candidate is registered, compare it with `squad/deferred/rh5302-rh5308-operator-behind-multiline-comment-tail.md`, which may already settle it (`20-auditor.md`).
