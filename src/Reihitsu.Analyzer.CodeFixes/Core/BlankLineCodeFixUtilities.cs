@@ -99,20 +99,6 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether only whitespace stands in front of a label on its line (RH5122-004). The text is read because finding
-    /// the token in front of each label costs time in proportion to the number of its siblings
-    /// </summary>
-    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
-    /// <param name="label">Label to inspect</param>
-    /// <returns><see langword="true"/> if the label starts its line; otherwise, <see langword="false"/></returns>
-    private static bool StartsLine(SourceText sourceText, SwitchLabelSyntax label)
-    {
-        var line = sourceText.Lines.GetLineFromPosition(label.SpanStart);
-
-        return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, label.SpanStart));
-    }
-
-    /// <summary>
     /// Inserts a blank line in front of the given token, the first token of a statement. When a line break outside any
     /// comment already separates the token from the token before it, one line break is inserted into the token's leading
     /// trivia: at its start, behind the comments there that stand on the line of the token before it (SHARED-COMMENT-013),
@@ -630,6 +616,20 @@ internal static class BlankLineCodeFixUtilities
         return lineStartToken.SpanStart < line.Start
                    ? lineStartToken.GetNextToken()
                    : lineStartToken;
+    }
+
+    /// <summary>
+    /// Determines whether only whitespace stands in front of a label on its line (RH5122-004). The text is read because finding
+    /// the token in front of each label costs time in proportion to the number of its siblings
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="label"/></param>
+    /// <param name="label">Label to inspect</param>
+    /// <returns><see langword="true"/> if the label starts its line; otherwise, <see langword="false"/></returns>
+    private static bool StartsLine(SourceText sourceText, SwitchLabelSyntax label)
+    {
+        var line = sourceText.Lines.GetLineFromPosition(label.SpanStart);
+
+        return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, label.SpanStart));
     }
 
     #endregion // Methods
