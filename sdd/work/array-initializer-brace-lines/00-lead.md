@@ -32,10 +32,16 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 | 3 | Skeptic | Take in the adjacent fix of `HoldsLineBreak` in `ArrayInitializerBraceLineBreakRewriter`, which misses U+0085, U+2028, U+2029? | Yes, with its own test, through `LineEndingUtilities` | The formatter and RH5310 would disagree for good; a few lines in the rule's counterpart; removes a private copy | The unchanged FMT-BREAK-046 already demands the output ("no line break inside one of its tokens") | implementer's |
 | 4 | Skeptic | Are the report on `} }` and the spacing of a one-line row internal choices, as the spec author listed them? | No, output questions 6 and 7 of the first batch | Both change a diagnostic or a fix result | They are asked | - |
 | 5 | Spec author, amendment | Accept the new option B of question 3 and the narrower options B of questions 5 and 6? | Yes | The old 3B showed an output the layout-only mode does not write; the narrower ones avoid a fix that changes nothing and follow the issue's wording | They are asked | - |
+| 6 | Implementer | Extract `CommentPositionUtilities.StartsLine` from `StartsLineInColumn`, used by RH5207, RH5305, RH5306, RH5309? | Yes | Avoids a second copy of the line-start rule; a few lines | No output of those rules changes; their tests pass | ed68058 |
+
+## Open output questions for the second batch, before the auditor
+
+- Is an array initializer with a missing brace (unfinished code) reported? The implementer reports neither it nor its rows; `02-skeptic.md` expected no exception; the spec decides nothing. Show real outputs, and what RH5303 and RH5305 do for the same shape.
 
 ## Follow-up candidates
 
 - `register` — no rule reports a comma that starts a line in an array initializer, although the formatter moves it (FMT-BREAK-038); damages no code, no corpus hit (`02-skeptic.md`).
+- `register` (cleanup) — `PrecheckPhase.VisitGapTrivia` tests only `\r` and `\n` for a line break, a private copy of `LineEndingUtilities.ContainsLineTerminator` (`06-implementer.md`); a sighting in `line-start-and-line-terminator-copies.md` if that entry fits.
 
 ## Numbers
 
@@ -43,4 +49,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`), tests written (`05`; the analyzer and architecture test projects do not compile until the two RH5310 types exist). Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator.
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`), tests (`05`), implementer (`06`, tests pass). Next: cleaner (`07`), spec checker (`08`), the second batch of output questions, then `origin/main` check, Release build, full audit (`09`), validator.
