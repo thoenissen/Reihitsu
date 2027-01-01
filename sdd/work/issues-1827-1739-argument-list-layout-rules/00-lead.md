@@ -34,14 +34,20 @@ Checked with `scripts/format.sh` for the follow-up: the formatter refuses `new B
 |---|---|---|---|---|---|---|
 | 1 | Spec author | One rule or two | Two rules | Each issue names its own construct, and each can be turned off alone | Structure of the question only; whether each rule exists is asked (1, 4) | – |
 | 2 | Spec author | One change doc or two | One | The rules share the cause and most answers | Internal | – |
+| 3 | Skeptic | Question 9: is a `(` or a comma behind a comment that spans lines reported | As its option A: only when the comment itself starts on a later line than the code in front of it; no fix | The unchanged SHARED-COMMENT-012 gives exactly this output, and RH5305-002 applies it to a comma; the draft contradicted it. Told to the maintainer in batch 2 | An unchanged requirement demands it | – |
+| 4 | Skeptic | Amendments to RH5125-004, RH5125-005, RH5124-004, FMT-BREAK-107, FMT-BREAK-015 | Take all five as `03-skeptic.md` states them | Each was shown by a run or by the text | FMT-BREAK-099, FMT-BREAK-100 and answer 6A decide the outputs | – |
+| 5 | Skeptic | RH5107-003 says "never a single line" | Adjacent fix in this run | One sentence, same mistake as RH5125-004, in the counterpart rule | Spec text only | – |
+| 6 | Skeptic | Who moves the later lines of an argument | The formatter's layout-only mode stays the one owner; the handover's sentence is no requirement on the fix | No second owner | Same output | – |
+| 7 | Skeptic | `FindChainNodeWithLinks` and `GapsContainCommentOrDirective` would be needed by the new fixes | Reuse or move them to a shared place; no copies | One owner per decision | Internal | – |
 
 ## Follow-up candidates
 
-None yet.
+- `register`: RH5115 and RH5116 report a token behind a comment that spans lines (`x /* o⏎ne */ [0]`), against SHARED-COMMENT-012 (`03-skeptic.md`). Damages no user code; no corpus hit in `src/`, Scruffy not checked.
 
-## Open output questions (next batch)
+## Open output questions (batch 2, asked in the chat, waiting)
 
-- 8 of `02-spec-author.md`: RH5124 fix for an object creation in front of a wrapped chain.
+- 8 of `02-spec-author.md`, with the initializer input of `03-skeptic.md`: RH5124 fix for an object creation in front of a wrapped chain.
+- 10 of `03-skeptic.md` (escalation 10): declare a comment or a directive in front of an attribute's `(` unsupported. The special cases it removes are in the specs, which `sdd/policy.md` names as a place where a special case costs, so it is asked.
 
 ## Numbers
 
@@ -49,4 +55,4 @@ Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107. To request from the co
 
 ## State
 
-Done: 01, 02 spec author (65b508d; change doc Draft). Next: skeptic (`03-skeptic.md`), then the next batch to the maintainer, the numbers, and the test implementer.
+Done: 01, 02 spec author, 03 skeptic. Next: answers to batch 2; then one spec-author pass (`04-spec-author.md`) for decisions 3 to 5 and the answers; then the numbers; then the test implementer.
