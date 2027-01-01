@@ -26,6 +26,7 @@ None.
 | 7 | Spec author, second amendment | What about an active `required` that is a name here and a modifier in another build (amends decision 6 (b))? | (b) becomes: an active token written `required`, modifier or name, anywhere in a file that holds a conditional directive anywhere. `@required` is a different token text and does not count. (a) stays | One condition for the modifier and every name position (`03-spec-author.md`, uncovered shape 1), simpler than the directive-inside-the-member test. A file without a conditional directive has one build, so an active `required` there withholds nothing | As decision 6: the refused harmless fields are a rare input class; the PR names it | pending |
 | 8 | Spec author, second amendment | What about the uncovered shapes 2 and 3 of `03-spec-author.md` (an excluded `/*` or `@"` hides the word's surroundings)? | Left as they are, no follow-up | SHARED-FIX-012 records a string or comment that only an excluded branch opens as a decided gap, for every fix | The output does not change | – |
 | 9 | Implementer | Is `VerifyFixAllSkipsTheRequiredField` wrong? | Yes, in how it verifies: the raw-text loop of its helper applies the fix of the first diagnostic and cannot pass a withheld one in the middle. Its input and its expected output stay. An active interpolated string text `required` next to a conditional directive gets a test too | `05-implementer.md`, *Open*; `scripts/apply-fix.sh` gives the expected text | The expected output is RH2005-006's example and does not change | pending |
+| 10 | Validator | How does the default set run? | Every project of the default set after one Release build, in two lanes at the same time through `scripts/test.sh --no-build --project <name>`, instead of one serial run | The session was told to split long test runs into independent parts; the cost tests, which need an idle machine, are not in the default set. Departs from `squad/roles/validator.md`, *Run* ("never split it") | The same tests run | – |
 
 ## Follow-up candidates
 
@@ -35,6 +36,6 @@ None.
 ## State
 
 - Audited SHA: `8b86eadbdfcdde8c89d80769b6e5ed51b4cff9c2` (full audit, pass, text cleanup)
-- Open worklist: finding 1 of `09-auditor.md` (spec wording, spec author); the PR states why there is no change doc and names the refused rare class
-- Last step finished: auditor, `c6421a0`
-- Next step: spec author (finding 1) and issue manager (candidate 1), text-only proof against the audited SHA, validator, publish
+- Open worklist: the PR states why there is no change doc and names the refused rare class
+- Last step finished: spec author, `b62fd7366` (finding 1), `TEXT-ONLY PROOF: PASS` against the audited SHA
+- Next step: validator and issue manager (both running), then publish
