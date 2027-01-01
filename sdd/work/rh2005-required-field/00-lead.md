@@ -22,6 +22,7 @@ None.
 | 3 | Skeptic | Is the spec clarified? | Yes, in `sdd/specs/analyzer/RH2005.md`; the spec author joins the run | The class left to manual correction is recorded in the rule's spec (`sdd/policy.md`, *Code-fix coverage*), and RH2005-005 reads as if it decided the directive line in front of the first modifier alone | No demanded output changes | pending |
 | 4 | Skeptic | Is the named attribute argument (CS0617) taken in as an adjacent fix? | No, a follow-up issue | Another mechanism with semantic cases of its own, among them derived attributes and excluded code; not a few lines | Nothing changes in this run | – |
 | 5 | Spec author | Which excluded `required` counts (replaces decision 2)? | Every one in code that a directive excludes between the first and the last token of the declaration of the containing type that holds the field (that part alone for a `partial` type, the innermost type for a nested one), outside comments and literals. No condition on which `#if` block reaches the field | Decision 2 missed four shapes, and the block rule of `02-spec-author.md` still leaves one whose fix does not compile, a safety-rail defect. This check is on the cause, needs no model of `#if` blocks, and covers all of them | The demanded outputs follow from SHARED-FIX-003. The harmless fields refused with them, a reportable public field in a type that also holds a conditionally `required` member, are a rare input class; the PR names it | pending |
+| 6 | Spec author, amendment | Which `required` outside the analyzed declaration counts (replaces decision 5)? | In the file that holds the field: (a) the whole word `required` anywhere in code a conditional directive excludes, comments and literals included; (b) an active `required` modifier of another member that has a conditional directive between its first and its last token. Nothing else, and no boundary at a type | Decision 5 left two shapes whose fix does not compile, and a comment opened in one excluded piece and closed in the next. For another build to make the field `required`, the word is either excluded here (a), or active here on a member that build cuts short, which takes a directive inside that member (b). Both are cheap checks and need no model of blocks, types, or comments | The demanded outputs follow from SHARED-FIX-003. The harmless fields refused with them, a reportable public field in a file that holds such a `required`, are a rare input class; the PR names it | pending |
 
 ## Follow-up candidates
 
@@ -32,5 +33,5 @@ None.
 
 - Audited SHA: none
 - Open worklist: none
-- Last step finished: spec author, first draft `6f409c9`
-- Next step: spec author carries out decision 5, then test implementer
+- Last step finished: spec author, first draft `6f409c9`, amended `eee9b9e`
+- Next step: fresh spec author carries out decision 6, then test implementer
