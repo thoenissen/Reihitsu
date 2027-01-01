@@ -590,8 +590,9 @@ A code fix that uses this requirement MUST NOT be offered for a reported body in
 - **A directive or disabled text between the header and the body.** A preprocessor directive or disabled text stands between the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else` — and the body's first token. A directive behind the body, in front of the next statement, is not this case; it and a directive inside the body are decided by the next case and by SHARED-BRACE-004.
 - **A directive inside the body whose partner stands outside it.** The new braces — the opening brace in front of the body's first token and the closing brace behind its last token — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the body — between two of its tokens, in the leading trivia of a token of the body other than its first — and its partner stands outside it, in front of the body's first token or behind its last token. In this case, a pair that lies wholly inside the body, a pair that lies wholly outside it, and a directive inside the body that has no partner, such as a `#pragma warning disable` that no later directive ends, do not withhold the fix; a conditional directive inside the body withholds it wherever its partner stands (SHARED-BRACE-004). Whether a directive outside the body is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` behind the body ends the effect of a `#pragma warning disable CS0618` inside it and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix.
 - **Another line ending in the code the fix moves.** The code from the end of the token that ends the header through the line break that ends the body's last line, that line break included, holds a line break other than the line ending SHARED-FIX-008 detects for the document, also one inside a literal or inside the text of a comment (SHARED-FIX-008, second paragraph). In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so the fix is withheld for every body that a line break ends. A line break in another line ending outside that code, such as behind the other body, does not withhold the fix, and a document whose line breaks are all LF, or all CRLF, keeps it.
+- **A label behind the body whose column another fix can change.** A `case` or `default` label follows the body, and the comments behind it, on the body's last line, so the fix would move the label to a line of its own (SHARED-BRACE-002); no label in front of it in the same `switch` statement starts its line, so RH5122-004 takes its indentation from the line on which the `{` of that statement stands; and the first character on that line that is not whitespace starts neither the `switch` keyword nor the `{` of that statement. Something else starts the line then, for example an earlier statement, a label of an outer `switch` statement, the `{` of a block, a comment, or a later line of the header, such as the end of a lambda in the governing expression. A label behind the body keeps the fix when a label in front of it in the same `switch` statement starts its line, or when the line of the `{` starts with the `switch` keyword or with the `{` itself.
 
-Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
+Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. The fix for another body can put a line break into the line of a `{`, in front of it, so the column of a label that is taken from that line would depend on which fix runs first. It cannot do so where the line starts with the `switch` keyword or the `{`: an `if` or `else` inside the header does not start its line there, so its body gets no fix. The check reads the start of that one line only, so it also withholds the fix where the line starts with a part of the header that no fix moves. The class is rare, because RH5122 reports the label, and once a label in front of it starts its line, as the RH5122 fix leaves it, this fix is offered. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
 
 Example — RH5406, a body on the line of its `if` that spans several lines:
 
@@ -740,6 +741,184 @@ class C
 ```
 
 A `#region` inside the body whose `#endregion` stands behind it withholds the fix, as a split `#pragma warning` pair does; RH7303 reports such a region as well.
+
+Example — RH5405, a label behind the body whose `switch` statement stands behind a label of an outer one:
+
+```csharp
+class C
+{
+    int M(int x, int y, bool b)
+    {
+        switch (x)
+        {
+            case 1:
+                if (b) {|RH5405:return 1;|}
+                else {|RH5405:return 2;|} case 2: switch (y) { case 5:
+                if (b) {|RH5405:return 5;|}
+                else {|RH5405:return 6;|} case 6:
+                return 7; }
+                return 0;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x, int y, bool b)
+    {
+        switch (x)
+        {
+            case 1:
+                if (b)
+                {
+                    return 1;
+                }
+                else
+                {
+                    return 2;
+                }
+            case 2: switch (y) { case 5:
+                if (b)
+                {
+                    return 5;
+                }
+                else return 6; case 6:
+                return 7; }
+                return 0;
+        }
+
+        return 0;
+    }
+}
+```
+
+The four bodies are reported, and no code fix is offered for `return 6;`: no label in front of `case 6:` starts its line, and the line of the inner `{` starts with `else`. The fix for `return 2;` moves `case 2:` to the start of that line. The column of `case 6:` would be 20 in front of that fix and 16 behind it. The fix for `return 5;`, behind which no label stands, is offered. The RH5406 and RH5407 fixes are withheld for such a body likewise.
+
+Example — RH5405, a line of the `{` that starts inside the governing expression:
+
+```csharp
+using System;
+
+class C
+{
+    static int F(Func<int> f) => f();
+
+    int M(bool b)
+    {
+        switch (F(() => {
+            if (b)
+                    {|RH5405:return 1;|} return 2; })) { case 1:
+                if (b) {|RH5405:return 3;|}
+                else {|RH5405:return 4;|} case 2:
+                return 5;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static int F(Func<int> f) => f();
+
+    int M(bool b)
+    {
+        switch (F(() => {
+            if (b)
+            {
+                    return 1;
+            }
+            return 2; })) { case 1:
+                if (b)
+                {
+                    return 3;
+                }
+                else return 4; case 2:
+                return 5;
+        }
+
+        return 0;
+    }
+}
+```
+
+No code fix is offered for `return 4;`: the line of the `{` starts with `return 1;`, which the fix for that body moves away from the `{`.
+
+Example — RH5405, the other side: a label above that starts its line, although the line of the `{` starts with other code, and a line that starts with the `{`:
+
+```csharp
+class C
+{
+    int M(int x, bool b)
+    {
+        b = !b; switch (x) { case 1:
+                return 1;
+            case 2:
+                if (b) {|RH5405:return 2;|}
+                else {|RH5405:return 3;|} case 3:
+                return 4;
+        }
+
+        switch (x)
+        { case 1:
+                if (b) {|RH5405:return 2;|}
+                else {|RH5405:return 3;|} case 3:
+                return 4;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x, bool b)
+    {
+        b = !b; switch (x) { case 1:
+                return 1;
+            case 2:
+                if (b)
+                {
+                    return 2;
+                }
+                else
+                {
+                    return 3;
+                }
+            case 3:
+                return 4;
+        }
+
+        switch (x)
+        { case 1:
+                if (b)
+                {
+                    return 2;
+                }
+                else
+                {
+                    return 3;
+                }
+            case 3:
+                return 4;
+        }
+
+        return 0;
+    }
+}
+```
+
+The line that starts with the `switch` keyword is in the example of SHARED-BRACE-002.
 
 Example — line endings: in a document whose line breaks are CRLF, except the line break behind `if (a)`, which is LF, the RH5405 fix for
 
