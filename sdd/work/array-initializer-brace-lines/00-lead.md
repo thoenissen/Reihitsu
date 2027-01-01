@@ -43,4 +43,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`). Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`), tests written (`05`; the analyzer and architecture test projects do not compile until the two RH5310 types exist). Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker (`08`), auditor (`09`), validator.
