@@ -472,6 +472,27 @@ class C
 
 The combinator is reported, and no code fix is offered. The same holds for a directive or disabled text there, and for such a gap behind any other combinator of the chain.
 
+When the comment spans several lines and the pattern stands behind its end, the combinator is not reported; when the pattern stands on a line of its own below the comment, it is:
+
+```csharp
+class C
+{
+    void M(int x, int y)
+    {
+        var a = x is 1 or /* one
+                             two */ 2;
+        var b = x is 1
+                  or /* one
+                        two */ 2;
+        var c = x is 1 {|RH5309:or|} /* one
+                             two */
+                  2;
+    }
+}
+```
+
+`a` and `b` are not reported. `c` is reported, and no code fix is offered.
+
 ### RH5309 — a chain in a `for` header or a tuple
 
 ```csharp
@@ -593,6 +614,8 @@ The maintainer decided this for a chain that is wrapped at another combinator, b
 
 The maintainer decided that a combinator that ends its line with a comment behind it is reported and that no code fix is offered. A directive and disabled text follow this answer: the formatter refuses all three there (FMT-UNSUP-017), so the fix is withheld for each (SHARED-FIX-010).
 
+The maintainer decided that a combinator is not reported when a comment that spans several lines starts behind it and its pattern stands behind the end of that comment, whether the combinator starts its line in its column or stands behind code. Such a comment belongs to the line it starts on (SHARED-COMMENT-012), so the pattern is on the combinator's line, and the chain is not wrapped there. A pattern on a line of its own below the comment is not, so the combinator is reported.
+
 ### In a `for` header and in a tuple, a misplaced combinator is reported, and the fix writes the chain on one line
 
 The maintainer decided that a chain with a misplaced combinator is reported there and that the fix writes it on one line, as the formatter does (FMT-BREAK-099, FMT-BREAK-100). A combinator that starts its line in the right column, followed by its pattern, is not reported there: it stands where the rule asks for it, and RH5302 is silent on an operator there too.
@@ -615,6 +638,7 @@ The maintainer accepted the title, the message, the code-fix title, and the rule
 
 ## Alternatives considered
 
+- **Report a combinator also when its pattern stands behind the end of a comment that spans several lines** — rejected by the maintainer: RH5309 would need an exception to SHARED-COMMENT-012, which RH5305 and RH5306 follow for a comma behind such a comment.
 - **No rule; only the formatter lays the chain out** — rejected by the maintainer: a combinator at the end of a line is as easy to miss as `&&` there, which RH5302 reports.
 - **Extend RH5302 to the pattern combinators** — rejected: they are a non-goal of RH5302 and a construct of their own, with another column and another rule about where a chain is wrapped.
 - **Report only a combinator that ends its line** — rejected by the maintainer: the other three layouts hide the combinator or break its column just the same.
