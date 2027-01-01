@@ -524,7 +524,8 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
 
     /// <summary>
     /// Verifies that whitespace that ends the line of the token in front of a parenthesis is not reported when the parenthesis
-    /// starts its line, also behind a directive and a comment on the lines between them
+    /// starts its line, also behind a directive and a comment on the lines between them, and behind a
+    /// form feed in front of its indentation
     /// </summary>
     /// <param name="gap">The gap between the name and the parenthesis</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -535,6 +536,8 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [DataRow("  \n#pragma warning disable CS0168\n            ", DisplayName = "Directive")]
     [DataRow("  \n#if FEATURE\n#endif\n            ", DisplayName = "Conditional directives")]
     [DataRow("  \n            // c\n            ", DisplayName = "Comment on a line of its own")]
+    [DataRow("\n\f            ", DisplayName = "Form feed in front of the indentation, LF")]
+    [DataRow("\r\n\f            ", DisplayName = "Form feed in front of the indentation, CRLF")]
     [Requirement("RH6006-004")]
     public async Task ParenthesisThatStartsItsLineIsNotReported(string gap)
     {

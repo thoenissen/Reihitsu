@@ -11,7 +11,7 @@ namespace Reihitsu.Formatter.Test.Regression.Spacing;
 /// interpolation, a brace in front of a semicolon, and a brace with a line break behind it are not this rule's
 /// </summary>
 [TestClass]
-public class InitializerBraceSpacingTests : FormatterTestsBase
+public class OpeningBraceSpacingTests : FormatterTestsBase
 {
     #region Tests
 
