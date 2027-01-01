@@ -17,8 +17,9 @@ CI job `selfhosting`, test `AnalyzerReportsNoViolationsOnOwnSourceCode ("RH2010T
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 15 | CI | Two test methods exceed RH2010's row limit | Test implementer repairs them without losing a case; then cleaner and validator, with the whole self-hosting project | Caused by the PR | Tests only | pending |
+| 15 | CI | Two test methods exceed RH2010's row limit | Test implementer repairs them without losing a case; then cleaner and validator, with the whole self-hosting project | Caused by the PR | Tests only | 59d2ada |
+| 16 | CI | `main` moved to 448730e (thoenissen/Reihitsu#2575, RH2112) | Merged without a conflict; no second audit | Both sides add independent entries in lists and resource files | No output of this run changes | a3d745f |
 
 ## Next step
 
-Test implementer (`01-test-implementer.md`), cleaner (`02-cleaner.md`), validator (`03-validator.md`); then delete this folder, extend the note, correct the PR text about local checks, push without `[skip ci]`.
+Cleaner (`02-cleaner.md`) and validator (`03-validator.md`) on the merged tree; then delete this folder, extend the note, correct the PR text about local checks, push without `[skip ci]`.
