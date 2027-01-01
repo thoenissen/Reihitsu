@@ -23,4 +23,4 @@ None yet.
 
 ## Next step
 
-Spec author.
+Output questions batch 1 (`01-spec-author.md`, questions 1 to 5, escalation 5) is asked in the chat. On the answers: spec author for the full draft, then the skeptic.
