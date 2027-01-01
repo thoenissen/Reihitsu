@@ -11,8 +11,8 @@
 ## State
 
 - Draft PR: #2575.
-- Last step: both batches answered (see *Maintainer answers*).
-- Next: spec author writes the full draft (`02-spec-author.md`), then the skeptic. Rule number from `@parent` before the test implementer.
+- Last step: spec author's full draft (`02-spec-author.md`, provisional number RH2112).
+- Next: skeptic (`03-skeptic.md`). Then the batch before the tests: the spec author's open question on a nested `static` class with a `protected` form of accessibility, and what the skeptic adds.
 - Audited SHA: none.
 
 ## Maintainer answers
