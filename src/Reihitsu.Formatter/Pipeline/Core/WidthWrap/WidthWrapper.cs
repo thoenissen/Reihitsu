@@ -106,7 +106,7 @@ internal static class WidthWrapper
                 if (child.AsNode() is { } childNode)
                 {
                     if (childNode is not StatementSyntax
-                        && JoinedConstructUtilities.IsBetweenBraces(childNode) == false)
+                        && JoinedConstructScopeUtilities.IsBetweenBraces(childNode) == false)
                     {
                         pending.Push(childNode);
                     }
@@ -132,7 +132,7 @@ internal static class WidthWrapper
     {
         if (token.Span.IsEmpty
             || token.SpanStart == forStatement.SpanStart
-            || (token.IsKind(SyntaxKind.CloseBraceToken) && JoinedConstructUtilities.HoldsCodeBetweenBraces(token.Parent)))
+            || (token.IsKind(SyntaxKind.CloseBraceToken) && JoinedConstructScopeUtilities.HoldsCodeBetweenBraces(token.Parent)))
         {
             return false;
         }
@@ -304,7 +304,7 @@ internal static class WidthWrapper
     /// <param name="overlongLines">The lines over the maximum, in text order</param>
     private static void AddBraces(SyntaxNode node, int[] braceDepthChanges, List<OverlongLine> overlongLines)
     {
-        if (JoinedConstructUtilities.HoldsCodeBetweenBraces(node) == false)
+        if (JoinedConstructScopeUtilities.HoldsCodeBetweenBraces(node) == false)
         {
             return;
         }
