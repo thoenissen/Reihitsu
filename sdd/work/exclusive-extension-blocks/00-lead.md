@@ -10,7 +10,9 @@
 
 ## State
 
-- Last step: claim. Next: spec author.
+- Draft PR: #2575.
+- Last step: spec author handed over `shape question` (`01-spec-author.md`). First batch, its questions 1 to 5, asked in the chat; the run waits for the maintainer. Question 1 also confirms the new rule (escalation 5).
+- Next: route the answers to the spec author for the full draft (fresh agent when its cache is cold and it is large), then the skeptic. Rule number from `@parent` after the second batch, before the test implementer.
 - Audited SHA: none.
 
 ## Maintainer answers
