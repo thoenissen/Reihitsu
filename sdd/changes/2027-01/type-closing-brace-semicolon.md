@@ -4,16 +4,16 @@
 |---|---|
 | Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH3108-001 to RH3108-007 (new rule); FMT-STRUCT-031; SHARED-DIAG-008; wording only: RH5110-003, RH5404-004, the non-goals of RH3102 |
+| Affected requirements | RH3108-001 to RH3108-007 (new rule); FMT-STRUCT-031; RH5110-003; RH5404-004; SHARED-DIAG-008; wording only: the non-goals of RH3102 |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](../2026-12/type-semicolon-removal.md), [A semicolon behind a closing brace that another build reads differently stays](../2026-12/type-semicolon-other-builds.md) |
 
 ## What
 
 A new rule, RH3108 "Declarations must not have a semicolon behind their closing brace", in the category Clarity, with severity warning and on by default, reports the semicolon behind the closing brace of a class, struct, interface, record, record struct, union, enum, extension block, or namespace. Its code fix, with Fix All, removes the semicolon.
 
-The formatter, whose boundary the rule uses, keeps one more semicolon that another build can need: the one behind an extension block with a conditional directive directly in front of it.
+The formatter, whose boundary the rule uses, keeps one more semicolon that another build can need: the one behind an extension block with a conditional directive directly in front of it. The two code fixes that lay out an extension block, those of RH5404 and RH5110, keep it too.
 
-Not changed: every other output of the formatter, the options and messages of the command-line tool, the Playground page, and every existing rule and code fix, apart from the one result of the RH5404 fix shown below.
+Not changed: every other output of the formatter, the options and messages of the command-line tool, the Playground page, what every existing rule reports, and every other result of the existing code fixes.
 
 ## Why
 
@@ -264,7 +264,197 @@ class C
 }
 ```
 
-which does not compile in the build that defines `X` (CS1002). After the change, formatting leaves the input unchanged, and RH3108 does not report the semicolon. The RH5404 fix on such a block written on one line, `extension(C) { public static int P => 1; };`, keeps the semicolon behind the closing brace too; before, it removed it.
+which does not compile in the build that defines `X` (CS1002). After the change, formatting leaves the input unchanged, and RH3108 does not report the semicolon.
+
+### The fix of RH5404 keeps the same semicolon
+
+The extension block is written on one line, in a build that does not define `X`:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    {|RH5404:extension|}(C) { };
+}
+
+class C
+{
+    int _x;
+}
+```
+
+Before, the fix removed the semicolon behind the extension block:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    extension(C)
+    {
+    }
+}
+
+class C
+{
+    int _x;
+}
+```
+
+which does not compile in the build that defines `X` (CS1002). After the change, the fix keeps it:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    extension(C)
+    {
+    };
+}
+
+class C
+{
+    int _x;
+}
+```
+
+The same holds where the fix formats the class around the extension block and lays out the block with it, because one of the later lines of the block would otherwise start left of the class:
+
+```csharp
+static class {|RH5404:S|} {
+#if X
+    static int _a;
+#endif
+          extension(C value)
+    {
+        public int P => 1;
+    }; }
+
+class C
+{
+    int _x;
+}
+```
+
+Before:
+
+```csharp
+static class S
+{
+#if X
+    static int _a;
+#endif
+    extension(C value)
+    {
+        public int P => 1;
+    }
+}
+
+class C
+{
+    int _x;
+}
+```
+
+After:
+
+```csharp
+static class S
+{
+#if X
+    static int _a;
+#endif
+    extension(C value)
+    {
+        public int P => 1;
+    };
+}
+
+class C
+{
+    int _x;
+}
+```
+
+### The fix of RH5110 keeps the same semicolon
+
+The fix lays out the body of the extension block, because the line of its closing brace starts left of the block. In a build that does not define `X`:
+
+```csharp
+static class S
+{
+#if X
+    static int _a;
+#endif
+    extension<T>(T value) {|RH5110:where|} T : class
+    {
+        public int P => 1;
+};
+}
+```
+
+Before, the fix removed the semicolon behind the extension block:
+
+```csharp
+static class S
+{
+#if X
+    static int _a;
+#endif
+    extension<T>(T value)
+        where T : class
+    {
+        public int P => 1;
+    }
+}
+```
+
+After the change, the fix keeps it, although no build needs this one:
+
+```csharp
+static class S
+{
+#if X
+    static int _a;
+#endif
+    extension<T>(T value)
+        where T : class
+    {
+        public int P => 1;
+    };
+}
+```
+
+Where the fix of RH5110 does not lay out the body, it keeps the semicolon before and after the change.
 
 ## Decisions
 
