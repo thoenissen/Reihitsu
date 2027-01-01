@@ -1,16 +1,13 @@
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
-using Reihitsu.Analyzer.Test.Verifiers;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -2267,24 +2264,6 @@ public class RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzerTests
     private static string CreateListSource(string list)
     {
         return $"using System;\n\nclass C\n{{\n    void M()\n    {{\n        Foo\n            {{|RH5124:(|}}{list};\n    }}\n\n    [A\n            {{|RH5124:(|}}{list}]\n    void Foo(params int[] values)\n    {{\n    }}\n}}\n\nclass A : Attribute\n{{\n    public A(params int[] values)\n    {{\n    }}\n}}\n";
-    }
-
-    /// <summary>
-    /// Verifies that another analyzer reports nothing on a source
-    /// </summary>
-    /// <typeparam name="TOther">The other analyzer</typeparam>
-    /// <param name="source">The source</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyIsCleanAsync<TOther>(string source)
-        where TOther : DiagnosticAnalyzer, new()
-    {
-        var test = new CSharpAnalyzerVerifierTest<TOther>
-                   {
-                       TestCode = source,
-                       ReferenceAssemblies = TestReferenceAssemblies.Value
-                   };
-
-        await test.RunAsync(CancellationToken.None);
     }
 
     #endregion // Methods

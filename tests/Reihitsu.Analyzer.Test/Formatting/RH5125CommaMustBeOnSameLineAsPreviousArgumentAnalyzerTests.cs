@@ -1,16 +1,13 @@
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
-using Reihitsu.Analyzer.Test.Verifiers;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -351,11 +348,11 @@ public class RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzerTests : BatchC
     [TestMethod]
     [Requirement("RH5125-002")]
     [Requirement("RH5125-005")]
-    [DataRow(" /** c */\n            ", DisplayName = "Delimited, behind the name")]
+    [DataRow(" /** c */\n            ", DisplayName = "Delimited, behind the argument")]
     [DataRow("\n            /** c */\n            ", DisplayName = "Delimited, on a line of its own")]
     [DataRow("\n            /** c */ ", DisplayName = "Delimited, in front of the token")]
     [DataRow("\n            /** a\n * b */ ", DisplayName = "Delimited, spans lines, on a later line")]
-    [DataRow(" /// c\n            ", DisplayName = "Single-line, behind the name")]
+    [DataRow(" /// c\n            ", DisplayName = "Single-line, behind the argument")]
     [DataRow("\n            /// c\n            ", DisplayName = "Single-line, on a line of its own")]
     public async Task DocumentationCommentInFrontOfTheCommaIsReportedWithoutFixInEveryDocumentationMode(string gap)
     {
@@ -1595,11 +1592,11 @@ public class RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzerTests : BatchC
         {
             yield return new TestDataRow<string>(" // c\n            ")
                          {
-                             DisplayName = "Line comment behind the name"
+                             DisplayName = "Line comment behind the argument"
                          };
             yield return new TestDataRow<string>(" /* c */\n            ")
                          {
-                             DisplayName = "Block comment behind the name"
+                             DisplayName = "Block comment behind the argument"
                          };
             yield return new TestDataRow<string>("\n            // c\n            ")
                          {
@@ -1683,24 +1680,6 @@ public class RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzerTests : BatchC
     private static string CreateListSource(string list)
     {
         return $"using System;\n\nclass C\n{{\n    void M()\n    {{\n        Foo({list};\n    }}\n\n    [A({list}]\n    void Foo(params int[] values)\n    {{\n    }}\n}}\n\nclass A : Attribute\n{{\n    public A(params int[] values)\n    {{\n    }}\n}}\n";
-    }
-
-    /// <summary>
-    /// Verifies that another analyzer reports nothing on a source
-    /// </summary>
-    /// <typeparam name="TOther">The other analyzer</typeparam>
-    /// <param name="source">The source</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyIsCleanAsync<TOther>(string source)
-        where TOther : DiagnosticAnalyzer, new()
-    {
-        var test = new CSharpAnalyzerVerifierTest<TOther>
-                   {
-                       TestCode = source,
-                       ReferenceAssemblies = TestReferenceAssemblies.Value
-                   };
-
-        await test.RunAsync(CancellationToken.None);
     }
 
     #endregion // Methods
