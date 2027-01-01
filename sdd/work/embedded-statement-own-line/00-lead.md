@@ -45,6 +45,11 @@ Batch 2: the maintainer again chose the recommended option of every question, `1
 
 The same message told the maintainer decision 3 below as decided.
 
+Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended option of both, `1B, 2A`, and gave no further reason.
+
+1. **1B** — the RH5120 fix adds no braces anywhere, inside the moved statement neither: not for the body of an `if` or `else`, of a loop, `using`, `lock`, or `fixed`, nor in a switch section.
+2. **2A** — when the closing brace in front of the `else` starts its line, the `else` goes under that brace; behind a block on one line it goes under its `if`, as batch 2 decided.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -62,4 +67,4 @@ The same message told the maintainer decision 3 below as decided.
 
 ## State
 
-Batch 3 (questions 1 and 2 of `04-spec-author.md`, option labels unchanged) is posted in the chat and waits for the maintainer. The amended draft is written; the change doc stays Draft until then. Next: record the answers; the spec author adds the text `04-spec-author.md` names for them and sets the change doc to Accepted; one request to the coordinator for two rule IDs and one FMT-PIPE number (placeholders RH5120, RH5121, FMT-PIPE-045); then the test implementer. One owner in code for the condition RH5120-008 and RH5121-007 share.
+Batch 3 is answered; no output question is open. The request for two rule IDs and one FMT-PIPE number is sent to the coordinator (placeholders RH5120, RH5121, FMT-PIPE-045). Next: the spec author adds the answers and accepts the change doc (`05-spec-author.md`), then the final numbers go in, then the test implementer. One owner in code for the condition RH5120-008 and RH5121-007 share.
