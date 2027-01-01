@@ -80,6 +80,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
     /// included, holds a line break other than the document's line ending (SHARED-FIX-008), when a comment or directive
     /// stands in front of the semicolon, which would end up on a line of its own in front of the closing parenthesis,
+    /// when a token of the declaration, its semicolon included, holds text the parser skips (RH7004-009),
     /// and when code stands in front of the declaration on its line or the last statement shares its line with the
     /// closing brace of the block, where the new braces would need a line break the author did not write
     /// </summary>
@@ -109,6 +110,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         if (statementIndex < 0
             || lines.GetLineFromPosition(previousToken.Span.End).LineNumber == declarationLine.LineNumber
             || usingDeclaration.SemicolonToken.LeadingTrivia.Any(SyntaxNodeUtilities.IsCommentOrDirective)
+            || usingDeclaration.DescendantTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
             || CommentLineUtilities.HoldsDocumentationCommentOfPreviousLine(parentBlock.CloseBraceToken)
             || (movedSpan.IsEmpty == false
                 && StringInterpolationUtilities.IsInsideInterpolation(usingDeclaration)))
