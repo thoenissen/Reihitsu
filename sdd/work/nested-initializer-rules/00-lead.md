@@ -46,6 +46,12 @@ The batch as asked: questions 1 to 5 of `01-spec-author.md` with unchanged label
 | 4 | Spec author | #2052's preferred layout (closing brace under the member name) | Drop the goal | FMT-INDENT-023, unchanged, gives exactly one output, the opening brace's column | An unchanged requirement decides it | none |
 | 5 | Spec author | Initializers assigned to an index (`[0] = { … }`) | Reported like an initializer assigned to a member, following answer 1A | The reason of 1A (the same braces are judged alike in both places) gives one output | Covered by a maintainer answer; listed in the PR | e8993db |
 | 6 | Spec author | Expressions and the closing brace of a wrapped `{ key, value }` element behind other code | Reported, following answers 5A and 6A | The reason of 5A (a matching column is a coincidence) gives one output | Covered by a maintainer answer; listed in the PR | e8993db |
+| 7 | Skeptic | One Fix All of RH5301 drops a fix that overlaps an earlier one (finding 1 of `03-skeptic.md`), also on `main` | RH5301 uses the document-order Fix All provider that RH5303, RH5304, and RH5111 use, with a test per failing member | SHARED-FIX-002, unchanged, demands it, and the change makes the case common | An unchanged requirement decides the output | pending |
+| 8 | Skeptic | Diagnostics that move from an element to the construct are missing from the change doc (finding 2) | The change doc gets an entry with the three inputs | Answers 5A and 6A and RH5303-004 give exactly one output | Covered by maintainer answers | pending |
+| 9 | Skeptic | Where "first code on the line" is decided | Once, in the shared alignment check all three rules use | A copy per rule would be a second owner | Structure | pending |
+| 10 | Skeptic | How the fix knows whether to lay out the creation or the assignment | The analyzer passes the reason with the diagnostic | Recomputing it in the fix would be a second owner of the decision | Structure | pending |
+| 11 | Skeptic | RH5301-001 lacks the "behind other code" clause RH5303-001 has | Add it | It can be read against SHARED-INIT-001 otherwise | Wording of an answered case | pending |
+| 12 | Skeptic | #2052's goals "new rule or RH5304 widened" and "withheld next to a comment or directive" | Drop the first; narrow the second to what SHARED-FIX-010 and SHARED-FIX-017 withhold | RH5301 names the construct (answer 1A); a fix withheld next to every comment would be missing on common code | Answer 1A and unchanged requirements decide it | none |
 
 ## Follow-up candidates
 
@@ -53,10 +59,6 @@ None yet.
 
 ## State
 
-Draft written (`02-spec-author.md`, commit e8993db). Next step: the skeptic, then batch 2 to the maintainer before the test implementer.
+Skeptic: proceed (`03-skeptic.md`). Batch 2 is asked: questions 7 and 8 of `02-spec-author.md` with unchanged labels, question 8 with a wrapped call added to its example, and question 9 on comma-first code (9A: report `, Q = 2` with the member in its column, as 5A and 6A say; 9B: leave that one layout unreported as today). No number is needed from the coordinator.
 
-Open for batch 2, before the test implementer:
-
-- Question 7 and question 8 of `02-spec-author.md`.
-- Question 9, comma-first code (`, Q = 2` at the start of a line, the member in its column): 5A and 6A as drafted report it. The batch did not show it, and people write this style, so it is asked instead of being taken as covered.
-- What the skeptic raises.
+Next step: record the answers; one spec-author follow-up with the answers and decisions 7, 8, and 11, setting `Status: Accepted`; then the test implementer.
