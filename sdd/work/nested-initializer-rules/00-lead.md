@@ -69,4 +69,4 @@ None yet.
 
 ## State
 
-Specs and change doc accepted (`04-spec-author.md`, commit 64d2e36; it covers the whole change and replaces `02-spec-author.md` for the tests). No number is needed from the coordinator. Next step: test implementer, then implementer (carries out decisions 3, 7, 9, 10).
+Tests written (`05-test-implementer.md`, commit caa26f4): 102 new rows fail on the unchanged production code. Next step: implementer (carries out decisions 3, 7, 9, 10), then cleaner, spec checker, auditor, validator.
