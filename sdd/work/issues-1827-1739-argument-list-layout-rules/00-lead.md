@@ -46,6 +46,7 @@ Batch 2 (questions 8 and 10), answered "as recommended":
 | 6 | Skeptic | Who moves the later lines of an argument | The formatter's layout-only mode stays the one owner; the handover's sentence is no requirement on the fix | No second owner | Same output | – |
 | 7 | Skeptic | `FindChainNodeWithLinks` and `GapsContainCommentOrDirective` would be needed by the new fixes | Reuse or move them to a shared place; no copies | One owner per decision | Internal | – |
 | 8 | Spec author | Accept the change doc | Accepted | Skeptic's amendments and all answers are in | Batches 1 and 2 cover its visible outputs | ae7cc59 |
+| 9 | Implementer | Shared helpers with other consumers changed (base of the RH5115 and RH5116 fixes, `AttachedPartGapUtilities.IsAttachedPartGap`, the RH5118 gap check) | In scope | One owner per decision (decision 7); the predicate carries answer 10A | The other consumers' tests pass unchanged; the refusal is answer 10A | 419817d |
 
 ## Follow-up candidates
 
@@ -61,4 +62,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer (tests written; the analyzer test project compiles once the production types exist). Next: implementer (`06-implementer.md`), cleaner, merge `origin/main`, spec checker, auditor, validator.
+Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` merged. Next: cleaner (`07-cleaner.md`), spec checker, auditor, validator.
