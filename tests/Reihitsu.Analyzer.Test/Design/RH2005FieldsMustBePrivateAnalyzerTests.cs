@@ -2347,6 +2347,1026 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a <c>required</c> field, which the language does not let be <see langword="private"/>, gets no
+    /// fix: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForARequiredField(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    required public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a <c>required</c> behind and in front of <see langword="public"/>, the
+    /// second in a <see langword="private"/> nested type: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredFieldsInATypeAndInAPrivateNestedType(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public required int {|RH2005:First|};
+
+                                    private class Nested
+                                    {
+                                        required public int {|RH2005:Second|};
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>required</c> field of a record class gets no fix: the diagnostic is reported, and no code fix
+    /// is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForARequiredFieldOfARecord(string endOfLine)
+    {
+        const string testData = """
+                                public record R
+                                {
+                                    public required int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of Fix All over three fields of which the middle one is <c>required</c>: the
+    /// other two become <see langword="private"/>, and the <c>required</c> one stays and is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllSkipsTheRequiredField(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int {|RH2005:A|};
+
+                                    public required int {|RH2005:B|};
+
+                                    public int {|RH2005:D|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      private int A;
+
+                                      public required int {|RH2005:B|};
+
+                                      private int D;
+                                  }
+                                  """;
+
+        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(testData, resultData, endOfLine, 2);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an excluded <c>required</c> that is the field's own modifier in another
+    /// build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredAmongTheModifiers(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public
+                                #if NEVER
+                                        required
+                                #endif
+                                        int {|RH2005:Value|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> in front of the field's first modifier: the diagnostic is reported, and no
+    /// code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredInFrontOfTheFirstModifier(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                    required
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> behind a modifier that follows <see langword="public"/>: the diagnostic is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredBehindALaterModifier(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public volatile
+                                #if NEVER
+                                        required
+                                #endif
+                                        int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies a <c>required</c> that the active branch of an <c>#if</c> block gives to the field: the diagnostic is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForARequiredInTheActiveBranchAmongTheModifiers(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public
+                                #if !NEVER
+                                        required
+                                #endif
+                                        int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> whose <c>#if</c> block has an active <c>#else</c> branch with another
+    /// modifier: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredWithAnActiveElseBranch(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public
+                                #if NEVER
+                                        required
+                                #else
+                                        volatile
+                                #endif
+                                        int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> in the <c>#else</c> branch behind the field: the diagnostic is reported,
+    /// and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredBehindTheField(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public
+                                #if !NEVER
+                                        int {|RH2005:Y|};
+                                #else
+                                        required int Y;
+                                #endif
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> in an <c>#if</c> block whose active branch ends one type and starts the
+    /// next: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredInABlockThatSpansTwoTypes(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                    required
+                                #else
+                                }
+
+                                public class D
+                                {
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> behind a comment that one excluded block opens and the next one closes: the
+    /// diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedRequiredBehindACommentSplitOverTwoBlocks(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                    /*
+                                #endif
+                                #if NEVER
+                                    // */ required
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the word <c>required</c> in an excluded comment of another type: the
+    /// diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredInAnExcludedCommentOfAnotherType(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int {|RH2005:Value|};
+                                }
+
+                                public class D
+                                {
+                                #if NEVER
+                                    // not required
+                                    private int _count;
+                                #endif
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> in an excluded string literal of another type: the diagnostic is reported, and
+    /// no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredInAnExcludedLiteralOfAnotherType(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int {|RH2005:Y|};
+                                }
+
+                                public class D
+                                {
+                                #if NEVER
+                                    private string _text = "not required";
+                                #endif
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> in an excluded type behind every active type of the file: the diagnostic is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredInAnExcludedTypeAtTheEndOfTheFile(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int {|RH2005:Y|};
+                                }
+
+                                #if NEVER
+                                public class D
+                                {
+                                    public required int X { get; set; }
+                                }
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an excluded <c>@required</c> holds the whole word <c>required</c>: the diagnostic is reported, and
+    /// no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnExcludedVerbatimRequired(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                    private int @required;
+                                #endif
+
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an active <c>required</c> modifier of another member that belongs to the
+    /// field in another build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnActiveRequiredThatAnotherBuildGivesToTheField(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    required
+                                #if !NEVER
+                                    public int Count { get; set; }
+                                #endif
+                                    public int {|RH2005:Value|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active <c>required</c> member in a file with a conditional directive that touches neither this
+    /// member nor the field: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForARequiredMemberNextToAnUnrelatedConditionalDirective(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public required int X { get; set; }
+
+                                #if NEVER
+                                    private int _a;
+                                #endif
+
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active <c>required</c> member in a file whose only conditional directives stand behind its last
+    /// type: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForARequiredMemberWithAConditionalDirectiveAtTheEndOfTheFile(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public required int X { get; set; }
+
+                                    public int {|RH2005:Y|};
+                                }
+
+                                #if NEVER
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an active field name <c>required</c> that is the field's modifier in
+    /// another build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnActiveFieldNamedRequired(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int
+                                #if NEVER
+                                        _count;
+                                #endif
+                                        required
+                                #if !NEVER
+                                        ;
+                                #endif
+                                    public int {|RH2005:Value|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active name <c>required</c> that an initializer reads and that is the field's modifier in another
+    /// build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredReadInAnInitializer(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private const int required = 1;
+
+                                    private int _a =
+                                #if NEVER
+                                        0;
+                                #endif
+                                        required
+                                #if !NEVER
+                                        ;
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active name <c>required</c> that a method body reads and that is the field's modifier in another
+    /// build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForRequiredReadInAMethodBody(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int M(int required)
+                                    {
+                                #if NEVER
+                                        return 0;
+                                    }
+                                #else
+                                        return
+                                #endif
+                                        required
+                                #if !NEVER
+                                        ;
+                                    }
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active enum member <c>required</c> that is the field's modifier in another build: the diagnostic is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAnEnumMemberNamedRequired(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private enum E
+                                    {
+                                        A
+                                #if NEVER
+                                    }
+                                #else
+                                        ,
+                                #endif
+                                        required
+                                #if !NEVER
+                                    }
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies an active primary constructor parameter <c>required</c> of the field's own type that is the field's
+    /// modifier in another build: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyNoFixIsOfferedForAPrimaryConstructorParameterNamedRequired(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                #if NEVER
+                                {
+                                    private int _a;
+                                #else
+                                    (int
+                                #endif
+                                    required
+                                #if !NEVER
+                                    )
+                                {
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a <c>required</c> property and a field named <c>required</c> in a file
+    /// without a conditional directive: the fix is offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForActiveRequiredWithoutAConditionalDirective(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public required int Count { get; set; }
+
+                                    public int {|RH2005:required|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      public required int Count { get; set; }
+
+                                      private int required;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies an active <c>required</c> property in a file whose only directive is a <c>#pragma</c>: the fix is
+    /// offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForActiveRequiredWithAnUnconditionalDirective(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public required int X
+                                    {
+                                        get;
+                                #pragma warning disable CS0649
+                                        set;
+                                    }
+
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      public required int X
+                                      {
+                                          get;
+                                  #pragma warning disable CS0649
+                                          set;
+                                      }
+
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a conditional directive in a file that holds the word only as an active
+    /// <c>@required</c>, in an active comment, and inside a longer excluded word: the fix is offered, and only the
+    /// accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForRequiredAsVerbatimNameInAnActiveCommentAndInALongerWord(string endOfLine)
+    {
+        const string testData = """
+                                public class @required
+                                {
+                                }
+
+                                public class C
+                                {
+                                #if NEVER
+                                    private int requiredCount;
+                                #endif
+
+                                    // not required
+                                    public @required {|RH2005:Value|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class @required
+                                  {
+                                  }
+
+                                  public class C
+                                  {
+                                  #if NEVER
+                                      private int requiredCount;
+                                  #endif
+
+                                      // not required
+                                      private @required Value;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> as a parameter name and a reference in an active documentation comment, in a
+    /// file with a conditional directive: the fix is offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForRequiredInAnActiveDocumentationComment(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                #endif
+                                    /// <summary>See <see cref="required"/></summary>
+                                    /// <param name="required">The required value</param>
+                                    private void M(int @required)
+                                    {
+                                    }
+
+                                    private class @required
+                                    {
+                                    }
+
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                  #if NEVER
+                                  #endif
+                                      /// <summary>See <see cref="required"/></summary>
+                                      /// <param name="required">The required value</param>
+                                      private void M(int @required)
+                                      {
+                                      }
+
+                                      private class @required
+                                      {
+                                      }
+
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> in an active string literal, in a file with a conditional directive: the fix
+    /// is offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForRequiredInAnActiveLiteral(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private string _text = "required";
+
+                                #if NEVER
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      private string _text = "required";
+
+                                  #if NEVER
+                                  #endif
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> as a preprocessor symbol on directive lines: the fix is offered, and only the
+    /// accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForRequiredOnDirectiveLines(string endOfLine)
+    {
+        const string testData = """
+                                #define required
+                                public class C
+                                {
+                                #if required
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  #define required
+                                  public class C
+                                  {
+                                  #if required
+                                  #endif
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies an excluded name that is not the whole word <c>required</c>, or differs from it in case: the fix is
+    /// offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="name">Excluded name</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("_required", "\n")]
+    [DataRow("_required", "\r\n")]
+    [DataRow("required2", "\n")]
+    [DataRow("required2", "\r\n")]
+    [DataRow("requiredÄ", "\n")]
+    [DataRow("requiredÄ", "\r\n")]
+    [DataRow("Required", "\n")]
+    [DataRow("Required", "\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForAnExcludedWordOtherThanRequired(string name, string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                #if NEVER
+                                    private int WORD;
+                                #endif
+
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                  #if NEVER
+                                      private int WORD;
+                                  #endif
+
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData.Replace("WORD", name), resultData.Replace("WORD", name), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies an excluded <c>required</c> in another file with another part of the <see langword="partial"/> type:
+    /// the fix is offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForAnExcludedRequiredInAnotherFileOfTheType(string endOfLine)
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public partial class C
+                                  {
+                                      private int Y;
+                                  }
+                                  """;
+
+        const string otherPart = """
+                                 public partial class C
+                                 {
+                                 #if NEVER
+                                     public required int X { get; set; }
+                                 #endif
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(resultData, endOfLine),
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ConvertEndOfLine(otherPart, endOfLine)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ConvertEndOfLine(otherPart, endOfLine)));
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
