@@ -27,7 +27,7 @@ Open issues (13): #2564, #2254, #2064, #2052, #2026, #2001, #1827, #1739, #1638,
 Runs in progress:
 - #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; draft PR #2571; RH5310 on its branch, not requested yet; edits `line-breaks-lists-expressions.md`
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; draft PR #2572
-- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; RH3108 on its branch, not requested yet
+- #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; assigned RH3108 (no FMT/SHARED number)
 - #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; draft PR #2575; waiting for the maintainer (five output questions in its chat); expects one RH2### ID, not requested yet
 - #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; draft PR #2574; assigned SHARED-FIX-021 (no rule ID); adds a common refusal in `ReihitsuCodeFixProviderBase`, edits `code-fixes.md`
 
@@ -45,6 +45,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ai): #2064 asked for one rule ID; assigned RH3108 (free on `main`; no other run in progress holds an ID of RH31##).
 
 Status 2027-01-01 (ah): #2564 asked for one SHARED-FIX number; assigned SHARED-FIX-021 (free on `main`; no other run in progress adds to SHARED-FIX). The prefix is held until PR #2574 merges.
 
