@@ -31,8 +31,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// because the fix would change or remove that line (SHARED-FIX-018). A fix that renames can change such a line anywhere in the
 /// solution, so its provider asks <c>ChangesKeptDirectiveAsync</c> about its result. No fix is offered for a diagnostic whose
 /// position lies in trivia that holds text the parser skips (SHARED-FIX-021). The casing Fix All does not ask about it, because
-/// its diagnostics stand on tokens; a fix that also removes the partner of a reported region directive asks
-/// <c>StandsNextToSkippedText</c> about both directives
+/// its diagnostics stand on tokens. The fix of RH7303 also removes the partner of a reported region directive, which can stand
+/// in the trivia of another token, so it asks <c>StandsNextToSkippedText</c> about both directives
 /// </summary>
 public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 {
