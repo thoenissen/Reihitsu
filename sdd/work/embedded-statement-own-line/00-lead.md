@@ -65,6 +65,10 @@ Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended
 - `catch`, `finally`, and the `while` of a `do` behind a closing brace as new rules (`01-spec-author.md`) — `register`: damages no code, no corpus hit, and the maintainer did not ask for it (5A).
 - The RH5403 fix already removes the fix of RH5417 or RH5405 in the same way (`03-skeptic.md`) — `register`: damages no code, no corpus hit.
 
+## Numbers
+
+Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeholders, now final. No other open run holds a lower one, and no merge is to wait for. An unused number is reported back to the coordinator.
+
 ## State
 
-Batch 3 is answered; no output question is open. The request for two rule IDs and one FMT-PIPE number is sent to the coordinator (placeholders RH5120, RH5121, FMT-PIPE-045). Next: the spec author adds the answers and accepts the change doc (`05-spec-author.md`), then the final numbers go in, then the test implementer. One owner in code for the condition RH5120-008 and RH5121-007 share.
+Batch 3 is answered; the numbers are final. Next: the spec author adds the answers and accepts the change doc (`05-spec-author.md`), then the test implementer (`06-test-implementer.md`). One owner in code for the condition RH5120-008 and RH5121-007 share.
