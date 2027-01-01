@@ -73,6 +73,7 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 | 15 | Implementer, `22` | A direct test of `ArrayInitializerUtilities` in `Reihitsu.Core.Test`? | No | The RH5310 and formatter tests pin both methods through their callers (`coverage-first.md`) | No output changes | - |
 | 16 | Spec author, `24` | Name the tuple in the exception list of FMT-BREAK-046, too? | Yes, one clause in this run | The run changes that requirement's text already, and it had the gap of finding 2 | FMT-BREAK-100 decides the output | spec author's repair |
 | 17 | Spec author, `24` | Who owns `ArrayInitializerUtilities` after its move to `Reihitsu.Core`? | RH5310's spec alone; decision 10 stands, its reason "only RH5310 uses it" no longer holds | A type has at most one owning spec, and the behavior it implements decides | Spec metadata only | - |
+| 18 | Spec checker, `26` | Repair the two text findings on FMT-BREAK-046 and the change doc's header row without a further repair round? | Yes, by the spec author after the passing audit, proven text-only against ca5bbfa; no second audit (`lead.md`, section 7) | Documentation alone; the audit of ca5bbfa passed | The formatter's output stays, only the sentence is narrowed to it | spec author's repair |
 
 ## Follow-up candidates
 
@@ -94,5 +95,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `25` (repair round 2 complete). Running in parallel: spec checker (`26`, without builds) and the audit of repair round 2 (`27`). Then validator (`28`) and issue manager, publish.
+Done: `01` to `27`; the audit of ca5bbfa73e33db8ac9a0e2f8f4f01a3c6d0e2575 passed without findings. Running in parallel: the two text repairs of `26` (`28-spec-author.md`) and the issue manager (`29-issue-manager.md`, one candidate marked `issue`). Then `verify-text-only.sh --base ca5bbfa`, validator (`30`) on the final tree, run note, register entries, trigger commit, PR text, ready for review, CI.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
