@@ -21,9 +21,10 @@ using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataRefer
 namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
-/// Tests that the rules that give a statement, its blocks, and its <c>else</c> lines of their own lead to one layout, in
-/// whatever order their Fix All runs. A fix that puts a line break into code another rule reports for standing on one line
-/// would end that report and leave a layout no rule corrects
+/// Tests that the rules that give a statement, its blocks, its <c>else</c>, and the labels and first statements of a
+/// <c>switch</c> lines of their own lead to one layout, in whatever order their Fix All runs. A fix that puts a
+/// line break into code another rule reports for standing on one line would end that report and leave a layout no rule
+/// corrects
 /// </summary>
 [TestClass]
 public class EmbeddedStatementRuleOrderTests
@@ -49,8 +50,11 @@ public class EmbeddedStatementRuleOrderTests
     /// </summary>
     private static readonly Dictionary<string, (DiagnosticAnalyzer Analyzer, CodeFixProvider CodeFix)> _rules = new()
                                                                                                                 {
+                                                                                                                    ["RH5011"] = (new RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer(), new RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider()),
                                                                                                                     ["RH5120"] = (new RH5120EmbeddedStatementsMustStartOnTheirOwnLineAnalyzer(), new RH5120EmbeddedStatementsMustStartOnTheirOwnLineCodeFixProvider()),
                                                                                                                     ["RH5121"] = (new RH5121ElseMustStartOnItsOwnLineAnalyzer(), new RH5121ElseMustStartOnItsOwnLineCodeFixProvider()),
+                                                                                                                    ["RH5122"] = (new RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer(), new RH5122SwitchLabelsMustStartOnTheirOwnLineCodeFixProvider()),
+                                                                                                                    ["RH5123"] = (new RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer(), new RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider()),
                                                                                                                     ["RH5204"] = (new RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer(), new RH5204IndentationMustUseFourSpacesPerScopeLevelCodeFixProvider()),
                                                                                                                     ["RH5302"] = (new RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzer(), new RH5302LogicalExpressionsShouldBeFormattedCorrectlyCodeFixProvider()),
                                                                                                                     ["RH5403"] = (new RH5403StatementMustNotBeOnSingleLineAnalyzer(), new RH5403StatementMustNotBeOnSingleLineCodeFixProvider()),
@@ -489,6 +493,112 @@ public class EmbeddedStatementRuleOrderTests
                                 """;
 
         await VerifyEveryOrderAsync(source, expected, "RH5121", "RH5302");
+    }
+
+    /// <summary>
+    /// Verifies that a switch label behind a <c>break</c> and behind a body without braces ends in the same column,
+    /// whichever of the fixes that move it runs first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5122-004")]
+    [Requirement("RH5011-010")]
+    [Requirement("SHARED-BRACE-002")]
+    public async Task LabelBehindCodeThatOtherFixesMoveGetsOneLayoutInEveryOrder()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int x, int y, bool b)
+                                  {
+                                      switch (x)
+                                      {
+                                          case 1:
+                                              y++;
+                                              break; case 2:
+                                              if (b) return 1; else return 2; case 3:
+                                              return 3;
+                                      }
+
+                                      return 0;
+                                  }
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                y++;
+                                                break;
+
+                                            case 2:
+                                                if (b)
+                                                {
+                                                    return 1;
+                                                } else
+                                                {
+                                                    return 2;
+                                                }
+                                            case 3:
+                                                return 3;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+
+        await VerifyEveryOrderAsync(source, expected, "RH5011", "RH5122", "RH5405");
+    }
+
+    /// <summary>
+    /// Verifies that the labels and the first statements of a <c>switch</c> on one line end in the same layout in every
+    /// order: the fix for a statement waits for the line of its label, and both wait for the block around them
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5122-004")]
+    [Requirement("RH5122-007")]
+    [Requirement("RH5123-004")]
+    [Requirement("RH5123-006")]
+    public async Task SwitchOnOneLineGetsOneLayoutInEveryOrder()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int x, int y, bool b)
+                                  {
+                                      while (b) { switch (x) { case 1: case 2: break; case 3: return 3; } }
+
+                                      return 0;
+                                  }
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        while (b)
+                                        {
+                                            switch (x) {
+                                                case 1:
+                                                case 2:
+                                                    break;
+                                                case 3:
+                                                    return 3; }
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+
+        await VerifyEveryOrderAsync(source, expected, "RH5122", "RH5123", "RH5403");
     }
 
     #endregion // Tests

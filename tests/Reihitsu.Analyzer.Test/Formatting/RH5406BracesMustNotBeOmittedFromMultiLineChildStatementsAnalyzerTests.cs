@@ -1631,6 +1631,151 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a label behind the wrapped body on its line goes under the closest label above that starts its
+    /// line, and otherwise one level below the line of the opening brace of the <c>switch</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("RH5122-004")]
+    public async Task FixPutsALabelBehindTheBodyInTheColumnOfTheLabels(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                if (b) { return 1; }
+                                                else
+                                                    {|RH5406:return M(x,
+                                                             y, b);|} case 2:
+                                                return 3;
+                                        }
+
+                                        switch (x) { case 1:
+                                                if (b) { return 1; }
+                                                else
+                                                    {|RH5406:return M(x,
+                                                             y, b);|} default:
+                                                return 3;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, int y, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 if (b) { return 1; }
+                                                 else
+                                                 {
+                                                     return M(x,
+                                                              y, b);
+                                                 }
+                                             case 2:
+                                                 return 3;
+                                         }
+
+                                         switch (x) { case 1:
+                                                 if (b) { return 1; }
+                                                 else
+                                                 {
+                                                     return M(x,
+                                                              y, b);
+                                                 }
+                                             default:
+                                                 return 3;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the label of a <c>switch</c> nested on the line of a moved label takes its column from the line
+    /// that label starts once it has moved
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("RH5122-004")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllMovesTheLabelsOfNestedSwitchesBehindTheBodiesInDocumentOrder(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                if (b) { return 1; }
+                                                else
+                                                    {|RH5406:return M(x,
+                                                             1, b);|} case 2: switch (y) { case 5:
+                                                if (b) { return 5; }
+                                                else
+                                                    {|RH5406:return M(x,
+                                                             2, b);|} case 6:
+                                                return 7; }
+                                                return 0;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, int y, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 if (b) { return 1; }
+                                                 else
+                                                 {
+                                                     return M(x,
+                                                              1, b);
+                                                 }
+                                             case 2: switch (y) { case 5:
+                                                 if (b) { return 5; }
+                                                 else
+                                                 {
+                                                     return M(x,
+                                                              2, b);
+                                                 }
+                                                 case 6:
+                                                 return 7; }
+                                                 return 0;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

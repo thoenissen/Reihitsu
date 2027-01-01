@@ -21,8 +21,10 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
 /// Tests that the cost of <see cref="RH5120EmbeddedStatementsMustStartOnTheirOwnLineAnalyzer"/>, of
-/// <see cref="RH5121ElseMustStartOnItsOwnLineAnalyzer"/>, and of registering one of their fixes grows in proportion to the
-/// nesting depth of the code, not with its square, as <see cref="LinearCostVerifier"/> measures it
+/// <see cref="RH5121ElseMustStartOnItsOwnLineAnalyzer"/>, of <see cref="RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer"/>, of
+/// <see cref="RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer"/>, and of registering one of their fixes grows in
+/// proportion to the nesting depth of the code and to the number of its labels, not with their square, as
+/// <see cref="LinearCostVerifier"/> measures it
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -137,6 +139,123 @@ public class EmbeddedStatementRuleCostTests
                                                                                                                                                                .Last()
                                                                                                                                                                .ElseKeyword
                                                                                                                                                                .GetLocation());
+    }
+
+    /// <summary>
+    /// Verifies that the labels of one section, each on a line of its own, are analyzed in time proportional to their
+    /// number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task LabelsOfOneSectionAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer>(static size => $"switch (c)\n{{{string.Concat(Enumerable.Range(0, size).Select(static index => $"\ncase {index}:"))}\nbreak;\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the labels of many sections, each on a line of its own, are analyzed in time proportional to the
+    /// number of sections
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task LabelsOfManySectionsAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer>(static size => $"switch (c)\n{{{string.Concat(Enumerable.Range(0, size).Select(static index => $"\ncase {index}:\nbreak;"))}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the labels of <c>switch</c> statements nested in each other are analyzed in time proportional to
+    /// the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task LabelsOfNestedSwitchesAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer>(static size => $"{string.Concat(Enumerable.Repeat("switch (c)\n{\ncase 0:\n", size))}{string.Concat(Enumerable.Repeat("break;\n}\n", size))}");
+    }
+
+    /// <summary>
+    /// Verifies that the first statements of many sections, each on a line of its own, are analyzed in time
+    /// proportional to the number of sections
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FirstStatementsOfManySectionsAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer>(static size => $"switch (c)\n{{{string.Concat(Enumerable.Range(0, size).Select(static index => $"\ncase {index}:\nbreak;"))}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the first statements of <c>switch</c> statements nested in each other are analyzed in time
+    /// proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FirstStatementsOfNestedSwitchesAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer>(static size => $"{string.Concat(Enumerable.Repeat("switch (c)\n{\ncase 0:\n", size))}{string.Concat(Enumerable.Repeat("break;\n}\n", size))}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the last of many labels on one line, none of which starts its line, is registered in
+    /// time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixOfTheLastLabelOnOneLineGrowsLinearly()
+    {
+        await AssertRegistrationGrowsLinearlyAsync<RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer, RH5122SwitchLabelsMustStartOnTheirOwnLineCodeFixProvider>(static size => $"switch (c) {{{string.Concat(Enumerable.Range(0, size).Select(static index => $" case {index}:"))} break;\n}}",
+                                                                                                                                                                static root => root.DescendantNodes()
+                                                                                                                                                                                   .OfType<SwitchLabelSyntax>()
+                                                                                                                                                                                   .Last()
+                                                                                                                                                                                   .GetLocation());
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the label of the innermost of many <c>switch</c> statements on one line is registered
+    /// in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixOfTheInnermostLabelGrowsLinearly()
+    {
+        await AssertRegistrationGrowsLinearlyAsync<RH5122SwitchLabelsMustStartOnTheirOwnLineAnalyzer, RH5122SwitchLabelsMustStartOnTheirOwnLineCodeFixProvider>(static size => $"{string.Concat(Enumerable.Repeat("switch (c) { case 0: ", size))}{string.Concat(Enumerable.Repeat("break; }\n", size))}",
+                                                                                                                                                                static root => root.DescendantNodes()
+                                                                                                                                                                                   .OfType<SwitchLabelSyntax>()
+                                                                                                                                                                                   .Last()
+                                                                                                                                                                                   .GetLocation());
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the statement behind the last of many labels is registered in time proportional to
+    /// their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixOfTheStatementBehindManyLabelsGrowsLinearly()
+    {
+        await AssertRegistrationGrowsLinearlyAsync<RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer, RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider>(static size => $"switch (c)\n{{{string.Concat(Enumerable.Range(0, size).Select(static index => $"\ncase {index}:"))} break;\n}}",
+                                                                                                                                                                                              static root => root.DescendantNodes()
+                                                                                                                                                                                                                 .OfType<SwitchSectionSyntax>()
+                                                                                                                                                                                                                 .Last()
+                                                                                                                                                                                                                 .Statements[0]
+                                                                                                                                                                                                                 .GetLocation());
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the first statement in the innermost of many nested <c>switch</c> statements is
+    /// registered in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixOfTheInnermostFirstStatementGrowsLinearly()
+    {
+        await AssertRegistrationGrowsLinearlyAsync<RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineAnalyzer, RH5123FirstStatementOfSwitchSectionMustStartOnItsOwnLineCodeFixProvider>(static size => $"{string.Concat(Enumerable.Repeat("switch (c)\n{\ncase 0: ", size))}{string.Concat(Enumerable.Repeat("break;\n}\n", size))}",
+                                                                                                                                                                                              static root => root.DescendantNodes()
+                                                                                                                                                                                                                 .OfType<SwitchSectionSyntax>()
+                                                                                                                                                                                                                 .Last()
+                                                                                                                                                                                                                 .Statements[0]
+                                                                                                                                                                                                                 .GetLocation());
     }
 
     #endregion // Tests

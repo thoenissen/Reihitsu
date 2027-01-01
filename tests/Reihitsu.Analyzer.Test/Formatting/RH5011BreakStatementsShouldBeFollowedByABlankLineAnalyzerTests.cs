@@ -2630,6 +2630,171 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
         await VerifyNoCodeFixIsOffered(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix moves a label on the line of the <c>break</c> below a blank line, under the closest label
+    /// above that starts its line, and otherwise one level below the line of the opening brace of the <c>switch</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5011-010")]
+    [Requirement("RH5122-004")]
+    public async Task LabelOnTheBreakLineIsMovedBelowABlankLineToTheColumnOfTheLabels(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        switch (a)
+                                        {
+                                            case 1:
+                                                a++;
+                                                {|RH5011:break|}; case 2:
+                                                return 2;
+                                            case 3: {|RH5011:break|}; case 4:
+                                                return 4;
+                                        }
+
+                                        switch (a) { case 1: {|RH5011:break|}; case 2: break; }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         switch (a)
+                                         {
+                                             case 1:
+                                                 a++;
+                                                 break;
+
+                                             case 2:
+                                                 return 2;
+                                             case 3: break;
+
+                                             case 4:
+                                                 return 4;
+                                         }
+
+                                         switch (a) { case 1: break;
+
+                                             case 2: break; }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the label of a <c>switch</c> nested on the line of a moved label takes its column from the line
+    /// that label starts once it has moved, for a <c>default</c> and a pattern label and a gap without whitespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5011-010")]
+    [Requirement("RH5122-004")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllMovesTheLabelsOfNestedSwitchesOnTheBreakLineInDocumentOrder(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: {|RH5011:break|};case int i when i > 1: switch (y) { case 5: {|RH5011:break|}; default: return 6; }
+                                                return 2;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, int y, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1: break;
+
+                                             case int i when i > 1: switch (y) { case 5: break;
+
+                                                 default: return 6; }
+                                                 return 2;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the <c>break</c> statement and a label on its line withholds the code fix, in
+    /// ordinary code and inside an interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5011-006")]
+    public async Task CommentBetweenBreakAndALabelOnItsLineIsReportedWithoutFix(string endOfLine)
+    {
+        const string testData = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    void M(int a)
+                                    {
+                                        switch (a)
+                                        {
+                                            case 1:
+                                                {|RH5011:break|}; /* note */ case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    string N(int a) => $"""
+                                        {F(() =>
+                                        {
+                                            switch (a)
+                                            {
+                                                case 1:
+                                                    {|RH5011:break|}; /* note */ case 2:
+                                                    break;
+                                            }
+
+                                            return a;
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
