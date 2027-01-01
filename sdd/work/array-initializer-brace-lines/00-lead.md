@@ -39,6 +39,10 @@ Facts behind question 8:
 
 Under 8A, run with the scratch build: `var a = new[] { 1,⏎2;` and `var a = new[] {⏎1,⏎2;` report the `{`; `int[,] b = { {⏎1, 2⏎}, { 3, 4 };` reports both `{` and the first row's `}`.
 
+Question 10, answered 2027-01-01 by the maintainer in the chat: option A.
+
+- 10A: when the closing brace is missing, everything written of the array stands on one line, and the next token stands on a later line (`var a = new[] { 1, 2⏎var b = 3;`), the written `{` is reported, because the line ends before the array is closed. Shown as neighbours with the question: `var a = new[] { 1, 2;` and `var a = new[] { 1, 2 }` are not reported; `var a = new[] { 1, 2` as the last statement of a method is reported, because the compiler reads the method's `}` as the array's. No fix is offered in any reported case.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -61,4 +65,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `08`; second batch answered (8A, 9A); 8A specified as RH5310-007 (`09`). Question 10 is posted to the maintainer and waits for the answer, since the tests and the code of 8A both depend on it: the closing brace is missing, everything written of the array stands on one line, and the next statement follows without a `;` (`var a = new[] { 1, 2⏎var b = 3;`); A (recommended) reports the `{`, B does not. Afterwards: spec author states the case in RH5310-007, test implementer, implementer, cleaner, spec checker; then `origin/main` check, Release build, full audit, validator, publish.
+Done: `01` to `08`; 8A specified as RH5310-007 (`09`); question 10 answered (10A). Carrying out 8A and 10A: spec author states 10A (`10-spec-author.md`), test implementer (`11`), implementer (`12`), cleaner (`13`), spec checker (`14`). Then `origin/main` check, Release build, full audit (`15`), validator, publish.
