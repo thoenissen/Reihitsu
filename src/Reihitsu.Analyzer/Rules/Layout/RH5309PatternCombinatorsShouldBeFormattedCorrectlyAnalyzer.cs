@@ -172,14 +172,16 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer : Diagno
 
         foreach (var binary in chain)
         {
-            var leftEndLine = binary.SyntaxTree.GetLineSpan(binary.Left.Span, context.CancellationToken).EndLinePosition.Line;
-            var operatorLine = SyntaxTokenPositionUtilities.GetLine(binary.OperatorToken);
-            var rightStartLine = binary.SyntaxTree.GetLineSpan(binary.Right.Span, context.CancellationToken).StartLinePosition.Line;
-            var isMisplaced = operatorLine == leftEndLine
-                                  ? rightStartLine > operatorLine || isWrapped
-                                  : CommentPositionUtilities.StartsLineInColumn(binary.OperatorToken, columns[binary]) == false
-                                    || (rightStartLine > operatorLine
-                                        && StandsAboveOwnLineDelimiter(binary, isIntroducedByCaseLabel) == false);
+            // A line break inside a comment separates no tokens, so a token behind the end of a comment stands on the line on which
+            // the comment starts (SHARED-COMMENT-012). The tokens next to the combinator are read instead of the spans of the
+            // patterns, because the start of a span is searched through every left pattern of a long chain
+            var isBelowLeft = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(binary.Left.GetLastToken(), binary.OperatorToken);
+            var isAboveRight = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(binary.OperatorToken, binary.Right.GetFirstToken());
+            var isMisplaced = isBelowLeft
+                                  ? CommentPositionUtilities.StartsLineInColumn(binary.OperatorToken, columns[binary]) == false
+                                    || (isAboveRight
+                                        && StandsAboveOwnLineDelimiter(binary, isIntroducedByCaseLabel) == false)
+                                  : isAboveRight || isWrapped;
 
             if (isMisplaced)
             {
