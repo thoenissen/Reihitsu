@@ -37,6 +37,8 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 5 | Spec author | Blank lines above a semicolon that starts its line with something behind it | They stay | SHARED-FIX-006, unchanged | An unchanged requirement decides it | 69cb7cf |
 | 6 | Spec author | Whitespace behind the removed semicolon; conditional directives in attribute lists of an extension block | As drafted in `04-spec-author.md`, internal choices 2 and 3 | Smallest edit; cheap check | Whitespace behind an untouched brace stays as written; rare input class | 69cb7cf |
 | 7 | Spec author | Accept the change doc | Accepted | Every visible change is answered or decided by the rare-class rule | As stated in the rows above | 69cb7cf |
+| 8 | Test implementer | RH3108-003's reason says it holds in every build, but class `V` of the third example is reported only in the build without `X` | The normative sentence stays; the spec author corrects the reason | The requirement already decides by the analyzed build's syntax tree, as the formatter does | Answer 3A: reported is exactly what formatting removes in the analyzed build | pending |
+| 9 | Test implementer | No test for the cost on deeply nested types | Accepted | The compiler's own analysis is already quadratic there, measured in `05-test-implementer.md` | Cost is no visible output | df1a7ee |
 
 ## Follow-up candidates
 
@@ -44,4 +46,4 @@ None yet.
 
 ## Next step
 
-Test implementer (`05-test-implementer.md`), then implementer, cleaner, spec checker, auditor, validator.
+Implementer (`07-implementer.md`), with the spec author on decision 8 beside it (`06-spec-author.md`); then cleaner, spec checker, auditor, validator.
