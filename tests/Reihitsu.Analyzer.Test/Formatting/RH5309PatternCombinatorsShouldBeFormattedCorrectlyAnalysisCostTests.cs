@@ -30,7 +30,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     #region Constants
 
     /// <summary>
-    /// The number of combinators of the base input
+    /// The number of combinators of the base input, each of which stands in a chain of its own where the input has several chains
     /// </summary>
     private const int BaseSize = 300;
 
@@ -132,6 +132,26 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     public async Task ChainWithCommentsThatSpanLinesIsCheckedInLinearTime()
     {
         await AssertCheckGrowsLinearlyAsync(CreateChainWithComments).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that wrapped chains combined by <c>||</c>, which nest to the left, are checked in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task WrappedChainsInOneConditionAreCheckedInLinearTime()
+    {
+        await AssertCheckGrowsLinearlyAsync(CreateWrappedChainsInOneCondition).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that chains combined by <c>||</c> in a tuple, each next to a pattern that spans several lines, are checked in time proportional to their number. Only the tuple around the condition keeps these combinators from being reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ChainsNextToMultiLinePatternsInOneConditionInATupleAreCheckedInLinearTime()
+    {
+        await AssertCheckGrowsLinearlyAsync(CreateChainsInOneConditionInATuple).ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -238,6 +258,38 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
                   .Append(", 1)");
 
         return CreateSource(expression.ToString());
+    }
+
+    /// <summary>
+    /// Creates a condition of chains behind <c>is</c>, combined by <c>||</c>, each with its combinator on its own line
+    /// </summary>
+    /// <param name="size">The number of combinators the size counts, one per chain</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateWrappedChainsInOneCondition(int size)
+    {
+        var expression = new StringBuilder("x is 0");
+
+        AppendLine(expression, ExpressionColumn + 2, "or 1");
+
+        for (var index = 1; index < size; index++)
+        {
+            AppendLine(expression, ExpressionColumn, "|| x is 0");
+            AppendLine(expression, ExpressionColumn + 5, "or 1");
+        }
+
+        return CreateSource(expression.ToString());
+    }
+
+    /// <summary>
+    /// Creates a condition in a tuple of chains behind <c>is</c>, combined by <c>||</c>, each with its combinator between a property pattern that spans several lines and its right pattern
+    /// </summary>
+    /// <param name="size">The number of combinators the size counts, one per chain</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateChainsInOneConditionInATuple(int size)
+    {
+        const string chain = "x is {\nA: 1\n} or 2";
+
+        return CreateSource($"({chain}{AnalysisCostVerifier.Repeat($"\n|| {chain}", size - 1)}, 1)");
     }
 
     /// <summary>

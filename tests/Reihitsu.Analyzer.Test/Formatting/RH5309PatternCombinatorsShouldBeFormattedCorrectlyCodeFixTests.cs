@@ -423,7 +423,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     }
 
     /// <summary>
-    /// Verifies the specification example: the fix is offered when the <c>is</c> stands on the line its tested expression starts on, and for a chain in parentheses
+    /// Verifies the specification example: the fix is offered when the tested expression stays on its line, as written and as the formatter lays it out
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -431,7 +431,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     [Requirement("RH5309-008")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task SpecExampleFixIsOfferedForAnIsOnTheLineItsTestedExpressionStartsOn(string endOfLine)
+    public async Task SpecExampleFixIsOfferedBehindATestedExpressionThatStaysOnItsLine(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -440,9 +440,15 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
                                     {
                                         var a = System.Math.Max(1, x) is 1 {|RH5309:or|}
                                             2;
-                                        var b = System.Math
-                                                      .Max(1, x) is not (1 {|RH5309:or|}
-                                            2);
+                                        var b = N(() => x + 1) is 1 {|RH5309:or|}
+                                            2;
+                                        var c = (x > 0 ? 1 : 2) is 1 {|RH5309:or|}
+                                            2;
+                                    }
+
+                                    int N(System.Func<int> f)
+                                    {
+                                        return f();
                                     }
                                 }
                                 """;
@@ -453,9 +459,118 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
                                      {
                                          var a = System.Math.Max(1, x) is 1
                                                                        or 2;
-                                         var b = System.Math
+                                         var b = N(() => x + 1) is 1
+                                                                or 2;
+                                         var c = (x > 0 ? 1 : 2) is 1
+                                                                 or 2;
+                                     }
+
+                                     int N(System.Func<int> f)
+                                     {
+                                         return f();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine, 3);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for a chain in parentheses, which takes its column from its own left pattern, behind an <c>is</c> that would not keep its column
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleFixIsOfferedForAChainInParenthesesBehindAnIsThatWouldNotKeepItsColumn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        var a = System.Math
+                                                      .Max(1, x) is not (1 {|RH5309:or|}
+                                            2);
+                                        var b = x switch { 1 => 2, _ => 3 } is not (1 {|RH5309:or|}
+                                            2);
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         var a = System.Math
                                                        .Max(1, x) is not (1
                                                                           or 2);
+                                         var b = x switch { 1 => 2, _ => 3 } is not (1
+                                                                                     or 2);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine, 2);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an opening brace or parenthesis with which the chain starts stays on the line of the <c>is</c>, and the lines behind it are laid out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleFixKeepsAnOpeningDelimiterOnTheLineOfTheIs(string endOfLine)
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    public int A { get; set; }
+
+                                    public int B { get; set; }
+                                }
+
+                                class C
+                                {
+                                    void M(P p, int x)
+                                    {
+                                        var a = p is {
+                                            A: 1,
+                                            B: 2
+                                        } {|RH5309:or|} null;
+                                        var b = x is (1
+                                                      or 2) {|RH5309:or|}
+                                            4;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class P
+                                 {
+                                     public int A { get; set; }
+
+                                     public int B { get; set; }
+                                 }
+
+                                 class C
+                                 {
+                                     void M(P p, int x)
+                                     {
+                                         var a = p is {
+                                                       A: 1,
+                                                       B: 2
+                                                   }
+                                                   or null;
+                                         var b = x is (
+                                                          1
+                                                          or 2
+                                                   )
+                                                   or 4;
                                      }
                                  }
                                  """;
@@ -561,6 +676,21 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     [DataRow("        var a = x is 1 {|RH5309:or|}\n            2;\n          y  =  1;", "        var a = x is 1\n                  or 2;\n          y  =  1;", DisplayName = "Statement on the next line")]
     [DataRow("        var a = o is  P {A: 1 {|RH5309:or|}\n            2};", "        var a = o is  P {A: 1\n                            or 2};", DisplayName = "Outer pattern around a property pattern")]
     public async Task FixLeavesTheCodeAroundTheChain(string statement, string expected)
+    {
+        await VerifyFixOfAStatement(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an opening brace or parenthesis with which the chain starts stays where it is written, on a line of its own, while the closing delimiter moves to the column of the <c>is</c>, the subpatterns follow the <c>is</c>, and the pattern inside the parentheses follows the opening parenthesis
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-006")]
+    [DataRow("        var a = p is\n            {\n                A: 1\n            } {|RH5309:or|} null;", "        var a = p is\n            {\n                      A: 1\n                  }\n                  or null;", DisplayName = "Brace")]
+    [DataRow("        var a = x is\n            (\n                1\n                or 2\n            ) {|RH5309:or|} 4;", "        var a = x is\n            (\n                1\n                or 2\n                  )\n                  or 4;", DisplayName = "Parenthesis")]
+    public async Task FixKeepsAnOpeningDelimiterOnItsOwnLine(string statement, string expected)
     {
         await VerifyFixOfAStatement(statement, expected);
     }

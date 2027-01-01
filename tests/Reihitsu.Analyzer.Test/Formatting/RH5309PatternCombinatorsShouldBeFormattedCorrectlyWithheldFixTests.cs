@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -24,6 +25,58 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     private static string InMethod(string statements)
     {
         return $"class P\n{{\n    public int A {{ get; set; }}\n\n    public int B {{ get; set; }}\n\n    public P Q {{ get; set; }}\n}}\n\nclass C\n{{\n    void M(object o, P p, int x, int y, string s)\n    {{\n{statements}\n    }}\n\n    bool N(bool a, int b)\n    {{\n        return a;\n    }}\n}}";
+    }
+
+    /// <summary>
+    /// Wraps the given statement in a method body, next to declarations that tested expressions of many kinds can use
+    /// </summary>
+    /// <param name="statement">The statement, indented for the method body</param>
+    /// <returns>The source text</returns>
+    private static string InMethodBetweenHelpers(string statement)
+    {
+        return $$"""
+                 using System;
+                 using System.Collections.Generic;
+                 using System.Linq;
+
+                 record P
+                 {
+                     public int A { get; set; }
+                 }
+
+                 class C
+                 {
+                     void M(object o, P p, int x, int y, string s)
+                     {
+                 {{statement}}
+                     }
+
+                     int N(Func<int> f)
+                     {
+                         return f();
+                     }
+
+                     int O(Func<int, int> f)
+                     {
+                         return f(1);
+                     }
+
+                     int Q(P p)
+                     {
+                         return p.A;
+                     }
+
+                     int R(int[] v)
+                     {
+                         return v.Length;
+                     }
+
+                     int S(P[] v)
+                     {
+                         return v.Length;
+                     }
+                 }
+                 """;
     }
 
     /// <summary>
@@ -111,6 +164,49 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
                                         var b = System.Math.Max(1,
                                           x) is 1 {|RH5309:or|}
                                               2;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a tested expression that the formatter writes on several lines withholds the fix, and the combinators are reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleTestedExpressionTheFormatterWritesOnSeveralLinesWithholdsTheFix(string endOfLine)
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    public int A { get; set; }
+                                }
+
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        var a = x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}
+                                            2;
+                                        var b = new P { A = x } is { A: 1 }
+                                            {|RH5309:or|} null;
+                                        var c = N(() => { return x; }) is 1 {|RH5309:or|}
+                                            2;
+                                        var d = (x > 0 ? 1 : x < 0 ? 2 : 3) is 1 {|RH5309:or|}
+                                            2;
+                                        var e = (x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}
+                                            2, 1);
+                                    }
+
+                                    int N(System.Func<int> f)
+                                    {
+                                        return f();
                                     }
                                 }
                                 """;
@@ -265,6 +361,141 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     public async Task IsBelowTheStartOfItsTestedExpressionWithholdsTheFix(string statement)
     {
         await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind every tested expression on one line that the formatter writes on several lines, whether the combinator ends its line or starts one outside its column
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("new P { A = 1 }", "null", "not null", DisplayName = "Object initializer")]
+    [DataRow("(new P { A = 1 })", "null", "not null", DisplayName = "Object initializer in parentheses")]
+    [DataRow("Q(new P { A = 1 })", "1", "2", DisplayName = "Object initializer as an argument")]
+    [DataRow("Q(new() { A = 1 })", "1", "2", DisplayName = "Target-typed object initializer")]
+    [DataRow("new P { }", "null", "not null", DisplayName = "Empty object initializer")]
+    [DataRow("new P { A = 1 }.A", "1", "2", DisplayName = "Member of an object initializer")]
+    [DataRow("S([new P { A = 1 }])", "1", "2", DisplayName = "Object initializer in a collection expression")]
+    [DataRow("new List<int> { 1, 2 }", "null", "not null", DisplayName = "Collection initializer")]
+    [DataRow("new Dictionary<int, int> { { 1, 2 } }", "null", "not null", DisplayName = "Dictionary initializer")]
+    [DataRow("new Dictionary<int, int> { [1] = 2 }", "null", "not null", DisplayName = "Dictionary initializer with indexers")]
+    [DataRow("new { A = 1 }", "null", "not null", DisplayName = "Anonymous object")]
+    [DataRow("p with { A = 1 }", "null", "not null", DisplayName = "With expression")]
+    [DataRow("(p with { A = 1 })", "null", "not null", DisplayName = "With expression in parentheses")]
+    [DataRow("x switch { 1 => 2, _ => 3 }", "1", "2", DisplayName = "Switch expression")]
+    [DataRow("N(() => x switch { 1 => 2, _ => 3 })", "1", "2", DisplayName = "Switch expression in a lambda")]
+    [DataRow("$\"{x switch { 1 => 2, _ => 3 }}\"", "\"1\"", "\"2\"", DisplayName = "Switch expression in an interpolation")]
+    [DataRow("N(() => { return x; })", "1", "2", DisplayName = "Lambda with a block body")]
+    [DataRow("O(v => { return v; })", "1", "2", DisplayName = "Lambda with a parameter and a block body")]
+    [DataRow("N(delegate { return x; })", "1", "2", DisplayName = "Anonymous method")]
+    [DataRow("new[] { 1, 2 }.Select(v => { return v; }).Count()", "1", "2", DisplayName = "Lambda with a block body in a call chain")]
+    [DataRow("(from v in new[] { 1, 2 } select v)", "null", "not null", DisplayName = "Query")]
+    [DataRow("(from v in new[] { 1, 2 } select v).Count()", "1", "2", DisplayName = "Query in a call chain")]
+    [DataRow("(x > 0 ? 1 : x < 0 ? 2 : 3)", "1", "2", DisplayName = "Conditional inside a conditional")]
+    [DataRow("(x > 0 ? 1 : (x < 0 ? 2 : 3))", "1", "2", DisplayName = "Conditional in parentheses inside a conditional")]
+    public async Task TestedExpressionTheFormatterWritesOnSeveralLinesWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first} {{|RH5309:or|}}\n            {second};"),
+                                                            endOfLine));
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first}\n            {{|RH5309:or|}} {second};"),
+                                                            endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind such a tested expression also in a joined chain, which the fix would write on one line
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("        var a = (x switch { 1 => 2, _ => 3 } is 1\n            {|RH5309:or|} 2, 1);", DisplayName = "Tuple")]
+    [DataRow("        for (var i = 0; x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}\n            2; i++)\n        {\n        }", DisplayName = "For header")]
+    public async Task TestedExpressionTheFormatterWritesOnSeveralLinesWithholdsTheFixOfAJoinedChain(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered behind every tested expression that the formatter leaves on its line, and that one application writes the combinator in the column of the <c>is</c>, whether the combinator ended its line or started one outside its column
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("x", "1", "2", DisplayName = "Name")]
+    [DataRow("s.Trim().Substring(1).Length", "1", "2", DisplayName = "Call chain")]
+    [DataRow("(long)x", "1", "2", DisplayName = "Cast")]
+    [DataRow("o as string", "\"1\"", "\"2\"", DisplayName = "As")]
+    [DataRow("(o ?? s)", "1", "2", DisplayName = "Coalescing")]
+    [DataRow("(o ?? throw new Exception())", "1", "2", DisplayName = "Throw expression")]
+    [DataRow("s[0]", "'1'", "'2'", DisplayName = "Element access")]
+    [DataRow("s?.Length", "1", "2", DisplayName = "Conditional access")]
+    [DataRow("default(int)", "1", "2", DisplayName = "Default")]
+    [DataRow("x++", "1", "2", DisplayName = "Postfix operator")]
+    [DataRow("new P()", "null", "not null", DisplayName = "Object creation without an initializer")]
+    [DataRow("new[] { 1, 2 }", "null", "not null", DisplayName = "Array initializer")]
+    [DataRow("new int[,] { { 1, 2 }, { 3, 4 } }", "null", "not null", DisplayName = "Array initializer in two dimensions")]
+    [DataRow("new int[][] { new[] { 1 }, new[] { 2 } }", "null", "not null", DisplayName = "Nested arrays")]
+    [DataRow("R([1, 2])", "1", "2", DisplayName = "Collection expression")]
+    [DataRow("$\"{x}\"", "\"1\"", "\"2\"", DisplayName = "Interpolated string")]
+    [DataRow("O(v => v + x)", "1", "2", DisplayName = "Lambda with an expression body")]
+    [DataRow("(x > 0 ? 1 : 2)", "1", "2", DisplayName = "Conditional")]
+    [DataRow("(x, y)", "(1, 1)", "(2, 2)", DisplayName = "Tuple")]
+    [DataRow("(x is 1)", "true", "false", DisplayName = "Is in parentheses")]
+    [DataRow("(o is P { A: 1 })", "true", "false", DisplayName = "Property pattern in parentheses")]
+    [DataRow("(x is 1 or 2)", "true", "false", DisplayName = "Chain on one line in parentheses")]
+    [DataRow("Math . Max( 1 ,x )", "1", "2", DisplayName = "Spaces that the formatter changes")]
+    [DataRow("Math.Max(Math.Max(x, 1000000000), Math.Max(Math.Max(x + 1000000001, y + 1000000002), Math.Max(x + 1000000003, y + 1000000004)) + Math.Max(x + 1000000005, y + 1000000006))", "1", "2", DisplayName = "Line longer than the maximum line length")]
+    public async Task TestedExpressionTheFormatterLeavesOnItsLineDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    {
+        var start = $"        var a = {testedExpression} ";
+        var expected = InMethodBetweenHelpers($"{start}is {first}\n{new string(' ', start.Length)}or {second};");
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first} {{|RH5309:or|}}\n            {second};"),
+                                                          expected,
+                                                          endOfLine,
+                                                          1);
+            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first}\n            {{|RH5309:or|}} {second};"),
+                                                          expected,
+                                                          endOfLine,
+                                                          1);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application corrects the chains in front of and behind a chain whose fix is withheld, and leaves that chain as written and reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixAllLeavesAChainWhoseFixIsWithheld(string endOfLine)
+    {
+        const string testCode = "        var a = x is 1 {|RH5309:or|}\n            2;\n        var b = x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}\n            2;\n        var c = y is 1 {|RH5309:or|}\n            2;";
+        const string fixedCode = "        var a = x is 1\n                  or 2;\n        var b = x switch { 1 => 2, _ => 3 } is 1 {|RH5309:or|}\n            2;\n        var c = y is 1\n                  or 2;";
+
+        await Verify(ConvertEndOfLine(InMethod(testCode), endOfLine),
+                     ConvertEndOfLine(InMethod(fixedCode), endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+                         test.NumberOfFixAllIterations = 1;
+                     });
     }
 
     /// <summary>
