@@ -1,8 +1,10 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -38,6 +40,23 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer : DiagnosticA
     #region Methods
 
     /// <summary>
+    /// Determines whether the parenthesis belongs to the name, the type, or the keyword in front of it: it opens an argument
+    /// list, a parameter list, or the list of a <c>new()</c> constraint, or it is the parenthesis of a <c>typeof</c>,
+    /// <c>default</c>, <c>sizeof</c>, <c>checked</c>, or <c>unchecked</c> expression. The parenthesis of <c>__makeref</c>,
+    /// <c>__reftype</c>, and <c>__refvalue</c> is as tight for the formatter, but this rule does not report it
+    /// </summary>
+    /// <param name="token">Opening parenthesis to inspect</param>
+    /// <returns><see langword="true"/> if the parenthesis belongs to what it follows; otherwise, <see langword="false"/></returns>
+    private static bool BelongsToTokenInFront(SyntaxToken token)
+    {
+        return AttachedPartGapUtilities.StartsAttachedPart(token)
+               || TightTokenUtilities.OpensListOfTypeOrDeclaration(token)
+               || TightTokenUtilities.OpensDelimiterOfNew(token)
+               || (TightTokenUtilities.OpensKeywordParenthesis(token)
+                   && token.Parent is not (MakeRefExpressionSyntax or RefTypeExpressionSyntax or RefValueExpressionSyntax));
+    }
+
+    /// <summary>
     /// Analyzes the syntax tree
     /// </summary>
     /// <param name="context">Context</param>
@@ -48,9 +67,15 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer : DiagnosticA
 
         foreach (var token in root.DescendantTokens().Where(currentToken => currentToken.IsKind(SyntaxKind.OpenParenToken)))
         {
-            if (AdjacentTokenSpacingUtilities.GetWhitespaceBehind(token, sourceText) is { } whitespaceSpan)
+            if (BelongsToTokenInFront(token)
+                && SameLinePrecedingWhitespaceAnalysis.GetSpanBehindPreviousToken(sourceText, token) is { } leadingSpan)
             {
-                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, whitespaceSpan)));
+                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, leadingSpan)));
+            }
+
+            if (AdjacentTokenSpacingUtilities.GetWhitespaceBehind(token, sourceText) is { } trailingSpan)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, trailingSpan)));
             }
         }
     }

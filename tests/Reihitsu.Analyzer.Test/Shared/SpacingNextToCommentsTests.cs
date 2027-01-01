@@ -95,6 +95,7 @@ public class SpacingNextToCommentsTests
     [TestMethod]
     [DataRow("RH6001", "if@(a > 0) { }", "")]
     [DataRow("RH6001", "return@(a);", "")]
+    [DataRow("RH6001", "_ = a switch { 1 when@(b > 0) => 1, _ => 2 };", "")]
     [DataRow("RH6002", "Two(a,@b);", "")]
     [DataRow("RH6002", "Two(a,@b);", "  ")]
     [DataRow("RH6002", "_ = $\"{a,@5}\";", " ")]
@@ -109,8 +110,8 @@ public class SpacingNextToCommentsTests
     }
 
     /// <summary>
-    /// Verifies that no spacing rule reports the whitespace, or the missing space, between an opening parenthesis or
-    /// bracket, or the <c>new</c> of an array, and a comment behind it, and that the named rule reports the same gap
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between an opening parenthesis,
+    /// bracket, or brace, or the <c>new</c> of an array, and a comment behind it, and that the named rule reports the same gap
     /// when it is wrong and holds no comment
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>
@@ -120,6 +121,8 @@ public class SpacingNextToCommentsTests
     [TestMethod]
     [DataRow("RH6006", "Two(@a, b);", " ")]
     [DataRow("RH6007", "_ = v[@0];", " ")]
+    [DataRow("RH6009", "class C# { int P {@get; set; } }", "")]
+    [DataRow("RH6009", "_ = new int[] {@1 };", "")]
     [DataRow("RH6013", "[@System.Obsolete] class C#;", " ")]
     [DataRow("RH6022", "_ = new@[] { 1 };", " ")]
     [Requirement("SHARED-SPACING-001")]
@@ -129,8 +132,8 @@ public class SpacingNextToCommentsTests
     }
 
     /// <summary>
-    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a member access or unary
-    /// operator and a comment behind it, and that the named rule reports the same gap when it is wrong and holds no
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a member access, range, or
+    /// unary operator and a comment behind it, and that the named rule reports the same gap when it is wrong and holds no
     /// comment
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>
@@ -141,19 +144,21 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6016", "_ = s.@Length;", " ")]
     [DataRow("RH6016", "_ = v?@[0];", " ")]
     [DataRow("RH6016", "_ = p->@X;", " ")]
+    [DataRow("RH6016", "_ = global::@System.String.Empty;", " ")]
+    [DataRow("RH6027", "_ = v[1..@2];", " ")]
     [DataRow("RH6018", "_ = -@a;", " ")]
     [DataRow("RH6019", "_ = +@a;", " ")]
     [DataRow("RH6020", "_ = *@q;", " ")]
     [DataRow("RH6020", "q = &@a;", " ")]
     [Requirement("SHARED-SPACING-001")]
-    public async Task VerifyGapWithACommentBehindAMemberAccessOrUnaryOperatorIsNotReported(string diagnosticId, string code, string wrongGap)
+    public async Task VerifyGapWithACommentBehindAMemberAccessRangeOrUnaryOperatorIsNotReported(string diagnosticId, string code, string wrongGap)
     {
         await AssertGapWithACommentBehindTheTokenIsNotReported(diagnosticId, code, wrongGap);
     }
 
     /// <summary>
-    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a bracket or a brace and a
-    /// comment in front of it, and that the named rule reports the same gap when it is wrong and holds no comment
+    /// Verifies that no spacing rule reports the whitespace between a parenthesis or a square bracket and a comment in front of
+    /// it, and that the named rule reports the same gap when it is wrong and holds no comment
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>
     /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
@@ -161,6 +166,30 @@ public class SpacingNextToCommentsTests
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH6008", "_ = v[0@];", " ")]
+    [DataRow("RH6006", "Two@(a, b);", " ")]
+    [DataRow("RH6006", "_ = typeof@(int);", " ")]
+    [DataRow("RH6006", "class C# { void M@() { } }", " ")]
+    [DataRow("RH6006", "[System.Obsolete@(\"c\")] class C#;", " ")]
+    [DataRow("RH6006", "class C#<T> where T : new@() { }", " ")]
+    [DataRow("RH6007", "_ = v@[0];", " ")]
+    [DataRow("RH6007", "_ = new int@[1];", " ")]
+    [DataRow("RH6007", "class C# { int this@[int i] => i; }", " ")]
+    [DataRow("RH6014", "[System.Obsolete@] class C#;", " ")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyGapWithACommentInFrontOfAParenthesisOrSquareBracketIsNotReported(string diagnosticId, string code, string wrongGap)
+    {
+        await AssertGapWithACommentInFrontOfTheTokenIsNotReported(diagnosticId, code, wrongGap);
+    }
+
+    /// <summary>
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a brace or an angle bracket and a
+    /// comment in front of it, and that the named rule reports the same gap when it is wrong and holds no comment
+    /// </summary>
+    /// <param name="diagnosticId">ID of the rule that checks the gap</param>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
+    /// <param name="wrongGap">Whitespace the rule reports in the gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("RH6009", "class C# { int P@{ get; set; } }", "")]
     [DataRow("RH6009", "class C# { int M(object o) => o is C#@{ } ? 1 : 2; }", "")]
     [DataRow("RH6010", "class C# { int P { get; set;@} }", "")]
@@ -169,17 +198,15 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6011", "class C# { void M@<T>() { } }", " ")]
     [DataRow("RH6012", "_ = new List<int@>();", " ")]
     [DataRow("RH6012", "class C# { void M<T@>() { } }", " ")]
-    [DataRow("RH6014", "[System.Obsolete@] class C#;", " ")]
     [Requirement("SHARED-SPACING-001")]
-    public async Task VerifyGapWithACommentInFrontOfABracketOrBraceIsNotReported(string diagnosticId, string code, string wrongGap)
+    public async Task VerifyGapWithACommentInFrontOfABraceOrAngleBracketIsNotReported(string diagnosticId, string code, string wrongGap)
     {
         await AssertGapWithACommentInFrontOfTheTokenIsNotReported(diagnosticId, code, wrongGap);
     }
 
     /// <summary>
-    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a comma, a semicolon, a
-    /// colon, or an operator and a comment in front of it, and that the named rule reports the same gap when it is
-    /// wrong and holds no comment
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a comma, a semicolon, or a colon and
+    /// a comment in front of it, and that the named rule reports the same gap when it is wrong and holds no comment
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>
     /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
@@ -189,22 +216,60 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6002", "Two(a@, b);", " ")]
     [DataRow("RH6002", "_ = $\"{a@,5}\";", " ")]
     [DataRow("RH6003", "Two(a, b)@;", " ")]
-    [DataRow("RH6015", "class C# { int@? _f; }", " ")]
-    [DataRow("RH6016", "_ = s@.Length;", " ")]
-    [DataRow("RH6016", "_ = v@?[0];", " ")]
-    [DataRow("RH6016", "_ = p@->X;", " ")]
-    [DataRow("RH6017", "a@++;", " ")]
     [DataRow("RH6021", "class C#@: B;", "")]
     [DataRow("RH6021", "class C# : B { public C#()@: base(1) { } }", "")]
     [Requirement("SHARED-SPACING-001")]
-    public async Task VerifyGapWithACommentInFrontOfAPunctuationOrOperatorTokenIsNotReported(string diagnosticId, string code, string wrongGap)
+    public async Task VerifyGapWithACommentInFrontOfACommaSemicolonOrColonIsNotReported(string diagnosticId, string code, string wrongGap)
     {
         await AssertGapWithACommentInFrontOfTheTokenIsNotReported(diagnosticId, code, wrongGap);
     }
 
     /// <summary>
-    /// Verifies that a token with a comment behind it stays reported once when the side in front of it is wrong, whatever
-    /// comment and whitespace stand behind it
+    /// Verifies that no spacing rule reports the whitespace between a member access, range, or increment operator, or the
+    /// <c>?</c> of a nullable type, and a comment in front of it, and that the named rule reports the same gap when it is wrong
+    /// and holds no comment
+    /// </summary>
+    /// <param name="diagnosticId">ID of the rule that checks the gap</param>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
+    /// <param name="wrongGap">Whitespace the rule reports in the gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH6015", "class C# { int@? _f; }", " ")]
+    [DataRow("RH6016", "_ = s@.Length;", " ")]
+    [DataRow("RH6016", "_ = v@?[0];", " ")]
+    [DataRow("RH6016", "_ = p@->X;", " ")]
+    [DataRow("RH6016", "_ = global@::System.String.Empty;", " ")]
+    [DataRow("RH6027", "_ = v[1@..2];", " ")]
+    [DataRow("RH6017", "a@++;", " ")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyGapWithACommentInFrontOfAnOperatorOrNullableMarkIsNotReported(string diagnosticId, string code, string wrongGap)
+    {
+        await AssertGapWithACommentInFrontOfTheTokenIsNotReported(diagnosticId, code, wrongGap);
+    }
+
+    /// <summary>
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a <c>switch</c>, a <c>with</c>, or a
+    /// <c>when</c> and a comment in front of it, and that RH6026 reports the same gap when it holds no comment and is not
+    /// exactly one space
+    /// </summary>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("_ = a@switch { _ => 1 };")]
+    [DataRow("_ = new S()@with { X = 1 };")]
+    [DataRow("_ = a switch { (1)@when b > 0 => 1, _ => 2 };")]
+    [DataRow("switch (a) { case (1)@when b > 0: break; }")]
+    [DataRow("try { } catch (System.Exception)@when (b > 0) { }")]
+    [Requirement("RH6026-002")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyGapWithACommentInFrontOfAKeywordIsNotReported(string code)
+    {
+        await AssertGapWithACommentInFrontOfTheTokenIsNotReported("RH6026", code, "  ");
+    }
+
+    /// <summary>
+    /// Verifies that a comma, a colon, or an opening parenthesis, bracket, or brace with a comment behind it stays reported once
+    /// when the side in front of it is wrong, whatever comment and whitespace stand behind it
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the token</param>
     /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> behind the token and a wrong gap in front of it</param>
@@ -212,21 +277,40 @@ public class SpacingNextToCommentsTests
     [TestMethod]
     [DataRow("RH6002", "Two(a ,@b);")]
     [DataRow("RH6002", "_ = $\"{a ,@5}\";")]
-    [DataRow("RH6016", "_ = s .@Length;")]
-    [DataRow("RH6016", "_ = v ?@[0];")]
-    [DataRow("RH6016", "_ = s ?@.Length;")]
-    [DataRow("RH6016", "_ = p ->@X;")]
+    [DataRow("RH6006", "Two (@a, b);")]
+    [DataRow("RH6007", "_ = v [@0];")]
+    [DataRow("RH6009", "_ = new int[]{@1 };")]
     [DataRow("RH6021", "class C#:@B;")]
     [DataRow("RH6021", "class C# : B { public C#():@base(1) { } }")]
     [Requirement("SHARED-SPACING-002")]
-    public async Task VerifySideInFrontOfTheTokenIsReportedWhenACommentIsBehindIt(string diagnosticId, string code)
+    public async Task VerifySideInFrontOfPunctuationIsReportedWhenACommentIsBehindIt(string diagnosticId, string code)
     {
         await AssertReportedIds(code, [.. _delimitedCommentGaps, .. _lineEndingCommentGaps], [diagnosticId]);
     }
 
     /// <summary>
-    /// Verifies that a token with a comment in front of it stays reported once when the side behind it is wrong, whatever
-    /// comment and whitespace stand in front of it
+    /// Verifies that a member access or range operator with a comment behind it stays reported once when the side in front of it
+    /// is wrong, whatever comment and whitespace stand behind it
+    /// </summary>
+    /// <param name="diagnosticId">ID of the rule that checks the token</param>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> behind the token and a wrong gap in front of it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH6016", "_ = s .@Length;")]
+    [DataRow("RH6016", "_ = v ?@[0];")]
+    [DataRow("RH6016", "_ = s ?@.Length;")]
+    [DataRow("RH6016", "_ = p ->@X;")]
+    [DataRow("RH6016", "_ = global ::@System.String.Empty;")]
+    [DataRow("RH6027", "_ = v[1 ..@2];")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifySideInFrontOfAMemberAccessOrRangeOperatorIsReportedWhenACommentIsBehindIt(string diagnosticId, string code)
+    {
+        await AssertReportedIds(code, [.. _delimitedCommentGaps, .. _lineEndingCommentGaps], [diagnosticId]);
+    }
+
+    /// <summary>
+    /// Verifies that a comma, a colon, or an opening parenthesis, bracket, or brace with a comment in front of it stays reported
+    /// once when the side behind it is wrong, whatever comment and whitespace stand in front of it
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the token</param>
     /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in front of the token and a wrong gap behind it</param>
@@ -235,20 +319,39 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6002", "Two(a@,b);")]
     [DataRow("RH6002", "Two(a@,  b);")]
     [DataRow("RH6002", "_ = $\"{a@, 5}\";")]
-    [DataRow("RH6016", "_ = s@. Length;")]
-    [DataRow("RH6016", "_ = v@? [0];")]
-    [DataRow("RH6016", "_ = s?@. Length;")]
-    [DataRow("RH6016", "_ = p@-> X;")]
+    [DataRow("RH6006", "Two@( a, b);")]
+    [DataRow("RH6007", "_ = v@[ 0];")]
+    [DataRow("RH6009", "_ = new int[]@{1 };")]
     [DataRow("RH6021", "class C#@:B;")]
     [DataRow("RH6021", "class C# : B { public C#()@:base(1) { } }")]
     [Requirement("SHARED-SPACING-002")]
-    public async Task VerifySideBehindTheTokenIsReportedWhenACommentIsInFrontOfIt(string diagnosticId, string code)
+    public async Task VerifySideBehindPunctuationIsReportedWhenACommentIsInFrontOfIt(string diagnosticId, string code)
     {
         await AssertReportedIds(code, [.. _delimitedCommentGaps, .. _lineStartingCommentGaps], [diagnosticId]);
     }
 
     /// <summary>
-    /// Verifies that the spacing rules that check only the whitespace behind their token report trailing whitespace when a
+    /// Verifies that a member access or range operator with a comment in front of it stays reported once when the side behind it
+    /// is wrong, whatever comment and whitespace stand in front of it
+    /// </summary>
+    /// <param name="diagnosticId">ID of the rule that checks the token</param>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in front of the token and a wrong gap behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH6016", "_ = s@. Length;")]
+    [DataRow("RH6016", "_ = v@? [0];")]
+    [DataRow("RH6016", "_ = s?@. Length;")]
+    [DataRow("RH6016", "_ = p@-> X;")]
+    [DataRow("RH6016", "_ = global@:: System.String.Empty;")]
+    [DataRow("RH6027", "_ = v[1@.. 2];")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifySideBehindAMemberAccessOrRangeOperatorIsReportedWhenACommentIsInFrontOfIt(string diagnosticId, string code)
+    {
+        await AssertReportedIds(code, [.. _delimitedCommentGaps, .. _lineStartingCommentGaps], [diagnosticId]);
+    }
+
+    /// <summary>
+    /// Verifies that the spacing rules that check the whitespace up to the end of the line behind their token report trailing whitespace when a
     /// comment starts the next line, because the whitespace ends at the line break
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>

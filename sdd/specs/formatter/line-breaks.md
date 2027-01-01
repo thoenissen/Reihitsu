@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `WidthConstructSurroundings`, `OverlongLine`, `LinePiece`, `MovedLines`, `WidthWrapMarks` |
-| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-045, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
+| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-037, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-045, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
 
 This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the clauses of a query, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-085 and FMT-BREAK-088 to FMT-BREAK-101), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
@@ -375,8 +375,8 @@ class C
     string M(bool b)
     {
         var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
-        var t = $"a {F(() => { while (b) {return 1; }return 2; })} b";
-        var u = $"a {F(() => { while (b) /* d */ {return 1; }return 2; })} b";
+        var t = $"a {F(() => { while (b) { return 1; }return 2; })} b";
+        var u = $"a {F(() => { while (b) /* d */ { return 1; }return 2; })} b";
 
         return y + t + u;
     }
@@ -415,7 +415,7 @@ class C
 }
 ```
 
-C# 10 — the comment of `x` stays behind `var a = 1;`. Every `if` of `y`, `z`, `u`, and `v` stays unbraced, because its interpolation holds a documentation comment: in `y` and `z` the comment stands next to a brace the transform would insert, in `u` next to the closing brace of the inner body, and in `v` next to no brace at all. The `if` of `t`, whose interpolation holds only an ordinary comment, and of `w`, where only another interpolation of the string holds one, is braced, with the spacing that FMT-SPACE-002 and FMT-SPACE-009 give inside the interpolation:
+C# 10 — the comment of `x` stays behind `var a = 1;`. Every `if` of `y`, `z`, `u`, and `v` stays unbraced, because its interpolation holds a documentation comment: in `y` and `z` the comment stands next to a brace the transform would insert, in `u` next to the closing brace of the inner body, and in `v` next to no brace at all. The `if` of `t`, whose interpolation holds only an ordinary comment, and of `w`, where only another interpolation of the string holds one, is braced, with the spacing that FMT-SPACE-002, FMT-SPACE-009, and FMT-SPACE-037 give inside the interpolation:
 
 ```csharp
 using System;
@@ -434,8 +434,8 @@ class C
         var z = $"a {F(() => { if (b) return 1; /** d */ return 2; })} b";
         var u = $"a {F(() => { if (b) if (!b) return 1; /** d */ return 2; })} b";
         var v = $"a {F(() => { if (b) return 1; return 2; }) /** d */} b";
-        var t = $"a {F(() => { if (b) {return 1; /* c */ }return 2; })} b";
-        var w = $"a {F(() => { if (b) {return 1; }return 2; })} {/** d */ 1} b";
+        var t = $"a {F(() => { if (b) { return 1; /* c */ }return 2; })} b";
+        var w = $"a {F(() => { if (b) { return 1; }return 2; })} {/** d */ 1} b";
 
         return x + y + z + u + v + t + w;
     }
