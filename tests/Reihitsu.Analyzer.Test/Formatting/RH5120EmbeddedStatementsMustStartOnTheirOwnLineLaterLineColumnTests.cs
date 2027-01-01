@@ -146,6 +146,71 @@ public class RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaterLineColumnTests
     }
 
     /// <summary>
+    /// Verifies that an argument that stands under the first one and also two levels right of the <c>do</c> is laid out, while
+    /// the same argument one column beside that level, and the same body of a <c>while</c>, keep the code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5120-009")]
+    public async Task AlignedLineThatAlsoStandsTwoLevelsRightOfTheDoIsLaidOut(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        do {|RH5120:Push(c+1,
+                                                c);|} while (a);
+                                        do {|RH5120:N(c+1,
+                                             c);|} while (a);
+                                        while (a) {|RH5120:Push(c+1,
+                                                       c);|}
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+
+                                    void Push(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         do
+                                             Push(c + 1,
+                                                  c);
+                                         while (a);
+                                         do
+                                             N(c+1,
+                                               c);
+                                         while (a);
+                                         while (a)
+                                             Push(c+1,
+                                                  c);
+                                     }
+
+                                     void N(int x, int y)
+                                     {
+                                     }
+
+                                     void Push(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a line that stands both two levels right of the <c>do</c> and one level right of a body behind two
     /// spaces keeps the code, as does one in no level of either
     /// </summary>
