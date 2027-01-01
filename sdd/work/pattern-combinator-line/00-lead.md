@@ -87,7 +87,7 @@ With that answer, the maintainer said to do everything further in this run as re
 - Spec checker: consistent (`19-spec-checker.md`, commit 164b46d). Auditor: 1 high, 2 medium (`20-auditor.md`, audited SHA e04d4f0).
 - Repair round 3 of 3, worklist; a block after it is resolved by narrowing:
   1. Spec author: decisions 13 and 15 in RH5309-008, RH5309-006, and the change doc (`21-spec-author.md`). Done: commit a969454.
-  2. Test implementer: tests for decisions 13 (both sides of the boundary, every member the auditor names), 14, and 15 (`22-test-implementer.md`).
+  2. Test implementer: tests for decisions 13 (both sides of the boundary, every member the auditor names), 14, and 15 (`22-test-implementer.md`). Done: commit 50b1f4d.
   3. Implementer: decisions 13 and 14 (`23-implementer.md`).
   4. Cleaner (`24`), then the spec checker (`25`) and the auditor (`26`, the repair only) at the same time.
 - Before the RH5302 candidate is registered, compare it with `squad/deferred/rh5302-rh5308-operator-behind-multiline-comment-tail.md`, which may already settle it (`20-auditor.md`).
