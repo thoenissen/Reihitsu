@@ -35,6 +35,6 @@ None.
 ## State
 
 - Audited SHA: none
-- Open worklist: none
-- Last step finished: cleaner, `56d4b44`: clean, Release build without warnings
-- Next step: spec checker, merge of `origin/main` when behind, auditor (full)
+- Open worklist: after the audit, the wording note of `08-spec-checker.md` on RH2005-006 ("an excluded branch there opens"); the PR states why there is no change doc
+- Last step finished: spec checker, `34f5e18`: consistent, no findings; Release build green on the compiled tree of the head (`56d4b44`)
+- Next step: auditor (full), then validator
