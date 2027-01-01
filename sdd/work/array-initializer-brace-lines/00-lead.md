@@ -87,5 +87,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `18`; `origin/main` merged at 695fa7a. Repair round 1 (documentation only, decisions 10 and 11): running, spec author (`19`). Then, in parallel, spec checker on the repair (`20`) and the full audit (`21`); then validator (`22`), issue manager, publish.
+Done: `01` to `19` (repair round 1, documentation only); `origin/main` merged at 695fa7a, Release build green on the same C# files. Running in parallel: spec checker on the repair (`20`, without builds) and the full audit (`21`). Then validator (`22`), issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
