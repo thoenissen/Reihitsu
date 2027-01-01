@@ -71,6 +71,8 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 | 13 | Auditor, `21`, finding 1 | One owner for the row predicate that `ArrayInitializerUtilities` and the formatter's `ObjectInitializerContributor` both hold? | Yes, in `Reihitsu.Core`, repair round 2, implementer | The run introduced the second copy; the predicate is two lines and both components are in the run or its counterpart | Same condition, no output changes | implementer's repair |
 | 14 | Auditor, `21`, findings 2 and 3 | State the tuple case in RH5310-005 and rename the misleading test? | Yes, repair round 2, spec author and test implementer | The fix, the formatter, and a test already agree; only the sentence and the name are off | FMT-BREAK-100 decides the output | the repairs |
 | 15 | Implementer, `22` | A direct test of `ArrayInitializerUtilities` in `Reihitsu.Core.Test`? | No | The RH5310 and formatter tests pin both methods through their callers (`coverage-first.md`) | No output changes | - |
+| 16 | Spec author, `24` | Name the tuple in the exception list of FMT-BREAK-046, too? | Yes, one clause in this run | The run changes that requirement's text already, and it had the gap of finding 2 | FMT-BREAK-100 decides the output | spec author's repair |
+| 17 | Spec author, `24` | Who owns `ArrayInitializerUtilities` after its move to `Reihitsu.Core`? | RH5310's spec alone; decision 10 stands, its reason "only RH5310 uses it" no longer holds | A type has at most one owning spec, and the behavior it implements decides | Spec metadata only | - |
 
 ## Follow-up candidates
 
@@ -92,5 +94,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `23`. Repair round 2: implementer (`22`) and test implementer (`23`) done; running in parallel: spec author (`24`, documents only) and cleaner (`25`). Then spec checker (`26`) and the audit of the repair (`27`); then validator (`28`), issue manager, publish.
+Done: `01` to `23` and `25` (cleaner: clean, Release build green). Running: one clause in FMT-BREAK-046 by the spec author (`24`, continued). Then spec checker (`26`, without builds) and the audit of repair round 2 (`27`) in parallel; then validator (`28`), issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
