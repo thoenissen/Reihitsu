@@ -50,4 +50,4 @@ None yet.
 
 ## Next step
 
-Audited SHA: 23ba32c (full audit, findings; both repaired, cleaned, and spec-checked). Audit of the repair (`19-auditor.md`) is running; then the validator (`20-validator.md`), then publishing (`squad/lead.md`, section 8).
+Audited SHA: 56f7b21 (pass). Validator (`20-validator.md`) is running; then publishing (`squad/lead.md`, section 8). No follow-up candidates, so no issue manager; no open escalation 10.
