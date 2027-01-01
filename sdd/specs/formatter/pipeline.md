@@ -4407,11 +4407,11 @@ class D
 }
 ```
 
-### FMT-PIPE-045 — The layout-only mode puts no braces around an embedded statement that is a part
+### FMT-PIPE-045 — The layout-only mode adds no braces when the target's embedded statement is a part
 
-In the layout-only mode (FMT-PIPE-035), when the target is a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement and its caller passes the target's embedded statement as a part, the entry point MUST NOT put braces around that statement, neither when the part keeps its code nor when it cannot and is laid out as in the other mode. In that case the statement starts its own line (FMT-BREAK-073), as does the `while` of a `do` behind it (FMT-BREAK-074), and the rest of the statement is laid out as the other mode lays it out. An embedded statement that the caller does not pass as a part of its own MUST get its braces as FMT-STRUCT-001 states, apart from one that lies inside a part that keeps its code. This requirement specifies the outcome only for an embedded statement that holds neither a body without braces nor a switch section.
+In the layout-only mode (FMT-PIPE-035), when the target is a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement and its caller passes the target's embedded statement as a part, the entry point MUST NOT add braces anywhere in the target, neither when its parts keep their code nor when one cannot and is laid out as in the other mode. So it puts none around that statement, around a body without braces inside the target (FMT-STRUCT-001), or around the statements of a switch section (FMT-SWITCH-001), and it gives an expression-bodied local function no block body (FMT-STRUCT-004). The embedded statement starts its own line (FMT-BREAK-073), as does the `while` of a `do` behind it (FMT-BREAK-074), and everything else in a part that cannot keep its code is laid out as the other mode lays it out. When the caller does not pass the target's embedded statement as a part of its own, every construct MUST get its braces as these requirements state, apart from one that lies inside a part that keeps its code.
 
-Why: The caller that passes the embedded statement as a part, the RH5120 fix, changes the line the statement starts on and not its braces (RH5120-004). Whether the statement's lines can be kept decides how its own code is laid out, not whether it gets braces, so both cases end in the same shape. The maintainer decided that such a statement is laid out like formatted code without new braces around it. No other caller passes the embedded statement of one of these targets as a part, so no other fix changes.
+Why: The caller that passes the embedded statement as a part, the RH5120 fix, changes the line the statement starts on and not its braces (RH5120-004). Whether a part's lines can be kept decides how its code is laid out, not whether it gets braces, so both cases end in the same shape. The maintainer decided that such a statement is laid out like formatted code, and that the fix adds no braces anywhere. No other caller passes the embedded statement of one of these targets as a part, so no other fix changes.
 
 Example — the layout-only mode with the `while` statement as target, and its header and its embedded statement as parts. The later line of the call would start left of the `while`, so the call is laid out:
 
@@ -4447,3 +4447,40 @@ class C
 ```
 
 In the other mode, the header becomes `while (a)`, and the call stands in braces.
+
+Example — the layout-only mode with the `foreach` statement as target, and its header and its embedded statement as parts. The braces of the `switch` would start left of the `foreach`, so the `switch` is laid out, and neither its section nor the body of the `if` gets braces:
+
+```csharp
+class C
+{
+    void M(int c, int[] xs)
+    {
+        foreach (var x in xs) switch (x)
+        {
+            case 1:
+                if (c > 0)
+                    c--;
+                c++;
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int c, int[] xs)
+    {
+        foreach (var x in xs)
+            switch (x)
+            {
+                case 1:
+                    if (c > 0)
+                        c--;
+                    c++;
+                    break;
+            }
+    }
+}
+```
