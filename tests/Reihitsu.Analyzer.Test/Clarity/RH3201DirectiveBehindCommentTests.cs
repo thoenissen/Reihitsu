@@ -704,8 +704,9 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     }
 
     /// <summary>
-    /// Verifies that a directive that is an error already, with the empty comments, does not decide about the fixes: the fix is offered for
-    /// the comment above a directive that stays valid, and withheld for the one that keeps a directive valid
+    /// Verifies that a directive that is an error already, behind code in front of another token than the empty comments, does not decide
+    /// about the fixes: the fix is offered for the comment above a directive that stays valid, and withheld for the one that keeps a
+    /// directive valid
     /// </summary>
     /// <param name="endOfLine">Line break of every source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -715,7 +716,7 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [Requirement("RH3201-010")]
     public async Task DirectiveThatIsAnErrorAlreadyDoesNotDecideAboutTheFix(string endOfLine)
     {
-        const string testCode = "class C\n{\nvoid M(int a)\n{\na++;\na++; #pragma warning disable CS0618\n{|RH3201://|}\n#pragma warning disable CS0618\na++;\n\n/* b */ /// c\n{|RH3201://|}\n#pragma warning disable CS0618\na--;\n}\n}";
+        const string testCode = "class C\n{\nvoid M(int a)\n{\na++; #pragma warning disable CS0618\na++;\n{|RH3201://|}\n#pragma warning disable CS0618\na++;\n\n/* b */ /// c\n{|RH3201://|}\n#pragma warning disable CS0618\na--;\n}\n}";
 
         await VerifyOfferedFixes(ConvertEndOfLine(testCode, endOfLine), [true, false], CompilerDiagnostics.None);
     }
