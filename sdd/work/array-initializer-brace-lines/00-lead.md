@@ -23,6 +23,7 @@ _None yet._
 | 2 | Skeptic | Name SHARED-FIX-019 for the RH5310 fix? | Yes, against the draft | RH5305 does the same; the comment violates another rule, and an existing check finds it | Withholding a fix for a rare class (`sdd/policy.md`, *Code-fix coverage*) | spec author's amendment |
 | 3 | Skeptic | Take in the adjacent fix of `HoldsLineBreak` in `ArrayInitializerBraceLineBreakRewriter`, which misses U+0085, U+2028, U+2029? | Yes, with its own test, through `LineEndingUtilities` | The formatter and RH5310 would disagree for good; a few lines in the rule's counterpart; removes a private copy | The unchanged FMT-BREAK-046 already demands the output ("no line break inside one of its tokens") | implementer's |
 | 4 | Skeptic | Are the report on `} }` and the spacing of a one-line row internal choices, as the spec author listed them? | No, output questions 6 and 7 of the first batch | Both change a diagnostic or a fix result | They are asked | - |
+| 5 | Spec author, amendment | Accept the new option B of question 3 and the narrower options B of questions 5 and 6? | Yes | The old 3B showed an output the layout-only mode does not write; the narrower ones avoid a fix that changes nothing and follow the issue's wording | They are asked | - |
 
 ## Follow-up candidates
 
@@ -30,4 +31,4 @@ _None yet._
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`, verdict output question). Next: a fresh spec author amends the draft (`03-spec-author.md`); then the first batch to the maintainer, questions 1 to 7 (question 1 is the new rule itself, escalation 5); then the numbers from the coordinator (one rule ID, drafted as RH5310); then the test implementer.
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`). The first batch, questions 1 to 7 as `03-spec-author.md` words them, is posted to the maintainer and waits for the answers; question 1 is the new rule itself (escalation 5). No role works until then. Afterwards: record the answers, have a spec author carry them out and set the change doc to Accepted, ask the coordinator for one rule ID (drafted as RH5310), then the test implementer.
