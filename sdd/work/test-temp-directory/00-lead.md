@@ -14,7 +14,7 @@ Audit of 232e644 (handover 10): one finding, medium. Repair round 1 of 3, workli
 1. Finding 1 of handover 10: no CLI test reaches "no configuration file above the file" any more, and several test names and summaries are untrue — test implementer (handover 11).
 2. The hint of handover 10 on the trace tests in `Reihitsu.Tooling.Test`, which now read this repository's `.editorconfig` and `reihitsu.json` — test implementer, with item 1.
 
-Then cleaner (12), spec checker (13), auditor on the repair (14), validator (15), publishing. Nothing was run on Windows.
+Item 1 and 2 done (handover 11, tests in 7fd6bae). Now cleaner (12), spec checker (13), auditor on the repair (14), validator (15), publishing. Nothing was run on Windows.
 
 ## Maintainer answers
 
