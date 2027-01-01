@@ -22,6 +22,7 @@ None yet.
 | 4 | Skeptic | Where is it specified, and is a change doc required? | One new shared requirement next to SHARED-FIX-003, referenced where a rule's spec lists what withholds its fix; no change doc, the lane stays bug-fix | It brings the code back to SHARED-FIX-003 and records the gap the refusal leaves | As 2 | — |
 | 5 | Spec author | Does the fix of RH5601 get an exception, as in SHARED-FIX-015? | No | One rule without exceptions for a rare class; the author removes the stray token | As 2 | — |
 | 6 | Test implementer | The RH7303 exception also takes the fix from a region elsewhere in the document, which SHARED-FIX-021 does not withhold: in this run? | Yes, as an adjacent fix; the test that pins it is written | Same component, small, and the refusal is not complete for the document without it | The unchanged RH7303 spec demands the fix for that other region | — |
+| 7 | Implementer, disputed test | `RH3201DirectiveBehindCommentTests.DirectiveThatIsAnErrorAlreadyDoesNotDecideAboutTheFix` expects a fix next to a directive behind code, which the parser skips | The input of the test changes so that the erroneous directive stands in the trivia of another token than the reported comment; its expected values and purpose stay | SHARED-FIX-021 withholds the fix for the old input | The input does not compile (CS1040) and is a rare class whose fix is withheld (`sdd/policy.md`, *Code-fix coverage*); the unchanged RH3201-010, second paragraph, permits withholding there | — |
 
 ## Follow-up candidates
 
@@ -39,5 +40,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 
 ## State
 
-- Last step: test implementer (`03-test-implementer.md`, reproduced, 39 red and 7 green)
-- Next step: implementer
+- Last step: implementer (`04-implementer.md`; new tests green, one existing test disputed, decision 7)
+- Next step: test implementer for decision 7, then cleaner
