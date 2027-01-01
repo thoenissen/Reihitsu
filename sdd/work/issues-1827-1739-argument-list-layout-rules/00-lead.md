@@ -21,7 +21,10 @@ None by the maintainer personally: every comment on both issues carries the agen
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and option labels) was asked in the chat; waiting for the answers.
+Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and option labels):
+
+- 1A, 3A, 4A, 5A, 6A, 7A.
+- 2: answered in words instead of a letter: report it, without a fix. Whether that includes the attribute's `(` behind a comment or directive, which 2A leaves unreported, is asked back; open.
 
 ## Decisions taken
 
@@ -36,4 +39,4 @@ None yet.
 
 ## State
 
-Done: 01 spec author (shape question). Next: record the answers to batch 1, then continue the spec author for the full draft. If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
+Done: 01 spec author (shape question). Next: get the confirmation of question 2, then continue the spec author for the full draft. If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
