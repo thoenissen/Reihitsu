@@ -76,4 +76,6 @@ With that answer, the maintainer said to do everything further in this run as re
 - Repair round 2 of 3, worklist, both for the spec author (`17-spec-author.md`):
   1. RH5309-007 and `Uses`: a comment over several lines in front of a combinator that stands behind its end withholds the fix (FMT-UNSUP-026).
   2. The change doc states the batch 3 case without its conditions (RH5309-002, RH5309-004).
-- Then the spec checker (`18-spec-checker.md`) and the auditor (`19-auditor.md`; its first audit, so the whole diff).
+  Done: `17-spec-author.md`, commit 2202ee6.
+  3. Test implementer: two existing tests pin the new withheld example of RH5309-007 and lack its tag, as `17-spec-author.md` names them (`18-test-implementer.md`).
+- Then the spec checker (`19-spec-checker.md`) and the auditor (`20-auditor.md`; its first audit, so the whole diff), after a Release build.
