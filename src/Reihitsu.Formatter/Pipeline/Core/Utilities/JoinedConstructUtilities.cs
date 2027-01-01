@@ -11,55 +11,12 @@ using Reihitsu.Formatter.Extensions;
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 /// <summary>
-/// Shared decisions about the constructs whose authored line breaks are all joined: the header of a <c>for</c> statement
-/// (FMT-BREAK-099), and a tuple expression, a tuple type, and the parenthesized names behind a <c>var</c> (FMT-BREAK-100). The code between
-/// the braces of a block, of an initializer that always stands on several lines, or of a switch expression is no part of the
-/// construct around the braces and is laid out as anywhere else
+/// Shared decisions about the line breaks the join of a <c>for</c> header (FMT-BREAK-099) or a tuple (FMT-BREAK-100) removes.
+/// Which code belongs to such a construct is stated by <see cref="JoinedConstructScopeUtilities"/>
 /// </summary>
 internal static class JoinedConstructUtilities
 {
     #region Methods
-
-    /// <summary>
-    /// Determines whether a node is a tuple expression, a tuple type, or the parenthesized names behind a <c>var</c>
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is one of them; a positional pattern is not</returns>
-    public static bool IsTuple(SyntaxNode node)
-    {
-        return node is TupleExpressionSyntax or TupleTypeSyntax or ParenthesizedVariableDesignationSyntax;
-    }
-
-    /// <summary>
-    /// Determines whether a node stands between the braces of the node around it, whose code is laid out as anywhere else
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node stands between such braces</returns>
-    public static bool IsBetweenBraces(SyntaxNode node)
-    {
-        return node.Parent switch
-               {
-                   SwitchExpressionSyntax => node is SwitchExpressionArmSyntax,
-                   AnonymousObjectCreationExpressionSyntax => node is AnonymousObjectMemberDeclaratorSyntax,
-                   { } parent => HoldsCodeBetweenBraces(parent),
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determines whether a node holds, between its braces, code that is laid out as anywhere else
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is a block, an initializer that always stands on several lines (FMT-BREAK-021), or a switch expression</returns>
-    public static bool HoldsCodeBetweenBraces(SyntaxNode node)
-    {
-        return node.Kind() is SyntaxKind.Block
-                           or SyntaxKind.SwitchExpression
-                           or SyntaxKind.ObjectInitializerExpression
-                           or SyntaxKind.CollectionInitializerExpression
-                           or SyntaxKind.WithInitializerExpression
-                           or SyntaxKind.AnonymousObjectCreationExpression;
-    }
 
     /// <summary>
     /// Gets the opening delimiter of a construct that gets one element per line as soon as it spans several lines, also because
@@ -122,7 +79,7 @@ internal static class JoinedConstructUtilities
             if (isGapJoined
                 && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
                 && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false
-                && (token.IsKind(SyntaxKind.OpenBraceToken) && HoldsCodeBetweenBraces(token.Parent)) == false)
+                && (token.IsKind(SyntaxKind.OpenBraceToken) && JoinedConstructScopeUtilities.HoldsCodeBetweenBraces(token.Parent)) == false)
             {
                 yield return (previousToken, token, countingToken);
             }
@@ -139,7 +96,7 @@ internal static class JoinedConstructUtilities
     private static bool IsBraceOrBetweenBraces(SyntaxNodeOrToken child)
     {
         return child.AsNode() is { } node
-                   ? IsBetweenBraces(node)
+                   ? JoinedConstructScopeUtilities.IsBetweenBraces(node)
                    : child.Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken;
     }
 
@@ -171,7 +128,7 @@ internal static class JoinedConstructUtilities
                                      SyntaxToken countingToken,
                                      List<(SyntaxNodeOrToken Item, bool IsJoined, bool IsGapJoined, SyntaxToken CountingToken)> pending)
     {
-        isJoined |= IsTuple(node);
+        isJoined |= JoinedConstructScopeUtilities.IsTuple(node);
 
         if (isJoined == false
             && GetCountingToken(node) is { RawKind: not 0 } delimiter)
@@ -184,7 +141,7 @@ internal static class JoinedConstructUtilities
 
         foreach (var child in node.ChildNodesAndTokens())
         {
-            var isBetweenBraces = HoldsCodeBetweenBraces(node) && IsBraceOrBetweenBraces(child);
+            var isBetweenBraces = JoinedConstructScopeUtilities.HoldsCodeBetweenBraces(node) && IsBraceOrBetweenBraces(child);
             var isChildJoined = node is ForStatementSyntax forStatement
                                     ? IsInJoinedHeader(child, forStatement)
                                     : isJoined && isBetweenBraces == false;

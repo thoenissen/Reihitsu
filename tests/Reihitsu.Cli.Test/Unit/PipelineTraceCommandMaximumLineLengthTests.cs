@@ -10,7 +10,7 @@ namespace Reihitsu.Cli.Test.Unit;
 
 /// <summary>
 /// Tests for the maximum line length of <see cref="PipelineTraceCommand"/>: it comes from <c>--max-line-length</c>, or else from the
-/// <c>reihitsu.json</c> nearest to the file, and is 150 without one, as in <c>reihitsu-format</c>
+/// <c>reihitsu.json</c> nearest to the file, and is 150 when that file does not hold the setting, as in <c>reihitsu-format</c>
 /// </summary>
 [TestClass]
 public sealed class PipelineTraceCommandMaximumLineLengthTests
@@ -43,9 +43,9 @@ public sealed class PipelineTraceCommandMaximumLineLengthTests
 
     /// <summary>
     /// Verifies that the trace wraps the line at the length of the option, runs the phases again within the pass, and is stable
-    /// behind it, and that it takes the length from the option before the nearest configuration file, and 150 without either
+    /// behind it, and that it takes the length from the option before the nearest configuration file, and 150 when neither gives one
     /// </summary>
-    /// <param name="configurationLength">The length in the configuration file above the file, or <see langword="null"/> for no file</param>
+    /// <param name="configurationLength">The length in the nearest configuration file, or <see langword="null"/> for one without the setting</param>
     /// <param name="length">The value of the option, or <see langword="null"/> for no option</param>
     /// <param name="isWrapped">Whether the line is wrapped</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -97,7 +97,7 @@ public sealed class PipelineTraceCommandMaximumLineLengthTests
     /// argument errors: the trace names the cause, exits with 2, and traces nothing
     /// </summary>
     /// <param name="option">The options behind the file, separated by spaces, or an empty text for none</param>
-    /// <param name="configuration">The text of the configuration file, or <see langword="null"/> for no file</param>
+    /// <param name="configuration">The text of the configuration file next to the traced file, or <see langword="null"/> for none there</param>
     /// <param name="cause">What the error names</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]

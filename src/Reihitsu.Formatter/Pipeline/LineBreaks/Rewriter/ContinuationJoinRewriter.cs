@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
@@ -135,6 +136,18 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Determines whether the token behind a gap is a pattern's first token that keeps its own line (FMT-BREAK-022)
+    /// </summary>
+    /// <param name="token">The token behind the gap</param>
+    /// <returns><see langword="true"/> if the token keeps its own line; otherwise, <see langword="false"/></returns>
+    private bool StartsOwnLine(SyntaxToken token)
+    {
+        return PatternLineStartUtilities.StartsOwnLine(token,
+                                                       _context.RootConstruct.HasFlag(RootConstructs.CaseLabelPattern),
+                                                       LineBreakTriviaUtilities.SpansMultipleLines);
+    }
+
+    /// <summary>
     /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056,
     /// FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-102,
     /// FMT-BREAK-105). The token behind the gap belongs to the
@@ -156,9 +169,9 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     {
         return gap switch
                {
-                   JoinedGap.IsPattern => PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
+                   JoinedGap.IsPattern => StartsOwnLine(token) == false,
                    JoinedGap.PatternCombinator => previousToken.IsKind(SyntaxKind.NotKeyword)
-                                                  && PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
+                                                  && StartsOwnLine(token) == false,
                    JoinedGap.BaseList => PrimaryConstructorBaseListRewriter.PlacesBaseListOf(token.Parent?.Parent) == false,
                    JoinedGap.KeywordOperand
                    or JoinedGap.TypeTest
@@ -195,7 +208,7 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    or JoinedGap.DirectiveHeadKeyword
                    or JoinedGap.DirectiveName
                    or JoinedGap.RangeOperator => true,
-                   JoinedGap.SpreadOrSlice => PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
+                   JoinedGap.SpreadOrSlice => StartsOwnLine(token) == false,
                    JoinedGap.QueryContinuation => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false
                                                   && QueryClauseLineBreakRewriter.LiesInInterpolatedString(token.Parent,
                                                                                                            _context.RootConstruct) == false,

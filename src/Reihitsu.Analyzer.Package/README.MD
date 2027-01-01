@@ -50,6 +50,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH2008](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2008.md)| Methods should not exceed the line limit.| ✔| ❌| ❌|
 | [RH2009](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2009.md)| Methods should not exceed the complexity limit.| ✔| ❌| ❌|
 | [RH2010](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2010.md)| Test methods should not exceed the data row limit.| ✔| ❌| ❌|
+| [RH2011](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2011.md)| Tests should not use the system's temporary directory.| ✔| ❌| ❌|
 | [RH2101](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2101.md)| Nested classes should not be used.| ✔| ❌| ❌|
 | [RH2102](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2102.md)| Classes should not use parameterized primary constructors.| ✔| ❌| ❌|
 | [RH2103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2103.md)| Structs should not use parameterized primary constructors.| ✔| ❌| ❌|
@@ -216,6 +217,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5306](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5306.md)| List patterns should be formatted correctly.| ✔| ✔| ✔|
 | [RH5307](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5307.md)| Indexer bracketed arguments should be single lined.| ✔| ✔| ✔|
 | [RH5308](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5308.md)| Conditional expressions should be formatted correctly.| ✔| ✔| ✔|
+| [RH5309](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5309.md)| Pattern combinators should be formatted correctly.| ✔| ✔| ✔|
 | [RH5401](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5401.md)| Expression style get-only properties should be single lined.| ✔| ✔| ✔|
 | [RH5402](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5402.md)| Braces for multi-line statements must not share line.| ✔| ✔| ✔|
 | [RH5403](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5403.md)| Statement must not be on a single line.| ✔| ✔| ✔|

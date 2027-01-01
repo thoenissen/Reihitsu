@@ -371,12 +371,41 @@ public class FormatCommandHandlerConfigurationCheckTests
 
             var fileSystem = new RecordingFileSystem();
 
+            fileSystem.HideConfigurationFilesAbove(tempDir.Path);
+
             var run = await Run([.. arguments], fileSystem);
 
             Assert.AreEqual(ExitCodes.Success, run.ExitCode);
             Assert.IsEmpty(run.Console.ErrorOutput);
+            Assert.IsEmpty(fileSystem.GetConfigurationFileReads(), "No configuration file is the nearest one of the selected file.");
             Assert.HasCount(1, run.Lengths);
             Assert.IsNull(run.Lengths[sourcePath]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the absent case in the first row of the CLI-027 example: a run over a file below no configuration file writes
+    /// nothing on standard error, the summary of a run that needs no formatting, and exits with code 0
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("CLI-027")]
+    public async Task AbsentConfigurationFileLetsTheCheckRunGoOn()
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            tempDir.CreateFile(Path.Combine("src", "A.cs"), UnformattedSource);
+
+            var fileSystem = new RecordingFileSystem();
+
+            fileSystem.HideConfigurationFilesAbove(tempDir.Path);
+
+            var run = await Run(["--check", Path.Combine(tempDir.Path, "src")], fileSystem);
+
+            Assert.AreEqual(ExitCodes.Success, run.ExitCode);
+            Assert.IsEmpty(run.Console.ErrorOutput);
+            Assert.AreEqual("0 of 1 file(s) need formatting.", run.Console.StandardOutput[^1]);
+            Assert.IsEmpty(fileSystem.GetConfigurationFileReads(), "No configuration file may lie above the file.");
         }
     }
 

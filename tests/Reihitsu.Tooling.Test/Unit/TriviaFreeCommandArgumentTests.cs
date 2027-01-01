@@ -127,7 +127,7 @@ public sealed class TriviaFreeCommandArgumentTests
     public async Task ExecuteAsyncClonesAndMeasuresACloneUrl()
     {
         // Arrange
-        if (await TryRunGitAsync(Path.GetTempPath(), "--version") == false)
+        if (await TryRunGitAsync(AppContext.BaseDirectory, "--version") == false)
         {
             Assert.Inconclusive("git is not available in this environment.");
 
