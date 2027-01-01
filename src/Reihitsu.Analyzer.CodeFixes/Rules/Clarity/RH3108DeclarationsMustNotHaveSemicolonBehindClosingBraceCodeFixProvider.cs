@@ -31,28 +31,22 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCodeFixProv
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="closeBraceEnd">End of the closing brace, with nothing but whitespace and line breaks up to the semicolon</param>
-    /// <param name="semicolonSpan">Span of the semicolon</param>
+    /// <param name="semicolon">Semicolon</param>
     /// <returns>The span to remove</returns>
-    private static TextSpan GetRemovalSpan(SourceText sourceText, int closeBraceEnd, TextSpan semicolonSpan)
+    private static TextSpan GetRemovalSpan(SourceText sourceText, int closeBraceEnd, SyntaxToken semicolon)
     {
-        var line = sourceText.Lines.GetLineFromPosition(semicolonSpan.Start);
+        var line = sourceText.Lines.GetLineFromPosition(semicolon.SpanStart);
 
         if (line.Start <= closeBraceEnd)
         {
-            return TextSpan.FromBounds(closeBraceEnd, semicolonSpan.End);
+            return TextSpan.FromBounds(closeBraceEnd, semicolon.Span.End);
         }
 
-        var whitespaceEnd = semicolonSpan.End;
-
-        while (whitespaceEnd < line.End
-               && char.IsWhiteSpace(sourceText[whitespaceEnd]))
-        {
-            whitespaceEnd++;
-        }
+        var whitespaceEnd = AdjacentTokenSpacingUtilities.GetWhitespaceRunBehind(semicolon, sourceText).End;
 
         return TextSpan.FromBounds(whitespaceEnd == line.End
                                        ? closeBraceEnd
-                                       : semicolonSpan.Start,
+                                       : semicolon.SpanStart,
                                    whitespaceEnd);
     }
 
@@ -61,17 +55,17 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCodeFixProv
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="closeBraceEnd">End of the closing brace in front of the semicolon</param>
-    /// <param name="semicolonSpan">Span of the semicolon</param>
+    /// <param name="semicolon">Semicolon</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document,
                                                           int closeBraceEnd,
-                                                          TextSpan semicolonSpan,
+                                                          SyntaxToken semicolon,
                                                           CancellationToken cancellationToken)
     {
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
-        return document.WithText(sourceText.Replace(GetRemovalSpan(sourceText, closeBraceEnd, semicolonSpan), string.Empty));
+        return document.WithText(sourceText.Replace(GetRemovalSpan(sourceText, closeBraceEnd, semicolon), string.Empty));
     }
 
     #endregion // Methods
@@ -105,17 +99,17 @@ public class RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCodeFixProv
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var semicolonSpan = diagnostic.Location.SourceSpan;
-            var closeBraceEnd = root.FindToken(semicolonSpan.Start).GetPreviousToken().Span.End;
+            var semicolon = root.FindToken(diagnostic.Location.SourceSpan.Start);
+            var closeBraceEnd = semicolon.GetPreviousToken().Span.End;
 
             // A comment or a directive in front of the semicolon would stand behind the declaration without it (RH3108-007)
-            if (FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(closeBraceEnd, semicolonSpan.Start)) == false)
+            if (FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(closeBraceEnd, semicolon.SpanStart)) == false)
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3108Title,
-                                                      token => ApplyCodeFixAsync(context.Document, closeBraceEnd, semicolonSpan, token),
+                                                      token => ApplyCodeFixAsync(context.Document, closeBraceEnd, semicolon, token),
                                                       nameof(RH3108DeclarationsMustNotHaveSemicolonBehindClosingBraceCodeFixProvider)),
                                     diagnostic);
         }
