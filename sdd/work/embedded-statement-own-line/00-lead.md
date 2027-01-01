@@ -62,6 +62,7 @@ Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended
 | 6 | Spec author | Cases batch 3 did not show (`05-spec-author.md`, *Internal choices*): an expression-bodied local function inside a laid-out statement; the header and the condition of a `do`; a closing brace behind a comment | The function keeps its `=>` and no braces are added in the other two either (answer 1B of batch 3); the `else` behind such a brace goes under its `if` (answer 2A of batch 2) | The answers give exactly one output each | Answered patterns; the first is listed in the PR with its input and output | `13a4ed7f` |
 | 7 | Spec author | `if (b) c++; else N(…)` inside a laid-out statement | The `else` gets its own line, `c++;` stays | Answer 1B of batch 2 and the unchanged FMT-BREAK-073 | An answer and an unchanged requirement decide it | `13a4ed7f` |
 | 8 | Spec author | Whether to accept the change doc | Accepted, with no second skeptic run after the amendments | All questions are answered; each example ran in a prototype | Every visible change is covered by batches 1 to 3 | `13a4ed7f` |
+| 9 | Implementer | Scope: the RH5405 and RH5417 analyzers got an `IsReported` method the handovers did not name | Kept | The two fixes read what these rules report instead of repeating their conditions | What the two rules report is unchanged | `55ebe3c9` |
 
 ## Follow-up candidates
 
@@ -71,7 +72,12 @@ Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended
 ## Numbers
 
 Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeholders, now final. No other open run holds a lower one, and no merge is to wait for. An unused number is reported back to the coordinator.
+- `StatementBlockParentPolicy` lists the seven statements of `SyntaxNodeUtilities.GetEmbeddedStatement` plus `if` and `else` (`07-implementer.md`) — `register`: cleanup, a second list of the same statements.
+
+## Open output questions (next batch, before the auditor)
+
+- The code-fix titles, which no answer covers (`07-implementer.md`): "Move embedded statement to a new line" (RH5120) and "Move else to a new line" (RH5121), modelled on RH5119.
 
 ## State
 
-The change doc is Accepted and the specs are final. Next: test implementer (`06-test-implementer.md`), implementer (`07-implementer.md`), cleaner, spec checker, auditor, validator. One owner in code for the condition RH5120-008 and RH5121-007 share.
+The implementation is done (`07-implementer.md`, code in `55ebe3c9`). Next: cleaner (`08-cleaner.md`), spec checker (`09-spec-checker.md`), the batch above, merge of `main` when behind, green Release build, full audit (`10-auditor.md`), validator.
