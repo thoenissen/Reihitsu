@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5120-001 to RH5120-008 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-007 (new spec `analyzer/RH5121.md`), FMT-PIPE-045 (new: the layout-only mode adds no braces when the target's embedded statement is a part), FMT-PIPE-035, FMT-STRUCT-001, FMT-STRUCT-004, and FMT-SWITCH-001 (point to it), FMT-BREAK-004 (clarified: an `else` behind a body without braces starts its own line, as the formatter writes it already), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), the reasons of FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), SHARED-FIX-007 (changed: names where the results of the two new fixes differ from formatting the document), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
+| Affected requirements | RH5120-001 to RH5120-009 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-007 (new spec `analyzer/RH5121.md`), FMT-PIPE-045 (new: the layout-only mode adds no braces when the target's embedded statement is a part, and lays that statement out where its later lines are not written from it), FMT-PIPE-035, FMT-STRUCT-001, FMT-STRUCT-004, and FMT-SWITCH-001 (point to it), FMT-BREAK-004 (clarified: an `else` behind a body without braces starts its own line, as the formatter writes it already), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), the reasons of FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), SHARED-FIX-007 (changed: names where the results of the two new fixes differ from formatting the document), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md), [The formatter braces the bodies of loops, `using`, `lock`, and `fixed`](brace-embedded-statements.md) |
 
 ## What
@@ -75,7 +75,7 @@ The snippets stand in a method body. A mark shows the reported span.
 
    Formatting the document afterwards adds the braces, as it does for every such body.
 
-3. RH5120 code fix — a body whose later lines are written from the start of the owner's line cannot move as one piece, and one whose own line breaks the formatter moves cannot keep them. Such a body is laid out like formatted code, without new braces around it or inside it:
+3. RH5120 code fix — a body whose later lines are written from the statement it belongs to, or from the start of that statement's line, cannot move as one piece, and one whose own line breaks the formatter moves cannot keep them. Such a body is laid out like formatted code, without new braces around it or inside it:
 
    ```csharp
    // input; before: no diagnostic about the line the inner statement starts on
@@ -172,6 +172,91 @@ The snippets stand in a method body. A mark shows the reported span.
 
                     return 2;
                 }));
+   ```
+
+   Whether a body is laid out does not depend on the statement it belongs to. Its later lines are not written from the body itself when one of them starts left of the body's first token, or when the leftmost one starts one or two levels right of the owner or of its line, unless the body itself starts a whole number of levels away from there:
+
+   ```csharp
+   // input; before: no diagnostic about the line the inner statement starts on
+   do if (b)
+   {
+       c--;
+   } while (a);
+   do N(c,
+       c); while (a);
+   do if (b)
+       {
+           c--;
+       } while (a);
+   do if (b)
+           c--; while (a);
+   for(;;) if (b)
+       {
+           c--;
+       }
+   while (a) N(c,
+           c);
+   ```
+
+   ```csharp
+   // after
+   do
+       if (b)
+       {
+           c--;
+       }
+   while (a);
+   do
+       N(c,
+         c);
+   while (a);
+   do
+       if (b)
+       {
+           c--;
+       }
+   while (a);
+   do
+       if (b)
+           c--;
+   while (a);
+   for(;;)
+       if (b)
+       {
+           c--;
+       }
+   while (a)
+       N(c,
+         c);
+   ```
+
+   On the other side, a body whose later lines are written from its own first token keeps its code and moves as one piece, here with the spacing of `c  --;`:
+
+   ```csharp
+   // input; before: no diagnostic about the line the inner statement starts on
+   do if (b)
+      {
+          c  --;
+      } while (a);
+   while (a) if (b)
+             {
+                 c  --;
+             }
+   ```
+
+   ```csharp
+   // after
+   do
+       if (b)
+       {
+           c  --;
+       }
+   while (a);
+   while (a)
+       if (b)
+       {
+           c  --;
+       }
    ```
 
 4. RH5403 — an empty block on one line, whichever line it stands on, is reported and laid out. A block that holds only a comment is reported without a fix, as a block with a comment and a statement is today. The blocks of `try` and `finally` stay unreported:
@@ -388,7 +473,9 @@ The maintainer decided that the fix moves the statement one level deeper, adds n
 
 ### A body that cannot keep its lines is laid out like formatted code
 
-The maintainer decided that every reported statement gets the RH5120 fix; where its later lines cannot move along, it is laid out like formatted code, without new braces. Without a fix there, the fixes for the braces and the indentation could leave the loop from the issue with a diagnostic that has no fix. The formatter decides whether the lines can be kept (FMT-PIPE-035), and its layout-only mode leaves out the braces (FMT-PIPE-045).
+The maintainer decided that every reported statement gets the RH5120 fix; where its later lines cannot move along, it is laid out like formatted code, without new braces. Without a fix there, the fixes for the braces and the indentation could leave the loop from the issue with a diagnostic that has no fix. The layout-only mode of the formatter leaves out the braces (FMT-PIPE-045).
+
+The maintainer decided that this holds for the body of a `do` as for that of a `while`: with braces in the column of the `do`, and with a wrapped argument or braces one level deeper, it is laid out like formatted code, and with its later lines already aligned with its own first token, it moves as one piece. The reason is that the same body gets the same layout under every statement the rule covers. So the columns of the later lines against the body decide, not the place they would land in (RH5120-009). By the same reason, a body under a short header, such as `for(;;)`, with lines left of its first token is laid out, which the general condition of the layout-only mode (FMT-PIPE-035) alone would keep, because the lines still land right of the owner's line or in its column.
 
 ### A body that is only `;` is not reported by RH5120
 
@@ -427,6 +514,7 @@ The maintainer decided the titles, the messages, and the code-fix titles of RH51
 - **RH5120 also reports the bodies of `if` and `else`** — rejected: RH5405 reports them already.
 - **The RH5120 fix writes what formatting the document writes, braces included** — rejected: it changes more than the diagnostic names.
 - **No RH5120 fix for a body that cannot keep its lines** — rejected: the order RH5403, RH5204, RH5120 would leave the issue's input with a diagnostic without a fix.
+- **The body of a `do` moves as one piece whenever its lines do not land left of the `do`** — rejected: `do ` is narrower than one level, so braces under the `do` would stand one column right of it, where nothing stands.
 - **Braces around such a body, as formatting the document writes them** — rejected: the fix adds no braces.
 - **Braces only inside such a body** — rejected: the fix is about the line, and the result would depend on whether an outer or a nested statement is fixed first.
 - **The RH5121 fix puts the `else` where the line starts** — rejected: behind a loop header, the `else` would look like a part of the loop.
