@@ -25,11 +25,10 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (10): #2582, #2576, #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581).
+Open issues (9): #2582, #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580).
 
 Runs in progress:
-- #1827 #1739: session https://claude.ai/code/session_01DjPkKxyoFqHxxyQsWUtwUi, started 2027-01-01 16:55 UTC; draft PR #2579; waiting for the maintainer (seven output questions in its chat)
-- #2576: session https://claude.ai/code/session_01DjPkKwD4AxZ6JactAx8Pmx, started 2027-01-01 16:55 UTC; PR #2580 ready for review, not merged
+- #1827 #1739: session https://claude.ai/code/session_01DjPkKxyoFqHxxyQsWUtwUi, started 2027-01-01 16:55 UTC; draft PR #2579; assigned RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107 (no SHARED number); edits `line-breaks-lists-expressions.md` and changes the formatter (attribute argument lists)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 80f77a3d for the runs below.
 
@@ -45,6 +44,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ay): #2580 merged (#2576). `#1827 #1739` asked for numbers; assigned RH5124, RH5125, and FMT-BREAK-107 (free on `main`; no other run in progress). The run now edits `line-breaks-lists-expressions.md` and changes the formatter, so `#1271 #2052`, #1159, and `#1637 #1638` stay behind its merge.
 
 Status 2027-01-01 (ax): answered yes; #2582 placed in 1.12.0, comment posted. It can start now (#2577 has merged), but no start is approved yet.
 
