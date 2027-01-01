@@ -11,8 +11,9 @@
 ## State
 
 - Draft PR: #2575.
-- Last step: skeptic (`03-skeptic.md`); its question is decided as row 1 below, so no batch is asked before the tests.
-- Next: the rule number, requested from `@parent` (one number, `RH21##`; provisional RH2112), with a 15-minute timer; then a fresh spec author (`04-spec-author.md`) for the number, row 1, the skeptic's wording findings, and `Status: Accepted`; then the test implementer.
+- Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
+- Last step: number received.
+- Next: a fresh spec author (`04-spec-author.md`) for decisions 1 and 3 and `Status: Accepted`; then the test implementer (`05-test-implementer.md`).
 - Audited SHA: none.
 
 ## Maintainer answers
