@@ -101,4 +101,6 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Repair round 2 is done and cleaned (`16-cleaner.md`), and `main` is merged up to `011226db` (`67a06a28`). Next: spec checker on the repair and the merge (`18-spec-checker.md`), auditor on the repair since `ec696968` (`19-auditor.md`), validator (`20-validator.md`), publishing.
+The spec checker of repair round 2 (`18-spec-checker.md`) left one finding: RH5120-009 lays out a `do` body whose argument stands under the first one when that column is also two levels right of the `do`, which no answer shows. Batch 6 is posted in the chat and waits for the maintainer: `do Push(c+1,` with `c` under `c+1`; option A (today: same columns, `c+1` becomes `c + 1`; recommended), option B (moves as one piece, `c+1` stays). The spec checker's own input (`do N(c+1,` with `c` two levels right of the `do` and not under the first argument) is laid out in both, as batch 5 and decision 10 give.
+
+Next: with A, a spec author records the answer in the change doc and RH5120-009's reason; with B, spec author, test implementer, implementer, cleaner. Then spec checker, auditor on the repair since `ec696968`, validator, publishing.
