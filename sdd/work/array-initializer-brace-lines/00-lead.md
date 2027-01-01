@@ -47,6 +47,11 @@ Question 11, answered 2027-01-01 by the maintainer in the chat: as recommended, 
 
 - 11A: a comma without an element in front of it (code that does not compile; the compiler puts an element without text there) does not make a well-placed brace reported. Such an element is judged by the first written token behind it. Not reported: the `{` in `new[]⏎{⏎, 1⏎}`, in `int[] b = {⏎, 1⏎}`, and in `new[]⏎{⏎, 1;`; the first row's `}` in `{⏎{⏎1⏎},⏎, { 2 }⏎}`. Still reported, because the stray comma stands on the brace's own line: the `{` in `new[]⏎{ , 1⏎}` and the first row's `}` in `{⏎{⏎1⏎},,⏎{ 2 }⏎}`. Reason given: a brace on its own line is fine, and moving it could not remove the report. No fix is offered in any of these cases.
 
+Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommended, on the condition that it saves special handling; otherwise broken files may stay analyzed.
+
+- 14: RH5310 reports nothing in a file that contains a syntax error, wherever the error is, as SHARED-JOIN-002 states it. An error that is not a syntax error, such as an unknown type, changes nothing. **This supersedes 8A, 10A, and 11A; questions 12 and 13 fall away.** 9A stays.
+- The condition holds: RH5310-007 and RH5310-008, the handling of a missing brace in the analyzer and `ArrayInitializerUtilities`, and the unwritten code for 11A are replaced by one check. Whatever special handling of broken code is left in the rule after the change is a finding.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -59,6 +64,7 @@ Question 11, answered 2027-01-01 by the maintainer in the chat: as recommended, 
 | 6 | Implementer | Extract `CommentPositionUtilities.StartsLine` from `StartsLineInColumn`, used by RH5207, RH5305, RH5306, RH5309? | Yes | Avoids a second copy of the line-start rule; a few lines | No output of those rules changes; their tests pass | ed68058 |
 | 7 | Test implementer | No cost test for hundreds of nested unclosed array initializers, where reading the last written token can grow quadratically? | Accept, no test | 65 ms at 400 levels; nobody writes that in unfinished code, and a linear bound would need shared state | Timing only, no diagnostic changes | - |
 | 8 | Spec author | Widen RH5310-007 to an initializer whose next token stands on a later line, also when the compiler does not read that line as elements (`return;`)? | Yes | The reason of 10A, "the line ends before the array is closed", gives exactly this output | Answered pattern of 10A; goes into the PR's `Review notes` | 9f6efc0 |
+| 9 | Maintainer's answer 14 | What becomes of decisions 7 and 8? | They fall away with RH5310-007 | The cases they decide are no longer analyzed | Answer 14 decides the output | - |
 
 ## Follow-up candidates
 
@@ -71,6 +77,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `12`; 11A specified as RH5310-008 (`13`). Instead of answering questions 12 and 13, the maintainer asked why files with syntax errors are analyzed at all and whether this escalates needlessly. Question 14 is posted and waits for the answer: RH5310 reports nothing in a file with a syntax error, as SHARED-JOIN-002 states it for RH5105, RH5106, RH5115, RH5116, RH5118, and RH7101 (recommended). The batch of question 8 should have shown this option and did not (for the run's note).
-
-If yes: 8A, 10A, and 11A are superseded, 12 and 13 fall away; spec author replaces RH5310-007 and -008 (new on this branch, not on `main`) by the use of SHARED-JOIN-002, the test implementer and the implementer follow; decisions 7 and 8 fall away. Then cleaner, spec checker, `origin/main` check, Release build, full audit, validator, publish.
+Done: `01` to `13`; question 14 answered. Carrying it out: spec author (`14-spec-author.md`), test implementer (`15`), implementer (`16`), cleaner (`17`), spec checker (`18`). Then `origin/main` check, Release build, full audit (`19`), validator, publish.
+For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
