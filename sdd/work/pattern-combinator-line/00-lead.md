@@ -56,4 +56,5 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 - Implementer done: `07-implementer.md`, commit c411b58; its focused tests and the architecture tests pass.
 - Escalation 9 answered: the shared types stay.
 - Decision 9 carried out: `08-spec-author.md`, commit dab2e81.
-- Next: the cleaner (`09-cleaner.md`), the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
+- Cleaner done: `09-cleaner.md`, commit 4064dff. `origin/main` d50842a merged; the Release build is green on the merge.
+- Next: the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
