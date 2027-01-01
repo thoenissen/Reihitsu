@@ -11,8 +11,8 @@
 ## State
 
 - Draft PR: #2575.
-- Last step: spec author handed over `shape question` (`01-spec-author.md`). First batch answered with a rule of the maintainer's own; the second batch confirms it (see *Maintainer answers*), and the run waits for the maintainer. Question 1 also confirms the new rule (escalation 5).
-- Next: route the answers to the spec author for the full draft (fresh agent when its cache is cold and it is large), then the skeptic. Rule number from `@parent` after the second batch, before the test implementer.
+- Last step: both batches answered (see *Maintainer answers*).
+- Next: spec author writes the full draft (`02-spec-author.md`), then the skeptic. Rule number from `@parent` before the test implementer.
 - Audited SHA: none.
 
 ## Maintainer answers
@@ -26,7 +26,15 @@
 
 Not answered: question 3 (location), question 4 (partial types). Question 5's recommended title no longer fits, since private members may stand next to a block.
 
-**Second batch — asked to confirm that rule before anything is built on it:** 6 the rule with its member table (a public field RH2005 reports is left out by the no-double-report answer), 7 classic extension methods that are not private, 8 a nested `static` class that is not private (no nested-type rule reports it, so the reason given for nested types does not hold for it), 3 and 4 again, 9 the title. _Open._
+**Second batch — answered; the rule is confirmed.** In a class that holds at least one extension block:
+
+- 6: confirmed, with one change: a `public` field is reported too, also one RH2005 reports, so that field gets both diagnostics. Reported: every `public` or `internal` constant, field (mutable or not), property, event, and ordinary method. Not reported: private members (also without a modifier), a static constructor, another extension block, and a nested type its own rule reports. A class without an extension block is never reported, also when it holds classic extension methods.
+- 7A: a classic extension method is not reported, whatever its accessibility.
+- 8A: a nested `static` class that is `public` or `internal` is reported, because no other rule reports it.
+- 3A: one diagnostic per member declaration, on its name; a declaration with several names once, on the first.
+- 4A: the class is judged over all its parts and files.
+- 9A: title and message `Types with extension blocks should only expose extensions.`
+- No code fix; Design category, warning, on by default (shown with the first batch, not objected to).
 
 ## Decisions taken
 
