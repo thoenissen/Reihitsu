@@ -29,4 +29,6 @@ None yet.
 
 ## Next step
 
-Spec author (full draft, `02-spec-author.md`), then the skeptic (`03-skeptic.md`).
+Skeptic (`03-skeptic.md`), then output question batch 2, then the rule number from the coordinator.
+
+Open for batch 2: a semicolon that starts its line with a declaration behind it (`}` / `; class B`, RH3108-006, second example). The lead does not read answers 1A, 4A, and 5A as deciding it: question 5 and its reason cover only a declaration that shared the brace's line.
