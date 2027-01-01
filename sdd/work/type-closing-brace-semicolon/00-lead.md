@@ -39,6 +39,7 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 7 | Spec author | Accept the change doc | Accepted | Every visible change is answered or decided by the rare-class rule | As stated in the rows above | 69cb7cf |
 | 8 | Test implementer | RH3108-003's reason says it holds in every build, but class `V` of the third example is reported only in the build without `X` | The normative sentence stays; the spec author corrects the reason | The requirement already decides by the analyzed build's syntax tree, as the formatter does | Answer 3A: reported is exactly what formatting removes in the analyzed build | pending |
 | 9 | Test implementer | No test for the cost on deeply nested types | Accepted | The compiler's own analysis is already quadratic there, measured in `05-test-implementer.md` | Cost is no visible output | df1a7ee |
+| 10 | Spec author | SHARED-DIAG-008 does not allow a silence whose reason holds in only some builds | It gains the sentence `06-spec-author.md` proposes | The silence protects another build, which the analyzed build cannot rule out | Answer 3A decides the report; no report or output changes | pending |
 
 ## Follow-up candidates
 
