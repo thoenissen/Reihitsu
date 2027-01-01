@@ -78,4 +78,5 @@ With that answer, the maintainer said to do everything further in this run as re
   2. The change doc states the batch 3 case without its conditions (RH5309-002, RH5309-004).
   Done: `17-spec-author.md`, commit 2202ee6.
   3. Test implementer: two existing tests pin the new withheld example of RH5309-007 and lack its tag, as `17-spec-author.md` names them (`18-test-implementer.md`).
-- Then the spec checker (`19-spec-checker.md`) and the auditor (`20-auditor.md`; its first audit, so the whole diff), after a Release build.
+  Done: commit 4c17674; the Release build is green there.
+- Running: the spec checker (`19-spec-checker.md`) and the auditor (`20-auditor.md`; its first audit, full, of the whole diff), at the same time on one tree.
