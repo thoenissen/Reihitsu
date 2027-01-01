@@ -44,3 +44,4 @@ Measured on `main` at `e2e198d0` with a file-based harness that references `Reih
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2306 | #2296 |
+| 2027-01-01 | spacing-token-pairs, for RH6009, which needs `DocumentOrderFixAllProvider` because two adjacent braces share one gap: 1,000 reported braces take about 20 s, against 3.4 s with the batch fixer before; RH6016 takes as long | #2570 |

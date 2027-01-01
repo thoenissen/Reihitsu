@@ -35,6 +35,8 @@ class C
 
 No analyzer rule reports the missing space, before or after the fix; `[..xs]` stays until the file is formatted.
 
+The maintainer answered the question below with A, so nothing is left open.
+
 ## Question
 
 **Analyzer · a spread or a slice without a space behind the `..`**
@@ -52,3 +54,4 @@ Why A: the formatter may do more than the analyzers, and no existing rule is abo
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | declaration-spread-spacing | #2425 |
+| 2027-01-01 | spacing-token-pairs, which adds a rule for the `..` of a range only | #2570 |

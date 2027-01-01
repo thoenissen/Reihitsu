@@ -14,13 +14,14 @@ var b = $"{xs.Count(z => { bool F() => true; return F(); })}";
 ## Output today
 
 ```csharp
-var b = $"{xs.Count(z => { bool F() {return true; } return F(); })}";
+var b = $"{xs.Count(z => { bool F() { return true; } return F(); })}";
 ```
 
-Observed with `scripts/format.sh --lang-version 10`. The code keeps its meaning.
+Observed with `scripts/format.sh --lang-version 10`. The code keeps its meaning. The space behind the brace is written now, so nothing is left open.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | issues #2105, #2106 | #2402 |
+| 2027-01-01 | spacing-token-pairs, which writes the space | #2570 |

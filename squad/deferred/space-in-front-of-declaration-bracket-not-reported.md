@@ -21,7 +21,7 @@ The formatter removes both gaps (FMT-SPACE-043). RH6006 and RH6007 check the whi
 
 ## Output today
 
-`scripts/apply-fix.sh RH6006 <fixture-dir>` and `scripts/apply-fix.sh RH6007 <fixture-dir>` on a fixture outside the repository: not reported.
+`scripts/apply-fix.sh RH6006 <fixture-dir>` and `scripts/apply-fix.sh RH6007 <fixture-dir>` on a fixture outside the repository: both are reported, and the fixes write `void N()` and `int[] a`. The maintainer answered the question below with B, so nothing is left open.
 
 ## Question
 
@@ -40,3 +40,4 @@ Why A: the formatter may do more than the analyzers, and both rules are about th
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | declaration-spread-spacing | #2425 |
+| 2027-01-01 | spacing-token-pairs, which reports both | #2570 |
