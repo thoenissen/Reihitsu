@@ -22,6 +22,10 @@ Batch 2 (`03-skeptic.md`, output question 1): answered as recommended.
 
 6. B — when the semicolon starts its line and something stands behind it on that line, what follows stays on its own line, in the semicolon's column. A semicolon alone on its line goes with its line.
 
+## Numbers
+
+The coordinator assigned `RH3108` to this run. No other open run holds a lower number of the range and there is no merge to wait for. Tell the coordinator if the number is not used.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -37,4 +41,4 @@ None yet.
 
 ## Next step
 
-Spec author (`04-spec-author.md`) for answer 6 and decision 1. One rule ID in the Clarity range is requested from the coordinator (`RH3108` proposed); no new `FMT-*` or `SHARED-*` number is needed. Then the test implementer.
+Spec author (`04-spec-author.md`) for answer 6 and decision 1. Then the test implementer.
