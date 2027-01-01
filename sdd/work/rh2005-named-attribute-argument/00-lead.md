@@ -50,4 +50,4 @@ None.
 
 ## State
 
-Audited a1a0a1d: one high finding (07-auditor.md). Repair round 1 worklist: finding 1 -> spec author (done, RH2005-008), test implementer, implementer; then cleaner, spec checker, auditor on the repair, validator. Next: test implementer.
+Audited a1a0a1d: one high finding (07-auditor.md). Repair round 1 worklist: finding 1 -> spec author (done, RH2005-008), test implementer (done, reproduced), implementer; then cleaner, spec checker, auditor on the repair, validator. Next: implementer.
