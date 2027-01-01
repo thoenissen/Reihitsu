@@ -46,6 +46,8 @@ After-merge list:
 
 ## Status
 
+Status 2027-01-01 (ag): answered `1 to 5`: #2001, #1560, #2064, #2026, #2564. Starting them in this order; `Runs in progress` shows which have started. `#1827 #1739` and `#1637 #1638` are not approved; the next `batch` asks about them.
+
 Status 2027-01-01 (af): batch — merged since (ae): #2567 (#2233); the first batch is complete, no open PR, nothing in progress. FMT-PIPE-045 is on `main`, so no run waits for it. Asked: which runs of the start-now set to start (numbers 1–7 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `only 5`.
 
 Status 2027-01-01 (ae): merged since (ad): #2566 (#1930), #2568 (#2544), #2570 (#2359). #2233 is ready for review (PR #2567), its CI still running. The second batch is not re-derived yet.
@@ -110,4 +112,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (af): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+When runs of the second batch have merged: `/coordinator batch` re-derives the start-now set and asks about `#1827 #1739` (held for #2001 and #2564, conditional overlaps), `#1637 #1638` (held for #2064, conditional overlap), and the after-merge list.
