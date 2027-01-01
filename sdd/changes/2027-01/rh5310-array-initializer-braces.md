@@ -489,9 +489,40 @@ The editor offers the fix under this title:
 Put the braces of the array initializer on their own lines
 ```
 
+### 10. A missing closing brace behind code on one line
+
+Unfinished code, which does not compile; `a` and `c` have no closing brace:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[] {|RH5310:{|} 1, 2
+        var b = 3;
+        var c = new[] { 1, 2;
+        var d = new[] { 1, 2 };
+    }
+}
+```
+
+The brace of `a` is reported, because the line ends before the array is closed. `c`, whose `;` stands on the same line, and the complete `d` are not reported. The brace is also reported when the line is the last statement of a method, because the compiler then reads the closing brace of the method as the one of the array:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = new[] {|RH5310:{|} 1, 2
+    }
+}
+```
+
+No code fix is offered in any of these cases, because the formatter leaves a file with a syntax error unchanged.
+
 ## Decisions
 
-The maintainer decided the nine cases of *Visible output changes*; the numbers below are the numbers there.
+The maintainer decided the ten cases of *Visible output changes*; the numbers below are the numbers there.
 
 ### 1. The rule, with one diagnostic per brace
 
@@ -530,6 +561,10 @@ Each written brace of it and of its rows is judged as in complete code, and the 
 ### 9. The title of the code fix
 
 The title is `Put the braces of the array initializer on their own lines`.
+
+### 10. An unclosed array whose line ends is reported
+
+When the line of an array ends before its closing brace is written, the written opening brace is reported, whatever stands on the next line. An array without a closing brace is not reported when everything written of it and the next token, such as a `;`, share one line. RH5305 treats an unclosed collection expression the same way. Not reporting the brace, because everything written of the array stands on one line, was rejected.
 
 ### A comment in front of the array counts as for a collection expression
 
