@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
@@ -122,7 +123,7 @@ internal readonly struct WidthConstructSurroundings
     /// <returns>The surroundings of a child for which neither braces nor the body of a statement stand between; <see cref="Enter"/> adapts them to one child</returns>
     public WidthConstructSurroundings Inside(SyntaxNode node)
     {
-        return new WidthConstructSurroundings(IsInTuple || JoinedConstructUtilities.IsTuple(node),
+        return new WidthConstructSurroundings(IsInTuple || JoinedConstructScopeUtilities.IsTuple(node),
                                               IsDirectlyInIndexOrSize(node),
                                               node is ForStatementSyntax || IsInForHeader,
                                               node as ForStatementSyntax ?? ForStatement,
@@ -137,7 +138,7 @@ internal readonly struct WidthConstructSurroundings
     /// <returns>The surroundings of the child</returns>
     public WidthConstructSurroundings Enter(SyntaxNode child)
     {
-        var isBetweenBraces = JoinedConstructUtilities.IsBetweenBraces(child);
+        var isBetweenBraces = JoinedConstructScopeUtilities.IsBetweenBraces(child);
         var endsHeader = isBetweenBraces || child is StatementSyntax or MemberDeclarationSyntax;
 
         return new WidthConstructSurroundings(IsInTuple && isBetweenBraces == false,
