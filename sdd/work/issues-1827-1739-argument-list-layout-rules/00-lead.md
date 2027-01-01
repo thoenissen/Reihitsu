@@ -47,6 +47,7 @@ Batch 2 (questions 8 and 10), answered "as recommended":
 | 7 | Skeptic | `FindChainNodeWithLinks` and `GapsContainCommentOrDirective` would be needed by the new fixes | Reuse or move them to a shared place; no copies | One owner per decision | Internal | – |
 | 8 | Spec author | Accept the change doc | Accepted | Skeptic's amendments and all answers are in | Batches 1 and 2 cover its visible outputs | ae7cc59 |
 | 9 | Implementer | Shared helpers with other consumers changed (base of the RH5115 and RH5116 fixes, `AttachedPartGapUtilities.IsAttachedPartGap`, the RH5118 gap check) | In scope | One owner per decision (decision 7); the predicate carries answer 10A | The other consumers' tests pass unchanged; the refusal is answer 10A | 419817d |
+| 10 | Repair round 2 | Run the spec checker and the auditor on the repair one after the other or at once | At once | The repair is test names, one moved test helper, and a wrapped comment; neither check depends on the other | Process only | – |
 
 ## Follow-up candidates
 
@@ -63,4 +64,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01 to 11; the full audit of 7fd761d has two low findings in test code and one comment hint, none in production code or output. Repair round 2: 12 test implementer done (6ba1a0c); next: cleaner (`13-cleaner.md`), with the 194-character comment line of `AttachedPartLineStartRewriter.cs`; spec checker (`14-spec-checker.md`) and auditor (`15-auditor.md`) on the repair; validator (`16-validator.md`).
+Done: 01 to 11; the full audit of 7fd761d has two low findings in test code and one comment hint, none in production code or output. Repair round 2: 12 test implementer (6ba1a0c) and 13 cleaner done; next: spec checker (`14-spec-checker.md`) and auditor (`15-auditor.md`) on the repair; validator (`16-validator.md`).
