@@ -26,7 +26,7 @@ A rule that uses this requirement and checks the column at which a brace or an e
 - When a comment ends on the token's line, the token itself MUST NOT be checked: it may follow the comment anywhere on that line. Otherwise the token MUST start at the expected column.
 - A token behind other code on its line MUST be treated as not starting at the expected column, whatever column it stands in. Other code is any token that ends on that line in front of it, a brace and a comma included, also when that token started on an earlier line. A comment is no code: a token with nothing but comments and whitespace in front of it on its line is judged by the points above.
 
-Why: The formatter indents the first thing on a line, and a comment that starts the line is that first thing; the code after it on the same line, a further comment included, keeps its distance to that comment. A comment that starts above a closing brace belongs to the last element of the block, so it is indented like the elements, also when it ends on the brace's line. Each element and each brace starts a line of its own in the formatter's layout, so a token behind other code is out of place, and the right column there is a coincidence; the maintainer decided that it is reported.
+Why: The formatter indents the first thing on a line, and a comment that starts the line is that first thing; the code after it on the same line, a further comment included, keeps its distance to that comment. A comment that starts above a closing brace belongs to the last element of the block, so it is indented like the elements, also when it ends on the brace's line. Each element and each brace starts a line of its own in the formatter's layout, so a token behind other code is out of place, and the right column there is a coincidence; the maintainer decided that it is reported, also behind a comma at the start of the line.
 
 Example — RH5301, whose braces belong at the column of `new` and whose members one level deeper:
 
@@ -241,7 +241,7 @@ class C
 }
 ```
 
-Example — RH5303, an expression in its column behind the last line of the one in front of it:
+Example — RH5303, an expression in its column behind the last line of the one in front of it, and one in its column behind a comma:
 
 ```csharp
 using System.Collections.Generic;
@@ -255,6 +255,10 @@ class C
                     {
                         int.Parse(
         "1"),           {|RH5303:2|}
+                    },
+                    {
+                        3
+                      , {|RH5303:4|}
                     }
                 };
     }
