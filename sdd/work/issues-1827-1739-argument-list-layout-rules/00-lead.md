@@ -39,6 +39,14 @@ Checked with `scripts/format.sh` for the follow-up: the formatter refuses `new B
 
 None yet.
 
+## Open output questions (next batch)
+
+- 8 of `02-spec-author.md`: RH5124 fix for an object creation in front of a wrapped chain.
+
+## Numbers
+
+Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107. To request from the coordinator once the questions before the tests are answered.
+
 ## State
 
-Done: 01 spec author (shape question). Batch 1 answered in full. Next: spec author, full draft (`02-spec-author.md`). If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
+Done: 01, 02 spec author (65b508d; change doc Draft). Next: skeptic (`03-skeptic.md`), then the next batch to the maintainer, the numbers, and the test implementer.
