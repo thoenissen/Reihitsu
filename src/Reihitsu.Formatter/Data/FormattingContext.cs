@@ -77,6 +77,14 @@ internal record FormattingContext
     public ConfigurableStructuralTransforms DisabledStructuralTransforms { get; init; } = ConfigurableStructuralTransforms.None;
 
     /// <summary>
+    /// Whether the phases add braces the author left out: around an unbraced body (FMT-STRUCT-001), around the statements of a
+    /// switch section (FMT-SWITCH-001), and as the block body of an expression-bodied local function (FMT-STRUCT-004). Only the
+    /// layout-only mode of <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, int, System.Threading.CancellationToken)"/>
+    /// sets it to <see langword="false"/>, when the target's embedded statement is a part (FMT-PIPE-045)
+    /// </summary>
+    public bool AddsBraces { get; init; } = true;
+
+    /// <summary>
     /// The concrete C# language version the source targets, never newer than <see cref="LanguageVersionResolver.MaxSupportedLanguageVersion"/>
     /// and never a symbolic value such as <see cref="LanguageVersion.Latest"/> or <see cref="LanguageVersion.Preview"/>.
     /// Version-dependent rules read it instead of a node's parse options, which an earlier rewrite can reset to the defaults

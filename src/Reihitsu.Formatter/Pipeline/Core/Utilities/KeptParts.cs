@@ -93,7 +93,8 @@ internal sealed class KeptParts
 
     /// <summary>
     /// The indexes of the parts that cannot keep their code: a part one of whose later lines would start left of the line on
-    /// which the target starts (FMT-PIPE-035), or a part a phase changed in a way the part could not be put back from
+    /// which the target starts (FMT-PIPE-035), the target's embedded statement when its later lines are not written from it
+    /// (RH5120-009), or a part a phase changed in a way the part could not be put back from
     /// </summary>
     public IReadOnlyCollection<int> FailedParts => _failedParts;
 

@@ -591,5 +591,52 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
         AssertRuleResult(input, expected: null, parseOptions: new CSharpParseOptions(preprocessorSymbols: _preprocessorSymbols));
     }
 
+    /// <summary>
+    /// Verifies that an <c>else</c> behind a body that a conditional group keeps without braces starts its own line, while the
+    /// body keeps its line breaks
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-004")]
+    public void ElseBehindABodyThatStaysWithoutBracesStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a) M(a,
+                             #if !X
+                                              b); else b++;
+                             #else
+                                              0); else b--;
+                             #endif
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                        if (a) M(a,
+                                #if !X
+                                                 b);
+                                        else
+                                        {
+                                            b++;
+                                        }
+                                #else
+                                                 0); else b--;
+                                #endif
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

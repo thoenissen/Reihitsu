@@ -145,8 +145,8 @@ internal static class ConstructPartsCodeFixUtilities
 
     /// <summary>
     /// Gets the part that is the run of a construct's tokens between two of its own tokens, such as a statement's header in
-    /// front of its first block's opening brace or a member's signature in front of its body (RH5403-003, RH5404-003,
-    /// RH5417-003, SHARED-FIX-013)
+    /// front of its first block's opening brace or a member's signature in front of its body (RH5120-004, RH5403-003,
+    /// RH5404-003, RH5417-003, SHARED-FIX-013)
     /// </summary>
     /// <param name="construct">The construct</param>
     /// <param name="behind">The own token the run follows, or <see langword="default"/> for a run from the construct's first token</param>

@@ -5,7 +5,7 @@
 | ID prefix | FMT-SWITCH |
 | Status | Active |
 | Code owners | `SwitchCaseBracePhase`, `SwitchCaseBraceRewriter` |
-| Uses | FMT-DOC-003, FMT-DOC-014, FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-002, FMT-BREAK-021, FMT-STRUCT-001, FMT-STRUCT-003, FMT-SPACE-001, FMT-SPACE-046, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
+| Uses | FMT-DOC-003, FMT-DOC-014, FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-002, FMT-BREAK-021, FMT-STRUCT-001, FMT-STRUCT-003, FMT-SPACE-001, FMT-SPACE-046, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044, FMT-PIPE-045 |
 
 This spec covers when the formatter wraps the statements of the sections of a `switch` statement in a `{ … }` block: which sections make a switch braced, what goes inside the block, and every guard that leaves a section or a whole switch as it is.
 
@@ -21,7 +21,7 @@ This spec covers when the formatter wraps the statements of the sections of a `s
 
 ### FMT-SWITCH-001 — One multi-line section braces the whole switch
 
-When at least one section of a `switch` statement is multi-line (FMT-SWITCH-003 to FMT-SWITCH-008), the formatter MUST wrap the statements of every section of that switch in a block, so that all sections share one shape. When no section is multi-line, the formatter MUST leave every section unbraced.
+When at least one section of a `switch` statement is multi-line (FMT-SWITCH-003 to FMT-SWITCH-008), the formatter MUST wrap the statements of every section of that switch in a block, so that all sections share one shape. When no section is multi-line, the formatter MUST leave every section unbraced. FMT-PIPE-045 states where the layout-only mode adds no braces.
 
 Why: A switch whose sections mix braced and unbraced bodies is harder to scan than one with a uniform shape. A block also scopes the locals of a longer section to that section. Short one-statement sections read best without braces, so the switch stays compact until one section needs the block.
 

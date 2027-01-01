@@ -230,8 +230,8 @@ public static partial class ReihitsuFormatter
     /// piece with its first token, apart from a line that hangs from a token such a join moves, which follows that token.
     /// Whether a construct of the target stays on one line, and the columns of the lines laid out from a token behind a part,
     /// are decided on the parts as kept, and the blank lines between two parts stay as written. A part one of whose later
-    /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller
-    /// formats no document that holds a tab in its code (SHARED-FIX-015)
+    /// lines would start left of the line on which the target starts is laid out as if it were no part, and so is the
+    /// target's embedded statement when its later lines are not written from it (RH5120-009). The caller formats no document that holds a tab in its code (SHARED-FIX-015)
     /// </remarks>
     public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
                                                                              SyntaxNode targetNode,
@@ -619,6 +619,7 @@ public static partial class ReihitsuFormatter
                       {
                           PreserveRootDocumentationBoundary = targetNode != root,
                           DisabledStructuralTransforms = CodeFixDisabledStructuralTransforms,
+                          AddsBraces = IsEmbeddedStatementAPart(targetNode, parts) == false,
                           RootFirstTokenColumn = rootFirstTokenColumn,
                           RootChainBoundary = FluentChainBoundary.From(targetNode),
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
@@ -662,6 +663,20 @@ public static partial class ReihitsuFormatter
         formattedTarget = WriteBackTrailingTrivia(formattedTarget, targetNode.GetLastToken(), lastTokenAnnotation, endOfLine);
 
         return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(targetNode, formattedTarget)), null);
+    }
+
+    /// <summary>
+    /// Determines whether the caller passes the target's embedded statement as a part of its own, for which the layout-only mode
+    /// adds no braces anywhere in the target (FMT-PIPE-045). It is read from the parts the caller passes, so it holds as well
+    /// where the statement cannot keep its code
+    /// </summary>
+    /// <param name="targetNode">The target</param>
+    /// <param name="parts">The spans of the parts the caller passes</param>
+    /// <returns><see langword="true"/> if the embedded statement is a part; otherwise, <see langword="false"/></returns>
+    private static bool IsEmbeddedStatementAPart(SyntaxNode targetNode, IReadOnlyList<TextSpan> parts)
+    {
+        return SyntaxNodeUtilities.GetEmbeddedStatement(targetNode) is { } embeddedStatement
+               && parts.Contains(embeddedStatement.Span);
     }
 
     /// <summary>

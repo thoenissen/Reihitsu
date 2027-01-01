@@ -40,17 +40,25 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
     /// an earlier rewriter replaced belongs to a new tree whose options fall back to the defaults, which would silently
     /// lift the gate. <see cref="DeclarationClosingBraceSemicolonRemovalTransform"/> runs in front of
     /// <see cref="EmptyTypeDeclarationSemicolonTransform"/>, so an empty type is converted as the same declaration written without
-    /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031)
+    /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031).
+    /// <see cref="ControlFlowBraceTransform"/> and <see cref="ExpressionBodiedLocalFunctionTransform"/>, the transforms that
+    /// add braces inside a statement, are left out when <see cref="FormattingContext.AddsBraces"/> is
+    /// <see langword="false"/> (FMT-PIPE-045)
     /// </remarks>
     private static List<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
     {
-        var rewriters = new List<CSharpSyntaxRewriter>
-                        {
-                            new ControlFlowBraceTransform(context, cancellationToken),
-                            new ExpressionBodiedMethodTransform(cancellationToken),
-                            new ExpressionBodiedConstructorTransform(cancellationToken),
-                            new ExpressionBodiedOperatorTransform(cancellationToken)
-                        };
+        var rewriters = new List<CSharpSyntaxRewriter>();
+
+        if (context.AddsBraces)
+        {
+            rewriters.Add(new ControlFlowBraceTransform(context, cancellationToken));
+        }
+
+        rewriters.AddRange([
+                               new ExpressionBodiedMethodTransform(cancellationToken),
+                               new ExpressionBodiedConstructorTransform(cancellationToken),
+                               new ExpressionBodiedOperatorTransform(cancellationToken)
+                           ]);
 
         if (context.IsStructuralTransformEnabled(ConfigurableStructuralTransforms.AccessorExpressionBody))
         {
@@ -67,8 +75,15 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
 
         rewriters.AddRange([
                                new ExpressionBodiedConversionTransform(cancellationToken),
-                               new ExpressionBodiedFinalizerTransform(cancellationToken),
-                               new ExpressionBodiedLocalFunctionTransform(cancellationToken),
+                               new ExpressionBodiedFinalizerTransform(cancellationToken)
+                           ]);
+
+        if (context.AddsBraces)
+        {
+            rewriters.Add(new ExpressionBodiedLocalFunctionTransform(cancellationToken));
+        }
+
+        rewriters.AddRange([
                                new DeclarationClosingBraceSemicolonRemovalTransform(cancellationToken),
                                new EmptyTypeDeclarationSemicolonTransform(context, cancellationToken),
                                new EnumTrailingCommaRemovalTransform(cancellationToken),

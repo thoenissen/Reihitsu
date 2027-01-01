@@ -100,7 +100,8 @@ public static class SyntaxTokenPositionUtilities
 
     /// <summary>
     /// Determines whether a statement behind a label has a comment in front of the anchor its block is laid out from, for
-    /// which the RH3208 and RH5403 code fixes are withheld (RH3208-003, RH5403-003). The anchor is the first label on the
+    /// which the RH3208, RH5120, RH5121, and RH5403 code fixes are withheld (RH3208-003, RH5120-006, RH5121-005,
+    /// RH5403-003). The anchor is the first label on the
     /// line of the statement's first token (<see cref="GetFirstLabelOnLine"/>), or that token when no colon of the labels
     /// around the statement stands on its line. A comment counts when it stands in the gap directly in front of the anchor
     /// and ends on the anchor's line, and either the anchor is a label or the comment begins on the line of the colon of

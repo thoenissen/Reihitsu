@@ -40,26 +40,27 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzer : DiagnosticAnalyzerBa
     #region Methods
 
     /// <summary>
-    /// Analyzes a block. A block inside an interpolation that cannot hold a line break is not reported, because its
-    /// statements cannot be placed on their own lines there (RH5403-004)
+    /// Determines whether a block is reported: a block of a covered statement whose braces stand on one line, whether it holds
+    /// statements or not (RH5403-001). A block inside an interpolation that cannot hold a line break is not reported, because
+    /// its braces cannot be placed on their own lines there (RH5403-004)
+    /// </summary>
+    /// <param name="block">Block to inspect</param>
+    /// <returns><see langword="true"/> if the block is reported; otherwise, <see langword="false"/></returns>
+    internal static bool IsReported(BlockSyntax block)
+    {
+        return StatementBlockParentPolicy.IsCovered(block)
+               && SyntaxTokenPositionUtilities.GetLine(block.OpenBraceToken) == SyntaxTokenPositionUtilities.GetLine(block.CloseBraceToken)
+               && StringInterpolationUtilities.IsInsideSingleLineInterpolation(block) == false;
+    }
+
+    /// <summary>
+    /// Analyzes a block
     /// </summary>
     /// <param name="context">Context</param>
     private void OnBlock(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not BlockSyntax block)
-        {
-            return;
-        }
-
-        if (StatementBlockParentPolicy.IsCovered(block) == false
-            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(block))
-        {
-            return;
-        }
-
-        if (block.Statements.Count > 0
-            && block.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line
-               == block.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line)
+        if (context.Node is BlockSyntax block
+            && IsReported(block))
         {
             context.ReportDiagnostic(CreateDiagnostic(block.OpenBraceToken.GetLocation()));
         }
