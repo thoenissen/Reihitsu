@@ -22,7 +22,7 @@ Decision 7: both helpers were moved, neither was copied.
 ## Policy owners
 
 - Which `(` opens an argument list: `rg -n "AttributeArgumentListSyntax" src -g '*.cs'` — `AttachedPartGapUtilities`. `TightTokenUtilities.OpensListOfTypeOrDeclaration` still names the attribute's `(` for the spacing on one line, which is another decision. Every other hit reads a list's arguments or its closing parenthesis.
-- Which chain a part belongs to: `rg -n "GetOutermostChainNode" src -g '*.cs'` — `FluentChain` for the walk, `FluentChainCodeFixHelper` for the code fixes.
+- Which chain a part belongs to: `rg -n "GetOutermostChainNode" src -g '*.cs'` — `FluentChain` for the walk, `FluentChainCodeFixHelper` for the chain of an attached part. The RH5111 fix calls the walk for an assignment, which is another decision.
 - Which gaps of an argument list withhold a fix: `rg -n "ContainsUnjoinableTrivia\(child" src -g '*.cs'` — `ConstructPartsCodeFixUtilities` only.
 
 ## Production diff size
