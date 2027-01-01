@@ -26,7 +26,7 @@ Open issues (10): #2254, #2052, #2001, #1827, #1739, #1638, #1637, #1560, #1271,
 
 Runs in progress:
 - #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; PR #2571 published, CI running, not merged; assigned RH5310 (no FMT/SHARED number); edits `line-breaks-lists-expressions.md`
-- #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; PR #2572 published, CI running, not merged; assigned RH5122, RH5123 (no FMT/SHARED number); edits SHARED-FIX-007 in `code-fixes.md`, SHARED-STMT-007, SHARED-BRACE-002
+- #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; PR #2572 ready for review, not merged; assigned RH5122, RH5123 (no FMT/SHARED number); edits SHARED-FIX-007 in `code-fixes.md`, SHARED-STMT-007, SHARED-BRACE-002
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
