@@ -35,13 +35,13 @@ Every handed-over test passes except two cost tests, whose helper never runs the
 _N/A._
 
 ## Tests run
-Debug, on the production changes. Before them, the formatter filter of `05-test-implementer.md` failed in 39 of 275 tests, as the handover says; the Analyzer test project did not compile.
+Debug, on the production changes. Before them, the formatter filter of `05-test-implementer.md` failed in 39 of 275 tests, as the handover says. The Analyzer tests could not be run before the change: they name the missing types (`05-test-implementer.md`).
 
 - `--project analyzer --filter` RH60, Shared.Spacing, RH3202, RemoveWhitespaceRun: 1474 passed
 - `--project formatter --filter` Spacing, NonVerbatim: 1072 passed
 - `--project architecture`: 375 passed
 - `--project analyzer --filter "FullyQualifiedName~Reihitsu.Analyzer.Test.SelfHosting"`: 16 passed; AnalyzerPackageMetadata, RuleDocumentation, AnalyzerResources: 17 passed
-- `--project core --filter` Spacing, TightToken, CommentTouch: 206 passed
+- `--project core --filter` Spacing, TightToken, CommentTouch: 206 passed; this run and the 17 metadata tests ran before the last refactoring of `DetermineRangeBoundSpacing` and `GetSpanBehindPreviousToken`, which changed no behavior they cover
 - `--project cost --filter "FullyQualifiedName~SpacingAnalysisCost"`, alone: 10 passed, 2 failed (below)
 - After the last commit, which only moves one method: RH600 and SpacingRulesTogether passed; the Debug build has no warning.
 
