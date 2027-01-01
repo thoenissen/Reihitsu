@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 
@@ -25,14 +26,35 @@ internal static class ArrayInitializerUtilities
     }
 
     /// <summary>
-    /// Determines whether the closing brace of an array initializer stands on a later line than its opening brace, as the code
-    /// is written (RH5310-003)
+    /// Determines whether an array initializer spans several lines, as the code is written: whether its closing brace stands
+    /// on a later line than its opening brace (RH5310-003). In the place of a missing brace stands the token behind it, so an
+    /// initializer without its closing brace also spans several lines when its line ends before the next token (RH5310-007)
     /// </summary>
     /// <param name="initializer">Array initializer</param>
     /// <returns><see langword="true"/> if the initializer spans several lines</returns>
     internal static bool SpansSeveralLines(InitializerExpressionSyntax initializer)
     {
-        return SyntaxTokenPositionUtilities.GetLine(initializer.OpenBraceToken) != SyntaxTokenPositionUtilities.GetLine(initializer.CloseBraceToken);
+        return GetBraceLine(initializer.OpenBraceToken) != GetBraceLine(initializer.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Gets the line of a brace or, when the brace is missing, of the token with text behind it. Behind the last token with
+    /// text, that is the line the file ends on
+    /// </summary>
+    /// <param name="brace">Opening or closing brace</param>
+    /// <returns>The 0-based line number</returns>
+    private static int GetBraceLine(SyntaxToken brace)
+    {
+        if (brace.IsMissing == false)
+        {
+            return SyntaxTokenPositionUtilities.GetLine(brace);
+        }
+
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(brace);
+
+        return nextToken.IsKind(SyntaxKind.None)
+                   ? brace.SyntaxTree.GetLineSpan(new TextSpan(brace.SyntaxTree.Length, 0)).StartLinePosition.Line
+                   : SyntaxTokenPositionUtilities.GetLine(nextToken);
     }
 
     #endregion // Methods

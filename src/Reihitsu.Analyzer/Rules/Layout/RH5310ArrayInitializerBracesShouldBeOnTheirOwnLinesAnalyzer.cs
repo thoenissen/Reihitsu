@@ -69,26 +69,27 @@ public class RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer : Diagn
 
     /// <summary>
     /// Reports the misplaced braces of an array initializer and of its rows. An initializer on one line holds only rows on one
-    /// line, so nothing in it is reported (RH5310-003)
+    /// line, so nothing in it is reported (RH5310-003). A missing brace is not reported, and the written one is judged as if
+    /// both were there (RH5310-007)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="initializer">Array initializer</param>
     /// <param name="nextElement">The element behind the initializer when it is a row, or <see langword="null"/> when there is none</param>
     private void ReportMisplacedBraces(SyntaxNodeAnalysisContext context, InitializerExpressionSyntax initializer, ExpressionSyntax nextElement)
     {
-        if (initializer.OpenBraceToken.IsMissing
-            || initializer.CloseBraceToken.IsMissing
-            || ArrayInitializerUtilities.SpansSeveralLines(initializer) == false)
+        if (ArrayInitializerUtilities.SpansSeveralLines(initializer) == false)
         {
             return;
         }
 
-        if (IsOpenBraceMisplaced(initializer))
+        if (initializer.OpenBraceToken.IsMissing == false
+            && IsOpenBraceMisplaced(initializer))
         {
             context.ReportDiagnostic(CreateDiagnostic(initializer.OpenBraceToken.GetLocation()));
         }
 
-        if (IsCloseBraceMisplaced(initializer, nextElement))
+        if (initializer.CloseBraceToken.IsMissing == false
+            && IsCloseBraceMisplaced(initializer, nextElement))
         {
             context.ReportDiagnostic(CreateDiagnostic(initializer.CloseBraceToken.GetLocation()));
         }
