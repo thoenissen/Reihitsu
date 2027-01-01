@@ -24,7 +24,9 @@ None by the maintainer personally: every comment on both issues carries the agen
 Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and option labels):
 
 - 1A, 3A, 4A, 5A, 6A, 7A.
-- 2: answered in words instead of a letter: report it, without a fix. Whether that includes the attribute's `(` behind a comment or directive, which 2A leaves unreported, is asked back; open.
+- 2: option B of the follow-up question (a new option; it replaces the B of the handover): the `(` behind a comment or a directive is reported without a fix for every construct of 1A, the attribute included, although the formatter keeps the attribute's `(` there. Reason given to and accepted by the maintainer: to a user it is the same mistake; RH5111 is the precedent for an exception from SHARED-DIAG-010. Without a comment or directive the attribute is reported and fixed like the others (1A).
+
+Checked with `scripts/format.sh` for the follow-up: the formatter refuses `new B // c⏎(4)` and `: base // c⏎(4)`, joins `[Obsolete⏎("old")]`, and keeps the `(` of `[Obsolete // old⏎("old")]` on its own line.
 
 ## Decisions taken
 
@@ -39,4 +41,4 @@ None yet.
 
 ## State
 
-Done: 01 spec author (shape question). Next: get the confirmation of question 2, then continue the spec author for the full draft. If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
+Done: 01 spec author (shape question). Batch 1 answered in full. Next: spec author, full draft (`02-spec-author.md`). If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
