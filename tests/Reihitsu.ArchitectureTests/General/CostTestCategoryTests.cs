@@ -55,6 +55,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Design.RH2010TestMethodsShouldNotExceedTheDataRowLimitAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Design.RH2011TestsShouldNotUseTheSystemTemporaryDirectoryAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Design.RH2112TypesWithExtensionBlocksShouldOnlyExposeExtensionsAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.DocumentationElementRemovalRulesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.DocumentationTextAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.MarkedPartDocumentationAnalysisCostTests",
