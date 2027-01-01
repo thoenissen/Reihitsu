@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5120-001 to RH5120-008 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-007 (new spec `analyzer/RH5121.md`), FMT-PIPE-045 (new: the layout-only mode adds no braces when the target's embedded statement is a part), FMT-PIPE-035, FMT-STRUCT-001, FMT-STRUCT-004, and FMT-SWITCH-001 (point to it), FMT-BREAK-004 (clarified: an `else` behind a body without braces starts its own line, as the formatter writes it already), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), the reasons of FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
+| Affected requirements | RH5120-001 to RH5120-008 (new spec `analyzer/RH5120.md`), RH5121-001 to RH5121-007 (new spec `analyzer/RH5121.md`), FMT-PIPE-045 (new: the layout-only mode adds no braces when the target's embedded statement is a part), FMT-PIPE-035, FMT-STRUCT-001, FMT-STRUCT-004, and FMT-SWITCH-001 (point to it), FMT-BREAK-004 (clarified: an `else` behind a body without braces starts its own line, as the formatter writes it already), RH5403-001 (changed: an empty block is reported), RH5403-003 (examples added; an `else if` line written on one line and an `if` on a loop's line name the new diagnostics), FMT-BREAK-073 and FMT-BREAK-074 (clarified: a body that is a part in the layout-only mode; which rule reports the embedded statement), the reasons of FMT-STRUCT-001 and SHARED-BRACE-001 (clarified: no rule reports the missing braces of a body of a loop, `using`, `lock`, or `fixed`), SHARED-FIX-007 (changed: names where the results of the two new fixes differ from formatting the document), non-goals of RH5103, RH5402, and `shared/statement-braces.md` (pointers) |
 | Depends on | [An unbraced embedded statement starts its own line, and a labeled statement is laid out from its label](embedded-statement-lines.md), [The formatter braces the bodies of loops, `using`, `lock`, and `fixed`](brace-embedded-statements.md) |
 
 ## What
@@ -365,6 +365,17 @@ The snippets stand in a method body. A mark shows the reported span.
 
 10. Rule pages — `documentation/rules/RH5120.md` and `documentation/rules/RH5121.md` are new, and `documentation/rules/RH5403.md` says that an empty block is reported.
 
+11. Texts — each new rule has one text that is both its title and its message, and a title for its code fix. Before, there were none:
+
+    ```text
+    RH5120, title and message: Embedded statements must start on their own line
+    RH5120, code fix:          Move embedded statement to a new line
+    RH5121, title and message: An else must start on its own line
+    RH5121, code fix:          Move else to a new line
+    ```
+
+    RH5403 keeps its title, its message, and the title of its code fix, although it now also reports empty blocks.
+
 ## Decisions
 
 ### RH5120 names seven statements
@@ -406,6 +417,10 @@ The maintainer decided that the `else` goes under the closing brace in front of 
 ### Both new fixes wait for the rule that reports the code around
 
 A line break inside a block or a body that another rule reports for standing on one line ends that report and takes its fix away, and the code would keep a layout no rule corrects. So both fixes are withheld there (RH5120-008, RH5121-007). The class is rare, because another rule reports every member, and the fix is offered once that rule's fix has run.
+
+### The texts of the new rules
+
+The maintainer decided the titles, the messages, and the code-fix titles of RH5120 and RH5121 as item 11 of *Visible output changes* lists them. The question stated that RH5403 keeps its texts.
 
 ## Alternatives considered
 
