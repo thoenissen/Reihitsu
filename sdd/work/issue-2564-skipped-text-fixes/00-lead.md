@@ -40,5 +40,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 
 ## State
 
-- Last step: spec checker (`07-spec-checker.md`, consistent). The PR states why there is no change doc
-- Next step: full audit, then validator and publishing
+- Audited SHA: da3b2dd7958199edd110a15a767627c40aecb6e6 (`08-auditor.md`: pass, text cleanup; one comment in `ReihitsuCodeFixProviderBase.cs`)
+- Next step: cleaner for that comment, proven with `scripts/verify-text-only.sh --base da3b2dd7958199edd110a15a767627c40aecb6e6 --head worktree` (no second audit when it passes); then validator, lane check, issue manager (RH7004, RH2005), note and register, publish
