@@ -27,20 +27,24 @@ Open issues (10): #2577, #2576, #2254, #2052, #1827, #1739, #1638, #1637, #1271,
 
 Runs in progress: none.
 
-Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
+Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 80f77a3d for the runs below.
 
-Start-now set (2 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
-6. `#1827 #1739`
-7. `#1637 #1638`
+Start-now set (5 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
+1. `#1827 #1739`
+2. `#1271 #2052` (SHARED-INIT)
+3. `#1637 #1638`
+4. #2576
+5. #2577
 
-1 to 5 have no conditional overlap with each other. 6 and 7 do: `#1827 #1739` with #2001 (`line-breaks-lists-expressions.md`, `ConstructPartsCodeFixUtilities`) and #2564 (`code-fixes.md`); `#1637 #1638` with #2064 (`RH5110.md`). Merge order: the lower rule ID of a range first; RH51## is shared by `#1827 #1739`, #1560, and perhaps #1637 and #2064.
+Certain files: 1 `line-breaks-joins.md` FMT-BREAK-039, `RH5102/5105/5107.md`; 2 `RH5301/5304`, `line-breaks-lists-expressions.md` FMT-BREAK-021; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`; 4 the RH7004 fix; 5 the RH2005 fix. FMT-BREAK-012 names no comma gap, so 1 has nothing to correct in the file of 2. To watch when a run asks for numbers: `ConstructPartsCodeFixUtilities` (1, 2, 3) and `shared/code-fixes.md` (2, 4, 5); a SHARED-FIX number goes to one run at a time. Merge order: RH51## is shared by `#1827 #1739` and perhaps #1637, the lower ID first.
 
 After-merge list:
-- after #2001 → `/squad #1271 #2052` (`RH5303.md`, SHARED-INIT files)
-- after `#1827 #1739` and `#1271 #2052` → `/squad #1159` (`line-breaks-lists-expressions.md`, attribute argument commas); it may go before `#1271 #2052`, but not beside it
+- after `#1827 #1739` and `#1271 #2052` → `/squad #1159` (attribute argument commas; `line-breaks-lists-expressions.md`)
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (at): batch — no merge since (as), no open PR, nothing in progress. Asked: which runs of the start-now set to start (numbers 1–5 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `all`.
 
 Status 2027-01-01 (as): answered 1A; milestones set and comments posted on #2576, #2577, #2578. No open issue is without a milestone.
 
@@ -132,4 +136,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-`/coordinator batch`: re-derive the start-now set against `origin/main` (80f77a3d); candidates: `#1827 #1739`, `#1637 #1638`, `#1271 #2052`, #2576, #2577. The start-now set in `Plan` is from before the second batch merged.
+Apply the maintainer's answer to (at): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
