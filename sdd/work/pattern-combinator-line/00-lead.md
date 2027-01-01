@@ -47,6 +47,7 @@ With that answer, the maintainer said to do everything further in this run as re
 | 9 | implementer | The change doc lies under `2026-12`, and the run publishes in January 2027 | Move it to `sdd/changes/2027-01/` and change its date, by the spec author, before the spec checker | `sdd/README.md`: by the month of the merge | File location only | dab2e81 |
 | 10 | spec checker | `x is 1 /* a⏎b */ or 2`, one combinator, nothing else wrapped: reported today by the new analyzer, covered by no RH5309 requirement | The code is wrong, not reported: the spec refers to SHARED-COMMENT-012, a test pins it, the implementer corrects the analyzer | SHARED-COMMENT-012, last sentence of its second item: a token behind code on the comment's first line is judged as the rule judges a token behind code on its line; that gives one output | An unchanged requirement decides the output | 9bed035 |
 | 11 | test implementer | The analyzer's check of a wrapped chain grows faster than linearly (FC-046); the cost tests show it only sometimes at `BaseSize` 100 | Same requirement, part of this round: `BaseSize` of the RH5309 cost tests becomes 300, and the implementer makes the check linear | A test that fails in 3 of 4 runs is no reliable signal; a defect the change introduces is repaired in the run | Running time only | 9bed035 |
+| 12 | spec checker | Repair round 2 changes only spec and change-doc text: which roles run again? | Spec author, then the spec checker and the auditor at the same time; no cleaner | No C# or build file changes, and neither role changes the tree | Order of work only | - |
 
 ## Follow-up candidates
 
@@ -71,4 +72,8 @@ With that answer, the maintainer said to do everything further in this run as re
      Done: commits b5893a4 and 273b969; decision 11 adds the larger cost input.
   3. Implementer: decisions 10 and 11, and batch 3 (`14-implementer.md`).
      Done: commit 9bed035.
-  4. Cleaner (`15`), spec checker (`16`), auditor (`17`; its first audit, so the whole diff).
+  4. Cleaner done: `15-cleaner.md`, commit 03b7667. Spec checker: 2 new text findings (`16-spec-checker.md`, commit a30f04f); those of round 1 are resolved.
+- Repair round 2 of 3, worklist, both for the spec author (`17-spec-author.md`):
+  1. RH5309-007 and `Uses`: a comment over several lines in front of a combinator that stands behind its end withholds the fix (FMT-UNSUP-026).
+  2. The change doc states the batch 3 case without its conditions (RH5309-002, RH5309-004).
+- Then the spec checker (`18-spec-checker.md`) and the auditor (`19-auditor.md`; its first audit, so the whole diff).
