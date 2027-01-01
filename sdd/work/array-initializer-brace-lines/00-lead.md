@@ -19,11 +19,15 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Amend RH5310-005/-006 as the skeptic's five amendments state? | Yes, all five, before the first batch | Each states an output that unchanged requirements already give, or a missing example | The outputs follow from SHARED-FIX-010, FMT-PIPE-035, FMT-BREAK-046 | spec author's amendment |
+| 2 | Skeptic | Name SHARED-FIX-019 for the RH5310 fix? | Yes, against the draft | RH5305 does the same; the comment violates another rule, and an existing check finds it | Withholding a fix for a rare class (`sdd/policy.md`, *Code-fix coverage*) | spec author's amendment |
+| 3 | Skeptic | Take in the adjacent fix of `HoldsLineBreak` in `ArrayInitializerBraceLineBreakRewriter`, which misses U+0085, U+2028, U+2029? | Yes, with its own test, through `LineEndingUtilities` | The formatter and RH5310 would disagree for good; a few lines in the rule's counterpart; removes a private copy | The unchanged FMT-BREAK-046 already demands the output ("no line break inside one of its tokens") | implementer's |
+| 4 | Skeptic | Are the report on `} }` and the spacing of a one-line row internal choices, as the spec author listed them? | No, output questions 6 and 7 of the first batch | Both change a diagnostic or a fix result | They are asked | - |
 
 ## Follow-up candidates
 
-_None yet._
+- `register` — no rule reports a comma that starts a line in an array initializer, although the formatter moves it (FMT-BREAK-038); damages no code, no corpus hit (`02-skeptic.md`).
 
 ## State
 
-Spec author done (`01-spec-author.md`, change doc Draft, rule drafted as RH5310). Its output questions wait for the first batch, after the skeptic. Next step: skeptic.
+Done: spec author (`01`), skeptic (`02`, verdict output question). Next: a fresh spec author amends the draft (`03-spec-author.md`); then the first batch to the maintainer, questions 1 to 7 (question 1 is the new rule itself, escalation 5); then the numbers from the coordinator (one rule ID, drafted as RH5310); then the test implementer.
