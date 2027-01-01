@@ -33,14 +33,16 @@ None.
 | 3 | Skeptic | Which excluded code inside the type's body withholds the fix (internal choice 1)? | Option A: a field's name whose next token is `=`, or which ends its piece of excluded text | It follows the cause and closes every failing cell of group 2; the excluded assignment it also refuses is rare (no corpus hit) | SHARED-FIX-003 demands the withheld fix; refusing the rare class next to it is `sdd/policy.md`, *Code-fix coverage* | - |
 | 4 | Skeptic | Is an active named argument that names the field only in another build part of the run (internal choice 2)? | Yes: in a file with a conditional directive, an active named attribute argument inside the body counts by its name; without one, by what it binds to | Same position, same CS0617, a cheap check | As row 3 | - |
 | 5 | Skeptic | Where does the requirement live (internal choice 3)? | A requirement of its own, RH2005-007, stated by its cause; RH2005-004 points to it | RH2005-004 is about references outside the type | Spec structure only | - |
+| 6 | Spec author | Does an active name in an attribute's argument list also count when a conditional directive hides the token behind it (internal choice 1)? | Yes, as written in RH2005-007 | Same CS0617 in the other build, same cheap test as row 3 | As row 3 | - |
+| 7 | Spec author | Which file decides whether there is a conditional directive (internal choice 2)? | The file that holds the name | The field's file would miss another part of a `partial` type | As row 3 | - |
 
 ## Follow-up candidates
 
 | # | Candidate | Handover | Decided |
 |---|---|---|---|
-| 1 | RH2005: active code outside the type names the field only in another build; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 1 | issue (damages user code: the result does not compile) |
+| 1 | RH2005: active code outside the type names the field only in another build; the fix result reports CS0122 there. The same issue holds the named argument whose attribute brackets only an excluded branch writes (CS0617) | 01-skeptic.md, follow-up candidate 1; 02-spec-author.md, follow-up candidate 1 | issue (damages user code: the result does not compile) |
 | 2 | RH2005: excluded code that starts inside the type's body and closes it, then reads the field; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 2 | issue (damages user code: the result does not compile) |
 
 ## State
 
-Done: skeptic (proceed). Next: spec author (RH2005-007 and RH2005-004), then the output-question check, then the test implementer.
+Done: skeptic (proceed), spec author (RH2005-007 added, RH2005-004 clarified); no output question is open. Next: test implementer.
