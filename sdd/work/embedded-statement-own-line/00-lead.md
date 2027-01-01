@@ -80,6 +80,15 @@ Batch 4: the maintainer chose the recommended option A for the texts of the two 
 Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeholders, now final. No other open run holds a lower one, and no merge is to wait for. An unused number is reported back to the coordinator.
 - `StatementBlockParentPolicy` lists the seven statements of `SyntaxNodeUtilities.GetEmbeddedStatement` plus `if` and `else` (`07-implementer.md`) — `register`: cleanup, a second list of the same statements.
 
+## Open worklist (repair round 2, from `12-auditor.md`; audited SHA `ec696968`)
+
+1. Finding 1, `do` with a body over several lines: waits for batch 5; then spec author, test implementer, implementer.
+2. Finding 2, two summaries with incomplete lists: implementer.
+3. Finding 3, `sdd/formatter-architecture.md`, row `LineBreakPhase`: spec author.
+4. Finding 4, the shared condition of RH5120-008 and RH5121-007 moves to `src/Reihitsu.Analyzer.CodeFixes/Core/`, no behavior change: implementer.
+
+The auditor's hint for the register: the entry on the RH5403 fix that removes the fix of RH5417 or RH5405 also names empty blocks, such as `void N(bool a) { while (a) { } }`.
+
 ## State
 
-Repair round 1 is closed (`11-spec-checker.md`: consistent); no worklist and no output question is open. The Release build is green. Next: full audit (`12-auditor.md`), then the validator (`13-validator.md`), then publishing.
+The full audit returned findings. Batch 5 is posted in the chat and waits for the maintainer: one question, the RH5120 fix on a `do` whose body spans lines, options A (one column off, today) and B (laid out like the same body of a `while`; recommended). Next: record the answer, run repair round 2 in the order spec author (`13-`), test implementer, implementer, cleaner, spec checker, auditor on the repair, validator.
