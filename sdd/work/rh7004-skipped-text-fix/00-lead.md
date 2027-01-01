@@ -19,6 +19,7 @@ None.
 | 3 | Skeptic | Whether the tests cover only the issue's one input | No: cells 1 to 10 of `01-skeptic.md` | The issue's "Done when" is narrower than the class | No output changes by it | 1c4f44a |
 | 4 | Spec author | Whether the skeptic runs again on RH7004-009 | No; the spec checker checks the text | It states the boundary the skeptic recommended and examined, and the spec author ran its examples | No output changes by it | 5f5c072 |
 | 5 | Implementer | Disputed test `FixAllCorrectsOnlyTheDeclarationBehindTheSkippedText` | The test's way of verifying changes, its source and expected text stay; a fresh test implementer does it, since the first one is large | The expected text is the Fix All example of RH7004-009; the helper applies single fixes to the first diagnostic in document order, which that requirement withholds | The asserted output is unchanged | 100d3b0 |
+| 6 | Spec checker | Finding 1: RH7004-009 says more about skipped text outside the declaration than it decides | Repair round 1, spec author only: the sentence is brought back to what this requirement decides; the input of the finding stays the `register` candidate and is not specified. The cleaner is skipped, since no C# or build file changes | The withheld fix in that input comes from another condition and damages nothing | The code is unchanged, so no output changes | pending |
 
 ## Follow-up candidates
 
@@ -27,4 +28,4 @@ None.
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Decision 5 done (`05`, 100d3b0, class green). Cleaner clean (`06`). Next: spec checker (`07-spec-checker.md`), auditor (`08`), validator (`09`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072), test implementer (`03`, reproduced, 1c4f44a), implementer (`04`, 332784f; one test disputed, decision 5). Decision 5 done (`05`, 100d3b0, class green). Cleaner clean (`06`). Spec checker: one finding (`07`, decision 6). Repair rounds used: 1. Next: spec author (`08-spec-author.md`), spec checker again (`09`), auditor (`10`), validator (`11`).
