@@ -523,6 +523,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzerTests : B
     [TestMethod]
     [Requirement("RH5309-001")]
     [Requirement("RH5309-002")]
+    [Requirement("RH5309-007")]
     [Requirement("SHARED-COMMENT-012")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
@@ -591,6 +592,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzerTests : B
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5309-004")]
+    [Requirement("RH5309-007")]
     [Requirement("SHARED-COMMENT-012")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
