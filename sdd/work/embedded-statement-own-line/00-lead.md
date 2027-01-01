@@ -63,6 +63,8 @@ Batch 5 (finding 1 of `12-auditor.md`): the maintainer chose the recommended opt
 
 The reason the question gave for B: the same body gets the same layout under every statement the rule covers.
 
+Batch 6 (the finding of `18-spec-checker.md`, with inputs of the lead): the maintainer chose option A, the recommended one. `do Push(c+1,` with `c` under `c+1`, a column that is also two levels right of the `do`, is laid out like formatted code, so `c+1` becomes `c + 1`. The question also showed, as the same in both options: the same body of a `while` moves as one piece and keeps `c+1`, and so does `do N(c+1,` with `c` under `c+1`, a column that is not one or two levels right of the `do`. The reason the question gave for A: the lines stand in the same place either way, and B needs a special case only for the spacing.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -101,6 +103,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-The spec checker of repair round 2 (`18-spec-checker.md`) left one finding: RH5120-009 lays out a `do` body whose argument stands under the first one when that column is also two levels right of the `do`, which no answer shows. Batch 6 is posted in the chat and waits for the maintainer: `do Push(c+1,` with `c` under `c+1`; option A (today: same columns, `c+1` becomes `c + 1`; recommended), option B (moves as one piece, `c+1` stays). The spec checker's own input (`do N(c+1,` with `c` two levels right of the `do` and not under the first argument) is laid out in both, as batch 5 and decision 10 give.
-
-Next: with A, a spec author records the answer in the change doc and RH5120-009's reason; with B, spec author, test implementer, implementer, cleaner. Then spec checker, auditor on the repair since `ec696968`, validator, publishing.
+Batch 6 is answered; no output question is open. Next: a spec author records the answer (`19-spec-author.md`; RH5120-009 and the code stay as they are), then the auditor on the repair since `ec696968` (`20-auditor.md`), validator (`21-validator.md`), publishing.
