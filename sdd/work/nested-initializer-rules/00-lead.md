@@ -58,6 +58,10 @@ Batch 2, answered by the maintainer: the recommended option on all three questio
 | 10 | Skeptic | How the fix knows whether to lay out the creation or the assignment | The analyzer passes the reason with the diagnostic | Recomputing it in the fix would be a second owner of the decision | Structure | pending |
 | 11 | Skeptic | RH5301-001 lacks the "behind other code" clause RH5303-001 has | Add it | It can be read against SHARED-INIT-001 otherwise | Wording of an answered case | pending |
 | 12 | Skeptic | #2052's goals "new rule or RH5304 widened" and "withheld next to a comment or directive" | Drop the first; narrow the second to what SHARED-FIX-010 and SHARED-FIX-017 withhold | RH5301 names the construct (answer 1A); a fix withheld next to every comment would be missing on common code | Answer 1A and unchanged requirements decide it | none |
+| 13 | Spec author | A misplaced assignment inside an assigned initializer that also has a misplaced brace | One diagnostic; the fix lays out the outer assignment, following answer 7A | The reason of 7A (one diagnostic, one fix corrects both) gives one output | Covered by a maintainer answer; listed in the PR | 64d2e36 |
+| 14 | Spec author | An expression of a wrapped `{ key, value }` element in its column behind a comma | Reported, following answer 9A and decision 6 | The reason of 9A (the column only happens to match) gives one output | Covered by a maintainer answer; listed in the PR | 64d2e36 |
+| 15 | Spec author | RH5303-002's condition also held for a brace behind other code | Condition is now "neither brace is reported under RH5303-001" | The old wording allowed two readings | Wording; answer 6A decides the output | 64d2e36 |
+| 16 | Lead | Accept the change doc | Accepted | The skeptic ran and its amendments are written | All visible changes are answered | 64d2e36 |
 
 ## Follow-up candidates
 
@@ -65,4 +69,4 @@ None yet.
 
 ## State
 
-Batch 2 answered; no question is open. Next step: the spec author carries out answers 7A, 8A, 9A and decisions 7, 8, and 11, and sets `Status: Accepted`; then the test implementer.
+Specs and change doc accepted (`04-spec-author.md`, commit 64d2e36; it covers the whole change and replaces `02-spec-author.md` for the tests). No number is needed from the coordinator. Next step: test implementer, then implementer (carries out decisions 3, 7, 9, 10).
