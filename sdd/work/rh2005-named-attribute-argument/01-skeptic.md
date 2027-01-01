@@ -7,7 +7,7 @@ Verdict: proceed (the defect is real; its class is one group of cells wider than
 Real. The caller is the RH2005 code fix itself (`RH2005FieldsMustBePrivateCodeFixProvider.RegisterCodeFixesCoreAsync` -> `IsReferencedOutsideContainingTypeAsync`), reached by every host that offers fixes and by Fix All.
 
 - `IsInsideBody` accepts every reference between the braces of a declaration of the containing type, whatever the reference is. The reason RH2005-004 gives ("the field stays accessible there once it is `private`") is about accessibility; the language asks more of a named attribute argument: the field must be `public`.
-- `scripts/apply-fix.sh RH2005 <dir>` on the issue's input: `invalid-result` under LF and CRLF, CS0617. CS0617 is the only error ID in all 84 invalid results of the first fixture run.
+- `scripts/apply-fix.sh RH2005 <dir>` on the issue's input: `invalid-result` under LF and CRLF, CS0617. `apply-fix.sh` does not print the error ID; 29 already `private` variants of the group 1 shapes, compiled with `scripts/compile-fixture.sh`, report CS0617 and no other error ID.
 - No regression claim to check. RH2005-004 was wrong about this case from the start; the result violates SHARED-FIX-003 unchanged.
 - The code is at fault against SHARED-FIX-003, and the spec is at fault too: RH2005-004, second paragraph ("is inside it: ... and the fix is offered"), demands today's output. Its text has to change in the same run. This contradicts no good `Why:`; the `Why:` of RH2005-004 argues only references outside the type.
 - The diagnostic is correct and stays.
