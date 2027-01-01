@@ -1,6 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -627,6 +629,25 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
                                                                """;
 
     #endregion // Constants
+
+    #region Methods
+
+    /// <summary>
+    /// Gets the location of a field's name, at which the analyzer reports the field
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="name">Name of the field</param>
+    /// <returns>Location of the field's name</returns>
+    private static Location GetFieldNameLocation(SyntaxNode root, string name)
+    {
+        return root.DescendantNodes()
+                   .OfType<VariableDeclaratorSyntax>()
+                   .Single(variable => variable.Identifier.ValueText == name)
+                   .Identifier
+                   .GetLocation();
+    }
+
+    #endregion // Methods
 
     #region Tests
 
@@ -2453,7 +2474,29 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
                                   }
                                   """;
 
-        await VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine(testData, resultData, endOfLine, 2);
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(resultData, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        // The withheld diagnostic stands between the corrected ones, so each single fix is applied at its own field
+        var singleFixesResult = await ApplyCodeFixesAtInOrderAsync(RemoveMarkup(source),
+                                                                   RH2005FieldsMustBePrivateAnalyzer.DiagnosticId,
+                                                                   static root => GetFieldNameLocation(root, "A"),
+                                                                   static root => GetFieldNameLocation(root, "D"));
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), singleFixesResult);
+
+        await VerifyNoCodeFixIsOffered(fixedSource);
     }
 
     /// <summary>
@@ -3234,6 +3277,43 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
                                   public class C
                                   {
                                       private string _text = "required";
+
+                                  #if NEVER
+                                  #endif
+                                      private int Y;
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the word <c>required</c> as the whole text of an active interpolated string, in a file with a
+    /// conditional directive: the fix is offered, and only the accessibility changes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-006")]
+    public async Task VerifyFixIsOfferedForRequiredInAnActiveInterpolatedString(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private string _text = $"required";
+
+                                #if NEVER
+                                #endif
+                                    public int {|RH2005:Y|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      private string _text = $"required";
 
                                   #if NEVER
                                   #endif
