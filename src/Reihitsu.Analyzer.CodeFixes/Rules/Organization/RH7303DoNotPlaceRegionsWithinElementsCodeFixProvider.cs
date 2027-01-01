@@ -63,7 +63,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
     /// Gets the region pairs whose two lines the fix can remove. Both directives must lie inside an element, so both are
     /// reported: a partner between declarations stands where regions belong, and removing it would drop a directive the
     /// diagnostic is not about (RH7303-005). A pair is left out as well when nothing but lines of region directives separates a
-    /// comment from the code behind its <c>#endregion</c>, which the comment would stand directly above (RH7303-006)
+    /// comment from the code behind its <c>#endregion</c>, which the comment would stand directly above (RH7303-006), or
+    /// when one of its directives stands next to text the parser skips (SHARED-FIX-021)
     /// </summary>
     /// <param name="syntaxRoot">Syntax root</param>
     /// <param name="sourceText">Source text</param>
@@ -75,6 +76,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
 
         return pairs.Where(pair => insideDirectives.Contains(pair.Region)
                                    && insideDirectives.Contains(pair.EndRegion)
+                                   && StandsNextToSkippedText(pair.Region) == false
+                                   && StandsNextToSkippedText(pair.EndRegion) == false
                                    && WouldLeaveCommentAboveCode(sourceText, pair.EndRegion) == false)
                     .ToList();
     }
