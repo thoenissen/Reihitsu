@@ -34,6 +34,9 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 2 | Skeptic | `}; }` with the enclosing brace on the same line | Gives `} }` | Follows answer 5A | Answered pattern: what shared the brace's line stays there; SHARED-FIX-007 agrees | 419a845 |
 | 3 | Skeptic | RH3108-002 speaks only of empty declarations | Requirement stays; one added test for `class C { int _x; };`, which RH5404 reports too | RH3108-001 decides it | Same output | pending |
 | 4 | Skeptic | The issue's goal that the fix result equals whole-document formatting | Dropped; the PR says so | Answers 2A, 4A, 5A | Answered by the maintainer | pending |
+| 5 | Spec author | Blank lines above a semicolon that starts its line with something behind it | They stay | SHARED-FIX-006, unchanged | An unchanged requirement decides it | 69cb7cf |
+| 6 | Spec author | Whitespace behind the removed semicolon; conditional directives in attribute lists of an extension block | As drafted in `04-spec-author.md`, internal choices 2 and 3 | Smallest edit; cheap check | Whitespace behind an untouched brace stays as written; rare input class | 69cb7cf |
+| 7 | Spec author | Accept the change doc | Accepted | Every visible change is answered or decided by the rare-class rule | As stated in the rows above | 69cb7cf |
 
 ## Follow-up candidates
 
@@ -41,4 +44,4 @@ None yet.
 
 ## Next step
 
-Spec author (`04-spec-author.md`) for answer 6 and decision 1. Then the test implementer.
+Test implementer (`05-test-implementer.md`), then implementer, cleaner, spec checker, auditor, validator.
