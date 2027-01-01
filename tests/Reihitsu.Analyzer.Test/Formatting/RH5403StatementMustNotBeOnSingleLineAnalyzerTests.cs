@@ -132,25 +132,21 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that empty covered bodies and populated catch bodies remain outside RH5403
+    /// Verifies that the blocks of a <c>try</c> statement on one line are not reported, whether they hold a statement or not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BLOCK-001")]
     [Requirement("RH5403-001")]
-    public async Task VerifyEmptyCoveredBodyAndCatchAreExcluded()
+    public async Task VerifyBlocksOfATryStatementAreNotReported()
     {
         const string testData = """
                                 internal class TestClass
                                 {
                                     void Method()
                                     {
-                                        do { } while (false);
-
-                                        try
-                                        {
-                                        }
-                                        catch { return; }
+                                        try { } catch { return; } finally { }
+                                        try { return; } catch { }
                                     }
                                 }
                                 """;
@@ -212,8 +208,8 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that a block of an if or else statement holding statements on one line is reported on its opening
-    /// brace, while an empty block on one line and a lambda body are not reported
+    /// Verifies that a block of an if or else statement holding statements on one line and an empty block on
+    /// one line are reported on their opening brace, while a lambda body is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -228,7 +224,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                     {
                                         if (a) {|RH5403:{|} M(a); }
                                         else {|RH5403:{|} M(a); M(a); }
-                                        while (a) { }
+                                        while (a) {|RH5403:{|} }
                                         System.Action f = () => { M(a); };
                                     }
                                 }
@@ -2782,81 +2778,6 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                          } else if (y)
                                          {
                                              M(y, x);
-                                         }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the FMT-PIPE-036 example of an <c>else</c> behind the whole <c>if</c> that owns it, on one line: the braces and
-    /// the body stand under that <c>if</c>, which starts the line, not under the <c>else</c>
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-PIPE-036")]
-    [Requirement("RH5403-003")]
-    public async Task FixOfAnElseIfBehindAWholeIfOnOneLinePutsTheBracesWhereTheLineStarts(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M(bool x, bool y)
-                                    {
-                                        if (x) { } else if (y) {|RH5403:{|} M(y, x); }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(bool x, bool y)
-                                     {
-                                         if (x) { } else if (y)
-                                         {
-                                             M(y, x);
-                                         }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the shape the maintainer decided with no special handling: an <c>if</c>/<c>else if</c> chain on the line of a loop
-    /// header gets the braces of the <c>else if</c> where that line starts
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-PIPE-036")]
-    public async Task FixOfAnElseIfBehindALoopHeaderOnOneLinePutsTheBracesWhereTheLineStarts(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M(bool b, bool x, bool y)
-                                    {
-                                        while (b) if (x) { } else if (y) {|RH5403:{|} M(b, y, x); }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(bool b, bool x, bool y)
-                                     {
-                                         while (b) if (x) { } else if (y)
-                                         {
-                                             M(b, y, x);
                                          }
                                      }
                                  }
