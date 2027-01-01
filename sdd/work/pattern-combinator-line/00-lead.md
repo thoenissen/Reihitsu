@@ -41,11 +41,13 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 | 7 | spec author | `} or null or Q` behind a multi-line property pattern: is the second `or` reported too? | Yes, both `or` are reported | Follows answer 4 of batch 1 and answer 2 of batch 2, whose reason (the formatter gives the combinator a line of its own in a wrapped chain) holds for the second `or` alike and gives one output. List it in the PR: input and output | Answered pattern | d64d939 |
 | 8 | test implementer | Three fix examples of the spec (RH5309-006 second pair `b`; RH5309-007 last pair `b` and the `N(…)` line) show a fix that SHARED-FIX-017 withholds | The spec is wrong, the tests stay: amend the examples and the sentence in RH5309-006 | SHARED-FIX-017 is unchanged and applies in addition to other requirements about comments | An unchanged requirement decides the output | 627a632 |
 | 9 | implementer | The change doc lies under `2026-12`, and the run publishes in January 2027 | Move it to `sdd/changes/2027-01/` and change its date, by the spec author, before the spec checker | `sdd/README.md`: by the month of the merge | File location only | dab2e81 |
+| 10 | spec checker | `x is 1 /* a⏎b */ or 2`, one combinator, nothing else wrapped: reported today by the new analyzer, covered by no RH5309 requirement | The code is wrong, not reported: the spec refers to SHARED-COMMENT-012, a test pins it, the implementer corrects the analyzer | SHARED-COMMENT-012, last sentence of its second item: a token behind code on the comment's first line is judged as the rule judges a token behind code on its line; that gives one output | An unchanged requirement decides the output | pending |
 
 ## Follow-up candidates
 
 - A combinator behind a double `not` in front of a multi-line pattern stays in the middle of a line in formatter output (`03-skeptic.md`). No damage, no corpus hit: `register`.
 - The line-break phase, run alone on formatted output with a tuple whose pattern holds a comment, leaves a trailing space (FMT-PIPE-027; `05-test-implementer.md`). Whole output is stable, no damage; the corpus was not searched for the shape, so it counts as rare: `register`.
+- RH5302 reports `||` in `a /* x⏎y */ || b`, which SHARED-COMMENT-012 judges as standing in the middle of the line (`10-spec-checker.md`; run with `scripts/apply-fix.sh`). The formatter refuses the file; no damage, corpus not searched: `register`.
 
 ## State
 
@@ -57,4 +59,8 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 - Escalation 9 answered: the shared types stay.
 - Decision 9 carried out: `08-spec-author.md`, commit dab2e81.
 - Cleaner done: `09-cleaner.md`, commit 4064dff. `origin/main` d50842a merged; the Release build is green on the merge.
-- Next: the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
+- Spec checker: 2 findings (`10-spec-checker.md`, commit e82dd1e). Repair round 1 of 3, worklist:
+  1. Spec author: record decision 7 in the change doc's `Decisions`, and cover the case in RH5309-004; refer to SHARED-COMMENT-012 where decision 10 needs it (`11-spec-author.md`).
+  2. Test implementer: a test for decision 10, on each side of its boundary (`12-test-implementer.md`).
+  3. Implementer: decision 10 (`13-implementer.md`).
+  4. Cleaner (`14`), spec checker (`15`), auditor (`16`; its first audit, so the whole diff).
