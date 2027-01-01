@@ -14,7 +14,7 @@ None yet.
 
 ## Examples checked
 
-Every *Input* and every recommended *After* of questions 2, 4, and 5, and the input of question 3, was written as a class with the snippet in `int M(int x, bool b)` and run through `scripts/compile-fixture.sh`: all compile. The other *After* blocks are written by hand.
+Every C# block of the questions, without its marks, was wrapped in a method `int M(int x, bool b)` and run through `scripts/compile-fixture.sh`: all 16 compile. The *After* blocks are written by hand, since no rule exists yet.
 
 - *Before*: every RH5### rule with a spec, and RH3102, was run over the inputs with `scripts/apply-fix.sh --diagnostics-only`. No rule reports a label behind `{`, behind another label, or behind `return`, nor any first statement of a section. What is reported next to them is named in each question; RH5008 and RH5010 (blank line in front of `return` and `break`) and RH5603 are left out there as unrelated.
 - Question 4, After A: the RH5204 fix corrects the block of `case 3`, and the RH5203 fix aligns the wrapped argument of `case 4`.
@@ -203,9 +203,9 @@ switch (x)
 }
 ```
 
-Before (`main`): no fix moves a first statement. RH5103 reports the `break;` of `case 1`, and its fix moves it.
+Before (`main`): no fix moves a first statement. RH5103 reports the `break;` of `case 1`, and its fix moves it. RH5204 reports the later lines of the block of `case 3`.
 
-After, A (recommended): only the line on which the statement starts moves, one level below the label; every other line stays as written. RH5204 then reports the lines of the block of `case 3`, and RH5203 the `2`, each with a fix:
+After, A (recommended): only the line on which the statement starts moves, one level below the label; every other line stays as written. RH5204 reports the later lines of the block of `case 3`, as it does today, and RH5203 then reports the `2`, each with a fix:
 ```csharp
 switch (x)
 {
