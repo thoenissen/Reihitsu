@@ -5,13 +5,13 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ReihitsuCodeFixProviderBase`, `ReportedCommentLineUtilities`, `MisplacedCommentUtilities`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-PIPE-044, FMT-PIPE-045, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5120-004, RH5120-005, RH5121-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH5601-005, RH5602-005, RH5604-007, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, RH8402-006, SHARED-ATTR-026, SHARED-ATTR-032, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-COMMENT-001, SHARED-COMMENT-012, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
+| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-CLEAN-012, FMT-EOL-003, FMT-EOL-005, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-PIPE-043, FMT-PIPE-044, FMT-PIPE-045, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-UNSUP-027, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5120-004, RH5120-005, RH5121-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH5601-005, RH5602-005, RH5604-007, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, RH8402-006, SHARED-ATTR-026, SHARED-ATTR-032, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-COMMENT-001, SHARED-COMMENT-012, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007, SHARED-USING-012 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
 ## Non-goals
 
-- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, SHARED-FIX-018, SHARED-FIX-019, and SHARED-FIX-020.
+- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, SHARED-FIX-018, SHARED-FIX-019, SHARED-FIX-020, and SHARED-FIX-021.
 - Whether a fix leaves diagnostics of other rules in the code it changed. It is a known failure class (`squad/failure-classes.md`), not specified behavior; SHARED-FIX-004 only forbids a fix that undoes the fix of another rule.
 - How the formatter's node-level entry points keep the code around their target — FMT-PIPE-010.
 - The line ending a fix writes into a document that has no line break, or whose line breaks already mix line endings.
@@ -671,6 +671,194 @@ class C
 ```
 
 The comment stays at the top as the block's header (FMT-USING-009), although no blank line separates it from `using System.Linq;`, which the fix moves away; the fix is offered.
+
+### SHARED-FIX-021 — No fix is offered next to text the parser skips
+
+A code fix MUST NOT be offered when the position its diagnostic reports lies in the leading or the trailing trivia of a token and that same trivia holds text the parser skips, as FMT-UNSUP-027 defines it. The diagnostic is still reported. In particular:
+
+- **The position.** The first character of the reported span decides. A position inside a comment or a directive lies in the trivia that holds that comment or directive. A position on a token of the code lies in no trivia, so this requirement does not withhold the fix, also where the skipped text stands next to that token.
+- **The same trivia.** Skipped text in front of the position and skipped text behind it count alike. Skipped text in the trivia of another token, or in the other of the two trivia of the same token, does not withhold the fix. As explanation only: the parser usually gives skipped text, with everything in front of it, to the trailing trivia of the token in front, and what follows the text on later lines to the leading trivia of the token behind.
+- **A region directive removed with the reported one.** When the fix also removes the directive that belongs to the reported `#region` or `#endregion`, as the RH7303 fix does, the position of that directive counts like the reported one. Each of the two diagnostics of such a region is then without a fix, whichever of the two directives stands next to the text.
+- **The text decides, not an error.** Whether the compiler reports an error about the text, whether a comment next to it is malformed, in which documentation mode the document is parsed, and whether the result of this one fix would compile do not matter.
+- **Every fix.** This holds for the code fix of every rule, whether it formats through the formatter or changes the text itself. It applies in addition to every requirement that states that a fix is offered.
+- **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose own fix this requirement withholds, whether it applies fixes it registers one by one or applies them to the document without registering them, and corrects the other diagnostics in its scope as usual.
+
+The fix MUST decide this when it registers, before it offers an action. A fix that this requirement does not withhold is still subject to SHARED-FIX-003.
+
+Why: The compiler reports no syntax error about a token it skips when a warning or an error about what stands in front of that token in the same trivia, such as a malformed documentation comment or an unknown `#pragma`, takes its place. A file with a stray `)` can therefore compile, and a fix that removes, moves, or repairs what the warning is about brings the error back (SHARED-FIX-003). Which fixes do so is no fixed list: a fix that turns a comment into an ordinary one does, and so does one that removes an element, a blank line, or a region directive between two halves of a comment. Two fixes that each leave another warning in front of the text do it together, which no look at a single result shows. So the place decides, once for every fix, with one look at the trivia around the position. The price is that a harmless fix directly next to the text, such as the spacing in front of a comment, is withheld too. The shape is rare, nobody writes it on purpose, the formatter refuses it as well (FMT-UNSUP-027), and the fixes are back once the author removes the stray token.
+
+The inputs of the first four examples compile when the document is parsed in the documentation mode `Diagnose`, which a host uses for a project that generates a documentation file; in the mode `Parse`, the compiler reports an error about the `)`. The fixes are withheld in both modes.
+
+Example — a malformed reference in front of the text, for RH8401 and RH5104:
+
+```csharp
+{|RH8401:///|} <see cref="A B"/>
+)
+using System;
+
+class C;
+```
+
+```csharp
+using System;
+namespace N; {|RH5104:/** <see cref="A B"/> */|} )
+class C;
+```
+
+Both are reported, and no code fix is offered: as a `//` comment, or above its line, the comment would no longer hide the error about the `)` (CS1022).
+
+Example — a region directive between two halves of a documentation comment, for RH7303:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        /// <summary>
+        {|RH7303:#region A|}
+        /// </summary>
+        )
+        a++;
+        {|RH7303:#endregion|}
+    }
+}
+```
+
+Both directives are reported, and no code fix is offered for either. The `#endregion` stands in the trivia of the closing brace, which holds no skipped text, but its fix would remove the `#region` with it, and the two halves would become one well-formed comment (CS1513).
+
+Example — two comments in front of the text, for RH8401:
+
+```csharp
+{|RH8401:///|} <see cref="A B"/>
+
+{|RH8401:///|} <see cref="A C"/>
+)
+using System;
+
+class C;
+```
+
+Both are reported, no code fix is offered for either, and Fix All changes nothing. Each fix alone would leave the other comment to hide the error; both together would not.
+
+Example — one Fix All over a comment next to the text and a comment in another place, for RH8401:
+
+```csharp
+{|RH8401:///|} <see cref="A B"/>
+)
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        {|RH8401:///|} <see cref="A C"/>
+        a++;
+    }
+}
+```
+
+```csharp
+/// <see cref="A B"/>
+)
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        // <see cref="A C"/>
+        a++;
+    }
+}
+```
+
+The first comment is still reported, and no code fix is offered for it.
+
+Example — a fix that would do no harm, for RH6025:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;{|RH6025:/* c */|}
+#pragma foo
+        )
+        a++;
+    }
+}
+```
+
+is reported, and no code fix is offered: the comment stands in the same trivia as the `)`. The unknown `#pragma` hides the error, so this file compiles in every documentation mode.
+
+Example — the other side, for RH8401: the first comment has only a `)` on the line of a directive and one in a comment next to it, which are no skipped text, and the second comment stands behind skipped text, in the trivia of the next token:
+
+```csharp
+{|RH8401:///|} <see cref="A B"/>
+#pragma foo )
+// )
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+#pragma foo
+        )
+        {|RH8401:///|} <see cref="A C"/>
+        a++;
+    }
+}
+```
+
+```csharp
+// <see cref="A B"/>
+#pragma foo )
+// )
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+#pragma foo
+        )
+        // <see cref="A C"/>
+        a++;
+    }
+}
+```
+
+Example — a diagnostic on a token of the code, for RH4115:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        var {|RH4115:Value|} = a;
+#pragma foo
+        )
+        return Value;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        var value = a;
+#pragma foo
+        )
+        return value;
+    }
+}
+```
 
 ### SHARED-FIX-004 — The fixes of two rules do not undo each other
 

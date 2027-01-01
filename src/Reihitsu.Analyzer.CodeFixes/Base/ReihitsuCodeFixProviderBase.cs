@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
@@ -28,7 +29,10 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// single fix, but those of five rules, whose result changes a line on which a comment stands that RH5104 reports
 /// (SHARED-FIX-017), and each fix of a diagnostic on the line of an inactive directive that the formatter keeps as written,
 /// because the fix would change or remove that line (SHARED-FIX-018). A fix that renames can change such a line anywhere in the
-/// solution, so its provider asks <c>ChangesKeptDirectiveAsync</c> about its result
+/// solution, so its provider asks <c>ChangesKeptDirectiveAsync</c> about its result. No fix is offered for a diagnostic whose
+/// position lies in trivia that holds text the parser skips (SHARED-FIX-021). The casing Fix All does not ask about it, because
+/// its diagnostics stand on tokens. The fix of RH7303 also removes the partner of a reported region directive, which can stand
+/// in the trivia of another token, so it asks <c>StandsNextToSkippedText</c> about both directives
 /// </summary>
 public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 {
@@ -104,9 +108,9 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <summary>
     /// Creates a Fix All provider that applies the provider's fixes to one document at a time without registering them, and
     /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). A
-    /// diagnostic on a directive line that no fix may change is left out (SHARED-FIX-018). When the
-    /// result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose own fix is withheld
-    /// for it are left out (SHARED-FIX-017)
+    /// diagnostic on a directive line that no fix may change (SHARED-FIX-018) or next to text the parser skips (SHARED-FIX-021)
+    /// is left out. When the result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose
+    /// own fix is withheld for it are left out (SHARED-FIX-017)
     /// </summary>
     /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
     /// <returns>The Fix All provider, for the scopes document, project, and solution</returns>
@@ -132,9 +136,9 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
                                              return document;
                                          }
 
-                                         diagnostics = await GetDiagnosticsOutsideKeptDirectiveLinesAsync(document,
-                                                                                                          diagnostics,
-                                                                                                          context.CancellationToken).ConfigureAwait(false);
+                                         diagnostics = await GetDiagnosticsWithFixablePositionAsync(document,
+                                                                                                    diagnostics,
+                                                                                                    context.CancellationToken).ConfigureAwait(false);
 
                                          if (diagnostics.IsEmpty)
                                          {
@@ -170,6 +174,21 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <param name="context">The code-fix context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     protected abstract Task RegisterCodeFixesCoreAsync(CodeFixContext context);
+
+    /// <summary>
+    /// Determines whether the leading or the trailing trivia of a token that holds a trivia also holds text the parser skips, so
+    /// that no fix may be offered for a diagnostic at that trivia (SHARED-FIX-021)
+    /// </summary>
+    /// <param name="trivia">Trivia, or <see langword="default"/> for a position on a token</param>
+    /// <returns><see langword="true"/> if the same trivia list holds text the parser skips; otherwise, <see langword="false"/></returns>
+    private protected static bool StandsNextToSkippedText(SyntaxTrivia trivia)
+    {
+        var triviaList = trivia.SpanStart < trivia.Token.SpanStart
+                             ? trivia.Token.LeadingTrivia
+                             : trivia.Token.TrailingTrivia;
+
+        return triviaList.Any(SyntaxKind.SkippedTokensTrivia);
+    }
 
     /// <summary>
     /// Determines whether the lines of the inactive directives of a syntax tree stay as written, because they can be text of a
@@ -443,21 +462,27 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <summary>
     /// Leaves out the diagnostics that stand on the line of an inactive directive which the formatter keeps as written, because
     /// it can be text of a string in another build (FMT-PIPE-044): their fix corrects them by changing or removing that line,
-    /// so it is not offered (SHARED-FIX-018)
+    /// so it is not offered (SHARED-FIX-018). Leaves out as well the diagnostics whose position lies in trivia that holds text the
+    /// parser skips (SHARED-FIX-021)
     /// </summary>
     /// <param name="document">Document of the diagnostics</param>
     /// <param name="diagnostics">Diagnostics</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The remaining diagnostics</returns>
-    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsOutsideKeptDirectiveLinesAsync(Document document,
-                                                                                                       ImmutableArray<Diagnostic> diagnostics,
-                                                                                                       CancellationToken cancellationToken)
+    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsWithFixablePositionAsync(Document document,
+                                                                                                 ImmutableArray<Diagnostic> diagnostics,
+                                                                                                 CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-        return diagnostics.RemoveAll(diagnostic => SyntaxTriviaUtilities.IsInactiveDirective(SyntaxTriviaUtilities.FindTrivia(root,
-                                                                                                                              diagnostic.Location.SourceSpan.Start))
-                                                   && KeepsInactiveDirectives(root));
+        return diagnostics.RemoveAll(diagnostic =>
+                                     {
+                                         var trivia = SyntaxTriviaUtilities.FindTrivia(root, diagnostic.Location.SourceSpan.Start);
+
+                                         return StandsNextToSkippedText(trivia)
+                                                || (SyntaxTriviaUtilities.IsInactiveDirective(trivia)
+                                                    && KeepsInactiveDirectives(root));
+                                     });
     }
 
     /// <summary>
@@ -518,8 +543,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// fix of RH5601 (SHARED-FIX-015), or, for a fix whose result the formatter lays out, in a document with a syntax error
     /// (SHARED-FIX-011). In a document that holds a comment RH5104 reports, a fix is registered only when its result leaves the
     /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). For a
-    /// diagnostic on a directive line that no fix may change, nothing is registered (SHARED-FIX-018). The diagnostics stay
-    /// reported
+    /// diagnostic on a directive line that no fix may change (SHARED-FIX-018), or whose position lies in trivia that holds text
+    /// the parser skips (SHARED-FIX-021), nothing is registered. The diagnostics stay reported
     /// </remarks>
     public sealed override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
@@ -528,10 +553,10 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
             return;
         }
 
-        // The diagnostics of one context share one span, so they stand on the same line
-        if ((await GetDiagnosticsOutsideKeptDirectiveLinesAsync(context.Document,
-                                                                context.Diagnostics,
-                                                                context.CancellationToken).ConfigureAwait(false)).IsEmpty)
+        // The diagnostics of one context share one span, so they stand at the same position
+        if ((await GetDiagnosticsWithFixablePositionAsync(context.Document,
+                                                          context.Diagnostics,
+                                                          context.CancellationToken).ConfigureAwait(false)).IsEmpty)
         {
             return;
         }
