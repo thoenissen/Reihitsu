@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -26,6 +27,16 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer : Diagno
     public const string DiagnosticId = "RH5309";
 
     #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The joined-construct fact (FMT-PIPE-024) of every node a search for it has passed. Chains of one expression stand below
+    /// the same ancestors, which nest as deep as the expression has operands, so each ancestor is searched only once
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxNode, StrongBox<bool>> _joinedConstructFacts = new();
+
+    #endregion // Fields
 
     #region Constructor
 
@@ -131,6 +142,40 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer : Diagno
     }
 
     /// <summary>
+    /// Determines whether a chain stands in a <c>for</c> header or a tuple, where only a line break wraps it (RH5309-004). The
+    /// search ends at the first node whose answer an earlier search has found
+    /// </summary>
+    /// <param name="chainRoot">Outermost binary pattern of the chain</param>
+    /// <returns><see langword="true"/> if the chain stands in such a construct</returns>
+    private static bool IsInJoinedConstruct(BinaryPatternSyntax chainRoot)
+    {
+        var passedNodes = new List<SyntaxNode>();
+        SyntaxNode node = chainRoot;
+        StrongBox<bool> fact;
+
+        while (_joinedConstructFacts.TryGetValue(node, out fact) == false)
+        {
+            passedNodes.Add(node);
+
+            if (JoinedConstructScopeUtilities.DecideFromParent(node) is { } isJoined)
+            {
+                fact = new StrongBox<bool>(isJoined);
+
+                break;
+            }
+
+            node = node.Parent;
+        }
+
+        foreach (var passedNode in passedNodes)
+        {
+            _joinedConstructFacts.GetValue(passedNode, _ => fact);
+        }
+
+        return fact.Value;
+    }
+
+    /// <summary>
     /// Analyzing the chains of an outermost binary pattern and of every pattern inside it
     /// </summary>
     /// <param name="context">Context</param>
@@ -143,15 +188,11 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer : Diagno
             return;
         }
 
-        // No braces of a joined construct's scope can stand between nested patterns, so all of them share the answer, and patterns
-        // nested in each other do not search the nodes around them once per level
-        var isJoined = JoinedConstructScopeUtilities.IsInJoinedConstruct(pattern);
-
         foreach (var chainRoot in pattern.DescendantNodesAndSelf(IsPartOfPattern)
                                          .OfType<BinaryPatternSyntax>()
                                          .Where(static binary => binary.Parent is not BinaryPatternSyntax))
         {
-            CheckChain(context, chainRoot, isJoined);
+            CheckChain(context, chainRoot);
         }
     }
 
@@ -160,15 +201,14 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer : Diagno
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="chainRoot">Outermost binary pattern of the chain</param>
-    /// <param name="isJoined">Whether the chain stands in a <c>for</c> header or a tuple, where only a line break wraps it</param>
-    private void CheckChain(SyntaxNodeAnalysisContext context, BinaryPatternSyntax chainRoot, bool isJoined)
+    private void CheckChain(SyntaxNodeAnalysisContext context, BinaryPatternSyntax chainRoot)
     {
         var chain = PatternChainUtilities.GetChain(chainRoot);
         var columns = GetColumns(chain, chainRoot.Parent as IsPatternExpressionSyntax);
         var isIntroducedByCaseLabel = PatternLineStartUtilities.IsIntroducedByCaseLabel(chainRoot, false);
         var isWrapped = PatternChainUtilities.HasLineBreakNextToCombinator(chain)
-                        || (isJoined == false
-                            && PatternChainUtilities.HasMultiLinePatternNextToCombinator(chain, StandOnDifferentLines));
+                        || (PatternChainUtilities.HasMultiLinePatternNextToCombinator(chain, StandOnDifferentLines)
+                            && IsInJoinedConstruct(chainRoot) == false);
 
         foreach (var binary in chain)
         {

@@ -23,21 +23,36 @@ public static class JoinedConstructScopeUtilities
     /// <returns><see langword="true"/> if the node lies in such a construct; otherwise, <see langword="false"/></returns>
     public static bool IsInJoinedConstruct(SyntaxNode node)
     {
-        // A statement or a member declaration ends the search: it stands in no header, and in a tuple only behind the braces of a block
-        for (var current = node; current.Parent != null && current is not (StatementSyntax or MemberDeclarationSyntax); current = current.Parent)
-        {
-            if (IsBetweenBraces(current))
-            {
-                return false;
-            }
+        bool? answer;
 
-            if (current.Parent is ForStatementSyntax || IsTuple(current.Parent))
-            {
-                return true;
-            }
+        while ((answer = DecideFromParent(node)) == null)
+        {
+            node = node.Parent;
         }
 
-        return false;
+        return answer.Value;
+    }
+
+    /// <summary>
+    /// Takes one step of the search of <see cref="IsInJoinedConstruct"/>: decides the joined-construct fact of a node from the
+    /// node and its parent alone. A caller that asks for many nodes below the same ancestors can keep the answers of the nodes it
+    /// has passed
+    /// </summary>
+    /// <param name="node">The node, still part of its document</param>
+    /// <returns>The joined-construct fact of the node, or <see langword="null"/> when it is that of the node's parent</returns>
+    public static bool? DecideFromParent(SyntaxNode node)
+    {
+        // A statement or a member declaration ends the search: it stands in no header, and in a tuple only behind the braces of a block
+        if (node.Parent == null
+            || node is StatementSyntax or MemberDeclarationSyntax
+            || IsBetweenBraces(node))
+        {
+            return false;
+        }
+
+        return node.Parent is ForStatementSyntax || IsTuple(node.Parent)
+                   ? true
+                   : null;
     }
 
     /// <summary>

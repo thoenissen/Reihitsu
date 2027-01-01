@@ -63,15 +63,31 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixProvider :
     }
 
     /// <summary>
-    /// Determines whether the <c>is</c> of an <c>is</c> expression stands on a later line than the expression starts. The formatter
-    /// can give such an <c>is</c> another column than the one it keeps in the document, and the combinators would follow it
-    /// (RH5309-008)
+    /// Determines whether the <c>is</c> of an <c>is</c> expression stands on a later line than the expression starts
     /// </summary>
     /// <param name="isPattern">The <c>is</c> expression</param>
     /// <returns><see langword="true"/> if the <c>is</c> stands below the start of the tested expression</returns>
     private static bool StandsBelowTestedExpression(IsPatternExpressionSyntax isPattern)
     {
         return SyntaxTokenPositionUtilities.GetLine(isPattern.IsKeyword) != SyntaxTokenPositionUtilities.GetLine(isPattern.GetFirstToken());
+    }
+
+    /// <summary>
+    /// Determines whether the <c>is</c> of an <c>is</c> expression keeps its column when the formatter lays the expression out
+    /// (RH5309-008): it stands on the line on which the expression starts, as written and in the formatter's output. The
+    /// combinators get the column of the <c>is</c> in that output, but the tested expression stays as written. The output
+    /// decides, so nothing here states which expressions the formatter writes on several lines
+    /// </summary>
+    /// <param name="isPattern">The <c>is</c> expression, which the formatter does not refuse as unsupported</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the <c>is</c> keeps its column</returns>
+    private static bool KeepsColumnOfIs(IsPatternExpressionSyntax isPattern, CancellationToken cancellationToken)
+    {
+        return StandsBelowTestedExpression(isPattern) == false
+               && ReihitsuFormatter.FormatNode(isPattern,
+                                               maximumLineLength: CodeFixLineLength.NoLimit,
+                                               cancellationToken: cancellationToken).Output is IsPatternExpressionSyntax formatted
+               && StandsBelowTestedExpression(formatted) == false;
     }
 
     #endregion // Methods
@@ -118,8 +134,8 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixProvider :
                 var isPattern = chain.Parent as IsPatternExpressionSyntax;
                 var contextNode = (SyntaxNode)isPattern ?? chain;
 
-                if ((isPattern != null && StandsBelowTestedExpression(isPattern))
-                    || ReihitsuFormatter.FindUnsupportedSyntax(chain, contextNode) != null)
+                if (ReihitsuFormatter.FindUnsupportedSyntax(chain, contextNode) != null
+                    || (isPattern != null && KeepsColumnOfIs(isPattern, context.CancellationToken) == false))
                 {
                     continue;
                 }
