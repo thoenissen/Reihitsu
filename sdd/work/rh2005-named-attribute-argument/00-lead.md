@@ -46,4 +46,4 @@ None.
 
 ## State
 
-Done: skeptic (proceed), spec author, test implementer (reproduced), implementer (tests pass, 286d6ba); no output question is open. Next: cleaner, spec checker, auditor.
+Done: skeptic, spec author, test implementer, implementer (286d6ba), cleaner (clean); no output question is open. Next: spec checker, then auditor (full).
