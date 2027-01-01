@@ -42,7 +42,7 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 10 | Spec author | SHARED-DIAG-008 does not allow a silence whose reason holds in only some builds | It gains the sentence `06-spec-author.md` proposes | The silence protects another build, which the analyzed build cannot rule out | Answer 3A decides the report; no report or output changes | 59a3355 |
 | 11 | Spec checker | The change doc misses the changed RH5110 fix result of decision 1 | Listed with the RH5404 one, as blocks; repair round 1, without the cleaner when only Markdown changes | `sdd/README.md`, *Change docs* | Same rare class and refusal as decision 1 | 4fe5d0d |
 | 12 | Spec author | No test pins the changed RH5110 result, nor the RH5404 result on a class around the extension block | Both get a test in repair round 1, unless an existing test pins the value | The run changed the clause of RH5110-003; tests are cheap | Same outputs as decision 1 | faf2e0b |
-| 13 | Auditor | Findings 1 and 2 and the hint on the reason of FMT-STRUCT-031 | All repaired in repair round 2; no extra test for the U+FEFF input | Same change, a few lines; the shared helper owns the whitespace decision and has its own tests | Finding 1 brings the fix back to RH3108-005; the others are text | pending |
+| 13 | Auditor | Findings 1 and 2 and the hint on the reason of FMT-STRUCT-031 | All repaired in repair round 2; no extra test for the U+FEFF input | Same change, a few lines; the shared helper owns the whitespace decision and has its own tests | Finding 1 brings the fix back to RH3108-005; the others are text | 40533e6, e56536e |
 
 ## Follow-up candidates
 
@@ -50,4 +50,4 @@ None yet.
 
 ## Next step
 
-Audited SHA: 23ba32c (full audit, findings). Repair round 2, from `14-auditor.md`: finding 1 to the implementer (`16-implementer.md`), finding 2 and the hint to the spec author (`15-spec-author.md`), side by side. Then cleaner (`17`), spec check (`18`), audit of the repair (`19`), validator (`20`).
+Audited SHA: 23ba32c (full audit, findings; both repaired). Repair round 2 goes on with the cleaner (`17-cleaner.md`), spec check (`18-spec-checker.md`), audit of the repair (`19-auditor.md`), validator (`20-validator.md`).
