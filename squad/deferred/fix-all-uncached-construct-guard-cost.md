@@ -45,9 +45,19 @@ Measured on `main` at `e2e198d0` with a file-based harness that references `Reih
 
 RH5117 reports every arm but the first of a switch expression on one line, so it has the same shape. One Fix All over N arms took 0.4 s for 83 arms, the largest switch expression in the corpus, 4 s for 800, 15 s for 1,600, and 70 s for 3,200. This was measured in Debug, before the rule existed, with a trial fix that calls the same shared layout code.
 
+RH5310 reports the misplaced braces of every row of one array, so it reaches the shape too. Here the time grows with a further fact: a comment on a line of code anywhere in the file makes one Fix All much slower.
+
+| Rows of one array, RH5310 | With such a comment | Without |
+|---|---|---|
+| 200 | 13 s | 0.5 s |
+| 400 | 59 s | 1.2 s |
+
+RH5303 took 15 s for 400 diagnostics in the same situation.
+
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2267 | #2255 |
 | 2026-12-30 | issues #2145, #2144 | #2545 |
+| 2027-01-01 | issue #2001 | #2571 |
