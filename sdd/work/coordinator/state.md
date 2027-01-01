@@ -28,7 +28,7 @@ Runs in progress:
 - #2001: session https://claude.ai/code/session_01DjPkKxAywB9wfUQi3zRYZZ, started 2027-01-01 11:26 UTC; draft PR #2571
 - #1560: session https://claude.ai/code/session_01DjPkKtkwz4UxrDmhfSiiGy, started 2027-01-01 11:26 UTC; draft PR #2572
 - #2064: session https://claude.ai/code/session_01DjPkKvQZwDqpLFNaHv8iHJ, started 2027-01-01 11:26 UTC; draft PR #2573; waiting for the maintainer (five output questions in its chat)
-- #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; draft PR #2575
+- #2026: session https://claude.ai/code/session_01DjPkKxJcKEG2X7phxdFG2u, started 2027-01-01 11:26 UTC; draft PR #2575; waiting for the maintainer (five output questions in its chat); expects one RH2### ID, not requested yet
 - #2564: session https://claude.ai/code/session_01DjPkKy5gxdpdwfP6w887k9, started 2027-01-01 11:26 UTC; draft PR #2574
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
