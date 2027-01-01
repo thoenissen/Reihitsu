@@ -26,6 +26,8 @@ Batch 2 (numbered as in the message; the handover question behind each in parent
 4. (question 5, skeptic) A: a combinator alone above the brace of a multi-line pattern is not reported in a tuple or a `for` header either. With `{ A: 1 }` on one line below it, it is reported; in a `case` label it is reported above a multi-line brace too.
 5. (question 4) A: the texts as drafted, with the Description ending "aligned with the `is` keyword or, where there is none, with the pattern in front of it".
 
+Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUtilities` and `JoinedConstructScopeUtilities`, stay in `Reihitsu.Core`. They were built before the question was asked; the run's note says so.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -52,5 +54,5 @@ Batch 2 (numbered as in the message; the handover question behind each in parent
 - Tests written: `05-test-implementer.md`, commits a316cd7 and 0354499.
 - Decision 8 carried out: `06-spec-author.md`, commit 627a632.
 - Implementer done: `07-implementer.md`, commit c411b58; its focused tests and the architecture tests pass.
-- Escalation 9 is with the maintainer: decision 4 named only the FMT-BREAK-022 condition, and the implementer also moved two more formatter facts into new types in `Reihitsu.Core` (`PatternChainUtilities`, `JoinedConstructScopeUtilities`; 189 lines, mostly moved code). Options: A keep (recommended), B a copy in the analyzer, C no report for a combinator in the middle of a line (drops answer 4 of batch 1 and answer 2 of batch 2).
-- Next: record the answer; then the spec author for decision 9, the cleaner, the spec checker, and the auditor.
+- Escalation 9 answered: the shared types stay.
+- Next: the spec author carries out decision 9 (`08-spec-author.md`), then the cleaner (`09-cleaner.md`), the spec checker (`10-spec-checker.md`), and the auditor (`11-auditor.md`).
