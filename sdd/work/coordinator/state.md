@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-01 batch size: not everything has to run in parallel (maintainer).
 - 2027-01-01 #2576, #2577: into 1.12.0, each a run of its own, before #2254; #2578: to vNext (1A).
 - 2026-12-31 batch size: start at most half of the start-now set of (y) and split the overlapping runs into two batches (maintainer).
 - 2026-12-31 #2564, #2565: into 1.12.0 (maintainer: everything into the milestone). Each a run of its own; #2564 before #2254.
@@ -43,6 +44,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (au): answered: as recommended, but not everything has to run in parallel. Starting `#1827 #1739`, #2576, #2577 in this order; `Runs in progress` shows which have started. Held for `ConstructPartsCodeFixUtilities`, which `#1827 #1739` uses too: `#1271 #2052`, `#1637 #1638`; the next `batch` asks about them.
 
 Status 2027-01-01 (at): batch — no merge since (as), no open PR, nothing in progress. Asked: which runs of the start-now set to start (numbers 1–5 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `all`.
 
@@ -136,4 +139,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (at): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+When `#1827 #1739` has merged: `/coordinator batch` re-derives the start-now set and asks about `#1271 #2052` and `#1637 #1638` (held because of `ConstructPartsCodeFixUtilities`, shared by all three). #1159 follows `#1271 #2052`; #2254 is last.
