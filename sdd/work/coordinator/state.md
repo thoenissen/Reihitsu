@@ -29,11 +29,11 @@ Open issues (7): #2582, #2254, #2052, #1638, #1637, #1271, #1159. Merged since s
 
 Runs in progress:
 - #1271 #2052: session https://claude.ai/code/session_01DjPkKu2TPcFGrFstaU11vu, started 2027-01-01 21:21 UTC; no pull request yet
+- #2582: session https://claude.ai/code/session_01DjPkKxVnmfteSTbpRhdeiN, started 2027-01-01 21:21 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 909710e6 for the runs below.
 
-Start-now set (2 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
-2. #2582
+Start-now set (1 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
 3. `#1637 #1638`
 
 Certain files: 1 `RH5301/5304` (analyzers, fixes, specs, pages, tests), `line-breaks-lists-expressions.md` FMT-BREAK-021; 2 the RH2005 fix and spec; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`. Possible overlap of 1 and 3: `ConstructPartsCodeFixUtilities` (used by the RH5304 and the RH5110 fix). Merge order: RH51## is shared by #1159 and perhaps #1637, the lower ID first.
