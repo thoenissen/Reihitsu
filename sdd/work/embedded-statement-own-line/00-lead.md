@@ -80,13 +80,6 @@ Batch 4: the maintainer chose the recommended option A for the texts of the two 
 Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeholders, now final. No other open run holds a lower one, and no merge is to wait for. An unused number is reported back to the coordinator.
 - `StatementBlockParentPolicy` lists the seven statements of `SyntaxNodeUtilities.GetEmbeddedStatement` plus `if` and `else` (`07-implementer.md`) — `register`: cleanup, a second list of the same statements.
 
-## Open worklist (repair round 1, from `09-spec-checker.md`, all for the spec author)
-
-1. SHARED-FIX-007 names only the RH5121 departure; the RH5120 fix departs too.
-2. The change doc's `Affected requirements` omits SHARED-FIX-007.
-3. The rule page RH5120 carries an exception note about a body that is only `;`.
-4. The answer to batch 4 goes into the change doc (*Visible output changes*, *Decisions*).
-
 ## State
 
-Batch 4 is answered; no output question is open. Repair round 1 runs: one fresh spec author for the worklist (`10-spec-author.md`), then the spec checker (`11-spec-checker.md`; the cleaner is skipped when only text changed), green Release build, full audit (`12-auditor.md`), validator.
+Repair round 1 is closed (`11-spec-checker.md`: consistent); no worklist and no output question is open. The Release build is green. Next: full audit (`12-auditor.md`), then the validator (`13-validator.md`), then publishing.
