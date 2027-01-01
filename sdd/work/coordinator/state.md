@@ -25,25 +25,25 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (9): #2582, #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580).
+Open issues (7): #2582, #2254, #2052, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107).
 
-Runs in progress:
-- #1827 #1739: session https://claude.ai/code/session_01DjPkKxyoFqHxxyQsWUtwUi, started 2027-01-01 16:55 UTC; PR #2579 ready for review, not merged; assigned RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107 (no SHARED number); edits `line-breaks-lists-expressions.md` and changes the formatter (attribute argument lists)
+Runs in progress: none.
+Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 909710e6 for the runs below.
 
-Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 80f77a3d for the runs below.
-
-Start-now set (3 runs, 2 and 3 held for `#1827 #1739`; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
-2. `#1271 #2052` (SHARED-INIT)
+Start-now set (3 runs; certain files disjoint; no new `FMT-*` prefix expected; possible new prefixes in brackets):
+1. `#1271 #2052` (SHARED-INIT)
+2. #2582
 3. `#1637 #1638`
-6. #2582
 
-Certain files: 1 `line-breaks-joins.md` FMT-BREAK-039, `RH5102/5105/5107.md`; 2 `RH5301/5304`, `line-breaks-lists-expressions.md` FMT-BREAK-021; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`; 4 the RH7004 fix; 5 the RH2005 fix. FMT-BREAK-012 names no comma gap, so 1 has nothing to correct in the file of 2. To watch when a run asks for numbers: `ConstructPartsCodeFixUtilities` (1, 2, 3) and `shared/code-fixes.md` (2, 4, 5); a SHARED-FIX number goes to one run at a time. Merge order: RH51## is shared by `#1827 #1739` and perhaps #1637, the lower ID first.
+Certain files: 1 `RH5301/5304` (analyzers, fixes, specs, pages, tests), `line-breaks-lists-expressions.md` FMT-BREAK-021; 2 the RH2005 fix and spec; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`. Possible overlap of 1 and 3: `ConstructPartsCodeFixUtilities` (used by the RH5304 and the RH5110 fix). Merge order: RH51## is shared by #1159 and perhaps #1637, the lower ID first.
 
 After-merge list:
-- after `#1827 #1739` and `#1271 #2052` → `/squad #1159` (attribute argument commas; `line-breaks-lists-expressions.md`)
+- after `#1271 #2052` → `/squad #1159` (`line-breaks-lists-expressions.md`)
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (ba): batch — #2579 merged (#1827 #1739); no open PR, nothing in progress. Asked: which runs of the start-now set to start (numbers 1–3 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `1, 2`; 3 later because of the possible overlap with 1.
 
 Status 2027-01-01 (az): `#1827 #1739` is ready for review (PR #2579), the last run in progress.
 
@@ -149,4 +149,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-`/coordinator batch` can ask about #2582 at once. When `#1827 #1739` has merged: `/coordinator batch` re-derives the start-now set and asks about `#1271 #2052` and `#1637 #1638` (held because of `ConstructPartsCodeFixUtilities`, shared by all three). #1159 follows `#1271 #2052`; #2254 is last.
+Apply the maintainer's answer to (ba): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
