@@ -9,7 +9,7 @@
 - Third batch answered (*Maintainer answers*).
 - Repair round 1 done: `11-spec-author.md`, commit `3cec18a`, Markdown only. Spec checker on it: `12-spec-checker.md`, consistent. Full audit of `6178926a`: `13-auditor.md`, 1 medium and 3 low findings, no defect in an output.
 - Repair round 2 written: finding 3 in `dfaca26` (`14-implementer.md`), findings 1 and 4 in `0c9c1d5` (`15-test-implementer.md`); finding 2 accepted (row 18). Cleaner `16-cleaner.md` clean; spec checker `17-spec-checker.md` consistent; auditor `18-auditor.md` **pass**. **Audited SHA: `f2a35b7d5a27e595a864f7989ad80541d6cb70ea`.** Validator `19-validator.md`: default set green (26,946 analyzer, 653 tooling, 15,493 formatter, 1,292 core, 934 CLI, 332 playground, 375 architecture); self-hosting RH2010 reports 13 test methods of the run with more than 10 data rows.
-- Running: repair round 3 (the last one), form of the tests only: test implementer (`20-test-implementer.md`) brings the 13 methods within the limit without losing a case, and runs every analyzer row of the self-hosting scan. Then cleaner (`21-cleaner.md`), spec checker and auditor on the repair, validator for the changed test projects, publish. No issue for the issue manager.
+- Repair round 3 written: `20-test-implementer.md`, commit `6527e7f`, tests only, no case lost; all 368 analyzer rows of the self-hosting scan pass. Running at the same time: auditor on the repair (`21-auditor.md`, head `504b08c`) and validator (`22-validator.md`). Then lane check, note, register, delete `sdd/work/`, publish. No issue for the issue manager.
 - Asked in the chat, not blocking: delete the three settled entries of the deferred register? Without an answer before publishing they stay, with a sighting and the corrected `Output today`; the register's README leaves a deletion to the maintainer.
 
 ## For the spec author's amendment (done in `7199b2b`)
@@ -81,6 +81,7 @@ Working rule for every role: make slow commands finish sooner — run independen
 | 17 | Audit | Run the spec checker on the repair next to the auditor instead of before it | Accept | The repair is Markdown only and both roles only read the tree; a finding in the documents is proven text-only afterwards | No output | - |
 | 18 | Audit | Finding 2: Fix All of RH6009 takes about 20 s instead of 3.4 s for 1,000 diagnostics in one document | Accept; sighting in `fix-all-cost-many-constructs-per-document.md`; named in the PR | Two adjacent braces share one gap, and the batch fixer writes it wrongly (4 tests); RH6016 costs the same on `main` | The result of the fix is the decided one | - |
 | 19 | Validation | Run the default set split into its seven projects, three groups at the same time, instead of in one `test.sh` call | Accept | The maintainer's working rule for slow commands; every project of the `all` selection runs, with the same filter, after one Release build | No output | - |
+| 20 | Repair round 3 | Skip the cleaner and the spec checker, and run the validator next to the auditor | Accept | `20-test-implementer.md` shows what both would: no file to format, a Release build without warnings, unchanged requirement tags, architecture tests green; the auditor checks the tags too. Auditor and validator do not change the tree | Tests only | 6527e7f |
 
 ## Follow-up candidates
 
