@@ -13,7 +13,15 @@ The only comment on the issue (2026-11-28) carries the agent footer. By `sdd/pol
 
 ## Maintainer answers
 
-_None yet._
+First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 by the maintainer in the chat: every question as recommended, option A.
+
+- 1A: the new rule is wanted, as a warning enabled by default, with one diagnostic per misplaced brace and a fix for the whole array with its rows (settles escalation 5).
+- 2A: an opening brace at the end of the line of `new` or `stackalloc` is reported; one behind the `=` of a declaration is not.
+- 3A: the fix joins a declaration's reported brace below the `=` to the `=`.
+- 4A: an array the formatter puts on one line is reported, and the fix writes it on one line.
+- 5A: a comment or directive on a line of its own next to a brace does not withhold the fix.
+- 6A: of two closing braces on one line, only the last is reported.
+- 7A: the fix leaves the code of a row on one line as written.
 
 ## Decisions taken
 
@@ -31,4 +39,4 @@ _None yet._
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`). The first batch, questions 1 to 7 as `03-spec-author.md` words them, is posted to the maintainer and waits for the answers; question 1 is the new rule itself (escalation 5). No role works until then. Afterwards: record the answers, have a spec author carry them out and set the change doc to Accepted, ask the coordinator for one rule ID (drafted as RH5310), then the test implementer.
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A). Waiting for the rule ID from the coordinator (one RH53xx number, drafted as RH5310); without an answer in 15 minutes, escalation 11. Next: a spec author records the answers in the change doc, sets it to Accepted, and corrects the number if it differs; then the test implementer.
