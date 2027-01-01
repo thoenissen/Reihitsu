@@ -21,12 +21,14 @@ None by the maintainer personally: every comment on both issues carries the agen
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and option labels) was asked in the chat; waiting for the answers.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | One rule or two | Two rules | Each issue names its own construct, and each can be turned off alone | Structure of the question only; whether each rule exists is asked (1, 4) | – |
+| 2 | Spec author | One change doc or two | One | The rules share the cause and most answers | Internal | – |
 
 ## Follow-up candidates
 
@@ -34,4 +36,4 @@ None yet.
 
 ## State
 
-Next: spec author (01).
+Done: 01 spec author (shape question). Next: record the answers to batch 1, then continue the spec author for the full draft. If 1A is chosen, the draft also clarifies that the formatter joins the `(` of an attribute argument list (no output change).
