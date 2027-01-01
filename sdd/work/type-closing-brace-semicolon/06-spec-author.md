@@ -35,3 +35,15 @@ _None._
 ## Follow-up candidates
 
 _None._
+
+## Addition: decision 10
+
+Derived from 29bf37d. Verdict: spec written. It closes internal choice 1 above; where this section and the ones above differ, this one holds.
+
+- SHARED-DIAG-008 — A conditional directive in the judged span — changed: the accepted sentence ends its first paragraph, its `Why:` gives the reason, and `Uses` names RH3108-003. The second paragraph (fixes), the rest of the `Why:`, and the examples stay true and are unchanged.
+- RH3108-003 — clarified: the end of its `Why:` now says that SHARED-DIAG-008 allows the silence and the difference between builds, instead of calling it an exception.
+- Change doc: SHARED-DIAG-008 is among the affected requirements, and the decision *The formatter's boundary for other builds* records the difference between builds and the new permission. No visible output change is added. The doc was already accepted; its status is unchanged.
+
+No example changed, and no test has to change. No build or test was run, so `scripts/test.sh --project architecture`, which checks the changed `Uses` row, is still to run.
+
+Output questions: _None._ Follow-up candidates: _None._

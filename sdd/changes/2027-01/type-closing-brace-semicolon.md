@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH3108-001 to RH3108-007 (new rule); FMT-STRUCT-031; wording only: RH5110-003, RH5404-004, the non-goals of RH3102 |
+| Affected requirements | RH3108-001 to RH3108-007 (new rule); FMT-STRUCT-031; SHARED-DIAG-008; wording only: RH5110-003, RH5404-004, the non-goals of RH3102 |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](../2026-12/type-semicolon-removal.md), [A semicolon behind a closing brace that another build reads differently stays](../2026-12/type-semicolon-other-builds.md) |
 
 ## What
@@ -278,7 +278,7 @@ The maintainer decided that the semicolon of an empty type is reported beside th
 
 ### The formatter's boundary for other builds
 
-The maintainer decided that a semicolon the formatter keeps for another build is not reported, because removing it can break that build. The price is a semicolon that no build needs but that stays unreported when an `#if` stands inside the declaration.
+The maintainer decided that a semicolon the formatter keeps for another build is not reported, because removing it can break that build. The price is a semicolon that no build needs but that stays unreported when an `#if` stands inside the declaration. Where a directive stands in the syntax tree can differ between builds, so the same semicolon can be reported in one build and not in another, as formatting removes it in one and keeps it in the other. SHARED-DIAG-008 allowed a rule to stay silent at a directive only for a reason that holds in every build; it now also allows it where the change the diagnostic asks for can break another build and the analyzed build's syntax tree does not rule that out. No other rule's report changes.
 
 ### An extension block below a conditional directive keeps its semicolon
 
