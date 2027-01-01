@@ -62,6 +62,9 @@ Batch 2, answered by the maintainer: the recommended option on all three questio
 | 14 | Spec author | An expression of a wrapped `{ key, value }` element in its column behind a comma | Reported, following answer 9A and decision 6 | The reason of 9A (the column only happens to match) gives one output | Covered by a maintainer answer; listed in the PR | 64d2e36 |
 | 15 | Spec author | RH5303-002's condition also held for a brace behind other code | Condition is now "neither brace is reported under RH5303-001" | The old wording allowed two readings | Wording; answer 6A decides the output | 64d2e36 |
 | 16 | Lead | Accept the change doc | Accepted | The skeptic ran and its amendments are written | All visible changes are answered | 64d2e36 |
+| 17 | Implementer | Two RH5303 tests expect two single fixes where one fix corrects both diagnostics | The dispute is upheld; the test implementer corrects the count | RH5303-005 lays out the whole object creation | The expected code and diagnostics stay; only the number of applications changes | pending |
+| 18 | Implementer | `TheFixOfAMisplacedBraceLaysOutTheAssignmentInsideAReportedObjectCreation` applies the fix of the first diagnostic, which SHARED-FIX-010 withholds | The dispute is upheld; the test checks the same input and result in a way that does not take the first diagnostic | The helper cannot pass for an outer diagnostic without a fix | The expected code and diagnostics stay | pending |
+| 19 | Implementer | New protected `CreateDiagnostic` overload with properties in `DiagnosticAnalyzerBase`, used by RH5301 alone | Accepted | It carries out decision 10 in the place that owns creating diagnostics | Internal API | 2e9566c |
 
 ## Follow-up candidates
 
@@ -69,4 +72,4 @@ None yet.
 
 ## State
 
-Tests written (`05-test-implementer.md`, commit caa26f4): 102 new rows fail on the unchanged production code. Next step: implementer (carries out decisions 3, 7, 9, 10), then cleaner, spec checker, auditor, validator.
+Production change committed (`06-implementer.md`, commit 2e9566c). Six data rows of three disputed tests fail; decisions 17 and 18 uphold the dispute. Next step: a fresh test implementer corrects them, then cleaner, spec checker, auditor, validator.
