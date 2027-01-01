@@ -39,6 +39,7 @@ None.
 | 9 | Validator | Does the validator wait for the auditor, and run the default set in one go? | No: it runs next to the auditor, and runs the test projects in two lanes at the same time over one Release build; every project still runs. Any compiled change after the audit runs it again | The session was told to keep slow commands short by running independent parts at the same time | Order and duration of checks only | - |
 | 10 | Auditor, finding 1 | How is a field that only another build declares in the same declaration handled? | Repair round 1: withhold the fix for the class by its cause, a conditional directive inside the declaration behind its first modifier, up to the trivia in front of its `;`; never reconstruct the other build's names | A rare class (no corpus hit); `sdd/policy.md`, *Special cases do not grow the source*. It also refuses a field with a conditional initializer | SHARED-FIX-003 demands the withheld fix; the harmless neighbours are a rare class | - |
 | 11 | Auditor, finding 1 | The validator's run next to the audit | Stopped; it runs again on the repaired tree | The compiled code changes | Order of checks only | - |
+| 12 | Spec author, repair 1 | Does the refusal of row 10 stand in RH2005-007 or in a requirement of its own? | Its own, RH2005-008 | The same cause also breaks references from outside the type (RH2005-004) | Spec structure only | 9a62e29 |
 
 ## Follow-up candidates
 
@@ -49,4 +50,4 @@ None.
 
 ## State
 
-Audited a1a0a1d: one high finding (07-auditor.md). Repair round 1 worklist: finding 1 -> spec author (RH2005-007), test implementer, implementer; then cleaner, spec checker, auditor on the repair, validator. Next: spec author.
+Audited a1a0a1d: one high finding (07-auditor.md). Repair round 1 worklist: finding 1 -> spec author (done, RH2005-008), test implementer, implementer; then cleaner, spec checker, auditor on the repair, validator. Next: test implementer.
