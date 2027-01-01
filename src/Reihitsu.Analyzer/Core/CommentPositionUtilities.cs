@@ -149,17 +149,28 @@ internal static class CommentPositionUtilities
     }
 
     /// <summary>
-    /// Determines whether a token starts its line in a column. The comment that starts the line in front of the token is
-    /// judged in the token's place (SHARED-COMMENT-011), and a token behind the end of a comment that starts on an earlier
-    /// line does not start its line (SHARED-COMMENT-012)
+    /// Determines whether a token starts its line. A token behind a comment that starts the line counts as starting it
+    /// (SHARED-COMMENT-011), and a token behind the end of a comment that starts on an earlier line does not
+    /// (SHARED-COMMENT-012)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token starts its line</returns>
+    internal static bool StartsLine(SyntaxToken token)
+    {
+        return SyntaxTokenPositionUtilities.IsFirstOnLine(token)
+               && SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(token) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a token starts its line (<see cref="StartsLine"/>) in a column. The comment that starts the line in
+    /// front of the token is judged in the token's place (SHARED-COMMENT-011)
     /// </summary>
     /// <param name="token">Token</param>
     /// <param name="column">Column</param>
     /// <returns><see langword="true"/> if the token starts its line in the column</returns>
     internal static bool StartsLineInColumn(SyntaxToken token, int column)
     {
-        return SyntaxTokenPositionUtilities.IsFirstOnLine(token)
-               && SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(token) == false
+        return StartsLine(token)
                && GetLineStartColumn(token) == column;
     }
 

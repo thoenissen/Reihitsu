@@ -75,9 +75,9 @@ internal sealed class ArrayInitializerBraceLineBreakRewriter : CSharpSyntaxRewri
     #region Methods
 
     /// <summary>
-    /// Determines whether an initializer is an array initializer that spans several lines: a line break stands in the text from
-    /// the end of its opening brace to the start of its closing brace, in the trivia between its tokens or inside one of them,
-    /// such as a verbatim string
+    /// Determines whether an initializer is an array initializer that spans several lines: a line terminator
+    /// (<see cref="LineEndingUtilities.IsLineTerminator"/>) stands in the text from the end of its opening brace to the start of
+    /// its closing brace, in the trivia between its tokens or inside one of them, such as a verbatim string
     /// </summary>
     /// <param name="initializer">The initializer, or <see langword="null"/></param>
     /// <returns><see langword="true"/> if the initializer is a multi-line array initializer</returns>
@@ -92,21 +92,11 @@ internal sealed class ArrayInitializerBraceLineBreakRewriter : CSharpSyntaxRewri
         }
 
         // Ends at the first line break, so nested initializers over several lines are not read once per level
-        return HoldsLineBreak(initializer.OpenBraceToken.TrailingTrivia.ToFullString())
+        return LineEndingUtilities.ContainsLineTerminator(initializer.OpenBraceToken.TrailingTrivia.ToFullString())
                || initializer.DescendantTokens()
                              .Where(token => token != initializer.OpenBraceToken && token != initializer.CloseBraceToken)
-                             .Any(static token => HoldsLineBreak(token.ToFullString()))
-               || HoldsLineBreak(initializer.CloseBraceToken.LeadingTrivia.ToFullString());
-    }
-
-    /// <summary>
-    /// Determines whether a text holds a carriage return or a line feed
-    /// </summary>
-    /// <param name="text">The text</param>
-    /// <returns><see langword="true"/> if the text holds one</returns>
-    private static bool HoldsLineBreak(string text)
-    {
-        return text.AsSpan().IndexOfAny('\r', '\n') >= 0;
+                             .Any(static token => LineEndingUtilities.ContainsLineTerminator(token.ToFullString()))
+               || LineEndingUtilities.ContainsLineTerminator(initializer.CloseBraceToken.LeadingTrivia.ToFullString());
     }
 
     /// <summary>

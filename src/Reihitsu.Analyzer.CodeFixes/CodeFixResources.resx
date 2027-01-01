@@ -429,6 +429,9 @@
   <data name="RH5309Title" xml:space="preserve">
     <value>Fix the alignment of the pattern combinator</value>
   </data>
+  <data name="RH5310Title" xml:space="preserve">
+    <value>Put the braces of the array initializer on their own lines</value>
+  </data>
   <data name="RH5202Title" xml:space="preserve">
     <value>Fix the alignment of the raw string literal</value>
   </data>
