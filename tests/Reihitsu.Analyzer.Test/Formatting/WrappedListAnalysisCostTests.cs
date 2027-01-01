@@ -11,8 +11,9 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <summary>
 /// Tests for the time <see cref="RH5117SwitchExpressionArmsMustBePlacedOnSeparateLinesAnalyzer"/>,
 /// <see cref="RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer"/>,
-/// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>, and
-/// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/> take on a list with many elements
+/// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>,
+/// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/>, and
+/// <see cref="RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer"/> take on a list with many elements
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -137,6 +138,45 @@ public class WrappedListAnalysisCostTests
                                                                                                                               BaseSize,
                                                                                                                               size => $"class C\n{{\nbool _a = _b is\n[\n{AnalysisCostVerifier.Repeat(element, size)}{last}];\n}}",
                                                                                                                               _ => expectedCount)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an array initializer with many elements or rows is analyzed in time proportional to their number
+    /// </summary>
+    /// <param name="element">The text of each element, with the separator behind it</param>
+    /// <param name="reportedPerElement">The number of diagnostics for each element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    1,\n", 0, DisplayName = "Every element in its place")]
+    [DataRow("    { 1 },\n", 0, DisplayName = "Every row on one line")]
+    [DataRow("    {\n1\n}, // c\n", 0, DisplayName = "Every row on several lines")]
+    [DataRow("    { 1,\n2 },\n", 2, DisplayName = "Both braces of every row out of place")]
+    public async Task AnArrayInitializerWithManyElementsIsAnalyzedInLinearTime(string element, int reportedPerElement)
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer>(TestContext,
+                                                                                                                                     DocumentationMode.Parse,
+                                                                                                                                     BaseSize,
+                                                                                                                                     size => $"class C\n{{\nobject _a = new[,]\n{{\n{AnalysisCostVerifier.Repeat(element, size)}{{ 2 }}\n}};\n}}",
+                                                                                                                                     size => size
+                                                                                                                                             * reportedPerElement)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that array creations nested in each other, each with its braces in place, are analyzed in time proportional to the
+    /// nesting depth. None of them is reported, because the time the compiler takes to look for a suppression around each reported
+    /// diagnostic grows with its depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task NestedArrayInitializersAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer>(TestContext,
+                                                                                                                                     DocumentationMode.Parse,
+                                                                                                                                     BaseDepth,
+                                                                                                                                     depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("new[]\n{\n", depth)}1{AnalysisCostVerifier.Repeat("\n}", depth)};\n}}",
+                                                                                                                                     _ => 0)
                                   .ConfigureAwait(false);
     }
 

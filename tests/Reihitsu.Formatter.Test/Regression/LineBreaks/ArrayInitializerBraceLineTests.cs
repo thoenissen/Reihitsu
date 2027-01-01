@@ -1634,5 +1634,103 @@ public class ArrayInitializerBraceLineTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that every line terminator C# recognizes makes an initializer multi-line when it stands inside a token, and that
+    /// the text that holds it stays as written
+    /// </summary>
+    /// <param name="element">The element</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("@\"a\u0085b\"", DisplayName = "U+0085 in a verbatim string")]
+    [DataRow("@\"a\u2028b\"", DisplayName = "U+2028 in a verbatim string")]
+    [DataRow("@\"a\u2029b\"", DisplayName = "U+2029 in a verbatim string")]
+    [DataRow("$@\"a\u2028b{1}\"", DisplayName = "U+2028 in an interpolated verbatim string")]
+    public void EveryLineTerminatorInsideTheBracesMakesTheInitializerMultiLine(string element)
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     var a = new[] { § };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = new[]
+                                                {
+                                                    §
+                                                };
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input.Replace("§", element), expected.Replace("§", element));
+    }
+
+    /// <summary>
+    /// Verifies that the brace of an array that holds U+2028 inside a string is not joined to the creation inside an argument,
+    /// because the array spans several lines, and that a row that holds it is laid out as a multi-line row
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void LineSeparatorInsideAStringKeepsTheBraceInAnArgumentAndLaysOutARow()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     Use(new[]
+                                         { @"a§b" });
+
+                                     string[,] r = { { @"a§b" }, { "c" } };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Use(new[]
+                                            {
+                                                @"a§b"
+                                            });
+
+                                        string[,] r = {
+                                                          {
+                                                              @"a§b"
+                                                          },
+                                                          { "c" }
+                                                      };
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input.Replace("§", "\u2028"), expected.Replace("§", "\u2028"));
+    }
+
+    /// <summary>
+    /// Verifies that escape sequences for line terminators in a string are no line breaks, so the initializer stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void EscapedLineTerminatorsInAStringKeepTheInitializerOnOneLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 string[] F = { "a\u0085\u2028\u2029\r\nb", "c" };
+                             }
+                             """;
+
+        AssertRuleResult(input, input);
+    }
+
     #endregion // Methods
 }
