@@ -9,12 +9,7 @@
 
 ## Next step
 
-Audit of 232e644 (handover 10): one finding, medium. Repair round 1 of 3, worklist:
-
-1. Finding 1 of handover 10: no CLI test reaches "no configuration file above the file" any more, and several test names and summaries are untrue — test implementer (handover 11).
-2. The hint of handover 10 on the trace tests in `Reihitsu.Tooling.Test`, which now read this repository's `.editorconfig` and `reihitsu.json` — test implementer, with item 1.
-
-Item 1 and 2 done (handover 11, tests in 7fd6bae). Cleaner clean (12). Spec check consistent (13). Now the auditor on the repair (14), validator (15), publishing. Nothing was run on Windows.
+Audit passed: audited SHA 7637e1012be4e6336b0bd356c4b0f1b35bcd1fbe (handover 14), one repair round. Now the validator (15), then publishing: register entry, run note, delete this folder, trigger commit, PR text, ready for review. No issue manager, since no candidate is an issue. Nothing was run on Windows.
 
 ## Maintainer answers
 
@@ -44,4 +39,4 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 
 ## Follow-up candidates
 
-None yet.
+- `register`, cleanup (handover 14): `TemporaryDirectoryFixture` exists in `tests/Reihitsu.Cli.Test/Helpers` and `tests/Reihitsu.Tooling.Test/Helpers`, both with the same isolation from the configuration files above.
