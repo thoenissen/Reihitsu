@@ -1,5 +1,5 @@
 Role: spec author
-Commit: 610225471fe5
+Commit: 610225457c356817659669ea350594f677d019c0
 Verdict: change doc written
 
 Two output questions are open (below). Neither blocks the skeptic; both belong in the next batch, before the tests.
@@ -160,10 +160,5 @@ RH5123-001 and RH5123-002 are worded as in A. Answer B changes their conditions 
 
 ## Follow-up candidates
 
-- **RH3102 fix on a `;` that starts a line with code behind it.** For
-  ```csharp
-  case 1:
-      ; break;
-  ```
-  the fix of RH3102 writes `break;` in the first column of the file instead of in the column of the `;` (`scripts/apply-fix.sh RH3102`, LF). It looks wrong because the line loses its indentation. Requirement: RH3102-003, which does not decide it. A: `break;` takes the column of the `;` (recommended, since the line keeps its place); B: as today, and RH5204 corrects it. It damages no user code; no corpus hit, so it is a case for the deferred register.
+- `squad/deferred/rh3102-fix-drops-indentation-of-next-statement.md`, a sighting: the RH3102 fix writes the `break;` of `; break;` at the start of a line below a label in the first column (`scripts/apply-fix.sh RH3102`). No new entry is needed.
 - `squad/deferred/rh5011-label-behind-break-on-one-line.md` holds the neighbouring input of output question 1. Answer A specifies it, so the entry can then go; answer B makes this run a sighting.
