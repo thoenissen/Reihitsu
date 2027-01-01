@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12 |
+| Date | 2027-01 |
 | Affected requirements | RH6001-001, RH6001-002, RH6006-002, RH6006-003, RH6007-002, RH6007-003, RH6009-003, RH6009-004, RH6016-001, FMT-SPACE-037 (changed); RH6006-004, RH6006-005, RH6006-006, RH6007-004, RH6007-005, RH6009-005, RH6009-006 (new); RH6026-001 to RH6026-004 and RH6027-001 to RH6027-004 (new rules); wording or examples only: RH6001-004, RH6009-001, RH6009-002, RH6016-002, RH6016-004, FMT-BREAK-044, FMT-SPACE-002, FMT-SPACE-009, FMT-SPACE-022 |
-| Depends on | [Spacing for token pairs no rule decided](token-pair-spacing.md), [Spacing rules do not report a gap that touches a comment](spacing-next-to-comments.md) |
+| Depends on | [Spacing for token pairs no rule decided](../2026-12/token-pair-spacing.md), [Spacing rules do not report a gap that touches a comment](../2026-12/spacing-next-to-comments.md) |
 
 ## What
 
