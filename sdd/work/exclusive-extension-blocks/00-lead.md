@@ -12,8 +12,8 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: analyzer written, focused tests green (`06-implementer.md`, a0e7b7d).
-- Next: cleaner (`07-cleaner.md`), spec checker (`08`), merge of `main` when behind, auditor (`09`), validator (`10`).
+- Last step: cleaner, clean (`07-cleaner.md`).
+- Next: spec checker (`08-spec-checker.md`), merge of `main` when behind, auditor (`09`), validator (`10`).
 - Audited SHA: none.
 
 ## Maintainer answers
