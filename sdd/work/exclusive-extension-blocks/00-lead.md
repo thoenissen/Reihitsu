@@ -12,8 +12,8 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: number received.
-- Next: a fresh spec author (`04-spec-author.md`) for decisions 1 and 3 and `Status: Accepted`; then the test implementer (`05-test-implementer.md`).
+- Last step: spec and change doc final and accepted (`04-spec-author.md`, a6f585c). No output question is open.
+- Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
 - Audited SHA: none.
 
 ## Maintainer answers
@@ -41,9 +41,9 @@ Not answered: question 3 (location), question 4 (partial types). Question 5's re
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Is a nested `static` class that is `protected internal`, `protected`, or `private protected` reported? | Only `protected internal` is reported | The answered pattern of question 6: the class's public interface consists only of extensions, and members other code cannot use are fine. Code outside the class can use a `protected internal` class (checked) and cannot use the other two (CS0122) | The maintainer's stated reason gives exactly this output for each of the three; the PR lists it under `Review notes` so the maintainer can overrule it | pending |
+| 1 | Skeptic | Is a nested `static` class that is `protected internal`, `protected`, or `private protected` reported? | Only `protected internal` is reported | The answered pattern of question 6: the class's public interface consists only of extensions, and members other code cannot use are fine. Code outside the class can use a `protected internal` class (checked) and cannot use the other two (CS0122) | The maintainer's stated reason gives exactly this output for each of the three; the PR lists it under `Review notes` so the maintainer can overrule it | a6f585c |
 | 2 | Spec author | An extension block in a generated part, a nested type whose own rule is turned off, and one report per part of a nested `partial` `static` class | As drafted | Answers 4A, the nested-type answer, and 3A with SHARED-NESTED-002 | Recorded answers and unchanged requirements give each output | 37f44f5 |
-| 3 | Skeptic | Accept the change doc and the skeptic's wording findings | Accepted; routed to the spec author | The findings change no diagnostic and state the boundaries by their cause | No output changes | pending |
+| 3 | Skeptic | Accept the change doc and the skeptic's wording findings | Accepted; routed to the spec author | The findings change no diagnostic and state the boundaries by their cause | No output changes | a6f585c |
 
 ## Follow-up candidates
 
