@@ -49,4 +49,4 @@ None yet.
 
 ## Next step
 
-Repair round 1: cleaner (`12-cleaner.md`), a fresh spec check (`13-spec-checker.md`), the full audit (`14-auditor.md`), the validator.
+Repair round 1 is closed: the spec check is consistent, the Release build is green at e619a84. Full audit (`14-auditor.md`) on origin/main 92b97ee, then the validator (`15-validator.md`), then publishing.
