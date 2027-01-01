@@ -696,6 +696,21 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     }
 
     /// <summary>
+    /// Verifies that the closing delimiter of a positional or a list pattern with which the chain starts on the line of the <c>is</c> is placed under its opening delimiter, not under the <c>is</c>
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-006")]
+    [DataRow("        var a = o is (1,\n            2) {|RH5309:or|}\n            (3, 4);", "        var a = o is (\n                         1,\n                         2\n                     )\n                  or (3, 4);", DisplayName = "Positional pattern")]
+    [DataRow("        var a = s is ['a',\n            'b'] {|RH5309:or|}\n            null;", "        var a = s is [\n                         'a',\n                         'b'\n                     ]\n                  or null;", DisplayName = "List pattern")]
+    public async Task FixPlacesAClosingDelimiterUnderTheOpeningDelimiterOnTheLineOfTheIs(string statement, string expected)
+    {
+        await VerifyFixOfAStatement(statement, expected);
+    }
+
+    /// <summary>
     /// Verifies that the fix keeps the text of a string that spans several lines in the chain
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>

@@ -215,6 +215,33 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     }
 
     /// <summary>
+    /// Verifies the specification example: a query in the tested expression withholds the fix in an interpolated string too, where formatting the document would leave the query on its line, and the combinator is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleQueryInAnInterpolatedStringWithholdsTheFix(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = $"{(from v in new[] { 1, 2 } select v).Count() is 1 {|RH5309:or|}
+                                            2}";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a comment, a directive, or disabled text behind a combinator that ends its line does not silence the report and withholds the fix
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>

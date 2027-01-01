@@ -19,8 +19,10 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <summary>
 /// Tests for the time <see cref="RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer"/> takes to check pattern chains,
 /// measured as <see cref="LinearCostVerifier"/> states. An input holds only combinators the rule does not report, so the check
-/// has to look at every one of them. Only the rule's own calls are measured: the driver's work on the nodes takes longer than
-/// the check and would hide how the check grows
+/// has to look at every one of them. Most tests measure only the rule's own calls, because the driver's work on the nodes takes
+/// longer than the check and would hide how the check grows. Those calls are repeated on one tree, so what the rule keeps per
+/// node is no longer computed when they are measured. The tests of the search for the tuple around a chain, whose answers the
+/// rule keeps, therefore measure whole analyses by <see cref="AnalysisCostVerifier"/>, each on a tree no run has read
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -33,6 +35,11 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     /// The number of combinators of the base input, each of which stands in a chain of its own where the input has several chains
     /// </summary>
     private const int BaseSize = 300;
+
+    /// <summary>
+    /// The number of combinators of the base input of a test that measures whole analyses: large enough that a search with the square of the size outweighs the driver's work
+    /// </summary>
+    private const int AnalysisBaseSize = 1200;
 
     /// <summary>
     /// The column of the first token of the returned expression
@@ -121,7 +128,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     [TestMethod]
     public async Task ChainsNestedInParenthesesInATupleAreCheckedInLinearTime()
     {
-        await AssertCheckGrowsLinearlyAsync(CreateNestingInATuple).ConfigureAwait(false);
+        await AssertAnalysisGrowsLinearlyAsync(CreateNestingInATuple).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -151,7 +158,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     [TestMethod]
     public async Task ChainsNextToMultiLinePatternsInOneConditionInATupleAreCheckedInLinearTime()
     {
-        await AssertCheckGrowsLinearlyAsync(CreateChainsInOneConditionInATuple).ConfigureAwait(false);
+        await AssertAnalysisGrowsLinearlyAsync(CreateChainsInOneConditionInATuple).ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -413,6 +420,23 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
 
             return Task.CompletedTask;
         }
+    }
+
+    /// <summary>
+    /// Asserts, under each line ending, that the rule reports nothing on the input of <see cref="AnalysisBaseSize"/> and on the
+    /// input <see cref="LinearCostVerifier.GrowthFactor"/> times as large, and that the time of an analysis, each on a new tree,
+    /// grows in proportion to the size
+    /// </summary>
+    /// <param name="createSource">Creates the source of an input of the given size, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertAnalysisGrowsLinearlyAsync(Func<int, string> createSource)
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzer>(TestContext,
+                                                                                                                                    DocumentationMode.Parse,
+                                                                                                                                    AnalysisBaseSize,
+                                                                                                                                    createSource,
+                                                                                                                                    static _ => 0)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Methods
