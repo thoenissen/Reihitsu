@@ -4,14 +4,14 @@
 |---|---|
 | Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH5122-001 to RH5122-007 (new spec `analyzer/RH5122.md`), RH5123-001 to RH5123-007 (new spec `analyzer/RH5123.md`), RH5011-010 (new: the column of a label behind the `break`), RH5011-006 (clarified: a comment in front of a label withholds the fix too, as before), SHARED-BRACE-002 (changed: the column of a label behind the wrapped body), SHARED-STMT-007 (changed: the RH5123 fix uses its column; its reason names RH5122), SHARED-FIX-007 (changed: names where the results of the two new fixes, and the column of every label a fix moves, differ from formatting the document), non-goals of RH5103 (pointers) |
+| Affected requirements | RH5122-001 to RH5122-007 (new spec `analyzer/RH5122.md`), RH5123-001 to RH5123-007 (new spec `analyzer/RH5123.md`), RH5011-010 (new: the column of a label behind the `break`), RH5011-006 (clarified: a comment in front of a label withholds the fix too, as before), SHARED-BRACE-002 (changed: the column of a label behind the wrapped body), SHARED-STMT-007 (changed: the RH5123 fix uses its column; its reason names RH5122), SHARED-FIX-007 (changed: names where the results of the two new fixes, and the column of a label that a fix moves without laying out its `switch` statement, differ from formatting the document), non-goals of RH5103 (pointers) |
 
 ## What
 
 - **RH5122, a new rule** (*Switch labels must start on their own line*; Layout, warning, on by default), reports a `case` or `default` label on the line of the code in front of it: the `{` of the `switch` statement, another label, or a statement. Its fix moves the label under the closest label above that starts its line, and otherwise one level below the line of the `{`.
 - **RH5123, a new rule** (*The first statement of a switch section must start on its own line*; Layout, warning, on by default), reports the first statement of a switch section, a block included, on the line of its label. Its fix moves only the line on which the statement starts.
 - Both fixes are withheld where a comment or a stray `;` stands in the gap they rewrite. The RH5122 fix is also withheld inside code that another rule reports for standing on one line, and the RH5123 fix while the label of the section does not start its line.
-- **The fixes of RH5011, RH5405, RH5406, and RH5407** give a label behind the code they correct the column the RH5122 fix gives it. These four are all the existing fixes that move a label onto a new line.
+- **The fixes of RH5011, RH5405, RH5406, and RH5407** give a label behind the code they correct the column the RH5122 fix gives it. These four are all the existing fixes that move a label onto a new line without laying out its `switch` statement. A fix that lays out the whole `switch` statement through the formatter, as part of the construct it corrects, keeps the formatter's column for its labels.
 
 The output of the formatter does not change, nor does any existing diagnostic, nor when an existing fix is offered.
 
@@ -19,7 +19,7 @@ The output of the formatter does not change, nor does any existing diagnostic, n
 
 The formatter gives every label and the first statement of every section a line of their own (FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035), but no rule reported either, so a project that uses only the analyzers got no diagnostic and no fix. RH5103 reports a statement behind another statement; a label is no statement, and the first statement of a section has none in front of it. Both are constructs no rule names, so they get rules of their own ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
-Four existing fixes also move a label that the new rule reports, to the column of the `break` line or of the new closing brace. Without a change, the place of the label would depend on which fix runs first.
+Four existing fixes also move a label that the new rule reports, because it stands behind the code they correct, to the column of the `break` line or of the new closing brace. Without a change, the place of the label would depend on which fix runs first.
 
 ## Visible output changes
 
@@ -315,7 +315,9 @@ For nested `switch` statements on one line, the column of an inner label depends
 
 ### The fixes of RH5011, RH5405, RH5406, and RH5407 use the same column
 
-The maintainer decided that a label these fixes move goes where the RH5122 fix puts it, and that these four rules are the complete list. RH5122 reports the same label, so its place would otherwise depend on which fix runs first, and the next label would be lined up with the misplaced one. RH5122-004 is the one statement of the column.
+The maintainer decided that a label these fixes move goes where the RH5122 fix puts it. RH5122 reports the same label, so its place would otherwise depend on which fix runs first, and the next label would be lined up with the misplaced one. RH5122-004 is the one statement of the column.
+
+These four rules are the complete list of the existing fixes that move a label without laying out its `switch` statement. Other fixes put labels on new lines too, because they lay out the whole `switch` statement through the formatter with the construct they correct: for example, the RH5301 fix does for a `switch` in a lambda inside an object initializer, the RH5205 fix for one in a statement lambda, and the RH3208 fix for one in an expression-bodied local function. Their results do not change. The labels stand in line with the rest of the statement there, and the RH5122 fix has nothing left to move.
 
 ### A comment or a stray `;` withholds both fixes
 
