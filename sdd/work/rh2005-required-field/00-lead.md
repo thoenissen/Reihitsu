@@ -25,6 +25,7 @@ None.
 | 6 | Spec author, amendment | Which `required` outside the analyzed declaration counts (replaces decision 5)? | In the file that holds the field: (a) the whole word `required` anywhere in code a conditional directive excludes, comments and literals included; (b) an active `required` modifier of another member that has a conditional directive between its first and its last token. Nothing else, and no boundary at a type | Decision 5 left two shapes whose fix does not compile, and a comment opened in one excluded piece and closed in the next. For another build to make the field `required`, the word is either excluded here (a), or active here on a member that build cuts short, which takes a directive inside that member (b). Both are cheap checks and need no model of blocks, types, or comments | The demanded outputs follow from SHARED-FIX-003. The harmless fields refused with them, a reportable public field in a file that holds such a `required`, are a rare input class; the PR names it | pending |
 | 7 | Spec author, second amendment | What about an active `required` that is a name here and a modifier in another build (amends decision 6 (b))? | (b) becomes: an active token written `required`, modifier or name, anywhere in a file that holds a conditional directive anywhere. `@required` is a different token text and does not count. (a) stays | One condition for the modifier and every name position (`03-spec-author.md`, uncovered shape 1), simpler than the directive-inside-the-member test. A file without a conditional directive has one build, so an active `required` there withholds nothing | As decision 6: the refused harmless fields are a rare input class; the PR names it | pending |
 | 8 | Spec author, second amendment | What about the uncovered shapes 2 and 3 of `03-spec-author.md` (an excluded `/*` or `@"` hides the word's surroundings)? | Left as they are, no follow-up | SHARED-FIX-012 records a string or comment that only an excluded branch opens as a decided gap, for every fix | The output does not change | – |
+| 9 | Implementer | Is `VerifyFixAllSkipsTheRequiredField` wrong? | Yes, in how it verifies: the raw-text loop of its helper applies the fix of the first diagnostic and cannot pass a withheld one in the middle. Its input and its expected output stay. An active interpolated string text `required` next to a conditional directive gets a test too | `05-implementer.md`, *Open*; `scripts/apply-fix.sh` gives the expected text | The expected output is RH2005-006's example and does not change | pending |
 
 ## Follow-up candidates
 
@@ -34,6 +35,6 @@ None.
 ## State
 
 - Audited SHA: none
-- Open worklist: none
-- Last step finished: test implementer, `28f0afd`: reproduced, 24 test methods fail as expected, 8 pass and stay green
-- Next step: implementer, then cleaner
+- Open worklist: decision 9, test implementer
+- Last step finished: implementer, `0993289`: every new test passes but the disputed one
+- Next step: fresh test implementer for decision 9, then cleaner
