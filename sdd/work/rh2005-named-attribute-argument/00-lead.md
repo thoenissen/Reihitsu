@@ -45,4 +45,4 @@ None.
 
 ## State
 
-Done: skeptic (proceed), spec author (RH2005-007 added, RH2005-004 clarified); no output question is open. Next: test implementer.
+Done: skeptic (proceed), spec author (RH2005-007 added, RH2005-004 clarified), test implementer (reproduced); no output question is open. Next: implementer, then cleaner.
