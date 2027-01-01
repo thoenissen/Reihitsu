@@ -65,4 +65,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `08`; 8A specified as RH5310-007 (`09`); question 10 answered (10A). Carrying out 8A and 10A: spec author states 10A (`10-spec-author.md`), test implementer (`11`), implementer (`12`), cleaner (`13`), spec checker (`14`). Then `origin/main` check, Release build, full audit (`15`), validator, publish.
+Done: `01` to `08`; 8A and 10A specified as RH5310-007 (`09`, `10`). Running: test implementer (`11`). Then implementer (`12`), cleaner (`13`), spec checker (`14`), `origin/main` check, Release build, full audit (`15`), validator, publish.
