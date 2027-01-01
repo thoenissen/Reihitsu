@@ -22,30 +22,31 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (14): #2564, #2254, #2233, #2064, #2052, #2026, #2001, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027).
+Open issues (13): #2564, #2254, #2064, #2052, #2026, #2001, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121).
 
-Runs in progress:
-- #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; PR #2567 ready for review, not merged; assigned RH5120, RH5121, FMT-PIPE-045 (no SHARED number)
+Runs in progress: none.
 
-Graph: `inventory/plan-1.12.0-rederived.md` (against f3add545, rules of #2563); it replaces the run tables of the two older plans and the registry chain.
+Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 92b97eed: the sentences and files it names still stand.
 
-Start-now set (6 runs; certain files disjoint; possible new prefixes in brackets, no `FMT-*` expected):
-1. `#1827 #1739`
-2. #2001
-5. #1560
+Start-now set (7 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
+1. #2001
+2. #1560
+3. #2064
+4. #2026
+5. #2564
+6. `#1827 #1739`
 7. `#1637 #1638`
-8. #2026
-10. #2564
 
-Conditional overlaps, to watch when a run asks for numbers: #2233 / #1560 (`line-breaks-statements.md`, `RH5103.md`), #2359 / `#1637 #1638` (`horizontal-spacing.md`), #1930 / `#1827 #1739` / #2001 (`line-breaks-lists-expressions.md`). A SHARED-FIX number goes to one run at a time. Merge order: the lower rule ID of a range first (RH51##: `#1827 #1739`, #2233, #1560, perhaps #1637; RH53##: #2001, #1930; RH60##: #2359, #1638; RH2###: #2026, #2544).
+1 to 5 have no conditional overlap with each other. 6 and 7 do: `#1827 #1739` with #2001 (`line-breaks-lists-expressions.md`, `ConstructPartsCodeFixUtilities`) and #2564 (`code-fixes.md`); `#1637 #1638` with #2064 (`RH5110.md`). Merge order: the lower rule ID of a range first; RH51## is shared by `#1827 #1739`, #1560, and perhaps #1637 and #2064.
 
 After-merge list:
-- after #1930 and #2001 → `/squad #1271 #2052` (`line-breaks-lists-expressions.md`, `RH5303.md`)
-- after #2233 → `/squad #2064` (`structural-transforms.md`)
-- after `#1827 #1739`, #1930, and `#1271 #2052` → `/squad #1159` (`line-breaks-lists-expressions.md`, attribute argument commas); it may go before `#1271 #2052`, but not beside it
+- after #2001 → `/squad #1271 #2052` (`RH5303.md`, SHARED-INIT files)
+- after `#1827 #1739` and `#1271 #2052` → `/squad #1159` (`line-breaks-lists-expressions.md`, attribute argument commas); it may go before `#1271 #2052`, but not beside it
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (af): batch — merged since (ae): #2567 (#2233); the first batch is complete, no open PR, nothing in progress. FMT-PIPE-045 is on `main`, so no run waits for it. Asked: which runs of the start-now set to start (numbers 1–7 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `only 5`.
 
 Status 2027-01-01 (ae): merged since (ad): #2566 (#1930), #2568 (#2544), #2570 (#2359). #2233 is ready for review (PR #2567), its CI still running. The second batch is not re-derived yet.
 
@@ -109,6 +110,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When runs of the first batch have merged: `/coordinator batch` re-derives the start-now set and asks about the second batch. #1560 waits for #2233, `#1637 #1638` for #2359, `#1827 #1739` and #2001 for #1930, #2026 for #2544 (all at the maintainer's word on overlaps or the ID range); #2564 for #2233 (`code-fixes.md`).
-
-To check in that batch: #2233 now changes the formatter's layout-only mode (FMT-PIPE-045, no braces around an embedded statement that is a part), which the 12-31 graph did not expect; code fixes of the second batch that delegate layout to the formatter and could lay out such a statement go after it.
+Apply the maintainer's answer to (af): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
