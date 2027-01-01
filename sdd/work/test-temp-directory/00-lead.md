@@ -9,7 +9,12 @@
 
 ## Next step
 
-Spec check passed (handover 08). `main` merged up to d50842a (no shared files), Release build green, change doc moved to 2027-01 (handover 09). Now the full audit (handover 10), then the validator (11), then publishing. Nothing was run on Windows.
+Audit of 232e644 (handover 10): one finding, medium. Repair round 1 of 3, worklist:
+
+1. Finding 1 of handover 10: no CLI test reaches "no configuration file above the file" any more, and several test names and summaries are untrue — test implementer (handover 11).
+2. The hint of handover 10 on the trace tests in `Reihitsu.Tooling.Test`, which now read this repository's `.editorconfig` and `reihitsu.json` — test implementer, with item 1.
+
+Then cleaner (12), spec checker (13), auditor on the repair (14), validator (15), publishing. Nothing was run on Windows.
 
 ## Maintainer answers
 
@@ -34,6 +39,8 @@ Batch 1, answered: every question as recommended (1A, 2A, 3A, 4A, 5A). Inputs an
 | 7 | spec | Name the Windows Forms `Computer().FileSystem` members in the spec too? | Change doc only | The statement of RH2011-003 covers them, and an example would not compile in the test projects | Spec wording | d909cb8 |
 | 8 | tests | Who changes this repository's own 8 uses? | The test implementer | They lie in test files, which it owns | Internal | – |
 | 9 | audit | Depth of the audit | Full | The diff adds an analyzer | Internal | – |
+| 10 | audit | Take the trace-test hint into the repair? | Yes | The run causes it, it is small, and a later edit of either file could change those tests' results | Tests only | – |
+| 11 | audit | Cost of hundreds of listed calls nested in each other | Leave it | The shape does not occur in practice, and the audit does not block on it | No output changes | – |
 
 ## Follow-up candidates
 
