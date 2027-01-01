@@ -62,4 +62,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` merged. Next: cleaner (`07-cleaner.md`), spec checker, auditor, validator.
+Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` merged, 07 cleaner. Next: spec checker (`08-spec-checker.md`), auditor (`09-auditor.md`), validator.
