@@ -56,6 +56,13 @@ Batch 4: the maintainer chose the recommended option A for the texts of the two 
 - RH5121, title and message: "An else must start on its own line"; fix: "Move else to a new line".
 - The question stated that RH5403 keeps its title, message, and fix title, although it now also reports empty blocks.
 
+Batch 5 (finding 1 of `12-auditor.md`): the maintainer chose the recommended option B and gave no further reason. The question showed four `do` statements, each with its output:
+
+- Braces in the column of the `do`; a wrapped argument one level deeper than the `do`; braces one level deeper than the `do`: the body is laid out like formatted code, without new braces, exactly as the fix writes the same body of a `while`.
+- A body whose later lines are already aligned with its own first token (`do if (b)` with the braces under the `if`): it moves as one piece, as today.
+
+The reason the question gave for B: the same body gets the same layout under every statement the rule covers.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -82,7 +89,7 @@ Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeh
 
 ## Open worklist (repair round 2, from `12-auditor.md`; audited SHA `ec696968`)
 
-1. Finding 1, `do` with a body over several lines: waits for batch 5; then spec author, test implementer, implementer.
+1. Finding 1, `do` with a body over several lines: answered by batch 5 (B); spec author, test implementer, implementer.
 2. Finding 2, two summaries with incomplete lists: implementer.
 3. Finding 3, `sdd/formatter-architecture.md`, row `LineBreakPhase`: spec author.
 4. Finding 4, the shared condition of RH5120-008 and RH5121-007 moves to `src/Reihitsu.Analyzer.CodeFixes/Core/`, no behavior change: implementer.
@@ -91,4 +98,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-The full audit returned findings. Batch 5 is posted in the chat and waits for the maintainer: one question, the RH5120 fix on a `do` whose body spans lines, options A (one column off, today) and B (laid out like the same body of a `while`; recommended). Next: record the answer, run repair round 2 in the order spec author (`13-`), test implementer, implementer, cleaner, spec checker, auditor on the repair, validator.
+Batch 5 is answered; no output question is open. Repair round 2 runs: spec author for items 1 and 3 (`13-spec-author.md`), test implementer for item 1 (`14-`), implementer for items 1, 2, and 4 (`15-`), cleaner, spec checker, auditor on the repair, validator.
