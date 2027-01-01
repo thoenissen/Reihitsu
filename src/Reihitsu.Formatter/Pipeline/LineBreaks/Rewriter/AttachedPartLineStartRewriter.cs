@@ -12,7 +12,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <summary>
 /// Joins an attached part onto the line of the token in front of it when a line break separates the two, wherever the
 /// part stands: the opening parenthesis of an argument list (<c>Foo⏎(4)</c>, <c>new List&lt;int&gt;⏎(4)</c>,
-/// <c>: base⏎(1)</c>, <c>[with⏎(4)]</c>; FMT-BREAK-039) or of an attribute's argument list (<c>[A⏎(1)]</c>; FMT-BREAK-107), and the first token of an element access, a conditional element
+/// <c>: base⏎(1)</c>, <c>[with⏎(4)]</c>; FMT-BREAK-039) or of an attribute's argument list (<c>[A⏎(1)]</c>; FMT-BREAK-107), and
+/// the first token of an element access, a conditional element
 /// access, or a null-forgiving operator (<c>arr⏎[0]</c>, <c>n⏎?[0]</c>, <c>Get()⏎!</c>; FMT-BREAK-040). A line break
 /// between the <c>?</c> and the <c>[</c> of a conditional element access is removed as well. The closing parenthesis of an
 /// argument list or an attribute argument list joins the line on which the token in front of it ends, the last argument
