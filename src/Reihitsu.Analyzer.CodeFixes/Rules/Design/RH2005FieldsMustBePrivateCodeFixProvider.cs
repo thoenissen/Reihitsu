@@ -105,6 +105,20 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
     }
 
     /// <summary>
+    /// Checks whether another build of the file could declare other fields with the modifiers of a field declaration
+    /// (RH2005-008): a conditional directive stands inside the declaration, behind its first modifier and in front of its
+    /// semicolon
+    /// </summary>
+    /// <param name="fieldDeclaration">Field declaration, which carries a modifier</param>
+    /// <returns><see langword="true"/> if another build could declare other fields with the modifiers of the declaration</returns>
+    private static bool CanAnotherBuildDeclareOtherFields(FieldDeclarationSyntax fieldDeclaration)
+    {
+        return SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(fieldDeclaration,
+                                                                            TextSpan.FromBounds(fieldDeclaration.Modifiers[0].Span.End,
+                                                                                                fieldDeclaration.SemicolonToken.SpanStart));
+    }
+
+    /// <summary>
     /// Checks whether a reference to a field is the name of a named attribute argument, such as <c>Value</c> in
     /// <c>[My(Value = 1)]</c>
     /// </summary>
@@ -162,7 +176,8 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
     /// <summary>
     /// Checks whether code needs any field the declaration declares to be <see langword="public"/>, in the analyzed build
     /// or another one (SHARED-FIX-003): code outside the containing type refers to the field (RH2005-004), or a named
-    /// attribute argument inside the type sets it (RH2005-007)
+    /// attribute argument inside the type sets it (RH2005-007). The fields are those the analyzed build declares; a
+    /// declaration that can declare others in another build is refused beforehand (RH2005-008)
     /// </summary>
     /// <param name="document">Document holding the declaration</param>
     /// <param name="fieldDeclaration">Field declaration</param>
@@ -277,6 +292,7 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
                 if (fieldDeclaration != null
                     && fieldDeclaration.Modifiers.Any(SyntaxKind.RequiredKeyword) == false
                     && DeclarationModifierUtilities.HasCommentOrDirectiveNextToLaterAccessibilityModifier(fieldDeclaration.Modifiers) == false
+                    && CanAnotherBuildDeclareOtherFields(fieldDeclaration) == false
                     && await IsPublicAccessNeededAsync(context.Document,
                                                        fieldDeclaration,
                                                        context.CancellationToken).ConfigureAwait(false) == false)
