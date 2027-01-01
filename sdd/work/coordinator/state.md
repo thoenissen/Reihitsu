@@ -29,7 +29,7 @@ Open issues (10): #2577, #2576, #2254, #2052, #1827, #1739, #1638, #1637, #1271,
 Runs in progress:
 - #1827 #1739: session https://claude.ai/code/session_01DjPkKxyoFqHxxyQsWUtwUi, started 2027-01-01 16:55 UTC; draft PR #2579; waiting for the maintainer (seven output questions in its chat)
 - #2576: session https://claude.ai/code/session_01DjPkKwD4AxZ6JactAx8Pmx, started 2027-01-01 16:55 UTC; draft PR #2580
-- #2577: session https://claude.ai/code/session_01DjPkKwPFbEHC1ojp8oXWpG, started 2027-01-01 16:55 UTC; draft PR #2581
+- #2577: session https://claude.ai/code/session_01DjPkKwPFbEHC1ojp8oXWpG, started 2027-01-01 16:55 UTC; PR #2581 ready for review, not merged
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against 80f77a3d for the runs below.
 
@@ -44,6 +44,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (av): #2577 is ready for review (PR #2581). New issue without a milestone: #2582 (RH2005 fix, field used as a named attribute argument); `/coordinator triage` places it.
 
 Status 2027-01-01 (au): answered: as recommended, but not everything has to run in parallel. Starting `#1827 #1739`, #2576, #2577 in this order; `Runs in progress` shows which have started. Held for `ConstructPartsCodeFixUtilities`, which `#1827 #1739` uses too: `#1271 #2052`, `#1637 #1638`; the next `batch` asks about them.
 
