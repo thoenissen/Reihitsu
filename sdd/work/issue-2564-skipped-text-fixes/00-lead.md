@@ -41,4 +41,5 @@ SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open 
 ## State
 
 - Audited SHA: da3b2dd7958199edd110a15a767627c40aecb6e6 (`08-auditor.md`: pass, text cleanup; one comment in `ReihitsuCodeFixProviderBase.cs`)
-- Next step: cleaner for that comment, proven with `scripts/verify-text-only.sh --base da3b2dd7958199edd110a15a767627c40aecb6e6 --head worktree` (no second audit when it passes); then validator, lane check, issue manager (RH7004, RH2005), note and register, publish
+- Comment corrected at ae4b6a3f (`09-cleaner.md`), text-only proof passed, no second audit
+- Next step: validator, lane check, issue manager (RH7004, RH2005), note and register, publish
