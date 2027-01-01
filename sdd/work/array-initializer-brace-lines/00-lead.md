@@ -43,6 +43,10 @@ Question 10, answered 2027-01-01 by the maintainer in the chat: option A.
 
 - 10A: when the closing brace is missing, everything written of the array stands on one line, and the next token stands on a later line (`var a = new[] { 1, 2⏎var b = 3;`), the written `{` is reported, because the line ends before the array is closed. Shown as neighbours with the question: `var a = new[] { 1, 2;` and `var a = new[] { 1, 2 }` are not reported; `var a = new[] { 1, 2` as the last statement of a method is reported, because the compiler reads the method's `}` as the array's. No fix is offered in any reported case.
 
+Question 11, answered 2027-01-01 by the maintainer in the chat: as recommended, option A.
+
+- 11A: a comma without an element in front of it (code that does not compile; the compiler puts an element without text there) does not make a well-placed brace reported. Such an element is judged by the first written token behind it. Not reported: the `{` in `new[]⏎{⏎, 1⏎}`, in `int[] b = {⏎, 1⏎}`, and in `new[]⏎{⏎, 1;`; the first row's `}` in `{⏎{⏎1⏎},⏎, { 2 }⏎}`. Still reported, because the stray comma stands on the brace's own line: the `{` in `new[]⏎{ , 1⏎}` and the first row's `}` in `{⏎{⏎1⏎},,⏎{ 2 }⏎}`. Reason given: a brace on its own line is fine, and moving it could not remove the report. No fix is offered in any of these cases.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -67,10 +71,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `11`; RH5310-007 implemented (`12`, all focused tests pass). Question 11 is posted to the maintainer and waits for the answer: a comma without an element in front of it, which does not compile. The compiler puts an element without text there.
-
-- A (recommended): such an element is judged by the first written token behind it. Not reported: `{` in `new[]⏎{⏎, 1⏎}`, in `int[] b = {⏎, 1⏎}`, and in `new[]⏎{⏎, 1;`; the first row's `}` in `{⏎{⏎1⏎},⏎, { 2 }⏎}`.
-- B: as implemented now, all four are reported.
-- The same under A and B, reported: `{` in `new[]⏎{ , 1⏎}` and the first row's `}` in `{⏎{⏎1⏎},,⏎{ 2 }⏎}`.
-
-A was run with a scratch build of the analyzer. Afterwards for A: spec author, test implementer, implementer; then cleaner, spec checker, `origin/main` check, Release build, full audit, validator, publish.
+Done: `01` to `12`; question 11 answered (11A). Carrying out 11A: spec author (`13`), test implementer (`14`), implementer (`15`); then cleaner (`16`), spec checker (`17`), `origin/main` check, Release build, full audit (`18`), validator, publish.
