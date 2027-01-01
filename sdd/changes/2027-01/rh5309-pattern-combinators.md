@@ -13,7 +13,7 @@ A new layout rule, RH5309 — Pattern combinators should be formatted correctly,
 - ends its line,
 - starts its line outside its column, which is that of the `is` keyword or, where the pattern does not belong to an `is`, that of the pattern in front of the combinator,
 - stands on a line without the pattern behind it, unless that pattern spans several lines and the formatter starts its brace or parenthesis on a line of its own, or
-- stands in the middle of a line while its chain is wrapped at another combinator or next to a pattern that spans several lines.
+- stands in the middle of a line while its chain is wrapped at another combinator or, outside a `for` header and a tuple, next to a pattern that spans several lines.
 
 It is a warning, enabled by default, and applies wherever a pattern stands: behind `is`, in a `case` label, in a switch-expression arm, and inside another pattern. Its code fix supports Fix All and lays out the whole chain, with the code inside its patterns, as the formatter does. The formatter's output does not change.
 
@@ -328,7 +328,7 @@ class C
 }
 ```
 
-Every combinator of such a chain is reported, also one that does not stand next to the pattern:
+Every combinator in the middle of a line of such a chain is reported, also one that does not stand next to the pattern:
 
 ```csharp
 class P
@@ -384,7 +384,7 @@ class C
 }
 ```
 
-The patterns that count are a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`; the list is complete. The same on one line is not reported, and neither is such a chain in a tuple or a `for` header:
+The patterns that count are a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`; the list is complete. Such a pattern on one line is no reason for a report, and neither is one that spans several lines in a tuple or a `for` header. Without a line break next to a combinator, neither chain is reported:
 
 ```csharp
 class P
@@ -472,7 +472,7 @@ class C
 
 The combinator is reported, and no code fix is offered. The same holds for a directive or disabled text there, and for such a gap behind any other combinator of the chain.
 
-When the comment spans several lines and the pattern stands behind its end, the combinator is not reported; when the pattern stands on a line of its own below the comment, it is:
+When the comment spans several lines and the pattern stands behind its end, the pattern is on the combinator's line, so that place alone is no reason for a report. The combinator is still reported when it starts its line outside its column, or when it stands in the middle of a line and its chain is wrapped elsewhere. When the pattern stands on a line of its own below the comment, the combinator ends its line and is reported:
 
 ```csharp
 class C
@@ -487,11 +487,17 @@ class C
         var c = x is 1 {|RH5309:or|} /* one
                              two */
                   2;
+        var d = x is 1 {|RH5309:or|} /* one
+                             two */ 2
+                  or 3;
+        var e = x is 1
+                    {|RH5309:or|} /* one
+                          two */ 2;
     }
 }
 ```
 
-`a` and `b` are not reported. `c` is reported, and no code fix is offered.
+`a` and `b` are not reported. `c`, `d`, and `e` are reported, and no code fix is offered for any of them.
 
 ### RH5309 — a chain in a `for` header or a tuple
 
@@ -614,7 +620,7 @@ The maintainer decided this for a chain that is wrapped at another combinator, b
 
 The maintainer decided that a combinator that ends its line with a comment behind it is reported and that no code fix is offered. A directive and disabled text follow this answer: the formatter refuses all three there (FMT-UNSUP-017), so the fix is withheld for each (SHARED-FIX-010).
 
-The maintainer decided that a combinator is not reported when a comment that spans several lines starts behind it and its pattern stands behind the end of that comment, whether the combinator starts its line in its column or stands behind code. Such a comment belongs to the line it starts on (SHARED-COMMENT-012), so the pattern is on the combinator's line, and the chain is not wrapped there. A pattern on a line of its own below the comment is not, so the combinator is reported.
+The maintainer decided that a comment that spans several lines behind a combinator is no reason to report it when its pattern stands behind the end of that comment, whether the combinator starts its line or stands behind code. Such a comment belongs to the line it starts on (SHARED-COMMENT-012), so the pattern is on the combinator's line, and the chain is not wrapped there. The combinator is judged like any other whose pattern follows on its line: it is reported when it starts its line outside its column, and when it stands in the middle of a line in a chain that is wrapped elsewhere. A pattern on a line of its own below the comment is not on the combinator's line, so the combinator is reported.
 
 ### In a `for` header and in a tuple, a misplaced combinator is reported, and the fix writes the chain on one line
 
@@ -638,7 +644,7 @@ The maintainer accepted the title, the message, the code-fix title, and the rule
 
 ## Alternatives considered
 
-- **Report a combinator also when its pattern stands behind the end of a comment that spans several lines** — rejected by the maintainer: RH5309 would need an exception to SHARED-COMMENT-012, which RH5305 and RH5306 follow for a comma behind such a comment.
+- **Report a combinator as one that ends its line also when its pattern stands behind the end of a comment that spans several lines** — rejected by the maintainer: RH5309 would need an exception to SHARED-COMMENT-012, which RH5305 and RH5306 follow for a comma behind such a comment.
 - **No rule; only the formatter lays the chain out** — rejected by the maintainer: a combinator at the end of a line is as easy to miss as `&&` there, which RH5302 reports.
 - **Extend RH5302 to the pattern combinators** — rejected: they are a non-goal of RH5302 and a construct of their own, with another column and another rule about where a chain is wrapped.
 - **Report only a combinator that ends its line** — rejected by the maintainer: the other three layouts hide the combinator or break its column just the same.
