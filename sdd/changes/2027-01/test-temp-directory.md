@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12 |
+| Date | 2027-01 |
 | Affected requirements | new spec: RH2011 (RH2011-001 to RH2011-005) |
 
 ## What
