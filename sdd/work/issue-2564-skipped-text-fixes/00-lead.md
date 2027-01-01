@@ -3,8 +3,8 @@
 - Run: thoenissen/Reihitsu#2564 (`agent-filed`: its goals are proposals), one issue
 - Slug: `issue-2564-skipped-text-fixes`; branch `claude/issue-2564-skipped-text-fixes`; PR #2574 (draft)
 - Lane: bug-fix — an observed-versus-expected difference against the unchanged SHARED-FIX-003
-- Roles run: skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator
-- Roles skipped: spec author — no clarification is known to be needed; it runs when a role shows one is
+- Roles run: skeptic, spec author (for the clarification, after the skeptic), test implementer, implementer, cleaner, spec checker, auditor, validator
+- Roles skipped: none
 - Intake check: none. `scripts/apply-fix.sh` reports `parse-error` for both inputs, because it parses with the documentation mode `Parse`, in which the error of the skipped text is visible. No script runs the input in the mode `Diagnose`, so the premise check is the skeptic's
 - Maintainer clarifications: none. The one comment on the issue is agent text that records the milestone and the run order
 
@@ -16,12 +16,22 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Fix the two rules the issue names, or the whole class of eleven fixes? | The whole class | Same mechanism; the list grew with every variation, so a guard per rule misses the next member. The issue's goal is `agent-filed` | The unchanged SHARED-FIX-003 demands the withholding | — |
+| 2 | Skeptic, architecture finding | Who owns the decision? | Refuse the class by its cause, stated once for every fix: no fix is offered for a diagnostic whose reported position lies in a trivia list that holds text the parser skips. RH7303 also looks at the region directive that belongs to the reported one. `ReihitsuCodeFixProviderBase` already owns the common refusals and is the owner; the Fix All paths that register no fixes follow it too | `squad/findings.md`, *Refuse the class first*; no corpus file of 2162 holds the shape | What is withheld beyond the failing fixes is withholding for a rare input class (`sdd/policy.md`, *Code-fix coverage*); the PR names the class | — |
+| 3 | Skeptic | Does the refusal also look for a syntax error or a malformed comment? | No | The verdict stays the same in the modes `Parse` and `Diagnose`, and the check stays cheap | As 2 | — |
+| 4 | Skeptic | Where is it specified, and is a change doc required? | One new shared requirement next to SHARED-FIX-003, referenced where a rule's spec lists what withholds its fix; no change doc, the lane stays bug-fix | It brings the code back to SHARED-FIX-003 and records the gap the refusal leaves | As 2 | — |
 
 ## Follow-up candidates
 
-None yet.
+All from `01-skeptic.md`, *Follow-up candidates*:
+
+- 1, RH7004 next to skipped text does not compile — `issue` (damages user code)
+- 2, RH5022 removes the blank line that keeps a directive valid — expected to be covered by decision 2, to be confirmed by a test; otherwise `issue` (damages user code)
+- 3, RH7303 throws next to skipped text — as 2; otherwise `register` (no damage, no corpus hit)
+- 4, RH2005 makes a `required` field `private` — `issue` (damages user code)
+- Cleanup: three private looks for skipped text (`HeaderElementGapUtilities`, `TargetAttributePlacementCodeFixProviderBase`, `UsingDirectiveOrderingSafety`) — `register`
 
 ## State
 
-- Last step: lane claimed
-- Next step: skeptic
+- Last step: skeptic (`01-skeptic.md`, verdict proceed)
+- Next step: spec author, then the number for the new SHARED-FIX requirement from the coordinator (`@parent`), then the test implementer
