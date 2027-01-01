@@ -17,6 +17,7 @@ None.
 | 1 | Skeptic | Where the boundary of the refusal runs | The fix is withheld when the trivia of any token of the using declaration, the trailing trivia of its `;` included, holds text the parser skips; it stays offered for skipped text in front of the declaration and between or behind the moved statements | It is the cause the failing cells share; separating the harmless cells would model the parser | SHARED-FIX-003 demands the failing cells; the harmless cells inside the boundary are a refusal for a rare input class | pending |
 | 2 | Skeptic | Whether the RH7004 spec records the refusal | Yes: one clarifying requirement, no change doc; the spec author runs for it | `sdd/policy.md`, *Code-fix coverage*, asks for the gap in the rule's spec | It writes down what decision 1 and SHARED-FIX-003 give | pending |
 | 3 | Skeptic | Whether the tests cover only the issue's one input | No: cells 1 to 10 of `01-skeptic.md` | The issue's "Done when" is narrower than the class | No output changes by it | pending |
+| 4 | Spec author | Whether the skeptic runs again on RH7004-009 | No; the spec checker checks the text | It states the boundary the skeptic recommended and examined, and the spec author ran its examples | No output changes by it | 5f5c072 |
 
 ## Follow-up candidates
 
@@ -24,4 +25,4 @@ None.
 
 ## State
 
-- Done: claim, intake check, skeptic (`01`, proceed). Next: spec author (`02-spec-author.md`), then test implementer (`03`).
+- Done: claim, intake check, skeptic (`01`, proceed), spec author (`02`, RH7004-009 in 5f5c072). Next: test implementer (`03-test-implementer.md`), then implementer (`04`).
