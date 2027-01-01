@@ -35,5 +35,5 @@ None.
 
 - Audited SHA: none
 - Open worklist: none
-- Last step finished: spec author, first draft `6f409c9`, amended to its final form in `2690ed6` (decisions 1, 3, 6, 7, 8)
-- Next step: test implementer, then implementer
+- Last step finished: test implementer, `28f0afd`: reproduced, 24 test methods fail as expected, 8 pass and stay green
+- Next step: implementer, then cleaner
