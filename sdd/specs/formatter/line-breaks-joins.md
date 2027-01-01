@@ -246,9 +246,9 @@ When a line break separates the opening parenthesis of an argument list from the
 
 Where a construct around the argument list is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-063 states for every join of this phase: a construct FMT-BREAK-022 decides still counts it, so one that spans several lines only because of it gets one element per line, and a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, wherever the argument list stands inside an element of the list (`Baz($"{Bar⏎(1)}", 2)` becomes `Baz($"{Bar(1)}", 2)`), while a collection expression nested in an element is judged as written.
 
-This requirement specifies the outcome only for the argument lists it names. It does not decide the gap in front of the `[` of a bracketed argument list, nor in front of the `(` of an attribute argument list; the spaces of such a gap on one line are FMT-SPACE's.
+This requirement specifies the outcome only for the argument lists it names. It does not decide the gap in front of the `[` of a bracketed argument list, nor in front of the `(` of an attribute argument list, which FMT-BREAK-107 decides; the spaces of such a gap on one line are FMT-SPACE's.
 
-Why: An argument list belongs to the expression or keyword in front of it; on a line of its own it reads as a parenthesized expression that starts a new line, and no column the indentation phase can give it shows that it belongs to the code above. The phase already joined such an argument list in a chain (FMT-BREAK-020) and inside a list element (FMT-BREAK-015); this requirement makes the join everywhere and states it once. A surrounding construct counts the removed line break as it counts the phase's other joins inside it: the constructs of FMT-BREAK-022 keep the one-element-per-line layout their author's line breaks give them (FMT-BREAK-022), and lists and conditional expressions are judged as the line they become, as after a join of FMT-BREAK-015 inside a list and the joins of FMT-BREAK-015 and FMT-BREAK-020 inside a conditional expression. A list is judged so wherever the argument list stands in an element, also inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of the element, so the line break the join removes never counts for the list itself; it reaches the list only through a construct of the first bullet nested in the element, such as a collection expression, which is judged as written. No analyzer rule reports such an argument list ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)); RH5105 reports the opening parenthesis of a parameter list only. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
+Why: An argument list belongs to the expression or keyword in front of it; on a line of its own it reads as a parenthesized expression that starts a new line, and no column the indentation phase can give it shows that it belongs to the code above. The phase already joined such an argument list in a chain (FMT-BREAK-020) and inside a list element (FMT-BREAK-015); this requirement makes the join everywhere and states it once. A surrounding construct counts the removed line break as it counts the phase's other joins inside it: the constructs of FMT-BREAK-022 keep the one-element-per-line layout their author's line breaks give them (FMT-BREAK-022), and lists and conditional expressions are judged as the line they become, as after a join of FMT-BREAK-015 inside a list and the joins of FMT-BREAK-015 and FMT-BREAK-020 inside a conditional expression. A list is judged so wherever the argument list stands in an element, also inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of the element, so the line break the join removes never counts for the list itself; it reaches the list only through a construct of the first bullet nested in the element, such as a collection expression, which is judged as written. RH5124 reports such an argument list, and RH5105 the opening parenthesis of a parameter list. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
 
 Example:
 
@@ -524,6 +524,74 @@ class C
 ```
 
 is returned unchanged and reported as unsupported.
+
+### FMT-BREAK-107 — An attribute's argument list starts on the line of the attribute's name
+
+When a line break separates the opening parenthesis of an attribute argument list from the attribute's name, the parenthesis MUST be joined onto the name's line, whatever owns the attribute and also when the list holds no arguments. Blank lines in the gap go with the join (FMT-BREAK-030).
+
+A comment, a preprocessor directive, or disabled text in that gap keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line.
+
+This requirement specifies the line break only; the spaces of a gap on one line are FMT-SPACE's.
+
+Why: The arguments of an attribute belong to its name as those of a call do (FMT-BREAK-039). Unlike a comment in front of any other argument list (FMT-UNSUP-014), one in this gap is not refused: the gap is no gap of an attached part, and the list is left where the author put it. RH5124 reports an opening parenthesis that starts a line in both cases.
+
+Example — the last two attributes of `C` keep the line break, because a comment or a directive stands in front of the parenthesis:
+
+```csharp
+using System;
+
+[A
+    (1)]
+[A
+
+    ()]
+[A // c
+    (1)]
+[A
+#pragma warning disable CS0168
+    (2)]
+class C
+{
+    void M([A
+               (1)] int a, int b)
+    {
+    }
+}
+
+[AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
+class A : Attribute
+{
+    public A(params int[] values)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+[A(1)]
+[A()]
+[A // c
+ (1)]
+[A
+#pragma warning disable CS0168
+ (2)]
+class C
+{
+    void M([A(1)] int a, int b)
+    {
+    }
+}
+
+[AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
+class A : Attribute
+{
+    public A(params int[] values)
+    {
+    }
+}
+```
 
 ### FMT-BREAK-040 — An element access or a null-forgiving operator starts on the line of the code in front of it
 
