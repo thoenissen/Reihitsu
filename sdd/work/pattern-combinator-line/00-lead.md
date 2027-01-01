@@ -28,6 +28,10 @@ Batch 2 (numbered as in the message; the handover question behind each in parent
 
 Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUtilities` and `JoinedConstructScopeUtilities`, stay in `Reihitsu.Core`. They were built before the question was asked; the run's note says so.
 
+Batch 3 (the question of `11-spec-author.md`): the maintainer chose A. With a comment over several lines between a combinator and its pattern (`x is 1 or /* one⏎two */ 2`, also with the `or` starting its line in its column), the combinator is not reported. `x is 1 or // one` with `2` on the next line stays reported without a fix.
+
+With that answer, the maintainer said to do everything further in this run as recommended. An output question or escalation that comes up from here on is therefore decided by its recommended option without a stop, recorded here with its input and output, and listed in the PR so the maintainer can overrule it. This does not extend to merging, or to anything outside the run.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -61,7 +65,7 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 - Cleaner done: `09-cleaner.md`, commit 4064dff. `origin/main` d50842a merged; the Release build is green on the merge.
 - Spec checker: 2 findings (`10-spec-checker.md`, commit e82dd1e). Repair round 1 of 3, worklist:
   1. Spec author: record decision 7 in the change doc's `Decisions`, and cover the case in RH5309-004; refer to SHARED-COMMENT-012 where decision 10 needs it (`11-spec-author.md`).
-     Done: commit e710e98. It raises one output question, asked as batch 3: `x is 1 or /* one⏎two */ 2` (a comment over two lines behind the combinator, its pattern behind the comment's end), also with the `or` at the start of its line. A: not reported (recommended); B: reported without a fix, as the spec, two rows of the withheld-fix tests, and the code have it today. SHARED-COMMENT-012 gives A, RH5309-001 and RH5309-003 as written give B. It is asked before the tests, because two rows depend on it.
-  2. Test implementer: a test for decision 10, on each side of its boundary (`12-test-implementer.md`).
-  3. Implementer: decision 10 (`13-implementer.md`).
-  4. Cleaner (`14`), spec checker (`15`), auditor (`16`; its first audit, so the whole diff).
+     Done: commit e710e98. Amended for batch 3 (A) in RH5309-001, RH5309-003, and the change doc: `12-spec-author.md`.
+  2. Test implementer: tests for decision 10 and batch 3, on each side of the boundary, and the two rows that batch 3 changes (`13-test-implementer.md`).
+  3. Implementer: decision 10 and batch 3 (`14-implementer.md`).
+  4. Cleaner (`15`), spec checker (`16`), auditor (`17`; its first audit, so the whole diff).
