@@ -67,4 +67,10 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `10`; tests for RH5310-007 (`11`, 12 cases fail as intended). Running: implementer (`12`). Then cleaner (`13`), spec checker (`14`), `origin/main` check, Release build, full audit (`15`), validator, publish.
+Done: `01` to `11`; RH5310-007 implemented (`12`, all focused tests pass). Question 11 is posted to the maintainer and waits for the answer: a comma without an element in front of it, which does not compile. The compiler puts an element without text there.
+
+- A (recommended): such an element is judged by the first written token behind it. Not reported: `{` in `new[]⏎{⏎, 1⏎}`, in `int[] b = {⏎, 1⏎}`, and in `new[]⏎{⏎, 1;`; the first row's `}` in `{⏎{⏎1⏎},⏎, { 2 }⏎}`.
+- B: as implemented now, all four are reported.
+- The same under A and B, reported: `{` in `new[]⏎{ , 1⏎}` and the first row's `}` in `{⏎{⏎1⏎},,⏎{ 2 }⏎}`.
+
+A was run with a scratch build of the analyzer. Afterwards for A: spec author, test implementer, implementer; then cleaner, spec checker, `origin/main` check, Release build, full audit, validator, publish.
