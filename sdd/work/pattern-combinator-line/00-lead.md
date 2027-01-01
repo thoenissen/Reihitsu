@@ -56,6 +56,7 @@ With that answer, the maintainer said to do everything further in this run as re
 | 18 | implementer | `JoinedConstructScopeUtilities` gains the public member `DecideFromParent` for the linear check | Accept | One member of a type the maintainer accepted; the alternative is a second copy of the conditions | Internal structure | 370f2c4 |
 | 19 | auditor | Finding 4 and its architecture finding: inside an interpolated string the fix is also withheld behind a tested expression that holds a query, although the document's layout would keep the `is` in its column | Keep the refusal and state its cause in RH5309-008 and the change doc: the layout that decides is that of the `is` expression taken by itself. One test row. No guard change | Repeats the class of finding 1, so the class is refused, not modelled; rare, and no user code is damaged | Withholding for a rare input class | f52413c |
 | 20 | auditor, spec checker | The third round is used up, and findings remain: finding 4, finding 5 (a cost test that measures stored answers), finding 6, and the spec checker's finding (text) | One final round as `repairs.md` prescribes for narrowing: the refused class of finding 4 stays out of the fix, and only spec text and tests change, no production code. Then the cleaner, the spec checker, and the auditor on this delta | No finding asks for a production change; nothing goes back to `main`'s behavior and no answered output changes, so escalation 7 does not hold | No output changes | - |
+| 21 | lead | Cleaner in the final round | Skipped: the delta holds only Markdown and three test files, which the formatter leaves unchanged, and the test implementer's Release build has no warnings | The cleaner's two checks are done | Process only | - |
 
 ## Follow-up candidates
 
@@ -99,4 +100,5 @@ With that answer, the maintainer said to do everything further in this run as re
 - Final round, worklist (decision 20):
   1. Spec author: decision 19 in RH5309-008 and the change doc; finding 6 (the reason for a tuple and a `for` header, decision 17); the finding of `25-spec-checker.md` (`27-spec-author.md`). Done: commit f52413c.
   2. Test implementer: a test row for decision 19; finding 5, the cost test (`28-test-implementer.md`).
-  3. Cleaner (`29`), then the spec checker (`30`) and the auditor (`31`, this delta only) at the same time; then the validator.
+     Done: commit e141757.
+  3. Running at the same time: the spec checker (`30-spec-checker.md`) and the auditor (`31-auditor.md`, the delta since cc0b07e); then the validator (`32-validator.md`).
