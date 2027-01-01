@@ -50,6 +50,12 @@ Batch 3 (questions of `04-spec-author.md`): the maintainer chose the recommended
 1. **1B** — the RH5120 fix adds no braces anywhere, inside the moved statement neither: not for the body of an `if` or `else`, of a loop, `using`, `lock`, or `fixed`, nor in a switch section.
 2. **2A** — when the closing brace in front of the `else` starts its line, the `else` goes under that brace; behind a block on one line it goes under its `if`, as batch 2 decided.
 
+Batch 4: the maintainer chose the recommended option A for the texts of the two new rules and gave no further reason; the texts in the code stand:
+
+- RH5120, title and message: "Embedded statements must start on their own line"; fix: "Move embedded statement to a new line".
+- RH5121, title and message: "An else must start on its own line"; fix: "Move else to a new line".
+- The question stated that RH5403 keeps its title, message, and fix title, although it now also reports empty blocks.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -83,4 +89,4 @@ Assigned by the coordinator: RH5120, RH5121, FMT-PIPE-045 — the draft's placeh
 
 ## State
 
-`main` is merged up to `d50842aa`. Batch 4 is posted in the chat and waits for the maintainer: one question, the texts of the two new rules (titles, messages, code-fix titles), options A and B. Next: record the answer, one fresh spec author for the whole worklist (`10-spec-author.md`; resource texts too when B or other texts are chosen), cleaner and spec checker, green Release build, full audit, validator.
+Batch 4 is answered; no output question is open. Repair round 1 runs: one fresh spec author for the worklist (`10-spec-author.md`), then the spec checker (`11-spec-checker.md`; the cleaner is skipped when only text changed), green Release build, full audit (`12-auditor.md`), validator.
