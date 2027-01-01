@@ -40,14 +40,15 @@ None.
 | 10 | Auditor, finding 1 | How is a field that only another build declares in the same declaration handled? | Repair round 1: withhold the fix for the class by its cause, a conditional directive inside the declaration behind its first modifier, up to the trivia in front of its `;`; never reconstruct the other build's names | A rare class (no corpus hit); `sdd/policy.md`, *Special cases do not grow the source*. It also refuses a field with a conditional initializer | SHARED-FIX-003 demands the withheld fix; the harmless neighbours are a rare class | - |
 | 11 | Auditor, finding 1 | The validator's run next to the audit | Stopped; it runs again on the repaired tree | The compiled code changes | Order of checks only | - |
 | 12 | Spec author, repair 1 | Does the refusal of row 10 stand in RH2005-007 or in a requirement of its own? | Its own, RH2005-008 | The same cause also breaks references from outside the type (RH2005-004) | Spec structure only | 9a62e29 |
+| 13 | Auditor, finding 2 | A test-only finding: no test pins the lower boundary of RH2005-008 | Repair round 2: test implementer, then the lane's checks again; the validator's run is stopped and repeated on the final tree | The production code is right; the tree changes | Tests only | - |
 
 ## Follow-up candidates
 
 | # | Candidate | Handover | Decided |
 |---|---|---|---|
 | 1 | RH2005: active code outside the type names the field only in another build; the fix result reports CS0122 there. The same issue holds the named argument whose attribute brackets only an excluded branch writes (CS0617) | 01-skeptic.md, follow-up candidate 1; 02-spec-author.md, follow-up candidate 1; 07-auditor.md, follow-up candidate 1 (two more forms, both decided by a directive in another file: a conditional `global using` alias and a conditional base class) | issue (damages user code: the result does not compile) |
-| 2 | RH2005: excluded code that starts inside the type's body and closes it, then reads the field; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 2 | issue (damages user code: the result does not compile) |
+| 2 | RH2005: excluded code that starts inside the type's body and closes it, then reads the field; the fix result reports CS0122 there | 01-skeptic.md, follow-up candidate 2; 15-auditor.md, follow-up candidate (two more forms: an excluded branch that opens a nested type around the field, and one that closes the type while active code reads the field) | issue (damages user code: the result does not compile) |
 
 ## State
 
-Audited a1a0a1d: one high finding (07-auditor.md). Repair round 1 worklist: finding 1 -> spec author (done, RH2005-008), test implementer (done, reproduced), implementer (done, a0cb2e9); then cleaner (done, clean), spec checker and validator side by side, auditor on the repair. Spec checker: consistent. Running: validator, auditor (repair only).
+Audited a1a0a1d (07-auditor.md): one high finding, closed by repair round 1 (RH2005-008, a0cb2e9). Audited cbf0fc3 (15-auditor.md): one medium finding, test only. Repair round 2 worklist: finding 2 -> test implementer; then cleaner, spec checker, auditor on the repair, validator. Running: test implementer, issue manager.
