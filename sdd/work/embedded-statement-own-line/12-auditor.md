@@ -6,7 +6,7 @@ Verdict: findings
 
 Full audit of `origin/main` (`d50842aa534fa62dc8d9a293bc516f8dda7394ed`) to head `ec696968756148b9106f9f568e3a981b94340f7b`. Checked: the checkout is the head, `git ls-remote` gives the base in the prompt, the base is the merge base, and the diff is what the handovers describe. The prompt carried no intended fix, cause, or hoped-for verdict.
 
-Run, with fixtures under `/tmp/aud`: `apply-fix.sh` for RH5120, RH5121, RH5403, and RH5204 over 22 fixtures under LF and CRLF, for C# 10 and the newest version in the interpolations; no result failed to compile, drifted in its line endings, or differed from its input in more than whitespace. `format.sh` twice over the same 22 files: the second pass changes nothing, and none of the three rules reports the output. No test was re-run.
+Run, with fixtures under `/tmp/aud`: `apply-fix.sh` for RH5120, RH5121, RH5403, and RH5204 over 22 fixtures under LF and CRLF, for C# 10 and the newest version in the interpolations; no result failed to compile or drifted in its line endings, and a comparison without whitespace found no other difference in the 19 fixtures it covered. `format.sh` twice over the same 22 files: the second pass changes nothing, and none of the three rules reports the output. No test was re-run.
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
@@ -141,7 +141,7 @@ _None._ Finding 1 is a condition that the spec and the formatter state different
 
 ## Hints
 
-- The RH5403 fix inside a block that RH5417 reports: `void N(bool a) { while (a) { } }` was laid out fully by the RH5417 fix on `main`. Now RH5403 reports the inner empty block too, and its fix, run first, gives `{ while (a)` ⏎ `{` ⏎ `} }`, which neither rule reports. `if (a) while (b) { }` with RH5405 is the same. This is the class `00-lead.md` already hands to the register for blocks that hold statements (the fix itself follows the unchanged RH5403-003); the entry should name the empty block as well.
+- The RH5403 fix inside a block that RH5417 reports: `void N(bool a) { while (a) { } }` is reported by RH5417 alone on `main`, whose fix gives the block of `N` its lines (read, not run there). Now RH5403 reports the inner empty block too, and its fix, run first, gives `{ while (a)` ⏎ `{` ⏎ `} }`, which neither rule reports. `if (a) while (b) { }` with RH5405 is the same. This is the class `00-lead.md` already hands to the register for blocks that hold statements (the fix itself follows the unchanged RH5403-003); the entry should name the empty block as well.
 
 ## Follow-up candidates
 _None_ beyond the three in `00-lead.md`.
