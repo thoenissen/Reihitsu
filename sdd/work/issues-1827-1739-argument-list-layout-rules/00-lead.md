@@ -57,8 +57,8 @@ None.
 
 ## Numbers
 
-Draft uses RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107; no new SHARED-*. Requested from the coordinator; waiting.
+Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#1739), FMT-BREAK-107. No other run is open, so none holds a lower number and no merge is waited for. An unused number is reported back to the coordinator.
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic. Next: record the numbers, correct the draft when they differ, then the test implementer (`05-test-implementer.md`).
+Done: 01, 02, 04 spec author, 03 skeptic, numbers. Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
