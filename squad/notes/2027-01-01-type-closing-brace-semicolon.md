@@ -19,11 +19,11 @@
 
 ## Cost
 
-Two stops, both output questions before the tests (5 questions, then 1). Two repair rounds. The first came from the spec check: the change doc missed a changed RH5110 result and showed the RH5404 one without blocks; two tests followed from it. The second came from the full audit: a private copy of a shared whitespace helper, and a stale list in a formatter spec. The validator caused no repair round.
+Two stops, both output questions before the tests (5 questions, then 1). Three repair rounds. The first came from the spec check: the change doc missed a changed RH5110 result and showed the RH5404 one without blocks; two tests followed from it. The second came from the full audit: a private copy of a shared whitespace helper, and a stale list in a formatter spec. The third came from CI after publishing: two RH3108 test methods had 13 and 16 data rows, over RH2010's limit of 10 (`Reihitsu.SelfHosting.Test`, `AnalyzerReportsNoViolationsOnOwnSourceCode`, the RH2010 row). No local run could catch it: the focused runs do not include the self-hosting project, and the validator's filter selects only the RH2008 and RH2111 rows.
 
-Spawned more than once: the spec author, six times (shape questions, full draft, amendment after the skeptic, a wrong reason the test implementer found, and one per repair round); the cleaner, four times (the first pass, both repair rounds, and the merge of `main`); the spec checker, three times; the test implementer, implementer, and auditor, twice each.
+Spawned more than once: the spec author, six times (shape questions, full draft, amendment after the skeptic, a wrong reason the test implementer found, and one per repair round); the cleaner, five times (the first pass, the three repair rounds, and the first merge of `main`); the spec checker and the test implementer, three times; the implementer, auditor, and validator, twice each.
 
-The run was most expensive in the specification and in the first test pass, which alone wrote about 280 thousand cache tokens. `main` was merged once, after the validator, with no conflict; the full test run was not repeated locally.
+The run was most expensive in the specification and in the first test pass, which alone wrote about 280 thousand cache tokens. `main` was merged twice after a full test run, both times with no conflict; the full run was repeated locally after the second merge, in the CI repair, together with the whole self-hosting project.
 
 ## Usage
 
@@ -31,7 +31,7 @@ Session `7eef14b1-0dd3-5973-bf60-54a2a09efde3`. Responses counted once per messa
 
 | Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth | Duration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lead (main session) | 1 | - | - | large | medium | 26 | 66 | 134 | 40.487 | 3.141 | 11.189.470 | 207.568 | 0 | 207.568 | 58.572 | 192.714 | 0:06:59 |
+| lead (main session) | 1 | - | - | large | medium | 31 | 82 | 168 | 49.487 | 3.731 | 15.421.766 | 233.744 | 0 | 233.744 | 58.572 | 219.479 | 0:08:45 |
 | spec-author | 1 | af2ed517211ac4ede | Spec author for #2064 | large | medium | 1 | 10 | 20 | 16.033 | 6.111 | 1.167.336 | 199.753 | 199.753 | 0 | 14.661 | 191.579 | 0:03:34 |
 | spec-author | 2 | ac6978850defad46b | Full spec draft for #2064 | large | medium | 1 | 10 | 20 | 26.458 | 9.168 | 1.135.527 | 192.421 | 192.421 | 0 | 14.894 | 184.014 | 0:07:07 |
 | skeptic | 1 | ac09b9eb77b42a4b4 | Skeptic for #2064 | large | high | 1 | 18 | 36 | 30.387 | 15.066 | 2.239.765 | 185.579 | 185.579 | 0 | 14.337 | 177.269 | 0:07:51 |
@@ -53,13 +53,16 @@ Session `7eef14b1-0dd3-5973-bf60-54a2a09efde3`. Responses counted once per messa
 | auditor | 2 | a94d564f61a89e0ca | Audit repair round 2 | large | high | 1 | 8 | 16 | 7.248 | 1.523 | 399.854 | 85.581 | 85.581 | 0 | 14.555 | 77.051 | 0:01:21 |
 | validator | 1 | a822547eb56c357ad | Validate #2064 | small | low | 2 | 12 | 24 | 4.296 | 517 | 206.469 | 87.130 | 87.130 | 0 | 14.350 | 14.781 | 0:30:56 |
 | cleaner | 4 | a31c6065f17dd360a | Clean up merged tree | medium | low | 1 | 4 | 8 | 1.714 | 148 | 71.667 | 22.497 | 22.497 | 0 | 14.899 | 14.086 | 0:03:01 |
+| test-implementer | 3 | aee3cafe289b2706a | Repair CI test finding | large | medium | 1 | 7 | 14 | 8.028 | 849 | 290.267 | 72.636 | 72.636 | 0 | 14.904 | 64.221 | 0:07:49 |
+| cleaner | 5 | a0e15e1278dde34ab | Clean up CI repair | medium | low | 1 | 6 | 12 | 2.163 | 245 | 111.374 | 26.152 | 26.152 | 0 | 14.843 | 11.311 | 0:02:48 |
+| validator | 2 | afbe5f4586fc7e9d4 | Validate CI repair | small | low | 1 | 14 | 28 | 6.437 | 1.111 | 261.580 | 115.858 | 115.858 | 0 | 14.482 | 19.258 | 0:31:25 |
 
 | Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |
 |---|---|---|---|---|---|---|---|---|
-| large | 216 | 436 | 286.095 | 83.116 | 26.931.794 | 2.130.082 | 1.922.514 | 207.568 |
-| medium | 50 | 100 | 36.835 | 16.039 | 1.853.716 | 375.882 | 375.882 | 0 |
-| small | 12 | 24 | 4.296 | 517 | 206.469 | 87.130 | 87.130 | 0 |
-| **Total** | 278 | 560 | 327.226 | 99.672 | 28.991.979 | 2.593.094 | 2.385.526 | 207.568 |
+| large | 239 | 484 | 303.123 | 84.555 | 31.454.357 | 2.228.894 | 1.995.150 | 233.744 |
+| medium | 56 | 112 | 38.998 | 16.284 | 1.965.090 | 402.034 | 402.034 | 0 |
+| small | 26 | 52 | 10.733 | 1.628 | 468.049 | 202.988 | 202.988 | 0 |
+| **Total** | 321 | 648 | 352.854 | 102.467 | 33.887.496 | 2.833.916 | 2.600.172 | 233.744 |
 
 ## Time
 
@@ -72,13 +75,20 @@ Spawn durations are in the `Duration` column above. From the timing log, all spa
 - spec-checker: test runs ArchitectureTests 3 full, Analyzer.Test 2 focused (291 s).
 - validator: builds 1 (43 s); test runs Analyzer.Test 2 full, Formatter.Test 2 full, Core.Test 2 full, Cli.Test 2 full, ArchitectureTests 2 full, Tooling.Test 1 full, Playground.Test 1 full, SelfHosting.Test 1 focused (1709 s).
 
-The validator ran the default test set twice up to the architecture tests: its first run has no lines for the projects after them.
+After publishing, the CI repair ran in a fresh working folder, whose log holds:
+
+- test-implementer: test runs SelfHosting.Test 2 focused, Analyzer.Test 1 focused, ArchitectureTests 1 full (369 s).
+- cleaner: builds 1 (63 s); test runs Analyzer.Test 1 focused, Formatter.Test 1 focused, ArchitectureTests 1 focused (81 s).
+- validator: builds 1 (63 s); test runs Analyzer.Test 1 full, Formatter.Test 1 full, Core.Test 1 full, Cli.Test 1 full, ArchitectureTests 1 full, Tooling.Test 1 full, Playground.Test 1 full, SelfHosting.Test 1 full (1360 s).
+
+In the first validation, the default test set ran twice up to the architecture tests: the first run has no lines for the projects after them.
 
 ## Decisions taken
 
-14. Worth the maintainer's eye: an adjacent fix in the formatter, which now keeps the semicolon of an extension block below a conditional directive, also in the results of the RH5404 and RH5110 fixes; and the sentence that SHARED-DIAG-008 gained, which lets a rule stay silent where the requested change can break another build.
+16. Worth the maintainer's eye: an adjacent fix in the formatter, which now keeps the semicolon of an extension block below a conditional directive, also in the results of the RH5404 and RH5110 fixes; and the sentence that SHARED-DIAG-008 gained, which lets a rule stay silent where the requested change can break another build.
 
 ## Suggestions
 
 - A decision that changes the formatter also changes every code fix that formats the node. The amendment after the skeptic named one of two affected fixes, and the other one cost the first repair round. The spec author's role file asks for this list for the first draft; it could ask for it again in an amendment that adds a formatter change.
 - The question about a declaration behind the semicolon showed it only on the brace's line, so the other position needed a stop of its own. A question about what stands behind a token could always show that token on both lines.
+- The validator's self-hosting filter covers the line-count rules only, although RH2010 also judges every new test file. Running the analyzer rows (`Name~AnalyzerReportsNoViolationsOnOwnSourceCode`) when a test file grew would have caught the CI failure before publishing.
