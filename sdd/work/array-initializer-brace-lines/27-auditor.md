@@ -6,7 +6,7 @@ All three findings of `21-auditor.md` are closed, and the repair brings no new o
 
 ## Scope
 
-Repair delta against ea48b701512a57685cfb67268ef24e0298f54bbf, seven files outside `sdd/work/`. `origin/main` is 695fa7a1f23bb83d9b99f5f00d57dfff44dda38f, confirmed with `git ls-remote`, and is merged. During the audit HEAD moved to b10e42b, which adds only the spec checker's handover; I did not read it. The scope did not grow: no requirement is new, and the two changed ones are clarified without an output change.
+Repair delta against ea48b701512a57685cfb67268ef24e0298f54bbf, seven files outside `sdd/work/`. `origin/main` is 695fa7a1f23bb83d9b99f5f00d57dfff44dda38f, confirmed with `git ls-remote`, and is merged. During the audit HEAD moved to b10e42b, which adds only the spec checker's handover; one line of it (its check 2) came up in a search after my checks, and no statement here rests on it. The scope did not grow: no requirement is new, and the two changed ones are clarified without an output change.
 
 Previous findings:
 
@@ -16,11 +16,11 @@ Previous findings:
 | 2 | closed | RH5310-005 states the tuple case, and FMT-BREAK-046 names it among its exceptions. Both match the real output, see below |
 | 3 | closed | The test is now `OpeningOrClosingBraceIsReportedForASingleLineBreakInsideTheBraces`, which is what its two arrays show; only the name changed |
 
-Run, in a worktree and a fixture directory outside the repository, both removed: 21 fixtures with arrays in tuples and `for` headers, through `scripts/apply-fix.sh RH5310` (LF and CRLF) and `scripts/format.sh`. They vary the trivia in a gap (directive, `#if` with disabled text, `//`, `/* */`), a string over two lines, rows, jagged arrays, a call between the tuple and the array, a tuple in a `for` header, and a block between.
+Run, in a worktree and a fixture directory outside the repository, both removed: 22 fixtures with arrays in tuples and `for` headers, all through `scripts/format.sh` and 21 of them through `scripts/apply-fix.sh RH5310` (LF and CRLF). They vary the trivia in a gap (directive, `#if` with disabled text, `//`, `/* */`), a string over two lines, rows, jagged arrays, a call between the tuple and the array, a tuple in a `for` header, and a block between.
 
 - Fix: in a tuple, only the line breaks the new sentence names stay, such as `1, // c⏎2, 3`; the element behind a multi-line row starts its line; in a `for` header, also in a tuple there, one element per line; behind a block's braces, the author's line breaks stay. Every fixture reached a supported end state.
-- Formatter: the same line breaks between the elements wherever the fix is offered.
-- A second `format.sh` run on the first 15 fixtures changed nothing; it refused one as unsupported both times (a comment between an element and its comma).
+- Formatter: the same line breaks between the elements as the fix, with one decided exception. In a tuple, the fix writes `{ new P { X = 1 },⏎new P { X = 2 } }` on one line, while the formatter breaks each object initializer and so the array. The elements are parts, and the array is laid out around the parts as they are kept (SHARED-FIX-013; FMT-PIPE-035, *The shape around the parts*); the fix of RH5301 then breaks the initializers. This is no finding.
+- A second `format.sh` run on 16 of the 22 fixtures changed nothing; it refused one as unsupported both times (a comment between an element and its comma).
 
 No test was run again; the results in `25-cleaner.md` postdate the last compiled change, and the spec author ran the architecture tests on the final spec text.
 
