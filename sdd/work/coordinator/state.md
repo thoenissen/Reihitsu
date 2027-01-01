@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-01 #2576, #2577: into 1.12.0, each a run of its own, before #2254; #2578: to vNext (1A).
 - 2026-12-31 batch size: start at most half of the start-now set of (y) and split the overlapping runs into two batches (maintainer).
 - 2026-12-31 #2564, #2565: into 1.12.0 (maintainer: everything into the milestone). Each a run of its own; #2564 before #2254.
 - 2026-12-31 process: a session challenges and implements parallel registry runs — registry files in three categories, rule IDs reserved, `FMT-*`/`SHARED-*` numbers assigned by the coordinator over `send_message` (its removal from the deny list approved). Merged as PR #2563.
@@ -22,7 +23,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (8): #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310).
+Open issues (10): #2577, #2576, #2254, #2052, #1827, #1739, #1638, #1637, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310).
 
 Runs in progress: none.
 
@@ -40,6 +41,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-01 (as): answered 1A; milestones set and comments posted on #2576, #2577, #2578. No open issue is without a milestone.
 
 Status 2027-01-01 (ar): #2571 merged (#2001); the second batch is complete, nothing in progress. Triage — asked: 1 placements of the three issues without a milestone: #2576 → 1.12.0, a run of its own; #2577 → 1.12.0, a run of its own; #2578 (OQ) → vNext. 1A apply as proposed (recommended); 1B change rows (`1B: #2578 → 1.12.0`: it then runs alone, after every other run but before #2254).
 
@@ -129,4 +132,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (ar): set the milestones, comment on each placed issue, update `Plan`. Then `/coordinator batch` re-derives the start-now set; candidates: `#1827 #1739`, `#1637 #1638`, `#1271 #2052`, and #2576 and #2577 when placed in 1.12.0.
+`/coordinator batch`: re-derive the start-now set against `origin/main` (80f77a3d); candidates: `#1827 #1739`, `#1637 #1638`, `#1271 #2052`, #2576, #2577. The start-now set in `Plan` is from before the second batch merged.
