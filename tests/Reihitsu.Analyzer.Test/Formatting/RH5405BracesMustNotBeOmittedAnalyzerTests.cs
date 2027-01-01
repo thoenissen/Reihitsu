@@ -3267,6 +3267,200 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a label behind the wrapped body on its line goes under the closest label above that starts its
+    /// line, and otherwise one level below the line of the opening brace of the <c>switch</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("RH5122-004")]
+    public async Task FixPutsALabelBehindTheBodyInTheColumnOfTheLabels(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                if (b) {|RH5405:return 1;|}
+                                                else {|RH5405:return 2;|} case 2:
+                                                return 3;
+                                        }
+
+                                        switch (x) { case 1:
+                                                if (b) {|RH5405:return 1;|}
+                                                else {|RH5405:return 2;|} case 2:
+                                                return 3;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 if (b)
+                                                 {
+                                                     return 1;
+                                                 }
+                                                 else
+                                                 {
+                                                     return 2;
+                                                 }
+                                             case 2:
+                                                 return 3;
+                                         }
+
+                                         switch (x) { case 1:
+                                                 if (b)
+                                                 {
+                                                     return 1;
+                                                 }
+                                                 else
+                                                 {
+                                                     return 2;
+                                                 }
+                                             case 2:
+                                                 return 3;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>default</c> label, a pattern label, and a label without whitespace in front of it go to the
+    /// column of the labels too, also behind a body on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("RH5122-004")]
+    public async Task FixPutsEveryKindOfLabelBehindTheBodyInTheColumnOfTheLabels(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                          case 1:
+                                                if (b)
+                                                    {|RH5405:return 1;|}
+                                                else
+                                                    {|RH5405:return 2;|}case int i when i > 5:
+                                                if (b) {|RH5405:return 3;|}
+                                                else {|RH5405:return 4;|}   default:
+                                                return 5;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, int y, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                           case 1:
+                                                 if (b)
+                                                 {
+                                                     return 1;
+                                                 }
+                                                 else
+                                                 {
+                                                     return 2;
+                                                 }
+                                           case int i when i > 5:
+                                                 if (b)
+                                                 {
+                                                     return 3;
+                                                 }
+                                                 else
+                                                 {
+                                                     return 4;
+                                                 }
+                                           default:
+                                                 return 5;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>goto</c> label behind the wrapped body is no label of the <c>switch</c> and keeps the column
+    /// of the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-BRACE-002")]
+    public async Task FixPutsALabeledStatementBehindTheBodyInTheColumnOfTheClosingBrace(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x, int y, bool b)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                if (b) {|RH5405:goto L;|} L: return 1;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x, int y, bool b)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 if (b)
+                                                 {
+                                                     goto L;
+                                                 }
+                                                 L: return 1;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
