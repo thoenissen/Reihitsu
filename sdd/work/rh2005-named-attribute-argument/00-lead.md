@@ -36,6 +36,7 @@ None.
 | 6 | Spec author | Does an active name in an attribute's argument list also count when a conditional directive hides the token behind it (internal choice 1)? | Yes, as written in RH2005-007 | Same CS0617 in the other build, same cheap test as row 3 | As row 3 | - |
 | 7 | Spec author | Which file decides whether there is a conditional directive (internal choice 2)? | The file that holds the name | The field's file would miss another part of a `partial` type | As row 3 | - |
 | 8 | Implementer | The change touches the shared `ExcludedCodeUtilities` | Keep it | Only RH2005 uses the changed overload; the RH2001 and casing-rename tests pass | Structure only | 286d6ba |
+| 9 | Validator | Does the validator wait for the auditor, and run the default set in one go? | No: it runs next to the auditor, and runs the test projects in two lanes at the same time over one Release build; every project still runs. Any compiled change after the audit runs it again | The session was told to keep slow commands short by running independent parts at the same time | Order and duration of checks only | - |
 
 ## Follow-up candidates
 
