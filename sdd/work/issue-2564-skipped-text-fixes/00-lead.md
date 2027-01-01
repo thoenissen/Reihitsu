@@ -20,6 +20,7 @@ None yet.
 | 2 | Skeptic, architecture finding | Who owns the decision? | Refuse the class by its cause, stated once for every fix: no fix is offered for a diagnostic whose reported position lies in a trivia list that holds text the parser skips. RH7303 also looks at the region directive that belongs to the reported one. `ReihitsuCodeFixProviderBase` already owns the common refusals and is the owner; the Fix All paths that register no fixes follow it too | `squad/findings.md`, *Refuse the class first*; no corpus file of 2162 holds the shape | What is withheld beyond the failing fixes is withholding for a rare input class (`sdd/policy.md`, *Code-fix coverage*); the PR names the class | — |
 | 3 | Skeptic | Does the refusal also look for a syntax error or a malformed comment? | No | The verdict stays the same in the modes `Parse` and `Diagnose`, and the check stays cheap | As 2 | — |
 | 4 | Skeptic | Where is it specified, and is a change doc required? | One new shared requirement next to SHARED-FIX-003, referenced where a rule's spec lists what withholds its fix; no change doc, the lane stays bug-fix | It brings the code back to SHARED-FIX-003 and records the gap the refusal leaves | As 2 | — |
+| 5 | Spec author | Does the fix of RH5601 get an exception, as in SHARED-FIX-015? | No | One rule without exceptions for a rare class; the author removes the stray token | As 2 | — |
 
 ## Follow-up candidates
 
@@ -33,5 +34,5 @@ All from `01-skeptic.md`, *Follow-up candidates*:
 
 ## State
 
-- Last step: skeptic (`01-skeptic.md`, verdict proceed)
-- Next step: spec author, then the number for the new SHARED-FIX requirement from the coordinator (`@parent`), then the test implementer
+- Last step: spec author (`02-spec-author.md`, spec written; SHARED-FIX-021 is provisional)
+- Next step: number for one SHARED-FIX requirement asked from the coordinator (`@parent`), 15-minute timer; then the test implementer
