@@ -37,7 +37,7 @@ Run to check the boundary (`scripts/apply-fix.sh RH7004`, LF and CRLF, 129 fixtu
 ## Assertion adequacy
 | Test | Invariant | Falsifying observation | Helper | Verdict |
 |---|---|---|---|---|
-| The ten tests `SkippedText…WithholdsTheFix` outside a lambda | no single fix, diagnostic kept | a registered action, or another set of diagnostics | `SkippedTextCodeFixVerifier.VerifyOfferedFixesAsync`: LF, CRLF, `Diagnose`, `Parse`; checks that the source holds skipped text and compiles in `Diagnose` unless `compiles: false` | adequate |
+| The nine tests `SkippedText…WithholdsTheFix` outside a lambda | no single fix, diagnostic kept | a registered action, or another set of diagnostics | `SkippedTextCodeFixVerifier.VerifyOfferedFixesAsync`: LF, CRLF, `Diagnose`, `Parse`; checks that the source holds skipped text and compiles in `Diagnose` unless `compiles: false` | adequate |
 | `SkippedTextInsideALambdaOfTheInitializerWithholdsTheFix`, `SkippedTextBehindAMovedStatementOfANestedDeclarationWithholdsOnlyTheFixOfTheOuterOne` | every token of the declaration counts, and each declaration is decided on its own | the outer fix offered, or the inner one missing or not compiling | same | adequate |
 | `FixAllLeavesADeclarationWithSkippedTextBehindItAsWritten` | Fix All changes nothing | any text change in the document, project, or solution scope | `VerifyFixAllAsync` | adequate |
 | `FixAllCorrectsOnlyTheDeclarationBehindTheSkippedText` | the first declaration is kept, the second corrected | another text, a fix for the first declaration, a changed line ending, a fix offered on the result | `Verify` with the kept diagnostic marked, plus raw-text checks | adequate; covers what `VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine` checks |
