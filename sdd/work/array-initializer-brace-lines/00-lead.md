@@ -37,6 +37,10 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 
 - `register` — no rule reports a comma that starts a line in an array initializer, although the formatter moves it (FMT-BREAK-038); damages no code, no corpus hit (`02-skeptic.md`).
 
+## Numbers
+
+RH5310 is assigned to the run by the coordinator (2027-01-01). No other run holds a lower free RH53xx number; no merge to wait for. Tell the coordinator if the number ends up unused.
+
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A). Waiting for the rule ID from the coordinator (one RH53xx number, drafted as RH5310); without an answer in 15 minutes, escalation 11. Next: a spec author records the answers in the change doc, sets it to Accepted, and corrects the number if it differs; then the test implementer.
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled. Next: a spec author records the answers in the change doc and sets it to Accepted (`04-spec-author.md`); then the test implementer (`05`).
