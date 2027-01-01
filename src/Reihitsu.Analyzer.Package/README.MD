@@ -62,6 +62,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH2109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2109.md)| Razor @code and @functions blocks should not be used.| ✔| ❌| ❌|
 | [RH2110](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2110.md)| Nested unions should not be used.| ✔| ❌| ❌|
 | [RH2111](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2111.md)| Types should not exceed the line limit.| ✔| ❌| ❌|
+| [RH2112](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2112.md)| Types with extension blocks should only expose extensions.| ✔| ❌| ❌|
 || **Clarity**||||
 | [RH3001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3001.md)| Not operator should not be used.| ✔| ✔| ❌|
 | [RH3002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3002.md)| Statement must not use unnecessary parentheses.| ✔| ✔| ❌|
@@ -77,6 +78,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH3105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3105.md)| Do not prefix local members with `this.`.| ✔| ✔| ❌|
 | [RH3106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3106.md)| Unnecessary delegate parentheses should be removed.| ✔| ✔| ❌|
 | [RH3107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3107.md)| Unnecessary attribute constructor parentheses should be removed.| ✔| ✔| ❌|
+| [RH3108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3108.md)| Declarations must not have a semicolon behind their closing brace.| ✔| ✔| ✔|
 | [RH3201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3201.md)| Comments must contain text.| ✔| ✔| ❌|
 | [RH3202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3202.md)| Expression style methods should not be used.| ✔| ✔| ✔|
 | [RH3203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3203.md)| Expression style constructors should not be used.| ✔| ✔| ✔|
