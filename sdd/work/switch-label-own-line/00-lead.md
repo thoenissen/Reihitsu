@@ -23,8 +23,8 @@ None.
 - Open worklist: none.
 - Claimed and `scripts/prepare.sh` done (SDK 11.0.101 in `/root/.dotnet`); spec author done with verdict `shape question`, handover `01-spec-author.md`.
 - First batch answered (below). Draft (`02-spec-author.md`) and skeptic (`03-skeptic.md`, verdict output question) done and pushed.
-- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Running: the implementer, handover `06-implementer.md`. Next: the cleaner.
-- Carry forward: the five new analysis cost tests have to run once against the real analyzers (`--project cost`, outside the default run); the spec checker compares the two code-fix titles with item 9 of the change doc, because no test quotes them.
+- Second batch answered (below). Amendment done (`04-spec-author.md`, change doc `Status: Accepted`), no question open. Tests written (`05-test-implementer.md`, d0eb6c1). Implementation done (`06-implementer.md`, 5289295), cost tests green on the real analyzers. Running: the cleaner, handover `07-cleaner.md`. Next: the spec checker.
+- Carry forward: the register entry `rh5011-label-behind-break-on-one-line.md` is deleted with the run's note; the spec checker compares the two code-fix titles with item 9 of the change doc, because no test quotes them.
 - Numbers (coordinator): RH5122 and RH5123 are assigned, as drafted; no open run holds a lower RH51## ID and no merge has to come first. No FMT-*/SHARED-* number. Tell the coordinator when one is not used.
 - Shared file: the run on thoenissen/Reihitsu#2564 (PR #2574) adds SHARED-FIX-021 and changes the `Uses` line of `sdd/specs/shared/code-fixes.md`, which this branch changes too. Whichever merges second takes over `main` and keeps both sets of entries.
 
