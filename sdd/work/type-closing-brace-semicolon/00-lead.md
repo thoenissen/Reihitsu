@@ -10,7 +10,13 @@
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (`01-spec-author.md`, questions 1 to 5): every question answered as recommended.
+
+1. 1A — a new Clarity rule (provisional `RH3108`), warning, on by default, with the proposed title, message, and fix title, for the complete list of declarations in the question. This answers escalation 5.
+2. 2A — the semicolon of an empty type is reported beside the RH5412-family diagnostic; the new fix removes only the semicolon.
+3. 3A — a semicolon the formatter keeps for another build is not reported.
+4. 4A — a comment or directive between brace and semicolon: reported, no code fix offered.
+5. 5A — the fix leaves a following declaration on its line; this departs from the issue's goal that the fix equals whole-document formatting.
 
 ## Decisions taken
 
@@ -23,4 +29,4 @@ None yet.
 
 ## Next step
 
-Output questions batch 1 (`01-spec-author.md`, questions 1 to 5, escalation 5) is asked in the chat. On the answers: spec author for the full draft, then the skeptic.
+Spec author (full draft, `02-spec-author.md`), then the skeptic (`03-skeptic.md`).
