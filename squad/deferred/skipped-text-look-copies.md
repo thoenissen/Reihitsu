@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | cleanup |
-| Component | `HeaderElementGapUtilities`, `TargetAttributePlacementCodeFixProviderBase`, RH3001 code fix, `UsingDirectiveOrderingSafety`, `ReihitsuCodeFixProviderBase` |
+| Component | `HeaderElementGapUtilities`, `TargetAttributePlacementCodeFixProviderBase`, RH3001 code fix, `UsingDirectiveOrderingSafety`, `ReihitsuCodeFixProviderBase`, RH7004 code fix |
 
 ## Input
 
@@ -21,12 +21,17 @@ The one trivia list that holds a position, asked for every code fix:
 
 - `src/Reihitsu.Analyzer.CodeFixes/Base/ReihitsuCodeFixProviderBase.cs`: `StandsNextToSkippedText`
 
+Every trivia of a whole node:
+
+- `src/Reihitsu.Analyzer.CodeFixes/Rules/Organization/RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider.cs`: inline in `TryCreateChanges`, over the using declaration
+
 ## Output today
 
-The copies agree on what counts: a trivia of the kind `SkippedTokensTrivia`, nothing else. They differ only in the trivia they look at, as listed. Checked by reading all five.
+The copies agree on what counts: a trivia of the kind `SkippedTokensTrivia`, nothing else. They differ only in the trivia they look at, as listed. Checked by reading all six.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2027-01-01 | issue #2564 | #2574 |
+| 2027-01-01 | rh7004-skipped-text-fix | #2580 |
