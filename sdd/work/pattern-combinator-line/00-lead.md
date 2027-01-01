@@ -61,6 +61,7 @@ Escalation 9: the maintainer chose A. The two new shared types, `PatternChainUti
 - Cleaner done: `09-cleaner.md`, commit 4064dff. `origin/main` d50842a merged; the Release build is green on the merge.
 - Spec checker: 2 findings (`10-spec-checker.md`, commit e82dd1e). Repair round 1 of 3, worklist:
   1. Spec author: record decision 7 in the change doc's `Decisions`, and cover the case in RH5309-004; refer to SHARED-COMMENT-012 where decision 10 needs it (`11-spec-author.md`).
+     Done: commit e710e98. It raises one output question, asked as batch 3: `x is 1 or /* one⏎two */ 2` (a comment over two lines behind the combinator, its pattern behind the comment's end), also with the `or` at the start of its line. A: not reported (recommended); B: reported without a fix, as the spec, two rows of the withheld-fix tests, and the code have it today. SHARED-COMMENT-012 gives A, RH5309-001 and RH5309-003 as written give B. It is asked before the tests, because two rows depend on it.
   2. Test implementer: a test for decision 10, on each side of its boundary (`12-test-implementer.md`).
   3. Implementer: decision 10 (`13-implementer.md`).
   4. Cleaner (`14`), spec checker (`15`), auditor (`16`; its first audit, so the whole diff).
