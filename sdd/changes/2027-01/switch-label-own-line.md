@@ -2,21 +2,24 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH5122-001 to RH5122-007 (new spec `analyzer/RH5122.md`), RH5123-001 to RH5123-007 (new spec `analyzer/RH5123.md`), SHARED-STMT-007 (changed: the RH5123 fix uses its column; its reason names RH5122), SHARED-FIX-007 (changed: names where the results of the two new fixes differ from formatting the document), non-goals of RH5103 (pointers) |
+| Affected requirements | RH5122-001 to RH5122-007 (new spec `analyzer/RH5122.md`), RH5123-001 to RH5123-007 (new spec `analyzer/RH5123.md`), RH5011-010 (new: the column of a label behind the `break`), RH5011-006 (clarified: a comment in front of a label withholds the fix too, as before), SHARED-BRACE-002 (changed: the column of a label behind the wrapped body), SHARED-STMT-007 (changed: the RH5123 fix uses its column; its reason names RH5122), SHARED-FIX-007 (changed: names where the results of the two new fixes, and the column of every label a fix moves, differ from formatting the document), non-goals of RH5103 (pointers) |
 
 ## What
 
 - **RH5122, a new rule** (*Switch labels must start on their own line*; Layout, warning, on by default), reports a `case` or `default` label on the line of the code in front of it: the `{` of the `switch` statement, another label, or a statement. Its fix moves the label under the closest label above that starts its line, and otherwise one level below the line of the `{`.
 - **RH5123, a new rule** (*The first statement of a switch section must start on its own line*; Layout, warning, on by default), reports the first statement of a switch section, a block included, on the line of its label. Its fix moves only the line on which the statement starts.
 - Both fixes are withheld where a comment or a stray `;` stands in the gap they rewrite. The RH5122 fix is also withheld inside code that another rule reports for standing on one line, and the RH5123 fix while the label of the section does not start its line.
+- **The fixes of RH5011, RH5405, RH5406, and RH5407** give a label behind the code they correct the column the RH5122 fix gives it. These four are all the existing fixes that move a label onto a new line.
 
-The output of the formatter does not change, nor does any existing diagnostic or code fix.
+The output of the formatter does not change, nor does any existing diagnostic, nor when an existing fix is offered.
 
 ## Why
 
 The formatter gives every label and the first statement of every section a line of their own (FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035), but no rule reported either, so a project that uses only the analyzers got no diagnostic and no fix. RH5103 reports a statement behind another statement; a label is no statement, and the first statement of a section has none in front of it. Both are constructs no rule names, so they get rules of their own ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Four existing fixes also move a label that the new rule reports, to the column of the `break` line or of the new closing brace. Without a change, the place of the label would depend on which fix runs first.
 
 ## Visible output changes
 
@@ -92,7 +95,7 @@ The snippets stand in a method body. A mark shows the reported span.
    }
    ```
 
-3. RH5123 — the first statement on the line of its label is reported, a block included, and so is a statement behind a stray `;`. A `;` that is itself the first statement is not:
+3. RH5123 — the first statement on the line of its label is reported, a block included, and so is a statement behind a stray `;` on that line. A statement behind a stray `;` on a line below the label is not reported, and neither is a `;` that is itself the first statement:
 
    ```csharp
    // input; before: not reported for the line it starts on
@@ -106,6 +109,8 @@ The snippets stand in a method body. A mark shows the reported span.
        case 4: ;
            break;
        case 5: A(); break;
+       case 6:
+           ; break;
    }
    ```
 
@@ -121,6 +126,8 @@ The snippets stand in a method body. A mark shows the reported span.
        case 4: ;
            break;
        case 5: {|RH5123:A();|} break;
+       case 6:
+           ; break;
    }
    ```
 
@@ -217,6 +224,71 @@ The snippets stand in a method body. A mark shows the reported span.
    RH5123, code fix:          Move statement to a new line
    ```
 
+10. RH5011 code fix, and the code fixes of RH5405, RH5406, and RH5407 — a label behind the code they correct goes where the RH5122 fix puts it:
+
+    ```csharp
+    // input
+    switch (x)
+    {
+        case 1:
+            A();
+            break; case 2:
+            if (b) return 1; else return 2; case 3:
+            return 3;
+    }
+    switch (x) { case 1: break; case 2: break; }
+    ```
+
+    ```csharp
+    // before, after the RH5011 and the RH5405 fixes
+    switch (x)
+    {
+        case 1:
+            A();
+            break;
+
+            case 2:
+            if (b)
+            {
+                return 1;
+            } else
+            {
+                return 2;
+            }
+            case 3:
+            return 3;
+    }
+    switch (x) { case 1: break;
+
+    case 2: break; }
+    ```
+
+    ```csharp
+    // after
+    switch (x)
+    {
+        case 1:
+            A();
+            break;
+
+        case 2:
+            if (b)
+            {
+                return 1;
+            } else
+            {
+                return 2;
+            }
+        case 3:
+            return 3;
+    }
+    switch (x) { case 1: break;
+
+        case 2: break; }
+    ```
+
+    The RH5406 and RH5407 fixes write what the RH5405 fix writes. Other code behind a wrapped body, such as a statement, keeps the column of the closing brace.
+
 ## Decisions
 
 ### Two rules with these texts
@@ -229,7 +301,7 @@ The maintainer decided that a label is reported behind the `{` of the `switch`, 
 
 ### RH5123 reports blocks, and a statement behind a stray `;`
 
-The maintainer decided that a block is reported like every other statement, and that a statement behind a stray `;` is reported without a fix while the `;` stands there. A `;` that is itself the first statement is not reported: RH3102 reports it, and the formatter leaves it there.
+The maintainer decided that a block is reported like every other statement, and that a statement behind a stray `;` on the label's line is reported without a fix while the `;` stands there. On a line below the label, a statement behind a stray `;` is not reported, which the maintainer decided as well: it shares no line with the label, RH5103 does not report `; break;` at the start of a block either, and once the `;` is removed, the statement starts its line. A `;` that is itself the first statement is not reported: RH3102 reports it, and the formatter leaves it there.
 
 ### The RH5123 fix moves only the line on which the statement starts
 
@@ -238,6 +310,12 @@ The maintainer decided that the later lines of the statement stay as written. Th
 ### The column of a moved label
 
 The maintainer decided that a label goes under the closest label above that starts its line, and one level below the line of the `{` when there is none: the labels of one `switch` stay in line with each other.
+
+For nested `switch` statements on one line, the column of an inner label depends on whether the outer one has moved. Fix All applies the fixes in document order, as every Fix All does (SHARED-FIX-002).
+
+### The fixes of RH5011, RH5405, RH5406, and RH5407 use the same column
+
+The maintainer decided that a label these fixes move goes where the RH5122 fix puts it, and that these four rules are the complete list. RH5122 reports the same label, so its place would otherwise depend on which fix runs first, and the next label would be lined up with the misplaced one. RH5122-004 is the one statement of the column.
 
 ### A comment or a stray `;` withholds both fixes
 
@@ -257,3 +335,7 @@ A line break inside code that RH5403, RH5405, or RH5417 reports for standing on 
 - **The RH5123 fix lays out a statement whose later lines do not fit** — rejected: it changes more than the diagnostic names, and the fixes that exist correct those lines.
 - **A moved label always goes one level below the line of the `{`** — rejected: it would leave the line of the labels around it.
 - **The RH5123 fix is offered also while the label stands behind other code** — rejected: the statement would take the column of that code.
+- **RH5123 reports every first statement behind other code, also behind a stray `;` below the label** — rejected: RH5103 is silent on the same code in a block, and removing the `;` corrects it.
+- **Only the RH5011 fix takes the new column** — rejected: the reason holds for the brace fixes as well.
+- **The four existing fixes are withheld while a label stands behind the code on its line** — rejected: the column is known, so the fixes can write it.
+- **The four existing fixes stay as they are** — rejected: the place of the label would depend on which fix runs first.

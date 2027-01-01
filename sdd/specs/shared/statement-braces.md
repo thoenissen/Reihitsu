@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BRACE |
 | Status | Active |
 | Code owners | `StatementBracesCodeFixProviderBase` |
-| Uses | FMT-STRUCT-001, FMT-STRUCT-003, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-COMMENT-013 |
+| Uses | FMT-STRUCT-001, FMT-STRUCT-003, RH5122-004, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-COMMENT-013 |
 
 This spec covers what the rules that report an `if` or `else` body without braces share: which bodies they check, and what their code fix produces. Each rule that uses this spec states which of those bodies it reports.
 
@@ -56,13 +56,14 @@ The body is code the fix wraps into a new block (SHARED-FIX-007, *Moved code*): 
 The end of the body's last line is decided as follows. A comment behind the body on its last line stays there, inside the block, and is written once: the fix MUST NOT repeat it behind the closing brace (SHARED-FIX-003). Whitespace at the end of the body's last line stays there, and the fix MUST NOT write whitespace behind the closing brace. When other code follows the body, and the comments behind it, on that line:
 
 - **The `else` of the same `if` statement** stays on that line behind the closing brace, separated from it by one space, with what follows it.
+- **A `case` or `default` label** starts its own line below the closing brace, with the indentation RH5122-004 states for a moved label. The whitespace in front of it on the body's line is not kept.
 - **Any other code**, such as the next statement, starts its own line below the closing brace, in the column of the closing brace. The whitespace in front of it on the body's line is not kept.
 
 When nothing follows the body's last line, because the body, with the comments behind it, ends the document without a line break behind it, the fix is offered as for any other body: it creates the line break in front of the closing brace, and it writes none behind it, so the document still ends without a line break. This is the case for a top-level statement at the end of a file without a final line break.
 
 Every line break the fix creates MUST be the line ending SHARED-FIX-008 specifies. The line breaks the fix keeps are moved code; SHARED-BRACE-003 withholds the fix where one of them is another line ending.
 
-Why: The diagnostic names the body, so wrapping it is the whole correction; the header, the other branch, and the blank lines around the statement are a layout the author chose (SHARED-FIX-006). The braces are new code, so they get the layout the formatter gives them, in one application, and code that would stand behind a brace the fix created goes onto the line the formatter gives it, except the `else`, which the fix must not move. The body is code the author wrote and laid out; reformatting it on the way would hide the braces in a diff of layout changes nobody asked for, while the formatter and the layout rules still correct it on their own. A blank line directly below the header would stand behind the new opening brace, where the formatter lays out none. Formatting the document keeps a comment behind the body with the statement it describes; a second copy behind the closing brace would change the text the author wrote. Whitespace at the end of the body's line belongs to that line, which the fix moves as written; the closing brace is new code and gets none.
+Why: The diagnostic names the body, so wrapping it is the whole correction; the header, the other branch, and the blank lines around the statement are a layout the author chose (SHARED-FIX-006). The braces are new code, so they get the layout the formatter gives them, in one application, and code that would stand behind a brace the fix created goes onto the line the formatter gives it, except the `else`, which the fix must not move. A `case` or `default` label behind the body starts the next section and does not belong in the column of the statements in front of it; the maintainer decided that it goes where the RH5122 fix puts it, because RH5122 reports the same label and its place would otherwise depend on which fix runs first. The body is code the author wrote and laid out; reformatting it on the way would hide the braces in a diff of layout changes nobody asked for, while the formatter and the layout rules still correct it on their own. A blank line directly below the header would stand behind the new opening brace, where the formatter lays out none. Formatting the document keeps a comment behind the body with the statement it describes; a second copy behind the closing brace would change the text the author wrote. Whitespace at the end of the body's line belongs to that line, which the fix moves as written; the closing brace is new code and gets none.
 
 Example — RH5405, a body on the line of its `if`:
 
@@ -435,6 +436,72 @@ class C
 ```
 
 `b++;` starts its own line in the column of the closing brace. With the body below the `if`, `if (a)` ⏎ `    M(a, b); b++;`, `b++;` likewise starts the line below the closing brace.
+
+Example — RH5405, a label behind the body on its line, below a label that starts its line and in a `switch` statement without one:
+
+```csharp
+class C
+{
+    int M(int x, bool b)
+    {
+        switch (x)
+        {
+            case 1:
+                if (b) {|RH5405:return 1;|}
+                else {|RH5405:return 2;|} case 2:
+                return 3;
+        }
+
+        switch (x) { case 1:
+                if (b) {|RH5405:return 1;|}
+                else {|RH5405:return 2;|} case 2:
+                return 3;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x, bool b)
+    {
+        switch (x)
+        {
+            case 1:
+                if (b)
+                {
+                    return 1;
+                }
+                else
+                {
+                    return 2;
+                }
+            case 2:
+                return 3;
+        }
+
+        switch (x) { case 1:
+                if (b)
+                {
+                    return 1;
+                }
+                else
+                {
+                    return 2;
+                }
+            case 2:
+                return 3;
+        }
+
+        return 0;
+    }
+}
+```
+
+The RH5406 and RH5407 fixes put the label in the same column.
 
 Example — RH5405, blank lines and a comment between the `if` and its body:
 
