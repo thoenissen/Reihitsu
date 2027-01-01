@@ -1186,6 +1186,10 @@ The maintainer decided that a comment or a directive between the arguments withh
 
 The maintainer decided it, as for RH5105, RH5115, and RH5118: the error can make the parser end a list at the wrong token.
 
+### The titles, messages, and code-fix titles
+
+The maintainer accepted the texts of both rules as *Texts* lists them, shown together with the question which parentheses and which commas the rules report.
+
 ### Two rules, one change
 
 Each rule names one mistake, so a project can turn one of them off alone; they share their cause and most decisions, so one change doc covers both.
