@@ -328,6 +328,62 @@ class C
 }
 ```
 
+Every combinator of such a chain is reported, also one that does not stand next to the pattern:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class Q
+{
+}
+
+class C
+{
+    void M(object o)
+    {
+        var a = o is P
+                  {
+                      A: 1,
+                      B: 2
+                  } {|RH5309:or|} null {|RH5309:or|} Q;
+    }
+}
+```
+
+After the code fix:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class Q
+{
+}
+
+class C
+{
+    void M(object o)
+    {
+        var a = o is P
+                  {
+                      A: 1,
+                      B: 2
+                  }
+                  or null
+                  or Q;
+    }
+}
+```
+
 The patterns that count are a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`; the list is complete. The same on one line is not reported, and neither is such a chain in a tuple or a `for` header:
 
 ```csharp
@@ -531,7 +587,7 @@ The maintainer decided that a combinator that starts its line in another column 
 
 ### A combinator in the middle of a line is reported in a wrapped chain
 
-The maintainer decided this for a chain that is wrapped at another combinator, because a chain wrapped at one combinator is wrapped at all of them (FMT-BREAK-017), and for a combinator next to a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`, because the formatter gives that combinator a line of its own as well. The list of patterns is complete. Such a pattern alone is no reason for a report in a tuple or a `for` header, where the formatter writes the chain on one line.
+The maintainer decided this for a chain that is wrapped at another combinator, because a chain wrapped at one combinator is wrapped at all of them (FMT-BREAK-017), and for a combinator next to a property, list, positional, or parenthesized pattern that spans several lines, also behind one `not`, because the formatter gives that combinator a line of its own as well. The list of patterns is complete. A second combinator further along such a chain, as in `… } or null or Q`, follows this answer: a wrapped chain is wrapped at all of its combinators, so the formatter gives that one a line of its own too, and both are reported. Such a pattern alone is no reason for a report in a tuple or a `for` header, where the formatter writes the chain on one line.
 
 ### A comment behind the combinator does not silence the report
 
