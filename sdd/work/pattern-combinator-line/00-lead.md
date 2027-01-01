@@ -90,5 +90,5 @@ With that answer, the maintainer said to do everything further in this run as re
   1. Spec author: decisions 13 and 15 in RH5309-008, RH5309-006, and the change doc (`21-spec-author.md`). Done: commit a969454.
   2. Test implementer: tests for decisions 13 (both sides of the boundary, every member the auditor names), 14, and 15 (`22-test-implementer.md`). Done: commit 50b1f4d.
   3. Implementer: decisions 13 and 14 (`23-implementer.md`). Done: commit 370f2c4.
-  4. Cleaner (`24`), then the spec checker (`25`) and the auditor (`26`, the repair only) at the same time.
+  4. Cleaner done: `24-cleaner.md`, commit cddb1df. Running at the same time: the spec checker (`25-spec-checker.md`) and the auditor (`26-auditor.md`, the repair since e04d4f0 only).
 - Before the RH5302 candidate is registered, compare it with `squad/deferred/rh5302-rh5308-operator-behind-multiline-comment-tail.md`, which may already settle it (`20-auditor.md`).
