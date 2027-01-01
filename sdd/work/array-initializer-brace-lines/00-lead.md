@@ -20,7 +20,7 @@ First batch (questions as `03-spec-author.md` words them), answered 2027-01-01 b
 - 3A: the fix joins a declaration's reported brace below the `=` to the `=`.
 - 4A: an array the formatter puts on one line is reported, and the fix writes it on one line.
 - 5A: a comment or directive on a line of its own next to a brace does not withhold the fix.
-- 6A: of two closing braces on one line, only the last is reported.
+- 6A: of two closing braces on one line, only the last is reported when the first one starts its line; in `2 } }` both are out of place and both are reported (RH5310-002, example `e` of question 1).
 - 7A: the fix leaves the code of a row on one line as written.
 
 ## Decisions taken
@@ -43,4 +43,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled. Next: a spec author records the answers in the change doc and sets it to Accepted (`04-spec-author.md`); then the test implementer (`05`).
+Done: spec author (`01`), skeptic (`02`), amended draft (`03`), first batch answered (1A to 7A), number settled, change doc accepted (`04`). Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
