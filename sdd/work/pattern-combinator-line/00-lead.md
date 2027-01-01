@@ -92,3 +92,4 @@ With that answer, the maintainer said to do everything further in this run as re
   3. Implementer: decisions 13 and 14 (`23-implementer.md`). Done: commit 370f2c4.
   4. Cleaner done: `24-cleaner.md`, commit cddb1df. Running at the same time: the spec checker (`25-spec-checker.md`) and the auditor (`26-auditor.md`, the repair since e04d4f0 only).
 - Before the RH5302 candidate is registered, compare it with `squad/deferred/rh5302-rh5308-operator-behind-multiline-comment-tail.md`, which may already settle it (`20-auditor.md`).
+- Spec checker: one text finding (`25-spec-checker.md`, commit 3d4ec8e), a wrong statement about a positional pattern in RH5309-006 and in the change doc; no code or output is affected. It waits for the auditor's verdict, so the audited tree does not move, and then goes to the spec author together with any text finding of the audit, proven with `scripts/verify-text-only.sh` (`lead.md`, section 7).
