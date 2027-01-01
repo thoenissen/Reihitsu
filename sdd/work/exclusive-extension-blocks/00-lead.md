@@ -12,8 +12,8 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: tests written (`05-test-implementer.md`, d535b4b).
-- Next: implementer (`06-implementer.md`), cleaner (`07`), spec checker (`08`), merge of `main` when behind, auditor (`09`), validator (`10`).
+- Last step: analyzer written, focused tests green (`06-implementer.md`, a0e7b7d).
+- Next: cleaner (`07-cleaner.md`), spec checker (`08`), merge of `main` when behind, auditor (`09`), validator (`10`).
 - Audited SHA: none.
 
 ## Maintainer answers
@@ -47,4 +47,4 @@ Not answered: question 3 (location), question 4 (partial types). Question 5's re
 
 ## Follow-up candidates
 
-_None yet._
+- RH2004 holds a private copy of the shared `GetDiagnosticLocation` (`06-implementer.md`) — `register`, a cleanup that predates the run.
