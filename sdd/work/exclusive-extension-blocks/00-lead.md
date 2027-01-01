@@ -12,8 +12,8 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: cleaner, clean (`07-cleaner.md`).
-- Next: spec checker (`08-spec-checker.md`), merge of `main` when behind, auditor (`09`), validator (`10`).
+- Last step: spec checker, consistent (`08-spec-checker.md`).
+- Next: full audit (`09-auditor.md`), then the validator (`10-validator.md`), then publishing (`squad/lead.md`, section 8).
 - Audited SHA: none.
 
 ## Maintainer answers
