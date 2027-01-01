@@ -43,6 +43,8 @@ After-merge list:
 
 ## Status
 
+Status 2027-01-01 (bb): answered as recommended (`1, 2`). Starting `#1271 #2052`, #2582 in this order; `Runs in progress` shows which have started. Held for the possible overlap in `ConstructPartsCodeFixUtilities`: `#1637 #1638`; the next `batch` asks about it.
+
 Status 2027-01-01 (ba): batch — #2579 merged (#1827 #1739); no open PR, nothing in progress. Asked: which runs of the start-now set to start (numbers 1–3 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `1, 2`; 3 later because of the possible overlap with 1.
 
 Status 2027-01-01 (az): `#1827 #1739` is ready for review (PR #2579), the last run in progress.
@@ -149,4 +151,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (ba): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+When `#1271 #2052` has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638` and #1159. #2254 is last, alone.
