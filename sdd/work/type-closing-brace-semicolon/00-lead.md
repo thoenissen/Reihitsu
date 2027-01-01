@@ -41,7 +41,7 @@ The coordinator assigned `RH3108` to this run. No other open run holds a lower n
 | 9 | Test implementer | No test for the cost on deeply nested types | Accepted | The compiler's own analysis is already quadratic there, measured in `05-test-implementer.md` | Cost is no visible output | df1a7ee |
 | 10 | Spec author | SHARED-DIAG-008 does not allow a silence whose reason holds in only some builds | It gains the sentence `06-spec-author.md` proposes | The silence protects another build, which the analyzed build cannot rule out | Answer 3A decides the report; no report or output changes | 59a3355 |
 | 11 | Spec checker | The change doc misses the changed RH5110 fix result of decision 1 | Listed with the RH5404 one, as blocks; repair round 1, without the cleaner when only Markdown changes | `sdd/README.md`, *Change docs* | Same rare class and refusal as decision 1 | 4fe5d0d |
-| 12 | Spec author | No test pins the changed RH5110 result, nor the RH5404 result on a class around the extension block | Both get a test in repair round 1, unless an existing test pins the value | The run changed the clause of RH5110-003; tests are cheap | Same outputs as decision 1 | pending |
+| 12 | Spec author | No test pins the changed RH5110 result, nor the RH5404 result on a class around the extension block | Both get a test in repair round 1, unless an existing test pins the value | The run changed the clause of RH5110-003; tests are cheap | Same outputs as decision 1 | faf2e0b |
 
 ## Follow-up candidates
 
@@ -49,4 +49,4 @@ None yet.
 
 ## Next step
 
-Repair round 1: test implementer (`11-test-implementer.md`) for decision 12, then cleaner (`12`), a fresh spec check (`13`), the full audit, the validator.
+Repair round 1: cleaner (`12-cleaner.md`), a fresh spec check (`13-spec-checker.md`), the full audit (`14-auditor.md`), the validator.
