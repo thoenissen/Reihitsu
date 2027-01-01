@@ -76,6 +76,8 @@ The reason the question gave for B: the same body gets the same layout under eve
 | 7 | Spec author | `if (b) c++; else N(…)` inside a laid-out statement | The `else` gets its own line, `c++;` stays | Answer 1B of batch 2 and the unchanged FMT-BREAK-073 | An answer and an unchanged requirement decide it | `13a4ed7f` |
 | 8 | Spec author | Whether to accept the change doc | Accepted, with no second skeptic run after the amendments | All questions are answered; each example ran in a prototype | Every visible change is covered by batches 1 to 3 | `13a4ed7f` |
 | 9 | Implementer | Scope: the RH5405 and RH5417 analyzers got an `IsReported` method the handovers did not name | Kept | The two fixes read what these rules report instead of repeating their conditions | What the two rules report is unchanged | `55ebe3c9` |
+| 10 | Spec author, repair 2 | RH5120-009 also changes the layout under owners other than `do`, which batch 5 did not show: `for(;;) if (b)` with braces one level deeper, `while (a) N(c,` with an argument two levels deeper (`13-spec-author.md`, *Output questions*) | Laid out like formatted code, as RH5120-009 states | The reason of batch 5, the same body gets the same layout under every statement the rule covers, gives exactly one output | Answered pattern; listed in the PR with both inputs and outputs | `f0126076` |
+| 11 | Spec author, repair 2 | `LaterLineInTheColumnOfTheOwnerDecidesWhetherTheBodyKeepsItsLines` asserts the other output for a `while` | The test implementer changes it to RH5120-009 | It pinned the general boundary of FMT-PIPE-035, which no answer showed | Follows row 10 | open (test implementer) |
 
 ## Follow-up candidates
 
@@ -98,4 +100,4 @@ The auditor's hint for the register: the entry on the RH5403 fix that removes th
 
 ## State
 
-Batch 5 is answered; no output question is open. Repair round 2 runs: spec author for items 1 and 3 (`13-spec-author.md`), test implementer for item 1 (`14-`), implementer for items 1, 2, and 4 (`15-`), cleaner, spec checker, auditor on the repair, validator.
+Repair round 2: items 1 (spec) and 3 are done (`13-spec-author.md`). Next: test implementer (`14-test-implementer.md`), implementer for items 1, 2, and 4 (`15-implementer.md`), cleaner, spec checker, auditor on the repair, validator.
