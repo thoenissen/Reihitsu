@@ -22,7 +22,8 @@ None.
 - Audited SHA: none.
 - Open worklist: none.
 - Claimed and `scripts/prepare.sh` done (SDK 11.0.101 in `/root/.dotnet`); spec author done with verdict `shape question`, handover `01-spec-author.md`.
-- First batch answered (below). Next: a fresh spec author writes the full draft, handover `02-spec-author.md`; then the skeptic, the second batch if any, and the numbers from the coordinator.
+- First batch answered (below). Draft (`02-spec-author.md`) and skeptic (`03-skeptic.md`, verdict output question) done and pushed.
+- Waiting: second batch posted — 1: question 1 of `03-skeptic.md` (options A to D, A recommended; replaces question 1 of `02-spec-author.md`); 2: question 2 of `02-spec-author.md` (A, B; A recommended). Next: record the answers; 2 rule IDs from the coordinator (0 FMT-*/SHARED-*); a fresh spec author amends the draft with the answers and decisions 1 to 4 and sets `Status: Accepted`; then the test implementer.
 
 ## Running commands
 
@@ -49,7 +50,14 @@ The questions also stated that in every option both fixes are withheld, and the 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | The `Why:` of RH5122-004 says the order of the fixes does not matter; false for nested switches on one line | Limit the sentence to the labels of one `switch`; Fix All applies in document order, covered by a test on the nested input of `03-skeptic.md` | SHARED-FIX-002 gives the output | The output follows from unchanged SHARED-FIX-002 and answer 5A | amendment |
+| 2 | Spec author | RH5122 fix inside code another rule reports for standing on one line | Withheld (RH5122-007) | Same reason as RH5120-008 | Withheld for a rare class | d6a0d68 |
+| 3 | Spec author | RH5123 fix while the section's first label stands behind other code | Withheld (RH5123-006) | The column would come from foreign code; RH5122 reports that label | Withheld for a rare class | d6a0d68 |
+| 4 | Skeptic | Summaries of `ReportedSingleLineCodeUtilities` name two consumers only | The implementer updates them with the third consumer | The change touches the helper's use | Comment only | implementer |
+| 5 | Skeptic | Architecture finding: three components decide the column of a moved label | Decided by the answer to question 1 of the second batch | The column is visible output | It is asked | amendment |
 
 ## Follow-up candidates
 
-None yet.
+- Sighting for the register entry `rh3102-fix-drops-indentation-of-next-statement.md` (`02-spec-author.md`) — `register`.
+- Register entry `rh5011-label-behind-break-on-one-line.md`: deleted when question 1 of `02-spec-author.md` is answered A, otherwise a sighting — `register`.
+- The RH5011 fix splits a one-line block that RH5403 reports and so ends that report (`03-skeptic.md`): no damage, no corpus hit — `register`; dropped when question 1 is answered C.
