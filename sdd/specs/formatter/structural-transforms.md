@@ -3235,22 +3235,23 @@ The conditions decide:
 
 - **Behind the closing brace.** The semicolon is the declaration's own semicolon token, and the declaration has braces. The semicolon of a declaration without a body — `class C;`, `record R(int A);`, a file-scoped `namespace N;` — has no closing brace in front of it and stays.
 - **A token, not disabled text.** A semicolon inside a conditional group that the syntax tree's preprocessor symbols exclude is disabled text, not a token, and stays as written (FMT-PIPE-002). Parsed without a symbol `X`, a semicolon behind `#if X` stays, and one behind `#if !X` is removed.
-- **Another build.** The semicolon MUST stay where another build configuration can read the closing brace as the end of other code, compile other code between the closing brace and the semicolon, or compile other code in the semicolon's place. Two places decide, each by where conditional directives (`#if`, `#elif`, `#else`, `#endif`) and disabled text stand: the declaration itself, and the gap between the brace and the semicolon — the brace's trailing trivia and the semicolon's leading trivia — with the conditional groups that reach into it. The semicolon stays when
+- **Another build.** The semicolon MUST stay where another build configuration can read the closing brace as the end of other code, compile other code between the closing brace and the semicolon, or compile other code in the semicolon's place. Three places decide, each by where conditional directives (`#if`, `#elif`, `#else`, `#endif`) and disabled text stand: the leading trivia of an extension block's first token, the declaration itself, and the gap between the brace and the semicolon — the brace's trailing trivia and the semicolon's leading trivia — with the conditional groups that reach into it. The semicolon stays when
+  - the declaration is an extension block, and a conditional directive stands in the leading trivia of its first token, whichever conditional directive it is and whatever its branches hold. Another build can then compile an unfinished expression in front of the block and read the block as the end of it, such as `extension(C) { }` behind `new`, which creates an object of a type named `extension`; the semicolon behind the brace ends that code. In front of every other declaration, a conditional directive does not keep the semicolon;
   - a conditional directive stands inside the declaration: in the trivia of a token of the declaration behind its first token, up to the closing brace, the closing brace's leading trivia included. A conditional group that opens or closes there lets another build compile only part of the declaration's tokens, together with other tokens of its own, so that build can pair the closing brace with another opening brace — of an initializer, a lambda body, a member, or another type that a branch opens — and read the semicolon as the end of that code. This holds whether the other branch holds disabled text or only excludes the analyzed build's code (`#if !X`), and whichever token's trivia holds the directive: an attribute list's, the opening brace's, a member's, or the closing brace's. A directive in the leading trivia of the declaration's first token stands in front of the declaration and is not inside it, and neither is a directive that belongs to no conditional group, such as `#pragma` or `#region`; or the gap holds
   - disabled text, which another build compiles between the brace and the semicolon, such as a declaration that the semicolon ends there;
   - an `#elif`, `#else`, or `#endif` directive whose `#if` stands in front of the gap, so another build compiles the semicolon behind other code than this declaration; or
   - the `#if` of a conditional group whose `#endif` stands behind the semicolon and that has an `#elif` or `#else` directive, so another build compiles another branch in the semicolon's place.
 
-  With no conditional directive inside the declaration, it is removed as stated above when a conditional group opens and closes in the gap and holds no disabled text (`}⏎#if X⏎#endif⏎;`), when the gap holds the `#if` of a group without `#elif` and `#else` whose `#endif` stands behind the semicolon (`}⏎#if !X⏎;⏎#endif`), and when a directive belongs to no conditional group, such as `#pragma`. No condition is evaluated, no disabled text is read, and no build's pairing of braces is computed. A semicolon that stays keeps its place: one that begins its line keeps its line, which FMT-INDENT-040 places, and one on the brace's line stays behind the brace on that line.
+  With no conditional directive inside the declaration, and none in the leading trivia of an extension block's first token, it is removed as stated above when a conditional group opens and closes in the gap and holds no disabled text (`}⏎#if X⏎#endif⏎;`), when the gap holds the `#if` of a group without `#elif` and `#else` whose `#endif` stands behind the semicolon (`}⏎#if !X⏎;⏎#endif`), and when a directive belongs to no conditional group, such as `#pragma`. No condition is evaluated, no disabled text is read, and no build's pairing of braces is computed. A semicolon that stays keeps its place: one that begins its line keeps its line, which FMT-INDENT-040 places, and one on the brace's line stays behind the brace on that line.
 - **An empty type.** An empty type loses a semicolon this requirement removes too, and FMT-STRUCT-017 then converts it as it converts the same declaration written without the semicolon; a comment or a directive between the closing brace and the semicolon does not keep its braces. A semicolon this requirement keeps, in either of its two cases, keeps the braces, and so does disabled text behind the closing brace (FMT-STRUCT-018).
 - **Inside the formatted node.** At a node-level entry point, two facts decide: whether the semicolon is the formatted node's last token, so that the formatted node is the declaration that owns it, and what lies in the gap between the closing brace and the semicolon, in the brace's trailing trivia or the semicolon's leading trivia.
   - Where the semicolon is the last token and the gap holds a comment, a directive, or disabled text, the semicolon MUST stay, and so does everything in the gap: the declaration is laid out as one whose semicolon another build can read is. A semicolon on the brace's line stays there, one that begins its line is placed as FMT-INDENT-040 states, a comment on a line of its own gets the column of that semicolon's line and the blank line FMT-BLANK-011 writes, a directive keeps its line, and what stands behind the semicolon stays behind it.
-  - Where the semicolon is the last token and the gap holds only whitespace and line breaks, the semicolon goes, as stated above.
+  - Where the semicolon is the last token and the gap holds only whitespace and line breaks, the semicolon goes, unless *Another build* keeps it.
   - Where a token of the formatted node stands behind the semicolon, as behind a type nested in the formatted declaration, the semicolon goes or stays as stated above, whatever the gap holds.
 
   A document has no such case: whole-document formatting decides every semicolon as stated above. Of the code fixes, only the RH5110 fix formats a declaration that still owns a semicolon behind such a gap (RH5110-003): the RH5404 fix is withheld there (RH5404-004), and the empty-type fixes remove the semicolon before they format the declaration (SHARED-EMPTY-005, SHARED-EMPTY-006).
 
-Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so where every build that compiles the semicolon compiles it directly behind this closing brace and reads that brace as the end of this declaration, and a build that does not compile it compiles nothing in its place, removing it changes nothing the code compiles to (FMT-PIPE-003), in any configuration: a conditional group keeps its directives and its other code. The maintainer decided that the semicolon goes whatever comment or directive lies between it and the brace, in the shapes in which no other build reads it differently, among them a group of one branch that the gap opens (`}⏎#if !X⏎;⏎#endif`), whose other build compiles nothing in its place. Where another build reads it differently, removing it would change what that build compiles — `}⏎#if X⏎class D⏎#endif⏎;` would leave `class D` without its semicolon, and so would `#if X⏎class D⏎#else⏎…⏎}⏎#endif⏎;` across the branches — so it stays (FMT-PIPE-003). The gap alone does not show which code the closing brace ends: a conditional group that opens or closes inside the declaration lets another build read the brace as the end of other code, as in `class A⏎{⏎    int _x;⏎#if X⏎    int[] _a =⏎    {⏎#endif⏎}⏎;⏎#if X⏎}⏎#endif`, where the build that defines `X` reads `}⏎;` as the end of a field initializer, so removing the semicolon breaks that build. Without a conditional directive behind the declaration's first token, every build that compiles that token compiles the same tokens up to the closing brace, and a type declaration parses only as a type declaration, so the brace ends this declaration in every build that compiles it. Which brace another build pairs it with is known only by reconstructing that build, so the formatter refuses the class by its cause: every conditional directive inside the declaration keeps the semicolon, also where every build pairs the braces alike (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`). A semicolon behind a type's closing brace is rare, and one behind a declaration that holds a conditional directive rarer still; it stays as written (`sdd/policy.md`, *Special cases do not grow the source*). The formatter tells these gaps apart only by where the directives stand and whether disabled text is present, not by evaluating a condition or reading disabled text (`sdd/policy.md`, *Special cases do not grow the source*), so it also keeps a semicolon where the other build would read only a semicolon of its own there (`}⏎#if X⏎;⏎#else⏎;⏎#endif`); that class is rare, and it stays as written. These are the gaps that withhold the empty-type fixes (SHARED-EMPTY-007), except the group of one branch, which withholds the fixes and not the removal; those fixes need no condition on the declaration of their own, since a conditional directive inside an empty type's braces keeps them (FMT-STRUCT-018), and one in its header keeps them where a semicolon follows, through the semicolon this requirement keeps (SHARED-EMPTY-004). Every comment between the brace and the semicolon keeps its place behind the same closing brace, so FMT-STRUCT-024 does not refuse the removal; a comment on a line of its own then stands in front of whatever follows, as it would had the author not written the semicolon. Code or a comment joined to the line of a `//` comment would become part of that comment, and text joined to a directive's line would become part of the directive — a `#warning` message, a `#pragma` argument — so either would change the code (FMT-PIPE-003); the one line break behind such a comment or directive keeps it as it was. A delimited comment that ends its line keeps its line the same way: the maintainer decided that it is laid out as without the semicolon, so a comment the author wrote on a line of its own does not take the next declaration onto its line. The file's final line break is the cleanup phase's decision for every file, so the removal leaves it to FMT-CLEAN-005 and FMT-CLEAN-007 instead of deciding it for one shape. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026), and the blank line above a comment on its own line is FMT-BLANK-011's. No analyzer rule reports the semicolon: the formatter does more than the analyzers here. Where a code fix formats the declaration itself, a removed semicolon would leave the comment, directive, or disabled text in front of it behind the declaration's new last token, outside the code the fix formats (FMT-PIPE-010); laying that text out there, or closing a conditional group around the semicolon, would mean predicting what formatting the document does outside the declaration. The shape is rare, and the semicolon declares nothing, so it stays as written there (`sdd/policy.md`, *Special cases do not grow the source*); formatting the document removes it. With nothing but whitespace in the gap, nothing can be left behind, so the semicolon goes.
+Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so where every build that compiles the semicolon compiles it directly behind this closing brace and reads that brace as the end of this declaration, and a build that does not compile it compiles nothing in its place, removing it changes nothing the code compiles to (FMT-PIPE-003), in any configuration: a conditional group keeps its directives and its other code. The maintainer decided that the semicolon goes whatever comment or directive lies between it and the brace, in the shapes in which no other build reads it differently, among them a group of one branch that the gap opens (`}⏎#if !X⏎;⏎#endif`), whose other build compiles nothing in its place. Where another build reads it differently, removing it would change what that build compiles — `}⏎#if X⏎class D⏎#endif⏎;` would leave `class D` without its semicolon, and so would `#if X⏎class D⏎#else⏎…⏎}⏎#endif⏎;` across the branches — so it stays (FMT-PIPE-003). The gap alone does not show which code the closing brace ends: a conditional group that opens or closes inside the declaration lets another build read the brace as the end of other code, as in `class A⏎{⏎    int _x;⏎#if X⏎    int[] _a =⏎    {⏎#endif⏎}⏎;⏎#if X⏎}⏎#endif`, where the build that defines `X` reads `}⏎;` as the end of a field initializer, so removing the semicolon breaks that build. Which opening brace another build pairs the declaration's closing brace with is known only by reconstructing that build, so the formatter refuses the class by its cause: every conditional directive inside the declaration keeps the semicolon, also where every build pairs the braces alike (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`). A semicolon behind a type's closing brace is rare, and one behind a declaration that holds a conditional directive rarer still; it stays as written (`sdd/policy.md`, *Special cases do not grow the source*). Without a conditional directive behind the declaration's first token, every build that compiles that token compiles the same tokens up to the closing brace. Those tokens can still be the end of other code when the build compiles other code in front of them, so what the declaration's own text can be decides. The keyword of a class, struct, interface, record struct, enum, or namespace is reserved for a declaration, so the brace ends this declaration in every build that compiles it. `record` and `union` are names elsewhere, but where the same text is a method or a local function, its closing brace needs no semicolon, and no expression ends with it: a pattern of a type named `record` or `union` has no name in front of its braces (CS8525). An extension block has no name, so its text is also the end of an object creation of a type named `extension`, as in `#if X⏎static object _o = new⏎#endif⏎extension(C)⏎{⏎};`, where the build that defines `X` needs the semicolon (CS1002 without it). Whether another build compiles such code in front of the block would show only by reading disabled text, so every conditional directive in front of an extension block's first token keeps the semicolon. A semicolon behind an extension block below such a directive is rare, and it stays as written (`sdd/policy.md`, *Special cases do not grow the source*). The formatter tells the gaps between the brace and the semicolon apart only by where the directives stand and whether disabled text is present, not by evaluating a condition or reading disabled text (`sdd/policy.md`, *Special cases do not grow the source*), so it also keeps a semicolon where the other build would read only a semicolon of its own there (`}⏎#if X⏎;⏎#else⏎;⏎#endif`); that class is rare, and it stays as written. These are the gaps that withhold the empty-type fixes (SHARED-EMPTY-007), except the group of one branch, which withholds the fixes and not the removal; those fixes need no condition on the declaration of their own, since a conditional directive inside an empty type's braces keeps them (FMT-STRUCT-018), and one in its header keeps them where a semicolon follows, through the semicolon this requirement keeps (SHARED-EMPTY-004). Every comment between the brace and the semicolon keeps its place behind the same closing brace, so FMT-STRUCT-024 does not refuse the removal; a comment on a line of its own then stands in front of whatever follows, as it would had the author not written the semicolon. Code or a comment joined to the line of a `//` comment would become part of that comment, and text joined to a directive's line would become part of the directive — a `#warning` message, a `#pragma` argument — so either would change the code (FMT-PIPE-003); the one line break behind such a comment or directive keeps it as it was. A delimited comment that ends its line keeps its line the same way: the maintainer decided that it is laid out as without the semicolon, so a comment the author wrote on a line of its own does not take the next declaration onto its line. The file's final line break is the cleanup phase's decision for every file, so the removal leaves it to FMT-CLEAN-005 and FMT-CLEAN-007 instead of deciding it for one shape. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026), and the blank line above a comment on its own line is FMT-BLANK-011's. RH3108 reports the semicolon wherever formatting the document removes it; the formatter still does more than that rule's code fix, which is not offered behind a comment or a directive. Where a code fix formats the declaration itself, a removed semicolon would leave the comment, directive, or disabled text in front of it behind the declaration's new last token, outside the code the fix formats (FMT-PIPE-010); laying that text out there, or closing a conditional group around the semicolon, would mean predicting what formatting the document does outside the declaration. The shape is rare, and the semicolon declares nothing, so it stays as written there (`sdd/policy.md`, *Special cases do not grow the source*); formatting the document removes it. With nothing but whitespace in the gap, nothing can be left behind, so the semicolon goes.
 
 Example:
 
@@ -3918,7 +3919,96 @@ class E
 
 Every semicolon stays, and `D` keeps its braces too (FMT-STRUCT-018); the only change is the blank line in front of each `#if X` that follows a semicolon, which separates the conditional group from the declaration in front of it (FMT-BLANK-026).
 
-Example — the other side: parsed without a symbol `X`, the `#if` in front of `A` stands in the leading trivia of the declaration's first token, the attribute list's bracket, and `#pragma` belongs to no conditional group, so both semicolons go:
+Example — parsed without a symbol `X`, a conditional directive in front of an extension block keeps the semicolon: the build that defines `X` reads the block of `S` as the end of `new extension(C) { };`:
+
+```csharp
+class @extension
+{
+    public @extension(object c)
+    {
+    }
+}
+
+static class S
+{
+#if X
+    static object C = null;
+    static object _o = new
+#endif
+    extension(C)
+    {
+    };
+}
+
+class C
+{
+    int _x;
+}
+```
+
+is left unchanged.
+
+Example — the other side, parsed without a symbol `X`: a member stands between the conditional group and the first extension block of `T`, and only `#pragma` in front of the second one, so both semicolons go:
+
+```csharp
+static class T
+{
+#if X
+    static int _a;
+#endif
+    static int _b;
+
+    extension(C)
+    {
+    };
+
+#pragma warning disable CS0169
+    extension(D)
+    {
+    };
+}
+
+class C
+{
+    int _x;
+}
+
+class D
+{
+    int _x;
+}
+```
+
+```csharp
+static class T
+{
+#if X
+    static int _a;
+#endif
+    static int _b;
+
+    extension(C)
+    {
+    }
+
+#pragma warning disable CS0169
+    extension(D)
+    {
+    }
+}
+
+class C
+{
+    int _x;
+}
+
+class D
+{
+    int _x;
+}
+```
+
+Example — the other side for a class: parsed without a symbol `X`, the `#if` in front of `A` stands in the leading trivia of the declaration's first token, the attribute list's bracket, and `#pragma` belongs to no conditional group, so both semicolons go:
 
 ```csharp
 #if !X

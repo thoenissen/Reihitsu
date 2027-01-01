@@ -121,6 +121,106 @@ public class RH5404ElementMustNotBeOnSingleLineAnotherBuildTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix keeps the semicolon of an extension block below a conditional directive, parsed without a symbol
+    /// <c>X</c>: another build can read the block as the end of an object creation (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyOwnSemicolonOfAnExtensionBlockBelowAConditionalDirectiveStaysInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                static class S
+                                {
+                                #if X
+                                    static object C = null;
+                                    static object _o = new
+                                #endif
+                                    {|RH5404:extension|}(C) { public static int P => 1; };
+                                }
+
+                                class C
+                                {
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 static class S
+                                 {
+                                 #if X
+                                     static object C = null;
+                                     static object _o = new
+                                 #endif
+                                     extension(C)
+                                     {
+                                         public static int P => 1;
+                                     };
+                                 }
+
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a class around an extension block below a conditional directive, parsed without a symbol
+    /// <c>X</c>, keeps the block's semicolon where it lays out the block with the class, because one of the block's later lines
+    /// would otherwise start left of the class
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySemicolonOfALaidOutExtensionBlockBelowAConditionalDirectiveStaysInTheFixOfItsClass(string endOfLine)
+    {
+        const string testData = """
+                                static class {|RH5404:S|} {
+                                #if X
+                                    static int _a;
+                                #endif
+                                          extension(C value)
+                                    {
+                                        public int P => 1;
+                                    }; }
+
+                                class C
+                                {
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 static class S
+                                 {
+                                 #if X
+                                     static int _a;
+                                 #endif
+                                     extension(C value)
+                                     {
+                                         public int P => 1;
+                                     };
+                                 }
+
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

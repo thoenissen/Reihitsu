@@ -168,6 +168,9 @@
   <data name="RH3107Title" xml:space="preserve">
     <value>Remove unnecessary attribute constructor parentheses</value>
   </data>
+  <data name="RH3108Title" xml:space="preserve">
+    <value>Remove semicolon</value>
+  </data>
   <data name="RH4001Title" xml:space="preserve">
     <value>Rename file to match type name</value>
   </data>

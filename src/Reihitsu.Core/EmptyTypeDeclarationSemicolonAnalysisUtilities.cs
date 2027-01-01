@@ -171,7 +171,8 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// Determines whether a token is a semicolon behind a closing brace (<see cref="IsSemicolonBehindClosingBrace"/>) that the
     /// formatter keeps, for one of two reasons (FMT-STRUCT-031). Another build configuration can read the brace as the end of
     /// other code, compile other code between the brace and the semicolon, or compile other code in the semicolon's place: a
-    /// conditional directive stands inside the declaration (<see cref="HasConditionalDirectiveInsideDeclaration"/>), or the gap between
+    /// conditional directive stands directly in front of an extension block (<see cref="IsExtensionBlockBelowConditionalDirective"/>)
+    /// or inside any declaration (<see cref="HasConditionalDirectiveInsideDeclaration"/>), or the gap between
     /// the brace and the semicolon — the brace's trailing trivia and the semicolon's leading trivia — holds disabled text, an
     /// <c>#elif</c>, <c>#else</c>, or <c>#endif</c> whose <c>#if</c> stands in front of the gap, or the <c>#if</c> of a group
     /// that has an <c>#elif</c> or <c>#else</c> and whose <c>#endif</c> stands behind the semicolon. Otherwise a group that
@@ -193,7 +194,8 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 
         var closeBrace = GetCloseBraceInFrontOfSemicolon(semicolon);
 
-        return HasConditionalDirectiveInsideDeclaration(closeBrace)
+        return IsExtensionBlockBelowConditionalDirective(closeBrace)
+               || HasConditionalDirectiveInsideDeclaration(closeBrace)
                || IsGapReadByAnotherBuild(closeBrace, semicolon, groupOfOneBranchCounts: false)
                || (semicolon.GetNextToken(includeZeroWidth: true).IsKind(SyntaxKind.None)
                    && HasMeaningfulTriviaInGap(closeBrace, semicolon));
@@ -505,11 +507,26 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether a closing brace ends an extension block with a conditional directive
+    /// (<see cref="SyntaxTriviaUtilities.IsConditionalDirective"/>) in the leading trivia of its first token. Another build can
+    /// then compile an unfinished expression in front of the block, such as <c>new</c>, and read the block as its end, the
+    /// creation of an object of a type named <c>extension</c>, which the semicolon behind the brace ends (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="closeBrace">The closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace</param>
+    /// <returns><see langword="true"/> if the brace ends such an extension block; otherwise, <see langword="false"/></returns>
+    private static bool IsExtensionBlockBelowConditionalDirective(SyntaxToken closeBrace)
+    {
+        return closeBrace.Parent is ExtensionBlockDeclarationSyntax extensionBlock
+               && extensionBlock.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsConditionalDirective);
+    }
+
+    /// <summary>
     /// Determines whether a conditional directive (<see cref="SyntaxTriviaUtilities.IsConditionalDirective"/>) stands inside
     /// the declaration that owns a closing brace: in the trivia of a token of the declaration behind its first token, up to
     /// the closing brace, the brace's leading trivia included. Another build can then compile only part of the declaration's
     /// tokens and pair the brace with another opening brace (FMT-STRUCT-031). A directive in the leading trivia of the first
-    /// token stands in front of the declaration, and the brace's trailing trivia belongs to the gap
+    /// token stands in front of the declaration, where it counts for an extension block only
+    /// (<see cref="IsExtensionBlockBelowConditionalDirective"/>), and the brace's trailing trivia belongs to the gap
     /// (<see cref="IsGapReadByAnotherBuild"/>); neither is read here
     /// </summary>
     /// <param name="closeBrace">The closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace</param>
