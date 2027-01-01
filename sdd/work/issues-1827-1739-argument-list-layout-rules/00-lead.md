@@ -62,4 +62,4 @@ Assigned by the coordinator, as the draft has them: RH5124 (#1827), RH5125 (#173
 
 ## State
 
-Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` merged, 07 cleaner. Next: spec checker (`08-spec-checker.md`), auditor (`09-auditor.md`), validator.
+Done: 01, 02, 04 spec author, 03 skeptic, numbers, 05 test implementer, 06 implementer (419817d), `origin/main` merged, 07 cleaner, 08 spec checker (3 text findings). Repair round 1: spec author (`09-spec-author.md`) on those findings, then the spec checker on the repair (`10-spec-checker.md`; no cleaner, the repair is Markdown only), auditor (`11-auditor.md`), validator.
