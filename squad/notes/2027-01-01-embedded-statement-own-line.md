@@ -29,9 +29,9 @@
 
 Six stops, all output questions: three before the tests (5, 4, and 2 questions), one before the audit (the texts), one on an audit finding, and one on a spec check finding in the repair of it. Two repair rounds. The first came from the spec checker: three text findings. The second came from the full audit: a `do` with a body over several lines ended one column off, which no example, test, or question had shown, and three low findings. The audit of that repair passed with two text findings. No repair round was caused by the validator.
 
-Spawned more than once: the spec author, nine times (shape questions; full draft; three amendments after answers and the skeptic; the first repair; the `do` requirement; a merge conflict; the sixth answer; an audit text finding — every follow-up went to a fresh agent, because the earlier one was large or its cache cold); the test implementer and the cleaner, three times each; the implementer and the auditor, twice; the spec checker, three times.
+Spawned more than once: the spec author, nine times (shape questions; full draft; two amendments after answers and the skeptic; the first repair; the `do` requirement; a merge conflict; the sixth answer; an audit text finding — every follow-up went to a fresh agent, because the earlier one was large or its cache cold); the test implementer and the cleaner, three times each; the implementer and the auditor, twice; the spec checker, three times.
 
-The run was expensive in the specification: about 1.3 million tokens of cache writes went to the nine spec author spawns. `main` was merged three times while the run was open, once with a conflict in a table row of `sdd/formatter-architecture.md`.
+The run was expensive in the specification: about 1.45 million tokens of cache writes went to the nine spec author spawns. `main` was merged three times while the run was open, once with a conflict in a table row of `sdd/formatter-architecture.md`.
 
 ## Usage
 
