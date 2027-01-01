@@ -68,6 +68,8 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
 | 10 | Spec checker, `18` | Name `ArrayInitializerUtilities` as a code owner of RH5310? | Yes, repair round 1, spec author | Only RH5310's analyzer and fix use it, and RH5310 specifies what it does (`sdd/README.md`, *Spec format*) | Spec metadata only | spec author's repair |
 | 11 | Spec checker, `18` | List the formatter fix for U+0085, U+2028, U+2029 under the change doc's `Visible output changes` as well? | Yes, as a bug fix decided by the unchanged FMT-BREAK-046 | The section lists every visible change, and the formatter's output for such a string changes | The unchanged requirement demands the output | spec author's repair |
 | 12 | Repair round 1 | Run the cleaner again after a diff of Markdown alone? | No; the spec checker checks the repair while the auditor audits the whole diff | Nothing to format or build | No output changes | - |
+| 13 | Auditor, `21`, finding 1 | One owner for the row predicate that `ArrayInitializerUtilities` and the formatter's `ObjectInitializerContributor` both hold? | Yes, in `Reihitsu.Core`, repair round 2, implementer | The run introduced the second copy; the predicate is two lines and both components are in the run or its counterpart | Same condition, no output changes | implementer's repair |
+| 14 | Auditor, `21`, findings 2 and 3 | State the tuple case in RH5310-005 and rename the misleading test? | Yes, repair round 2, spec author and test implementer | The fix, the formatter, and a test already agree; only the sentence and the name are off | FMT-BREAK-100 decides the output | the repairs |
 
 ## Follow-up candidates
 
@@ -80,6 +82,7 @@ Question 14, answered 2027-01-01 by the maintainer in the chat: yes, as recommen
   - Trade-off to decide: silence in the whole file also hides reports on intact code while the author types; they return once the file parses. Rules that do not depend on the structure around the error, such as naming or documentation rules, may be judged differently.
   - Cost of not deciding it: in this run, single shapes of broken code took four questions and two requirement drafts before one sentence replaced them.
   - It changes diagnostics of many rules, so it is the maintainer's decision, as output questions, in a run of its own. No rule but RH5310 changes in this run.
+- `register`, a sighting in `fix-all-uncached-construct-guard-cost.md` — one Fix All on one array with many reported rows grows quadratically, and a comment on a line of code in the file, which the entry does not cover, makes it much slower: 200 rows 13 s with and 0.5 s without, 400 rows 59 s and 1.2 s; RH5303 takes 15 s for 400 diagnostics in the same situation (`21-auditor.md`). Shared mechanism, not caused by this run.
 
 ## Numbers
 
@@ -87,5 +90,5 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `19` (repair round 1, documentation only); `origin/main` merged at 695fa7a, Release build green on the same C# files. Running in parallel: spec checker on the repair (`20`, without builds) and the full audit (`21`). Then validator (`22`), issue manager, publish.
+Done: `01` to `21`; first audit of ea48b70 (full, findings: 1 medium, 2 low, none about behavior). Repair round 2: implementer (`22`) and test implementer (`23`) in parallel, then spec author (`24`) and cleaner (`25`), then spec checker (`26`) and the audit of the repair (`27`); then validator (`28`), issue manager, publish.
 For the run's note: question 8 should have offered the skip of broken files; its omission cost the questions 10 to 13 and two requirement drafts.
