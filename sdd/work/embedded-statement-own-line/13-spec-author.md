@@ -55,7 +55,7 @@ Members the table does not hold, or states wrongly:
 
 - RH5120-009, all six examples. They hold both sides of each boundary: a line one column left of the statement's first token and one in its column; one level right of the `do` and one column more or less; the leftmost line against a deeper one; the lines that count and those that do not.
 - **An existing test asserts the other output.** `LaterLineInTheColumnOfTheOwnerDecidesWhetherTheBodyKeepsItsLines` in `RH5120EmbeddedStatementsMustStartOnTheirOwnLineLaidOutBodyTests` expects a `while (a)` body whose later line stands six columns right of the `while` to keep its code, with `c+1);` under the `while`. Under RH5120-009 it is laid out, like the second loop of the test. The value came from the general boundary of FMT-PIPE-035, and no maintainer question showed it.
-- `EmbeddedStatementRuleOrderTests` holds no `do`; RH5120-009 gives one layout for `do if (b) { c--; } while (a);` in every order of RH5120, RH5403, and RH5204.
+- `EmbeddedStatementRuleOrderTests` holds no `do`; RH5120-009 gives one layout for `do if (b) { c--; } while (a);` in every order of RH5120, RH5403, and RH5204. Checked step by step: the branch's fixes give the states with braces under the `if` and one level right of the `do`, and the prototype gives the same result from both.
 
 ## Examples checked
 
