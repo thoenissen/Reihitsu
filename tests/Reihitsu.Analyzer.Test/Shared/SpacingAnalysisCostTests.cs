@@ -18,8 +18,11 @@ namespace Reihitsu.Analyzer.Test.Shared;
 /// Regression tests for the time the spacing rules take to analyze a long list of siblings: statements whose checked gap
 /// touches a comment, in front of the token and behind it, and list elements separated by commas, and a deep nesting of the
 /// checked tokens. Every test builds one input of a base size and one eight times as large, asserts that exactly the one
-/// wrong gap at the end of each long list, and none of a nesting, is reported, and compares the time their analysis takes. Each input is parsed
-/// before it is measured, so parsing it does not count
+/// wrong gap at the end of each input is reported, so an analyzer that does not run fails the test, and compares the time
+/// their analysis takes. The wrong gap of a nesting stands in a statement of its own behind it, because the compiler takes
+/// time quadratic to the depth to report a diagnostic inside the nesting, whichever analyzer reports it. Each input is parsed
+/// before it is measured, so parsing it does not count. The rules that register a syntax-node action are measured by
+/// <see cref="AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync{TAnalyzer}"/>, the others by their syntax-tree action
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -148,10 +151,14 @@ public class SpacingAnalysisCostTests
     [TestMethod]
     public async Task ManyKeywordsWithACommentInFrontAreAnalyzedInLinearTime()
     {
-        await AssertAnalysisGrowsLinearlyAsync(new RH6026KeywordsMustBePrecededBySpaceAnalyzer(),
-                                               RH6026KeywordsMustBePrecededBySpaceAnalyzer.DiagnosticId,
-                                               static size => CreateMethod(Repeat("a = a /* c */ switch { _ => 1 };\n", size)
-                                                                           + "a = a  switch { _ => 1 };")).ConfigureAwait(false);
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH6026KeywordsMustBePrecededBySpaceAnalyzer>(TestContext,
+                                                                                                                     DocumentationMode.Parse,
+                                                                                                                     BaseSize,
+                                                                                                                     static size => CreateMethod(Repeat("a = a /* c */ switch { _ => 1 };\n",
+                                                                                                                                                        size)
+                                                                                                                                                 + "a = a  switch { _ => 1 };"),
+                                                                                                                     static _ => 1)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -162,10 +169,14 @@ public class SpacingAnalysisCostTests
     [TestMethod]
     public async Task ManyRangeOperatorsWithCommentsAreAnalyzedInLinearTime()
     {
-        await AssertAnalysisGrowsLinearlyAsync(new RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer(),
-                                               RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                               static size => CreateMethod(Repeat("M(1 /* c */ .. /* c */ 2);\n", size)
-                                                                           + "M(1 .. 2);")).ConfigureAwait(false);
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer>(TestContext,
+                                                                                                                           DocumentationMode.Parse,
+                                                                                                                           BaseSize,
+                                                                                                                           static size => CreateMethod(Repeat("M(1 /* c */ .. /* c */ 2);\n",
+                                                                                                                                                              size)
+                                                                                                                                                       + "M(1 .. 2);"),
+                                                                                                                           static _ => 1)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -178,8 +189,8 @@ public class SpacingAnalysisCostTests
         await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer>(TestContext,
                                                                                                                            DocumentationMode.Parse,
                                                                                                                            BaseDepth,
-                                                                                                                           static depth => CreateMethod($"M({Repeat("M(1, ", depth)}2{Repeat(")", depth)});"),
-                                                                                                                           static _ => 0)
+                                                                                                                           static depth => CreateMethod($"M({Repeat("M(1, ", depth)}2{Repeat(")", depth)});\nM( 2);"),
+                                                                                                                           static _ => 1)
                                   .ConfigureAwait(false);
     }
 
@@ -193,8 +204,8 @@ public class SpacingAnalysisCostTests
         await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer>(TestContext,
                                                                                                                               DocumentationMode.Parse,
                                                                                                                               BaseDepth,
-                                                                                                                              static depth => CreateMethod($"a = {Repeat("b[1, ", depth)}2{Repeat("]", depth)};"),
-                                                                                                                              static _ => 0)
+                                                                                                                              static depth => CreateMethod($"a = {Repeat("b[1, ", depth)}2{Repeat("]", depth)};\na = b[ 2];"),
+                                                                                                                              static _ => 1)
                                   .ConfigureAwait(false);
     }
 
@@ -208,8 +219,8 @@ public class SpacingAnalysisCostTests
         await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer>(TestContext,
                                                                                                                       DocumentationMode.Parse,
                                                                                                                       BaseDepth,
-                                                                                                                      static depth => CreateMethod($"var b = {Repeat("new object[] { ", depth)}2{Repeat(" }", depth)};"),
-                                                                                                                      static _ => 0)
+                                                                                                                      static depth => CreateMethod($"var b = {Repeat("new object[] { ", depth)}2{Repeat(" }", depth)};\nvar c = new object[] {{2 }};"),
+                                                                                                                      static _ => 1)
                                   .ConfigureAwait(false);
     }
 
@@ -220,11 +231,11 @@ public class SpacingAnalysisCostTests
     [TestMethod]
     public async Task ChainedKeywordsAreAnalyzedInLinearTime()
     {
-        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH6026KeywordsMustBePrecededBySpaceAnalyzer>(TestContext,
-                                                                                                                 DocumentationMode.Parse,
-                                                                                                                 BaseDepth,
-                                                                                                                 static depth => CreateMethod($"a = a{Repeat(" switch { _ => 1 }", depth)};"),
-                                                                                                                 static _ => 0)
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH6026KeywordsMustBePrecededBySpaceAnalyzer>(TestContext,
+                                                                                                                     DocumentationMode.Parse,
+                                                                                                                     BaseDepth,
+                                                                                                                     static depth => CreateMethod($"a = a{Repeat(" switch { _ => 1 }", depth)};\na = a  switch {{ _ => 1 }};"),
+                                                                                                                     static _ => 1)
                                   .ConfigureAwait(false);
     }
 
