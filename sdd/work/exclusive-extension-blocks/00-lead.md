@@ -11,8 +11,8 @@
 ## State
 
 - Draft PR: #2575.
-- Last step: spec author's full draft (`02-spec-author.md`, provisional number RH2112).
-- Next: skeptic (`03-skeptic.md`). Then the batch before the tests: the spec author's open question on a nested `static` class with a `protected` form of accessibility, and what the skeptic adds.
+- Last step: skeptic (`03-skeptic.md`); its question is decided as row 1 below, so no batch is asked before the tests.
+- Next: the rule number, requested from `@parent` (one number, `RH21##`; provisional RH2112), with a 15-minute timer; then a fresh spec author (`04-spec-author.md`) for the number, row 1, the skeptic's wording findings, and `Status: Accepted`; then the test implementer.
 - Audited SHA: none.
 
 ## Maintainer answers
@@ -40,6 +40,9 @@ Not answered: question 3 (location), question 4 (partial types). Question 5's re
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Is a nested `static` class that is `protected internal`, `protected`, or `private protected` reported? | Only `protected internal` is reported | The answered pattern of question 6: the class's public interface consists only of extensions, and members other code cannot use are fine. Code outside the class can use a `protected internal` class (checked) and cannot use the other two (CS0122) | The maintainer's stated reason gives exactly this output for each of the three; the PR lists it under `Review notes` so the maintainer can overrule it | pending |
+| 2 | Spec author | An extension block in a generated part, a nested type whose own rule is turned off, and one report per part of a nested `partial` `static` class | As drafted | Answers 4A, the nested-type answer, and 3A with SHARED-NESTED-002 | Recorded answers and unchanged requirements give each output | 37f44f5 |
+| 3 | Skeptic | Accept the change doc and the skeptic's wording findings | Accepted; routed to the spec author | The findings change no diagnostic and state the boundaries by their cause | No output changes | pending |
 
 ## Follow-up candidates
 
