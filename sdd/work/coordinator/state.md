@@ -25,7 +25,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (17): #2564, #2544, #2359, #2254, #2233, #2064, #2052, #2026, #2001, #1930, #1827, #1739, #1638, #1637, #1560, #1271, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569).
 
 Runs in progress:
-- #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; draft PR #2566; assigned RH5309 (no FMT/SHARED number)
+- #1930: session https://claude.ai/code/session_01DjPkKurvRVa3QHm3TMCSho, started 2026-12-31 22:30 UTC; PR #2566 ready for review, not merged; assigned RH5309 (no FMT/SHARED number)
 - #2233: session https://claude.ai/code/session_01DjPkKvGHccNteDtZnToUMi, started 2026-12-31 22:30 UTC; draft PR #2567; assigned RH5120, RH5121, FMT-PIPE-045 (no SHARED number)
 - #2359: session https://claude.ai/code/session_01DjPkKtm7uLdyXMZ41RU5S7, started 2026-12-31 22:31 UTC; PR #2570 ready for review, not merged; assigned RH6026, RH6027 (no FMT/SHARED number)
 - #2544: session https://claude.ai/code/session_01DjPkKxMukiH6KoLWWYSghS, started 2026-12-31 22:31 UTC; PR #2568 ready for review, not merged; assigned RH2011 (no FMT/SHARED number)
