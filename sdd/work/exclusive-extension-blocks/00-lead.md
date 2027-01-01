@@ -12,8 +12,8 @@
 
 - Draft PR: #2575.
 - Rule number: **RH2112**, assigned by the coordinator. No other run holds a lower `RH21##` number, and there is no merge to wait for. Tell the coordinator if the run does not use it.
-- Last step: spec and change doc final and accepted (`04-spec-author.md`, a6f585c). No output question is open.
-- Next: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
+- Last step: tests written (`05-test-implementer.md`, d535b4b).
+- Next: implementer (`06-implementer.md`), cleaner (`07`), spec checker (`08`), merge of `main` when behind, auditor (`09`), validator (`10`).
 - Audited SHA: none.
 
 ## Maintainer answers
