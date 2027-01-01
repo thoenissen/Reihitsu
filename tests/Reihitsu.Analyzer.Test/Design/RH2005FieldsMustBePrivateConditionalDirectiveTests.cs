@@ -189,6 +189,41 @@ public class RH2005FieldsMustBePrivateConditionalDirectiveTests : BatchCodeFixTe
     }
 
     /// <summary>
+    /// Verifies a whole declaration that another build writes between two modifiers of the analyzed build, and whose field a
+    /// named attribute argument sets there: the diagnostic is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH2005-008")]
+    public async Task VerifyNoFixIsOfferedForADeclarationBetweenTwoModifiers(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public class MyAttribute : Attribute
+                                {
+                                    public
+                                #if NEVER
+                                        int B; public
+                                #endif
+                                        static int {|RH2005:A|};
+
+                                #if NEVER
+                                    [My(B = 1)]
+                                #endif
+                                    public void M()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies a conditional directive at each place inside the declaration, with no reference to any field: the diagnostic is reported,
     /// and no code fix is offered in either build
     /// </summary>
@@ -200,6 +235,10 @@ public class RH2005FieldsMustBePrivateConditionalDirectiveTests : BatchCodeFixTe
     [DataRow("public\n#if NEVER\n        static\n#endif\n        int {|RH2005:A|};", "\r\n")]
     [DataRow("public static\n#if NEVER\n        volatile\n#endif\n        int {|RH2005:A|};", "\n")]
     [DataRow("public static\n#if NEVER\n        volatile\n#endif\n        int {|RH2005:A|};", "\r\n")]
+    [DataRow("public\n#if NEVER\n        new\n#endif\n        static volatile int {|RH2005:A|};", "\n")]
+    [DataRow("public\n#if NEVER\n        new\n#endif\n        static volatile int {|RH2005:A|};", "\r\n")]
+    [DataRow("static\n#if NEVER\n        new\n#endif\n        volatile public int {|RH2005:A|};", "\n")]
+    [DataRow("static\n#if NEVER\n        new\n#endif\n        volatile public int {|RH2005:A|};", "\r\n")]
     [DataRow("static public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        ;", "\n")]
     [DataRow("static public int {|RH2005:A|}\n#if NEVER\n        , B\n#endif\n        ;", "\r\n")]
     [DataRow("public\n#if NEVER\n        long\n#else\n        int\n#endif\n        {|RH2005:A|};", "\n")]
