@@ -19,8 +19,8 @@ public static partial class ReihitsuFormatter
     #region Methods
 
     /// <summary>
-    /// Formats a target around its parts. A part one of whose later lines would start left of the target's line is laid out
-    /// as if it were no part, so the target is laid out again without it, until every part that is left keeps its code
+    /// Formats a target around its parts. A part that cannot keep its code, such as one of whose later lines would start left
+    /// of the target's line, is laid out as if it were no part, so the target is laid out again without it, until every part that is left keeps its code
     /// (FMT-PIPE-035). Where the lines above the parts stay with them, a part one of whose moving lines above it would start
     /// left of the target's line keeps its code, and the target is laid out again with the lines above that part left to
     /// the phases (FMT-PIPE-037)

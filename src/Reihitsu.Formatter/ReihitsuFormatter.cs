@@ -230,8 +230,8 @@ public static partial class ReihitsuFormatter
     /// piece with its first token, apart from a line that hangs from a token such a join moves, which follows that token.
     /// Whether a construct of the target stays on one line, and the columns of the lines laid out from a token behind a part,
     /// are decided on the parts as kept, and the blank lines between two parts stay as written. A part one of whose later
-    /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller
-    /// formats no document that holds a tab in its code (SHARED-FIX-015)
+    /// lines would start left of the line on which the target starts is laid out as if it were no part, and so is the
+    /// target's embedded statement when its later lines are not written from it (RH5120-009). The caller formats no document that holds a tab in its code (SHARED-FIX-015)
     /// </remarks>
     public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
                                                                              SyntaxNode targetNode,

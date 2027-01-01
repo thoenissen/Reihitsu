@@ -162,7 +162,7 @@ public class RH5121ElseMustStartOnItsOwnLineCodeFixProvider : ReihitsuCodeFixPro
             var chainStart = GetChainStart(ifStatement);
 
             if (FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, gap) == false
-                || RH5120EmbeddedStatementsMustStartOnTheirOwnLineCodeFixProvider.IsInsideCodeReportedForOneLine(chainStart)
+                || ReportedSingleLineCodeUtilities.IsInsideCodeReportedForOneLine(chainStart)
                 || GetColumn(ifStatement, block.CloseBraceToken, chainStart) is not { } column)
             {
                 continue;
