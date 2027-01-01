@@ -124,6 +124,16 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
         await AssertCheckGrowsLinearlyAsync(CreateNestingInATuple).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Verifies that a chain whose combinators all stand between two comments that span several lines, and so on the line on which the chain starts, is checked in time proportional to its length
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ChainWithCommentsThatSpanLinesIsCheckedInLinearTime()
+    {
+        await AssertCheckGrowsLinearlyAsync(CreateChainWithComments).ConfigureAwait(false);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -153,6 +163,16 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalysisCostTests
     private static string CreateChainOnOneLine(int size)
     {
         return CreateSource("x is 0" + AnalysisCostVerifier.Repeat(" or 1", size));
+    }
+
+    /// <summary>
+    /// Creates a chain behind <c>is</c> with a comment that spans two lines on each side of every combinator
+    /// </summary>
+    /// <param name="size">The number of combinators the size counts</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateChainWithComments(int size)
+    {
+        return CreateSource("x is 0" + AnalysisCostVerifier.Repeat(" /* a\nb */ or /* a\nb */ 1", size));
     }
 
     /// <summary>

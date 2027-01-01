@@ -483,6 +483,181 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the specification example: a combinator in the middle of a line is reported in front of a comment that spans several lines only when its right pattern does not stand behind the end of that comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-007")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleCombinatorInFrontOfACommentThatSpansLinesIsJudgedByThePlaceOfItsRightPattern(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var a = x is 1 or /* one
+                                                             two */ 2;
+                                        var b = x is 1 {|RH5309:or|} /* one
+                                                             two */
+                                                  2;
+                                        var c = x is 1 {|RH5309:or|}
+                                                  /* one
+                                                     two */ 2;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a combinator behind the end of a comment that spans several lines is judged as one on the line the comment starts on
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-002")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleCombinatorBehindTheEndOfACommentIsJudgedByThePlaceTheCommentStartsAt(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var a = x is 1
+                                                  /* one
+                                           two */ {|RH5309:or|} 2;
+                                        var b = x is 1 /* one
+                                                          two */ or 2;
+                                        var c = x is 1 /* one
+                                                          two */ {|RH5309:or|}
+                                                  2;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a combinator that starts its line is reported in front of a comment that spans several lines only when its right pattern does not stand behind the end of that comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-003")]
+    [Requirement("RH5309-007")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleCombinatorThatStartsItsLineInFrontOfACommentThatSpansLinesIsJudgedByThePlaceOfItsRightPattern(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var a = x is 1
+                                                  or /* one
+                                                        two */ 2;
+                                        var b = x is 1
+                                                  {|RH5309:or|} /* one
+                                                        two */
+                                                  2;
+                                        var c = x is 1
+                                                  {|RH5309:or|}
+                                                  /* one
+                                                     two */ 2;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a line break inside a comment next to a combinator does not wrap the chain, and one next to another combinator does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-004")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleLineBreakInsideACommentDoesNotWrapTheChain(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var a = x is 1 /* one
+                                                          two */ {|RH5309:or|} 2
+                                                  or 3;
+                                        var b = x is 1 /* one
+                                                          two */ or 2 or 3;
+                                        var c = x is 1 {|RH5309:or|} /* one
+                                                             two */ 2
+                                                  or 3;
+                                        var d = x is 1 or /* one
+                                                             two */ 2 or 3;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a combinator further along the chain is not reported next to a property pattern on one line, or in a tuple
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleFurtherCombinatorOfAChainThatIsNotWrappedIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    public int A { get; set; }
+
+                                    public int B { get; set; }
+                                }
+
+                                class Q
+                                {
+                                }
+
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        var a = o is P { A: 1, B: 2 } or null or Q;
+                                        var b = (o is P {
+                                                            A: 1,
+                                                            B: 2
+                                                        } or null or Q, 1);
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a combinator that starts its line in its column, followed by its right pattern, is not reported
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
@@ -616,6 +791,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzerTests : B
     [Requirement("RH5309-007")]
     [DataRow("        var a = o is P\n                  {|RH5309:and|} // note\n                  {\n                      A: 1\n                  };", DisplayName = "Comment behind the combinator")]
     [DataRow("        var a = o is P\n                  {|RH5309:and|}\n                  /* note */\n                  {\n                      A: 1\n                  };", DisplayName = "Comment on its own line")]
+    [DataRow("        var a = o is P\n                  {|RH5309:and|} /* one\n            two */\n                  {\n                      A: 1\n                  };", DisplayName = "Brace below a comment that spans lines")]
     [DataRow("        var a = o is P\n                  {|RH5309:and|}\n#pragma warning disable CS0168\n                  {\n                      A: 1\n                  };", DisplayName = "Directive")]
     [DataRow("        var a = o is P\n                  {|RH5309:and|}\n#if UNDEFINED\n                  null and\n#endif\n                  {\n                      A: 1\n                  };", DisplayName = "Disabled text")]
     public async Task CommentOrDirectiveAboveAPatternThatStartsItsOwnLineKeepsTheReport(string statement)
@@ -707,6 +883,82 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyAnalyzerTests : B
     public async Task CombinatorBehindBracesInAJoinedConstructIsReported(string statement)
     {
         await VerifyReportsOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator whose left and right pattern are separated from it only by comments that span several lines stands in the middle of a line, and is not reported in a chain that is not wrapped
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-004")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("        var a = x is 1 /** one\n            two */ or 2;", DisplayName = "Documentation comment in front of the combinator")]
+    [DataRow("        var a = x is 1 or /** one\n            two */ 2;", DisplayName = "Documentation comment behind the combinator")]
+    [DataRow("        var a = x is 1 /* one\n            two */ or /* three\n            four */ 2;", DisplayName = "Comments on both sides")]
+    [DataRow("        var a = x is 1 /* one\n            two */ /* three\n            four */ or 2;", DisplayName = "Two comments in front of the combinator")]
+    [DataRow("        var a = x is 1 or /* one */ /* two\n            three */ 2;", DisplayName = "Comment on one line in front of the one that spans lines")]
+    [DataRow("        var a = x is 1 or 2 /* one\n            two */ or 3 or 4;", DisplayName = "In front of the middle combinator")]
+    [DataRow("        var a = x is 1 or 2 or 3 or /* one\n            two */ 4;", DisplayName = "Behind the last combinator")]
+    [DataRow("        var a = (x is 1 /* one\n            two */ or 2, 1);", DisplayName = "In front of the combinator in a tuple")]
+    [DataRow("        var a = (x is 1 or /* one\n            two */ 2, 1);", DisplayName = "Behind the combinator in a tuple")]
+    [DataRow("        switch (x)\n        {\n            case 1 /* one\n                two */ or 2:\n                break;\n            case 3 or /* one\n                two */ 4:\n                break;\n        }", DisplayName = "Case labels")]
+    public async Task CombinatorNextToACommentThatSpansLinesIsNotReportedInAChainThatIsNotWrapped(string statement)
+    {
+        await VerifyReportsOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator that starts its line in its column is not reported next to a comment that spans several lines, when its right pattern follows on its line or behind the end of that comment
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-002")]
+    [Requirement("RH5309-003")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("        var a = x is 1\n                  or /** one\n            two */ 2;", DisplayName = "Documentation comment")]
+    [DataRow("        var a = x is 1\n                  /* one */ or /* two\n            three */ 2;", DisplayName = "Comment in the column in front of the combinator")]
+    [DataRow("        var a = x is 1\n                  or 2\n                  or /* one\n            two */ 3\n                  or 4;", DisplayName = "Middle combinator")]
+    [DataRow("        var a = (x is 1\n                   or /* one\n            two */ 2, 1);", DisplayName = "Tuple")]
+    [DataRow("        var a = o is P\n                  and /* one\n            two */ {\n                              A: 1\n                          };", DisplayName = "In front of a brace that spans lines")]
+    [DataRow("        var a = x is 1 /* one\n            two */\n                  or 2;", DisplayName = "Combinator on a line of its own below the comment")]
+    public async Task CombinatorInItsColumnNextToACommentThatSpansLinesIsNotReported(string statement)
+    {
+        await VerifyReportsOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator that starts its line outside its column is reported when its right pattern stands behind the end of a comment that spans several lines, without a fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-002")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("        var a = x is 1\n                    {|RH5309:or|} /* one\n            two */ 2;", DisplayName = "Block comment")]
+    [DataRow("        var a = x is 1\n                    {|RH5309:or|} /** one\n            two */ 2;", DisplayName = "Documentation comment")]
+    public async Task CombinatorOutsideItsColumnInFrontOfACommentThatSpansLinesIsReported(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator in the middle of a line next to a comment that spans several lines is reported in a wrapped chain, without a fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-004")]
+    [Requirement("SHARED-COMMENT-012")]
+    [DataRow("        var a = x is 1\n                  or 2 /* one\n            two */ {|RH5309:or|} 3;", DisplayName = "In front of the last combinator, wrapped at the first one")]
+    [DataRow("        var a = x is 1\n                  or 2 {|RH5309:or|} /* one\n            two */ 3;", DisplayName = "Behind the last combinator, wrapped at the first one")]
+    [DataRow("        var a = o is P {|RH5309:and|} /* one\n            two */ {\n                       A: 1\n                   };", DisplayName = "In front of a brace that spans lines")]
+    [DataRow("        var a = o is P\n                  {\n                      A: 1\n                  } /* one\n            two */ {|RH5309:or|} null;", DisplayName = "Behind a brace that spans lines")]
+    [DataRow("        var a = (x is 1 /* one\n            two */ {|RH5309:or|} 2\n                   or 3, 1);", DisplayName = "Tuple")]
+    public async Task CombinatorNextToACommentThatSpansLinesIsReportedInAWrappedChain(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
     }
 
     /// <summary>

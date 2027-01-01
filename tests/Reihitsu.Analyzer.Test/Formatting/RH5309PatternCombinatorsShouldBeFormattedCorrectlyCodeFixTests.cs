@@ -539,6 +539,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     [Requirement("RH5309-006")]
     [Requirement("RH5309-007")]
     [DataRow("        var a = x is 1\n\n                  // one\n                {|RH5309:or|} 2;", "        var a = x is 1\n\n                  // one\n                  or 2;", DisplayName = "Comment on a line of its own")]
+    [DataRow("        var a = x is 1 /* one\n            two */\n                {|RH5309:or|} 2;", "        var a = x is 1 /* one\n            two */\n                  or 2;", DisplayName = "Comment that spans lines above the combinator")]
     [DataRow("        var a = x is 1\n#pragma warning disable CS0168\n                {|RH5309:or|} 2;", "        var a = x is 1\n#pragma warning disable CS0168\n                  or 2;", DisplayName = "Pragma directive")]
     [DataRow("        var a = x is 1\n#if UNDEFINED\n                  or 3\n#endif\n                {|RH5309:or|} 2;", "        var a = x is 1\n#if UNDEFINED\n                  or 3\n#endif\n                  or 2;", DisplayName = "Disabled text")]
     public async Task FixKeepsTheTriviaInFrontOfTheCombinator(string statement, string expected)
