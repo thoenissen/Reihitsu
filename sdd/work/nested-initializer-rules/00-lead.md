@@ -72,4 +72,4 @@ None yet.
 
 ## State
 
-Production change committed (`06-implementer.md`, commit 2e9566c). Six data rows of three disputed tests fail; decisions 17 and 18 uphold the dispute. Next step: a fresh test implementer corrects them, then cleaner, spec checker, auditor, validator.
+Disputed tests corrected (`07-test-implementer.md`, commit 291fa96); RH5301, RH5303, and RH5304 tests: 400 passed. Next step: cleaner, then spec checker, merge of `origin/main` when behind, auditor, validator.
