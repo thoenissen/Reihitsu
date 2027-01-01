@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -159,6 +161,23 @@ public static class TightTokenUtilities
     {
         return token.IsKind(SyntaxKind.DotDotToken)
                && token.Parent is RangeExpressionSyntax;
+    }
+
+    /// <summary>
+    /// Determines whether a range's <c>..</c> and the token on the other side of a gap touch with a dot, so that removing the
+    /// gap would put three dots in a row, which the lexer reads as one token: the token in front of the range's <c>..</c>
+    /// ends with a dot, such as another range's <c>..</c>, or the token behind it starts with one, such as the literal
+    /// <c>.5</c> (FMT-SPACE-040)
+    /// </summary>
+    /// <param name="left">The token in front of the gap</param>
+    /// <param name="right">The token behind the gap</param>
+    /// <returns><see langword="true"/> if the other token touches the range's <c>..</c> with a dot; otherwise, <see langword="false"/></returns>
+    public static bool TouchesRangeOperatorWithDot(SyntaxToken left, SyntaxToken right)
+    {
+        return (IsRangeOperator(left)
+                && right.Text.StartsWith(".", StringComparison.Ordinal))
+               || (IsRangeOperator(right)
+                   && left.Text.EndsWith(".", StringComparison.Ordinal));
     }
 
     /// <summary>

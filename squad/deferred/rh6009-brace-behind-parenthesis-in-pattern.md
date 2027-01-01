@@ -28,3 +28,4 @@ RH6009 is reported on the `{`; the formatter leaves the line as it is. Observed 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | issues #2229, #2230 | #2431 |
+| 2027-01-01 | spacing-token-pairs: for `o is ({A: 1 })` the RH6009 fix writes `( { A: 1 }`, whose space RH6006 reports and its fix removes again | #2570 |

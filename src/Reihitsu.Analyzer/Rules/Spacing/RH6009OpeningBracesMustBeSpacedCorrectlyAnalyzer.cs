@@ -53,14 +53,12 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyz
                 continue;
             }
 
-            if (token.SpanStart == 0
-                || char.IsWhiteSpace(sourceText[token.SpanStart - 1])
-                || AdjacentTokenSpacingUtilities.TouchesCommentInFront(token, sourceText))
-            {
-                continue;
-            }
+            var (isMissingInFront, isMissingBehind) = AdjacentTokenSpacingUtilities.DetermineMissingOpeningBraceSpaces(token, sourceText);
 
-            context.ReportDiagnostic(CreateDiagnostic(token.GetLocation()));
+            if (isMissingInFront || isMissingBehind)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(token.GetLocation()));
+            }
         }
     }
 

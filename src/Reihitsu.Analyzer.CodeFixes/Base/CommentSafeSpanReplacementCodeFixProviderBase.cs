@@ -50,6 +50,34 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
     #region Methods
 
     /// <summary>
+    /// Computes the edit that removes the whole gap between a token and its neighbor on each side that carries unwanted
+    /// whitespace. The other side is neither changed nor guarded, so a line break or a comment there keeps the fix
+    /// (SHARED-SPACING-002, SHARED-GAP-001)
+    /// </summary>
+    /// <param name="token">Reported token</param>
+    /// <param name="hasLeadingSpace">Whether the gap in front of the token is removed</param>
+    /// <param name="hasTrailingSpace">Whether the gap behind the token is removed</param>
+    /// <param name="guardSpan">Span inspected for comments and directives</param>
+    /// <param name="replacementSpan">Span to replace</param>
+    /// <param name="replacementText">Replacement text</param>
+    /// <returns><see langword="true"/> when a gap is removed; otherwise <see langword="false"/></returns>
+    protected static bool TryGetAdjacentGapRemoval(SyntaxToken token,
+                                                   bool hasLeadingSpace,
+                                                   bool hasTrailingSpace,
+                                                   out TextSpan guardSpan,
+                                                   out TextSpan replacementSpan,
+                                                   out string replacementText)
+    {
+        var start = hasLeadingSpace ? token.GetPreviousToken().Span.End : token.SpanStart;
+        var end = hasTrailingSpace ? token.GetNextToken().SpanStart : token.Span.End;
+
+        guardSpan = replacementSpan = TextSpan.FromBounds(start, end);
+        replacementText = token.Text;
+
+        return hasLeadingSpace || hasTrailingSpace;
+    }
+
+    /// <summary>
     /// Computes the edit for a diagnostic
     /// </summary>
     /// <param name="root">Syntax root</param>

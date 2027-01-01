@@ -999,6 +999,238 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
         Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(firstResult));
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: a <c>::</c> with a space in front of it, behind it, or on both sides is reported
+    /// once, like every other member-access symbol
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6016-001")]
+    [Requirement("RH6016-003")]
+    public async Task SpecExampleWhitespaceNextToAnAliasQualifierIsReported()
+    {
+        const string testData = """
+                                using System {|RH6016:.|} Text;
+                                using X = global {|RH6016:::|}System.IO;
+
+                                namespace N {|RH6016:.|} M;
+
+                                class C
+                                {
+                                    string _t = "";
+
+                                    unsafe void M(string s, int[] v, S* p)
+                                    {
+                                        _ = string {|RH6016:.|}Empty;
+                                        _ = string{|RH6016:.|} Empty;
+                                        _ = s→{|RH6016:.|}Length;
+                                        _ = s {|RH6016:?|}.Length;
+                                        _ = s?{|RH6016:.|} Length;
+                                        _ = v {|RH6016:?|}[0];
+                                        _ = p {|RH6016:->|} X;
+                                        _ = global::System {|RH6016:.|} String.Empty;
+                                        _ = global {|RH6016:::|} System.String.Empty;
+                                        _ = X{|RH6016:::|} Path.PathSeparator;
+                                        _ = $"{s {|RH6016:.|} Length}";
+                                        _ = this is { _t {|RH6016:.|} Length: 1 };
+                                    }
+                                }
+
+                                struct S
+                                {
+                                    public int X;
+                                }
+                                """;
+
+        await Verify(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: a tight <c>::</c> and one that only touches a comment are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6016-002")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task SpecExampleTightAliasQualifiersAreNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(string s)
+                                    {
+                                        _ = s
+                                            .Length;
+                                        _ = s.
+                                            Length;
+                                        _ = s
+                                            ?.Length;
+                                        _ = s /* c */.Length;
+                                        _ = s /* c */ .Length;
+                                        _ = s. /* c */ Length;
+                                        _ = s /* c */ . /* c */ Length;
+                                        _ = s /* c */ ?.Length;
+                                        _ = global::System.String.Empty;
+                                        _ = global /* c */ ::System.String.Empty;
+                                        int ? n = null;
+
+                                        return s == null ? 1 : 2;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>::</c> with a space on either side is reported once, whichever alias stands in front of it and wherever
+    /// the name stands, and that the fix deletes the spaces
+    /// </summary>
+    /// <param name="code">The code, with <c>@</c> for the symbol</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("using X = global @ System.IO; class C;", DisplayName = "Using alias")]
+    [DataRow("using global @ System; class C;", DisplayName = "Using directive")]
+    [DataRow("class C { global @ System.String F; }", DisplayName = "Type of a field")]
+    [DataRow("class C { object M() => global @ System.String.Empty; }", DisplayName = "Member access")]
+    [DataRow("using X = System; class C { object M() => X @ String.Empty; }", DisplayName = "Named alias")]
+    [DataRow("using X = System; class C { X @ Collections.Generic.List<X @ String> F; }", DisplayName = "Two names on one line")]
+    [DataRow("[global @ System.Obsolete] class C;", DisplayName = "Attribute")]
+    [Requirement("RH6016-001")]
+    [Requirement("RH6016-003")]
+    [Requirement("RH6016-004")]
+    public async Task SpacesNextToAnAliasQualifierAreReportedAndDeleted(string code)
+    {
+        var source = code.Replace("@", "{|RH6016:::|}");
+        var fixedSource = code.Replace(" @ ", "::");
+
+        await Verify(source, fixedSource);
+        await Verify(source.Replace(" {|", "{|"), fixedSource);
+        await Verify(source.Replace("|} ", "|}"), fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: the fix deletes the spaces on both sides of a <c>::</c> together with those of
+    /// the other symbols, and leaves a side on another line unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6016-004")]
+    public async Task SpecExampleTheFixDeletesTheSpacesNextToAnAliasQualifier(string endOfLine)
+    {
+        const string source = """
+                              using System {|RH6016:.|} Text;
+
+                              class C
+                              {
+                                  unsafe void M(string s, int[] v, S* p)
+                                  {
+                                      _ = string {|RH6016:.|}Empty;
+                                      _ = s {|RH6016:?|} {|RH6016:.|}Length;
+                                      _ = v {|RH6016:?|}[0];
+                                      _ = p {|RH6016:->|} X;
+                                      _ = global {|RH6016:::|} System.String.Empty;
+                                      _ = s {|RH6016:.|}
+                                          // note
+                                          Length;
+                                      _ = s
+                                          {|RH6016:.|} Length;
+                                      _ = s {|RH6016:.|}
+                              #if DEBUG
+                                          Length;
+                              #else
+                                          Length;
+                              #endif
+                                  }
+                              }
+
+                              struct S
+                              {
+                                  public int X;
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Text;
+
+                                   class C
+                                   {
+                                       unsafe void M(string s, int[] v, S* p)
+                                       {
+                                           _ = string.Empty;
+                                           _ = s?.Length;
+                                           _ = v?[0];
+                                           _ = p->X;
+                                           _ = global::System.String.Empty;
+                                           _ = s.
+                                               // note
+                                               Length;
+                                           _ = s
+                                               .Length;
+                                           _ = s.
+                                   #if DEBUG
+                                               Length;
+                                   #else
+                                               Length;
+                                   #endif
+                                       }
+                                   }
+
+                                   struct S
+                                   {
+                                       public int X;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), static test => test.NumberOfFixAllIterations = 1);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>::</c> with a line break on one side is reported for its other side only, and that the fix keeps the
+    /// line break
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6016-001")]
+    [Requirement("RH6016-002")]
+    [Requirement("RH6016-004")]
+    public async Task AliasQualifierNextToALineBreakIsFixedOnItsOtherSideOnly(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  object M(bool b)
+                                  {
+                                      return b
+                                                 ? global
+                                                   {|RH6016:::|} System.String.Empty
+                                                 : global {|RH6016:::|}
+                                                   System.String.Empty;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       object M(bool b)
+                                       {
+                                           return b
+                                                      ? global
+                                                        ::System.String.Empty
+                                                      : global::
+                                                        System.String.Empty;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

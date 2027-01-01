@@ -148,6 +148,8 @@ public sealed class RuleSeverityTests
     [DataRow("RH6023")]
     [DataRow("RH6024")]
     [DataRow("RH6025")]
+    [DataRow("RH6026")]
+    [DataRow("RH6027")]
     public void EditorConfigReportsLayoutOrSpacingRuleAsWarning(string ruleId)
     {
         AssertEditorConfigReportsRuleAsWarning(ruleId);

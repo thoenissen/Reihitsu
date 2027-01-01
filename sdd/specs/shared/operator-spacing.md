@@ -14,7 +14,7 @@ In the examples, `→` marks a tab.
 ## Non-goals
 
 - Which operators a rule checks — each rule's spec, such as RH6023 and RH6024.
-- Operators that require no space, such as unary operators and member-access symbols — RH6016 to RH6020.
+- Operators that require no space, such as unary operators, member-access symbols, and the range operator — RH6016 to RH6020 and RH6027.
 - Whether an operator that wraps belongs at the end of the line or at the start of the next one — the line-break rules and the formatter (FMT-BREAK).
 
 ## Requirements

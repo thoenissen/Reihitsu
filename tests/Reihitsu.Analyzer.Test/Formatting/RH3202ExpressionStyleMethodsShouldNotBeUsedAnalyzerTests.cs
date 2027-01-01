@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -750,6 +751,53 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
         await Verify(ConvertEndOfLine(testData, endOfLine),
                      ConvertEndOfLine(resultData, endOfLine),
                      Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the change example of the space behind an opening brace: the fix formats the method it converts, so the block in
+    /// its one-line interpolation gets the space behind its brace with C# 10, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-SPACE-037")]
+    public async Task VerifyFixSpacesTheBraceInAOneLineInterpolationOfTheConvertedMethodInCSharp10(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    static int N(Action f)
+                                    {
+                                        return 1;
+                                    }
+
+                                    string M(int i) {|RH3202:=> $"{N(() => {i++; })}"|};
+                                }
+                                """;
+        const string resultData = """
+                                  using System;
+
+                                  class C
+                                  {
+                                      static int N(Action f)
+                                      {
+                                          return 1;
+                                      }
+
+                                      string M(int i)
+                                      {
+                                          return $"{N(() => { i++; })}";
+                                      }
+                                  }
+                                  """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(resultData, endOfLine),
+                     static test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
     /// <summary>
