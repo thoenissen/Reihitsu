@@ -599,7 +599,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a combinator is reported and fixed wherever a pattern stands
+    /// Verifies that a combinator is reported and fixed in a chain inside another pattern
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <param name="expected">The statement after the fix</param>
@@ -611,17 +611,59 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyCodeFixTests : Ba
     [DataRow("        var a = o is (1 {|RH5309:or|}\n            2, 3);", "        var a = o is (1\n                      or 2, 3);", DisplayName = "Positional pattern")]
     [DataRow("        var a = s is ['a' {|RH5309:or|}\n            'b', 'c'];", "        var a = s is ['a'\n                      or 'b', 'c'];", DisplayName = "List pattern")]
     [DataRow("        var a = s is ['a', .. \"b\" {|RH5309:or|}\n            \"c\"];", "        var a = s is ['a', .. \"b\"\n                              or \"c\"];", DisplayName = "Slice pattern")]
+    public async Task FixLaysOutAChainInsideAnotherPattern(string statement, string expected)
+    {
+        await VerifyFixOfAStatement(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator is reported and fixed in a chain in the condition of a statement, a <c>when</c> clause, or a filter
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-006")]
     [DataRow("        switch (y)\n        {\n            case 1 when x is 1 {|RH5309:or|}\n                2:\n                break;\n        }", "        switch (y)\n        {\n            case 1 when x is 1\n                          or 2:\n                break;\n        }", DisplayName = "When clause of a case label")]
     [DataRow("        var a = y switch\n                {\n                    1 when x is 1 {|RH5309:or|}\n                        2 => 1,\n                    _ => 0\n                };", "        var a = y switch\n                {\n                    1 when x is 1\n                             or 2 => 1,\n                    _ => 0\n                };", DisplayName = "When clause of an arm")]
     [DataRow("        try\n        {\n        }\n        catch (System.Exception e) when (e is System.IO.IOException {|RH5309:or|}\n            System.FormatException)\n        {\n        }", "        try\n        {\n        }\n        catch (System.Exception e) when (e is System.IO.IOException\n                                           or System.FormatException)\n        {\n        }", DisplayName = "Filter of a catch clause")]
     [DataRow("        if (x is 1 {|RH5309:or|}\n            2)\n        {\n        }", "        if (x is 1\n              or 2)\n        {\n        }", DisplayName = "Condition")]
+    public async Task FixLaysOutAChainInACondition(string statement, string expected)
+    {
+        await VerifyFixOfAStatement(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator is reported and fixed in a chain inside another expression
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-006")]
     [DataRow("        N(x is 1 {|RH5309:or|}\n          2, 1);", "        N(x is 1\n            or 2, 1);", DisplayName = "Argument")]
     [DataRow("        System.Func<int, bool> a = z => z is 1 {|RH5309:or|}\n            2;", "        System.Func<int, bool> a = z => z is 1\n                                          or 2;", DisplayName = "Lambda body")]
     [DataRow("        var a = new System.Diagnostics.ProcessStartInfo\n                {\n                    CreateNoWindow = x is 1 {|RH5309:or|}\n                        2\n                };", "        var a = new System.Diagnostics.ProcessStartInfo\n                {\n                    CreateNoWindow = x is 1\n                                       or 2\n                };", DisplayName = "Object initializer")]
     [DataRow("        var a = $\"{x is 1 {|RH5309:or|}\n            2}\";", "        var a = $\"{x is 1\n                     or 2}\";", DisplayName = "Interpolation")]
+    public async Task FixLaysOutAChainInsideAnotherExpression(string statement, string expected)
+    {
+        await VerifyFixOfAStatement(statement, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a combinator is reported and fixed in a chain in a block or an arm inside a tuple, which is not written on one line
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <param name="expected">The statement after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-006")]
     [DataRow("        (System.Func<bool>, int) a = (() =>\n                                      {\n                                          return x is 1 {|RH5309:or|}\n                                              2;\n                                      },\n                                      1);", "        (System.Func<bool>, int) a = (() =>\n                                      {\n                                          return x is 1\n                                                   or 2;\n                                      },\n                                      1);", DisplayName = "Block of a lambda in a tuple")]
     [DataRow("        var a = (x switch\n                 {\n                     1 {|RH5309:or|}\n                     2 => 1,\n                     _ => 0\n                 },\n                 1);", "        var a = (x switch\n                 {\n                     1\n                     or 2 => 1,\n                     _ => 0\n                 },\n                 1);", DisplayName = "Arm of a switch expression in a tuple")]
-    public async Task FixLaysOutAChainInsideAnotherConstruct(string statement, string expected)
+    public async Task FixLaysOutAChainInABlockOrAnArmInsideATuple(string statement, string expected)
     {
         await VerifyFixOfAStatement(statement, expected);
     }

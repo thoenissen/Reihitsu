@@ -103,6 +103,49 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
         await VerifyFixAllInOneIterationWithEndOfLine(InMethod(statement), InMethod(expected), "\r\n", 1);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for a chain behind the given tested expression, whether the combinator ends its line or starts one outside its column, under LF and CRLF
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoFixBehindATestedExpression(string testedExpression, string first, string second)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first} {{|RH5309:or|}}\n            {second};"),
+                                                            endOfLine));
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first}\n            {{|RH5309:or|}} {second};"),
+                                                            endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one application of the fix writes the combinator behind the given tested expression in the column of the <c>is</c>, whether the combinator ended its line or started one outside its column, under LF and CRLF
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixBehindATestedExpression(string testedExpression, string first, string second)
+    {
+        var start = $"        var a = {testedExpression} ";
+        var expected = InMethodBetweenHelpers($"{start}is {first}\n{new string(' ', start.Length)}or {second};");
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first} {{|RH5309:or|}}\n            {second};"),
+                                                          expected,
+                                                          endOfLine,
+                                                          1);
+            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first}\n            {{|RH5309:or|}} {second};"),
+                                                          expected,
+                                                          endOfLine,
+                                                          1);
+        }
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -242,7 +285,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text behind a combinator that ends its line does not silence the report and withholds the fix
+    /// Verifies that a comment that starts on the line of a combinator that ends its line does not silence the report and withholds the fix
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -252,23 +295,49 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     [DataRow("        var a = x is 1 {|RH5309:or|} // note\n            3;", DisplayName = "Line comment")]
     [DataRow("        var a = x is 1 {|RH5309:or|} /* note */\n            3;", DisplayName = "Block comment at the end of the line")]
     [DataRow("        var a = x is 1 {|RH5309:or|} /* note\n            note */\n            3;", DisplayName = "Block comment that spans lines, right pattern on its own line")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note\n            note */ 3;", DisplayName = "Block comment that spans lines, below the combinator")]
     [DataRow("        var a = x is 1 {|RH5309:or|} /* note\n            note */ // note\n            3;", DisplayName = "Block comment that spans lines, line comment behind it")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            // note\n            3;", DisplayName = "Line comment on its own line")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note */\n            3;", DisplayName = "Block comment on its own line")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note */ 3;", DisplayName = "Block comment in front of the right pattern")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /** note */\n            3;", DisplayName = "Delimited documentation comment")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /// note\n            3;", DisplayName = "Documentation comment")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n#pragma warning disable CS0168\n            3;", DisplayName = "Pragma directive")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n#if !UNDEFINED\n            2 {|RH5309:or|}\n#endif\n            3;", DisplayName = "Conditional directive")]
-    [DataRow("        var a = x is 1 {|RH5309:or|}\n#if UNDEFINED\n            2 or\n#endif\n            3;", DisplayName = "Disabled text")]
-    public async Task TriviaBehindACombinatorAtTheEndOfItsLineWithholdsTheFix(string statement)
+    public async Task CommentOnTheLineOfACombinatorAtTheEndOfItsLineWithholdsTheFix(string statement)
     {
         await VerifyNoFixOfAStatement(statement);
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text behind a combinator alone on its line does not silence the report and withholds the fix
+    /// Verifies that a comment that starts below a combinator that ends its line does not silence the report and withholds the fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-007")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note\n            note */ 3;", DisplayName = "Block comment that spans lines, below the combinator")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            // note\n            3;", DisplayName = "Line comment on its own line")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note */\n            3;", DisplayName = "Block comment on its own line")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /* note */ 3;", DisplayName = "Block comment in front of the right pattern")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /** note */\n            3;", DisplayName = "Delimited documentation comment")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n            /// note\n            3;", DisplayName = "Documentation comment")]
+    public async Task CommentBelowACombinatorAtTheEndOfItsLineWithholdsTheFix(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text below a combinator that ends its line does not silence the report and withholds the fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-001")]
+    [Requirement("RH5309-007")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n#pragma warning disable CS0168\n            3;", DisplayName = "Pragma directive")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n#if !UNDEFINED\n            2 {|RH5309:or|}\n#endif\n            3;", DisplayName = "Conditional directive")]
+    [DataRow("        var a = x is 1 {|RH5309:or|}\n#if UNDEFINED\n            2 or\n#endif\n            3;", DisplayName = "Disabled text")]
+    public async Task DirectiveBelowACombinatorAtTheEndOfItsLineWithholdsTheFix(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts on the line of a combinator alone on its line does not silence the report and withholds the fix
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -278,17 +347,43 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     [DataRow("        var a = x is 1\n                  {|RH5309:or|} // note\n            3;", DisplayName = "Line comment")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|} /* note */\n            3;", DisplayName = "Block comment at the end of the line")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|} /* note\n            note */\n            3;", DisplayName = "Block comment that spans lines, right pattern on its own line")]
-    [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /* note\n            note */ 3;", DisplayName = "Block comment that spans lines, below the combinator")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|} /* note\n            note */ // note\n            3;", DisplayName = "Block comment that spans lines, line comment behind it")]
+    public async Task CommentOnTheLineOfALoneCombinatorWithholdsTheFix(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts below a combinator alone on its line does not silence the report and withholds the fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-003")]
+    [Requirement("RH5309-007")]
+    [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /* note\n            note */ 3;", DisplayName = "Block comment that spans lines, below the combinator")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            // note\n            3;", DisplayName = "Line comment on its own line")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /* note */\n            3;", DisplayName = "Block comment on its own line")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /* note */ 3;", DisplayName = "Block comment in front of the right pattern")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /** note */\n            3;", DisplayName = "Delimited documentation comment")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n            /// note\n            3;", DisplayName = "Documentation comment")]
+    public async Task CommentBelowALoneCombinatorWithholdsTheFix(string statement)
+    {
+        await VerifyNoFixOfAStatement(statement);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text below a combinator alone on its line does not silence the report and withholds the fix
+    /// </summary>
+    /// <param name="statement">The statement, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-003")]
+    [Requirement("RH5309-007")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n#pragma warning disable CS0168\n            3;", DisplayName = "Pragma directive")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n#if !UNDEFINED\n            2 {|RH5309:or|}\n#endif\n            3;", DisplayName = "Conditional directive")]
     [DataRow("        var a = x is 1\n                  {|RH5309:or|}\n#if UNDEFINED\n            2 or\n#endif\n            3;", DisplayName = "Disabled text")]
-    public async Task TriviaBehindALoneCombinatorWithholdsTheFix(string statement)
+    public async Task DirectiveBelowALoneCombinatorWithholdsTheFix(string statement)
     {
         await VerifyNoFixOfAStatement(statement);
     }
@@ -391,7 +486,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld behind every tested expression on one line that the formatter writes on several lines, whether the combinator ends its line or starts one outside its column
+    /// Verifies that the fix is withheld behind a tested expression on one line with an object initializer, which the formatter writes on several lines
     /// </summary>
     /// <param name="testedExpression">The tested expression, on one line</param>
     /// <param name="first">The first pattern of the chain</param>
@@ -406,36 +501,114 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     [DataRow("new P { }", "null", "not null", DisplayName = "Empty object initializer")]
     [DataRow("new P { A = 1 }.A", "1", "2", DisplayName = "Member of an object initializer")]
     [DataRow("S([new P { A = 1 }])", "1", "2", DisplayName = "Object initializer in a collection expression")]
+    public async Task ObjectInitializerInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression on one line with a collection initializer, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("new List<int> { 1, 2 }", "null", "not null", DisplayName = "Collection initializer")]
     [DataRow("new Dictionary<int, int> { { 1, 2 } }", "null", "not null", DisplayName = "Dictionary initializer")]
     [DataRow("new Dictionary<int, int> { [1] = 2 }", "null", "not null", DisplayName = "Dictionary initializer with indexers")]
+    public async Task CollectionInitializerInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression on one line with an anonymous object or a <c>with</c> expression, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("new { A = 1 }", "null", "not null", DisplayName = "Anonymous object")]
     [DataRow("p with { A = 1 }", "null", "not null", DisplayName = "With expression")]
     [DataRow("(p with { A = 1 })", "null", "not null", DisplayName = "With expression in parentheses")]
+    public async Task AnonymousObjectOrWithExpressionInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression on one line with a <c>switch</c> expression, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("x switch { 1 => 2, _ => 3 }", "1", "2", DisplayName = "Switch expression")]
     [DataRow("N(() => x switch { 1 => 2, _ => 3 })", "1", "2", DisplayName = "Switch expression in a lambda")]
     [DataRow("$\"{x switch { 1 => 2, _ => 3 }}\"", "\"1\"", "\"2\"", DisplayName = "Switch expression in an interpolation")]
+    public async Task SwitchExpressionInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression on one line with an anonymous function that has a block body, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("N(() => { return x; })", "1", "2", DisplayName = "Lambda with a block body")]
     [DataRow("O(v => { return v; })", "1", "2", DisplayName = "Lambda with a parameter and a block body")]
     [DataRow("N(delegate { return x; })", "1", "2", DisplayName = "Anonymous method")]
     [DataRow("new[] { 1, 2 }.Select(v => { return v; }).Count()", "1", "2", DisplayName = "Lambda with a block body in a call chain")]
-    [DataRow("(from v in new[] { 1, 2 } select v)", "null", "not null", DisplayName = "Query")]
-    [DataRow("(from v in new[] { 1, 2 } select v).Count()", "1", "2", DisplayName = "Query in a call chain")]
-    [DataRow("(x > 0 ? 1 : x < 0 ? 2 : 3)", "1", "2", DisplayName = "Conditional inside a conditional")]
-    [DataRow("(x > 0 ? 1 : (x < 0 ? 2 : 3))", "1", "2", DisplayName = "Conditional in parentheses inside a conditional")]
-    public async Task TestedExpressionTheFormatterWritesOnSeveralLinesWithholdsTheFix(string testedExpression, string first, string second)
+    public async Task AnonymousFunctionWithABlockBodyInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
     {
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first} {{|RH5309:or|}}\n            {second};"),
-                                                            endOfLine));
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(InMethodBetweenHelpers($"        var a = {testedExpression} is {first}\n            {{|RH5309:or|}} {second};"),
-                                                            endOfLine));
-        }
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld behind such a tested expression also in a joined chain, which the fix would write on one line
+    /// Verifies that the fix is withheld behind a tested expression on one line with a query, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("(from v in new[] { 1, 2 } select v)", "null", "not null", DisplayName = "Query")]
+    [DataRow("(from v in new[] { 1, 2 } select v).Count()", "1", "2", DisplayName = "Query in a call chain")]
+    public async Task QueryInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression on one line with a conditional inside a conditional, which the formatter writes on several lines
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("(x > 0 ? 1 : x < 0 ? 2 : 3)", "1", "2", DisplayName = "Conditional inside a conditional")]
+    [DataRow("(x > 0 ? 1 : (x < 0 ? 2 : 3))", "1", "2", DisplayName = "Conditional in parentheses inside a conditional")]
+    public async Task NestedConditionalInTheTestedExpressionWithholdsTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyNoFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld behind a tested expression that the formatter writes on several lines also in a joined chain, which the fix would write on one line
     /// </summary>
     /// <param name="statement">The statement, with markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -449,7 +622,7 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     }
 
     /// <summary>
-    /// Verifies that the fix is offered behind every tested expression that the formatter leaves on its line, and that one application writes the combinator in the column of the <c>is</c>, whether the combinator ended its line or started one outside its column
+    /// Verifies that the fix is offered behind a name, a call, or an access that the formatter leaves on its line
     /// </summary>
     /// <param name="testedExpression">The tested expression, on one line</param>
     /// <param name="first">The first pattern of the chain</param>
@@ -459,44 +632,87 @@ public class RH5309PatternCombinatorsShouldBeFormattedCorrectlyWithheldFixTests 
     [Requirement("RH5309-008")]
     [DataRow("x", "1", "2", DisplayName = "Name")]
     [DataRow("s.Trim().Substring(1).Length", "1", "2", DisplayName = "Call chain")]
+    [DataRow("s[0]", "'1'", "'2'", DisplayName = "Element access")]
+    [DataRow("s?.Length", "1", "2", DisplayName = "Conditional access")]
+    [DataRow("O(v => v + x)", "1", "2", DisplayName = "Lambda with an expression body")]
+    public async Task TestedNameCallOrAccessDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered behind a tested expression with an operator that the formatter leaves on its line
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("(long)x", "1", "2", DisplayName = "Cast")]
     [DataRow("o as string", "\"1\"", "\"2\"", DisplayName = "As")]
     [DataRow("(o ?? s)", "1", "2", DisplayName = "Coalescing")]
     [DataRow("(o ?? throw new Exception())", "1", "2", DisplayName = "Throw expression")]
-    [DataRow("s[0]", "'1'", "'2'", DisplayName = "Element access")]
-    [DataRow("s?.Length", "1", "2", DisplayName = "Conditional access")]
-    [DataRow("default(int)", "1", "2", DisplayName = "Default")]
     [DataRow("x++", "1", "2", DisplayName = "Postfix operator")]
+    [DataRow("(x > 0 ? 1 : 2)", "1", "2", DisplayName = "Conditional")]
+    public async Task TestedOperatorDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered behind a tested expression that creates a value that the formatter leaves on its line
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
+    [DataRow("default(int)", "1", "2", DisplayName = "Default")]
     [DataRow("new P()", "null", "not null", DisplayName = "Object creation without an initializer")]
     [DataRow("new[] { 1, 2 }", "null", "not null", DisplayName = "Array initializer")]
     [DataRow("new int[,] { { 1, 2 }, { 3, 4 } }", "null", "not null", DisplayName = "Array initializer in two dimensions")]
     [DataRow("new int[][] { new[] { 1 }, new[] { 2 } }", "null", "not null", DisplayName = "Nested arrays")]
     [DataRow("R([1, 2])", "1", "2", DisplayName = "Collection expression")]
     [DataRow("$\"{x}\"", "\"1\"", "\"2\"", DisplayName = "Interpolated string")]
-    [DataRow("O(v => v + x)", "1", "2", DisplayName = "Lambda with an expression body")]
-    [DataRow("(x > 0 ? 1 : 2)", "1", "2", DisplayName = "Conditional")]
     [DataRow("(x, y)", "(1, 1)", "(2, 2)", DisplayName = "Tuple")]
+    public async Task TestedExpressionThatCreatesAValueDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered behind an <c>is</c> expression in parentheses that the formatter leaves on its line
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("(x is 1)", "true", "false", DisplayName = "Is in parentheses")]
     [DataRow("(o is P { A: 1 })", "true", "false", DisplayName = "Property pattern in parentheses")]
     [DataRow("(x is 1 or 2)", "true", "false", DisplayName = "Chain on one line in parentheses")]
+    public async Task TestedPatternInParenthesesDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    {
+        await VerifyFixBehindATestedExpression(testedExpression, first, second);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered behind a tested expression whose spaces the formatter changes or whose line is longer than the maximum line length, and that the formatter leaves on its line
+    /// </summary>
+    /// <param name="testedExpression">The tested expression, on one line</param>
+    /// <param name="first">The first pattern of the chain</param>
+    /// <param name="second">The second pattern of the chain</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5309-008")]
     [DataRow("Math . Max( 1 ,x )", "1", "2", DisplayName = "Spaces that the formatter changes")]
     [DataRow("Math.Max(Math.Max(x, 1000000000), Math.Max(Math.Max(x + 1000000001, y + 1000000002), Math.Max(x + 1000000003, y + 1000000004)) + Math.Max(x + 1000000005, y + 1000000006))", "1", "2", DisplayName = "Line longer than the maximum line length")]
-    public async Task TestedExpressionTheFormatterLeavesOnItsLineDoesNotWithholdTheFix(string testedExpression, string first, string second)
+    public async Task TestedExpressionWithIrregularSpacesOrExcessiveLengthDoesNotWithholdTheFix(string testedExpression, string first, string second)
     {
-        var start = $"        var a = {testedExpression} ";
-        var expected = InMethodBetweenHelpers($"{start}is {first}\n{new string(' ', start.Length)}or {second};");
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first} {{|RH5309:or|}}\n            {second};"),
-                                                          expected,
-                                                          endOfLine,
-                                                          1);
-            await VerifyFixAllInOneIterationWithEndOfLine(InMethodBetweenHelpers($"{start}is {first}\n            {{|RH5309:or|}} {second};"),
-                                                          expected,
-                                                          endOfLine,
-                                                          1);
-        }
+        await VerifyFixBehindATestedExpression(testedExpression, first, second);
     }
 
     /// <summary>
