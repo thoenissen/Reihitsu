@@ -32,7 +32,11 @@ All from `01-skeptic.md`, *Follow-up candidates*:
 - 4, RH2005 makes a `required` field `private` — `issue` (damages user code)
 - Cleanup: three private looks for skipped text (`HeaderElementGapUtilities`, `TargetAttributePlacementCodeFixProviderBase`, `UsingDirectiveOrderingSafety`) — `register`
 
+## Numbers
+
+SHARED-FIX-021 is assigned to this run by the coordinator, final. No other open run holds a SHARED-FIX number, and there is no merge to wait for. If the run ends up not using it, tell the coordinator.
+
 ## State
 
-- Last step: spec author (`02-spec-author.md`, spec written; SHARED-FIX-021 is provisional)
-- Next step: number for one SHARED-FIX requirement asked from the coordinator (`@parent`), 15-minute timer; then the test implementer
+- Last step: spec author (`02-spec-author.md`), number confirmed; no output question is open
+- Next step: test implementer
