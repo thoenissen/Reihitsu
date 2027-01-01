@@ -228,6 +228,12 @@ public class CliHiddenCodeEndToEndTests
     private const string AttachedConditionalElementAccessCommentSource = "class C\n{\n    int? M(int[]? n)\n    {\n        return n? // first\n            [0];\n    }\n}\n";
 
     /// <summary>
+    /// The file of the FMT-UNSUP-014 change's example of comments in front of the argument lists of two attributes, the first of
+    /// which starts in line 5, column 15, in a file the formatter would otherwise correct
+    /// </summary>
+    private const string AttachedAttributeArgumentListCommentSource = "using System;\n\nclass C\n{\n    [Obsolete // old\n        (\"old\")]\n    int Foo() => 1;\n\n    [Obsolete /* old */ (\"old\")]\n    void Bar()\n    {\n    }\n}\n";
+
+    /// <summary>
     /// The file of the FMT-UNSUP-015 change's example of a line comment between the <c>?</c> and the <c>.</c> of a <c>?.</c>, which
     /// starts in line 5, column 20
     /// </summary>
@@ -693,6 +699,7 @@ public class CliHiddenCodeEndToEndTests
     [DataRow(AttachedSameLineCommentSource, 4, 20, DisplayName = "Block comments in the gaps on one line")]
     [DataRow(AttachedWithElementCommentSource, 7, 32, DisplayName = "Block comment in front of the argument list of a with element")]
     [DataRow(AttachedConditionalElementAccessCommentSource, 5, 19, DisplayName = "Comment between the question mark and the bracket")]
+    [DataRow(AttachedAttributeArgumentListCommentSource, 5, 15, DisplayName = "Comment in front of the argument list of an attribute")]
     public async Task CommentOrDirectiveInFrontOfAnAttachedPartIsReportedAsUnsupported(string source, int line, int column)
     {
         using (var tempDir = new TemporaryDirectoryFixture())

@@ -171,7 +171,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: comments in front of an attribute's argument list, above a statement,
+    /// Verifies the specification example of the other side: comments inside an attribute's argument list, above a statement,
     /// inside brackets and parentheses, behind an argument list, in front of a <c>!</c> that starts a link operator, inside a
     /// parenthesized expression and a collection expression do not refuse the input, and the input is formatted
     /// </summary>
@@ -186,7 +186,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
                              class C
                              {
-                                 [Obsolete /* c1 */ ("x")]
+                                 [Obsolete(/* c1 */ "x")]
                                  int M(int[] arr, int[]? n, string? s)
                                  {
                                      // c2
@@ -519,17 +519,13 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side for members: a comment in front of an attribute's argument list and between
-    /// two attribute lists does not refuse the input
+    /// Verifies the first condition's other side for members: a comment between two attribute lists does not refuse the input
     /// </summary>
-    /// <param name="member">The member that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
-    [DataRow("    [Obsolete /* c */ (\"x\")]\n    void A()\n    {\n    }", DisplayName = "Attribute argument list")]
-    [DataRow("    [Obsolete] /* c */ [CLSCompliant(false)]\n    void A()\n    {\n    }", DisplayName = "Attribute list behind another")]
-    public void CommentInFrontOfAMemberTokenThatStartsNoSuchPartIsSupported(string member)
+    public void CommentBetweenTwoAttributeListsIsSupported()
     {
-        AssertSupported(WrapInClass(member));
+        AssertSupported(WrapInClass("    [Obsolete] /* c */ [CLSCompliant(false)]\n    void A()\n    {\n    }"));
     }
 
     /// <summary>

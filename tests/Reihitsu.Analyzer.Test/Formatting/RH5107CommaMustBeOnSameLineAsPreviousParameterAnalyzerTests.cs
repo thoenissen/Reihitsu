@@ -2417,6 +2417,56 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the parameter list of a lambda in a tuple and in the header of a <c>for</c>
+    /// statement stands on one line behind the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5107-003")]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-BREAK-100")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPutsTheListOfALambdaInATupleAndAForHeaderOnOneLine(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        (Func<int, int, int> f, int b) = ((int a
+                                                                           {|RH5107:,|} int c) => a, 3);
+
+                                        for (Func<int, int, int> g = (int a
+                                                                      {|RH5107:,|} int c) => a; ; )
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string resultCode = """
+                                  using System;
+
+                                  class C
+                                  {
+                                      void M()
+                                      {
+                                          (Func<int, int, int> f, int b) = ((int a, int c) => a, 3);
+
+                                          for (Func<int, int, int> g = (int a, int c) => a; ; )
+                                          {
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, resultCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

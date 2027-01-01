@@ -2800,6 +2800,37 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that the formatter refuses a chain with a lambda that has a comment in front of the argument list of its
+    /// attribute, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForACommentInFrontOfAnAttributesArgumentListInTheChain(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      N([Obsolete /* old */ ("old")] () => { }).N(null)
+                                          {|RH5201:.|}N(null);
+                                  }
+
+                                  C N(Action a) => this;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a comment between the type and the name of the declaration that starts the chain's line withholds
     /// the fix: the fix formats that statement as the chain's context, which the formatter refuses, although the chain
     /// itself holds no refused shape
