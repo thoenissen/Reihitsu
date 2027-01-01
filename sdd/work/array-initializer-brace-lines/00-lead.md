@@ -53,6 +53,8 @@ Question 10, answered 2027-01-01 by the maintainer in the chat: option A.
 | 4 | Skeptic | Are the report on `} }` and the spacing of a one-line row internal choices, as the spec author listed them? | No, output questions 6 and 7 of the first batch | Both change a diagnostic or a fix result | They are asked | - |
 | 5 | Spec author, amendment | Accept the new option B of question 3 and the narrower options B of questions 5 and 6? | Yes | The old 3B showed an output the layout-only mode does not write; the narrower ones avoid a fix that changes nothing and follow the issue's wording | They are asked | - |
 | 6 | Implementer | Extract `CommentPositionUtilities.StartsLine` from `StartsLineInColumn`, used by RH5207, RH5305, RH5306, RH5309? | Yes | Avoids a second copy of the line-start rule; a few lines | No output of those rules changes; their tests pass | ed68058 |
+| 7 | Test implementer | No cost test for hundreds of nested unclosed array initializers, where reading the last written token can grow quadratically? | Accept, no test | 65 ms at 400 levels; nobody writes that in unfinished code, and a linear bound would need shared state | Timing only, no diagnostic changes | - |
+| 8 | Spec author | Widen RH5310-007 to an initializer whose next token stands on a later line, also when the compiler does not read that line as elements (`return;`)? | Yes | The reason of 10A, "the line ends before the array is closed", gives exactly this output | Answered pattern of 10A; goes into the PR's `Review notes` | 9f6efc0 |
 
 ## Follow-up candidates
 
@@ -65,4 +67,4 @@ RH5310 is assigned to the run by the coordinator (2027-01-01). No other run hold
 
 ## State
 
-Done: `01` to `08`; 8A and 10A specified as RH5310-007 (`09`, `10`). Running: test implementer (`11`). Then implementer (`12`), cleaner (`13`), spec checker (`14`), `origin/main` check, Release build, full audit (`15`), validator, publish.
+Done: `01` to `10`; tests for RH5310-007 (`11`, 12 cases fail as intended). Running: implementer (`12`). Then cleaner (`13`), spec checker (`14`), `origin/main` check, Release build, full audit (`15`), validator, publish.
