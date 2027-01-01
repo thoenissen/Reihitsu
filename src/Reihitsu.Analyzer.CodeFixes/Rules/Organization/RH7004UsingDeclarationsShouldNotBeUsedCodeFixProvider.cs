@@ -80,8 +80,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
     /// included, holds a line break other than the document's line ending (SHARED-FIX-008), when a comment or directive
     /// stands in front of the semicolon, which would end up on a line of its own in front of the closing parenthesis,
-    /// when a token of the declaration, its semicolon included, holds text the parser skips, which would end up between the
-    /// parentheses of the header or in front of the embedded statement, where the parser reads it again (RH7004-009),
+    /// when a token of the declaration, its semicolon included, holds text the parser skips (RH7004-009),
     /// and when code stands in front of the declaration on its line or the last statement shares its line with the
     /// closing brace of the block, where the new braces would need a line break the author did not write
     /// </summary>
