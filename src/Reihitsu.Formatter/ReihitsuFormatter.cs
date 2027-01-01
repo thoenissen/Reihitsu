@@ -619,6 +619,7 @@ public static partial class ReihitsuFormatter
                       {
                           PreserveRootDocumentationBoundary = targetNode != root,
                           DisabledStructuralTransforms = CodeFixDisabledStructuralTransforms,
+                          AddsBraces = IsEmbeddedStatementAPart(targetNode, parts) == false,
                           RootFirstTokenColumn = rootFirstTokenColumn,
                           RootChainBoundary = FluentChainBoundary.From(targetNode),
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
@@ -662,6 +663,20 @@ public static partial class ReihitsuFormatter
         formattedTarget = WriteBackTrailingTrivia(formattedTarget, targetNode.GetLastToken(), lastTokenAnnotation, endOfLine);
 
         return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(targetNode, formattedTarget)), null);
+    }
+
+    /// <summary>
+    /// Determines whether the caller passes the target's embedded statement as a part of its own, for which the layout-only mode
+    /// adds no braces anywhere in the target (FMT-PIPE-045). It is read from the parts the caller passes, so it holds as well
+    /// where the statement cannot keep its code
+    /// </summary>
+    /// <param name="targetNode">The target</param>
+    /// <param name="parts">The spans of the parts the caller passes</param>
+    /// <returns><see langword="true"/> if the embedded statement is a part; otherwise, <see langword="false"/></returns>
+    private static bool IsEmbeddedStatementAPart(SyntaxNode targetNode, IReadOnlyList<TextSpan> parts)
+    {
+        return SyntaxNodeUtilities.GetEmbeddedStatement(targetNode) is { } embeddedStatement
+               && parts.Contains(embeddedStatement.Span);
     }
 
     /// <summary>

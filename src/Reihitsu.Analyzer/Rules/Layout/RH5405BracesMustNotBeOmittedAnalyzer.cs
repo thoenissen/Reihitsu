@@ -39,6 +39,20 @@ public class RH5405BracesMustNotBeOmittedAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
+    /// Determines whether the body of an <c>if</c> or an <c>else</c> is reported: a body without braces on one line. An
+    /// <c>if</c> that is the body of an <c>else</c> is not, because the bodies of an <c>else if</c> are decided on their own,
+    /// and RH5406 reports a body that spans several lines
+    /// </summary>
+    /// <param name="body">Body of an <c>if</c> statement or an <c>else</c> clause</param>
+    /// <returns><see langword="true"/> if the body is reported; otherwise, <see langword="false"/></returns>
+    internal static bool IsReported(StatementSyntax body)
+    {
+        return body is not BlockSyntax
+               && body is not IfStatementSyntax { Parent: ElseClauseSyntax }
+               && SyntaxNodeUtilities.IsSingleLine(body);
+    }
+
+    /// <summary>
     /// Analyzes an if-statement
     /// </summary>
     /// <param name="context">Context</param>
@@ -49,33 +63,24 @@ public class RH5405BracesMustNotBeOmittedAnalyzer : DiagnosticAnalyzerBase
             return;
         }
 
-        // The if-body is reported here. An else-body is reported when its statement is not itself an
-        // if-statement, because a nested "else if" is handled by that inner if-statement instead.
-        AnalyzeChildStatement(context, ifStatement.Statement);
+        AnalyzeBody(context, ifStatement.Statement);
 
-        if (ifStatement.Else is { Statement: { } elseStatement }
-            && elseStatement is IfStatementSyntax == false)
+        if (ifStatement.Else is { Statement: { } elseStatement })
         {
-            AnalyzeChildStatement(context, elseStatement);
+            AnalyzeBody(context, elseStatement);
         }
     }
 
     /// <summary>
-    /// Reports a diagnostic when the child statement is a single-line statement without braces
+    /// Reports a diagnostic on a body that <see cref="IsReported"/> names
     /// </summary>
     /// <param name="context">Context</param>
-    /// <param name="statement">Child statement of the control-flow statement</param>
-    private void AnalyzeChildStatement(SyntaxNodeAnalysisContext context, StatementSyntax statement)
+    /// <param name="body">Body of the <c>if</c> statement or of its <c>else</c> clause</param>
+    private void AnalyzeBody(SyntaxNodeAnalysisContext context, StatementSyntax body)
     {
-        if (statement is BlockSyntax)
+        if (IsReported(body))
         {
-            return;
-        }
-
-        // Multi-line brace-less child statements are reported by RH5406 to avoid double-reporting
-        if (SyntaxNodeUtilities.IsSingleLine(statement))
-        {
-            context.ReportDiagnostic(CreateDiagnostic(statement.GetLocation()));
+            context.ReportDiagnostic(CreateDiagnostic(body.GetLocation()));
         }
     }
 

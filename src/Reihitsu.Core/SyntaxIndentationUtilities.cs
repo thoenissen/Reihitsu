@@ -458,14 +458,7 @@ public static class SyntaxIndentationUtilities
                             IfStatementSyntax ifStatement => ifStatement.Statement,
                             ElseClauseSyntax { Statement: IfStatementSyntax } => null,
                             ElseClauseSyntax elseClause => elseClause.Statement,
-                            WhileStatementSyntax whileStatement => whileStatement.Statement,
-                            DoStatementSyntax doStatement => doStatement.Statement,
-                            ForStatementSyntax forStatement => forStatement.Statement,
-                            CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
-                            UsingStatementSyntax usingStatement => usingStatement.Statement,
-                            LockStatementSyntax lockStatement => lockStatement.Statement,
-                            FixedStatementSyntax fixedStatement => fixedStatement.Statement,
-                            _ => null
+                            _ => SyntaxNodeUtilities.GetEmbeddedStatement(node)
                         };
 
         return statement is BlockSyntax ? null : statement;

@@ -849,4 +849,10 @@
   <data name="RH5119Title" xml:space="preserve">
     <value>Move extern alias directive to a new line</value>
   </data>
+  <data name="RH5120Title" xml:space="preserve">
+    <value>Move embedded statement to a new line</value>
+  </data>
+  <data name="RH5121Title" xml:space="preserve">
+    <value>Move else to a new line</value>
+  </data>
 </root>

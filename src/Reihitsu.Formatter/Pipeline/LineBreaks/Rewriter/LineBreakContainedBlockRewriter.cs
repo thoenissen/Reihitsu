@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -56,27 +57,6 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Gets the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
-    /// <c>do</c> statement, the owners FMT-BREAK-073 names
-    /// </summary>
-    /// <param name="node">The node to inspect</param>
-    /// <returns>The embedded statement, or <see langword="null"/> when the node is none of these statements</returns>
-    private static StatementSyntax GetEmbeddedStatement(SyntaxNode node)
-    {
-        return node switch
-               {
-                   ForStatementSyntax forStatement => forStatement.Statement,
-                   CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
-                   WhileStatementSyntax whileStatement => whileStatement.Statement,
-                   DoStatementSyntax doStatement => doStatement.Statement,
-                   UsingStatementSyntax usingStatement => usingStatement.Statement,
-                   LockStatementSyntax lockStatement => lockStatement.Statement,
-                   FixedStatementSyntax fixedStatement => fixedStatement.Statement,
-                   _ => null,
-               };
-    }
-
-    /// <summary>
     /// Gets the block contained by a body-bearing statement, clause, accessor, or lambda
     /// </summary>
     /// <param name="node">The node to inspect</param>
@@ -87,13 +67,6 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     {
         block = node switch
                 {
-                    ForStatementSyntax
-                    or CommonForEachStatementSyntax
-                    or WhileStatementSyntax
-                    or DoStatementSyntax
-                    or UsingStatementSyntax
-                    or LockStatementSyntax
-                    or FixedStatementSyntax => GetEmbeddedStatement(node) as BlockSyntax,
                     UnsafeStatementSyntax unsafeStatement => unsafeStatement.Block,
                     LabeledStatementSyntax labeledStatement => labeledStatement.Statement as BlockSyntax,
                     CheckedStatementSyntax checkedStatement => checkedStatement.Block,
@@ -104,7 +77,7 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
                     SimpleLambdaExpressionSyntax simpleLambda => simpleLambda.Body as BlockSyntax,
                     ParenthesizedLambdaExpressionSyntax parenthesizedLambda => parenthesizedLambda.Body as BlockSyntax,
                     AnonymousMethodExpressionSyntax anonymousMethod => anonymousMethod.Block,
-                    _ => null,
+                    _ => SyntaxNodeUtilities.GetEmbeddedStatement(node) as BlockSyntax,
                 };
 
         return block != null;
@@ -238,7 +211,7 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
             return _bracePlacer.NormalizeContainedBlock(visited, block);
         }
 
-        if (GetEmbeddedStatement(visited) is { } embeddedStatement)
+        if (SyntaxNodeUtilities.GetEmbeddedStatement(visited) is { } embeddedStatement)
         {
             return EnsureEmbeddedStatementStartsLine(visited, embeddedStatement);
         }

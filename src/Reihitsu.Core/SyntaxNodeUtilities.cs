@@ -203,6 +203,28 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Gets the embedded statement, braced or not, of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>,
+    /// <c>fixed</c>, or <c>do</c> statement, the owners FMT-BREAK-073 and RH5120-001 name. The bodies of <c>if</c> and
+    /// <c>else</c> follow rules of their own and are none of them
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns>The embedded statement, or <see langword="null"/> when the node is none of these statements</returns>
+    public static StatementSyntax GetEmbeddedStatement(SyntaxNode node)
+    {
+        return node switch
+               {
+                   ForStatementSyntax forStatement => forStatement.Statement,
+                   CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
+                   WhileStatementSyntax whileStatement => whileStatement.Statement,
+                   DoStatementSyntax doStatement => doStatement.Statement,
+                   UsingStatementSyntax usingStatement => usingStatement.Statement,
+                   LockStatementSyntax lockStatement => lockStatement.Statement,
+                   FixedStatementSyntax fixedStatement => fixedStatement.Statement,
+                   _ => null
+               };
+    }
+
+    /// <summary>
     /// Determines whether a node is single line
     /// </summary>
     /// <param name="node">Node</param>
