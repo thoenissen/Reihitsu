@@ -23,13 +23,16 @@ None. The one comment on each issue carries the agent footer and places the issu
 
 ## Maintainer answers
 
-None.
+- Question 1 (K2, name outside the type, `#if` only in another file): asked, open. A = fix stays offered, known gap in the spec; B = withheld whenever the solution holds an `#if`.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Order of skeptic and spec author | Skeptic first | In the bug-fix lane the spec author only clarifies; which class the clarification names depends on the premise check | Order of work only | – |
+| 2 | Skeptic | Which classes withhold the fix | K1, K3, K4, K5, K6 of `01-skeptic.md`, stated by cause; K2 waits for the maintainer | SHARED-FIX-003 and SHARED-FIX-009 demand it; each check is cheap and its harmless inputs are rare | Withholding for a rare class (`sdd/policy.md`, *Code-fix coverage*) | – |
+| 3 | Skeptic | Width of K1 and K3, and whether K5 needs a use of the field | K1: the whole file of the name, every identifier token; K3: every document of the solution; K5: no use needed | Same width RH2005-006 to RH2005-008 use | As row 2 | – |
+| 4 | Skeptic | Where K5 and K6 are stated, and the RH2005-007 sentence on files without a directive | One new requirement RH2005-009; the sentence is corrected | It contradicts SHARED-FIX-003 for forms 3 and 4 | SHARED-FIX-003 is unchanged and decides the output | – |
 
 ## Follow-up candidates
 
@@ -37,4 +40,4 @@ None.
 
 ## State
 
-Next: skeptic.
+Skeptic done (`01-skeptic.md`). Waiting for the maintainer's answer to question 1. Next: spec author, with the answer.
