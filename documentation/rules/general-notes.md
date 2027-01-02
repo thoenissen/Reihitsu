@@ -22,7 +22,7 @@ The text inside a string or a comment is your content. Apart from the documentat
 
 Only the code that is active for the current build configuration is analyzed. Code inside an `#if` branch whose condition is false is not checked, because it is not part of the compilation. It is checked when you build the configuration that includes it. The `#region` and `#endregion` directives inside such a branch are an exception: the compiler still reads them, so several of the region rules check them there as well.
 
-A rule judges the code as the current build configuration compiles it, also when an `#if` block sits inside the code the rule checks. For example, a class whose only member lies inside `#if DEBUG` is reported as empty in a build without `DEBUG`. A code fix is not offered where it would have to change code that another build configuration compiles differently; correct such code by hand so that every configuration stays correct.
+A rule judges the code as the current build configuration compiles it, also when an `#if` block sits inside the code the rule checks. For example, a class whose only member lies inside `#if DEBUG` is reported as empty in a build without `DEBUG`. A code fix is not offered when an `#if`, `#elif`, `#else`, or `#endif` stands in the member, the type, or the block of `using` directives the fix would change, or directly next to it. A fix that changes a name is not offered when one stands anywhere the name can be used. Correct such code by hand so that every configuration stays correct.
 
 ## Generated code
 
