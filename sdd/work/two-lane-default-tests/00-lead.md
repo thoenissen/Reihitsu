@@ -63,6 +63,10 @@ Rounds 1 and 2 are done; their handovers 01 to 16 are in the branch history at f
 
 Decisions of round 3: the cleaner is skipped, because the repair changes no C# and no build file; the spec checker and the auditor run at the same time, as in decision 18; `main` is merged now (fdd8624 or later), because the repair needs a push anyway.
 
+## Open escalation (7, limit of repair rounds)
+
+The audit of round 3 (9803a49, `20-auditor.md`) leaves finding 5 (medium): no test checks that `print_file` copies a project's output unchanged. The script is correct. The spec checker (`19-spec-checker.md`) leaves one comment: the exit status of `print_file` is 141 after a closed pipe with `SIGPIPE` at its default, not 1. Three rounds are used, and narrowing would take out the two lanes' output handling that the issue asks for. Asked of the maintainer: one more round for the test and the comment (recommended), leave out the handling of a close in the middle of an output, or publish without the test.
+
 ## Next step
 
-Round 3 (17 done): spec checker (19) and auditor (20), validator (21), publish again.
+Wait for the answer; no role runs. Then, for the first option: test implementer (21), comment by the cleaner (22), auditor on the repair (23), validator (24), publish again.
