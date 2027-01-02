@@ -20,6 +20,18 @@ Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose ever
 | 5 | Code inside a constraint when the fix runs | 5A: stays as written; a line break inside a constraint that the formatter removes is removed |
 | 6 | Comment or directive between the constraints | 6A: the fix is offered where the line of the comment or directive stays unchanged; withheld where the fix would split it |
 
+Batch 2 (asked in the chat; built from `01-spec-author.md` and `02-skeptic.md`, same numbers and labels): the maintainer chose every recommended option.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | RH5130: a comment or a directive in front of the comma, `#if` with `allows ref struct` included | 1A: reported in all cases, without a code fix |
+| 2 | RH5129: all constraints on one line below a comment or a directive | 2A: not reported |
+| 3 | A file with a syntax error | 3A: none of the three rules reports |
+| 4 | Texts and severity | 4A: the texts of the draft; warnings, enabled by default |
+| 5 | Column of a comment line above a constraint | 5A: aligned with the constraint below it; a directive keeps its column |
+
+With the second answer the maintainer asked whether a standard can be derived from these questions, because the same ones keep coming back. That is a process request, outside this run's diff.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -39,5 +51,7 @@ Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose ever
 - Batch 1 answered.
 - Full draft written (1a5af3a): provisional RH5128 (first constraint), RH5129 (shared lines), RH5130 (comma).
 - Skeptic done (47260fb, verdict output question).
-- Waiting: batch 2, asked in the chat as questions 1 to 5: comma behind a comment or directive (A/B/C); constraints on one line below a comment; syntax error; texts and severity; column of a comment line above a constraint. Recommended: A in each. No role runs until the maintainer answers.
-- Next: record the answers, get three RH51xx numbers from the coordinator, a fresh spec author amends (answers, decisions 1 and 2, numbers), then the test implementer. The spec author's first agent is retired.
+- Batch 2 answered.
+- Waiting: three numbers from the coordinator (asked; 15-minute timer).
+- Next: a fresh spec author amends the draft (batch 2, decisions 1 and 2, the final numbers), then the test implementer. The spec author's first agent is retired.
+- Open with the maintainer: the standard for recurring output questions (proposal in the chat); once confirmed, a process follow-up marked `issue`.
