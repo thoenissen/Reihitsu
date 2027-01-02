@@ -31,4 +31,5 @@ All on the recommended option, 2027-01-02:
 ## State
 
 - Done: claim, lane, spec author (01), skeptic (02), output questions answered, rule ID final, spec amended and change doc accepted (03).
-- Next: test implementer (04), implementer (05), cleaner (06), spec checker (07), auditor (08), validator (09).
+- Test implementer done (04, commit 7092636; its runs were in a clone, so they are missing from the timing log).
+- Next: implementer (05), cleaner (06), spec checker (07), auditor (08), validator (09).
