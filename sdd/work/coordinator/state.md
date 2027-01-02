@@ -31,11 +31,9 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (6): #2589, #2578, #2340, #2254, #1638, #1637. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583), #1159 (PR #2587, RH5126/RH5127).
+Open issues (4): #2589, #2578, #2254, #1637. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583), #1159 (PR #2587, RH5126/RH5127), #2340 (PR #2591), #1638 (PR #2590, RH6028).
 
 Runs in progress:
-- #2340: session https://claude.ai/code/session_01DjPkKxKAJjGXL64b6B772a, started 2027-01-02 11:22 UTC; PR #2591 ready for review, not merged
-- #1638: session https://claude.ai/code/session_01DjPkKwoBGF2MtsyJKF2gYZ, started 2027-01-02 11:22 UTC; PR #2590 published; assigned RH6028 (no FMT/SHARED number)
 - #1637: session https://claude.ai/code/session_01DjPkKx5LMaJMSybWeN1Aze, started 2027-01-02 12:25 UTC; draft PR #2592; assigned RH5128, RH5129, RH5130 (no FMT/SHARED number)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
@@ -45,11 +43,13 @@ Start-now set (1 run):
 #1637: `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, a new RH51## rule, perhaps `ConstructPartsCodeFixUtilities` and `WrappedListAnalysisCostTests.cs`. The branches of #2340 (#2591) and #1638 (#2590) change none of these; #1638 shares only registries. Checked against bbc7731b.
 
 After-merge list:
-- after #1638 and #1637 → `/squad #2589` (alone: `shared/code-fixes.md`, `RH5110.md`, and the specs of many fixes)
+- after #1637 → `/squad #2589` (alone: `shared/code-fixes.md`, `RH5110.md`, and the specs of many fixes)
 - after #2589 → `/squad #2578` (diagnostics of many rules, `line-join-rules.md`, `diagnostics.md`; OQ)
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bq): #2591 (#2340) and #2590 (#1638) merged; only #1637 is in progress.
 
 Status 2027-01-02 (bp): #2340 is ready for review (PR #2591). For the release notes, as its run reports: a file with a `#!` line in an inactive `#if` branch is now skipped as a file with a syntax error, and the analyzer package loads in SDK 11.0.101 again.
 
@@ -187,4 +187,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When #1638 and #1637 have merged: `/coordinator batch` asks about #2589. Then #2578 and #2254, one at a time.
+When #1637 has merged: `/coordinator batch` asks about #2589. Then #2578 and #2254, one at a time.
