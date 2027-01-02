@@ -25,6 +25,8 @@ The maintainer chose option A for all five output questions of `02-spec-author.m
 - 4A: the code of an argument stays as written, except that a line break the formatter removes is removed, and an argument that has no room when moved as one piece is formatted.
 - 5A: the code-fix titles are those of RH5101 and RH5102; each message repeats its rule's title.
 
+The maintainer asked whether an issue for a shared requirement on files with a syntax error exists: thoenissen/Reihitsu#2578 (open, vNext). No follow-up from this run.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
