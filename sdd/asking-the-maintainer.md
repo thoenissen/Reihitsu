@@ -75,32 +75,69 @@ Why A: the comment stays directly in front of the expression it describes.
 
 The output questions of one message form a **batch**, also when there is only one. A batch asks about a class of cases, not about the one case that raised the question:
 
-1. **The principle first.** It opens with the class and the principle behind it, as one question whose answer decides every row below: "RH3202, a comment in the gap the fix rewrites — does the fix refuse all of these?" Its options are principles too, labeled and recommended like any others.
+1. **The principle first.** It opens with the class and the principle behind it, as one question whose answer decides every row below: "RH3202, a comment next to the `=>` — does the fix refuse all of these?" Its options are principles too, labeled and recommended like any others.
 2. **One table.** It has a row for every construct and token kind of the class, for both sides of each boundary an option draws, and for every failure mode — an input for which an option would be unsafe, would not compile, or would not apply. Its columns are the row's number, the construct with its input as inline code, *Before*, and the output under each option. The rows come from the code that decides the cases — its switch, its visitor registrations, the syntax type hierarchy — never from the issue text, and the message says whether they are complete.
-3. **The code blocks.** A table cell holds no multi-line code. For a row whose input or output spans lines, the cell says the output in a few words, and the case is shown below the table under its row number, with *Input*, *Before*, and *After* as items 2 to 4 above give them. Rows with the same shape of output share one such example.
+3. **The code blocks.** A table cell holds no multi-line code. For a row whose input or output spans lines, the cell says it in a few words, and the code stands below the table under the row's number: each *Input*, *Before*, and *After* that spans lines, in the form items 2 to 4 above give. Rows with the same shape of output share one such example.
 4. **What the principle does not decide.** A further question, such as the text of a diagnostic, follows with its own number in the form above.
 
-A batch about several classes repeats items 1 to 3 per class, each class under its own number. A question that has only one case, such as a text, needs no table. The maintainer answers the principle and names the rows that depart from it: `1A, row 2: B`.
+A batch about several classes repeats items 1 to 3 per class, each class under its own number. A question that has only one case, such as a text, needs no table. The maintainer answers the principle and names the rows that depart from it: `1A, row 1: B`.
 
 ````markdown
-**1 · RH3202 · Expression-style methods should not be used — a comment in the gap the fix rewrites**
+**1 · RH3202 · Expression-style methods should not be used — a comment next to the `=>`**
 
-Principle: does the fix refuse every method with a comment in that gap?
+Principle: does the fix refuse every method with a comment next to its `=>`?
 
-| Row | Input | Before (`main`) | After, A (recommended): refuse all | After, B: refuse only where the comment would end up elsewhere |
+| Row | Input | Before (`main`) | After, A (recommended): refuse all | After, B: refuse only a comment in front of the `=>` |
 |---|---|---|---|---|
-| 1 | `int Get() => /* c */ _value;` | no fix offered | no fix offered | fixed, comment in front of `_value` |
+| 1 | `int Get() => /* c */ _value;` | no fix offered | no fix offered | fixed, comment behind `return` |
 | 2 | `int Get() /* c */ => _value;` | no fix offered | no fix offered | no fix offered |
-| 3 | as row 1, with an `#if` in place of the comment | no fix offered | no fix offered | no fix offered |
-| 4 | `int Get() => _value; // c` — outside the gap | fixed, comment kept | fixed, comment kept | fixed, comment kept |
+| 3 | `// c` behind the `=>`, expression on the next line | no fix offered | no fix offered | fixed, comment behind `return` |
+| 4 | `// c` in front of the `=>`, which starts the next line | no fix offered | no fix offered | no fix offered |
+| 5 | `// c` on its own line above the method, so not next to the `=>` | fixed, comment kept | as before | as before |
 
-The rows are complete: the gap has these two sides, and row 4 is the boundary.
+The rows are complete: a comment stands on one of the two sides of the `=>` and is a `/* */` or a `//` comment, with `/** */` and `///` treated like them; row 5 is the other side of the boundary.
 
 Row 1, after B:
 ```csharp
 int Get()
 {
     return /* c */ _value;
+}
+```
+
+Row 3, input:
+```csharp
+int Get() => // c
+    _value;
+```
+
+Row 3, after B:
+```csharp
+int Get()
+{
+    return // c
+        _value;
+}
+```
+
+Row 4, input:
+```csharp
+int Get() // c
+    => _value;
+```
+
+Row 5, input:
+```csharp
+// c
+int Get() => _value;
+```
+
+Row 5, before and after, A and B:
+```csharp
+// c
+int Get()
+{
+    return _value;
 }
 ```
 
