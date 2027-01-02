@@ -31,16 +31,50 @@ This goes against the issue's proposed rule (offer the fix although another buil
 - Diagnostics: confirmed (2A). A conditional directive is never a reason not to report: RH3108-003, RH5601-005, RH5602-005, the RH7207 guard, and the exemption of region names around an excluded branch (RH7302, RH7306, RH7307, RH7311) go; RH7310 stays, because a region with excluded code is not empty.
 - Code fixes: the check on the whole file is rejected as too general, because one `#if` at the usings would withhold every fix in the file. The scope has to be manageable; the maintainer suggests, as a question, that a method that holds an `#if` is not changed. The maintainer asks the lead to challenge the answers, and says the issue is only a basis for discussion, written by an agent.
 
-**Confirmation, second round** — asked in the chat, open:
+**Confirmation, second round** — answered 1A and 2A; the standing offer was not accepted. The confirmed rule for code fixes ("conditional directive" is `#if`, `#elif`, `#else`, `#endif`; every other directive keeps its current rules):
 
-- Question 1, scope of a fix: A the smallest piece of code that holds the change (member, type, using block, file), with the gaps directly in front of and behind it; B always the whole type.
-- Question 2, fixes that change a name, accessibility, or kind: A any conditional directive where the name can be used (the type for a private member, every file that can refer to it otherwise); B only where excluded code holds the name as a word, as today.
+1. A fix is withheld when a conditional directive stands in the smallest piece of code that holds everything the fix changes, or directly in front of or behind that piece. What excluded code says is never read.
+
+   | The fix changes | Piece that is checked |
+   |---|---|
+   | something inside a member | that member: the method, property, field and so on |
+   | the type itself: member order, its braces, its header | that type, with everything in it |
+   | usings | the using block |
+   | something outside all of these, such as the file header | the file |
+
+2. A fix that changes a declaration's name, accessibility, or kind (RH4###, RH2005, RH2001) is withheld when a conditional directive stands anywhere the name can be used: for a local variable or parameter the member, for a private member the type, for everything else every file that can refer to it.
+
+Outputs shown with the question and confirmed with it (before on `main` -> after):
+
+| Row | Case | Before | After |
+|---|---|---|---|
+| 1.1 | `#if` at the usings, fix inside a method | fixed | fixed |
+| 1.2 | `#if` at the usings, using order | no fix | no fix |
+| 1.3 | `#if` in another method, fix inside this method (`a+b`) | fixed | fixed |
+| 1.4 | `#if` in the same method, `a+b` | fixed | no fix |
+| 1.5 | `#if` in the same method: missing braces next to it, `using` block, `break` | mostly no fix | no fix |
+| 1.6 | `#if` group directly above or below the method, fix inside the method | fixed | no fix |
+| 1.7 | `#if` in any member, member order of the type | no fix where the move touches it | no fix |
+| 1.8 | `#if` inside an accessor, accessor order | fixed | no fix |
+| 1.9 | `#if` behind the last enum value, trailing comma | no fix | no fix |
+| 1.10 | RH8201, `#if` in the type or in the interface it implements | no fix | no fix (addition to the rule: the fix depends on the base list and the interface) |
+| 1.11 | RH8401, `///` comment with XML in a method, `#if` only in another method | no fix | fixed |
+| 1.12 | hiding carrier (FMT-PIPE-033) in the file, every fix in that file | no fix | no fix (addition to the rule: SHARED-FIX-012 stays) |
+| 2.1 | private field, `#if` only at the usings | fixed | fixed |
+| 2.2 | private field, `#if` in a method of the type, without the name | fixed | no fix |
+| 2.3 | private field, excluded code uses the name | no fix | no fix |
+| 2.4 | public field or method, `#if` anywhere in a file that can refer to it, without the name | fixed | no fix |
+| 2.5 | the seven forms of thoenissen/Reihitsu#2585 and thoenissen/Reihitsu#2586 | fixed | no fix |
+
+The maintainer was told that row 1.4 also withholds harmless fixes, that row 1.6 is strict, and that row 2.4 withholds the fixes of public names for one `#if` in the project, and accepted it.
+
+This replaces the earlier maintainer answers behind RH3108-003, RH5601-005, RH5602-005, and the exemption of region names around an excluded branch. Whole-document formatting does not change.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author | Retire or reword SHARED-FIX-009 and SHARED-FIX-012 | Left to the spec author's recommendation: retire, moving what remains into SHARED-FIX-003 | One statement of the rule | Skeptic: where the text stands changes no output | with the spec draft |
+| 1 | spec author | Retire or reword SHARED-FIX-009 and SHARED-FIX-012 | SHARED-FIX-012 stays (row 1.12); where the confirmed rule is stated is the spec author's recommendation | One statement of the rule | Skeptic: where the text stands changes no output | with the spec draft |
 | 2 | spec author | Does another project of the solution count as another build | No, as today | The unchanged compile-error condition of SHARED-FIX-003 demands it | Today's output stays; the multi-framework case is asked as row 44 | with the spec draft |
 
 ## Follow-up candidates
@@ -49,7 +83,5 @@ None yet.
 
 ## State
 
-- Last step finished: the skeptic's table check (02-skeptic.md), head f8d4f45a. Batch 1 is asked in the chat; the run waits for the maintainer.
-- Batch 1, question 1 (which build judges a fix): A analyzed build only, with the skeptic's wording; B also lets code move across a directive; C as today. The rows are those of 01-spec-author.md with the corrections of 02-skeptic.md. Row numbers in the chat: 1 to 32 as in 01; 19a = M5a, 19b = M5b; 33 = M1, 34 = M2, 35 = M3, 36 = M4, 37 = M6, 38 = M7, 39 = M8, 40 = M9, 41 = M10, 42 = M11, 43 = M12, 44 = M13. M1 to M13 and F1 to F6 are the skeptic's.
-- Batch 1, question 2 (whole-document formatting): A stays as today; B follows too, its outputs asked in a run of their own.
-- Next: the confirmation of the maintainer's own rule; then the spec author's full draft (fresh agent: the first one is large).
+- Last step finished: the first batch is answered. Next: the spec author's full draft (fresh agent, 03-spec-author.md), then the skeptic.
+- The tables of 01-spec-author.md and 02-skeptic.md are input for the survey of affected places only: their options A to C are superseded by *Maintainer answers*.
