@@ -83,5 +83,6 @@ None yet.
 
 ## State
 
-- Last step finished: the first batch is answered. Next: the spec author's full draft (fresh agent, 03-spec-author.md), then the skeptic.
-- The tables of 01-spec-author.md and 02-skeptic.md are input for the survey of affected places only: their options A to C are superseded by *Maintainer answers*.
+- Last step finished: the spec author's full draft (03-spec-author.md, e8570a21). It raises five output questions, for the batch before the test implementer. No new FMT-* or SHARED-* numbers, so the coordinator is not asked.
+- Running: the skeptic on the draft (04-skeptic.md). Next: any amendment, then the batch.
+- The tables of 01-spec-author.md and 02-skeptic.md are a survey of affected places only: their options A to C are superseded by *Maintainer answers*.
