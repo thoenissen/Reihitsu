@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: spec checker, three text findings (`08-spec-checker.md`). Repair round 1 of 3 in progress: the spec author (`09-spec-author.md`) repairs all three, the spec checker checks the repair (`10-spec-checker.md`); then the full audit (`11-auditor.md`), then the validator.
+- Last step finished: repair round 1, text only (`09-spec-author.md`). Next: the spec checker on the repair (`10-spec-checker.md`), then the full audit (`11-auditor.md`), then the validator.
 - Audited SHA: none. Open worklist: findings 1 to 3 of `08-spec-checker.md`.
 
 ## Maintainer answers
