@@ -22,4 +22,6 @@ _None._
 
 ## State
 
-- Next: test implementer (01), cleaner (02), validator (03), then delete this folder, extend the note, and push with a trigger commit.
+- Test implementer (01) and cleaner (02) done.
+- On the maintainer's request `main` 3d24ba7 is merged: it goes back to Roslyn 5.12. No file overlaps. The validator that ran on the tree before the merge was stopped; its result does not count.
+- Next: validator (03) on the merged tree, default set and the whole self-hosting project; then delete this folder, extend the note, and push with a trigger commit.
