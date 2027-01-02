@@ -45,6 +45,8 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - `01-spec-author.md`: a wrapped type parameter list is reported by no rule (no damage, no corpus hit) -> `register`.
 - `01-spec-author.md`: the column of a wrapped constraint is reported by no rule (no damage, no corpus hit) -> `register`, next to `wrapped-attribute-argument-column-unreported.md`.
 
+- Process, asked for by the maintainer, not confirmed yet -> `issue` once confirmed: a standard for new layout rules, so that recurring output questions count as resolved. Proposed in the chat: (1) one rule per mistake; (2) silent in a file with a syntax error; (3) a comment or directive that blocks the move: reported without a fix, otherwise the fix is offered while that line stays unchanged; (4) a comment line above a moved element is aligned with it; (5) an element behind the last line of a multi-line neighbour shares its line; (6) a list on one line that only a comment holds below its opening token is not reported; (7) texts follow the closest existing rule, warning, enabled; (8) the code inside the elements stays as written (earlier answers differ: kept for RH5126, RH5127, and this run, formatted for RH5301 and the pattern-combinator rule). Evidence: the notes under `squad/notes/`. A case the standard decides is listed in the pull request instead of being asked; a departure from it is still asked.
+
 ## State
 
 - Done: claim, intake check, shape questions (`01-spec-author.md`).
