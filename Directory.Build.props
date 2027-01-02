@@ -45,7 +45,7 @@
 
    <PropertyGroup>
       <!-- The one Roslyn version every non-Testing Microsoft.CodeAnalysis* package reference uses -->
-      <RoslynVersion>5.13.0</RoslynVersion>
+      <RoslynVersion>5.12.0</RoslynVersion>
    </PropertyGroup>
    
    <PropertyGroup Condition="'$(Configuration)'=='Debug'">
@@ -79,13 +79,7 @@
    -->
    <Import Project="$(MSBuildThisFileDirectory)src\Reihitsu.Analyzer.Package\buildTransitive\Reihitsu.Analyzer.targets" />
 
-   <!--
-      The compiler comes from this package, not from the installed SDK, so the build runs the Roslyn version the
-      analyzer binaries above reference on any SDK: an analyzer that references a newer compiler than the running one
-      is rejected.
-   -->
    <ItemGroup>
-     <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="$(RoslynVersion)" PrivateAssets="all" />
      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
    </ItemGroup>
 </Project>

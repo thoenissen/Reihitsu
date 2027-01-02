@@ -110,6 +110,20 @@ class C{void M(){int x=1}}
 
 is returned unchanged, because the `;` after `1` is missing. The same document is returned unchanged by `FormatNodeInDocumentAsync` with the method `M` as target, and by `FormatNodeInDocumentWithContextAsync` with `M` as target and the class `C` as context.
 
+What counts as an error is what the Roslyn version that parses the file reports, so the same file can be left untouched under one version and formatted under another. Roslyn 5.12 reports CS9378 for every `#!` line in a branch the build does not compile. A file with such a line is therefore a file with a syntax error under that version, like any other; a version that reports no error for the line does not make it one. The maintainer decided that the line gets no exception.
+
+Example — under Roslyn 5.12, the file is returned unchanged, and without the `#!` line it is formatted:
+
+```csharp
+class C
+{
+#if NEVER
+#!abc
+#endif
+    int   _a;
+}
+```
+
 ### FMT-PIPE-006 — Generated code is left untouched
 
 `FormatDocumentAsync` and `FormatSyntaxTree` MUST return their input unchanged when the file's header marks the file as generated (SHARED-GEN-002). A marker that does not count there — in another casing, in a documentation comment, or anywhere else in the file — MUST NOT disable formatting. One exception: when the caller of `FormatSyntaxTree` states that the tree is not generated, the marker MUST NOT count, and the tree is treated as one without a marker; it is still returned unchanged for any other reason (FMT-PIPE-005, FMT-PIPE-033, FMT-UNSUP-001). The entry points that only code fixes call — `FormatNode` (FMT-PIPE-012), `FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`, and `OrganizeUsingDirectivesInDocumentAsync` (FMT-PIPE-030) — MUST NOT check the marker: they format their input whatever the file's header says.
