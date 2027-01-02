@@ -31,6 +31,7 @@ _None._
 
 ## Status
 
+- Status 2027-01-02: answers 1–10 and 12 recorded in the review file; 11 (register) open and asked again.
 - Status 2027-01-02: figures, digests, findings, and proposals P1–P9 written to `reviews/2027-01-02.md`; twelve questions posted to the maintainer.
 - Status 2027-01-02: review started; figures, text digest, and register review delegated.
 - Status 2026-12-20: review 2026-12-19 closed (`reviews/2026-12-19.md`): issues #2341–#2346; notes PR #2347; register: no issues (maintainer's answer), all entries stay.
@@ -41,4 +42,4 @@ _None._
 
 ## Next
 
-Apply the maintainer's answer to the twelve questions in `reviews/2027-01-02.md` (*Questions to the maintainer*): record it under *Answers*, then sections 6–8 of `/process-review`. If there is no answer yet, post the questions again. Re-run a register entry's input before filing it.
+File the issues for P1, P2+P3, P4+P6, P5, P7, P9 (check *Issues* in the review file for those already filed); open the pull request that deletes the 164 notes; compare runs before and after the model change behind `opus`; ask question 11 again and apply it.
