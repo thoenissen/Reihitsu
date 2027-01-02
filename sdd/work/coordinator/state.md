@@ -36,7 +36,7 @@ Open issues (7): #2589, #2578, #2340, #2254, #1638, #1637, #1159. Merged since s
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; assigned RH5126, RH5127 (no FMT/SHARED number)
 - #2340: session https://claude.ai/code/session_01DjPkKxKAJjGXL64b6B772a, started 2027-01-02 11:22 UTC; no pull request yet
-- #1638: session https://claude.ai/code/session_01DjPkKwoBGF2MtsyJKF2gYZ, started 2027-01-02 11:22 UTC; no pull request yet
+- #1638: session https://claude.ai/code/session_01DjPkKwoBGF2MtsyJKF2gYZ, started 2027-01-02 11:22 UTC; draft PR #2590; assigned RH6028 (no FMT/SHARED number)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
@@ -52,6 +52,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bl): #1638 asked for a number; assigned RH6028 (free on `main`; no other run in the RH60## range).
 
 Status 2027-01-02 (bk): answered: start both. Starting #2340, #1638 in this order; `Runs in progress` shows which have started.
 
