@@ -40,6 +40,11 @@ public sealed class TestScriptLaneTests
     /// </summary>
     private const string FormatterProject = "Reihitsu.Formatter.Test";
 
+    /// <summary>
+    /// Number of lines a project that passes has on standard output: its heading, its first and last line, and its summary
+    /// </summary>
+    private const int LinesPerProject = 4;
+
     #endregion // Constants
 
     #region Fields
@@ -517,22 +522,27 @@ public sealed class TestScriptLaneTests
     }
 
     /// <summary>
-    /// Verifies that a default run that is interrupted or terminated while both lanes run tests does not pass, ends every
-    /// process of both lanes, starts no further project, and leaves no temporary file
+    /// Verifies that a default run that is stopped by a signal while both lanes run tests ends every process of both lanes,
+    /// starts no further project, leaves no temporary file, and exits with 128 plus the number of the signal
     /// </summary>
     /// <param name="signal">Name of the signal</param>
     /// <param name="toGroup">Whether the signal reaches the process group of the script, as one from the keyboard does, or the script alone</param>
     /// <param name="logEnabled">Whether the timing log is on, with which the script reads the output line by line</param>
+    /// <param name="expectedExitCode">The expected exit code</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
     [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
-    [DataRow("INT", true, false)]
-    [DataRow("INT", true, true)]
-    [DataRow("INT", false, false)]
-    [DataRow("INT", false, true)]
-    [DataRow("TERM", false, false)]
-    [DataRow("TERM", false, true)]
-    public async Task StoppedDefaultRunLeavesNoProcessAndNoTemporaryFile(string signal, bool toGroup, bool logEnabled)
+    [DataRow("INT", true, false, 130)]
+    [DataRow("INT", true, true, 130)]
+    [DataRow("INT", false, false, 130)]
+    [DataRow("INT", false, true, 130)]
+    [DataRow("TERM", false, false, 143)]
+    [DataRow("TERM", false, true, 143)]
+    [DataRow("HUP", true, false, 129)]
+    [DataRow("HUP", true, true, 129)]
+    [DataRow("HUP", false, false, 129)]
+    [DataRow("HUP", false, true, 129)]
+    public async Task StoppedDefaultRunLeavesNoProcessAndNoTemporaryFile(string signal, bool toGroup, bool logEnabled, int expectedExitCode)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
@@ -558,10 +568,272 @@ public sealed class TestScriptLaneTests
             var (exitCode, output, error) = await run;
 
             // Assert
-            Assert.AreNotEqual(0, exitCode, $"{output}{error}");
+            Assert.AreEqual(expectedExitCode, exitCode, $"{output}{error}");
             Assert.AreSequenceEqual(heldProjects, ProjectsOf(fixture.ReadEvents(), TestRunEvent.TestStart), SequenceOrder.InAnyOrder);
             Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
         }
+    }
+
+    /// <summary>
+    /// Verifies that a default run whose reader closes standard output behind the first line, as <c>head -1</c> does, ends
+    /// without passing when both lanes print afterwards
+    /// </summary>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task DefaultRunEndsWhenItsReaderClosesBeforeTheFirstProjectEnds(bool brokenPipeIgnored, bool logEnabled)
+    {
+        // Arrange
+        string[] firstProjects = [AnalyzerProject, ToolingProject];
+
+        using (var fixture = CreateFixture(logEnabled))
+        {
+            fixture.HoldTestsOf(firstProjects);
+
+            var reader = fixture.StartWithReader(RepositoryScriptRunner.RequireBash(), brokenPipeIgnored);
+
+            await reader.ReadLinesAsync(1, TestContext.CancellationToken);
+            await fixture.WaitUntilTestsStartedAsync(reader.Exit, firstProjects, TestContext.CancellationToken);
+
+            // Act
+            reader.Close();
+            fixture.Release();
+
+            // Assert
+            await AssertEndsWithoutPassingAsync(fixture, reader);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run whose reader closes standard output behind the output of the first project ends at the
+    /// output of the next one, together with the tests of the other lane, which still run
+    /// </summary>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task DefaultRunEndsWhenItsReaderClosesBetweenTwoProjects(bool brokenPipeIgnored, bool logEnabled)
+    {
+        // Arrange
+        using (var fixture = CreateFixture(logEnabled))
+        {
+            fixture.HoldTestsOf(_defaultRunProjects);
+
+            var reader = fixture.StartWithReader(RepositoryScriptRunner.RequireBash(), brokenPipeIgnored);
+
+            await fixture.WaitUntilTestsStartedAsync(reader.Exit, [AnalyzerProject], TestContext.CancellationToken);
+
+            fixture.ReleaseProjects(ToolingProject);
+
+            await reader.ReadLinesAsync(1 + LinesPerProject, TestContext.CancellationToken);
+
+            // Act
+            reader.Close();
+            fixture.ReleaseProjects(_secondLaneProjects);
+
+            // Assert
+            await AssertEndsWithoutPassingAsync(fixture, reader);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run whose reader closes standard output in the middle of the output of a project, as
+    /// <c>head -3</c> does, ends there, although the tests of both lanes would go on
+    /// </summary>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task DefaultRunEndsWhenItsReaderClosesInTheMiddleOfAProject(bool brokenPipeIgnored, bool logEnabled)
+    {
+        // Arrange
+        using (var fixture = CreateFixture(logEnabled))
+        {
+            fixture.HoldTestsOf(_defaultRunProjects);
+            fixture.PrintLongOutput();
+
+            var reader = fixture.StartWithReader(RepositoryScriptRunner.RequireBash(), brokenPipeIgnored);
+
+            await fixture.WaitUntilTestsStartedAsync(reader.Exit, [AnalyzerProject], TestContext.CancellationToken);
+
+            fixture.ReleaseProjects(ToolingProject);
+
+            await reader.ReadLinesAsync(3, TestContext.CancellationToken);
+
+            // Act
+            reader.Close();
+
+            // Assert
+            await AssertEndsWithoutPassingAsync(fixture, reader);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run whose reader closes standard output before the output of the last project does not pass,
+    /// although every test passed and no other lane waits
+    /// </summary>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task DefaultRunDoesNotPassWhenItsReaderClosesBeforeTheLastProjectEnds(bool brokenPipeIgnored, bool logEnabled)
+    {
+        // Arrange
+        using (var fixture = CreateFixture(logEnabled))
+        {
+            fixture.HoldTestsOf(AnalyzerProject);
+
+            var reader = fixture.StartWithReader(RepositoryScriptRunner.RequireBash(), brokenPipeIgnored);
+
+            await reader.ReadLinesAsync(1 + (_secondLaneProjects.Length * LinesPerProject), TestContext.CancellationToken);
+
+            // Act
+            reader.Close();
+            fixture.Release();
+
+            // Assert
+            await AssertEndsWithoutPassingAsync(fixture, reader);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run whose reader closes standard output during the builds ends at the output of a project that
+    /// does not compile
+    /// </summary>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task DefaultRunEndsWhenItsReaderClosesBeforeABuildFails(bool brokenPipeIgnored)
+    {
+        // Arrange
+        using (var fixture = CreateFixture(logEnabled: false))
+        {
+            fixture.HoldTestsOf(_defaultRunProjects);
+            fixture.HoldBuildOf(FormatterProject);
+            fixture.BreakBuildOf(FormatterProject);
+
+            var reader = fixture.StartWithReader(RepositoryScriptRunner.RequireBash(), brokenPipeIgnored);
+
+            await reader.ReadLinesAsync(1, TestContext.CancellationToken);
+
+            // Act
+            reader.Close();
+            fixture.ReleaseProjects(FormatterProject);
+
+            // Assert
+            await AssertEndsWithoutPassingAsync(fixture, reader);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run in the foreground of a terminal that stops a background process which writes to it runs to
+    /// its end and shows the output of every project
+    /// </summary>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task DefaultRunEndsOnATerminalThatStopsBackgroundOutput(bool logEnabled)
+    {
+        // Arrange
+        using (var fixture = CreateFixture(logEnabled))
+        {
+            // Act
+            var run = fixture.RunOnStoppingTerminalAsync(RepositoryScriptRunner.RequireBash(), TestContext.CancellationToken);
+
+            await fixture.WaitUntilTestsEndedAsync(run, _defaultRunProjects, TestContext.CancellationToken);
+            await fixture.WaitUntilProcessesEndedAsync(TestContext.CancellationToken);
+
+            var (exitCode, output, error) = await run;
+
+            // Assert
+            Assert.AreEqual(0, exitCode, $"{output}{error}");
+
+            foreach (var project in _defaultRunProjects)
+            {
+                Assert.Contains($"==> tests/{project}/{project}.csproj", output);
+                Assert.Contains($"last line of {project}", output);
+                Assert.Contains($"last error line of {project}", output);
+            }
+
+            Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a stopped default run also ends tests that ignore <c>SIGTERM</c>
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    public async Task StoppedDefaultRunEndsTestsThatIgnoreTermination()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+        string[] heldProjects = [AnalyzerProject, ToolingProject];
+
+        using (var fixture = CreateFixture(logEnabled: true))
+        {
+            fixture.HoldTestsOf(heldProjects);
+            fixture.IgnoreTerminationInTests();
+
+            var run = fixture.RunInOwnProcessGroupAsync(bash, TestContext.CancellationToken);
+
+            await fixture.WaitUntilTestsStartedAsync(run, heldProjects, TestContext.CancellationToken);
+
+            // Act
+            await fixture.SignalScriptAsync(bash, "TERM", false, TestContext.CancellationToken);
+            await fixture.WaitUntilProcessesEndedAsync(TestContext.CancellationToken);
+
+            var (exitCode, output, error) = await run;
+
+            // Assert
+            Assert.AreEqual(143, exitCode, $"{output}{error}");
+            Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
+        }
+    }
+
+    /// <summary>
+    /// Creates a fixture
+    /// </summary>
+    /// <param name="logEnabled">Whether the timing log is on</param>
+    /// <returns>The fixture</returns>
+    private static TestLaneFixture CreateFixture(bool logEnabled)
+    {
+        var fixture = new TestLaneFixture();
+
+        if (logEnabled)
+        {
+            fixture.EnableLog();
+        }
+
+        return fixture;
     }
 
     /// <summary>
@@ -668,6 +940,22 @@ public sealed class TestScriptLaneTests
         fixture.Release();
 
         return await run;
+    }
+
+    /// <summary>
+    /// Asserts that a script whose reader closed standard output ends together with every process it started, does not pass,
+    /// and leaves no temporary file
+    /// </summary>
+    /// <param name="fixture">Fixture the script runs against</param>
+    /// <param name="reader">The reader of the script</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    private async Task AssertEndsWithoutPassingAsync(TestLaneFixture fixture, ScriptOutputReader reader)
+    {
+        await fixture.WaitUntilProcessesEndedAsync(TestContext.CancellationToken);
+        await reader.Exit;
+
+        Assert.AreNotEqual(0, reader.ExitCode, "The run passed although nobody read its output.");
+        Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
     }
 
     #endregion // Methods

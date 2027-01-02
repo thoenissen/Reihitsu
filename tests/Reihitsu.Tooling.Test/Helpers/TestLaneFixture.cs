@@ -31,7 +31,8 @@ internal sealed class TestLaneFixture : IDisposable
     /// The stand-in <c>dotnet</c>. A test run prints its first and its last line on both streams and then its summary; the
     /// number of passed tests is the length of the project's name, so the summaries of two projects differ. With
     /// <c>--no-build</c>, a broken project runs from a former build, as the real one does when its output still exists. A held
-    /// project waits in a process of its own, which outlives an ended stand-in, as a test host is a process of its own
+    /// project waits in a process of its own, which outlives an ended stand-in, as a test host is a process of its own. Tests
+    /// that ignore <c>SIGTERM</c> do so from before their recorded start, in every process they consist of
     /// </summary>
     private const string DotnetScript = """
                                         #!/usr/bin/env bash
@@ -58,9 +59,15 @@ internal sealed class TestLaneFixture : IDisposable
                                             printf '%s %s %s\n' "$1" "$project" "$(date -u +%s)" >> "$LANE_STATE/events"
                                         }
 
+                                        await_release()
+                                        {
+                                            ( while [[ -d "$LANE_STATE" && ! -e "$LANE_STATE/released" && ! -e "$LANE_STATE/released-$project" ]]; do sleep 0.05; done )
+                                        }
+
                                         if [[ "$builds" -eq 1 ]]; then
                                             record build-start
                                             sleep "${LANE_BUILD_SECONDS:-0.05}"
+                                            if [[ "${LANE_HOLD_BUILD:-}" == "$project" ]]; then await_release; fi
                                             record build-end
 
                                             if [[ -n "${LANE_BROKEN:-}" && ( "$project" == "$LANE_BROKEN" || "$project" == "Reihitsu" ) ]]; then
@@ -72,15 +79,19 @@ internal sealed class TestLaneFixture : IDisposable
 
                                         if [[ "$1" == "build" ]]; then exit 0; fi
 
+                                        if [[ -n "${LANE_IGNORE_TERM:-}" ]]; then trap '' TERM; fi
+
                                         record test-start
                                         echo "first line of $project"
                                         echo "first error line of $project" >&2
 
                                         if [[ " ${LANE_HOLD:-} " == *" $project "* ]]; then
-                                            ( while [[ -d "$LANE_STATE" && ! -e "$LANE_STATE/released" ]]; do sleep 0.05; done )
+                                            await_release
                                         fi
 
                                         sleep "${LANE_TEST_SECONDS:-0}"
+
+                                        if [[ -n "${LANE_LONG_OUTPUT:-}" ]]; then seq -f "line %.0f of $project" 1 10000; fi
 
                                         echo "last line of $project"
                                         echo "last error line of $project" >&2
@@ -152,6 +163,11 @@ internal sealed class TestLaneFixture : IDisposable
     /// Path of the file the stand-in records its events in
     /// </summary>
     private readonly string _eventPath;
+
+    /// <summary>
+    /// The script whose standard output a test closes, or <see langword="null"/>
+    /// </summary>
+    private ScriptOutputReader _reader;
 
     #endregion // Fields
 
@@ -227,11 +243,49 @@ internal sealed class TestLaneFixture : IDisposable
     }
 
     /// <summary>
-    /// Lets the held tests continue
+    /// Holds the build of one project until the project is released
+    /// </summary>
+    /// <param name="project">Name of the project</param>
+    internal void HoldBuildOf(string project)
+    {
+        _environment["LANE_HOLD_BUILD"] = project;
+    }
+
+    /// <summary>
+    /// Lets everything that is held continue
     /// </summary>
     internal void Release()
     {
         _root.CreateFile("state/released", string.Empty);
+    }
+
+    /// <summary>
+    /// Lets some projects continue, or not be held when they have not started yet, while the others stay held
+    /// </summary>
+    /// <param name="projects">Names of the projects</param>
+    internal void ReleaseProjects(params string[] projects)
+    {
+        foreach (var project in projects)
+        {
+            _root.CreateFile($"state/released-{project}", string.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Makes the tests of every project ignore <c>SIGTERM</c>
+    /// </summary>
+    internal void IgnoreTerminationInTests()
+    {
+        _environment["LANE_IGNORE_TERM"] = "1";
+    }
+
+    /// <summary>
+    /// Makes the tests of every project print more than a pipe and a reader's buffer hold, so the output of a project is never
+    /// written as a whole when the reader stops in the middle of it
+    /// </summary>
+    internal void PrintLongOutput()
+    {
+        _environment["LANE_LONG_OUTPUT"] = "1";
     }
 
     /// <summary>
@@ -325,7 +379,7 @@ internal sealed class TestLaneFixture : IDisposable
 
     /// <summary>
     /// Runs <c>test.sh</c> as a terminal starts it: as the leader of a process group of its own, so a signal can reach the
-    /// whole group without reaching the test host, and with <c>SIGINT</c> not ignored. A script inherits an ignored signal
+    /// whole group without reaching the test host, and with no signal that ends it ignored. A script inherits an ignored signal
     /// from a test host that runs in the background, and Bash cannot trap one
     /// </summary>
     /// <param name="bash">Full path of the Bash executable</param>
@@ -333,23 +387,69 @@ internal sealed class TestLaneFixture : IDisposable
     /// <returns>The exit code and the captured output and error text</returns>
     internal Task<(int ExitCode, string Output, string Error)> RunInOwnProcessGroupAsync(string bash, CancellationToken cancellationToken)
     {
-        var setsid = RepositoryScriptRunner.FindExecutable("setsid");
-
-        if (OperatingSystem.IsLinux() == false || setsid == null)
-        {
-            Assert.Inconclusive("The test needs setsid and the process list of Linux.");
-        }
-
-        return RepositoryScriptRunner.RunProcessAsync(setsid,
+        return RepositoryScriptRunner.RunProcessAsync(RequireLinuxTool("setsid"),
                                                       [
                                                           "env",
-                                                          "--default-signal=INT,TERM",
+                                                          "--default-signal=HUP,INT,TERM",
                                                           bash,
                                                           "-c",
                                                           RecordProcessScript,
                                                           "bash",
                                                           bash,
                                                           Path.Combine(_checkout.RootDirectory, "scripts", "test.sh")
+                                                      ],
+                                                      _root.Path,
+                                                      _environment,
+                                                      cancellationToken);
+    }
+
+    /// <summary>
+    /// Starts <c>test.sh</c> with its standard output connected to a reader that can close it early, as <c>head</c> does
+    /// </summary>
+    /// <param name="bash">Full path of the Bash executable</param>
+    /// <param name="brokenPipeIgnored">Whether the script inherits <c>SIGPIPE</c> ignored, or at its default</param>
+    /// <returns>The reader, which the fixture disposes</returns>
+    internal ScriptOutputReader StartWithReader(string bash, bool brokenPipeIgnored)
+    {
+        _reader = new ScriptOutputReader(RepositoryScriptRunner.CreateStartInfo(RequireLinuxTool("setsid"),
+                                                                                [
+                                                                                    "env",
+                                                                                    "--default-signal=HUP,INT,TERM",
+                                                                                    brokenPipeIgnored
+                                                                                        ? "--ignore-signal=PIPE"
+                                                                                        : "--default-signal=PIPE",
+                                                                                    bash,
+                                                                                    Path.Combine(_checkout.RootDirectory, "scripts", "test.sh")
+                                                                                ],
+                                                                                _root.Path,
+                                                                                _environment));
+
+        return _reader;
+    }
+
+    /// <summary>
+    /// Runs <c>test.sh</c> in the foreground of a terminal that stops a background process which writes to it
+    /// (<c>stty tostop</c>)
+    /// </summary>
+    /// <param name="bash">Full path of the Bash executable</param>
+    /// <param name="cancellationToken">Token that cancels waiting for the script and ends it</param>
+    /// <returns>The exit code and what the terminal showed of both streams, and the error text of the terminal itself</returns>
+    internal Task<(int ExitCode, string Output, string Error)> RunOnStoppingTerminalAsync(string bash, CancellationToken cancellationToken)
+    {
+        // The terminal runs a command line, so the path of the script reaches it in a variable
+        _environment["LANE_SCRIPT"] = Path.Combine(_checkout.RootDirectory, "scripts", "test.sh");
+
+        return RepositoryScriptRunner.RunProcessAsync(bash,
+                                                      [
+                                                          "-c",
+                                                          "exec \"$@\" < /dev/null",
+                                                          "bash",
+                                                          RequireLinuxTool("script"),
+                                                          "--quiet",
+                                                          "--return",
+                                                          "--command",
+                                                          "stty tostop && exec bash \"$LANE_SCRIPT\"",
+                                                          "/dev/null"
                                                       ],
                                                       _root.Path,
                                                       _environment,
@@ -403,6 +503,24 @@ internal sealed class TestLaneFixture : IDisposable
     }
 
     /// <summary>
+    /// Returns a tool the test starts the script with, or ends the test as inconclusive where the tool or the process list of
+    /// Linux is missing
+    /// </summary>
+    /// <param name="name">Name of the tool</param>
+    /// <returns>The full path of the tool</returns>
+    private static string RequireLinuxTool(string name)
+    {
+        var tool = RepositoryScriptRunner.FindExecutable(name);
+
+        if (OperatingSystem.IsLinux() == false || tool == null)
+        {
+            Assert.Inconclusive($"The test needs {name} and the process list of Linux.");
+        }
+
+        return tool;
+    }
+
+    /// <summary>
     /// Describes a process by its ID and its command line
     /// </summary>
     /// <param name="processId">ID of the process</param>
@@ -447,7 +565,7 @@ internal sealed class TestLaneFixture : IDisposable
         while (run.IsCompleted == false
                && missing.Length > 0)
         {
-            Assert.IsLessThan(_patience, waiting.Elapsed, $"No {kind} while another project was held: {string.Join(", ", missing)}");
+            Assert.IsLessThan(_patience, waiting.Elapsed, $"No {kind} in time: {string.Join(", ", missing)}");
 
             await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
 
@@ -519,6 +637,7 @@ internal sealed class TestLaneFixture : IDisposable
     {
         EndProcesses();
 
+        _reader?.Dispose();
         _checkout.Dispose();
         _root.Dispose();
     }

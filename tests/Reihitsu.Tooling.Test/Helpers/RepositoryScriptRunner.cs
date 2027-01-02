@@ -119,6 +119,44 @@ internal static class RepositoryScriptRunner
                                                                                             IReadOnlyDictionary<string, string> environment,
                                                                                             CancellationToken cancellationToken)
     {
+        using (var process = new Process
+                             {
+                                 StartInfo = CreateStartInfo(executable, arguments, workingDirectory, environment)
+                             })
+        {
+            process.Start();
+
+            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill(entireProcessTree: true);
+
+                throw;
+            }
+
+            return (process.ExitCode, await outputTask, await errorTask);
+        }
+    }
+
+    /// <summary>
+    /// Describes how to start an executable with both streams redirected
+    /// </summary>
+    /// <param name="executable">Full path of the executable</param>
+    /// <param name="arguments">Arguments passed to the executable</param>
+    /// <param name="workingDirectory">Working directory the executable is started in</param>
+    /// <param name="environment">Environment variables to set; a <see langword="null"/> value removes the variable</param>
+    /// <returns>The description</returns>
+    internal static ProcessStartInfo CreateStartInfo(string executable,
+                                                     IEnumerable<string> arguments,
+                                                     string workingDirectory,
+                                                     IReadOnlyDictionary<string, string> environment)
+    {
         var startInfo = new ProcessStartInfo(executable)
                         {
                             WorkingDirectory = workingDirectory,
@@ -144,29 +182,7 @@ internal static class RepositoryScriptRunner
             }
         }
 
-        using (var process = new Process
-                             {
-                                 StartInfo = startInfo
-                             })
-        {
-            process.Start();
-
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-
-            try
-            {
-                await process.WaitForExitAsync(cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                process.Kill(entireProcessTree: true);
-
-                throw;
-            }
-
-            return (process.ExitCode, await outputTask, await errorTask);
-        }
+        return startInfo;
     }
 
     #endregion // Methods

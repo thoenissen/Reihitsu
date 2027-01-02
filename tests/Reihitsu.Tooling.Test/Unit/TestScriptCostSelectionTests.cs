@@ -272,7 +272,7 @@ public sealed class TestScriptCostSelectionTests
     /// Runs the script against the stand-in <c>dotnet</c> and returns the test invocations it made
     /// </summary>
     /// <param name="arguments">Arguments passed to the script</param>
-    /// <returns>The arguments of every <c>dotnet test</c> invocation, in order</returns>
+    /// <returns>The arguments of every <c>dotnet</c> invocation, in order</returns>
     private async Task<string[][]> RunAsync(string[] arguments)
     {
         var bash = RepositoryScriptRunner.RequireBash();
@@ -289,11 +289,10 @@ public sealed class TestScriptCostSelectionTests
 
             var invocations = await TimingLogFixture.ReadDotnetInvocationsAsync(recorded, TestContext.CancellationToken);
 
-            Assert.IsTrue(Array.TrueForAll(invocations, invocation => invocation.Length > 0 && invocation[0] is "build" or "test"),
-                          "The script made a call other than dotnet build and dotnet test.");
+            Assert.IsTrue(Array.TrueForAll(invocations, invocation => invocation.Length > 0 && invocation[0] == "test"),
+                          "The script made a call other than dotnet test.");
 
-            return invocations.Where(invocation => invocation[0] == "test")
-                              .ToArray();
+            return invocations;
         }
     }
 
