@@ -51,4 +51,4 @@ _None._ (The candidate of `05-spec-checker.md` is decision 12.)
 
 ## Next step
 
-Repair round 1: test implementer (07), implementer (08), cleaner (09), spec checker (10), auditor on the repair (11), validator (12).
+Repair round 1 (test implementer 07 done): implementer (08), cleaner (09), spec checker (10), auditor on the repair (11), validator (12).
