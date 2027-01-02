@@ -30,7 +30,7 @@ Open issues (6): #2586, #2585, #2254, #1638, #1637, #1159. Merged since start: #
 
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; waiting for the maintainer (two output questions in its chat)
-- #2585 #2586: session https://claude.ai/code/session_01DjPkKy3Dswjs4eQPGRNvAM, started 2027-01-02 09:23 UTC; draft PR #2588
+- #2585 #2586: session https://claude.ai/code/session_01DjPkKy3Dswjs4eQPGRNvAM, started 2027-01-02 09:23 UTC; draft PR #2588; waiting for the maintainer (one output question in its chat); needs no numbers
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
