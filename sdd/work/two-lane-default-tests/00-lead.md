@@ -35,6 +35,8 @@ _None._
 | 11 | auditor | Exit codes of a stopped run | 130 for `SIGINT`, 143 for `SIGTERM`, 129 for `SIGHUP`, as `scripts/README.md` states; tests pin them | The README states them | Repository script | – |
 | 12 | auditor | The stale sentence on the SonarCloud workflow in `scripts/README.md` | Adjacent fix: the implementer corrects the sentence, no follow-up issue | One sentence in a file the run changes, and its step now runs in two lanes | Repository document | – |
 | 13 | auditor | The audit's four hints | Not acted on | None blocks; CI covers the trigger gap, the rest is rare or outside the issue | Internal | – |
+| 14 | implementer, repair 1 | Whether a reader that stays open but reads nothing gets a test | No | The repair handles it and the implementer checked it by hand; the hang of finding 1 is pinned by its own tests | Repository script | 5ff6c35 |
+| 15 | implementer, repair 1 | The comment in `.github/workflows/SonarCloud.yml` that repeats the untrue sentence of decision 12 | Adjacent fix: the cleaner corrects the comment, nothing else in the file | The same fact in a second place, one line | Comment in a workflow | – |
 
 ## Follow-up candidates
 
@@ -51,4 +53,4 @@ _None._ (The candidate of `05-spec-checker.md` is decision 12.)
 
 ## Next step
 
-Repair round 1 (test implementer 07 done): implementer (08), cleaner (09), spec checker (10), auditor on the repair (11), validator (12).
+Repair round 1 (07 and 08 done): cleaner (09), spec checker (10), auditor on the repair (11), validator (12).
