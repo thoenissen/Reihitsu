@@ -27,6 +27,7 @@ _N/A._
 ## Merge and shared helpers
 No failure in any run:
 - Analyzer, focused: 19,479 passed. The filter selects every class that calls a changed helper of `AnalyzerTestsBase<TAnalyzer, TCodeFix>` (classes derived from a test base that calls one included), everything in the namespace `Reihitsu.Analyzer.Test.Formatter`, which holds the `FormatterTestsBase<TAnalyzer>` classes, the RH5126 and RH5127 classes, and the metadata and resource tests.
+- The test helpers' own tests (`Reihitsu.Analyzer.Test.Base`, `FormatterTestsBaseTests` included): 17 passed.
 - Cost tests that came with the merge: 25 passed.
 - Formatter entry points and `DirectiveLineEndWhitespaceTests`: 124 passed.
 - Architecture, which holds the merge's change to `CostTestCategoryTests`: 375 passed.
