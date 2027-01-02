@@ -33,7 +33,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (22): #2626, #2625, #2624, #2623, #2617, #2616, #2615, #2614, #2613, #2612, #2611, #2610, #2609, #2608, #2607, #2606, #2605, #2604, #2603, #2589, #2578, #2254. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583), #1159 (PR #2587, RH5126/RH5127), #2340 (PR #2591), #1638 (PR #2590, RH6028), #1637 (PR #2592, RH5128 to RH5130).
+Open issues (21): #2626, #2625, #2624, #2623, #2617, #2616, #2615, #2614, #2613, #2612, #2611, #2610, #2609, #2607, #2606, #2605, #2604, #2603, #2589, #2578, #2254. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583), #1159 (PR #2587, RH5126/RH5127), #2340 (PR #2591), #1638 (PR #2590, RH6028), #1637 (PR #2592, RH5128 to RH5130).
 
 Runs in progress:
 - #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; draft PR #2602
@@ -43,7 +43,6 @@ Runs in progress:
 - #2606: session https://claude.ai/code/session_01DjPkKvNLFMBYnxJ7LzVWgb, started 2027-01-02 16:53 UTC; draft PR #2630
 - #2612: session https://claude.ai/code/session_01DjPkKxGWJuuyBRveL1kHFn, started 2027-01-02 16:53 UTC; draft PR #2631
 - #2626: session https://claude.ai/code/session_01DjPkKwTc2SEnZV41n3MwFA, started 2027-01-02 16:53 UTC; draft PR #2636
-- #2608: session https://claude.ai/code/session_01DjPkKxH92EbB86TmxQCpmV, started 2027-01-02 16:53 UTC; draft PR #2632
 - #2610: session https://claude.ai/code/session_01DjPkKxro5VDMvXra679XLW, started 2027-01-02 16:53 UTC; draft PR #2634
 - #2613: session https://claude.ai/code/session_01DjPkKw9Z5Wy6vfthtuUJoB, started 2027-01-02 16:53 UTC; draft PR #2633
 
@@ -64,6 +63,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (by): #2608 ended without a change: closed as not planned, PR #2632 closed unmerged.
 
 Status 2027-01-02 (bx): all nine runs have claimed their issues. #2615 asked for a number; assigned FMT-SPACE-047 (free on `main`; no other run holds the prefix).
 
