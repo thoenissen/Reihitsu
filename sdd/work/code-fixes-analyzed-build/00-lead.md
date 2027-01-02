@@ -76,6 +76,11 @@ This replaces the earlier maintainer answers behind RH3108-003, RH5601-005, RH56
 |---|---|---|---|---|---|---|
 | 1 | spec author | Retire or reword SHARED-FIX-009 and SHARED-FIX-012 | SHARED-FIX-012 stays (row 1.12); where the confirmed rule is stated is the spec author's recommendation | One statement of the rule | Skeptic: where the text stands changes no output | with the spec draft |
 | 2 | spec author | Does another project of the solution count as another build | No, as today | The unchanged compile-error condition of SHARED-FIX-003 demands it | Today's output stays; the multi-framework case is asked as row 44 | with the spec draft |
+| 3 | skeptic | Diagnostics: gap rules that stay silent for every directive in the gap (question 4 of 03, rows 1 to 4, 5a, 6) | Stay silent, as today | Answered pattern of the confirmed diagnostics rule: only another build as the reason goes; this reason is the same for every directive in every build, as unchanged SHARED-DIAG-008 allows | Follows the answer's reason; told to the maintainer with batch 2 | with the amendment |
+| 4 | skeptic | Diagnostics: RH3202 to RH3208, an `#if` group that only partly lies in the expression body (row 5b of 04) | Reported, no fix | Same pattern: a `#pragma` pair there is reported, so the `#if` itself is the reason for the silence | Follows the answer's reason; told to the maintainer with batch 2 | with the amendment |
+| 5 | skeptic | Fixes that change only the space on the line of an `#if` (RH6004, RH5601, RH5602; question 6 of 04) | No fix offered | Confirmed row 1.4: harmless fixes are not exempted, because that needs a list | Follows the answer's reason; told to the maintainer with batch 2 | with the amendment |
+| 6 | spec author | RH5604-007 reported; RH3004-008 no longer withholds | As the spec author drafted | Answered patterns of RH5601-005 / RH5602-005 and of row 1.11 | Follows the answers' reasons; for the PR | e8570a21 |
+| 7 | skeptic | Corrections C2 to C5 of 04 (RH5604 follows the smallest piece; a gap is stated by its cause; the reason of SHARED-DIAG-008) | Accepted; written in one amendment together with the answers to batch 2, C1 and C4 with questions 3 and 5 | One follow-up for the spec author instead of two; the questions do not depend on them | C2 and C3 follow the confirmed sentence | with the amendment |
 
 ## Follow-up candidates
 
@@ -83,6 +88,6 @@ None yet.
 
 ## State
 
-- Last step finished: the spec author's full draft (03-spec-author.md, e8570a21). It raises five output questions, for the batch before the test implementer. No new FMT-* or SHARED-* numbers, so the coordinator is not asked.
-- Running: the skeptic on the draft (04-skeptic.md). Next: any amendment, then the batch.
-- The tables of 01-spec-author.md and 02-skeptic.md are a survey of affected places only: their options A to C are superseded by *Maintainer answers*.
+- Last step finished: the skeptic (04-skeptic.md, 018b4324). Batch 2 is asked in the chat; the run waits for the maintainer.
+- Batch 2, numbers in the chat, option letters as in 04-skeptic.md: 1 gap between declarations (04: 1, with row 7 and RH8107 checked against its member); 2 `#if` directly above the type (04: 2); 3 `partial` types (04: 3); 4 parameters (04: 5); 5 tab in a method with an `#if` (04: 7); 6 text of general-notes.md (04: 8). Recommended: 1A, 2A, 3A, 4B, 5A, 6A.
+- Next: one amendment by a fresh spec author with the answers, decisions 3 to 7, and C1 to C5; then the test implementer.
