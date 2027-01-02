@@ -27,8 +27,8 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- RH3208 fix takes away the RH5417 report in one-line code (01-spec-author): no damage, no corpus hit -> `register`.
 
 ## State
 
-Last step: claim and intake check. Next: spec author.
+Last step: claim and intake check. Next: spec author (done: shape question, 01) -> skeptic's table check (02) -> first output batch.
