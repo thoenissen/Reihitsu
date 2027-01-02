@@ -6,7 +6,7 @@ Open review: 2027-01-02 (base `origin/main` 3d24ba7e; 164 new notes, 218 registe
 
 ## Prices
 
-Taken 2026-12-19 from https://platform.claude.com/docs/en/about-claude/pricing, USD per million tokens.
+Taken 2026-12-19, rechecked unchanged 2027-01-02, from https://platform.claude.com/docs/en/about-claude/pricing, USD per million tokens.
 
 | Tier | Alias | Input | Output | Cache read | Cache write 5m | Cache write 1h |
 |---|---|---|---|---|---|---|
@@ -31,6 +31,7 @@ _None._
 
 ## Status
 
+- Status 2027-01-02: figures, digests, findings, and proposals P1–P9 written to `reviews/2027-01-02.md`; twelve questions posted to the maintainer.
 - Status 2027-01-02: review started; figures, text digest, and register review delegated.
 - Status 2026-12-20: review 2026-12-19 closed (`reviews/2026-12-19.md`): issues #2341–#2346; notes PR #2347; register: no issues (maintainer's answer), all entries stay.
 - Status 2026-12-20: issues #2341–#2345 filed for groups 1, 2, 4, 5, 6.
@@ -40,4 +41,4 @@ _None._
 
 ## Next
 
-Continue review 2027-01-02: collect figures (`reviews/2027-01-02.md`), text digest, and register review; then findings (section 4).
+Apply the maintainer's answer to the twelve questions in `reviews/2027-01-02.md` (*Questions to the maintainer*): record it under *Answers*, then sections 6–8 of `/process-review`. If there is no answer yet, post the questions again. Re-run a register entry's input before filing it.
