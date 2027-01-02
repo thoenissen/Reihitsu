@@ -65,6 +65,8 @@ After-merge list:
 
 ## Status
 
+Status 2027-01-02 (bw): answered `all`. Starting #2604, #2623, #2615, #2606, #2612, #2626, #2608, #2610, #2613 in this order; `Runs in progress` shows which have started.
+
 Status 2027-01-02 (bv): batch — no merge of a run since (bu); #2589 in progress (draft PR #2602). Asked: which runs of the start-now set to start (numbers 1–9 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `only 7`; 8 and 9 are the likeliest to share a spec with #2589.
 
 Status 2027-01-02 (bu): answered 1A; milestones set, comments on #2605, #2624, #2625.
@@ -213,4 +215,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bv): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+After each merge: `/coordinator batch` asks about the runs of the after-merge list whose predecessors have merged.
