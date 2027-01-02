@@ -42,4 +42,4 @@ From `01-skeptic.md`; each is a private copy of the line-terminator check, damag
 ## State
 
 - Audited SHA: none
-- Last step finished: implementer (`03-implementer.md`, tests pass). Next: cleaner (`04-cleaner.md`).
+- Last step finished: cleaner (`04-cleaner.md`, clean). Next: spec checker (`05-spec-checker.md`).
