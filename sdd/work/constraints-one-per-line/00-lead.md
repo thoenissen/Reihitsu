@@ -42,7 +42,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 | 3 | Skeptic | Where the shared layout is stated | RH5129-004 and RH5129-005, referred to by the other two | One statement cannot drift | Spec ownership | 1a5af3a |
 | 4 | Test implementer | The unchanged formatter takes quadratic time on a clause whose commas all start a line; take it into the run? | No; deferred register. The RH5130 cost test keeps its one-comma shape | Exists on `main`, damages no code, no corpus hit, noticeable only from thousands of constraints | Timing only; no output changes | 2903888 |
 | 5 | Implementer | RH5127's private check moves into the shared helper `SeparatedListLineUtilities`; the three fixes share a base class that RH5129 owns | Accepted as scope of the run | A second copy of the check would be an architecture finding; behavior is unchanged and RH5127's tests and cost tests pass | Refactoring that keeps every output | d3012d1 |
-| 6 | Auditor | The RH5127 rule page has the same imprecise sentence about its fix as the RH5129 page; take it in? | Yes, as an adjacent fix, with the wording the RH5102 page already has | One sentence, same cause, cheaper here than as a run of its own | The page is corrected to what the fix already writes and RH5127's spec states | open |
+| 6 | Auditor | The RH5127 rule page has the same imprecise sentence about its fix as the RH5129 page; take it in? | Yes, as an adjacent fix, with the wording that fits the fix (the RH5102 wording was too loose) | One sentence, same cause, cheaper here than as a run of its own | The page is corrected to what the fix already writes and RH5127's spec states | 161705f |
 
 ## Follow-up candidates
 
@@ -69,6 +69,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Spec checker: consistent, no findings (09ae12b).
 - `main` merged at c5c7e88 (RH6028 from #2590, Roslyn 5.12 from #2591, deleted notes from #2599) without a conflict; Release build without warnings; architecture project and the focused tests of RH5110, RH5127 to RH5130, and RH6028 green; lane check confirmed. No output question is open.
 - Auditor: `pass, text cleanup`; audited SHA b7d55bbc01af6c808df2c7d429c27e9f9e91c1f1 (`08-auditor.md`).
-- Running: a fresh spec author for the text worklist: audit findings 1 and 2, and decision 6 (`09-spec-author.md`).
-- Next: text-only proof against the audited SHA, the validator, then publishing (section 8). No candidate is marked `issue`, so no issue manager.
+- Text findings fixed (161705f, `09-spec-author.md`); text-only proof against the audited SHA.
+- Running: the validator (`10-validator.md`).
+- Next: publishing (section 8): lane check, note (with the standard), register entries, delete `sdd/work/constraints-one-per-line/`, trigger commit, pull request text, ready for review. No issue manager.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*). The notes that hold the evidence left `main` with #2599, so the note states the evidence itself: asked in five earlier runs, always answered "not reported": a file with a syntax error (notes of 2026-12-30 to 2027-01-02).
