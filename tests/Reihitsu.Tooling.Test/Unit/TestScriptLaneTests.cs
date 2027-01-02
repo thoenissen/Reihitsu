@@ -267,6 +267,34 @@ public sealed class TestScriptLaneTests
     }
 
     /// <summary>
+    /// Verifies that the output of every project reaches both streams unchanged: the blanks around a line, a backslash in a
+    /// line and at its end, and a last line without a line feed
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    public async Task DefaultRunPrintsTheOutputOfEveryProjectUnchanged()
+    {
+        // Arrange
+        const string text = "    indented line\n\tline between tabs\t\nline with trailing blanks  \nC:\\new\\temp\\\nlast line without a line feed";
+
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TestLaneFixture())
+        {
+            fixture.EndOutputWith(text);
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, [], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, $"{output}{error}");
+            AssertEveryProjectEndsWith(text, "==> ", output);
+            AssertEveryProjectEndsWith(text, "first error line of ", error);
+        }
+    }
+
+    /// <summary>
     /// Verifies that the first failing project in the order of the selection decides the exit code and that the one report
     /// at the end names the failing projects of both lanes in that order, although the tooling tests end first and the
     /// analyzer tests last
@@ -866,6 +894,26 @@ public sealed class TestScriptLaneTests
             Assert.IsTrue(pair[0].Kind is TestRunEvent.BuildStart or TestRunEvent.TestStart, order);
             Assert.IsTrue(pair[1].Kind is TestRunEvent.BuildEnd or TestRunEvent.TestEnd, order);
             Assert.AreEqual(pair[0].Project, pair[1].Project, order);
+        }
+    }
+
+    /// <summary>
+    /// Asserts that a stream holds the output of every project of the default run, each ending with exactly the given text:
+    /// behind the text, the output of the next project or the end of the stream follows at once
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <param name="start">What the output of every project starts with on the stream; the script may print in front of the first</param>
+    /// <param name="stream">Everything the script wrote to the stream</param>
+    private static void AssertEveryProjectEndsWith(string text, string start, string stream)
+    {
+        var sections = stream.Split(text);
+
+        Assert.HasCount(_defaultRunProjects.Length + 1, sections, stream);
+        Assert.AreEqual(string.Empty, sections[^1], stream);
+
+        foreach (var section in sections[1..^1])
+        {
+            Assert.StartsWith(start, section, stream);
         }
     }
 

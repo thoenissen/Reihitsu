@@ -113,6 +113,9 @@ internal sealed class TestLaneFixture : IDisposable
                                             echo "Failed!  - Failed:     $LANE_FAILED_COUNT, Passed:    ${#project}, Skipped:     0, Total:    99, Duration: 1 s - $project.dll (net11.0)"
                                         fi
 
+                                        printf '%s' "${LANE_LAST_TEXT:-}"
+                                        printf '%s' "${LANE_LAST_TEXT:-}" >&2
+
                                         record test-end
 
                                         exit "$status"
@@ -286,6 +289,15 @@ internal sealed class TestLaneFixture : IDisposable
     internal void PrintLongOutput()
     {
         _environment["LANE_LONG_OUTPUT"] = "1";
+    }
+
+    /// <summary>
+    /// Makes the tests of every project end their output on both streams with a text, to which nothing is added
+    /// </summary>
+    /// <param name="text">The text</param>
+    internal void EndOutputWith(string text)
+    {
+        _environment["LANE_LAST_TEXT"] = text;
     }
 
     /// <summary>
