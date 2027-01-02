@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: SHA_PLACEHOLDER
+Commit: 57399deb4dd8583c7358adeb54169d595d161d9b
 Verdict: blocked (7 of 9 repaired; the two RH5404 cases need a decision)
 
 ## The difference between the compilers
