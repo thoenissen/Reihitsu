@@ -10,12 +10,16 @@
 
 ## Maintainer answers
 
-None yet in this session's chat. The issue states a maintainer decision of 2027-01-02; by `sdd/policy.md`, *Issue intake*, it counts as a proposal.
+The issue states a maintainer decision of 2027-01-02; by `sdd/policy.md`, *Issue intake*, it counts as a proposal.
+
+- **Standing offer: accepted** in this session's chat (`Rest: as recommended`), in answer to the first batch. It covers the questions of that batch left unanswered and the later ones of the run, with the exceptions the offer names.
+- **Question 1** (which comments between a `break` and the directive below it leave the `break` unreported): not answered by name, so decided under the standing offer as recommended, **option A**, in the wording and with the rows of `02-skeptic.md`: every comment that belongs to the line of the `break` - whatever stands between the `break` and the first line break outside a comment, whatever its kind, also when a comment there runs over several lines, and the further lines of a `///` comment that starts there. A comment on a line of its own still counts as content, and the `break` is reported. A comment that documents a type below the directive belongs to that type, and the `break` is reported.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | First batch | Which comments between a `break` and the directive below it leave the `break` unreported? | Option A | A comment behind the `break` is part of its line, so the directive is still the next thing below it; formatted code is no longer reported | standing offer | spec draft |
 
 ## Follow-up candidates
 
@@ -24,5 +28,5 @@ None yet.
 ## State
 
 - Done: claim, intake check, lane, spec author (`01-spec-author.md`, shape question), skeptic's table check (`02-skeptic.md`, table checked with corrections).
-- Waiting: the maintainer's answer to the run's first batch, question 1 (which comments between a `break` and a directive leave it unreported; A recommended), asked in the chat with the skeptic's corrected wording and rows. The batch ends with the standing offer.
-- Next: record the answer, then continue the spec author with it for the full draft, then a fresh skeptic for the full pass.
+- Done: the first batch; the standing offer is accepted and question 1 is decided as A.
+- Next: spec author's full draft, then a fresh skeptic for the full pass.
