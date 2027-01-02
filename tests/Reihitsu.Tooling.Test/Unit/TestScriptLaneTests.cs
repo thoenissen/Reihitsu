@@ -443,6 +443,143 @@ public sealed class TestScriptLaneTests
     }
 
     /// <summary>
+    /// Verifies that the time of a timing line covers the tests of its project and none of the builds, which all end before
+    /// the first test
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    public async Task DefaultRunLogsTheTimeOfTheTestsWithoutTheBuilds()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TestLaneFixture())
+        {
+            fixture.EnableLog();
+
+            // More than a second, so the start of a build always lies in an earlier second than its end
+            fixture.SetBuildDuration(1.1);
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, [], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, $"{output}{error}");
+
+            var events = fixture.ReadEvents();
+            var lastBuildEnd = events.Where(entry => entry.Kind == TestRunEvent.BuildEnd)
+                                     .Max(entry => entry.Time);
+            var lines = await TimingLogLine.ReadAllAsync(fixture.LogPath, TestContext.CancellationToken);
+
+            Assert.HasCount(_defaultRunProjects.Length, lines);
+
+            foreach (var line in lines)
+            {
+                Assert.IsGreaterThanOrEqualTo(lastBuildEnd, StartOf(line), line.Values["project"]);
+                AssertCoversItsTests(line, events);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the timing lines stand in the order the projects finish, not in the order of the selection, and that
+    /// each covers the tests of its project
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    public async Task DefaultRunLogsTheProjectsInTheOrderTheyFinish()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TestLaneFixture())
+        {
+            fixture.EnableLog();
+
+            // Act
+            var (exitCode, output, error) = await RunWithTheAnalyzerTestsEndingLastAsync(fixture, bash);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, $"{output}{error}");
+
+            var events = fixture.ReadEvents();
+            var lines = await TimingLogLine.ReadAllAsync(fixture.LogPath, TestContext.CancellationToken);
+
+            Assert.AreSequenceEqual(ProjectsOf(events, TestRunEvent.TestEnd), lines.Select(line => line.Values["project"]).ToArray());
+
+            foreach (var line in lines)
+            {
+                AssertCoversItsTests(line, events);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a default run that is interrupted or terminated while both lanes run tests does not pass, ends every
+    /// process of both lanes, starts no further project, and leaves no temporary file
+    /// </summary>
+    /// <param name="signal">Name of the signal</param>
+    /// <param name="toGroup">Whether the signal reaches the process group of the script, as one from the keyboard does, or the script alone</param>
+    /// <param name="logEnabled">Whether the timing log is on, with which the script reads the output line by line</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Timeout(PatienceMilliseconds, CooperativeCancellation = true)]
+    [DataRow("INT", true, false)]
+    [DataRow("INT", true, true)]
+    [DataRow("INT", false, false)]
+    [DataRow("INT", false, true)]
+    [DataRow("TERM", false, false)]
+    [DataRow("TERM", false, true)]
+    public async Task StoppedDefaultRunLeavesNoProcessAndNoTemporaryFile(string signal, bool toGroup, bool logEnabled)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+        string[] heldProjects = [AnalyzerProject, ToolingProject];
+
+        using (var fixture = new TestLaneFixture())
+        {
+            if (logEnabled)
+            {
+                fixture.EnableLog();
+            }
+
+            fixture.HoldTestsOf(heldProjects);
+
+            var run = fixture.RunInOwnProcessGroupAsync(bash, TestContext.CancellationToken);
+
+            await fixture.WaitUntilTestsStartedAsync(run, heldProjects, TestContext.CancellationToken);
+
+            // Act
+            await fixture.SignalScriptAsync(bash, signal, toGroup, TestContext.CancellationToken);
+            await fixture.WaitUntilProcessesEndedAsync(TestContext.CancellationToken);
+
+            var (exitCode, output, error) = await run;
+
+            // Assert
+            Assert.AreNotEqual(0, exitCode, $"{output}{error}");
+            Assert.AreSequenceEqual(heldProjects, ProjectsOf(fixture.ReadEvents(), TestRunEvent.TestStart), SequenceOrder.InAnyOrder);
+            Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
+        }
+    }
+
+    /// <summary>
+    /// Asserts that a timing line starts no later than the tests of its project and ends no earlier
+    /// </summary>
+    /// <param name="line">The line</param>
+    /// <param name="events">Events in the order they happened</param>
+    private static void AssertCoversItsTests(TimingLogLine line, TestRunEvent[] events)
+    {
+        var project = line.Values["project"];
+        var start = Array.Find(events, entry => entry.Kind == TestRunEvent.TestStart && entry.Project == project);
+        var end = Array.Find(events, entry => entry.Kind == TestRunEvent.TestEnd && entry.Project == project);
+
+        Assert.IsLessThanOrEqualTo(start.Time, StartOf(line), project);
+        Assert.IsGreaterThanOrEqualTo(end.Time, EndOf(line), project);
+    }
+
+    /// <summary>
     /// Asserts that every start is followed by the end of the same project before the next start
     /// </summary>
     /// <param name="events">Starts and ends in the order they happened</param>
@@ -486,14 +623,23 @@ public sealed class TestScriptLaneTests
     }
 
     /// <summary>
+    /// Returns the start a timing line records
+    /// </summary>
+    /// <param name="line">The line</param>
+    /// <returns>The start in whole seconds since the epoch</returns>
+    private static long StartOf(TimingLogLine line)
+    {
+        return DateTimeOffset.Parse(line.Values["start"], CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+    }
+
+    /// <summary>
     /// Returns the end a timing line records: its start plus its duration
     /// </summary>
     /// <param name="line">The line</param>
     /// <returns>The end in whole seconds since the epoch</returns>
     private static long EndOf(TimingLogLine line)
     {
-        return DateTimeOffset.Parse(line.Values["start"], CultureInfo.InvariantCulture).ToUnixTimeSeconds()
-               + long.Parse(line.Values["seconds"], CultureInfo.InvariantCulture);
+        return StartOf(line) + long.Parse(line.Values["seconds"], CultureInfo.InvariantCulture);
     }
 
     /// <summary>

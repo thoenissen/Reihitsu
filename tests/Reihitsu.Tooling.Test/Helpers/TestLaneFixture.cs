@@ -30,7 +30,8 @@ internal sealed class TestLaneFixture : IDisposable
     /// <summary>
     /// The stand-in <c>dotnet</c>. A test run prints its first and its last line on both streams and then its summary; the
     /// number of passed tests is the length of the project's name, so the summaries of two projects differ. With
-    /// <c>--no-build</c>, a broken project runs from a former build, as the real one does when its output still exists
+    /// <c>--no-build</c>, a broken project runs from a former build, as the real one does when its output still exists. A held
+    /// project waits in a process of its own, which outlives an ended stand-in, as a test host is a process of its own
     /// </summary>
     private const string DotnetScript = """
                                         #!/usr/bin/env bash
@@ -59,7 +60,7 @@ internal sealed class TestLaneFixture : IDisposable
 
                                         if [[ "$builds" -eq 1 ]]; then
                                             record build-start
-                                            sleep 0.05
+                                            sleep "${LANE_BUILD_SECONDS:-0.05}"
                                             record build-end
 
                                             if [[ -n "${LANE_BROKEN:-}" && ( "$project" == "$LANE_BROKEN" || "$project" == "Reihitsu" ) ]]; then
@@ -75,8 +76,8 @@ internal sealed class TestLaneFixture : IDisposable
                                         echo "first line of $project"
                                         echo "first error line of $project" >&2
 
-                                        if [[ "${LANE_HOLD:-}" == "$project" ]]; then
-                                            while [[ -d "$LANE_STATE" && ! -e "$LANE_STATE/released" ]]; do sleep 0.05; done
+                                        if [[ " ${LANE_HOLD:-} " == *" $project "* ]]; then
+                                            ( while [[ -d "$LANE_STATE" && ! -e "$LANE_STATE/released" ]]; do sleep 0.05; done )
                                         fi
 
                                         sleep "${LANE_TEST_SECONDS:-0}"
@@ -107,6 +108,11 @@ internal sealed class TestLaneFixture : IDisposable
 
                                         """;
 
+    /// <summary>
+    /// Records the process ID of the shell and becomes the command of its arguments, which so keeps that ID
+    /// </summary>
+    private const string RecordProcessScript = """printf '%s\n' "$$" > "$LANE_STATE/script"; exec "$@" """;
+
     #endregion // Constants
 
     #region Fields
@@ -115,6 +121,11 @@ internal sealed class TestLaneFixture : IDisposable
     /// The longest time the projects next to a held one may take, far above the time the stand-in needs for them
     /// </summary>
     private static readonly TimeSpan _patience = TimeSpan.FromSeconds(40);
+
+    /// <summary>
+    /// The longest time the processes of a stopped script may take to end
+    /// </summary>
+    private static readonly TimeSpan _endPatience = TimeSpan.FromSeconds(15);
 
     /// <summary>
     /// Temporary root holding the stand-in, its state, the log, and the temporary directory of the script
@@ -130,6 +141,12 @@ internal sealed class TestLaneFixture : IDisposable
     /// Environment of the script; a <see langword="null"/> value removes the inherited variable
     /// </summary>
     private readonly Dictionary<string, string> _environment;
+
+    /// <summary>
+    /// Directory the stand-in records its state in. Every process of the script inherits its path in its environment, and
+    /// no other process does, so the path identifies them
+    /// </summary>
+    private readonly string _stateDirectory;
 
     /// <summary>
     /// Path of the file the stand-in records its events in
@@ -152,13 +169,12 @@ internal sealed class TestLaneFixture : IDisposable
             File.SetUnixFileMode(dotnet, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
 
-        var stateDirectory = Path.Combine(_root.Path, "state");
-
+        _stateDirectory = Path.Combine(_root.Path, "state");
         TemporaryDirectory = Path.Combine(_root.Path, "tmp");
         LogPath = Path.Combine(_root.Path, "timing.log");
-        _eventPath = Path.Combine(stateDirectory, "events");
+        _eventPath = Path.Combine(_stateDirectory, "events");
 
-        Directory.CreateDirectory(stateDirectory);
+        Directory.CreateDirectory(_stateDirectory);
         Directory.CreateDirectory(TemporaryDirectory);
 
         _environment = new Dictionary<string, string>
@@ -168,7 +184,7 @@ internal sealed class TestLaneFixture : IDisposable
                            ["VSTEST_ARTIFACTS_BASE_DIRECTORY"] = null,
                            [TimingLogFixture.LogVariable] = null,
                            [TimingLogFixture.RoleVariable] = null,
-                           ["LANE_STATE"] = stateDirectory,
+                           ["LANE_STATE"] = _stateDirectory,
                            ["LANE_BUILD_ERROR"] = BuildError,
                            ["LANE_FAILED_COUNT"] = FailedCount
                        };
@@ -201,13 +217,13 @@ internal sealed class TestLaneFixture : IDisposable
     }
 
     /// <summary>
-    /// Holds the tests of one project between its first and its last line until <see cref="Release"/> is called or the
+    /// Holds the tests of some projects between their first and their last line until <see cref="Release"/> is called or the
     /// fixture is disposed
     /// </summary>
-    /// <param name="project">Name of the project</param>
-    internal void HoldTestsOf(string project)
+    /// <param name="projects">Names of the projects</param>
+    internal void HoldTestsOf(params string[] projects)
     {
-        _environment["LANE_HOLD"] = project;
+        _environment["LANE_HOLD"] = string.Join(' ', projects);
     }
 
     /// <summary>
@@ -225,6 +241,15 @@ internal sealed class TestLaneFixture : IDisposable
     internal void SetTestDuration(double seconds)
     {
         _environment["LANE_TEST_SECONDS"] = seconds.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Sets how long every build takes
+    /// </summary>
+    /// <param name="seconds">Duration in seconds</param>
+    internal void SetBuildDuration(double seconds)
+    {
+        _environment["LANE_BUILD_SECONDS"] = seconds.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -264,21 +289,22 @@ internal sealed class TestLaneFixture : IDisposable
     /// <param name="projects">Names of the projects</param>
     /// <param name="cancellationToken">Token that cancels waiting</param>
     /// <returns>A task representing the asynchronous operation</returns>
-    internal async Task WaitUntilTestsEndedAsync(Task run, string[] projects, CancellationToken cancellationToken)
+    internal Task WaitUntilTestsEndedAsync(Task run, string[] projects, CancellationToken cancellationToken)
     {
-        var waiting = Stopwatch.StartNew();
-        var missing = projects;
+        return WaitUntilRecordedAsync(run, TestRunEvent.TestEnd, projects, cancellationToken);
+    }
 
-        while (run.IsCompleted == false
-               && missing.Length > 0)
-        {
-            Assert.IsLessThan(_patience, waiting.Elapsed, $"These projects did not end while another one was held: {string.Join(", ", missing)}");
-
-            await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
-
-            missing = projects.Except(ReadEvents().Where(entry => entry.Kind == TestRunEvent.TestEnd).Select(entry => entry.Project))
-                              .ToArray();
-        }
+    /// <summary>
+    /// Waits until the tests of every given project have started, or until the script has ended, and fails the test when
+    /// that takes longer than <see cref="_patience"/>
+    /// </summary>
+    /// <param name="run">The running script</param>
+    /// <param name="projects">Names of the projects</param>
+    /// <param name="cancellationToken">Token that cancels waiting</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    internal Task WaitUntilTestsStartedAsync(Task run, string[] projects, CancellationToken cancellationToken)
+    {
+        return WaitUntilRecordedAsync(run, TestRunEvent.TestStart, projects, cancellationToken);
     }
 
     /// <summary>
@@ -297,6 +323,193 @@ internal sealed class TestLaneFixture : IDisposable
                                                       cancellationToken);
     }
 
+    /// <summary>
+    /// Runs <c>test.sh</c> as a terminal starts it: as the leader of a process group of its own, so a signal can reach the
+    /// whole group without reaching the test host, and with <c>SIGINT</c> not ignored. A script inherits an ignored signal
+    /// from a test host that runs in the background, and Bash cannot trap one
+    /// </summary>
+    /// <param name="bash">Full path of the Bash executable</param>
+    /// <param name="cancellationToken">Token that cancels waiting for the script and ends it</param>
+    /// <returns>The exit code and the captured output and error text</returns>
+    internal Task<(int ExitCode, string Output, string Error)> RunInOwnProcessGroupAsync(string bash, CancellationToken cancellationToken)
+    {
+        var setsid = RepositoryScriptRunner.FindExecutable("setsid");
+
+        if (OperatingSystem.IsLinux() == false || setsid == null)
+        {
+            Assert.Inconclusive("The test needs setsid and the process list of Linux.");
+        }
+
+        return RepositoryScriptRunner.RunProcessAsync(setsid,
+                                                      [
+                                                          "env",
+                                                          "--default-signal=INT,TERM",
+                                                          bash,
+                                                          "-c",
+                                                          RecordProcessScript,
+                                                          "bash",
+                                                          bash,
+                                                          Path.Combine(_checkout.RootDirectory, "scripts", "test.sh")
+                                                      ],
+                                                      _root.Path,
+                                                      _environment,
+                                                      cancellationToken);
+    }
+
+    /// <summary>
+    /// Sends a signal to the script that <see cref="RunInOwnProcessGroupAsync"/> started
+    /// </summary>
+    /// <param name="bash">Full path of the Bash executable</param>
+    /// <param name="signal">Name of the signal without its prefix</param>
+    /// <param name="toGroup">Whether the signal reaches the whole process group, as one from the keyboard does, or the script alone</param>
+    /// <param name="cancellationToken">Token that cancels waiting</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    internal async Task SignalScriptAsync(string bash, string signal, bool toGroup, CancellationToken cancellationToken)
+    {
+        var processId = (await File.ReadAllTextAsync(Path.Combine(_stateDirectory, "script"), cancellationToken)).Trim();
+        var (exitCode, _, error) = await RepositoryScriptRunner.RunProcessAsync(bash,
+                                                                                [
+                                                                                    "-c",
+                                                                                    """kill -s "$1" -- "$2" """,
+                                                                                    "bash",
+                                                                                    signal,
+                                                                                    toGroup ? $"-{processId}" : processId
+                                                                                ],
+                                                                                _root.Path,
+                                                                                new Dictionary<string, string>(),
+                                                                                cancellationToken);
+
+        Assert.AreEqual(0, exitCode, error);
+    }
+
+    /// <summary>
+    /// Waits until the script and every process it started have ended, and fails the test when that takes longer than
+    /// <see cref="_endPatience"/>
+    /// </summary>
+    /// <param name="cancellationToken">Token that cancels waiting</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    internal async Task WaitUntilProcessesEndedAsync(CancellationToken cancellationToken)
+    {
+        var waiting = Stopwatch.StartNew();
+
+        while (FindProcesses() is { Length: > 0 } processIds)
+        {
+            Assert.IsLessThan(_endPatience,
+                              waiting.Elapsed,
+                              $"These processes of the script still run: {string.Join("; ", processIds.Select(Describe))}");
+
+            await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Describes a process by its ID and its command line
+    /// </summary>
+    /// <param name="processId">ID of the process</param>
+    /// <returns>The description</returns>
+    private static string Describe(int processId)
+    {
+        return $"{processId} {ReadProcessFile(processId, "cmdline").Replace('\0', ' ')}";
+    }
+
+    /// <summary>
+    /// Reads a file that Linux keeps about a process
+    /// </summary>
+    /// <param name="processId">ID of the process</param>
+    /// <param name="name">Name of the file</param>
+    /// <returns>The content, empty when the process has ended or belongs to another user</returns>
+    private static string ReadProcessFile(int processId, string name)
+    {
+        try
+        {
+            return File.ReadAllText($"/proc/{processId}/{name}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Waits until an event of one kind was recorded for every given project, or until the script has ended, and fails the
+    /// test when that takes longer than <see cref="_patience"/>
+    /// </summary>
+    /// <param name="run">The running script</param>
+    /// <param name="kind">Kind of the event</param>
+    /// <param name="projects">Names of the projects</param>
+    /// <param name="cancellationToken">Token that cancels waiting</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    private async Task WaitUntilRecordedAsync(Task run, string kind, string[] projects, CancellationToken cancellationToken)
+    {
+        var waiting = Stopwatch.StartNew();
+        var missing = projects;
+
+        while (run.IsCompleted == false
+               && missing.Length > 0)
+        {
+            Assert.IsLessThan(_patience, waiting.Elapsed, $"No {kind} while another project was held: {string.Join(", ", missing)}");
+
+            await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
+
+            missing = projects.Except(ReadEvents().Where(entry => entry.Kind == kind).Select(entry => entry.Project))
+                              .ToArray();
+        }
+    }
+
+    /// <summary>
+    /// Finds the running processes of the script by the state directory in their environment
+    /// </summary>
+    /// <returns>The process IDs, always empty on a system other than Linux</returns>
+    private int[] FindProcesses()
+    {
+        if (OperatingSystem.IsLinux() == false)
+        {
+            return [];
+        }
+
+        var marker = $"LANE_STATE={_stateDirectory}";
+
+        return Directory.EnumerateDirectories("/proc")
+                        .Select(directory => int.TryParse(Path.GetFileName(directory),
+                                                          NumberStyles.None,
+                                                          CultureInfo.InvariantCulture,
+                                                          out var processId)
+                                                 ? processId
+                                                 : 0)
+                        .Where(processId => processId > 0
+                                            && ReadProcessFile(processId, "environ").Split('\0').Contains(marker, StringComparer.Ordinal))
+                        .ToArray();
+    }
+
+    /// <summary>
+    /// Ends every process of the script that still runs, so none outlives a failed test
+    /// </summary>
+    private void EndProcesses()
+    {
+        var waiting = Stopwatch.StartNew();
+
+        while (waiting.Elapsed < _endPatience
+               && FindProcesses() is { Length: > 0 } processIds)
+        {
+            foreach (var processId in processIds)
+            {
+                try
+                {
+                    using (var process = Process.GetProcessById(processId))
+                    {
+                        process.Kill();
+                    }
+                }
+                catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+                {
+                    // The process ended since the list was read
+                }
+            }
+
+            Thread.Sleep(TimeSpan.FromMilliseconds(20));
+        }
+    }
+
     #endregion // Methods
 
     #region IDisposable
@@ -304,6 +517,8 @@ internal sealed class TestLaneFixture : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        EndProcesses();
+
         _checkout.Dispose();
         _root.Dispose();
     }
