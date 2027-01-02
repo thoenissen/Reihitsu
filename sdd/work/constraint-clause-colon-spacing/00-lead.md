@@ -35,4 +35,8 @@ All on the recommended option, 2027-01-02:
 - Implementer done (05, commit 894ddc2): focused tests and architecture green in Debug.
 - Cleaner done (06): formatter changed nothing, Release build without warnings.
 - Spec checker done (07): consistent, no findings.
-- Next: auditor (08, full audit), validator (09).
+- `origin/main` bbc7731 merged (31e8c1c), Release build green.
+- First audit done (08, audited 31e8c1c): one medium finding, no architecture finding.
+- Waiting for the maintainer on output question 5: the colon is the last token of the file without a line break behind it (`where T :`), for RH6028 and its neighbour RH6021.
+- Open worklist (repair round 1 of 3): finding 1, by the answer to question 5: spec author (sentence and example), test implementer, implementer (shared helper), then cleaner, spec checker, auditor on the repair only, validator.
+- For `Review notes`: in a wrapped clause aligned to its first constraint, the fix moves that constraint only (follows from answer 1A).
