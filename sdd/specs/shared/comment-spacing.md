@@ -5,7 +5,7 @@
 | ID prefix | SHARED-TOUCH |
 | Status | Active |
 | Code owners | `CommentTouchUtilities`, `TightTokenUtilities` |
-| Uses | FMT-SPACE-004, FMT-SPACE-005, FMT-SPACE-006, FMT-SPACE-007, FMT-SPACE-012, FMT-SPACE-016, FMT-SPACE-019, FMT-SPACE-024, FMT-SPACE-028, FMT-SPACE-034, FMT-SPACE-035, FMT-SPACE-036, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-043, SHARED-COMMENT-001, SHARED-COMMENT-002 |
+| Uses | FMT-SPACE-004, FMT-SPACE-005, FMT-SPACE-006, FMT-SPACE-007, FMT-SPACE-012, FMT-SPACE-016, FMT-SPACE-019, FMT-SPACE-024, FMT-SPACE-028, FMT-SPACE-034, FMT-SPACE-035, FMT-SPACE-036, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-043, FMT-SPACE-047, SHARED-COMMENT-001, SHARED-COMMENT-002 |
 
 This spec states when a comment touches the code next to it, and on which side of which token it may. RH6025 reports a comment that touches code where it may not, and the formatter puts the missing space there, so both decide a gap alike.
 
@@ -108,6 +108,7 @@ What decides is the token next to the comment, not the token on the comment's ot
 | a postfix unary operator, the null-forgiving `!` included | in front | FMT-SPACE-007 |
 | the colon of an attribute target | in front | FMT-SPACE-016 |
 | a name colon | in front | FMT-SPACE-019 |
+| a label's colon, of a switch label as of a labeled statement | in front | FMT-SPACE-047 |
 | a `(` or `[` in front of which one of these requirements removes the space because of what the bracket opens: arguments, parameters except a lambda's, an element access, an array rank, the brackets of `new[]`, or the parenthesis of `typeof`, `default`, `new()`, and their like | in front | FMT-SPACE-012, FMT-SPACE-028, FMT-SPACE-034, FMT-SPACE-035, FMT-SPACE-043 |
 | `::` | both | FMT-SPACE-036 |
 | the `..` of a range | the side of a written operand | FMT-SPACE-040 |
@@ -120,7 +121,7 @@ The other side of each boundary:
 - **A prefix operator in front of an operator it would merge with.** The space of `- -a` only keeps the two operators apart (FMT-SPACE-007), which the comment does as well, so the operator takes none in front of the comment: `-/* c */ -a`.
 - **A token that has a space next to code.** A binary operator, `=`, `=>`, the colon of a base list or of a conditional expression, a brace outside an interpolation, a keyword, a name, and a literal take no exception on such a side.
 
-Why: A bracket encloses a comment as it encloses code, and a comma or a semicolon belongs to what stands in front of it, whether that is code or a comment. The maintainer named the `(` in front of a comment and the `,` behind one as exceptions, and chose the same for every bracket, for the `;`, and for every other token on the side on which it is written without a space next to code, so one reason decides all of them.
+Why: A bracket encloses a comment as it encloses code, and a comma or a semicolon belongs to what stands in front of it, whether that is code or a comment. The maintainer named the `(` in front of a comment and the `,` behind one as exceptions, and chose the same for every bracket, for the `;`, and for every other token on the side on which it is written without a space next to code, so one reason decides all of them. A label reads like a name with its colon, so a comment may touch a label's colon as it may touch a name colon.
 
 Example:
 
@@ -154,7 +155,13 @@ class C
         o = new{|RH6025:/* c */|}List<{|RH6025:/* c */|}int{|RH6025:/* d */|}>{|RH6025:/* e */|}();
         M(n{|RH6025:/* c */|}: 1, b:{|RH6025:/* c */|}2);
         global{|RH6025:/* c */|}::{|RH6025:/* d */|}System.Console.WriteLine();
-        L:{|RH6025:/* c */|};
+        L{|RH6025:/* c */|}:{|RH6025:/* d */|};
+
+        switch (a)
+        {
+            case 1{|RH6025:/* c */|}:
+                break;
+        }
 
         for (/* c */;;)
         {
@@ -197,7 +204,13 @@ class C
         o = new /* c */ List</* c */ int /* d */> /* e */();
         M(n /* c */: 1, b: /* c */ 2);
         global /* c */::/* d */ System.Console.WriteLine();
-        L: /* c */ ;
+        L /* c */: /* d */ ;
+
+        switch (a)
+        {
+            case 1 /* c */:
+                break;
+        }
 
         for (/* c */;;)
         {
@@ -269,13 +282,12 @@ class C
 A comment MUST be allowed to touch a token whose spacing next to code no spacing requirement decides, on the side on which the token is usually written without a space:
 
 - behind the `~` of a finalizer: `~C()`;
-- in front of a label's colon, of a switch label as of a labeled statement: `case 1:`, `L:`;
 - behind the opening brace and in front of the closing brace of an interpolation, and in front of the colon of its format clause: `{a}`, `{a:N2}`;
 - in front of the `*` of a pointer type or a function pointer, of the `?` of a `class?` constraint, and of the `(` of a positional pattern behind its type: `int*`, `delegate*<int, void>`, `class?`, `P(1, 2)`.
 
 A token that is usually written both ways MUST NOT get this exception: behind the `)` of a cast, a comment needs its space, `(int) /* c */ b`.
 
-Why: The formatter keeps both `case 1:` and `case 1 :`, so the reason of SHARED-TOUCH-002 does not decide these tokens. The maintainer chose the exception for the tokens whose tight form is the usual one: a label then reads like a name with its colon, and an interpolation's braces enclose the value as brackets do. A cast is written with and without a space, so the comment gets its normal one.
+Why: The formatter keeps both `{a:N2}` and `{a :N2}`, so the reason of SHARED-TOUCH-002 does not decide these tokens. The maintainer chose the exception for the tokens whose tight form is the usual one: an interpolation's braces, for example, enclose the value as brackets do. A cast is written with and without a space, so the comment gets its normal one.
 
 Example:
 
@@ -289,14 +301,7 @@ class C
     void M<T>(int a, int b, object o, string s)
         where T : class{|RH6025:/* c */|}?
     {
-        switch (a)
-        {
-            case 1{|RH6025:/* c */|}:
-                break;
-        }
-
-        goto L;
-        L{|RH6025:/* c */|}: a = (int){|RH6025:/* c */|}b;
+        a = (int){|RH6025:/* c */|}b;
         s = $"{{|RH6025:/* c */|}a{|RH6025:/* d */|}}";
         s = $"{a{|RH6025:/* c */|}:N2}";
         s = $"{a{|RH6025:/* c */|}+ b}";
@@ -317,14 +322,7 @@ class C
     void M<T>(int a, int b, object o, string s)
         where T : class /* c */?
     {
-        switch (a)
-        {
-            case 1 /* c */:
-                break;
-        }
-
-        goto L;
-        L /* c */: a = (int) /* c */ b;
+        a = (int) /* c */ b;
         s = $"{/* c */ a /* d */}";
         s = $"{a /* c */:N2}";
         s = $"{a /* c */ + b}";
