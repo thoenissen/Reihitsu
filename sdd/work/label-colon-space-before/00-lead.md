@@ -5,8 +5,8 @@
 - Lane: behavior-change — the run requests new formatter output for a gap FMT-SPACE-042 leaves undecided, so it needs a change doc
 - Roles: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; the issue manager when there are candidates. Skipped: none
 - Done: spec author's shape question (`01-spec-author.md`), skeptic's table check (`02-skeptic.md`)
-- Waiting: the first batch of output questions is posted in the chat (question 1, options A, B, C, plus the standing offer)
-- Next step: record the answer, then continue or respawn the spec author for the full draft, then a fresh skeptic for the full check
+- Done: first batch answered
+- Next step: full draft by the spec author (`03-spec-author.md`), then a fresh skeptic for the full check (`04-skeptic.md`), then the number for the new FMT-SPACE requirement from the coordinator
 
 ## Intake check
 
@@ -14,7 +14,17 @@ The goal does not hold on `main` (fdd8624). `scripts/format.sh` on a file with `
 
 ## Maintainer answers
 
-None yet. The issue reports a maintainer decision; it is a proposal until the maintainer says so in this session's chat.
+The maintainer answered the first batch with the recommendation. The answer covers the questions of that message; the standing offer is **not** accepted.
+
+1. **Space in front of a label's colon: option A.** No space in front of any label's colon (`case`, `case` with a pattern or `when`, `default`, the label of a `goto`). A comment in front of the colon is treated as in front of a named argument's colon: no space between the comment and the colon, one space in front of the comment. Rows as asked, with their outputs under A:
+   - `case 3 :` gives `case 3:`; `case string s :` gives `case string s:`; `case > 5 when x < 9 :` gives `case > 5 when x < 9:`; `default :` gives `default:`; `K :M(x);` gives `K: M(x);`
+   - `J : I :;` gives `J: I: ;`; `case 3 : ;` gives `case 3: ;`; `H :` with its statement on the next line gives `H:`, the statement stays on its line
+   - `G /* c */ : M(x);` gives `G /* c */: M(x);`; `F/* c */: M(x);` gives `F /* c */: M(x);`; `case 10 /** e */ :` gives `case 10 /** e */:`; `case 9 /* c */ /* d */ :` gives `case 9 /* c */ /* d */:`; `F /* c *//* d */ : M(x);` gives `F /* c *//* d */: M(x);`
+   - `K /* c */ :/* d */M(x);` gives `K /* c */: /* d */ M(x);`; `G :/* c */M(x);` gives `G: /* c */ M(x);`
+   - unchanged from `main`: a colon on a line of its own, also with a comment in front of it on that line; a comment on several lines in front of the colon (file refused as unsupported syntax); colons that end no label (`x > 0 ? 1 : 2`, `$"{x :N2}"`)
+   - `case Z > 0 ? 2 : 3 :` gives `case Z > 0 ? 2 : 3:`
+   - RH6025 reports on `case 1 /* c */:` stay as on `main` (not reported)
+   - a code fix that lays out new code (RH3202 as the example) writes `L: M();`; one that keeps the statements as written (RH5417 as the example) keeps `L :M(x);`
 
 ## Decisions taken
 
