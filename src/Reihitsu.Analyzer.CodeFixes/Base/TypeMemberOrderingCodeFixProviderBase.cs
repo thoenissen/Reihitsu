@@ -63,7 +63,9 @@ public abstract class TypeMemberOrderingCodeFixProviderBase : ReihitsuCodeFixPro
     /// <param name="memberDeclaration">Member declaration to move</param>
     /// <param name="targetMember">Target member</param>
     /// <returns><see langword="true"/> if a target member was found</returns>
-    protected abstract bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, out MemberDeclarationSyntax targetMember);
+    protected abstract bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration,
+                                               MemberDeclarationSyntax memberDeclaration,
+                                               out MemberDeclarationSyntax targetMember);
 
     /// <summary>
     /// Determines whether moving the member before the target member preserves the meaning of the code, in every build
@@ -81,7 +83,10 @@ public abstract class TypeMemberOrderingCodeFixProviderBase : ReihitsuCodeFixPro
     /// <param name="memberDeclaration">Member declaration to move</param>
     /// <param name="targetMember">Target member</param>
     /// <returns><see langword="true"/> if the move is safe to offer</returns>
-    private static bool IsMoveSafe(SemanticModel semanticModel, TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, MemberDeclarationSyntax targetMember)
+    private static bool IsMoveSafe(SemanticModel semanticModel,
+                                   TypeDeclarationSyntax typeDeclaration,
+                                   MemberDeclarationSyntax memberDeclaration,
+                                   MemberDeclarationSyntax targetMember)
     {
         return OrderingDeclarationUtilities.MoveRangeContainsDirectives(typeDeclaration, memberDeclaration, targetMember) == false
                && semanticModel?.GetDeclaredSymbol(typeDeclaration) is INamedTypeSymbol typeSymbol
@@ -97,7 +102,10 @@ public abstract class TypeMemberOrderingCodeFixProviderBase : ReihitsuCodeFixPro
     /// <param name="memberDeclaration">Member declaration to move</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private async Task<Document> ApplyCodeFixAsync(Document document, TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private async Task<Document> ApplyCodeFixAsync(Document document,
+                                                   TypeDeclarationSyntax typeDeclaration,
+                                                   MemberDeclarationSyntax memberDeclaration,
+                                                   CancellationToken cancellationToken)
     {
         if (TryGetTargetMember(typeDeclaration, memberDeclaration, out var targetMember) == false
             || OrderingMoveSafety.TryCreateWholeLineMove(typeDeclaration.Members, memberDeclaration, targetMember, out var change) == false)

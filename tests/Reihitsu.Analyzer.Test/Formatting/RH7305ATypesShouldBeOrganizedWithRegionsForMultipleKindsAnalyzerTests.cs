@@ -529,5 +529,72 @@ public class RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzerTes
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind it does not enclose the regions of the type, so
+    /// every member lies in a top-level region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsOfATypeInsideARegionThatStartsInItsHeaderAreTopLevelRegions()
+    {
+        const string testData = """
+                                class C : System.IDisposable
+                                #region Body
+                                {
+                                    #region IDisposable
+
+                                    public void Dispose()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    public void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    private int _a;
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends in front of its closing brace is no region of the type,
+    /// so its members of two kinds lie outside every region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatStartsInTheHeaderOfTheTypeIsNoRegionOfTheType()
+    {
+        const string testData = """
+                                class {|RH7305A:C|}
+                                #region Body
+                                {
+                                    int _a;
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }

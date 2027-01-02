@@ -18,11 +18,12 @@ public class LineBreakPhaseSwitchSectionTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the phase-alone example of FMT-BREAK-035: an empty first statement stays on its label's line and the
-    /// <c>break</c> next to it stays as well
+    /// <c>break</c> behind it starts its own line
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     [Requirement("FMT-BREAK-035")]
-    public void EmptyFirstStatementIsLeftAsWritten()
+    public void EmptyFirstStatementStaysOnTheLabelsLineAndTheStatementBehindItStartsItsLine()
     {
         const string input = """
                              class C
@@ -41,7 +42,11 @@ public class LineBreakPhaseSwitchSectionTests : FormatterTestsBase
         {
             var normalized = NormalizeLineEndings(input, endOfLine);
 
-            Assert.AreEqual(normalized, ExecutePhase(normalized, endOfLine), $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
+            var lines = ExecutePhase(normalized, endOfLine).Split(endOfLine);
+            var labelLine = Array.FindIndex(lines, line => line.TrimStart().StartsWith("case 1:", StringComparison.Ordinal));
+
+            Assert.AreEqual("case 1: ;", lines[labelLine].Trim(), $"The label's line under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("break;", lines[labelLine + 1].Trim(), $"The line below the label under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -164,8 +169,11 @@ public class LineBreakPhaseSwitchSectionTests : FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.TrimStart().StartsWith(lineStart, StringComparison.Ordinal));
 
-            Assert.IsGreaterThan(0, index, $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
-            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal), $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.IsGreaterThan(0,
+                                 index,
+                                 $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
+            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal),
+                          $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
         }
     }
 

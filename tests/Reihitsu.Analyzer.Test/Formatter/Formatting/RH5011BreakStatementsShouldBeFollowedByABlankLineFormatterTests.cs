@@ -60,7 +60,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 7, 13, 7, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 7,
+                                                 13,
+                                                 7,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -113,7 +118,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 7, 13, 7, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 7,
+                                                 13,
+                                                 7,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -168,7 +178,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
                                      while (true)
                                      {
                                          do
+                             #pragma warning disable CS0162
                                              break;
+                             #pragma warning restore CS0162
                                          while (a > 3);
                                      }
                                  }
@@ -203,7 +215,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
                                          }
 
                                          do
+                             #pragma warning disable CS0162
                                              break outer;
+                             #pragma warning restore CS0162
                                          while (a > 3);
 
                                          while (true)
@@ -273,7 +287,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 9, 17, 9, 22, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 9,
+                                                 17,
+                                                 9,
+                                                 22,
+                                                 MessageFormat));
     }
 
     #endregion // Tests

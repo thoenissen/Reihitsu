@@ -105,9 +105,11 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line separator inside the trailing block comment does not count as the blank line either
+    /// Verifies that a line separator inside the trailing block comment does not count as the blank line either, and that it becomes
+    /// the line ending of the file
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     public void InsertsBlankLineWhenTrailingBlockCommentBreaksWithLineSeparator()
     {
         const string input = """
@@ -128,7 +130,7 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(input.Replace("<LS>", "\u2028"), expected.Replace("<LS>", "\u2028"));
+        AssertRuleResult(input.Replace("<LS>", "\u2028"), expected.Replace("<LS>", "\n"));
     }
 
     /// <summary>
@@ -408,12 +410,14 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line comment directly below a directive stays without a blank line even when a two-line block
-    /// comment trails the preceding field
+    /// Verifies that a conditional group between a field with a two-line trailing block comment and a commented property
+    /// is separated from both members: in front of its <c>#if</c>, behind the comment's last line, and behind its
+    /// <c>#endif</c>, above the comment
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BLANK-011")]
-    public void KeepsCommentDirectlyBelowDirectiveAfterTwoLineTrailingBlockComment()
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-026")]
+    public void SeparatesConditionalGroupBehindTwoLineTrailingBlockCommentFromBothMembers()
     {
         const string input = """
                              public class TestClass
@@ -426,8 +430,21 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
                                  public string Description { get; set; }
                              }
                              """;
+        const string expected = """
+                                public class TestClass
+                                {
+                                    private string _d; /* a
+                                    b */
 
-        AssertRuleResult(input);
+                                #if DEBUG
+                                #endif
+
+                                    // Describes
+                                    public string Description { get; set; }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

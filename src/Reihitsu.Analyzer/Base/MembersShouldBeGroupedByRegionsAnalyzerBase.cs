@@ -47,7 +47,9 @@ public abstract class MembersShouldBeGroupedByRegionsAnalyzerBase : DiagnosticAn
     /// <param name="expectedRegionNames">Expected region names</param>
     /// <param name="regions">Regions of the member's type declaration with their nesting depth</param>
     /// <returns><see langword="true"/> if the member is organized correctly</returns>
-    private static bool HasMatchingRegion(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<string> expectedRegionNames, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions)
+    private static bool HasMatchingRegion(MemberDeclarationSyntax memberDeclaration,
+                                          IReadOnlyList<string> expectedRegionNames,
+                                          IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions)
     {
         if (RegionDirectiveUtilities.TryFindInnermostContainingRegion(memberDeclaration, regions, out var region) == false
             || region.Region.GetStructure() is not RegionDirectiveTriviaSyntax regionDirective)
@@ -76,7 +78,9 @@ public abstract class MembersShouldBeGroupedByRegionsAnalyzerBase : DiagnosticAn
         foreach (var memberDeclaration in typeDeclaration.Members)
         {
             // Each declarator of a field-like event is judged on its own (SHARED-REGGROUP-005)
-            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration, context.SemanticModel, context.CancellationToken))
+            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration,
+                                                                                         context.SemanticModel,
+                                                                                         context.CancellationToken))
             {
                 var expectedRegionNames = GetExpectedRegionNames(memberDeclaration, symbol);
 
@@ -91,9 +95,12 @@ public abstract class MembersShouldBeGroupedByRegionsAnalyzerBase : DiagnosticAn
                     && PartialMemberUtilities.GetReportedPart(memberDeclaration,
                                                               symbol,
                                                               part => part.Parent is not TypeDeclarationSyntax partTypeDeclaration
-                                                                      || HasMatchingRegion(part, expectedRegionNames, RegionDirectiveUtilities.GetTypeRegions(partTypeDeclaration)) == false,
+                                                                      || HasMatchingRegion(part,
+                                                                                           expectedRegionNames,
+                                                                                           RegionDirectiveUtilities.GetTypeRegions(partTypeDeclaration)) == false,
                                                               context.SemanticModel.Compilation,
-                                                              context.CancellationToken) != memberDeclaration)
+                                                              context.CancellationToken)
+                       != memberDeclaration)
                 {
                     continue;
                 }

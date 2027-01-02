@@ -5,7 +5,7 @@
 | ID prefix | FMT-SWITCH |
 | Status | Active |
 | Code owners | `SwitchCaseBracePhase`, `SwitchCaseBraceRewriter` |
-| Uses | FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-021, FMT-SPACE-001, FMT-BLANK-010, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
+| Uses | FMT-DOC-003, FMT-DOC-014, FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-002, FMT-BREAK-021, FMT-STRUCT-001, FMT-STRUCT-003, FMT-SPACE-001, FMT-SPACE-046, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044, FMT-PIPE-045 |
 
 This spec covers when the formatter wraps the statements of the sections of a `switch` statement in a `{ … }` block: which sections make a switch braced, what goes inside the block, and every guard that leaves a section or a whole switch as it is.
 
@@ -15,13 +15,13 @@ This spec covers when the formatter wraps the statements of the sections of a `s
 - Moving a `break` that is already inside an existing block out of it. RH7501 reports that shape and its code fix moves the `break`; the formatter keeps an existing block as written (FMT-SWITCH-009).
 - Blank lines between sections and around and inside the new blocks (FMT-BLANK, SHARED-BLANK-004), which the blank-line phase decides after this phase (FMT-SWITCH-016), and the indentation of the braces (FMT-INDENT). Where the braces the phase inserts start their lines is FMT-BREAK-008's placement, which they get as well (FMT-SWITCH-015).
 - The lines that a section, each of its labels, and its first statement start on (FMT-BREAK-033 to FMT-BREAK-035). The phase keeps the labels where it finds them (FMT-SWITCH-006).
-- Removing braces from a section. The phase contains a removal path for switches without a multi-line section, but an existing block always reaches this phase spanning several lines (FMT-SWITCH-008), so no shipped behavior removes braces.
+- Removing braces from a section. A switch without a multi-line section is left unbraced as written (FMT-SWITCH-001), and an existing block never reaches this phase on one line: the line-break phase, which runs first, puts its braces on their own lines (FMT-BREAK-008), so the block makes its section multi-line and the switch braced (FMT-SWITCH-008).
 
 ## Requirements
 
 ### FMT-SWITCH-001 — One multi-line section braces the whole switch
 
-When at least one section of a `switch` statement is multi-line (FMT-SWITCH-003 to FMT-SWITCH-008), the formatter MUST wrap the statements of every section of that switch in a block, so that all sections share one shape. When no section is multi-line, the formatter MUST leave every section unbraced.
+When at least one section of a `switch` statement is multi-line (FMT-SWITCH-003 to FMT-SWITCH-008), the formatter MUST wrap the statements of every section of that switch in a block, so that all sections share one shape. When no section is multi-line, the formatter MUST leave every section unbraced. FMT-PIPE-045 states where the layout-only mode adds no braces.
 
 Why: A switch whose sections mix braced and unbraced bodies is harder to scan than one with a uniform shape. A block also scopes the locals of a longer section to that section. Short one-statement sections read best without braces, so the switch stays compact until one section needs the block.
 
@@ -158,7 +158,7 @@ class C
 
 ### FMT-SWITCH-003 — Statements that make a section multi-line
 
-A section MUST count as multi-line when, ignoring `break`, `return`, and `throw` statements, it holds more than one statement, or one statement that spans more than one line, or one statement followed by a final `return` or `throw` on a later line. A section MUST NOT count as multi-line merely because a `break`, `return`, or `throw` spans several lines. Whether a statement spans more than one line, and whether a `return` or `throw` is on a later line, MUST be measured on the code as the line-break phase leaves it (FMT-PIPE-001), as FMT-SWITCH-008 does for an existing block. This holds for every line break FMT-BREAK decides, whether it joins, keeps, or adds it: a wrap that FMT-BREAK joins, such as the wrap inside a list element that FMT-BREAK-015 joins, does not make a section multi-line; a wrap that FMT-BREAK keeps does, and so does a line break that FMT-BREAK adds to a statement written on one line, such as the expanded object initializer of FMT-BREAK-021.
+A section MUST count as multi-line when, ignoring `break`, `return`, and `throw` statements, it holds more than one statement, or one statement that spans more than one line, or one statement followed by a final `return` or `throw` on a later line. A section MUST NOT count as multi-line merely because a `break`, `return`, or `throw` spans several lines. Whether a statement spans more than one line, and whether a `return` or `throw` is on a later line, MUST be measured on the code as the line-break phase leaves it (FMT-PIPE-001), as FMT-SWITCH-008 does for an existing block. This holds for every line break FMT-BREAK decides, whether it joins, keeps, or adds it: a wrap that FMT-BREAK joins, such as the wrap inside a list element that FMT-BREAK-015 joins, does not make a section multi-line; a wrap that FMT-BREAK keeps does, and so does a line break that FMT-BREAK adds to a statement written on one line, such as the expanded object initializer of FMT-BREAK-021 or the lines of the braces that the structural phase puts around a loop's body (FMT-STRUCT-001, FMT-BREAK-002).
 
 Why: The block is for sections that do more than one thing or whose one thing is long. A section that only returns or throws a wrapped expression stays a single jump, and wrapping it in a block adds two lines without adding structure. FMT-SWITCH-002 shows a statement followed by `return`; FMT-SWITCH-001 shows two statements. The line-break phase runs before this phase, so the lines it counts are the lines of the output; counting the lines of the input instead would put a block around a statement that ends up on one line.
 
@@ -290,6 +290,48 @@ class C
             case 2:
                 {
                     B();
+                }
+                break;
+        }
+    }
+}
+```
+
+Example — a loop written on one line gets braces around its body, so the section is multi-line and braces the switch:
+
+```csharp
+class C
+{
+    void M(bool a, int c)
+    {
+        switch (c)
+        {
+            case 1: while (a) a = false; break;
+            case 2: a = true; break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int c)
+    {
+        switch (c)
+        {
+            case 1:
+                {
+                    while (a)
+                    {
+                        a = false;
+                    }
+                }
+                break;
+
+            case 2:
+                {
+                    a = true;
                 }
                 break;
         }
@@ -582,11 +624,11 @@ class C
 
 ### FMT-SWITCH-007 — Comments survive brace insertion
 
-When the formatter braces a section, a comment trailing the last label MUST stay on the label's line, a comment leading the first statement MUST move with that statement into the block, and a comment trailing the last statement in the block MUST stay on that statement's line (FMT-PIPE-002). The layout of these comments is kept as FMT-PIPE-013 states. The whitespace between the label and a comment behind it, and between the last statement and a comment behind it, MUST be carried as written: brace insertion MUST NOT normalize that gap, so a gap of four spaces stays four spaces and a gap of none stays none (FMT-SPACE-001). A blank line between the last comment that leads the first statement and that statement MUST be carried into the block as the wrap finds it; brace insertion MUST NOT remove it. The blank lines between the leading comments are kept as FMT-PIPE-013 states.
+When the formatter braces a section, a comment trailing the last label MUST stay on the label's line, a comment leading the first statement MUST move with that statement into the block, and a comment trailing the last statement in the block MUST stay on that statement's line (FMT-PIPE-002). A documentation comment written behind the last label, the last statement in the block, or the terminal `break`, on its line, documents nothing and trails that code like an ordinary comment (FMT-DOC-003, FMT-DOC-014), although the parser puts it into the trivia of the token behind it. The layout of these comments is kept as FMT-PIPE-013 states. The whitespace between the label and a comment behind it, and between the last statement and a comment behind it, MUST be carried as written: brace insertion MUST NOT normalize that gap, so a gap of four spaces stays four spaces (FMT-SPACE-001); where there is none, the spacing phase puts one space between the comment and the code it touches, as it does everywhere (FMT-SPACE-046). A blank line between the last comment that leads the first statement and that statement MUST be carried into the block as the wrap finds it; brace insertion MUST NOT remove it. The blank lines between the leading comments are kept as FMT-PIPE-013 states.
 
-A comment that leads the terminal `break`, which stays outside the block (FMT-SWITCH-002), MUST stay in front of that `break`, behind the closing brace of the new block, and MUST be preceded by the blank line FMT-BLANK-011 requires for it in the same run; the blank-line phase, which runs after this phase, inserts it (FMT-SWITCH-016). A comment written in front of the `break` on the `break`'s line is glued to it (FMT-BLANK-018) and gets no blank line from FMT-BLANK-011; above it, as above the terminal `break` itself, no statement requirement inserts one (SHARED-BLANK-004), so only a blank line the author wrote there is kept. The comments around the terminal `break` MUST keep the layout the author gave them, as FMT-PIPE-013 keeps it for the comments of wrapped code: the blank lines between the comments that lead the `break`, the space between two comments on the same line, a comment written in front of the `break` on the `break`'s line, which stays on that line, the blank line between the last comment that leads the `break` and the `break`, and the comments behind the `break`, with the whitespace in front of and between them as written. The line that holds the `break` still starts after the closing brace (FMT-SWITCH-002); only comments the author wrote on it share it. The wrap carries the blank lines behind the last leading comment, at the first statement and at the `break`, as it finds them (FMT-SWITCH-016); the blank-line phase, which runs after it, collapses a run of them to one (FMT-BLANK-014) and removes one behind a documentation comment (FMT-BLANK-010).
+A comment that leads the terminal `break`, which stays outside the block (FMT-SWITCH-002), and does not trail the statement in front of it MUST stay in front of that `break`, behind the closing brace of the new block, and MUST be preceded by the blank line FMT-BLANK-011 requires for it in the same run; the blank-line phase, which runs after this phase, inserts it (FMT-SWITCH-016). A comment written in front of the `break` on the `break`'s line is glued to it (FMT-BLANK-018) and gets no blank line from FMT-BLANK-011; above it, as above the terminal `break` itself, no statement requirement inserts one (SHARED-BLANK-004), so only a blank line the author wrote there is kept. The comments around the terminal `break` MUST keep the layout the author gave them, as FMT-PIPE-013 keeps it for the comments of wrapped code: the blank lines between the comments that lead the `break`, the space between two comments on the same line, a comment written in front of the `break` on the `break`'s line, which stays on that line, the blank line between the last comment that leads the `break` and the `break`, and the comments behind the `break`, with the whitespace in front of and between them as written. The line that holds the `break` still starts after the closing brace (FMT-SWITCH-002); only comments the author wrote on it share it. The wrap carries the blank lines behind the last leading comment, at the first statement and at the `break`, as it finds them (FMT-SWITCH-016); the blank-line phase, which runs after it, collapses a run of them to one (FMT-BLANK-014), behind a `///` or `/** */` comment as behind any other, since a comment in front of a statement documents nothing (FMT-DOC-014).
 
-Why: Brace insertion moves the trivia around the labels, the new braces, the statements it wraps, and the terminal `break` it leaves outside. Comments are user-authored content and must keep their position relative to the code they describe. A comment in front of the terminal `break` describes the `break`, so it stays with it outside the block; once the block is there, a comment on a line of its own is no longer the first content of its section, and FMT-BLANK-011 asks for the blank line in front of it. A comment that shares the `break`'s line belongs to that line, and the terminal `break` gets no blank line above it (SHARED-BLANK-004). Leaving that line to a second pass would make the formatter change its own output (FMT-PIPE-004). A blank line between the comments groups them as the author wrote them, and no later pass restores it once it is lost. The terminal `break` is not wrapped, but its trivia crosses the same new brace, so a wrap that changed its comments' layout would change it only because braces were inserted, which FMT-PIPE-013 rules out for the wrapped code. The gap in front of a trailing comment is the author's choice of comment position: the spacing phase leaves it as it finds it (FMT-SPACE-001), and the same statement keeps it in a plain block and in a braced `if` or `else` body, so a braced section that collapsed it would be the one place where a wrap changes it. The same holds for a blank line between a comment and the statement or `break` it leads: a plain block and a braced `if` or `else` body keep it, so the braced section keeps it too.
+Why: Brace insertion moves the trivia around the labels, the new braces, the statements it wraps, and the terminal `break` it leaves outside. Comments are user-authored content and must keep their position relative to the code they describe. A comment in front of the terminal `break` describes the `break`, so it stays with it outside the block; once the block is there, a comment on a line of its own is no longer the first content of its section, and FMT-BLANK-011 asks for the blank line in front of it. A comment that shares the `break`'s line belongs to that line, and the terminal `break` gets no blank line above it (SHARED-BLANK-004). Leaving that line to a second pass would make the formatter change its own output (FMT-PIPE-004). A blank line between the comments groups them as the author wrote them, and no later pass restores it once it is lost. The terminal `break` is not wrapped, but its trivia crosses the same new brace, so a wrap that changed its comments' layout would change it only because braces were inserted, which FMT-PIPE-013 rules out for the wrapped code. The gap in front of a trailing comment is the author's choice of comment position: the spacing phase leaves whitespace there as it finds it (FMT-SPACE-001), and the same statement keeps it in a plain block and in a braced `if` or `else` body, so a braced section that collapsed it would be the one place where a wrap changes it. The same holds for a blank line between a comment and the statement or `break` it leads: a plain block and a braced `if` or `else` body keep it, so the braced section keeps it too.
 
 Example:
 
@@ -839,6 +881,71 @@ class C
 }
 ```
 
+Example — documentation comments behind the last statement in the block and behind the terminal `break`:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                A();
+                A(); /** a */ break;
+            case 2:
+                A();
+                A(); /// b
+                break; /// c
+            default:
+                A();
+                A();
+                return; /** d */ }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    A();
+                    A(); /** a */
+                }
+                break;
+
+            case 2:
+                {
+                    A();
+                    A(); /// b
+                }
+                break; /// c
+
+            default:
+                {
+                    A();
+                    A();
+
+                    return; /** d */
+                }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
 ### FMT-SWITCH-008 — An existing block makes the switch braced
 
 A section whose body already starts with a block MUST keep that block, and because FMT-BREAK places the braces of every block on their own lines before this phase runs, such a section MUST count as multi-line and brace the rest of the switch.
@@ -945,11 +1052,18 @@ class C
 }
 ```
 
-### FMT-SWITCH-010 — A section with a directive is left unbraced
+### FMT-SWITCH-010 — A section whose braces a directive could break is left unbraced
 
-The formatter MUST NOT brace a section when a preprocessor directive or disabled text sits in the leading or trailing trivia of one of its labels or directly owned statements. The other sections of the switch MUST still be braced when the switch is multi-line.
+The formatter MUST NOT brace a section when at least one of these conditions holds:
 
-Why: Brace insertion rebuilds that section-level trivia from its comments only, so a directive there would be dropped (FMT-PIPE-002), and a `#if` region cannot simply be moved into a block without changing which statements it covers. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
+- **A directive in front of a label or a statement.** A preprocessor directive of any kind, or disabled text, stands in the leading trivia of one of the section's labels or directly owned statements.
+- **A conditional directive inside the section.** An `#if`, `#elif`, `#else`, or `#endif` stands between two tokens of the section, from the first token of its first label to its last token, at any depth, a label's pattern or `when` clause, an argument list, and the braces of a block, an initializer, or a lambda inside the section included. Any other directive that stands behind the first token of a label or a directly owned statement, such as a `#pragma` in the block of an `if`, does not count.
+- **An `#if` directly behind a section that ends in an `if` without `else`, or in a `try`.** FMT-STRUCT-003 states for a body when it ends in such a statement and when an `#if` counts as directly behind it; the same holds here for the section's last statement. A section that ends in neither statement, such as one with a terminal `break`, does not meet this condition, also with an `#if` behind it.
+- **A local or a label of the section, and a conditional directive in the switch.** The section declares a local directly, as FMT-SWITCH-014 states it, or owns a labeled statement directly, and an `#if`, `#elif`, `#else`, or `#endif` stands anywhere between the opening and the closing brace of the switch, in another section, between two sections, or in front of the closing brace included. A local or a label in a block inside the section does not count, and neither does any other directive, such as a `#pragma`, or a conditional directive in front of or behind the switch.
+
+No condition reads what a group contains, or which of its branches the build compiles. Each section is decided on its own: the other sections of the switch MUST still be braced when the switch is multi-line, and a section left unbraced here still counts for whether it is (FMT-SWITCH-003).
+
+Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace. The first condition refuses a directive anywhere in the leading trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. The other conditions protect the other builds of the file (FMT-PIPE-003), as FMT-STRUCT-003 does for a body. The formatter reads one build, and a conditional directive marks a place where another one has other code. Inside a statement, that code can end the section and start the next one, so the two braces would stand in different sections, or one of them in one branch only. Inside a label, it can end the label earlier, so the colon in front of the opening brace is part of an expression there. Behind a section that ends in an `if` or a `try`, it can be an `else`, a `catch`, or a `finally`, which the closing brace would cut off its statement. Anywhere else in the switch, it can name a local or a label that the section declares: C# scopes both to the whole switch block, and the new block would hide them. The name is then unknown there, or, without any error, it means a field of the same name instead of the local. A label or local in a block inside the section is hidden from that code already. Whether the other build's code really does any of this is not read, because that needs a parser for that build (`sdd/policy.md`, *Special cases do not grow the source*); a section stays unbraced where braces would do no harm instead. Adding braces is a service of the formatter, not a duty, so one unbraced section is the safe outcome, and the rest of the switch still gets the uniform shape. A directive that is not conditional says nothing about another build, so inside a statement it moves with that statement and does not block the section.
 
 Example — with `DEBUG` undefined, `A();` is disabled text in section 1:
 
@@ -1011,9 +1125,757 @@ class C
 }
 ```
 
+Example — a conditional directive inside a section, in the block of an `if` and in an argument list: sections 1 and 2 are not braced. The `#pragma` in section 3 does not count:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                {
+#if DEBUG
+                    N(1);
+#endif
+                    N(2);
+                }
+                break;
+            case 2:
+                N(
+#if X
+                  1
+#else
+                  2
+#endif
+                  );
+                break;
+            case 3:
+                if (b)
+                {
+#pragma warning disable CS0618
+                    N(4);
+#pragma warning restore CS0618
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                {
+#if DEBUG
+                    N(1);
+#endif
+                    N(2);
+                }
+                break;
+
+            case 2:
+                N(
+#if X
+                  1
+#else
+                  2
+#endif
+                  );
+                break;
+
+            case 3:
+                {
+                    if (b)
+                    {
+#pragma warning disable CS0618
+                        N(4);
+#pragma warning restore CS0618
+                    }
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — with `X`, `case 2:` is not compiled, and `N(2);` is the body of `if (b)` in section 1, so a closing brace behind `N(1);` would be missing there. Section 1 is not braced; section 2 is not either, because the `#endif` leads its first statement:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+#if !X
+                    N(1);
+                    break;
+            case 2:
+#endif
+                    N(2);
+                N(3);
+                break;
+            case 3:
+                N(4);
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+#if !X
+                    N(1);
+                break;
+
+            case 2:
+#endif
+                N(2);
+                N(3);
+                break;
+
+            case 3:
+                {
+                    N(4);
+                    N(5);
+                }
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — a conditional directive inside a label: with `X`, the colon behind the `#endif` belongs to the conditional expression `b ? 3 : N(1)`, so section 1 is not braced. The `#pragma` inside the label of section 3 does not count, while the one in section 2, in front of the `break`, does:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1
+#if X
+                when b: a = b ? 3
+#endif
+                : N(1);
+                N(2);
+                break;
+            case 2
+#pragma warning disable CS0618
+                : N(3);
+#pragma warning restore CS0618
+                break;
+            case 3 when a
+#pragma warning disable CS0618
+                > 2:
+                N(4);
+                break;
+        }
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1
+#if X
+                when b: a = b ? 3
+#endif
+                :
+                N(1);
+                N(2);
+                break;
+
+            case 2
+#pragma warning disable CS0618
+                :
+                N(3);
+#pragma warning restore CS0618
+                break;
+
+            case 3 when a
+#pragma warning disable CS0618
+                        > 2:
+                {
+                    N(4);
+                }
+                break;
+        }
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — an `#if` directly behind a section that ends in a `try`, and behind one whose loop ends in an `if` without `else`: sections 1 and 3 are not braced. Sections 2 and 4 are not either, because a directive leads their label:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                try
+                {
+                    return N(1);
+                }
+                catch
+                {
+                    return 0;
+                }
+#if X
+                finally
+                {
+                    N(2);
+                }
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                while (true)
+                    if (b)
+                        return N(4);
+#if X
+                    else
+                        return N(5);
+#endif
+            case 4:
+                return N(6);
+            case 5:
+                N(7);
+                return N(8);
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                try
+                {
+                    return N(1);
+                }
+                catch
+                {
+                    return 0;
+                }
+
+#if X
+                finally
+                {
+                    N(2);
+                }
+#endif
+
+            case 2:
+                return N(3);
+            case 3:
+                while (true)
+                    if (b)
+                    {
+                        return N(4);
+                    }
+
+#if X
+                    else
+                        return N(5);
+#endif
+
+            case 4:
+                return N(6);
+            case 5:
+                {
+                    N(7);
+
+                    return N(8);
+                }
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — the other side: an `#if` behind a section that ends in an `if` with an `else`, and behind a terminal `break`, whose section holds a `try` in front of it. Sections 1 and 4 are braced:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                if (b)
+                    return N(1);
+                else
+                    return N(2);
+#if X
+            case 2:
+                return N(3);
+#endif
+            case 3:
+                return N(4);
+            case 4:
+                try
+                {
+                    N(5);
+                }
+                catch
+                {
+                }
+                break;
+#if X
+            case 5:
+                return N(6);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                {
+                    if (b)
+                    {
+                        return N(1);
+                    }
+                    else
+                    {
+                        return N(2);
+                    }
+                }
+
+#if X
+            case 2:
+                return N(3);
+#endif
+
+            case 3:
+                return N(4);
+            case 4:
+                {
+                    try
+                    {
+                        N(5);
+                    }
+                    catch
+                    {
+                    }
+                }
+                break;
+#if X
+            case 5:
+                return N(6);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — a group that starts in front of section 1: its `#else` behind section 2 is not an `#if`, and no build holds both, so section 2 is braced. The `#if` leads the label of section 1:
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+#if !X
+            case 1:
+                return N(1);
+            case 2:
+                while (true)
+                    if (b)
+                        return N(2);
+#else
+            case 1:
+                return N(3);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a, bool b)
+    {
+        switch (a)
+        {
+#if !X
+            case 1:
+                return N(1);
+            case 2:
+                {
+                    while (true)
+                    {
+                        if (b)
+                        {
+                            return N(2);
+                        }
+                    }
+                }
+#else
+            case 1:
+                return N(3);
+#endif
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+}
+```
+
+Example — code of another build in a later section: with `X`, section 4 uses the local of section 1 and the label of section 2, so these two are not braced. The local of section 3 stands in a block of its own, so section 3 is braced. Section 5 is not, because the `#endif` leads its label:
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+                N(y);
+                break;
+            case 2:
+                again:
+                N(2);
+                break;
+            case 3:
+                if (b)
+                {
+                    int z = 3;
+                    N(z);
+                }
+                break;
+#if X
+            case 4:
+                y = 4;
+                N(y);
+                goto again;
+#endif
+            case 5:
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, bool b)
+    {
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+
+                N(y);
+                break;
+
+            case 2:
+                again:
+                N(2);
+                break;
+
+            case 3:
+                {
+                    if (b)
+                    {
+                        int z = 3;
+
+                        N(z);
+                    }
+                }
+                break;
+#if X
+            case 4:
+                y = 4;
+                N(y);
+                goto again;
+#endif
+            case 5:
+                N(5);
+                break;
+        }
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+Example — code of another build directly behind the section: with `X`, it belongs to section 1 and uses `z`, so section 1 is not braced. Section 3 declares nothing and is braced:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        switch (a)
+        {
+            case 1:
+                if (T(out var z))
+                    N(1);
+                return N(2);
+#if X
+                again:
+                return N(z);
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                N(4);
+                return N(5);
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+
+    bool T(out int i)
+    {
+        i = 0;
+
+        return true;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        switch (a)
+        {
+            case 1:
+                if (T(out var z))
+                {
+                    N(1);
+                }
+
+                return N(2);
+#if X
+                again:
+                return N(z);
+#endif
+            case 2:
+                return N(3);
+            case 3:
+                {
+                    N(4);
+
+                    return N(5);
+                }
+        }
+
+        return 0;
+    }
+
+    int N(int i)
+    {
+        return i;
+    }
+
+    bool T(out int i)
+    {
+        i = 0;
+
+        return true;
+    }
+}
+```
+
+Example — the other side: a `#pragma` in the switch, and conditional directives only in front of and behind it, do not keep section 1 unbraced, although it declares a local. The `#pragma` in front of its label keeps section 2 unbraced:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+#if X
+        a++;
+#endif
+        switch (a)
+        {
+            case 1:
+                int y = 1;
+                N(y);
+                break;
+#pragma warning disable CS0618
+            case 2:
+                N(2);
+                break;
+#pragma warning restore CS0618
+        }
+#if X
+        N(3);
+#endif
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+#if X
+        a++;
+#endif
+        switch (a)
+        {
+            case 1:
+                {
+                    int y = 1;
+
+                    N(y);
+                }
+                break;
+#pragma warning disable CS0618
+            case 2:
+                N(2);
+                break;
+#pragma warning restore CS0618
+        }
+#if X
+        N(3);
+#endif
+    }
+
+    void N(int i)
+    {
+    }
+}
+```
+
 ### FMT-SWITCH-011 — A `goto` into another section leaves the switch alone
 
-The formatter MUST NOT brace any section of a switch in which an ordinary `goto` statement in one section targets a label declared in another section of the same switch, including a `goto` inside a switch nested in a section (FMT-PIPE-003). `goto case` and `goto default` MUST NOT trigger this guard.
+The formatter MUST NOT brace any section of a switch in which an ordinary `goto` statement in one section targets a label declared in another section of the same switch, including a `goto` inside a switch nested in a section (FMT-PIPE-003). `goto case` and `goto default` MUST NOT trigger this guard. A `goto` in code the build does not compile is not read and MUST NOT trigger it either; FMT-SWITCH-010 leaves the section of the label alone unbraced when a conditional directive stands in the switch.
 
 Why: A label inside a block is out of scope for a `goto` outside that block, so bracing the target's section would make the code fail to compile. `goto case` and `goto default` target switch labels, which stay outside the new blocks.
 
@@ -1190,6 +2052,8 @@ The formatter MUST NOT brace any section of a switch in which a local declared d
 
 A use anywhere in the other section counts — in its statements, its nested blocks and lambdas, a nested switch, and its labels, such as a constant in `case K:` or a call in a `when` clause — before or after the declaring section. A local that is declared inside a nested block, lambda, anonymous method, local-function body, or query clause (`from a in xs where a is int n select n`) of a section, in a section of a nested switch, in the condition of an `else if`, in an embedded statement of an `if` or `else`, or in the header of a `while`, `do`, `for`, `foreach`, `using`, or `fixed` statement, and a local that is used only in the section that declares it, MUST NOT trigger this guard.
 
+A use in code the build does not compile is not read and MUST NOT trigger this guard; FMT-SWITCH-010 leaves the declaring section alone unbraced when a conditional directive stands in the switch.
+
 This requirement specifies the outcome only for uses by simple name; it leaves a member name behind `.` that only looks like the local's name unspecified.
 
 Why: C# scopes a local declared directly in a switch section to the whole switch block, so another section may assign and read it, use a constant in its `case` label, and call a local function declared in a section below it. C# scopes a variable in a loop, `using`, `fixed`, or `else if` header, or in an embedded statement, to that statement, and a pattern variable in a query clause to that clause, so it never reaches another section. A block around the declaring section limits the local to that block, and the code in the other section no longer compiles (CS0103). Like a `goto` into another section (FMT-SWITCH-011), the shared local ties the sections together, so the whole switch keeps the shape the author wrote. A local declared in a nested block, a lambda, or a local function is already scoped to that body, and a local no other section uses loses nothing in a block.
@@ -1295,7 +2159,7 @@ class C
 }
 ```
 
-A local used only in the section that declares it does not block the braces:
+A local used only in the section that declares it does not block the braces of a switch without a conditional directive:
 
 ```csharp
 class C
@@ -1629,6 +2493,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1645,6 +2510,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;
@@ -1686,6 +2552,7 @@ class C
 
                                        return 1;
                                    }
+
                                default:
                                    {
                                        return 2;
@@ -1703,6 +2570,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1719,6 +2587,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;

@@ -155,8 +155,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -170,7 +170,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5527:[return: A /* c */]|} int M() => 0;
+                                    {|RH5527:[return: A // c
+                                    ]|} int M() => 0;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -178,7 +179,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     [return: A /* c */]
+                                     [return: A // c
+                                     ]
                                      int M() => 0;
                                  }
 
@@ -363,7 +365,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedData = """
                                  internal class Example
                                  {
-                                     public int Value { [return: First]
+                                     public int Value {
+                                         [return: First]
                                          get => 1; }
                                  }
                                  sealed class FirstAttribute : System.Attribute
@@ -380,43 +383,31 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that an accessor list containing a comment is still reported, because the formatter expands it
+    /// Verifies that an accessor list containing a comment is still reported, because the formatter expands it, and that the
+    /// comment, on the line that the fix would split, withholds the fix: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5527-001")]
     [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-FIX-017")]
     public async Task VerifyDiagnosticForReturnSpecifierOnSingleLinePropertyAccessorWithCommentInsideAccessorList()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    public int Value { {|#0:[return: First]|} get; /* Comment */ set; }
-                                }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     public int Value { [return: First]
-                                         get; /* Comment */ set; }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 sealed class SecondAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  public int Value { {|RH5527:[return: First]|} get; /* Comment */ set; }
+                              }
+                              sealed class FirstAttribute : System.Attribute
+                              {
+                              }
+                              sealed class SecondAttribute : System.Attribute
+                              {
+                              }
+                              """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -786,7 +777,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5527:[return: /* c */ A]|} int M() => 0;
+                                    {|RH5527:[return: // c
+                                     A]|} int M() => 0;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -794,7 +786,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     [return: /* c */ A]
+                                     [return: // c
+                                      A]
                                      int M() => 0;
                                  }
 
@@ -825,7 +818,93 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
                                     [return: R] internal int M() => 0;
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                             scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind a
+    /// member and a statement
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; {|RH5527:[return: A]|}
+                                    int M()
+                                    {
+                                        _a++; {|RH5527:[return: A]|}
+                                        int L() => 1;
+
+                                        return L();
+                                    }
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; {|RH5527:[return: A]|} int M() => 0;
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a;
+                                     [return: A]
+                                     int M() => 0;
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5527:[return: System.CLSCompliant(false)]|} int O() { return 1; } /** c\n        d */ int _a;")]
+    [DataRow("{|RH5527:[return: System.CLSCompliant(false)]|} int O()\n    {\n        return 1;\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5527:[return: System.CLSCompliant(false)]|} int O() { return 1; }")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    {|RH5527:[return: System.CLSCompliant(false)]|} int O() { return 1; }")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

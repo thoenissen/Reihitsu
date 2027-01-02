@@ -18,104 +18,22 @@ internal static class CommentPositionUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the trivia is an ordinary comment (SHARED-COMMENT-001): a <c>//</c> or <c>/* */</c> comment, or a
-    /// <c>///</c> or <c>/** */</c> comment that documents nothing (<see cref="IsDocumentingComment"/>). With
-    /// <see cref="DocumentationMode.None"/> the compiler lexes documentation comments as ordinary comments, so their text
-    /// decides which kind they are
+    /// Gets the ordinary comments in the trivia of a token: every comment except those that document the declaration the
+    /// token starts. Which comment is a <c>///</c> or <c>/** */</c> comment is read from the parsed tree, so a comment that
+    /// starts with <c>/***</c> is a <c>/* */</c> comment, as the compiler reads it
     /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is an ordinary comment</returns>
-    internal static bool IsOrdinaryComment(SyntaxTrivia trivia)
+    /// <param name="token">Token of a tree whose documentation comments are parsed</param>
+    /// <returns>The ordinary comments of the token</returns>
+    internal static IEnumerable<SyntaxTrivia> GetOrdinaryCommentsOfParsedTree(SyntaxToken token)
     {
-        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-               && IsDocumentingComment(trivia) == false;
-    }
+        var documentingCommentsStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
+                                                                                               SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-    /// <summary>
-    /// Determines whether the trivia is a documentation comment, including one the compiler lexed as an ordinary
-    /// comment because documentation comments are not parsed, whether or not it documents a declaration
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a documentation comment</returns>
-    internal static bool IsDocumentationComment(SyntaxTrivia trivia)
-    {
-        return trivia.Kind() switch
-               {
-                   SyntaxKind.SingleLineCommentTrivia => DocumentationAnalysisUtilities.IsDocumentationLine(trivia.ToString()),
-                   SyntaxKind.MultiLineCommentTrivia => IsMultiLineDocumentationText(trivia.ToString()),
-                   _ => SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
-               };
-    }
-
-    /// <summary>
-    /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it stands in the leading trivia of the first token of a type, a delegate, a member, or an enum
-    /// member, and no later documentation comment follows it there with an ordinary comment or a directive between the
-    /// two
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
-    internal static bool IsDocumentingComment(SyntaxTrivia trivia)
-    {
-        if (IsDocumentationComment(trivia) == false
-            || GetDeclarationStartingWith(trivia.Token) == null)
-        {
-            return false;
-        }
-
-        var leadingTrivia = trivia.Token.LeadingTrivia;
-        var commentIndex = leadingTrivia.IndexOf(trivia);
-        var isSeparated = false;
-
-        if (commentIndex < 0)
-        {
-            return false;
-        }
-
-        for (var triviaIndex = commentIndex + 1; triviaIndex < leadingTrivia.Count; triviaIndex++)
-        {
-            var followingTrivia = leadingTrivia[triviaIndex];
-
-            if (IsDocumentationComment(followingTrivia))
-            {
-                if (isSeparated)
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                isSeparated |= SyntaxTriviaUtilities.IsCommentTrivia(followingTrivia) || followingTrivia.IsDirective;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers
-    /// </summary>
-    /// <param name="token">Token</param>
-    /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
-    internal static MemberDeclarationSyntax GetDeclarationStartingWith(SyntaxToken token)
-    {
-        for (var node = token.Parent; node != null; node = node.Parent)
-        {
-            if (node.GetFirstToken() != token)
-            {
-                return null;
-            }
-
-            if (node is MemberDeclarationSyntax declaration)
-            {
-                return declaration is BaseNamespaceDeclarationSyntax or GlobalStatementSyntax or IncompleteMemberSyntax
-                           ? null
-                           : declaration;
-            }
-        }
-
-        return null;
+        return token.LeadingTrivia
+                    .Where(trivia => (trivia.FullSpan.Start >= documentingCommentsStart
+                                      && SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)) == false)
+                    .Concat(token.TrailingTrivia)
+                    .Where(SyntaxTriviaUtilities.IsCommentTrivia);
     }
 
     /// <summary>
@@ -231,6 +149,32 @@ internal static class CommentPositionUtilities
     }
 
     /// <summary>
+    /// Determines whether a token starts its line. A token behind a comment that starts the line counts as starting it
+    /// (SHARED-COMMENT-011), and a token behind the end of a comment that starts on an earlier line does not
+    /// (SHARED-COMMENT-012)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token starts its line</returns>
+    internal static bool StartsLine(SyntaxToken token)
+    {
+        return SyntaxTokenPositionUtilities.IsFirstOnLine(token)
+               && SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(token) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a token starts its line (<see cref="StartsLine"/>) in a column. The comment that starts the line in
+    /// front of the token is judged in the token's place (SHARED-COMMENT-011)
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="column">Column</param>
+    /// <returns><see langword="true"/> if the token starts its line in the column</returns>
+    internal static bool StartsLineInColumn(SyntaxToken token, int column)
+    {
+        return StartsLine(token)
+               && GetLineStartColumn(token) == column;
+    }
+
+    /// <summary>
     /// Gets the position where a comment starts, at its <c>/*</c>, <c>/**</c>, or <c>///</c>
     /// </summary>
     /// <param name="comment">Comment trivia</param>
@@ -290,8 +234,8 @@ internal static class CommentPositionUtilities
     /// <summary>
     /// Determines whether a gap inside a region belongs to a construct nested in the region rather than to the region
     /// itself. A gap directly before one of the region's own tokens, or before the first token of one of its
-    /// elements, always belongs to the region. Any other gap belongs to the innermost construct between the token after
-    /// it and the region that lays out its own lines, as decided by <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>
+    /// elements, always belongs to the region. Any other gap belongs to a nested construct that lays out its own lines when
+    /// it stands between the delimiters of that construct, as decided by <see cref="ConstructDelimiterUtilities.StandsBetweenDelimiters"/>
     /// </summary>
     /// <param name="region">Region node</param>
     /// <param name="nextToken">Token after the gap</param>
@@ -319,7 +263,7 @@ internal static class CommentPositionUtilities
 
         for (var node = nextToken.Parent; node != null && node != region; node = node.Parent)
         {
-            if (SyntaxIndentationUtilities.IsOwningConstruct(node, nextToken))
+            if (ConstructDelimiterUtilities.StandsBetweenDelimiters(node, nextToken))
             {
                 return true;
             }
@@ -329,27 +273,39 @@ internal static class CommentPositionUtilities
     }
 
     /// <summary>
-    /// Determines whether the token is the operator of a binary expression
+    /// Determines whether the token is the operator of a binary expression other than <see langword="is"/> and
+    /// <see langword="as"/>, which count as no binary operator in any form (SHARED-COMMENT-007)
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns><see langword="true"/> if the token is a binary operator</returns>
     internal static bool IsBinaryOperator(SyntaxToken token)
     {
-        return token.Parent is BinaryExpressionSyntax binaryExpression
-               && binaryExpression.OperatorToken == token;
+        return token.Parent is BinaryExpressionSyntax
+               && IsTypeTestOrConversion(token) == false;
+    }
+
+    /// <summary>
+    /// Determines whether the token is the <see langword="is"/> of a type test or a pattern match or the
+    /// <see langword="as"/> of a conversion, whatever stands behind it
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token is an <see langword="is"/> or an <see langword="as"/></returns>
+    internal static bool IsTypeTestOrConversion(SyntaxToken token)
+    {
+        return token.Kind() is SyntaxKind.IsKeyword or SyntaxKind.AsKeyword;
     }
 
     /// <summary>
     /// Determines whether a comment directly before the token stays valid inside a list or a statement header: a
-    /// comment before a binary operator or before a later call of a fluent chain describes the operand or call that
-    /// follows it
+    /// comment before a binary operator or before a link of a member-access chain that another link of the chain precedes
+    /// describes the operand or link that follows it
     /// </summary>
     /// <param name="nextToken">Token after the comment</param>
     /// <returns><see langword="true"/> if the comment position stays valid</returns>
     internal static bool IsValidInsideRegion(SyntaxToken nextToken)
     {
         return IsBinaryOperator(nextToken)
-               || FluentChainAnalysisHelper.IsLaterChainLink(nextToken);
+               || FluentChainAnalysisHelper.IsAnchoredLink(nextToken);
     }
 
     /// <summary>
@@ -363,7 +319,10 @@ internal static class CommentPositionUtilities
     /// <param name="closeParenToken">Closing parenthesis of the header</param>
     /// <param name="body">Embedded statement</param>
     /// <returns><see langword="true"/> if the node is one of these statements</returns>
-    internal static bool TryGetStatementHeader(SyntaxNode node, out SyntaxToken headerStart, out SyntaxToken closeParenToken, out StatementSyntax body)
+    internal static bool TryGetStatementHeader(SyntaxNode node,
+                                               out SyntaxToken headerStart,
+                                               out SyntaxToken closeParenToken,
+                                               out StatementSyntax body)
     {
         (headerStart, closeParenToken, body) = node switch
                                                {
@@ -402,17 +361,6 @@ internal static class CommentPositionUtilities
     {
         return token.IsKind(SyntaxKind.None) == false
                && token.IsMissing == false;
-    }
-
-    /// <summary>
-    /// Determines whether multi-line comment text opens a documentation comment
-    /// </summary>
-    /// <param name="text">Comment text</param>
-    /// <returns><see langword="true"/> if the text starts with <c>/**</c> but is not the empty comment <c>/**/</c></returns>
-    private static bool IsMultiLineDocumentationText(string text)
-    {
-        return text.StartsWith("/**", StringComparison.Ordinal)
-               && text.StartsWith("/**/", StringComparison.Ordinal) == false;
     }
 
     #endregion // Methods

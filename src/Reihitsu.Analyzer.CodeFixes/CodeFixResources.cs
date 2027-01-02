@@ -12,7 +12,8 @@ internal static class CodeFixResources
     /// <summary>
     /// Gets the resource manager used to resolve localized strings
     /// </summary>
-    private static readonly ResourceManager _resourceManagerInstance = new("Reihitsu.Analyzer.CodeFixes.CodeFixResources", typeof(CodeFixResources).Assembly);
+    private static readonly ResourceManager _resourceManagerInstance = new("Reihitsu.Analyzer.CodeFixes.CodeFixResources",
+                                                                           typeof(CodeFixResources).Assembly);
 
     #endregion // Fields
 
@@ -102,6 +103,11 @@ internal static class CodeFixResources
     /// Localized string for RH3107Title
     /// </summary>
     internal static string RH3107Title => GetString(nameof(RH3107Title));
+
+    /// <summary>
+    /// Localized string for RH3108Title
+    /// </summary>
+    internal static string RH3108Title => GetString(nameof(RH3108Title));
 
     /// <summary>
     /// Localized string for RH4001Title
@@ -384,6 +390,11 @@ internal static class CodeFixResources
     internal static string RH5206Title => GetString(nameof(RH5206Title));
 
     /// <summary>
+    /// Localized string for RH5207Title
+    /// </summary>
+    internal static string RH5207Title => GetString(nameof(RH5207Title));
+
+    /// <summary>
     /// Localized string for RH5304Title
     /// </summary>
     internal static string RH5304Title => GetString(nameof(RH5304Title));
@@ -529,6 +540,16 @@ internal static class CodeFixResources
     internal static string RH5308Title => GetString(nameof(RH5308Title));
 
     /// <summary>
+    /// Localized string for RH5309Title
+    /// </summary>
+    internal static string RH5309Title => GetString(nameof(RH5309Title));
+
+    /// <summary>
+    /// Localized string for RH5310Title
+    /// </summary>
+    internal static string RH5310Title => GetString(nameof(RH5310Title));
+
+    /// <summary>
     /// Localized string for RH5202Title
     /// </summary>
     internal static string RH5202Title => GetString(nameof(RH5202Title));
@@ -637,6 +658,26 @@ internal static class CodeFixResources
     /// Localized string for RH5032Title
     /// </summary>
     internal static string RH5032Title => GetString(nameof(RH5032Title));
+
+    /// <summary>
+    /// Localized string for RH5050Title
+    /// </summary>
+    internal static string RH5050Title => GetString(nameof(RH5050Title));
+
+    /// <summary>
+    /// Localized string for RH5051Title
+    /// </summary>
+    internal static string RH5051Title => GetString(nameof(RH5051Title));
+
+    /// <summary>
+    /// Localized string for RH5052Title
+    /// </summary>
+    internal static string RH5052Title => GetString(nameof(RH5052Title));
+
+    /// <summary>
+    /// Localized string for RH5053Title
+    /// </summary>
+    internal static string RH5053Title => GetString(nameof(RH5053Title));
 
     /// <summary>
     /// Localized string for RH7501Title
@@ -772,6 +813,21 @@ internal static class CodeFixResources
     /// Localized string for RH6024Title
     /// </summary>
     internal static string RH6024Title => GetString(nameof(RH6024Title));
+
+    /// <summary>
+    /// Localized string for RH6025Title
+    /// </summary>
+    internal static string RH6025Title => GetString(nameof(RH6025Title));
+
+    /// <summary>
+    /// Localized string for RH6026Title
+    /// </summary>
+    internal static string RH6026Title => GetString(nameof(RH6026Title));
+
+    /// <summary>
+    /// Localized string for RH6027Title
+    /// </summary>
+    internal static string RH6027Title => GetString(nameof(RH6027Title));
 
     /// <summary>
     /// Localized string for RH5601Title
@@ -974,6 +1030,11 @@ internal static class CodeFixResources
     internal static string RH8204Title => GetString(nameof(RH8204Title));
 
     /// <summary>
+    /// Localized string for RH8205Title
+    /// </summary>
+    internal static string RH8205Title => GetString(nameof(RH8205Title));
+
+    /// <summary>
     /// Localized string for RH8304Title
     /// </summary>
     internal static string RH8304Title => GetString(nameof(RH8304Title));
@@ -997,6 +1058,11 @@ internal static class CodeFixResources
     /// Localized string for RH8309Title
     /// </summary>
     internal static string RH8309Title => GetString(nameof(RH8309Title));
+
+    /// <summary>
+    /// Localized string for RH8310Title
+    /// </summary>
+    internal static string RH8310Title => GetString(nameof(RH8310Title));
 
     /// <summary>
     /// Localized string for RH8402Title
@@ -1182,6 +1248,61 @@ internal static class CodeFixResources
     /// Localized string for RH5116Title
     /// </summary>
     internal static string RH5116Title => GetString(nameof(RH5116Title));
+
+    /// <summary>
+    /// Localized string for RH5117Title
+    /// </summary>
+    internal static string RH5117Title => GetString(nameof(RH5117Title));
+
+    /// <summary>
+    /// Localized string for RH5118Title
+    /// </summary>
+    internal static string RH5118Title => GetString(nameof(RH5118Title));
+
+    /// <summary>
+    /// Localized string for RH5119Title
+    /// </summary>
+    internal static string RH5119Title => GetString(nameof(RH5119Title));
+
+    /// <summary>
+    /// Localized string for RH5120Title
+    /// </summary>
+    internal static string RH5120Title => GetString(nameof(RH5120Title));
+
+    /// <summary>
+    /// Localized string for RH5121Title
+    /// </summary>
+    internal static string RH5121Title => GetString(nameof(RH5121Title));
+
+    /// <summary>
+    /// Localized string for RH5122Title
+    /// </summary>
+    internal static string RH5122Title => GetString(nameof(RH5122Title));
+
+    /// <summary>
+    /// Localized string for RH5123Title
+    /// </summary>
+    internal static string RH5123Title => GetString(nameof(RH5123Title));
+
+    /// <summary>
+    /// Localized string for RH5124Title
+    /// </summary>
+    internal static string RH5124Title => GetString(nameof(RH5124Title));
+
+    /// <summary>
+    /// Localized string for RH5125Title
+    /// </summary>
+    internal static string RH5125Title => GetString(nameof(RH5125Title));
+
+    /// <summary>
+    /// Localized string for RH5126Title
+    /// </summary>
+    internal static string RH5126Title => GetString(nameof(RH5126Title));
+
+    /// <summary>
+    /// Localized string for RH5127Title
+    /// </summary>
+    internal static string RH5127Title => GetString(nameof(RH5127Title));
 
     #endregion // Properties
 

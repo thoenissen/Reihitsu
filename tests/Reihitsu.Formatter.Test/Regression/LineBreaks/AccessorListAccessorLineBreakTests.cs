@@ -608,7 +608,7 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
                              {
                                  private int _x;
 
-                                 public int X { get => _x; set => _x = value /* c */; }
+                                 public int X { get => _x; set => _x = Clamp(value, /* c */ 0); }
                              }
                              """;
         const string expected = """
@@ -619,7 +619,7 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
                                     public int X
                                     {
                                         get => _x;
-                                        set => _x = value /* c */;
+                                        set => _x = Clamp(value, /* c */ 0);
                                     }
                                 }
                                 """;
@@ -755,31 +755,6 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
                                  {
                                      get => _x; // getter
                                      set => _x = value;
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that an accessor following a multi-line block comment that ends mid-line remains unchanged, because the
-    /// gap already contains a line break
-    /// </summary>
-    [TestMethod]
-    public void AccessorAfterMultiLineCommentEndingMidLineRemainsUnchanged()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 private int _x;
-
-                                 public int X
-                                 {
-                                     get => _x; /* first
-                                     second */ set => _x = value;
                                  }
                              }
                              """;

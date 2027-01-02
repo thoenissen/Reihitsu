@@ -33,7 +33,8 @@ public sealed class SquadDeferredReferenceTests
         var findings = DeferredRegister.FindEntryReferences(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, $"Files outside {DeferredRegister.Folder} name a register entry, which is deleted on promotion:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
+        Assert.IsEmpty(findings,
+                       $"Files outside {DeferredRegister.Folder} name a register entry, which is deleted on promotion:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
     }
 
     /// <summary>
@@ -47,7 +48,8 @@ public sealed class SquadDeferredReferenceTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("AGENTS.md", $"See `{DeferredRegister.Folder}rare-shape.md` for details.\n");
-            fixture.WriteFile(Path.Combine("squad", "roles", "role.md"), $"# Role\n\nRead [the entry](../{DeferredRegister.FolderName}/rare-shape.md).\n");
+            fixture.WriteFile(Path.Combine("squad", "roles", "role.md"),
+                              $"# Role\n\nRead [the entry](../{DeferredRegister.FolderName}/rare-shape.md).\n");
             fixture.WriteFile(Path.Combine("sdd", "specs", "formatter", "sample.md"), $"Deferred as `{DeferredRegister.Folder}sample-cleanup.md`.\n");
             fixture.WriteFile(Path.Combine("src", "Sample", "Sample.cs"), $"// Left as written, see {DeferredRegister.Folder}rare-shape.md\n");
 
@@ -73,8 +75,10 @@ public sealed class SquadDeferredReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("squad", "lead.md"), $"Write `{DeferredRegister.Folder}<slug>.md` in the form [{DeferredRegister.FolderName}/README.md]({DeferredRegister.FolderName}/README.md).\n");
-            fixture.WriteFile(Path.Combine("squad", DeferredRegister.FolderName, "rare-shape.md"), $"Related to {DeferredRegister.FolderName}/other-shape.md.\n");
+            fixture.WriteFile(Path.Combine("squad", "lead.md"),
+                              $"Write `{DeferredRegister.Folder}<slug>.md` in the form [{DeferredRegister.FolderName}/README.md]({DeferredRegister.FolderName}/README.md).\n");
+            fixture.WriteFile(Path.Combine("squad", DeferredRegister.FolderName, "rare-shape.md"),
+                              $"Related to {DeferredRegister.FolderName}/other-shape.md.\n");
             fixture.WriteFile(DeferredRegister.Readme, $"# Deferred register\n\nSee `{DeferredRegister.Folder}rare-shape.md`.\n");
             fixture.WriteFile(Path.Combine(".git", "description.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
             fixture.WriteFile(Path.Combine("src", "Sample", "obj", "Sample.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
@@ -99,8 +103,10 @@ public sealed class SquadDeferredReferenceTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"), $"Wrote `{DeferredRegister.Folder}rare-shape.md`.\n");
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"), $"// ../../../../{DeferredRegister.Folder}rare-shape.md\n");
-            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-sample-run.md"), $"Added a sighting to `{DeferredRegister.Folder}rare-shape.md`.\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"),
+                              $"// ../../../../{DeferredRegister.Folder}rare-shape.md\n");
+            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-sample-run.md"),
+                              $"Added a sighting to `{DeferredRegister.Folder}rare-shape.md`.\n");
 
             // Act
             var findings = DeferredRegister.FindEntryReferences(fixture.Path);
@@ -121,7 +127,8 @@ public sealed class SquadDeferredReferenceTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
-            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-sample-run.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
+            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-sample-run.md"),
+                              $"`{DeferredRegister.Folder}rare-shape.md`\n");
             fixture.WriteFile(Path.Combine("sdd", "policy.md"), $"See `{DeferredRegister.Folder}rare-shape.md`.\n");
 
             // Act
@@ -144,8 +151,10 @@ public sealed class SquadDeferredReferenceTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile(Path.Combine("squad", DeferredRegister.FolderName + ".md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
-            fixture.WriteFile(Path.Combine("squad", DeferredRegister.FolderName + "-archive", "page.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
-            fixture.WriteFile(Path.Combine("documentation", "squad", DeferredRegister.FolderName, "page.md"), $"`{DeferredRegister.Folder}rare-shape.md`\n");
+            fixture.WriteFile(Path.Combine("squad", DeferredRegister.FolderName + "-archive", "page.md"),
+                              $"`{DeferredRegister.Folder}rare-shape.md`\n");
+            fixture.WriteFile(Path.Combine("documentation", "squad", DeferredRegister.FolderName, "page.md"),
+                              $"`{DeferredRegister.Folder}rare-shape.md`\n");
 
             // Act
             var findings = DeferredRegister.FindEntryReferences(fixture.Path);
@@ -153,8 +162,10 @@ public sealed class SquadDeferredReferenceTests
             // Assert
             Assert.HasCount(3, findings);
             Assert.Contains(finding => finding.StartsWith($"squad/{DeferredRegister.FolderName}.md:1:", StringComparison.Ordinal), findings);
-            Assert.Contains(finding => finding.StartsWith($"squad/{DeferredRegister.FolderName}-archive/page.md:1:", StringComparison.Ordinal), findings);
-            Assert.Contains(finding => finding.StartsWith($"documentation/squad/{DeferredRegister.FolderName}/page.md:1:", StringComparison.Ordinal), findings);
+            Assert.Contains(finding => finding.StartsWith($"squad/{DeferredRegister.FolderName}-archive/page.md:1:", StringComparison.Ordinal),
+                            findings);
+            Assert.Contains(finding => finding.StartsWith($"documentation/squad/{DeferredRegister.FolderName}/page.md:1:", StringComparison.Ordinal),
+                            findings);
         }
     }
 

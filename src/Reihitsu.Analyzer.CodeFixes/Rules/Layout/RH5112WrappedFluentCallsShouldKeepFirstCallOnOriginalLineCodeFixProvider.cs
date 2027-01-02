@@ -52,7 +52,9 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineCodeFixPro
                     && FluentChainCodeFixHelper.IsFormattingRefused(chainNode) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5112Title,
-                                                              cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document, chainNode, cancellationToken),
+                                                              cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document,
+                                                                                                                             chainNode,
+                                                                                                                             cancellationToken),
                                                               nameof(RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineCodeFixProvider)),
                                             diagnostic);
                 }

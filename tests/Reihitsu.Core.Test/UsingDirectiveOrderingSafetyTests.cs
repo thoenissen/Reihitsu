@@ -714,7 +714,9 @@ public class UsingDirectiveOrderingSafetyTests
     {
         var compilationUnit = CoreSyntaxTestHelper.ParseCompilationUnit(source.Replace("\r\n", "\n").Replace("\n", endOfLine));
 
-        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, compilationUnit.GetDiagnostics(), "The fixture must parse without an error.");
+        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                              compilationUnit.GetDiagnostics(),
+                              "The fixture must parse without an error.");
 
         var usingDirectives = compilationUnit.Usings.Count > 0
                                   ? compilationUnit.Usings

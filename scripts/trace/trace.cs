@@ -6,7 +6,9 @@
 
 using Reihitsu.Cli.Diagnostics;
 
-var exitCode = await PipelineTraceCommand.ExecuteAsync(args, Console.Out, Console.Error);
+// The command runs on a thread pool thread, whose stack size Directory.Build.props fixes; the main thread's stack
+// follows the process's stack limit (ulimit -s) instead.
+var exitCode = await Task.Run(() => PipelineTraceCommand.ExecuteAsync(args, Console.Out, Console.Error));
 
 // dotnet run also uses process exit code 1 for build and launch failures. Use a private
 // transport code so the wrappers can distinguish trace exhaustion from tooling failure.

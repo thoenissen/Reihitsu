@@ -236,7 +236,9 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
         var actions = await GetCodeFixActionsAsync(testData,
                                                    RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Single(token => token.IsKind(SyntaxKind.ColonToken)).GetLocation());
+                                                   root => root.DescendantTokens()
+                                                               .Single(token => token.IsKind(SyntaxKind.ColonToken))
+                                                               .GetLocation());
 
         Assert.IsEmpty(actions);
     }
@@ -312,33 +314,63 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when a comment sits inside the flagged same-line gap, since applying
-    /// the fix would otherwise delete or glue the comment
+    /// Verifies that no base-list or constructor-initializer colon is reported for a side on which a comment stands next to it,
+    /// with no whitespace, one space, or a tab next to the colon
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoActionIsOfferedWhenCommentIsInFlaggedGap()
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-002")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySidesWithACommentAreNotReported()
     {
         const string testData = """
-                                internal class TestClass :/* comment */System.IDisposable
+                                class B
                                 {
-                                    public void Dispose()
+                                    public B()
+                                    {
+                                    }
+
+                                    public B(int a)
+                                    {
+                                    }
+                                }
+
+                                class C :/* c */ B
+                                {
+                                }
+
+                                class D /* c */: B
+                                {
+                                }
+
+                                class E/* c */:/* c */B
+                                {
+                                }
+
+                                class F : /* c */B
+                                {
+                                }
+
+                                class G /* c */→:→/* c */ B
+                                {
+                                    public G()/* c */:/* c */base(1)
+                                    {
+                                    }
+
+                                    public G(int a) /* c */: /* c */this()
                                     {
                                     }
                                 }
                                 """;
 
-        var actions = await GetCodeFixActionsAsync(testData,
-                                                   RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Single(token => token.IsKind(SyntaxKind.ColonToken)).GetLocation());
-
-        Assert.IsEmpty(actions);
+        await Verify(ExpandWhitespaceMarkers(testData));
     }
 
     /// <summary>
     /// Verifies that a base-list colon of a class, enum, record with a primary constructor, or struct, and a
-    /// constructor-initializer colon, is reported once when a side has no whitespace, a tab next to the colon, or a
-    /// comment that ends directly in front of it
+    /// constructor-initializer colon, is reported once when a side has no whitespace or a tab next to the
+    /// colon
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -378,10 +410,6 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                 }
 
                                 class D→{|RH6021::|} B, I
-                                {
-                                }
-
-                                class E /* note */{|RH6021::|} B
                                 {
                                 }
 
@@ -475,7 +503,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
 
-                                class D→{|RH6021::|} B
+                                class D{|RH6021::|} B
                                 {
                                 }
 
@@ -558,7 +586,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
 
-                                class D→{|RH6021::|} B
+                                class D{|RH6021::|} B
                                 {
                                 }
 
@@ -616,27 +644,136 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that a comment that ends directly in front of the colon is reported and withholds the fix, because the
-    /// fix would rewrite the gap the comment is in
+    /// Verifies that a base-list or constructor-initializer colon with a comment on one side of its line and a missing space on
+    /// the other is reported for its other side only, and that the comment withholds the fix: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH6021-001")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH6021-005")]
-    [Requirement("SHARED-GAP-001")]
-    public async Task VerifyFixIsNotOfferedWhenCommentIsInRewrittenGap()
+    [Requirement("SHARED-SPACING-002")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentOnTheLineOfTheColonWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class B
+                              {
+                                  public B()
+                                  {
+                                  }
+
+                                  public B(int a)
+                                  {
+                                  }
+                              }
+
+                              class C{|RH6021::|}/* c */ B
+                              {
+                              }
+
+                              class D /* c */{|RH6021::|}B
+                              {
+                              }
+
+                              class E{|RH6021::|}/** c */ B
+                              {
+                                  public E()/* c */{|RH6021::|}base(1)
+                                  {
+                                  }
+
+                                  public E(int a){|RH6021::|}/* c */this()
+                                  {
+                                  }
+                              }
+
+                              class F /** c */{|RH6021::|}B
+                              {
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a base-list colon next to a comment on a line of its own is reported for its other side only, and that the
+    /// fix leaves the comment and the line break unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-005")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixKeepsACommentOnTheLineNextToTheColon(string endOfLine)
     {
         const string testData = """
                                 class B
                                 {
+                                    public B()
+                                    {
+                                    }
+
+                                    public B(int a)
+                                    {
+                                    }
                                 }
 
-                                class C /* note */{|RH6021::|} B
+                                class D{|RH6021::|}
+                                    /* x
+                                    y */
+                                    B
+                                {
+                                }
+
+                                class E
+                                    /* c */
+                                    {|RH6021::|}B
+                                {
+                                }
+
+                                class F{|RH6021::|}
+                                    // c
+                                    B
                                 {
                                 }
                                 """;
+        const string fixedData = """
+                                 class B
+                                 {
+                                     public B()
+                                     {
+                                     }
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                     public B(int a)
+                                     {
+                                     }
+                                 }
+
+                                 class D :
+                                     /* x
+                                     y */
+                                     B
+                                 {
+                                 }
+
+                                 class E
+                                     /* c */
+                                     : B
+                                 {
+                                 }
+
+                                 class F :
+                                     // c
+                                     B
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -859,49 +996,411 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
     /// <summary>
     /// Verifies that a constructor-initializer colon glued to the parameter list and directly followed by a documentation
-    /// comment is reported for its leading side only, and that the fix inserts one space there and leaves the comment
-    /// behind the colon
+    /// comment is reported for its leading side only, and that the comment, which documents nothing, withholds the fix: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6021-001")]
-    [Requirement("RH6021-004")]
-    public async Task VerifyOnlyLeadingSideIsFixedWhenStrayDocumentationCommentEndsTrailingSide()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyOnlyLeadingSideIsReportedWhenStrayDocumentationCommentEndsTrailingSide()
+    {
+        const string source = """
+                              internal class B
+                              {
+                                  public B(int a)
+                                  {
+                                  }
+                              }
+
+                              internal class C : B
+                              {
+                                  public C(){|RH6021::|}/// x
+                                      base(1)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a colon is reported for more than one space on a side, for a tab that does not stand next to it, and behind a
+    /// line break for the other side
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-003")]
+    public async Task SpecExampleRepeatedSpacesAndATabAwayFromTheColonAreReported()
     {
         const string testData = """
-                                internal class B
+                                class B
                                 {
-                                    public B(int a)
+                                }
+
+                                class E  {|RH6021::|}  B
+                                {
+                                    public E()  {|RH6021::|} base()
                                     {
                                     }
                                 }
 
-                                internal class C : B
+                                class F→ {|RH6021::|} B
                                 {
-                                    public C(){|#0::|}/// x
-                                        base(1)
+                                }
+
+                                class G
+                                    {|RH6021::|}  B
+                                {
+                                }
+                                """;
+
+        await Verify(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a colon with exactly one space, a line break, or a comment on each side is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6021-002")]
+    public async Task SpecExampleOneSpaceALineBreakOrACommentOnEachSideIsNotReported()
+    {
+        const string testData = """
+                                class B
+                                {
+                                }
+
+                                class C : B
+                                {
+                                }
+
+                                class D
+                                    : B
+                                {
+                                }
+
+                                class E :
+                                    B
+                                {
+                                }
+
+                                class G :/* c */ B
+                                {
+                                }
+
+                                class H /* c */: B
+                                {
+                                }
+
+                                class I :  /* c */ B
+                                {
+                                }
+
+                                class F<T> : B where T:class
+                                {
+                                    void M(int a)
                                     {
+                                        _ = a > 0 ? a:1;
+
+                                        switch (a)
+                                        {
+                                            case 1:
+                                                break;
+                                        }
+
+                                        M(a:1);
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class B
-                                 {
-                                     public B(int a)
-                                     {
-                                     }
-                                 }
 
-                                 internal class C : B
-                                 {
-                                     public C() :/// x
-                                         base(1)
-                                     {
-                                     }
-                                 }
-                                 """;
+        await Verify(testData);
+    }
 
-        await Verify(testData, fixedData, Diagnostics(RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    /// <summary>
+    /// Verifies that a gap of repeated spaces or of other whitespace on either side of the colon is reported, and that the fix
+    /// writes exactly one space for the whole gap, under LF and CRLF
+    /// </summary>
+    /// <param name="gapInFront">The whitespace in front of the colon</param>
+    /// <param name="gapBehind">The whitespace behind the colon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", " ", DisplayName = "Two spaces in front")]
+    [DataRow(" ", "  ", DisplayName = "Two spaces behind")]
+    [DataRow("  ", "", DisplayName = "Two spaces in front and none behind")]
+    [DataRow("\f", " ", DisplayName = "Form feed in front")]
+    [DataRow("\f ", " ", DisplayName = "Form feed and a space in front")]
+    [DataRow("\u00A0 ", " ", DisplayName = "No-break space and a space in front")]
+    [DataRow(" \f", " ", DisplayName = "Space and a form feed in front")]
+    [DataRow(" ", " \u00A0", DisplayName = "Space and a no-break space behind")]
+    [DataRow(" ", "\f ", DisplayName = "Form feed and a space behind")]
+    [DataRow("\u2003 ", " \u2003", DisplayName = "Other whitespace on both sides")]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-004")]
+    public async Task AGapOtherThanOneSpaceIsReportedAndBecomesOneSpace(string gapInFront, string gapBehind)
+    {
+        var source = $$"""
+                       class B;
+
+                       class C{{gapInFront}}{|RH6021::|}{{gapBehind}}B;
+                       """;
+        const string fixedSource = """
+                                   class B;
+
+                                   class C : B;
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a tab anywhere in the gap on either side of the colon is reported, and that no fix is offered while it stands
+    /// </summary>
+    /// <param name="gapInFront">The whitespace in front of the colon, with <c>→</c> for each tab and <c>·</c> for each space</param>
+    /// <param name="gapBehind">The whitespace behind the colon, written alike</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("·→", "·", DisplayName = "Space and a tab in front")]
+    [DataRow("→·", "·", DisplayName = "Tab and a space in front")]
+    [DataRow("·", "→", DisplayName = "Tab behind")]
+    [DataRow("·", "·→", DisplayName = "Space and a tab behind")]
+    [DataRow("·", "→·", DisplayName = "Tab and a space behind")]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-004")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabAnywhereInAGapIsReportedAndWithholdsTheFix(string gapInFront, string gapBehind)
+    {
+        var source = $$"""
+                       class B;
+
+                       class C{{gapInFront}}{|RH6021::|}{{gapBehind}}B;
+                       """;
+
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(source));
+    }
+
+    /// <summary>
+    /// Verifies that two spaces on each side of the colon are reported in every kind of declaration that has one, and that the fix
+    /// leaves one on each side
+    /// </summary>
+    /// <param name="code">The declaration, with <c>@</c> for the colon and the gaps next to it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("interface I; struct S@I;", DisplayName = "Struct")]
+    [DataRow("interface I; interface J@I;", DisplayName = "Interface")]
+    [DataRow("record B; record R(int A)@B;", DisplayName = "Record")]
+    [DataRow("interface I; record struct R(int A)@I;", DisplayName = "Record struct")]
+    [DataRow("enum E@byte { A }", DisplayName = "Enum")]
+    [DataRow("class B(int a); class C(int a)@B(a);", DisplayName = "Primary constructor with base arguments")]
+    [DataRow("class C { C()@base() { } }", DisplayName = "Base initializer")]
+    [DataRow("class C { C() { } C(int a)@this() { } }", DisplayName = "This initializer")]
+    [DataRow("class B; class C<T>@B where T:class;", DisplayName = "Base list in front of a constraint")]
+    [DataRow("interface I; interface J; class B; class C@B, I, J;", DisplayName = "Base list with three types")]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-004")]
+    public async Task TwoSpacesAreReportedAndFixedInEveryKindOfDeclaration(string code)
+    {
+        await Verify(code.Replace("@", "  {|RH6021::|}  "), code.Replace("@", " : "));
+    }
+
+    /// <summary>
+    /// Verifies that whitespace that ends the line of the colon, or the line in front of it, is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6021-002")]
+    public async Task WhitespaceInFrontOfALineBreakIsNotReported()
+    {
+        const string testData = """
+                                class B;
+
+                                class C :··
+                                    B;
+
+                                class D··
+                                    : B;
+
+                                class E :→
+                                    B;
+                                """;
+
+        await Verify(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a colon with a comment in front of it and two spaces on each side is reported for the side behind it only, and
+    /// that the comment on its line withholds the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-001")]
+    [Requirement("SHARED-SPACING-002")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task OnlyTheSideWithoutTheCommentIsReportedForRepeatedSpaces(string endOfLine)
+    {
+        const string source = """
+                              class B;
+
+                              class C /* c */  {|RH6021::|}  B;
+
+                              class D /* c */  : B;
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts one space on each reported side and leaves a side with a line break unchanged, one after the other
+    /// and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-004")]
+    public async Task SpecExampleTheFixPutsOneSpaceOnEachReportedSide(string endOfLine)
+    {
+        const string source = """
+                              class B
+                              {
+                                  public B()
+                                  {
+                                  }
+                              }
+
+                              class C{|RH6021::|}B
+                              {
+                                  public C(){|RH6021::|}base()
+                                  {
+                                  }
+                              }
+
+                              class D{|RH6021::|} B
+                              {
+                              }
+
+                              class E
+                                  {|RH6021::|}B
+                              {
+                              }
+
+                              class F{|RH6021::|}
+                                  B
+                              {
+                              }
+
+                              class G // note
+                                  {|RH6021::|}B
+                              {
+                              }
+
+                              class I  {|RH6021::|}  B
+                              {
+                              }
+
+                              class J {|RH6021::|}   B
+                              {
+                              }
+
+                              class K
+                                  {|RH6021::|}  B
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class B
+                                   {
+                                       public B()
+                                       {
+                                       }
+                                   }
+
+                                   class C : B
+                                   {
+                                       public C() : base()
+                                       {
+                                       }
+                                   }
+
+                                   class D : B
+                                   {
+                                   }
+
+                                   class E
+                                       : B
+                                   {
+                                   }
+
+                                   class F :
+                                       B
+                                   {
+                                   }
+
+                                   class G // note
+                                       : B
+                                   {
+                                   }
+
+                                   class I : B
+                                   {
+                                   }
+
+                                   class J : B
+                                   {
+                                   }
+
+                                   class K
+                                       : B
+                                   {
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of the colon withholds the fix, and that the fix leaves one space once the tab is replaced with
+    /// four spaces, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-004")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabWithholdsTheFixUntilItIsReplaced(string endOfLine)
+    {
+        const string source = """
+                              class B
+                              {
+                              }
+
+                              class F→ {|RH6021::|} B
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class B
+                                   {
+                                   }
+
+                                   class F : B
+                                   {
+                                   }
+                                   """;
+
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(source, endOfLine)));
+        await VerifyCodeFixWithEndOfLine(source.Replace("→", "    "), fixedSource, endOfLine);
     }
 
     #endregion // Tests

@@ -72,6 +72,43 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether a trivia is a delimited comment (<c>/* */</c> or <c>/** */</c>) whose text holds a line terminator, so
+    /// that its closing <c>*/</c> stands on a later line than its opening (SHARED-COMMENT-012). Every C# line terminator counts
+    /// </summary>
+    /// <param name="trivia">The trivia to check</param>
+    /// <returns><see langword="true"/> if the trivia is a delimited comment that spans several lines; otherwise, <see langword="false"/></returns>
+    public static bool IsMultiLineDelimitedComment(SyntaxTrivia trivia)
+    {
+        return (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+               && LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
+    }
+
+    /// <summary>
+    /// Determines whether what follows a trivia list stands on the closing line of a delimited comment of the list that spans
+    /// several lines (SHARED-COMMENT-012): no trivia behind the comment ends its line. A comment that starts and ends on that
+    /// line may stand behind it
+    /// </summary>
+    /// <param name="triviaList">The trivia list to check</param>
+    /// <returns><see langword="true"/> if the list ends on the closing line of such a comment; otherwise, <see langword="false"/></returns>
+    public static bool EndsOnClosingLineOfComment(SyntaxTriviaList triviaList)
+    {
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
+        {
+            if (EndsLine(triviaList[triviaIndex]))
+            {
+                return false;
+            }
+
+            if (IsMultiLineDelimitedComment(triviaList[triviaIndex]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether a trivia is an XML documentation comment, in either the single-line (<c>///</c>) or
     /// the multi-line (<c>/** */</c>) form. Analyzers and their code fixes share this predicate so both ends
     /// agree on which comments carry documentation; drifting copies let an analyzer report a shape its fix
@@ -100,7 +137,7 @@ public static class SyntaxTriviaUtilities
     /// <summary>
     /// Determines whether a token opens content, so that a comment whose owning token directly follows it is the first
     /// content behind an opening token and is preceded by no blank line. The formatter's blank line in front of a comment
-    /// and the RH5020 and RH8303 analyzers read this one owner (FMT-BLANK-011, RH5020-002, RH8303-002). An opening brace
+    /// and the RH5020 analyzer read this one owner (FMT-BLANK-011, RH5020-002). An opening brace
     /// <c>{</c>, parenthesis <c>(</c>, or bracket <c>[</c> opens content in any construct; a <c>&lt;</c> opens content only
     /// when it opens a type parameter list, a type argument list, or a function pointer parameter list, and is an operator
     /// otherwise
@@ -157,6 +194,40 @@ public static class SyntaxTriviaUtilities
     {
         return trivia.HasStructure
                && trivia.GetStructure() is DirectiveTriviaSyntax { IsActive: false };
+    }
+
+    /// <summary>
+    /// Determines whether a trivia of a list stands on the line of an inactive directive (<see cref="IsInactiveDirective"/>):
+    /// it is the directive, which holds the rest of its line, or the whitespace in front of its number sign
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="triviaIndex">The index of the trivia in the list</param>
+    /// <returns><see langword="true"/> if the trivia stands on the line of an inactive directive; otherwise, <see langword="false"/></returns>
+    public static bool StandsOnInactiveDirectiveLine(SyntaxTriviaList triviaList, int triviaIndex)
+    {
+        return IsInactiveDirective(triviaList[triviaIndex])
+               || (triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   && triviaIndex + 1 < triviaList.Count
+                   && IsInactiveDirective(triviaList[triviaIndex + 1]));
+    }
+
+    /// <summary>
+    /// Gets the trivia of a directive in which a tab is layout (RH5601-001, FMT-TAB-002): the whitespace in front of and behind
+    /// each of its tokens, and in a <c>#region</c> or <c>#endregion</c> the text behind the keyword as well, which the compiler
+    /// keeps as a message or, when it starts with <c>//</c>, as a comment. Every other text of a directive is no layout. This is
+    /// the one statement of it, for RH5601 and for the formatter. An <c>#endregion</c> that no <c>#region</c> opens is recognized
+    /// by its keyword, because the compiler reads it as a bad directive
+    /// </summary>
+    /// <param name="directive">Directive to inspect</param>
+    /// <returns>The trivia, in the order of the text</returns>
+    public static IEnumerable<SyntaxTrivia> GetDirectiveLayoutTrivia(DirectiveTriviaSyntax directive)
+    {
+        var isRegionDirective = directive.DirectiveNameToken.IsKind(SyntaxKind.RegionKeyword)
+                                || directive.DirectiveNameToken.IsKind(SyntaxKind.EndRegionKeyword);
+
+        return directive.DescendantTokens()
+                        .SelectMany(static token => token.LeadingTrivia.Concat(token.TrailingTrivia))
+                        .Where(trivia => isRegionDirective || trivia.IsKind(SyntaxKind.WhitespaceTrivia));
     }
 
     /// <summary>
@@ -285,50 +356,19 @@ public static class SyntaxTriviaUtilities
     {
         var trivia = root.FindTrivia(position);
 
-        return IsCommentTrivia(trivia)
-               || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
+        return IsCommentOrDisabledTextTrivia(trivia);
     }
 
     /// <summary>
-    /// Determines whether a comment sits on its own line directly above the token's line — that is, exactly
-    /// one line break separates the comment from the token, with only whitespace between them. A comment
-    /// beside the token on its own line does not count, and a blank line between the comment and the token
-    /// breaks the adjacency. The check walks <see cref="SyntaxToken.LeadingTrivia"/> only; it never inspects
-    /// source text, so a directive, disabled text, or an unrelated line elsewhere in the file can never be
-    /// mistaken for a comment
+    /// Determines whether a trivia is a comment, a documentation comment included, or disabled text. A comment on the line of
+    /// a directive is part of the directive's trivia and is none
     /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if a comment is directly above the token; otherwise, <see langword="false"/></returns>
-    public static bool HasCommentDirectlyAbove(SyntaxToken token)
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns><see langword="true"/> if the trivia is a comment or disabled text; otherwise, <see langword="false"/></returns>
+    public static bool IsCommentOrDisabledTextTrivia(SyntaxTrivia trivia)
     {
-        var leadingTrivia = token.LeadingTrivia;
-        var lineBreaksSeen = 0;
-
-        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
-        {
-            var trivia = leadingTrivia[triviaIndex];
-
-            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                lineBreaksSeen++;
-
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                continue;
-            }
-
-            if (IsCommentTrivia(trivia) == false)
-            {
-                return false;
-            }
-
-            return EndsWithLineBreak(trivia) ? lineBreaksSeen == 0 : lineBreaksSeen == 1;
-        }
-
-        return false;
+        return IsCommentTrivia(trivia)
+               || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
     }
 
     /// <summary>
@@ -517,6 +557,67 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether an <c>#if</c> stands in front of a token of compiled code, behind the token before it. An <c>#if</c>
+    /// nested in a later branch of a group that starts in front of the token before it does not count: that branch is not
+    /// compiled, so its directives are not active (FMT-STRUCT-003)
+    /// </summary>
+    /// <param name="token">The token, in its document</param>
+    /// <returns><see langword="true"/> if such an <c>#if</c> stands there; otherwise, <see langword="false"/></returns>
+    public static bool StartsConditionalGroup(SyntaxToken token)
+    {
+        return token.LeadingTrivia.Any(static trivia => trivia.GetStructure() is IfDirectiveTriviaSyntax { IsActive: true });
+    }
+
+    /// <summary>
+    /// Determines whether braces around the body of a statement or an <c>else</c> could change or break another build of the
+    /// file, because a conditional directive marks a place where that build has other code: one stands in the owner's header
+    /// behind its first token, in front of the body, or inside the body, or an <c>#if</c> stands directly behind a body that
+    /// ends in a statement code there can continue. This is the one statement of these conditions (FMT-STRUCT-003), for the
+    /// formatter and for the brace fixes (SHARED-BRACE-004). What a conditional group contains is not read
+    /// </summary>
+    /// <param name="body">The body, with the statement or <c>else</c> that owns it as its parent</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the body's tree; it decides only where no token follows the body in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if the braces could change another build; otherwise, <see langword="false"/></returns>
+    public static bool CouldBracesChangeAnotherBuild(StatementSyntax body, bool isRootFollowedByIfDirective)
+    {
+        var owner = body.Parent;
+
+        if (owner.ContainsDirectives
+            && ContainsConditionalCompilationBoundary(owner, TextSpan.FromBounds(owner.GetFirstToken().Span.End, body.Span.End)))
+        {
+            return true;
+        }
+
+        return CanBeContinuedBehindIfDirective(body, isRootFollowedByIfDirective);
+    }
+
+    /// <summary>
+    /// Determines whether code of another build can continue a statement, because an <c>#if</c> stands directly behind it and
+    /// it ends in a statement that code behind it can continue: an <c>if</c> without <c>else</c>, or a <c>try</c>, which is the
+    /// statement itself or lies in it and ends with its last token. A closing brace behind the statement would cut off the
+    /// <c>else</c>, <c>catch</c>, or <c>finally</c> that the group can hold; what it holds is not read (FMT-STRUCT-003,
+    /// FMT-SWITCH-010)
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root of the statement's tree; it decides only where no token follows the statement in the tree, which does not occur in a whole document</param>
+    /// <returns><see langword="true"/> if code behind the <c>#if</c> can continue the statement; otherwise, <see langword="false"/></returns>
+    public static bool CanBeContinuedBehindIfDirective(StatementSyntax statement, bool isRootFollowedByIfDirective)
+    {
+        var lastToken = statement.GetLastToken();
+        var nextToken = lastToken.GetNextToken(includeZeroWidth: true);
+        var isFollowedByIfDirective = nextToken.IsKind(SyntaxKind.None)
+                                          ? isRootFollowedByIfDirective
+                                          : StartsConditionalGroup(nextToken);
+
+        // Every node between the last token and the statement ends with that token
+        return isFollowedByIfDirective
+               && lastToken.Parent
+                           .AncestorsAndSelf()
+                           .TakeWhile(node => node != statement.Parent)
+                           .Any(static node => node is IfStatementSyntax { Else: null } or TryStatementSyntax);
+    }
+
+    /// <summary>
     /// Determines whether inserting a pair of braces at the two positions would split a directive pair across a
     /// brace: one brace lands inside the code between a directive and its partner and the other outside it. A
     /// conditional directive pairs with the next directive of its <c>#if</c> group and a region directive with its
@@ -613,43 +714,6 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
-    /// Extracts the indentation trivia that follows the last end-of-line in a trivia list
-    /// </summary>
-    /// <param name="leadingTrivia">Leading trivia from which indentation should be extracted</param>
-    /// <returns>Indentation trivia for the current line</returns>
-    public static SyntaxTriviaList GetLineIndentationTrivia(SyntaxTriviaList leadingTrivia)
-    {
-        var lastEndOfLineIndex = -1;
-
-        for (var index = 0; index < leadingTrivia.Count; index++)
-        {
-            if (leadingTrivia[index].IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                lastEndOfLineIndex = index;
-            }
-        }
-
-        var indentation = new List<SyntaxTrivia>();
-        var startIndex = lastEndOfLineIndex >= 0 ? lastEndOfLineIndex + 1 : 0;
-
-        for (var index = startIndex; index < leadingTrivia.Count; index++)
-        {
-            var trivia = leadingTrivia[index];
-
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                indentation.Add(trivia);
-
-                continue;
-            }
-
-            break;
-        }
-
-        return SyntaxFactory.TriviaList(indentation);
-    }
-
-    /// <summary>
     /// Determines whether the specified span contains a directive-nesting pair whose partner directive lies outside
     /// the span. Shared by the conditional and the region predicate, which differ only in the directive kinds that
     /// open and close a level and in whether a branch directive detached from its opener has to be refused
@@ -665,7 +729,11 @@ public static class SyntaxTriviaUtilities
     /// <see langword="true"/> if the span contains an unbalanced directive, or when <paramref name="root"/> is
     /// <see langword="null"/> and the span therefore cannot be inspected; otherwise, <see langword="false"/>
     /// </returns>
-    private static bool ContainsUnbalancedDirectives(SyntaxNode root, TextSpan span, SyntaxKind openKind, SyntaxKind closeKind, bool refuseDetachedBranches)
+    private static bool ContainsUnbalancedDirectives(SyntaxNode root,
+                                                     TextSpan span,
+                                                     SyntaxKind openKind,
+                                                     SyntaxKind closeKind,
+                                                     bool refuseDetachedBranches)
     {
         if (root == null)
         {

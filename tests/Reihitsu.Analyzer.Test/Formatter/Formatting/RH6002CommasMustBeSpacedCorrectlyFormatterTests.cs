@@ -122,6 +122,32 @@ public class RH6002CommasMustBeSpacedCorrectlyFormatterTests : FormatterTestsBas
     }
 
     /// <summary>
+    /// Verifies that the formatter deletes the space between a documentation comment and the comma behind it, and that neither
+    /// the space nor the output is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6002-004")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyFormatterOutputBehindADocumentationCommentInFrontOfACommaIsNotReported()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private int _value = System.Math.Max(1 /** c */ , 2);
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private int _value = System.Math.Max(1 /** c */, 2);
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
+    /// <summary>
     /// Verifies that a compact interpolation-alignment comma stays unchanged and analyzer-clean
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

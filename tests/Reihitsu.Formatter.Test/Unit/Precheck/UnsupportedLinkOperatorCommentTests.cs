@@ -66,18 +66,50 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                                                         [" /* c */ ", "/* c */", "block comment on one line"],
                                                         ["/* c */", "/* c */", "block comment without whitespace"],
                                                         [" // c\n            ", "// c", "line comment behind the earlier token"],
-                                                        [" /* c */\n            ", "/* c */", "block comment behind the earlier token at the end of its line"],
+                                                        [
+                                                            " /* c */\n            ",
+                                                            "/* c */",
+                                                            "block comment behind the earlier token at the end of its line"
+                                                        ],
                                                         ["\n            // c\n            ", "// c", "comment line between the tokens"],
                                                         ["\n\n            // c\n            ", "// c", "comment line behind a blank line"],
-                                                        ["\n            /* c */ ", "/* c */", "block comment in front of the later token on its line"],
-                                                        [" /* c\n               d */\n            ", "/* c\n               d */", "multi-line block comment"],
-                                                        ["\n#pragma warning disable CS0001\n            ", "#pragma warning disable CS0001", "pragma directive"],
-                                                        ["\n            #region R\n            #endregion\n            ", "#region R", "region directives"],
-                                                        ["\n#if false\n            junk\n#endif\n            ", "#if false", "fully inactive group with disabled text"],
-                                                        [" /* c */\n#pragma warning disable CS0001\n            ", "/* c */", "comment in front of a directive"],
+                                                        [
+                                                            "\n            /* c */ ",
+                                                            "/* c */",
+                                                            "block comment in front of the later token on its line"
+                                                        ],
+                                                        [
+                                                            " /* c\n               d */\n            ",
+                                                            "/* c\n               d */",
+                                                            "multi-line block comment"
+                                                        ],
+                                                        [
+                                                            "\n#pragma warning disable CS0001\n            ",
+                                                            "#pragma warning disable CS0001",
+                                                            "pragma directive"
+                                                        ],
+                                                        [
+                                                            "\n            #region R\n            #endregion\n            ",
+                                                            "#region R",
+                                                            "region directives"
+                                                        ],
+                                                        [
+                                                            "\n#if false\n            junk\n#endif\n            ",
+                                                            "#if false",
+                                                            "fully inactive group with disabled text"
+                                                        ],
+                                                        [
+                                                            " /* c */\n#pragma warning disable CS0001\n            ",
+                                                            "/* c */",
+                                                            "comment in front of a directive"
+                                                        ],
                                                         ["\n#nullable disable\n            ", "#nullable disable", "nullable directive"],
                                                         ["\n#line 200\n            ", "#line 200", "line directive"],
-                                                        ["\n#if X\n#elif Y\n#endif\n            ", "#if X", "empty conditional group with an elif directive"]
+                                                        [
+                                                            "\n#if X\n#elif Y\n#endif\n            ",
+                                                            "#if X",
+                                                            "empty conditional group with an elif directive"
+                                                        ]
                                                     ];
 
     /// <summary>
@@ -88,7 +120,10 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                                                                     [" /** c */ ", "/** c */"],
                                                                     ["\n            /** c */\n            ", "/** c */"],
                                                                     [" /// x\n            ", "/// x"],
-                                                                    ["\n            /// <summary>x</summary>\n            ", "/// <summary>x</summary>"]
+                                                                    [
+                                                                        "\n            /// <summary>x</summary>\n            ",
+                                                                        "/// <summary>x</summary>"
+                                                                    ]
                                                                 ];
 
     /// <summary>
@@ -105,9 +140,18 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     /// placeholder <c>ARGUMENT</c> for the attribute's argument and a name
     /// </summary>
     private static readonly string[][] _attributedVariableDeclarations = [
-                                                                             ["    [Obsolete(nameof(ARGUMENT))]\n    private int _f;", "field with one declarator"],
-                                                                             ["    [Obsolete(nameof(ARGUMENT))]\n    private int _f, _g;", "field with several declarators"],
-                                                                             ["    [Obsolete(nameof(ARGUMENT))]\n    public event Action? E;", "event field"]
+                                                                             [
+                                                                                 "    [Obsolete(nameof(ARGUMENT))]\n    private int _f;",
+                                                                                 "field with one declarator"
+                                                                             ],
+                                                                             [
+                                                                                 "    [Obsolete(nameof(ARGUMENT))]\n    private int _f, _g;",
+                                                                                 "field with several declarators"
+                                                                             ],
+                                                                             [
+                                                                                 "    [Obsolete(nameof(ARGUMENT))]\n    public event Action? E;",
+                                                                                 "event field"
+                                                                             ]
                                                                          ];
 
     /// <summary>
@@ -117,8 +161,14 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     private static readonly string[][] _attributedOtherDeclarations = [
                                                                           ["    [Obsolete(nameof(ARGUMENT))]\n    void A()\n    {\n    }", "method"],
                                                                           ["    [Obsolete(nameof(ARGUMENT))]\n    int P { get; set; }", "property"],
-                                                                          ["    [Obsolete(nameof(ARGUMENT))]\n    class D\n    {\n    }", "nested class"],
-                                                                          ["    void A()\n    {\n        [Obsolete(nameof(ARGUMENT))]\n        void L()\n        {\n        }\n\n        L();\n    }", "local function"]
+                                                                          [
+                                                                              "    [Obsolete(nameof(ARGUMENT))]\n    class D\n    {\n    }",
+                                                                              "nested class"
+                                                                          ],
+                                                                          [
+                                                                              "    void A()\n    {\n        [Obsolete(nameof(ARGUMENT))]\n        void L()\n        {\n        }\n\n        L();\n    }",
+                                                                              "local function"
+                                                                          ]
                                                                       ];
 
     #endregion // Fields
@@ -227,7 +277,12 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(6, 19), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(6, 19),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -284,7 +339,12 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(7, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(7, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -336,7 +396,11 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-015")]
     [DynamicData(nameof(GapTriviaCases))]
-    public void EveryCommentAndDirectiveInEveryGapOfEveryLinkOperatorIsUnsupported(string left, string right, string gap, string reported, string name)
+    public void EveryCommentAndDirectiveInEveryGapOfEveryLinkOperatorIsUnsupported(string left,
+                                                                                   string right,
+                                                                                   string gap,
+                                                                                   string reported,
+                                                                                   string name)
     {
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod($"        Use({left}{gap}{right});"), reported);
     }
@@ -353,9 +417,16 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-015")]
     [DynamicData(nameof(DocumentationCommentCases))]
-    public void DocumentationCommentInEveryGapIsUnsupportedInEveryDocumentationMode(string left, string right, string gap, string reported, DocumentationMode documentationMode)
+    public void DocumentationCommentInEveryGapIsUnsupportedInEveryDocumentationMode(string left,
+                                                                                    string right,
+                                                                                    string gap,
+                                                                                    string reported,
+                                                                                    DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod($"        Use({left}{gap}{right});"), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(LinkOperatorCommentReason,
+                             WrapInMethod($"        Use({left}{gap}{right});"),
+                             reported,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -386,14 +457,13 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow(true, DisplayName = "X defined")]
     public void ConditionalGroupAroundTheWholeStatementIsSupported(bool defineX)
     {
-        AssertSupported(WrapInMethod("#if X\n        Use(Get()!.Trim());\n#else\n        Use(Get()!.ToUpper());\n#endif"), CreateOptions(defineX, "X"));
+        AssertSupported(WrapInMethod("#if X\n        Use(Get()!.Trim());\n#else\n        Use(Get()!.ToUpper());\n#endif"),
+                        CreateOptions(defineX, "X"));
     }
 
     /// <summary>
-    /// Verifies that each link operator is checked with its own tokens wherever it stands: a later link of a wrapped chain, an
-    /// invoked link, a link of a chain without calls, the target of a null-conditional assignment, a list element, an interpolation
-    /// hole, a lambda, a switch-expression arm, another link's argument list, a conditional element access's index, a local
-    /// initializer, and a local function in a lambda
+    /// Verifies that each link operator is checked with its own tokens at a later link of a wrapped chain, an invoked link, a
+    /// link of a chain without calls, and the target of a null-conditional assignment
     /// </summary>
     /// <param name="statement">The statement that holds the link operator</param>
     [TestMethod]
@@ -403,6 +473,19 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(c? /* c */ .N(1));", DisplayName = "Invoked link")]
     [DataRow("        Use(c.Next? /* c */ .Next.Name);", DisplayName = "Link of a chain without calls")]
     [DataRow("        c? /* c */ .Name = \"x\";", DisplayName = "Target of a null-conditional assignment")]
+    public void EveryOperatorOfAChainAndAnAssignmentTargetIsCheckedWithItsOwnTokens(string statement)
+    {
+        AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that each link operator is checked with its own tokens inside a list element, an interpolation hole, a
+    /// lambda, a switch-expression arm, another link's argument list, a conditional element access's index, a local
+    /// initializer, and a local function in a lambda
+    /// </summary>
+    /// <param name="statement">The statement that holds the link operator</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(1, s? /* c */ .Length, 2);", DisplayName = "List element")]
     [DataRow("        Use($\"{s? /* c */ .Length}\");", DisplayName = "Interpolation hole")]
     [DataRow("        Func<string?, int?> l = y => y? /* c */ .Length;", DisplayName = "Lambda")]
@@ -411,7 +494,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(n?[s? /* c */ .Length ?? 0]);", DisplayName = "Index of a conditional element access")]
     [DataRow("        var v = s? /* c */ .Length;", DisplayName = "Local initializer")]
     [DataRow("        Func<int?> l = () =>\n        {\n            int? L() => s? /* c */ .Length;\n\n            return L();\n        };", DisplayName = "Local function in a lambda")]
-    public void EveryLinkOperatorIsCheckedWithItsOwnTokens(string statement)
+    public void LinkOperatorIsCheckedWithItsOwnTokensInEveryEnclosingConstruct(string statement)
     {
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod(statement), "/* c */");
     }
@@ -456,9 +539,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link operator's
-    /// first token, inside the link's argument list, behind the link, behind and above the statement, and in front of the token in
-    /// front of the operator does not refuse the input
+    /// Verifies the first condition's other side: a comment, a directive, or a documentation comment in front of a link
+    /// operator's first token does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
@@ -473,27 +555,36 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(list.Where(z => z != null)\n#pragma warning disable CS0001\n            .FirstOrDefault()?.Trim());", DisplayName = "Directive in front of a later link")]
     [DataRow("        Use(c.N(1) /// d\n            ?.N(2));", DisplayName = "Single-line documentation comment in front of ?.")]
     [DataRow("        Use(c.N(1) /** d */\n            ?.N(2));", DisplayName = "Delimited documentation comment in front of ?.")]
+    public void CommentInFrontOfTheLinkOperatorIsSupported(string statement)
+    {
+        AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the first condition's other side: a comment inside the link's argument list, behind the link, behind and
+    /// above the statement, and in front of the token in front of the operator does not refuse the input
+    /// </summary>
+    /// <param name="statement">The statement that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(c?.N(/* c */ 1));", DisplayName = "Inside the link's argument list")]
     [DataRow("        Use(c?.N(1) /* c */);", DisplayName = "Behind the link")]
     [DataRow("        Use(s?.Length); // c", DisplayName = "Behind the statement")]
     [DataRow("        // c\n        Use(s?.Length);", DisplayName = "Above the statement")]
     [DataRow("        Use(/* c */ s?.Length);", DisplayName = "In front of the token in front of the operator")]
-    public void CommentOutsideTheLinkOperatorIsSupported(string statement)
+    public void CommentInsideOrAroundTheLinkIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
     }
 
     /// <summary>
     /// Verifies the second condition's other side: a comment next to a token pair that is no link operator does not refuse the
-    /// input under this requirement — in front of a plain <c>.</c>, next to the <c>..</c> of a range, and next to the
-    /// <c>-&gt;</c> of a pointer member access
+    /// input under this requirement — in front of a plain <c>.</c> and next to the <c>-&gt;</c> of a pointer member access
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(c /* c */ .Name);", DisplayName = "In front of a plain dot")]
-    [DataRow("        Use(1 /* c */ ..2);", DisplayName = "In front of a range")]
-    [DataRow("        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     [DataRow("        Use(p /* c */ ->X);", DisplayName = "In front of a pointer member access")]
     [DataRow("        Use(p-> /* c */ X);", DisplayName = "Behind a pointer member access")]
     public void CommentNextToATokenThatIsNoLinkOperatorIsSupported(string statement)
@@ -503,8 +594,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second condition's other side for the tokens whose gaps FMT-UNSUP-017 refuses: a comment behind the <c>!</c>
-    /// of a logical negation and behind the <c>::</c> of an alias-qualified name is not this requirement's shape, and the input is
-    /// refused under FMT-UNSUP-017's reason for the gap instead
+    /// of a logical negation, behind the <c>::</c> of an alias-qualified name, and next to the <c>..</c> of a range is not this
+    /// requirement's shape, and the input is refused under FMT-UNSUP-017's reason for the gap instead
     /// </summary>
     /// <param name="reason">The reason FMT-UNSUP-017 gives for the gap</param>
     /// <param name="statement">The statement that holds the comment</param>
@@ -513,6 +604,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow(PrefixOperatorCommentReason, "        Use(! /* c */ b);", DisplayName = "Behind a logical negation")]
     [DataRow(NameSeparatorCommentReason, "        Use(global:: /* c */ System.String.Empty);", DisplayName = "Behind an alias qualifier")]
+    [DataRow(RangeOperatorCommentReason, "        Use(1 /* c */ ..2);", DisplayName = "In front of a range")]
+    [DataRow(RangeOperatorCommentReason, "        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     public void CommentNextToATokenWhoseGapIsJoinedGivesThatGapsReason(string reason, string statement)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), "/* c */");
@@ -599,7 +692,9 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-004")]
     [Requirement("FMT-UNSUP-015")]
     [DynamicData(nameof(AttributedVariableDeclarationCases))]
-    public void CommentInsideALinkOperatorInAnAttributeArgumentOfAVariableDeclarationGivesTheReasonOfTheVariableDeclaration(string member, string reported, string name)
+    public void CommentInsideALinkOperatorInAnAttributeArgumentOfAVariableDeclarationGivesTheReasonOfTheVariableDeclaration(string member,
+                                                                                                                            string reported,
+                                                                                                                            string name)
     {
         AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInClass(member), reported);
     }
@@ -616,7 +711,9 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-004")]
     [Requirement("FMT-UNSUP-015")]
     [DynamicData(nameof(AttributedOtherDeclarationCases))]
-    public void CommentInsideALinkOperatorInAnAttributeArgumentOfAnotherMemberGivesTheReasonOfTheLinkOperator(string member, string reported, string name)
+    public void CommentInsideALinkOperatorInAnAttributeArgumentOfAnotherMemberGivesTheReasonOfTheLinkOperator(string member,
+                                                                                                              string reported,
+                                                                                                              string name)
     {
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInClass(member), reported);
     }
@@ -637,7 +734,10 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
         const string attribute = "    [Obsolete(nameof(Source?\n#if X\n        .Length\n#else\n        .Length\n#endif\n        ))]\n";
         var parseOptions = CreateOptions(defineX, "X");
 
-        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass($"{attribute}    private int _f, _g;"), "#if X", parseOptions: parseOptions);
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason,
+                             WrapInClass($"{attribute}    private int _f, _g;"),
+                             "#if X",
+                             parseOptions: parseOptions);
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInClass($"{attribute}    private int _f;"), "#if X", parseOptions: parseOptions);
     }
 
@@ -652,9 +752,15 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     {
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod("        Use(s? /* first */ .Length + /* second */ 1);"), "/* first */");
         AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        Use(1 + /* first */ s? /* second */ .Length);"), "/* first */");
-        AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        Use(n? /* first */ [0]);\n        Use(s? /* second */ .Length);"), "/* first */");
-        AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod("        Use(s? /* first */ .Length);\n        Use(n? /* second */ [0]);"), "/* first */");
-        AssertUnsupportedFor(ConditionalOperatorCommentReason, WrapInMethod("        Use(b ? /* first */ s? /* second */ .Length : 0);"), "/* first */");
+        AssertUnsupportedFor(AttachedPartCommentReason,
+                             WrapInMethod("        Use(n? /* first */ [0]);\n        Use(s? /* second */ .Length);"),
+                             "/* first */");
+        AssertUnsupportedFor(LinkOperatorCommentReason,
+                             WrapInMethod("        Use(s? /* first */ .Length);\n        Use(n? /* second */ [0]);"),
+                             "/* first */");
+        AssertUnsupportedFor(ConditionalOperatorCommentReason,
+                             WrapInMethod("        Use(b ? /* first */ s? /* second */ .Length : 0);"),
+                             "/* first */");
         AssertUnsupportedFor(LinkOperatorCommentReason, WrapInMethod("        Use(u /* first */ !? /* second */ .Length);"), "/* second */");
     }
 
@@ -675,7 +781,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text, "// c");
@@ -713,25 +819,34 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                 Assert.AreEqual(statement.ToFullString(), statementResult.Output.ToFullString());
                 AssertReportsComment(statementResult.Unsupported, text, "// c");
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, statement, TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     statement,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text, "// c");
 
-                var typeResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, TestContext.CancellationToken);
+                var typeResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await typeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(typeResult.Unsupported, text, "// c");
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text, "// c");
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "N"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -764,7 +879,9 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                 AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(root), text, "// c");
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(access.WhenNotNull));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(access.WhenNotNull, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, access.WhenNotNull, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 access.WhenNotNull,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
@@ -797,7 +914,9 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                 Assert.IsInstanceOfType<PostfixUnaryExpressionSyntax>(access.Expression);
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(access.Expression));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(access.Expression, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, access.Expression, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 access.Expression,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
@@ -873,16 +992,37 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         var found = ReihitsuFormatter.FindUnsupportedSyntax(tree.GetRoot(TestContext.CancellationToken));
-        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(formatted.Unsupported?.Reason, found?.Reason);
         Assert.AreEqual(formatted.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan);
     }
 
     /// <summary>
-    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break phase
-    /// joins, next to comments in front of the operator, inside and behind the link, and above the statement,
-    /// in every documentation mode, are formatted, and their output, formatted again, is neither refused nor changed
+    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break
+    /// phase joins, next to a comment in front of the operator, in every documentation mode, are formatted, and their output,
+    /// formatted again, is neither refused nor changed
+    /// </summary>
+    /// <param name="statement">The statement that holds the link operator</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-UNSUP-015")]
+    [DataRow("        Use(s // c\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined ?.")]
+    [DataRow("        Use(t /* c */\n            !\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !.")]
+    [DataRow("        Use(u // c\n            !\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !?.")]
+    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a joined ?., mode Parse")]
+    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a joined ?., mode None")]
+    [DataRow("        Use(c.N(1) /** d */\n            !\n            .N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of a joined !., mode Diagnose")]
+    public void OutputOfALinkOperatorWithACommentInFrontOfItIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    {
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter never writes the shape: link operators split by whitespace alone, which the line-break
+    /// phase joins, next to a comment inside or behind the link or above the statement are formatted, and their output,
+    /// formatted again, is neither refused nor changed
     /// </summary>
     /// <param name="statement">The statement that holds the link operator</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
@@ -892,33 +1032,12 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [DataRow("        Use(s?\n            .Length); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined ?.")]
     [DataRow("        Use(t!\n            .Length /* c */);", DocumentationMode.Parse, DisplayName = "Comment behind a joined !.")]
     [DataRow("        Use(u!\n            ?\n            .Length); // c", DocumentationMode.Parse, DisplayName = "Comment behind a joined !?.")]
-    [DataRow("        Use(s // c\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined ?.")]
-    [DataRow("        Use(t /* c */\n            !\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !.")]
-    [DataRow("        Use(u // c\n            !\n            ?\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment in front of a joined !?.")]
     [DataRow("        Use(c?\n            .N( // c\n                1));", DocumentationMode.Parse, DisplayName = "Comment inside the argument list of a joined link")]
     [DataRow("        Use(list.Where(z => z != null)\n            .FirstOrDefault()?\n            .Trim() // c\n            .Length);", DocumentationMode.Parse, DisplayName = "Comment behind a joined later link")]
     [DataRow("        /// <summary>x</summary>\n        Use(s?\n            .Length);", DocumentationMode.Parse, DisplayName = "Documentation comment above a statement with a joined ?.")]
-    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.Parse, DisplayName = "Single-line documentation comment in front of a joined ?., mode Parse")]
-    [DataRow("        Use(c.N(1) /// d\n            ?\n            .N(2));", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a joined ?., mode None")]
-    [DataRow("        Use(c.N(1) /** d */\n            !\n            .N(2));", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of a joined !., mode Diagnose")]
-    public void OutputOfFormattedLinkOperatorsIsNotUnsupported(string statement, DocumentationMode documentationMode)
+    public void OutputOfALinkOperatorWithACommentBehindOrAboveItIsNotUnsupported(string statement, DocumentationMode documentationMode)
     {
-        var input = WrapInMethod(statement);
-        var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
-
-            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
-
-            var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
-
-            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
-            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
-        }
+        AssertFormattedOutputIsNotRefused(WrapInMethod(statement), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -936,7 +1055,11 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
                 {
                     var argument = $"Source{gap[0][1..]}{trivia[0]}{gap[1]}";
 
-                    yield return [member[0].Replace("ARGUMENT", argument), trivia[1], $"{trivia[2]} between {gap[2]} in an attribute argument of a {member[1]}"];
+                    yield return [
+                                     member[0].Replace("ARGUMENT", argument),
+                                     trivia[1],
+                                     $"{trivia[2]} between {gap[2]} in an attribute argument of a {member[1]}"
+                                 ];
                 }
             }
         }
@@ -1006,6 +1129,35 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     private static MethodDeclarationSyntax FindMethod(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == name);
+    }
+
+    /// <summary>
+    /// Formats the input, then formats its output again, under LF and CRLF line endings, and verifies that neither pass
+    /// refuses its input and that the second pass changes nothing
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="parseOptions">The parse options</param>
+    private void AssertFormattedOutputIsNotRefused(string input, CSharpParseOptions parseOptions)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
+
+            var output = first.Output.ToString();
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
+
+            Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
+            Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
+        }
     }
 
     #endregion // Methods

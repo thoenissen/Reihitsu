@@ -94,7 +94,12 @@ public class RH5005UsingStatementsShouldBePrecededByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5005UsingStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 6, 15, 6, 20, MessageFormat));
+                              ExpectedDiagnostic(RH5005UsingStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 15,
+                                                 6,
+                                                 20,
+                                                 MessageFormat));
     }
 
     #endregion // Tests

@@ -352,5 +352,66 @@ public class RH8104ElementParameterDocumentationMustHaveTextAnalyzerTests : Anal
                      test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
     }
 
+    /// <summary>
+    /// Verifies a param element without text is not reported on declarations that have no parameter list, nor on an extension block
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8104-001")]
+    public async Task VerifyNoDiagnosticForParameterElementWithoutTextOnDeclarationsThatAreNotChecked()
+    {
+        const string source = """
+                              using System;
+
+                              /// <summary>Contract</summary>
+                              /// <param name="x"></param>
+                              public interface IContract
+                              {
+                              }
+
+                              /// <summary>Color</summary>
+                              /// <param name="x"></param>
+                              public enum Color
+                              {
+                                  /// <summary>Red</summary>
+                                  /// <param name="x"></param>
+                                  Red
+                              }
+
+                              public class Service
+                              {
+                                  /// <summary>Limit</summary>
+                                  /// <param name="x"></param>
+                                  private const int Limit = 1;
+
+                                  /// <summary>Changed</summary>
+                                  /// <param name="x"></param>
+                                  public event EventHandler Changed;
+
+                                  /// <summary>Size</summary>
+                                  /// <param name="x"></param>
+                                  public int Size { get; set; }
+
+                                  /// <summary>Releases the service</summary>
+                                  /// <param name="x"></param>
+                                  ~Service()
+                                  {
+                                      Changed?.Invoke(this, EventArgs.Empty);
+                                  }
+                              }
+
+                              public static class Extensions
+                              {
+                                  /// <summary>Integer values</summary>
+                                  /// <param name="x"></param>
+                                  extension(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Tests
 }

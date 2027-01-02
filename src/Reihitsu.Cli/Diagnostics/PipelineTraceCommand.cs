@@ -46,7 +46,13 @@ internal static class PipelineTraceCommand
                                                  TextWriter error,
                                                  CancellationToken cancellationToken = default)
     {
-        if (TryParseArguments(args, out var filePath, out var passes, out var languageVersion, out var showHelp, out var parseError) == false)
+        if (TryParseArguments(args,
+                              out var filePath,
+                              out var passes,
+                              out var languageVersion,
+                              out var maximumLineLength,
+                              out var showHelp,
+                              out var parseError) == false)
         {
             await error.WriteLineAsync($"trace: {parseError}", cancellationToken).ConfigureAwait(false);
             PrintUsage(error);
@@ -65,12 +71,20 @@ internal static class PipelineTraceCommand
         {
             var newestVersion = languageVersion.Resolved.ToDisplayString();
 
-            await error.WriteLineAsync($"trace: Warning: C# language version '{languageVersion.ExceedingValue}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.", cancellationToken).ConfigureAwait(false);
+            await error.WriteLineAsync($"trace: Warning: C# language version '{languageVersion.ExceedingValue}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.",
+                                       cancellationToken)
+                       .ConfigureAwait(false);
         }
 
         try
         {
-            return await ExecuteCoreAsync(filePath, passes, languageVersion.Resolved, output, error, cancellationToken).ConfigureAwait(false);
+            return await ExecuteCoreAsync(filePath,
+                                          passes,
+                                          languageVersion.Resolved,
+                                          maximumLineLength,
+                                          output,
+                                          error,
+                                          cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -92,6 +106,7 @@ internal static class PipelineTraceCommand
     /// <param name="filePath">Input file path</param>
     /// <param name="passes">Maximum number of formatting passes</param>
     /// <param name="languageVersion">Resolved C# language version every pass is parsed and formatted for</param>
+    /// <param name="maximumLineLength">The value of <c>--max-line-length</c>, or <see langword="null"/> to take the length from the nearest configuration file</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -99,6 +114,7 @@ internal static class PipelineTraceCommand
     private static async Task<int> ExecuteCoreAsync(string filePath,
                                                     int passes,
                                                     LanguageVersion languageVersion,
+                                                    int? maximumLineLength,
                                                     TextWriter output,
                                                     TextWriter error,
                                                     CancellationToken cancellationToken)
@@ -117,7 +133,22 @@ internal static class PipelineTraceCommand
             return ExitCodes.Error;
         }
 
-        if (GeneratedFileUtilities.IsGeneratedFile(fullPath))
+        var (errorLines, settingsByFile) = await FileSettingsLookup.CheckAsync([fullPath], maximumLineLength, fileSystem, cancellationToken)
+                                                                   .ConfigureAwait(false);
+
+        foreach (var errorLine in errorLines)
+        {
+            await error.WriteLineAsync($"trace: {errorLine}", cancellationToken).ConfigureAwait(false);
+        }
+
+        if (errorLines.Count > 0)
+        {
+            return ExitCodes.Error;
+        }
+
+        var settings = settingsByFile[fullPath];
+
+        if (FileSelection.IsGeneratedFile(fullPath, settings.GeneratedCode))
         {
             await output.WriteLineAsync($"Skipped (generated): {fullPath}", cancellationToken).ConfigureAwait(false);
 
@@ -128,7 +159,12 @@ internal static class PipelineTraceCommand
 
         await output.WriteLineAsync($"Tracing {fullPath} (maximum passes: {passes})", cancellationToken).ConfigureAwait(false);
 
-        return TracePasses(fileRead.Content, fullPath, passes, languageVersion, output, error, cancellationToken);
+        return TracePasses(fileRead.Content,
+                           fullPath,
+                           (passes, languageVersion, settings.MaximumLineLength ?? FormattingContext.DefaultMaximumLineLength, settings.GeneratedCode == false),
+                           output,
+                           error,
+                           cancellationToken);
     }
 
     /// <summary>
@@ -136,29 +172,27 @@ internal static class PipelineTraceCommand
     /// </summary>
     /// <param name="currentContent">Initial source text</param>
     /// <param name="fullPath">Absolute input path, which also names the file in every diff header</param>
-    /// <param name="passes">Maximum number of passes</param>
-    /// <param name="languageVersion">Resolved C# language version every pass is parsed and formatted for</param>
+    /// <param name="options">Maximum number of passes, the resolved C# language version and maximum line length every pass is formatted with, and whether the input's setting states that it is not generated</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The trace command exit code</returns>
     private static int TracePasses(string currentContent,
                                    string fullPath,
-                                   int passes,
-                                   LanguageVersion languageVersion,
+                                   (int Passes, LanguageVersion LanguageVersion, int MaximumLineLength, bool IsNotGenerated) options,
                                    TextWriter output,
                                    TextWriter error,
                                    CancellationToken cancellationToken)
     {
-        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(languageVersion);
+        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(options.LanguageVersion);
 
-        for (var pass = 1; pass <= passes; pass++)
+        for (var pass = 1; pass <= options.Passes; pass++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var syntaxTree = CSharpSyntaxTree.ParseText(currentContent, parseOptions, fullPath, cancellationToken: cancellationToken);
             var root = syntaxTree.GetRoot(cancellationToken);
-            var invalidExitCode = GetInvalidTraceExitCode(syntaxTree, fullPath, pass, output, error);
+            var invalidExitCode = GetInvalidTraceExitCode(syntaxTree, options.IsNotGenerated, fullPath, pass, output, error);
 
             if (invalidExitCode.HasValue)
             {
@@ -168,8 +202,10 @@ internal static class PipelineTraceCommand
             output.WriteLine($"Pass {pass}");
 
             var passInput = currentContent;
-            var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root),
-                                                languageVersion: languageVersion);
+            var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root), languageVersion: options.LanguageVersion)
+                          {
+                              MaximumLineLength = options.MaximumLineLength
+                          };
 
             var passResult = ExecuteFormattingPass(root, context, fullPath, pass, output, error, cancellationToken);
 
@@ -190,7 +226,7 @@ internal static class PipelineTraceCommand
             output.WriteLine($"Pass {pass} changed source in {passResult.ChangedPhaseCount} phase(s).");
         }
 
-        output.WriteLine($"Not stable after {passes} pass(es).");
+        output.WriteLine($"Not stable after {options.Passes} pass(es).");
 
         return ExitCodes.FormattingNeeded;
     }
@@ -198,42 +234,59 @@ internal static class PipelineTraceCommand
     /// <summary>
     /// Validates a parsed pass and determines whether tracing must stop: whole-document formatting leaves a source with
     /// syntax errors, a generated source, and a source that holds code hidden in another build configuration unchanged, and
-    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives the first of these that applies. Every reason is listed, so a
+    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason(SyntaxTree, bool, CancellationToken)"/> gives the first of these that applies. Every reason is listed, so a
     /// reason added later throws here until the trace names it, instead of being traced as if it were formatted
     /// </summary>
     /// <param name="syntaxTree">Parsed source tree</param>
+    /// <param name="isNotGenerated">Whether the input's setting states that it is not generated, so that its header does not count</param>
     /// <param name="fullPath">Absolute input path</param>
     /// <param name="pass">Current pass number</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <returns>The terminal exit code when tracing must stop; otherwise, <see langword="null"/></returns>
     private static int? GetInvalidTraceExitCode(SyntaxTree syntaxTree,
+                                                bool isNotGenerated,
                                                 string fullPath,
                                                 int pass,
                                                 TextWriter output,
                                                 TextWriter error)
     {
-        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree);
+        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree, isNotGenerated);
 
         switch (reason)
         {
             case DocumentSkipReason.SyntaxErrors:
-                WriteInvalidPassMessage(pass, fullPath, "syntax errors", "syntax-invalid source", output, error);
+                {
+                    WriteInvalidPassMessage(pass, fullPath, "syntax errors", "syntax-invalid source", output, error);
+                }
                 break;
 
             case DocumentSkipReason.Generated:
-                WriteInvalidPassMessage(pass, fullPath, "generated", "generated source", output, error);
+                {
+                    WriteInvalidPassMessage(pass, fullPath, "generated", "generated source", output, error);
+                }
                 break;
 
             case DocumentSkipReason.HiddenCode:
-                WriteInvalidPassMessage(pass, fullPath, "code hidden in another build configuration", "source with code hidden in another build configuration", output, error);
+                {
+                    WriteInvalidPassMessage(pass,
+                                            fullPath,
+                                            "code hidden in another build configuration",
+                                            "source with code hidden in another build configuration",
+                                            output,
+                                            error);
+                }
                 break;
 
             case DocumentSkipReason.None:
-                return null;
+                {
+                    return null;
+                }
 
             default:
-                throw new UnreachableException($"The pipeline trace does not handle the document skip reason '{reason}'.");
+                {
+                    throw new UnreachableException($"The pipeline trace does not handle the document skip reason '{reason}'.");
+                }
         }
 
         return pass == 1 ? ExitCodes.Success : ExitCodes.Error;
@@ -266,7 +319,8 @@ internal static class PipelineTraceCommand
     }
 
     /// <summary>
-    /// Executes one formatting pass and reports each phase that changes source text
+    /// Executes one formatting pass and reports each phase that changes source text, also in the runs of the phases behind a
+    /// line the wrap by width broke (FMT-PIPE-042)
     /// </summary>
     /// <param name="root">Input root</param>
     /// <param name="context">Formatting context</param>
@@ -289,24 +343,24 @@ internal static class PipelineTraceCommand
 
         try
         {
-            var result = FormattingPipeline.Execute(root,
-                                                    context,
-                                                    (phaseName, phaseInput, phaseOutput) =>
-                                                    {
-                                                        activePhase = phaseName;
+            var result = FormattingPipeline.ExecuteDocument(root,
+                                                            context,
+                                                            (phaseName, phaseInput, phaseOutput) =>
+                                                            {
+                                                                activePhase = phaseName;
 
-                                                        var before = phaseInput.ToFullString();
-                                                        var after = phaseOutput.ToFullString();
+                                                                var before = phaseInput.ToFullString();
+                                                                var after = phaseOutput.ToFullString();
 
-                                                        if (string.Equals(before, after, StringComparison.Ordinal))
-                                                        {
-                                                            return;
-                                                        }
+                                                                if (string.Equals(before, after, StringComparison.Ordinal))
+                                                                {
+                                                                    return;
+                                                                }
 
-                                                        observedChanges++;
-                                                        WritePhaseChange(output, fullPath, pass, phaseName, before, after);
-                                                    },
-                                                    cancellationToken);
+                                                                observedChanges++;
+                                                                WritePhaseChange(output, fullPath, pass, phaseName, before, after);
+                                                            },
+                                                            cancellationToken);
 
             if (result.Unsupported != null)
             {
@@ -405,7 +459,7 @@ internal static class PipelineTraceCommand
     /// <param name="writer">Writer that receives the usage text</param>
     private static void PrintUsage(TextWriter writer)
     {
-        writer.WriteLine("usage: trace <file> [--passes <positive-integer>] [--lang-version <version>]");
+        writer.WriteLine("usage: trace <file> [--passes <positive-integer>] [--lang-version <version>] [--max-line-length <length>]");
         writer.WriteLine("       trace --help");
     }
 
@@ -419,6 +473,7 @@ internal static class PipelineTraceCommand
     /// Resolved C# language version, the newest supported one without <c>--lang-version</c>, and the option's value when it
     /// names a version newer than that
     /// </param>
+    /// <param name="maximumLineLength">Value of <c>--max-line-length</c>, or <see langword="null"/> without the option</param>
     /// <param name="showHelp">Whether usage should be printed</param>
     /// <param name="error">Argument error when parsing fails</param>
     /// <returns><see langword="true"/> when the arguments are valid; otherwise, <see langword="false"/></returns>
@@ -426,26 +481,25 @@ internal static class PipelineTraceCommand
                                           out string filePath,
                                           out int passes,
                                           out (LanguageVersion Resolved, string ExceedingValue) languageVersion,
+                                          out int? maximumLineLength,
                                           out bool showHelp,
                                           out string error)
     {
         filePath = null;
         passes = DefaultPasses;
         languageVersion = (LanguageVersionResolver.MaxSupportedLanguageVersion, null);
+        maximumLineLength = null;
         showHelp = false;
         error = null;
 
-        var state = (PassesSpecified: false, LanguageVersionSpecified: false, PathsOnly: false, ShowHelp: false);
+        var state = (PassesSpecified: false, LanguageVersionSpecified: false, PathsOnly: false, ShowHelp: false, MaximumLineLength: (int?)null);
 
         var argumentIndex = 0;
 
         while (argumentIndex < args.Length)
         {
-            var argument = args[argumentIndex++];
-
             if (TryParseArgument(args,
                                  ref argumentIndex,
-                                 argument,
                                  ref filePath,
                                  ref passes,
                                  ref languageVersion,
@@ -456,6 +510,7 @@ internal static class PipelineTraceCommand
             }
         }
 
+        maximumLineLength = state.MaximumLineLength;
         showHelp = state.ShowHelp;
 
         if (showHelp)
@@ -478,7 +533,6 @@ internal static class PipelineTraceCommand
     /// </summary>
     /// <param name="args">Complete argument array</param>
     /// <param name="argumentIndex">Index of the next unread argument</param>
-    /// <param name="argument">Current argument</param>
     /// <param name="filePath">Parsed input file path</param>
     /// <param name="passes">Parsed pass limit</param>
     /// <param name="languageVersion">Parsed language version</param>
@@ -487,14 +541,15 @@ internal static class PipelineTraceCommand
     /// <returns><see langword="true"/> when the argument is valid; otherwise, <see langword="false"/></returns>
     private static bool TryParseArgument(string[] args,
                                          ref int argumentIndex,
-                                         string argument,
                                          ref string filePath,
                                          ref int passes,
                                          ref (LanguageVersion Resolved, string ExceedingValue) languageVersion,
-                                         ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
+                                         ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
                                          out string error)
     {
         error = null;
+
+        var argument = args[argumentIndex++];
 
         if (state.PathsOnly == false && (argument is "--help" or "-h"))
         {
@@ -515,9 +570,14 @@ internal static class PipelineTraceCommand
             return TryParsePasses(args, ref argumentIndex, ref passes, ref state, out error);
         }
 
-        if (state.PathsOnly == false && argument == "--lang-version")
+        if (state.PathsOnly == false && argument == LanguageVersionValue.OptionName)
         {
-            return TryParseLanguageVersion(args, ref argumentIndex, ref languageVersion, ref state, out error);
+            return ToolLanguageVersionOption.TryParse(args, ref argumentIndex, ref state.LanguageVersionSpecified, out languageVersion, out error);
+        }
+
+        if (state.PathsOnly == false && argument == MaximumLineLengthValue.OptionName)
+        {
+            return TryParseMaximumLineLength(args, ref argumentIndex, ref state, out error);
         }
 
         if (state.PathsOnly == false && argument.StartsWith('-'))
@@ -540,6 +600,43 @@ internal static class PipelineTraceCommand
     }
 
     /// <summary>
+    /// Parses the value of the <c>--max-line-length</c> option
+    /// </summary>
+    /// <param name="args">Complete argument array</param>
+    /// <param name="argumentIndex">Index of the option value</param>
+    /// <param name="state">Mutable option parsing state</param>
+    /// <param name="error">Argument error when parsing fails</param>
+    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
+    private static bool TryParseMaximumLineLength(string[] args,
+                                                  ref int argumentIndex,
+                                                  ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
+                                                  out string error)
+    {
+        if (state.MaximumLineLength != null)
+        {
+            error = $"{MaximumLineLengthValue.OptionName} may only be specified once.";
+
+            return false;
+        }
+
+        if (argumentIndex >= args.Length)
+        {
+            error = $"missing value for {MaximumLineLengthValue.OptionName}.";
+
+            return false;
+        }
+
+        if (MaximumLineLengthValue.TryParse(args[argumentIndex++], capitalizeError: false, out var length, out error) == false)
+        {
+            return false;
+        }
+
+        state.MaximumLineLength = length;
+
+        return true;
+    }
+
+    /// <summary>
     /// Parses the value of the <c>--passes</c> option
     /// </summary>
     /// <param name="args">Complete argument array</param>
@@ -551,7 +648,7 @@ internal static class PipelineTraceCommand
     private static bool TryParsePasses(string[] args,
                                        ref int argumentIndex,
                                        ref int passes,
-                                       ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
+                                       ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
                                        out string error)
     {
         error = null;
@@ -573,54 +670,6 @@ internal static class PipelineTraceCommand
         }
 
         state.PassesSpecified = true;
-
-        return true;
-    }
-
-    /// <summary>
-    /// Parses the value of the <c>--lang-version</c> option, which is always the argument behind it, and resolves it as
-    /// <c>reihitsu-format</c> does
-    /// </summary>
-    /// <param name="args">Complete argument array</param>
-    /// <param name="argumentIndex">Index of the option value</param>
-    /// <param name="languageVersion">Resolved language version and the value when it names a version newer than the newest supported one</param>
-    /// <param name="state">Mutable option parsing state</param>
-    /// <param name="error">Argument error when parsing fails</param>
-    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
-    private static bool TryParseLanguageVersion(string[] args,
-                                                ref int argumentIndex,
-                                                ref (LanguageVersion Resolved, string ExceedingValue) languageVersion,
-                                                ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
-                                                out string error)
-    {
-        error = null;
-
-        if (state.LanguageVersionSpecified)
-        {
-            error = "--lang-version may only be specified once.";
-
-            return false;
-        }
-
-        // LanguageVersionFacts.TryParse would accept a missing value as the default version, which is why it never sees one.
-        if (argumentIndex >= args.Length)
-        {
-            error = "missing value for --lang-version.";
-
-            return false;
-        }
-
-        var value = args[argumentIndex++];
-
-        if (LanguageVersionFacts.TryParse(value, out var requestedVersion) == false)
-        {
-            error = $"invalid value for --lang-version: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.";
-
-            return false;
-        }
-
-        languageVersion = (LanguageVersionResolver.Resolve(requestedVersion), LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null);
-        state.LanguageVersionSpecified = true;
 
         return true;
     }

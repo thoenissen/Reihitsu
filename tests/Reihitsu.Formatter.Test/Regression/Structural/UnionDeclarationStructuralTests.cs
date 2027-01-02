@@ -87,6 +87,7 @@ public class UnionDeclarationStructuralTests : FormatterTestsBase
                              """;
         const string expected = """
                                 public union U2(int, string);
+
                                 public union U3(int, string);
                                 """;
 

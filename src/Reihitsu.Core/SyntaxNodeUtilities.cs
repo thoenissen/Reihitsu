@@ -16,33 +16,6 @@ public static class SyntaxNodeUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether a node contains a preprocessor directive or a comment that is not a documentation
-    /// comment. The name states the omission because it is a trap: <see cref="ContainsCommentOrDirective"/> is
-    /// the ordinary predicate and the one any guard protecting a reshape that could discard trivia must use,
-    /// since the formatter's own join guard <see cref="SyntaxTriviaUtilities.ContainsUnjoinableTrivia"/> counts
-    /// documentation comments as comments. Use this one only where the guarded rewrite delegates to the formatter
-    /// and has been verified to reshape across a documentation comment without losing it, so that blocking on one
-    /// would withhold a fix that works. A rewrite that rebuilds source text from node spans or reparses an operand
-    /// is never such a case: the comment lives in the trivia those spans exclude, so it is dropped
-    /// </summary>
-    /// <param name="node">Node</param>
-    /// <returns><see langword="true"/> if a non-documentation comment or a directive is present; otherwise <see langword="false"/></returns>
-    public static bool ContainsNonDocumentationCommentOrDirective(SyntaxNode node)
-    {
-        foreach (var trivia in node.DescendantTrivia(descendIntoTrivia: true))
-        {
-            if (trivia.IsDirective
-                || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether the given trivia is a comment or a preprocessor directive
     /// </summary>
     /// <param name="trivia">Trivia</param>
@@ -62,18 +35,6 @@ public static class SyntaxNodeUtilities
     {
         return firstToken.TrailingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)
                || secondToken.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia);
-    }
-
-    /// <summary>
-    /// Determines whether any comment trivia intersects the given span
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="span">Span</param>
-    /// <returns><see langword="true"/> if a comment is present in the span; otherwise <see langword="false"/></returns>
-    public static bool SpanContainsComment(SyntaxNode root, TextSpan span)
-    {
-        return root.DescendantTrivia(span, descendIntoTrivia: true)
-                   .Any(SyntaxTriviaUtilities.IsCommentTrivia);
     }
 
     /// <summary>
@@ -216,6 +177,54 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Returns the opening delimiter of a parameter list: the opening parenthesis, or the opening bracket of an indexer's
+    /// parameter list
+    /// </summary>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns>The opening delimiter</returns>
+    public static SyntaxToken GetOpeningToken(BaseParameterListSyntax parameterList)
+    {
+        return parameterList is BracketedParameterListSyntax bracketedParameterList
+                   ? bracketedParameterList.OpenBracketToken
+                   : ((ParameterListSyntax)parameterList).OpenParenToken;
+    }
+
+    /// <summary>
+    /// Returns the closing delimiter of a parameter list: the closing parenthesis, or the closing bracket of an indexer's
+    /// parameter list
+    /// </summary>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns>The closing delimiter</returns>
+    public static SyntaxToken GetClosingToken(BaseParameterListSyntax parameterList)
+    {
+        return parameterList is BracketedParameterListSyntax bracketedParameterList
+                   ? bracketedParameterList.CloseBracketToken
+                   : ((ParameterListSyntax)parameterList).CloseParenToken;
+    }
+
+    /// <summary>
+    /// Gets the embedded statement, braced or not, of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>,
+    /// <c>fixed</c>, or <c>do</c> statement, the owners FMT-BREAK-073 and RH5120-001 name. The bodies of <c>if</c> and
+    /// <c>else</c> follow rules of their own and are none of them
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns>The embedded statement, or <see langword="null"/> when the node is none of these statements</returns>
+    public static StatementSyntax GetEmbeddedStatement(SyntaxNode node)
+    {
+        return node switch
+               {
+                   ForStatementSyntax forStatement => forStatement.Statement,
+                   CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
+                   WhileStatementSyntax whileStatement => whileStatement.Statement,
+                   DoStatementSyntax doStatement => doStatement.Statement,
+                   UsingStatementSyntax usingStatement => usingStatement.Statement,
+                   LockStatementSyntax lockStatement => lockStatement.Statement,
+                   FixedStatementSyntax fixedStatement => fixedStatement.Statement,
+                   _ => null
+               };
+    }
+
+    /// <summary>
     /// Determines whether a node is single line
     /// </summary>
     /// <param name="node">Node</param>
@@ -327,6 +336,20 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether an accessor list is one the formatter joins onto its declaration's line, whatever the lines of the
+    /// declaration: no accessor has a body or an attribute list, and the list holds no comment or directive inside it
+    /// (<see cref="IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>, <see cref="HasAttributedAccessor"/>). This is
+    /// the one statement of that test for the analyzers, the code fixes, and the formatter
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if the formatter joins the list; otherwise, <see langword="false"/></returns>
+    public static bool IsJoinedAccessorList(AccessorListSyntax accessorList)
+    {
+        return IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList)
+               && HasAttributedAccessor(accessorList) == false;
+    }
+
+    /// <summary>
     /// Gets the first token of a property or indexer declaration's signature, skipping the declaration's attribute
     /// lists: its first modifier, or the first token of its type when it has none
     /// </summary>
@@ -340,10 +363,25 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether the head of a property or indexer declaration is wrapped (SHARED-JOIN-003): two of its tokens, from
+    /// <see cref="GetSignatureStartToken"/> through the property's name or the <c>[</c> of the indexer's parameter list, stand on
+    /// different lines. No token of a head spans lines, so the lines of its first and its last token decide it; what stands in
+    /// the gaps does not matter
+    /// </summary>
+    /// <param name="declaration">The declaration</param>
+    /// <param name="lastHeadToken">The last token of the head</param>
+    /// <returns><see langword="true"/> if the head is wrapped; otherwise, <see langword="false"/></returns>
+    public static bool IsHeadWrapped(BasePropertyDeclarationSyntax declaration, SyntaxToken lastHeadToken)
+    {
+        return IsSingleLineSpan(declaration.SyntaxTree,
+                                TextSpan.FromBounds(GetSignatureStartToken(declaration).SpanStart, lastHeadToken.Span.End)) == false;
+    }
+
+    /// <summary>
     /// Determines whether the signature of a property or indexer declaration can be joined onto the line of its
-    /// accessor list's opening brace: the signature, from <see cref="GetSignatureStartToken"/> through the token in front of
-    /// the opening brace, occupies a single line, and the gap in front of the opening brace holds no trivia a join cannot
-    /// cross (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). Trivia inside the accessor list is not
+    /// accessor list's opening brace: the gap in front of the opening brace holds no trivia a join cannot cross
+    /// (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). The lines of the signature do not count, because
+    /// the formatter joins every line break of a head (SHARED-JOIN-003). Trivia inside the accessor list is not
     /// part of this test; <see cref="IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/> covers it
     /// </summary>
     /// <param name="declaration">The declaration to inspect</param>
@@ -357,15 +395,8 @@ public static class SyntaxNodeUtilities
             return false;
         }
 
-        var tokenBeforeOpenBrace = SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken);
-        var signatureStartToken = GetSignatureStartToken(declaration);
-
-        return signatureStartToken != default
-               && signatureStartToken.IsKind(SyntaxKind.None) == false
-               && tokenBeforeOpenBrace != default
-               && tokenBeforeOpenBrace.IsKind(SyntaxKind.None) == false
-               && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(tokenBeforeOpenBrace, accessorList.OpenBraceToken) == false
-               && IsSingleLineSpan(declaration.SyntaxTree, TextSpan.FromBounds(signatureStartToken.SpanStart, tokenBeforeOpenBrace.Span.End));
+        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken),
+                                                                     accessorList.OpenBraceToken) == false;
     }
 
     /// <summary>
@@ -384,8 +415,9 @@ public static class SyntaxNodeUtilities
     /// Determines whether the elements of a list are partly wrapped: the list is multi-line and two of its elements start
     /// on the same line. The elements alone decide whether the list is multi-line: two of them start on different lines,
     /// or one of them spans lines. A line break behind the opening or in front of the closing delimiter of the list does
-    /// not count. This is the one reading of a partly wrapped list for the rules that report one (RH5102-001,
-    /// RH5109-001)
+    /// not count. This is the reading of a partly wrapped list for RH5102 and RH5109 (RH5102-001, RH5109-001).
+    /// RH5127 does not use it, because it also reports an element behind the last line of a multi-line element and does not
+    /// count a line break in the text of a comment (RH5127-001, RH5127-002)
     /// </summary>
     /// <typeparam name="TNode">The element type</typeparam>
     /// <param name="elements">The elements of the list</param>
@@ -432,10 +464,50 @@ public static class SyntaxNodeUtilities
                                                || descendant.IsKind(SyntaxKind.Utf8StringLiteralExpression))
                    .Select(static descendant => descendant.Span)
                    .Concat(node.DescendantTrivia(span)
-                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                                                       || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
                                .Select(static trivia => trivia.Span))
                    .Where(carrierSpan => carrierSpan.OverlapsWith(span)
                                          && IsSingleLineSpan(syntaxTree, carrierSpan) == false);
+    }
+
+    /// <summary>
+    /// Gets the conditional expression that is nested in a conditional as one of its branches (FMT-BREAK-018): the branch
+    /// itself, once the parenthesized expressions that wrap it are taken away, when that is a conditional expression. A
+    /// conditional anywhere else inside the branch — in an operand, an argument, or a lambda body — is not nested.
+    /// <see cref="GetOuterConditional"/> answers the same question from the nested conditional
+    /// </summary>
+    /// <param name="branch">The true or the false branch of a conditional expression</param>
+    /// <returns>The nested conditional, or <see langword="null"/> when the branch holds none</returns>
+    public static ConditionalExpressionSyntax GetNestedConditional(ExpressionSyntax branch)
+    {
+        while (branch is ParenthesizedExpressionSyntax parenthesized)
+        {
+            branch = parenthesized.Expression;
+        }
+
+        return branch as ConditionalExpressionSyntax;
+    }
+
+    /// <summary>
+    /// Gets the conditional expression a conditional is directly nested in, the inverse of <see cref="GetNestedConditional"/>.
+    /// A conditional in the condition of another one is not nested in it
+    /// </summary>
+    /// <param name="conditional">The conditional expression</param>
+    /// <returns>The conditional that has it as a branch, or <see langword="null"/> when it is an outermost conditional</returns>
+    public static ConditionalExpressionSyntax GetOuterConditional(ConditionalExpressionSyntax conditional)
+    {
+        ExpressionSyntax expression = conditional;
+
+        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized;
+        }
+
+        return expression.Parent is ConditionalExpressionSyntax outer
+               && expression != outer.Condition
+                   ? outer
+                   : null;
     }
 
     /// <summary>

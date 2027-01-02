@@ -51,7 +51,7 @@ public class FormatterTestsBaseRefusalTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>
+    /// Verifies that <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions, int)"/>
     /// without an expected text fails, naming the refusal, when the formatter refuses the input
     /// </summary>
     [TestMethod]
@@ -63,7 +63,7 @@ public class FormatterTestsBaseRefusalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>
+    /// Verifies that <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions, int)"/>
     /// with the input as the expected text fails, naming the refusal, when the formatter refuses the input
     /// </summary>
     [TestMethod]

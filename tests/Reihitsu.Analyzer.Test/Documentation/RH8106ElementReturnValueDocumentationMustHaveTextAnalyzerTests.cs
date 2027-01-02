@@ -408,5 +408,70 @@ public class RH8106ElementReturnValueDocumentationMustHaveTextAnalyzerTests : An
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies the specification example: no returns element of a delegate, a method, or an operator that returns
+    /// <c>void</c> is reported, while an empty one of a member that returns a task or a pointer to <c>void</c> is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8106-003")]
+    public async Task VerifySpecificationExampleVoidMembersAreNotReported()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              /// <summary>
+                              /// Handler
+                              /// </summary>
+                              /// <returns/>
+                              public delegate void Handler();
+
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <returns></returns>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  /// <returns>Nothing</returns>
+                                  /// <returns/>
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Adds
+                                  /// </summary>
+                                  /// <returns/>
+                                  public void operator +=(int value)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8106:<returns/>|}
+                                  public Task RunAsync() => Task.CompletedTask;
+
+                                  /// <summary>
+                                  /// Allocates
+                                  /// </summary>
+                                  /// {|RH8106:<returns/>|}
+                                  public unsafe void* Allocate() => null;
+                              }
+                              """;
+
+        await Verify(source, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
     #endregion // Tests
 }

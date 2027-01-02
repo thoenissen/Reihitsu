@@ -96,6 +96,33 @@ public class ClosingBracketBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the blank line between the brackets of a collection expression with no element is removed: it stands
+    /// behind the opening bracket, but also directly before the closing one
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-019")]
+    public void RemovesBlankLineBetweenBracketsOfCollectionExpressionWithNoElement()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int[] F = [
+
+                                 ];
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int[] F = [
+                                              ];
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that the blank line before the closing parenthesis of a parenthesized pattern is removed. Only the blank
     /// lines are asserted: no requirement decides the columns of a parenthesized pattern's lines
     /// </summary>

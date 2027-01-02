@@ -41,6 +41,8 @@ and on standard output
 
 exit code 2. Without `--dry-run` the summary reads `Formatted 0 of 1 file(s).` and the file is byte-for-byte unchanged; `--check` reports the same error, `0 of 1 file(s) need formatting.`, exit code 2. The result is the same on every repeated run. No corpus file comes near the size: the longest binary chain in the corpus has 17 operators.
 
+On a stack of 1.5 MB (`ulimit -s 1536`), the formatter tests threw the same exception for other deep shapes too: a chain of 1000 calls, a chain of 800 conditionals, and 200 nested queries with an `orderby` clause. There it came from Roslyn's `CSharpSyntaxRewriter.Visit` under the formatter's rewriters. The size that fits varies between runs. The corpus was not searched for these shapes.
+
 Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`, `scripts/format.sh Input.cs`, and `scripts/format.sh --check Input.cs`.
 
 ## Sightings
@@ -48,3 +50,4 @@ Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`, `s
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-13 | issue migration | #2314 |
+| 2026-12-27 | cost-tests-small-stack | #2518 |

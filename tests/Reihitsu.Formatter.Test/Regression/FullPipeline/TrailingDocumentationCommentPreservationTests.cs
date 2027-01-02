@@ -370,13 +370,12 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment written before a member's semicolon keeps the space in front of it. The
-    /// spacing rules decide from the token pair alone, so without the comment-gap exemption they would collapse
-    /// the gap between the expression and the semicolon and delete that space. An expression-bodied property carries the
-    /// comment, because a comment in front of a variable declaration's semicolon makes the input unsupported
+    /// Verifies that a block comment written before a member's semicolon is refused, because a comment in front of the
+    /// <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void PreservesBlockCommentBeforeMemberSemicolon()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBeforeMemberSemicolonIsRefused()
     {
         const string input = """
                              internal class TestClass
@@ -385,7 +384,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/* Comment */");
     }
 
     /// <summary>
@@ -643,12 +642,12 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an own-line banner comment followed by delimited documentation is left alone. Splitting the
-    /// pair is the single line documentation behavior, and reaching it from here would mean widening the relocation
-    /// filter instead of settling the boundary
+    /// Verifies that delimited documentation behind an own-line banner comment starts the line below the banner, as single-
+    /// line documentation does
     /// </summary>
     [TestMethod]
-    public void PreservesOwnLineBannerAndDelimitedDocumentationPair()
+    [Requirement("FMT-DOC-002")]
+    public void SplitsOwnLineBannerAndDelimitedDocumentationPair()
     {
         const string input = """
                              internal class TestClass
@@ -659,8 +658,18 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                                  private int _y;
                              }
                              """;
+        const string expected = """
+                                internal class TestClass
+                                {
+                                    private int _x;
 
-        AssertRuleResult(input);
+                                    /* banner */
+                                    /** doc */
+                                    private int _y;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -709,12 +718,13 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment written before a member's semicolon stays in place. An
-    /// expression-bodied property carries the comment, because a comment in front of a variable declaration's semicolon
-    /// makes the input unsupported
+    /// Verifies that a delimited documentation comment written before the semicolon of an expression-bodied property is
+    /// refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    public void PreservesDelimitedDocumentationBeforeMemberSemicolon()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedDocumentationBeforeMemberSemicolonIsRefused()
     {
         const string input = """
                              internal class TestClass
@@ -723,7 +733,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/** note */");
     }
 
     /// <summary>
@@ -885,10 +895,13 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every off-position documentation comment sharing one owner is relocated in the same pass
+    /// Verifies that of two documentation comments in front of one type, the one behind the last ordinary comment documents
+    /// the type and starts its own line, while the earlier one, which that ordinary comment detaches, stays behind its banner
     /// </summary>
     [TestMethod]
-    public void MovesDocumentationCommentsSharingOneOwnerInOnePass()
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-002")]
+    public void MovesOnlyTheDocumentationCommentThatDocumentsTheSharedOwnerInOnePass()
     {
         const string input = """
                              /* first */ /// first documentation
@@ -899,8 +912,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                /* first */
-                                /// first documentation
+                                /* first */ /// first documentation
                                 /* second */
                                 /// second documentation
                                 internal class TestClass

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-GETONLY |
 | Status | Active |
 | Code owners | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
-| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
+| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, SHARED-FIX-017, SHARED-FIX-020 |
 
 This spec covers what the rules share that report a get-only member whose accessor list the formatter replaces with an expression body — RH3209 (properties) and RH3210 (indexers): which declarations are reported, where the diagnostic is, what the code fix produces, and when it is withheld. Each rule's spec states which kind of member it reports. "The member" below is the property or indexer declaration the rule checks; "the getter" is the only accessor of its accessor list. The formatter's counterparts are FMT-STRUCT-014 and FMT-STRUCT-015. The decision whether a get-only member is converted, and the conversion itself, have one owner, `GetOnlyMemberExpressionBodyRewriteUtilities` in `Reihitsu.Core`, which the formatter's get-only transform, the analyzers, and the code fixes of both rules use. The analyzers of both rules share `GetOnlyMemberExpressionBodyAnalyzerBase`, which reports the member and places the diagnostic; their code fixes share `GetOnlyMemberExpressionBodyCodeFixProviderBase`, which decides whether the fix is offered and writes its result. The code-fix base hands two steps to helpers it shares with other fixes, which stay code owners of their own specs because a type owns at most one: `ExpressionBodyCodeFixUtilities` (SHARED-BODY) keeps the member as written and takes only the formatter's body and the gap in front of it, in both directions of the conversion (SHARED-GETONLY-005), and `BlankLineCodeFixUtilities` (SHARED-STMT) decides whether the member shares its line with a sibling, also across a gap that holds a comment, and gives it a line of its own (SHARED-GETONLY-008, SHARED-FIX-007).
 
@@ -101,9 +101,9 @@ is not reported. The other side of each condition is under SHARED-GETONLY-001: a
 
 ### SHARED-GETONLY-003 — A member whose comment the formatter keeps is reported without a fix
 
-A rule that uses this spec MUST report a member that SHARED-GETONLY-001 describes also when FMT-STRUCT-015 keeps its accessor list because of a comment, or FMT-STRUCT-012 keeps its getter block because of one: a comment in trivia the conversion would delete or join onto the signature's line — behind the last token in front of the accessor list, on either side of its opening brace, in front of `get`, in the leading trivia of the getter's semicolon, or in front of the list's closing brace — a single-line comment in the trailing trivia of the getter expression's last token, a comment behind both the getter's semicolon and the closing brace, or a comment in a seam of the getter block that FMT-STRUCT-012 names. The code fix MUST NOT be offered for such a member. Two kinds of comment keep neither the accessor list nor the fix. A comment behind only the getter's semicolon, or behind only the closing brace, follows the new semicolon (SHARED-GETONLY-005). A delimited comment in the trailing trivia of the getter expression's last token — on the expression's own line, in front of the semicolon — stays behind the expression, in front of the new semicolon; the conversion neither deletes it nor joins it onto another line. Behind the returned expression of a getter block, the same comment stands in front of the `;` of the `return` statement, a shape the formatter refuses (FMT-UNSUP-017), so the fix is not offered there (SHARED-GETONLY-006). The leading trivia of the semicolon is what starts on a later line than the expression: a comment there, on a line of its own in front of `;`, withholds the fix. A directive or disabled text in these places is SHARED-GETONLY-007's.
+A rule that uses this spec MUST report a member that SHARED-GETONLY-001 describes also when FMT-STRUCT-015 keeps its accessor list because of a comment, or FMT-STRUCT-012 keeps its getter block because of one: a comment in trivia the conversion would delete or join onto the signature's line — behind the last token in front of the accessor list, on either side of its opening brace, in front of `get`, or in front of the list's closing brace — a comment behind both the getter's semicolon and the closing brace, or a comment in a seam of the getter block that FMT-STRUCT-012 names. The code fix MUST NOT be offered for such a member. One kind of comment keeps neither the accessor list nor the fix: a comment behind only the getter's semicolon, or behind only the closing brace, follows the new semicolon (SHARED-GETONLY-005). A comment in front of the getter's semicolon — in the trailing trivia of the expression's last token or in the leading trivia of the semicolon, single-line or delimited, on the expression's line or on a line of its own — stands in front of the `;` of the getter's expression body, and behind the returned expression of a getter block in front of the `;` of the `return` statement; the formatter refuses both shapes (FMT-UNSUP-017), so the member is reported and the fix is not offered there (SHARED-GETONLY-006). A directive or disabled text in these places is SHARED-GETONLY-007's.
 
-Why: The rule is about the get-only accessor list, and a comment does not make the accessor list the better form: the author can move the comment above the member, after which the formatter and the fix convert it. The fix writes what the formatter writes, and the formatter keeps the accessor list because the comment has no place on the expression-bodied member (FMT-STRUCT-015) — deleting it would lose what the author wrote, and moving it would change what it describes — so the fix is withheld (SHARED-FIX-003); a reported diagnostic without a fix is a supported end state. A comment behind the semicolon or behind the closing brace already ends the member's last line and follows the new semicolon, so it is no obstacle. A delimited comment behind the expression on its own line stays next to the code it was written next to, so it is no obstacle either; a single-line comment there would comment out the new semicolon, and a comment on a line of its own in front of `;` would be joined onto the expression's line.
+Why: The rule is about the get-only accessor list, and a comment does not make the accessor list the better form: the author can move the comment above the member, after which the formatter and the fix convert it. The fix writes what the formatter writes, and the formatter keeps the accessor list because the comment has no place on the expression-bodied member (FMT-STRUCT-015) — deleting it would lose what the author wrote, and moving it would change what it describes — so the fix is withheld (SHARED-FIX-003); a reported diagnostic without a fix is a supported end state. A comment behind the semicolon or behind the closing brace already ends the member's last line and follows the new semicolon, so it is no obstacle. A comment in front of the getter's `;` stands in front of a `;` the formatter refuses a comment in front of (FMT-UNSUP-017), in the getter as written and in the member the fix builds, whatever kind of comment it is and whichever line it stands on.
 
 Example — RH3209:
 
@@ -139,7 +139,7 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. A comment behind only one of the two is reported with a fix:
+is reported, and no code fix is offered. A comment behind only one of the two does not withhold the fix under this requirement, but it shares its line with the brace or the getter that the fix changes:
 
 ```csharp
 class C
@@ -155,18 +155,9 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    private int _value;
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-    public int A => _value; // a
-
-    public int B => _value; // b
-}
-```
-
-A delimited comment behind the getter's expression, in front of its semicolon on the same line, is reported with a fix and stays behind the expression:
+A delimited comment behind the getter's expression, in front of its semicolon on the same line, stands in front of the `;` of an accessor's expression body, and behind the returned expression of a getter block in front of a statement's `;`; the formatter refuses both (FMT-UNSUP-017), and each is reported, and no code fix is offered (SHARED-GETONLY-006):
 
 ```csharp
 class C
@@ -182,22 +173,11 @@ class C
 {
     private int _value;
 
-    public int A => _value /* c */;
-}
-```
-
-Behind the returned expression of a getter block, the same comment stands in front of a statement's `;`, which the formatter refuses (FMT-UNSUP-017); this is reported, and no code fix is offered (SHARED-GETONLY-006):
-
-```csharp
-class C
-{
-    private int _value;
-
     public int B {|RH3209:{ get { return _value /* d */; } }|}
 }
 ```
 
-The other side of that condition — a single-line comment behind the expression, or a comment on a line of its own in front of the semicolon — is reported, and no code fix is offered:
+A single-line comment behind the expression, or a comment on a line of its own in front of the semicolon, stands in front of the same `;` and is reported as well, and no code fix is offered (SHARED-GETONLY-006):
 
 ```csharp
 class C
@@ -253,7 +233,7 @@ class C
 
     public int D {|RH3209:{ get { throw new InvalidOperationException(); } }|}
 
-    public int E {|RH3209:{ get => _value; }|} // a
+    public int E {|RH3209:{ get => _value; }|}
 }
 ```
 
@@ -270,7 +250,7 @@ class C
 
     public int D => throw new InvalidOperationException();
 
-    public int E => _value; // a
+    public int E => _value;
 }
 ```
 
@@ -399,11 +379,9 @@ class C
 
 When the member the fix converts shares its line with another member of the same member list, the fix MUST give the converted member its own line as SHARED-FIX-007 (*Shared line*) states, under the conditions it sets: where the member's chain starts on a line that begins with a member of that list, also across a comment in the gap; otherwise the members stay on the member's lines, and only the accessor list is replaced (SHARED-GETONLY-005).
 
-The code fix MUST NOT be offered when the member and another member of the same list stand on two lines of the text across a gap that no line break separates. The gap is the trivia between the member's first token and the token in front of it, or between its last token and the token behind it, where that other token belongs to another member of the list. No line break separates the gap's two tokens when it holds none as SHARED-BLANK-008 defines one: an end-of-line trivia, or the line break that ends a single-line documentation comment (`///`), a directive, or disabled text; a line break inside the text of a multi-line comment does not separate them (SHARED-BLANK-002). Such a gap withholds the fix whatever the kind of the comment that holds the line break, and whether or not the line begins with a member; it takes precedence over SHARED-GETONLY-003 and SHARED-GETONLY-005, under which a comment behind only the closing brace or only the getter's semicolon follows the new semicolon. A gap on one line of the text does not withhold the fix, whatever comments it holds: SHARED-FIX-007 (*Shared line*) separates it, or keeps the members on their line where the member's chain starts on a line that does not begin with a member. A gap that such a line break separates is not a shared line, whatever trivia it holds, and is not this paragraph's.
+Where only a comment that spans several lines separates the member from another member of its list, on either side, SHARED-FIX-020 withholds the fix. That takes precedence over SHARED-GETONLY-003 and SHARED-GETONLY-005, under which a comment behind only the closing brace or only the getter's semicolon follows the new semicolon. A gap on one line of the text does not withhold the fix under this requirement, whatever comments it holds: SHARED-FIX-007 (*Shared line*) separates it, or keeps the members on their line where the member's chain starts on a line that does not begin with a member.
 
-As explanation only: a `//` or `///` comment, a directive, and disabled text end their line, so the gap that withholds the fix holds a multi-line comment whose line break lies inside its text — an ordinary one, or a documentation comment `/** */` where the document is parsed with documentation comments.
-
-Why: The fix changes one member; the spacing between members is the author's, and where the members have to be separated, the fix separates them as every member fix does (SHARED-FIX-007), which also decides on which line a comment in a gap on one line stays. Across a multi-line comment whose line break lies inside its text, the line break does not say which line the member behind the comment shares, and separating the members would have to decide where the comment's lines go. Two members with such a comment between them already break the one-member-per-line layout, so the class is rare, and the fix is withheld for it by a cheap check of the gap's trivia rather than by modelling where the comment goes (`sdd/policy.md`, *Code-fix coverage*); a reported diagnostic without a fix is a supported end state. The check reads the line break as the Core definition does (SHARED-BLANK-008), so it cannot depend on the kind of the comment or on the documentation mode a project parses with, and agrees with every other rule and formatter phase on which tokens share a line.
+Why: The fix changes one member; the spacing between members is the author's, and where the members have to be separated, the fix separates them as every member fix does (SHARED-FIX-007), which also decides on which line a comment in a gap on one line stays, and is withheld where every member fix is (SHARED-FIX-020).
 
 Example — RH3209, the converted member and a sibling on one line:
 
@@ -452,14 +430,9 @@ namespace N
 }
 ```
 
-```csharp
-namespace N
-{
-    class C { private int _value; /* c */ public int A => _value; }
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-Example — RH3209, a comment in the gap to a sibling on the same line; the comment stays behind the code in front of it (SHARED-FIX-007):
+Example — RH3209, a comment in the gap to a sibling on the same line:
 
 ```csharp
 class C
@@ -470,16 +443,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    public int A => 1; /* c */
-    public int B => 2;
-
-    public int D => 3; /* c */
-    public int E => 4;
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 A documentation comment in the gap, where the document is parsed with documentation comments, goes to the next line with the member it documents (SHARED-FIX-007):
 
@@ -516,12 +480,13 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. The other side of that condition — the comment and the sibling on separate lines — is reported with a fix:
+is reported, and no code fix is offered (SHARED-FIX-020). The other side of that condition — the comment and the sibling on separate lines — is reported with a fix:
 
 ```csharp
 class C
 {
-    public int A {|RH3209:{ get => 1; }|} /* c */
+    public int A {|RH3209:{ get => 1; }|}
+    /* c */
     public int B => 2;
 }
 ```
@@ -529,7 +494,8 @@ class C
 ```csharp
 class C
 {
-    public int A => 1; /* c */
+    public int A => 1;
+    /* c */
     public int B => 2;
 }
 ```

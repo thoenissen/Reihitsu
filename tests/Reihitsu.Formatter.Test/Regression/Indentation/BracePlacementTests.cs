@@ -343,6 +343,7 @@ public class BracePlacementTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                 }
+
                                             default:
                                                 {
                                                 }

@@ -170,7 +170,7 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a collection expression whose only line break stands between the type and the name of a typed range
+    /// Verifies that a collection expression whose only written line break stands between the type and the name of a typed range
     /// variable in a spread query gets one element per line
     /// </summary>
     [TestMethod]
@@ -199,7 +199,8 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
                                     void M(int[] xs)
                                     {
                                         int[] a = [
-                                                      .. from int y in xs select y,
+                                                      .. from int y in xs
+                                                         select y,
                                                       2
                                                   ];
                                     }
@@ -1296,7 +1297,9 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

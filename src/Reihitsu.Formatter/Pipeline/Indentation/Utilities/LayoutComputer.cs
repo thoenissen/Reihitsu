@@ -53,7 +53,10 @@ internal static class LayoutComputer
         var model = new LayoutModel();
         var baseColumn = context.BaseIndentLevel * FormattingContext.IndentSize;
 
-        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), KeptPartLayout.GetKeptColumnReader(context), cancellationToken),
+        model.UseRawStringLineShifts(new RawStringLineShifts(root,
+                                                             root.SyntaxTree.GetText(cancellationToken),
+                                                             KeptPartLayout.GetKeptColumnReader(context),
+                                                             cancellationToken),
                                      token => GetOpeningQuotesColumnBeforeRawStringShift(token, model));
 
         RegisterRawStringHoleLines(root, model);
@@ -99,7 +102,11 @@ internal static class LayoutComputer
     /// Internal, rather than private, so a test can observe this pass's own cancellation check directly —
     /// calling it through <see cref="Compute"/> would always short-circuit on that method's entry check first
     /// </remarks>
-    internal static void ComputeBlockIndentation(SyntaxNode node, int indentLevel, LayoutModel model, int baseColumn, CancellationToken cancellationToken)
+    internal static void ComputeBlockIndentation(SyntaxNode node,
+                                                 int indentLevel,
+                                                 LayoutModel model,
+                                                 int baseColumn,
+                                                 CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         RuntimeHelpers.EnsureSufficientExecutionStack();
@@ -143,7 +150,11 @@ internal static class LayoutComputer
     /// Internal, rather than private, so a test can observe this pass's own cancellation checks directly —
     /// calling it through <see cref="Compute"/> would always short-circuit on that method's entry check first
     /// </remarks>
-    internal static void RunAlignmentSweeps(SyntaxNode root, LayoutModel model, ILayoutContributor[] contributors, FormattingContext context, CancellationToken cancellationToken)
+    internal static void RunAlignmentSweeps(SyntaxNode root,
+                                            LayoutModel model,
+                                            ILayoutContributor[] contributors,
+                                            FormattingContext context,
+                                            CancellationToken cancellationToken)
     {
         for (var pass = 0; pass < MaxAlignmentPasses; pass++)
         {
@@ -264,7 +275,11 @@ internal static class LayoutComputer
     /// <param name="elements">The elements of the list</param>
     /// <param name="source">Debug label for the contributor</param>
     /// <param name="model">The layout model</param>
-    internal static void AlignDelimitedList<TElement>(SyntaxToken openToken, SyntaxToken closeToken, SeparatedSyntaxList<TElement> elements, string source, LayoutModel model)
+    internal static void AlignDelimitedList<TElement>(SyntaxToken openToken,
+                                                      SyntaxToken closeToken,
+                                                      SeparatedSyntaxList<TElement> elements,
+                                                      string source,
+                                                      LayoutModel model)
         where TElement : SyntaxNode
     {
         if (GetLine(openToken) == GetLine(closeToken))
@@ -330,6 +345,7 @@ internal static class LayoutComputer
     {
         return [
                    new ContinuationLineContributor(),
+                   new ForHeaderContributor(),
                    new ArgumentAlignmentContributor(),
                    new MethodChainAlignmentContributor(),
                    new ObjectInitializerContributor(),
@@ -385,10 +401,12 @@ internal static class LayoutComputer
     /// line placed by its depth keeps its place relative to it. The alignments
     /// run after the shift, so a line aligned to an anchor follows the anchor where it stands, also on a line this phase
     /// does not place. When the first token's line is not placed, because the token stands behind the last line of a
-    /// multi-line comment, the token keeps its column and the offset is zero. When the else-if-line fact holds, the root is the
-    /// <c>if</c> of an <c>else if</c> on its <c>else</c>'s line, and every line after the first token's line is shifted by
-    /// the line-start column less the column block indentation gives the token instead, so a line placed by the depth keeps
-    /// its place relative to the start of that line, while the first token keeps its column (FMT-PIPE-036)
+    /// multi-line comment, the token keeps its column and the offset is zero. When the depth-anchor fact gives a column — the
+    /// line-start column for the <c>if</c> of an <c>else if</c> on its <c>else</c>'s line (FMT-PIPE-036), the column of the
+    /// first label on the line for a statement on its label's line (FMT-PIPE-041) —, every line after the first token's line
+    /// is shifted by that column less the column block indentation gives the token's line instead, so a line placed by the
+    /// depth keeps its place relative to that column, while the first token keeps its column. The token's line, not the
+    /// token, is measured, because a documentation comment that leads the root can stand in front of the token on it
     /// </summary>
     /// <param name="root">The root syntax node</param>
     /// <param name="model">The layout model after block indentation</param>
@@ -403,7 +421,7 @@ internal static class LayoutComputer
         var firstToken = root.GetFirstToken();
 
         if (firstToken.IsKind(SyntaxKind.None)
-            || model.TryGetPlacedColumnBeforeRawStringShift(GetLine(firstToken), out _) == false
+            || model.TryGetPlacedColumnBeforeRawStringShift(GetLine(firstToken), out var placedLineColumn) == false
             || TryGetLineTextColumn(firstToken, out _) == false)
         {
             return;
@@ -411,13 +429,12 @@ internal static class LayoutComputer
 
         var placedColumn = GetPlacedColumnBeforeRawStringShift(firstToken, model);
 
-        if (context.RootElseIfLine
-            && context.RootLineStartColumn is { } rootLineStartColumn)
+        if (context.RootDepthAnchorColumn is { } rootDepthAnchorColumn)
         {
             var firstTokenLine = GetLine(firstToken);
 
             model.ShiftRange(0, firstTokenLine, rootFirstTokenColumn - placedColumn, "RootFirstTokenColumn");
-            model.ShiftRange(firstTokenLine + 1, int.MaxValue, rootLineStartColumn - placedColumn, "RootLineStartColumn");
+            model.ShiftRange(firstTokenLine + 1, int.MaxValue, rootDepthAnchorColumn - placedLineColumn, "RootDepthAnchorColumn");
 
             return;
         }

@@ -37,5 +37,9 @@ fi
 
 repository_root="$(reihitsu_repo_root)"
 
+proof_app="$repository_root/scripts/proof/verify-text-only.cs"
+
+reihitsu_build_app "$proof_app" || exit 2
+
 # The tool inspects the repository this script belongs to, whatever the caller's working directory is
-dotnet run "$repository_root/scripts/proof/verify-text-only.cs" -- --repository "$repository_root" "${proof_arguments[@]+"${proof_arguments[@]}"}"
+dotnet run "$proof_app" --no-build -- --repository "$repository_root" "${proof_arguments[@]+"${proof_arguments[@]}"}"

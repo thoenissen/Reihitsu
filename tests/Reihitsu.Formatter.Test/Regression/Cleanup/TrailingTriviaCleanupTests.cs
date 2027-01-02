@@ -86,7 +86,6 @@ public class TrailingTriviaCleanupTests : FormatterTestsBase
                                 class C
                                 {
                                     int x;
-
                                     int y;
                                 }
                                 """;
@@ -191,7 +190,6 @@ public class TrailingTriviaCleanupTests : FormatterTestsBase
                                 class C
                                 {
                                     int x;
-
                                     int y;
                                 }
                                 """;

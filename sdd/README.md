@@ -52,7 +52,9 @@ Start from [`templates/spec.md`](templates/spec.md), or from [`templates/analyze
 - **Claim only what is verified.** A requirement states the inputs it decides. It does not claim that no other input behaves otherwise — "only", "no other", "every form", "adds no parentheses anywhere else" — unless the code that dispatches on the input shows the list is complete. Where the set of inputs is open-ended, the requirement names the decided ones and states its reach in a coverage sentence, such as "This requirement specifies the outcome only for the forms it names and leaves every other form unspecified."; a form left out that looks wrong is an open question for the maintainer (see [Open questions](#open-questions)).
 - The **normative sentence comes first** and uses MUST, MUST NOT, or SHOULD.
 - **`Why:`** follows — short, but always present. It is what decides an edge case the requirement does not spell out.
-- **`Example:`** gives concrete before/after C# blocks where behavior is visible. Examples are the seed for tests.
+- **`Example:`** gives concrete cases where behavior is visible, in the shape of the surface the behavior is on. Examples are the seed for tests.
+  - Where the behavior is code, the example is before/after C# blocks. An input in another language that the code works with — a `reihitsu.json`, an XML file an `<include>` names, a Razor file — is a block in that language, and code whose whitespace a `csharp` block cannot show, such as a tab, is a `text` block whose sentence names the character that stands for it.
+  - Where the behavior is a CLI option, exit code, or message, or a Playground control or display state, the example takes the shape that [*Surfaces that are not code*](asking-the-maintainer.md#surfaces-that-are-not-code) gives: a command line in a `shell` block, or in the sentence when it is short; text the user sees verbatim quoted exactly, in a `text` block when it spans lines; an exit code and a control's state in words; and code the case starts from or ends in still in a `csharp` block.
 - A rule that a shared policy already states is referenced by its ID, never restated.
 - **Examples** are minimal and neutral: `class C`, `void M()`, no namespaces or names taken from test projects. When one block mixes diagnostics that get a fix with diagnostics that do not, the second block shows the result.
 
@@ -67,7 +69,7 @@ Start from [`templates/spec.md`](templates/spec.md), or from [`templates/analyze
 ## Requirement IDs
 
 - Format: `<PREFIX>-<NNN>`, for example `RH3202-001`, `FMT-BLANK-007`, `SHARED-ORDER-002`, `CLI-004`. Analyzer specs use the rule ID as prefix.
-- IDs are immutable and never reused. New requirements take the next free number in their spec.
+- IDs are immutable and never reused once they are on `main`. New requirements take the next free number in their spec; when `main` takes that number first, the branch renumbers its own requirement. Until the merge, a branch that drops one of its new requirements closes the gap.
 - The specs that divide one phase by area, such as `formatter/line-breaks.md` and its area specs, share the phase's prefix: a new requirement takes the next free number of the prefix across all of them, and a requirement keeps its ID when it moves between them.
 - Every ID ever issued is listed in [`specs/requirement-ids.txt`](specs/requirement-ids.txt), one per line, in ordinal sort order. Insert the ID of a new requirement at its sorted position in the same PR; never remove or move a line, retired IDs included.
 - A dropped requirement is retired, not deleted: it keeps its heading and ID, gets a `Status: Retired` line under the heading with the reason, and stays in its file so every link keeps resolving.
@@ -91,6 +93,7 @@ A change doc is required **only when intended behavior changes**: a requirement 
 Not required:
 
 - a PR that touches no spec;
+- a change with no observable behavior — removing unused `using` directives, a comment edit, a documentation edit that changes no requirement, a refactoring that keeps every output, even one that changes production and tooling paths together — since no intended behavior changes;
 - a bug fix — the code is brought back to the spec;
 - a clarification — the spec gains a requirement that writes down behavior that already exists, for example a gap a bug fix exposed. Add it in the same PR.
 
@@ -125,13 +128,13 @@ A spec describes current behavior. When the real output looks wrong while a spec
 
 The formatter may do more than the sum of the analyzer rules. When a run finds the formatter rewriting a construct that no rule reports, the formatter's behavior is intended, and the case is not an open question about the formatter. It is one of two kinds, decided by the construct, and a case outside the run's issues becomes a follow-up candidate, which the [follow-up filter](policy.md#follow-up-filter) decides:
 
-- **The rule's own gap.** The construct is the one the rule names, and the rule skips only a form of it. That gap belongs to the rule: a bug against the rule's spec when the spec already covers that form, otherwise a behavior change of the rule, which adds diagnostics and needs a change doc. Example: RH5110 names generic type constraints, yet it does not report the constraint below, which the formatter moves to its own line — a behavior change of RH5110.
+- **The rule's own gap.** The construct is the one the rule names, and the rule skips only a form of it. That gap belongs to the rule: a bug against the rule's spec when the spec already covers that form, otherwise a behavior change of the rule, which adds diagnostics and needs a change doc. Example: RH5110 names generic type constraints, yet it did not report the constraint below, which the formatter moves to its own line — reporting it was a behavior change of RH5110 ([RH5110 reports the constraint clauses of a record struct](changes/2026-12/rh5110-record-struct.md)).
 
   ```csharp
   record struct S<T> where T : class;
   ```
 
-- **A new-rule candidate.** The construct is a different one that the formatter also handles. A rule is not widened to it only because the formatter handles it and the rule roughly fits; that construct gets its own, specialized rule. Example: RH5101 names the argument lists of calls and object creations and is silent on the attribute argument list below, whose first argument the formatter moves onto the line of the opening parenthesis — attribute argument lists are a different construct, so this is a candidate for a new rule, not a change of RH5101.
+- **A new-rule candidate.** The construct is a different one that the formatter also handles. A rule is not widened to it only because the formatter handles it and the rule roughly fits; that construct gets its own, specialized rule. Example: RH5101 names the argument lists of calls and object creations and is silent on the attribute argument list below, whose first argument the formatter moves onto the line of the opening parenthesis — attribute argument lists are a different construct, so this was a candidate for a new rule, not a change of RH5101, and RH5126 now reports it.
 
   ```csharp
   [A(
@@ -164,7 +167,9 @@ This section settles only the direction in which the formatter does more than th
 - the index lists every spec once, with its header's prefix and code owners;
 - `Uses` lists exactly the active requirements of other specs that the spec references outside its non-goals;
 - the ledger is sorted;
+- the numbers of every requirement prefix, and the rule IDs of every range (`RH51##`), start at 1 and leave no gap; the test lists the rule IDs that shipped and were retired, which are never reused;
 - a type is a code owner of at most one spec;
+- no two analyzers share a rule ID;
 - every analyzer spec is named after an existing rule, its `Category`, `Severity`, `Enabled by default`, and `Code fix` rows match the rule's descriptor and code-fix provider, and it names the rule's analyzer and code-fix providers as code owners.
 
 The CI workflow also fails a pull request that removes a line from the ledger, so a requirement cannot be deleted together with its ledger entry.

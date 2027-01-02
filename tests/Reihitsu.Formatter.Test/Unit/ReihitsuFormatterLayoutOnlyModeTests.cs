@@ -196,6 +196,275 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a tuple and a <c>for</c> header inside a part keep the line breaks of the layout they need because they cannot
+    /// stand on one line: the phase removes none of them, so none is a join. The lines of each part move two columns to the right, also
+    /// those written beside the column the formatter gives them, the blank line stays, and <c>i  &lt; 3</c> keeps its spacing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task TupleAndForHeaderThatCannotStandOnOneLineKeepTheirLineBreaksInsideAPart()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void Use()
+                                 {
+                                     Outer(
+                                         (new Item
+                                          {
+                                              A = 1
+                                          },
+
+                                            2),
+                                         () =>
+                                         {
+                                             for (var i = Create(() =>
+                                                                 {
+                                                                     return 1;
+                                                                 });
+                                                 i  < 3;
+                                                   i++)
+                                             {
+                                             }
+                                         });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void Use()
+                                    {
+                                        Outer((new Item
+                                               {
+                                                   A = 1
+                                               },
+
+                                                 2),
+                                              () =>
+                                              {
+                                                  for (var i = Create(() =>
+                                                                      {
+                                                                          return 1;
+                                                                      });
+                                                      i  < 3;
+                                                        i++)
+                                                  {
+                                                  }
+                                              });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tuple and a <c>for</c> header inside a part are joined where they can stand on one line, and that a wrap inside an
+    /// element or inside a header's part is joined also where the tuple or the header cannot, while <c>1+2</c> keeps its spacing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task OtherLineBreaksOfATupleAndAForHeaderInsideAPartAreJoined()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void Use()
+                                 {
+                                     Outer((1+2,
+                                            3),
+                                           (new Item
+                                            {
+                                                A = 1+2
+                                            },
+                                            b
+                                            + c),
+                                           () =>
+                                           {
+                                               for (var i = 0;
+                                                    i < 3;
+                                                    i++)
+                                               {
+                                               }
+
+                                               for (var i = Create(() =>
+                                                                   {
+                                                                       return 1+2;
+                                                                   });
+                                                    i < 3
+                                                    && d;
+                                                    i++)
+                                               {
+                                               }
+                                           });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void Use()
+                                    {
+                                        Outer((1+2, 3),
+                                              (new Item
+                                               {
+                                                   A = 1+2
+                                               },
+                                               b + c),
+                                              () =>
+                                              {
+                                                  for (var i = 0; i < 3; i++)
+                                                  {
+                                                  }
+
+                                                  for (var i = Create(() =>
+                                                                      {
+                                                                          return 1+2;
+                                                                      });
+                                                       i < 3 && d;
+                                                       i++)
+                                                  {
+                                                  }
+                                              });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a part whose raw string literal would start left of column 0 is laid out as in the other mode where the
+    /// target's line starts in column 0, so the literal keeps its value, with the literal indented with spaces and with tabs,
+    /// and that a second pass changes nothing
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the literal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [DataRow("  ", DisplayName = "Spaces")]
+    [DataRow("\t\t", DisplayName = "Tabs")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task RawStringThatWouldStartLeftOfColumnZeroIsLaidOutAndKeepsItsValue(string indentation)
+    {
+        const string input = """"
+                             class C { static string Outer(int a, int b, string c) => c;
+                             string _x = Outer(1, 2, """
+                             {INDENT}a
+
+                             {INDENT}  b
+                             {INDENT}"""); }
+                             """";
+        const string expected = """"
+                                class C { static string Outer(int a, int b, string c) => c;
+                                string _x = Outer(1,
+                                                  2,
+                                                  """
+                                                  a
+
+                                                    b
+                                                  """); }
+                                """";
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input.Replace("{INDENT}", indentation), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break inside a tuple type and between the brackets of an array type inside a part is joined, while the code of
+    /// the part around it keeps its spacing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-102")]
+    public async Task TypesInsideAPartAreJoined()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void Use()
+                                 {
+                                     Outer(
+                                         new List<(int A,
+                                                   int B)>(1+2),
+                                         new int[
+                                             ] { 1+2 });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void Use()
+                                    {
+                                        Outer(new List<(int A, int B)>(1+2),
+                                              new int[] { 1+2 });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the unbraced bodies of a loop, a <c>do</c>, and an <c>if</c> inside a part that keeps its code stay as written,
+    /// without braces, while the part moves
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    public async Task UnbracedBodiesInsideAKeptPartStayAsWritten()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 static string Outer(string a, Action b) => a;
+
+                                 static string Use(bool a)
+                                 {
+                                     return Outer("a",
+                                       () =>
+                                         {
+                                             while (a) a = false;
+                                             do a = false; while (a);
+                                             if (a) a = false;
+                                         });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Outer(string a, Action b) => a;
+
+                                    static string Use(bool a)
+                                    {
+                                        return Outer("a",
+                                                     () =>
+                                                       {
+                                                           while (a) a = false;
+                                                           do a = false; while (a);
+                                                           if (a) a = false;
+                                                       });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
     /// Formats the argument list of the invocation of <c>Outer</c> in the layout-only mode, with its arguments as parts, under
     /// LF and CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
@@ -241,7 +510,7 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
                              .Single(invocation => invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "Outer" })
                              .ArgumentList;
             var parts = target.Arguments.Select(argument => argument.Span).ToList();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }
@@ -293,7 +562,7 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
                              .Single(method => method.Identifier.ValueText == "M")
                              .ParameterList;
             var parts = target.Parameters.Select(parameter => parameter.Span).ToList();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

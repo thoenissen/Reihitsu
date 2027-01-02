@@ -611,15 +611,16 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a conditional whose branch is a conditional in parentheses is spread as an element of a tuple and of an
-    /// array initializer: the tuple keeps the element behind the conditional on the conditional's last line, and the array
-    /// initializer, now spanning several lines, puts its braces on lines of their own at the column of its <c>new</c> while its
-    /// element list keeps the author's layout
+    /// array initializer: the tuple, now spanning several lines, puts the element behind the conditional on a line of its
+    /// own, and the array initializer puts its braces on lines of their own at the column of its <c>new</c> while its element list
+    /// keeps the author's layout
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-018")]
     [Requirement("FMT-BREAK-046")]
+    [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-INDENT-022")]
-    public void ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpreadAndTheirElementListsKeepTheirLayout()
+    public void ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpread()
     {
         // Arrange
         const string input = """
@@ -642,7 +643,8 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
                                                      ? (b
                                                             ? 1
                                                             : 2)
-                                                     : 3, 4);
+                                                     : 3,
+                                                 4);
 
                                         var r = new[]
                                                 {
@@ -915,6 +917,7 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-018")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-045")]
     public void CommentsInsideTheParenthesesOfASpreadNestedConditionalStayBehindTheirTokens()
     {
         // Arrange
@@ -933,9 +936,9 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
                                     void M(bool a, bool b)
                                     {
                                         var x = a
-                                                    ? ( /* e */b
-                                                                   ? 1
-                                                                   : 2 /* f */)
+                                                    ? ( /* e */ b
+                                                                    ? 1
+                                                                    : 2 /* f */)
                                                     : 3;
                                     }
                                 }

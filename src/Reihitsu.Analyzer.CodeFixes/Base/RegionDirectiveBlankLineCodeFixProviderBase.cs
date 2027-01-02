@@ -79,11 +79,9 @@ public abstract class RegionDirectiveBlankLineCodeFixProviderBase : ReihitsuCode
 
         if (_insertPrecedingBlankLine)
         {
-            var openBraceEndLineIndices = FormattingTextAnalysisUtilities.GetLineIndicesEndingWithToken(root,
-                                                                                                        sourceText,
-                                                                                                        static token => token.IsKind(SyntaxKind.OpenBraceToken));
+            var openBraceLineEndIndices = FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices(root, sourceText);
 
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText, directiveLineIndex, openBraceEndLineIndices)
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText, directiveLineIndex, openBraceLineEndIndices)
                        ? document.WithText(sourceText.Replace(new TextSpan(sourceText.Lines[directiveLineIndex].Start, 0), endOfLine))
                        : document;
         }
@@ -93,7 +91,10 @@ public abstract class RegionDirectiveBlankLineCodeFixProviderBase : ReihitsuCode
                                                                                                           static token => token.IsKind(SyntaxKind.CloseBraceToken));
         var isEndRegion = root.FindTrivia(diagnosticSpan.Start, findInsideTrivia: true).GetStructure() is EndRegionDirectiveTriviaSyntax;
 
-        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText, directiveLineIndex, isEndRegion, closeBraceStartLineIndices)
+        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText,
+                                                                                 directiveLineIndex,
+                                                                                 isEndRegion,
+                                                                                 closeBraceStartLineIndices)
                    ? document.WithText(sourceText.Replace(new TextSpan(sourceText.Lines[directiveLineIndex + 1].Start, 0), endOfLine))
                    : document;
     }

@@ -310,5 +310,35 @@ public class RH5024ClosingBraceMustNotBePrecededByBlankLineFormatterTests : Form
                               Diagnostics(RH5024ClosingBraceMustNotBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter removes the blank line between a closing brace and an ordinary comment that follows a
+    /// documentation comment behind the opening brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    public async Task VerifyFormatterRemovesOnlyBlankLineInBracesBelowCommentsBehindOpeningBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 { /** a */ // b
+                             {|RH5024:
+                             |}    }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     { /** a */ // b
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

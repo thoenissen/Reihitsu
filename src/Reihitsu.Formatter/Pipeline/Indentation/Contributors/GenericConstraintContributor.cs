@@ -32,7 +32,11 @@ internal sealed class GenericConstraintContributor : ILayoutContributor
 
         var colonToken = constraint.ColonToken;
 
-        LayoutComputer.SetIfFirstOnLine(colonToken, LayoutComputer.GetAdjustedColumn(constraint.WhereKeyword, model) + FormattingContext.IndentSize, "GenericConstraintColon", model, constraint.WhereKeyword);
+        LayoutComputer.SetIfFirstOnLine(colonToken,
+                                        LayoutComputer.GetAdjustedColumn(constraint.WhereKeyword, model) + FormattingContext.IndentSize,
+                                        "GenericConstraintColon",
+                                        model,
+                                        constraint.WhereKeyword);
 
         var firstConstraintToken = constraint.Constraints[0].GetFirstToken();
         var constraintAnchor = LayoutComputer.IsFirstOnLine(firstConstraintToken)
@@ -44,7 +48,11 @@ internal sealed class GenericConstraintContributor : ILayoutContributor
 
         foreach (var typeParameterConstraint in constraint.Constraints)
         {
-            LayoutComputer.SetIfFirstOnLine(typeParameterConstraint.GetFirstToken(), constraintColumn, "GenericConstraintAlignment", model, constraintAnchor);
+            LayoutComputer.SetIfFirstOnLine(typeParameterConstraint.GetFirstToken(),
+                                            constraintColumn,
+                                            "GenericConstraintAlignment",
+                                            model,
+                                            constraintAnchor);
         }
     }
 
@@ -65,7 +73,11 @@ internal sealed class GenericConstraintContributor : ILayoutContributor
         if (parent != null
             && model.TryGetPlacedColumn(LayoutComputer.GetLine(parent.GetFirstToken()), out var parentColumn))
         {
-            LayoutComputer.SetIfFirstOnLine(constraint.WhereKeyword, parentColumn + FormattingContext.IndentSize, "GenericConstraint", model, parent.GetFirstToken());
+            LayoutComputer.SetIfFirstOnLine(constraint.WhereKeyword,
+                                            parentColumn + FormattingContext.IndentSize,
+                                            "GenericConstraint",
+                                            model,
+                                            parent.GetFirstToken());
         }
 
         AlignConstraints(constraint, model);

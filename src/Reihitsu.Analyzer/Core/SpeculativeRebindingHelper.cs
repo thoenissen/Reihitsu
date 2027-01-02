@@ -39,7 +39,8 @@ internal static class SpeculativeRebindingHelper
 
         for (var candidateIndex = 0; candidateIndex < leftSymbolInfo.CandidateSymbols.Length; candidateIndex++)
         {
-            if (SymbolEqualityComparer.Default.Equals(leftSymbolInfo.CandidateSymbols[candidateIndex].OriginalDefinition, rightSymbolInfo.CandidateSymbols[candidateIndex].OriginalDefinition) == false)
+            if (SymbolEqualityComparer.Default.Equals(leftSymbolInfo.CandidateSymbols[candidateIndex].OriginalDefinition,
+                                                      rightSymbolInfo.CandidateSymbols[candidateIndex].OriginalDefinition) == false)
             {
                 return false;
             }
@@ -55,7 +56,10 @@ internal static class SpeculativeRebindingHelper
     /// <param name="replacementExpression">The replacement for <paramref name="node"/></param>
     /// <param name="originalExpression">The outermost original expression</param>
     /// <param name="updatedExpression">The outermost expression with the replacement applied</param>
-    internal static void BuildComparisonExpressions(SyntaxNode node, ExpressionSyntax replacementExpression, out ExpressionSyntax originalExpression, out ExpressionSyntax updatedExpression)
+    internal static void BuildComparisonExpressions(SyntaxNode node,
+                                                    ExpressionSyntax replacementExpression,
+                                                    out ExpressionSyntax originalExpression,
+                                                    out ExpressionSyntax updatedExpression)
     {
         var currentNode = node;
         updatedExpression = replacementExpression;

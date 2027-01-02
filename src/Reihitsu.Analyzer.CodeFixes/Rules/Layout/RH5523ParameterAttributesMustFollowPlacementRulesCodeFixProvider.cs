@@ -2,11 +2,10 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -23,13 +22,7 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesCodeFixProvider : 
     protected override string DiagnosticId => RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId;
 
     /// <inheritdoc/>
-    protected override DiagnosticAnalyzer Analyzer => new RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer();
-
-    /// <inheritdoc/>
-    protected override AttributeTargets Target => AttributeTargets.Parameter;
-
-    /// <inheritdoc/>
-    protected override TargetAttributePlacementMode DefaultPlacementMode => TargetAttributePlacementMode.SingleLine;
+    protected override TargetAttributePlacementAnalyzerBase Analyzer => new RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5523Title;

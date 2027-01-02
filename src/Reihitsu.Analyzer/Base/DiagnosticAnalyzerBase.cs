@@ -48,9 +48,17 @@ public class DiagnosticAnalyzerBase : DiagnosticAnalyzer
     internal DiagnosticAnalyzerBase(string diagnosticId, DiagnosticCategory category, bool isEnabledByDefault)
     {
         var title = new LocalizableResourceString(diagnosticId + "Title", AnalyzerResources.ResourceManager, typeof(AnalyzerResources));
-        var messageFormat = new LocalizableResourceString(diagnosticId + "MessageFormat", AnalyzerResources.ResourceManager, typeof(AnalyzerResources));
+        var messageFormat = new LocalizableResourceString(diagnosticId + "MessageFormat",
+                                                          AnalyzerResources.ResourceManager,
+                                                          typeof(AnalyzerResources));
 
-        _rule = new DiagnosticDescriptor(diagnosticId, title, messageFormat, category.ToString(), DiagnosticSeverity.Warning, isEnabledByDefault, helpLinkUri: $"https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/{diagnosticId}.md");
+        _rule = new DiagnosticDescriptor(diagnosticId,
+                                         title,
+                                         messageFormat,
+                                         category.ToString(),
+                                         DiagnosticSeverity.Warning,
+                                         isEnabledByDefault,
+                                         helpLinkUri: $"https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/{diagnosticId}.md");
         _supportedDiagnostics = [_rule];
     }
 
@@ -91,6 +99,17 @@ public class DiagnosticAnalyzerBase : DiagnosticAnalyzer
     protected Diagnostic CreateDiagnostic(Location location, params object[] messageArgs)
     {
         return Diagnostic.Create(_rule, location, messageArgs);
+    }
+
+    /// <summary>
+    /// Create diagnostic
+    /// </summary>
+    /// <param name="location">Location</param>
+    /// <param name="properties">Properties the code fix reads from the diagnostic</param>
+    /// <returns>Created <see cref="Diagnostic"/> object</returns>
+    protected Diagnostic CreateDiagnostic(Location location, ImmutableDictionary<string, string> properties)
+    {
+        return Diagnostic.Create(_rule, location, properties);
     }
 
     /// <summary>

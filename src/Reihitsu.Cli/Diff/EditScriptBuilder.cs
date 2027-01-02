@@ -107,7 +107,11 @@ internal static class EditScriptBuilder
     /// <param name="formattedLines">The formatted lines</param>
     /// <param name="prefixLength">The length of the common prefix</param>
     /// <param name="suffixLength">The length of the common suffix</param>
-    private static void AppendChangedRegion(List<EditOperation> operations, DiffLine[] originalLines, DiffLine[] formattedLines, int prefixLength, int suffixLength)
+    private static void AppendChangedRegion(List<EditOperation> operations,
+                                            DiffLine[] originalLines,
+                                            DiffLine[] formattedLines,
+                                            int prefixLength,
+                                            int suffixLength)
     {
         var originalCount = originalLines.Length - suffixLength - prefixLength;
         var formattedCount = formattedLines.Length - suffixLength - prefixLength;
@@ -179,7 +183,8 @@ internal static class EditScriptBuilder
                 originalPosition--;
                 formattedPosition--;
             }
-            else if (formattedPosition > 0 && (originalPosition == 0 || table[originalPosition, formattedPosition - 1] >= table[originalPosition - 1, formattedPosition]))
+            else if (formattedPosition > 0
+                     && (originalPosition == 0 || table[originalPosition, formattedPosition - 1] >= table[originalPosition - 1, formattedPosition]))
             {
                 changes.Add(new EditOperation(EditKind.Insert, -1, offset + formattedPosition - 1));
 

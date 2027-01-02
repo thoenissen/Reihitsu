@@ -765,7 +765,8 @@ public class RawStringTabIndentationTests : FormatterTestsBase
                                  {
                                      var a = $"""
                              →Hello {/* a
-                             →b */ 1}
+                             →b */
+                              1}
                              →""";
                                  }
                              }
@@ -777,7 +778,8 @@ public class RawStringTabIndentationTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  Hello {/* a
-                                →b */ 1}
+                                →b */
+                                                 1}
                                                  """;
                                     }
                                 }

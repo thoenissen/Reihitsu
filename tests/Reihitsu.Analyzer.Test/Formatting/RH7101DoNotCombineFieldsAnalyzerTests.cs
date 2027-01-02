@@ -136,7 +136,10 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                  }
                                  """;
 
-        await Verify(testData, fixedData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -169,7 +172,10 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                  }
                                  """;
 
-        await Verify(testData, fixedData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -200,7 +206,10 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                  }
                                  """;
 
-        await Verify(testData, fixedData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -521,6 +530,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                               class C
                               {
                                   private static bool _f;
+
                                   private Action _a = () => { if (_f) return; }, {|RH7101:_b|};
                                   private int[] _c = { 1, 2, }, {|RH7101:_d|};
                               }
@@ -532,6 +542,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                    class C
                                    {
                                        private static bool _f;
+
                                        private Action _a = () =>
                                                            {
                                                                if (_f)
@@ -551,9 +562,8 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
-    /// Verifies the specification example: the fix of a declaration between two members on its line, with a comment in
-    /// the gap in front of it, gives every field and the member behind a line of their own, and the comment stays
-    /// behind the member in front
+    /// Verifies that the fix of a declaration between two members on its line gives every field and the member behind a line of
+    /// their own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -563,14 +573,14 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string source = """
                               class C
                               {
-                                  private int _p; /* c */ private int _x, {|RH7101:_y|}; private int _q;
+                                  private int _p; private int _x, {|RH7101:_y|}; private int _q;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       private int _p; /* c */
+                                       private int _p;
                                        private int _x;
                                        private int _y;
                                        private int _q;
@@ -634,6 +644,40 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                    """;
 
         await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that the fix inserts no blank line in front of a field of another accessibility behind the declaration, on its
+    /// line or on the next one
+    /// </summary>
+    /// <param name="gap">The text between the declaration and the field behind it</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" ", "\n", DisplayName = "one line, LF")]
+    [DataRow(" ", "\r\n", DisplayName = "one line, CRLF")]
+    [DataRow("\n    ", "\n", DisplayName = "next line, LF")]
+    [DataRow("\n    ", "\r\n", DisplayName = "next line, CRLF")]
+    [Requirement("RH7101-004")]
+    public async Task FixInsertsNoBlankLineInFrontOfAFieldOfAnotherAccessibility(string gap, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           public int A, {|RH7101:B|};{{gap}}private int _c;
+                       }
+                       """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A;
+                                       public int B;
+                                       private int _c;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -761,13 +805,12 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the declaration stays in front of the first field, and the later field stands at
-    /// the type's member column, indented with spaces
+    /// Verifies that no fix is offered for a declaration behind a tab, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixKeepsTheTabInFrontOfTheFirstFieldAndIndentsTheLaterFieldWithSpaces()
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabInFrontOfTheDeclaration()
     {
         var source = ExpandWhitespaceMarkers("""
                                              class C
@@ -776,60 +819,18 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                              }
                                              """);
 
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  class C
-                                                  {
-                                                  →private int _x;
-                                                  ····private int _y;
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifies that a tab-indented declaration in a tab-indented type gets the later field at the context's depth,
-    /// with the context's tab counted as one column
+    /// Verifies that a comment that spans lines between a member in front of the declaration and the declaration withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixCountsTheTabOfATabIndentedTypeAsOneColumn()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             namespace N
-                                             {
-                                             →class C
-                                             →{
-                                             →→private int _x, {|RH7101:_y|};
-                                             →}
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  namespace N
-                                                  {
-                                                  →class C
-                                                  →{
-                                                  →→private int _x;
-                                                  ·····private int _y;
-                                                  →}
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that a first field that keeps the declaration's line behind a comment that spans lines, with more than one
-    /// space in front of it, keeps the column of the declaration's first token, and that its wrapped line is laid out from
-    /// that column, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixLaysOutTheWrappedLineOfAFirstFieldBehindACommentThatSpansLinesFromTheDeclarationsColumn()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatSpansLinesInFrontOfTheDeclarationWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -840,50 +841,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _p; /* a
-                                      b */      private int _x = 1
-                                                                 + 2;
-                                       private int _y;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-    }
-
-    /// <summary>
-    /// Verifies that the tabs in front of a first field that keeps the declaration's line behind a comment that spans lines
-    /// count as one column each, and that its wrapped line is laid out from that column, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixCountsEachTabInFrontOfAFirstFieldBehindACommentThatSpansLinesAsOneColumn()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             class C
-                                             {
-                                                 private int _p; /* a
-                                                b */→→private int _x = 1 +
-                                                     2, {|RH7101:_y|};
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  class C
-                                                  {
-                                                      private int _p; /* a
-                                                     b */→→private int _x = 1
-                                                                            + 2;
-                                                      private int _y;
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1141,16 +1099,16 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string source = """
                               class C
                               {
-                                  private int _p; /* c */ private int _x, _y; /* d */ private int _q;
+                                  private int _p; private int _x, {|RH7101:_y|}; private int _q;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       private int _p; /* c */
+                                       private int _p;
                                        private int _x;
-                                       private int _y; /* d */
+                                       private int _y;
                                        private int _q;
                                    }
                                    """;
@@ -1700,12 +1658,19 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     /// <param name="reportedDeclaratorName">Name of the declarator the diagnostic is reported on</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertSingleFixUnderBothLineEndings(string source, string fixedSource, string reportedDeclaratorName, DocumentationMode documentationMode)
+    private static async Task AssertSingleFixUnderBothLineEndings(string source,
+                                                                  string fixedSource,
+                                                                  string reportedDeclaratorName,
+                                                                  DocumentationMode documentationMode)
     {
         TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-        Assert.AreEqual(fixedSource, await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource), await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode), "Unexpected fix result under CRLF line endings.");
+        Assert.AreEqual(fixedSource,
+                        await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under LF line endings.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
+                        await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under CRLF line endings.");
     }
 
     /// <summary>

@@ -42,7 +42,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// <param name="usingDeclaration">Using declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LocalDeclarationStatementSyntax usingDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LocalDeclarationStatementSyntax usingDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -60,7 +62,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// <summary>
     /// Creates the text changes that turn the using declaration into a using statement whose block holds every statement
     /// behind it in its block. The declaration becomes the header, <c>using (</c> … <c>)</c>, with the rest of its line as
-    /// written; the braces of the new block stand on lines of their own in the column of the declaration, and the
+    /// written; the braces of the new block stand on lines of their own behind a copy of the whitespace at the start of
+    /// the declaration's line (SHARED-FIX-016), and the
     /// statements between them are moved code: every line of them moves one indentation level deeper and otherwise stays
     /// as written (SHARED-FIX-007), so no blank line is inserted or removed (SHARED-FIX-006). A line inside a string or a
     /// comment that spans lines and that the statements hold is classified by what it starts inside: a later line of a
@@ -69,12 +72,15 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// line stays behind the header (RH7004-004). When no statement follows the declaration and code follows it on its
     /// line, the block is empty and the text behind the semicolon stays behind the block. Every line break the fix writes
     /// is the document's line ending (SHARED-FIX-008). The changes are refused when a line of the statements cannot move,
-    /// such as a line of disabled text, a tab stands in front of the declaration or of a moving line, the first statement
+    /// such as a line of disabled text, the first statement
     /// starts on the line of the declaration, or statements follow a declaration that stands inside an interpolation of an
-    /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the code the fix
+    /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the parser gave a
+    /// comment behind the last statement of the block, which can be the declaration, to the closing brace, so that the fix does
+    /// not take it along (RH7004-007), when the code the fix
     /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
     /// included, holds a line break other than the document's line ending (SHARED-FIX-008), when a comment or directive
     /// stands in front of the semicolon, which would end up on a line of its own in front of the closing parenthesis,
+    /// when a token of the declaration, its semicolon included, holds text the parser skips (RH7004-009),
     /// and when code stands in front of the declaration on its line or the last statement shares its line with the
     /// closing brace of the block, where the new braces would need a line break the author did not write
     /// </summary>
@@ -104,19 +110,15 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         if (statementIndex < 0
             || lines.GetLineFromPosition(previousToken.Span.End).LineNumber == declarationLine.LineNumber
             || usingDeclaration.SemicolonToken.LeadingTrivia.Any(SyntaxNodeUtilities.IsCommentOrDirective)
+            || usingDeclaration.DescendantTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
+            || CommentLineUtilities.HoldsDocumentationCommentOfPreviousLine(parentBlock.CloseBraceToken)
             || (movedSpan.IsEmpty == false
                 && StringInterpolationUtilities.IsInsideInterpolation(usingDeclaration)))
         {
             return false;
         }
 
-        var indentation = text.ToString(TextSpan.FromBounds(declarationLine.Start, declarationLine.Start + text.ToString(declarationLine.Span).TakeWhile(character => character is ' ' or '\t').Count()));
-
-        if (indentation.IndexOf('\t') >= 0)
-        {
-            return false;
-        }
-
+        var indentation = BlankLineCodeFixUtilities.CopyLineIndentation(text, declarationLine);
         var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
 
         // The fix rewrites the declaration and, on either path, everything from it through the end of the moved code,
@@ -146,7 +148,6 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         }
 
         if (lines.GetLineFromPosition(movedSpan.End).Start != movedSpan.End
-            || SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, movedSpan)
             || SyntaxIndentationUtilities.TryShiftWrappedLines(root, text, movedSpan, IndentationSize, out var movedText) == false)
         {
             return false;
@@ -202,7 +203,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         return SyntaxTriviaUtilities.SplitsDirectivePair(root, usingDeclaration.FullSpan.End, closeBraceToken.FullSpan.Start)
                || closeBraceToken.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsConditionalDirective(trivia)
                                                               && trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                              && directive.GetRelatedDirectives().Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia) && related.SpanStart > declarationEnd));
+                                                              && directive.GetRelatedDirectives()
+                                                                          .Exists(related => related.IsKind(SyntaxKind.IfDirectiveTrivia)
+                                                                                             && related.SpanStart > declarationEnd));
     }
 
     #endregion // Methods

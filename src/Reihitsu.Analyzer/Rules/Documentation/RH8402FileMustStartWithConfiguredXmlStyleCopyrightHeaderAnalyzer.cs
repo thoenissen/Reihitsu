@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Data;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
@@ -38,27 +39,23 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the source text starts with the expected header without materializing the whole file
+    /// Determines whether the source text starts with the expected header, followed by a line break or by the end of the text,
+    /// without materializing the whole text. The whitespace at the end of a line of the source text is left out of the
+    /// comparison (RH8402-003)
     /// </summary>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="expectedHeader">Expected header</param>
-    /// <returns><see langword="true"/> if the source text starts with the expected header</returns>
-    private static bool StartsWith(SourceText sourceText, string expectedHeader)
+    /// <param name="sourceText">Source text from the position on at which the header stands</param>
+    /// <param name="expectedHeader">Expected header, without whitespace at the end of its lines</param>
+    /// <returns><see langword="true"/> if the source text starts with the expected header and the header's last line ends there</returns>
+    private static bool StartsWithHeader(SourceText sourceText, string expectedHeader)
     {
-        if (sourceText.Length < expectedHeader.Length)
-        {
-            return false;
-        }
+        var lineCount = Math.Min(LineEndingUtilities.SplitLines(expectedHeader).Count, sourceText.Lines.Count);
+        var firstLines = LineEndingUtilities.TrimLineEnds(sourceText.ToString(TextSpan.FromBounds(0, sourceText.Lines[lineCount - 1].End)));
 
-        for (var index = 0; index < expectedHeader.Length; index++)
-        {
-            if (sourceText[index] != expectedHeader[index])
-            {
-                return false;
-            }
-        }
-
-        return true;
+        // A header that ends with a line break brings the line break that ends its last line, so the line behind it may hold
+        // anything. Every other header has to fill its last line
+        return LineEndingUtilities.EndsWithLineTerminator(expectedHeader)
+                   ? firstLines.StartsWith(expectedHeader, StringComparison.Ordinal)
+                   : string.Equals(firstLines, expectedHeader, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -95,9 +92,13 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
             return;
         }
 
-        expectedHeader = CopyrightHeaderTemplateResolver.NormalizeLineEndings(expectedHeader, sourceText);
+        // Behind a "#!" line, the line break of that line does not count for the comparison: the code fix leaves it as it is, so it
+        // can differ from the ones the header is written in (RH8402-008)
+        var headerText = sourceText.GetSubText(CopyrightHeaderTemplateResolver.GetHeaderStart(sourceText));
 
-        if (StartsWith(sourceText, expectedHeader) == false)
+        expectedHeader = CopyrightHeaderTemplateResolver.NormalizeLineEndings(expectedHeader, headerText);
+
+        if (StartsWithHeader(headerText, expectedHeader) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(0, 0))));
         }

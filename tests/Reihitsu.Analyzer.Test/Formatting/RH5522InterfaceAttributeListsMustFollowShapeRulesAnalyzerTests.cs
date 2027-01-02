@@ -234,7 +234,9 @@ public class RH5522InterfaceAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
                      NormalizeToCarriageReturnLineFeed(fixedData),
                      Diagnostics(RH5522InterfaceAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
 
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData), await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))), "Every line break the fix inserts must be CRLF.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData),
+                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))),
+                        "Every line break the fix inserts must be CRLF.");
     }
 
     /// <summary>
@@ -305,6 +307,19 @@ public class RH5522InterfaceAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every interface with several
+    /// attributes is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5522-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5522"));
     }
 
     #endregion // Tests

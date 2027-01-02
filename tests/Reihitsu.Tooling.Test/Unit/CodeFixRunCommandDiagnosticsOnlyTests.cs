@@ -122,7 +122,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     /// <summary>
     /// The message of an RH8011 diagnostic, read from the analyzer's descriptor so the tests follow its resource text
     /// </summary>
-    private static readonly string _undocumentedEnumMessage = GetMessage(new RH8011NonPrivateEnumsMustBeDocumentedAnalyzer(), DiagnosticIdWithoutCodeFix);
+    private static readonly string _undocumentedEnumMessage = GetMessage(new RH8011NonPrivateEnumsMustBeDocumentedAnalyzer(),
+                                                                         DiagnosticIdWithoutCodeFix);
 
     #endregion // Fields
 
@@ -161,7 +162,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync(arguments);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.AreEqual(string.Empty, error);
@@ -190,7 +191,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.AreEqual(string.Empty, error);
@@ -203,7 +204,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.DoesNotContain("--- a/combined.cs", output);
             Assert.DoesNotContain("+    private int _second;", output);
             Assert.DoesNotContain("CS0169", output);
-            Assert.AreEqual(CombinedFieldSource, await File.ReadAllTextAsync(Path.Combine(fixture.Path, "combined.cs"), TestContext.CancellationToken));
+            Assert.AreEqual(CombinedFieldSource,
+                            await File.ReadAllTextAsync(Path.Combine(fixture.Path, "combined.cs"), TestContext.CancellationToken));
         }
     }
 
@@ -224,7 +226,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output).ToList();
+            var lines = CapturedOutput.SplitLines(output).ToList();
             var lineFeedHeader = lines.IndexOf("== three.cs [LF] == 3 diagnostic(s)");
             var carriageReturnHeader = lines.IndexOf("== three.cs [CRLF] == 3 diagnostic(s)");
 
@@ -259,7 +261,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output).ToList();
+            var lines = CapturedOutput.SplitLines(output).ToList();
             var cleanHeader = lines.IndexOf("== clean.cs [LF] == no-diagnostic");
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
@@ -292,8 +294,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (defaultExitCode, defaultOutput, defaultError) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output);
-            var defaultLines = SplitLines(defaultOutput);
+            var lines = CapturedOutput.SplitLines(output);
+            var defaultLines = CapturedOutput.SplitLines(defaultOutput);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.Contains("== Pet.cs [LF] == parse-error", lines);
@@ -332,7 +334,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync(arguments);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains($"== L.cs [LF] == {expectedStatus}", lines);
@@ -358,7 +360,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("apply-fix: no analyzer reports 'RH9998'.", SplitLines(error));
+            Assert.Contains("apply-fix: no analyzer reports 'RH9998'.", CapturedOutput.SplitLines(error));
             Assert.DoesNotContain("== combined.cs", output);
         }
     }
@@ -386,7 +388,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([DiagnosticsOnlyOption, DisabledByDefaultDiagnosticId, fixture.Path]);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.AreEqual(string.Empty, error);
@@ -408,7 +410,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     public async Task ExecuteAsyncListsTheFormattedMessageOfARuleWithMessageArguments()
     {
         // Arrange
-        var descriptor = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer().SupportedDiagnostics.Single(obj => obj.Id == ComplexityDiagnosticId);
+        var descriptor = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer().SupportedDiagnostics.Single(obj => obj.Id
+                                                                                                                         == ComplexityDiagnosticId);
         var messageFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
         var message = string.Format(CultureInfo.InvariantCulture, messageFormat, 21, 15);
 
@@ -423,7 +426,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([ComplexityDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.AreEqual(string.Empty, error);
@@ -454,14 +457,15 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             var (exitCode, output, error) = await RunAsync([ExpressionFinalizerDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.AreEqual(string.Empty, error);
             Assert.Contains("== Sample.cs [LF] == 1 diagnostic(s)", lines);
             Assert.Contains("== Sample.cs [CRLF] == 1 diagnostic(s)", lines);
             Assert.AreEqual(2, lines.Count(line => line == $"Sample.cs(3,15)-(4,14): RH3207: {message}"));
-            Assert.AreEqual(MultiLineFinalizerSource, await File.ReadAllTextAsync(Path.Combine(fixture.Path, "Sample.cs"), TestContext.CancellationToken));
+            Assert.AreEqual(MultiLineFinalizerSource,
+                            await File.ReadAllTextAsync(Path.Combine(fixture.Path, "Sample.cs"), TestContext.CancellationToken));
         }
     }
 
@@ -478,11 +482,17 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             fixture.CreateFile("combined.cs", CombinedFieldSource);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption, "--max-iterations", "3"]);
+            var (exitCode, output, error) = await RunAsync([
+                                                               CombinedFieldsDiagnosticId,
+                                                               fixture.Path,
+                                                               DiagnosticsOnlyOption,
+                                                               "--max-iterations",
+                                                               "3"
+                                                           ]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("apply-fix: --max-iterations does not apply to --diagnostics-only.", SplitLines(error));
+            Assert.Contains("apply-fix: --max-iterations does not apply to --diagnostics-only.", CapturedOutput.SplitLines(error));
             Assert.AreEqual(string.Empty, output);
         }
     }
@@ -504,7 +514,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("apply-fix: --diagnostics-only may only be specified once.", SplitLines(error));
+            Assert.Contains("apply-fix: --diagnostics-only may only be specified once.", CapturedOutput.SplitLines(error));
             Assert.AreEqual(string.Empty, output);
         }
     }
@@ -526,7 +536,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("apply-fix: no code fix provider declares 'RH8011' as fixable.", SplitLines(error));
+            Assert.Contains("apply-fix: no code fix provider declares 'RH8011' as fixable.", CapturedOutput.SplitLines(error));
             Assert.DoesNotContain("== Direction.cs", output);
         }
     }
@@ -540,21 +550,13 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     /// <returns>The message</returns>
     private static string GetMessage(DiagnosticAnalyzer analyzer, string diagnosticId)
     {
-        var message = analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == diagnosticId).MessageFormat.ToString(CultureInfo.InvariantCulture);
+        var message = analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == diagnosticId)
+                                                   .MessageFormat
+                                                   .ToString(CultureInfo.InvariantCulture);
 
         Assert.DoesNotContain("{0}", message);
 
         return message;
-    }
-
-    /// <summary>
-    /// Splits captured output into its lines, whichever line terminator the writer used
-    /// </summary>
-    /// <param name="text">The captured output</param>
-    /// <returns>The lines</returns>
-    private static string[] SplitLines(string text)
-    {
-        return text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
     }
 
     /// <summary>

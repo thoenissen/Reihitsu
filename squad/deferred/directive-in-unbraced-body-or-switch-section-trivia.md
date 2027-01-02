@@ -1,4 +1,4 @@
-# An `if`/`else` body or a switch section whose trivia holds a directive that could move into the block stays unbraced
+# An unbraced body or a switch section whose trivia holds a directive that could move into the block stays unbraced
 
 | | |
 |---|---|
@@ -26,7 +26,9 @@ class C
 
 The switch-section counterpart: `case 1:` followed by the same `#pragma` pair around `A();`, then `break;`.
 
-The proposal is to narrow both guards to the directives that would end up on the wrong side of a brace (an unbalanced `#if`, disabled text across the brace position) and to brace the body when the directives lie wholly inside the carried trivia (`#pragma`, `#region`, `#nullable`, a balanced `#if`), for example:
+A further variant of the switch side: a balanced `#if` group that lies wholly between two middle statements of a section (`case 1:` `A();` `#if X` `A();` `#endif` `A();` `break;`). FMT-SWITCH-010 leaves that section unbraced as well, and FMT-STRUCT-003 leaves every body unbraced that holds a conditional directive. No corpus hit in `src`.
+
+The proposal is to brace the body when the directives in the carried trivia belong to no other build (`#pragma`, `#region`, `#nullable`). A conditional directive is out of it: the maintainer decided that a body stays unbraced where a conditional directive can make the braces unsafe, because adding braces is a service and no duty. For example:
 
 ```csharp
         if (a)
@@ -39,7 +41,7 @@ The proposal is to narrow both guards to the directives that would end up on the
 
 ## Output today
 
-Both inputs are unchanged: the body and the section stay unbraced, as FMT-STRUCT-003 and FMT-SWITCH-010 require today. RH5405 reports the `if` body and offers no fix (`no-fix-offered`, LF and CRLF).
+Both inputs are unchanged: the body and the section stay unbraced, as FMT-STRUCT-003 and FMT-SWITCH-010 require today. The bodies of `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do` follow the same requirement. RH5405 reports the `if` body and offers no fix (`no-fix-offered`, LF and CRLF).
 
 Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs` (once per input) and `scripts/apply-fix.sh RH5405 <fixture-dir>`.
 
@@ -48,3 +50,5 @@ Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs` (on
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-11-01 | issue #1537 | #1535 |
+| 2026-12-21 | issues #1659, #1538 (balanced group between middle statements) | #2384 |
+| 2026-12-30 | brace-embedded-statements (every owner of a body) | #2546 |

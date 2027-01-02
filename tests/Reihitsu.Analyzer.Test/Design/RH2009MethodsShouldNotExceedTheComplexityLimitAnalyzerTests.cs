@@ -158,43 +158,6 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                                  }
                                                  """;
 
-    /// <summary>
-    /// Template whose method <c>M</c> holds two nested <c>if</c> statements (1 and 2) and the placeholder
-    /// <c>CALL</c> inside the inner one
-    /// </summary>
-    private const string RecursionTemplate = """
-                                             class C
-                                             {
-                                                 int {|#0:M|}(int n)
-                                                 {
-                                                     if (n > 0)
-                                                     {
-                                                         if (n > 1)
-                                                         {
-                                                             CALL
-                                                         }
-                                                     }
-
-                                                     return n;
-                                                 }
-
-                                                 int M(string text)
-                                                 {
-                                                     return text.Length;
-                                                 }
-
-                                                 static int S(int n)
-                                                 {
-                                                     return n;
-                                                 }
-
-                                                 int G<T>(int n)
-                                                 {
-                                                     return n;
-                                                 }
-                                             }
-                                             """;
-
     #endregion // Constants
 
     #region Tests — limit (RH2009-001, SHARED-LIMIT)
@@ -262,7 +225,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH0001-009")]
     public async Task FirstOccurrenceOfRepeatedComplexityLimitHoldsTheLimit()
     {
-        await VerifyComplexity(ScoreExample, """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""", Complexity(0, 16, 10));
+        await VerifyComplexity(ScoreExample,
+                               """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""",
+                               Complexity(0, 16, 10));
     }
 
     /// <summary>
@@ -288,7 +253,10 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-001")]
     public async Task DefaultLimitAppliesToTestCode()
     {
-        await VerifyComplexity(ScoreExample, null, test => AddGlobalConfiguration(test, "build_property.IsTestProject = true"), Complexity(0, 16, 15));
+        await VerifyComplexity(ScoreExample,
+                               null,
+                               test => AddGlobalConfiguration(test, "build_property.IsTestProject = true"),
+                               Complexity(0, 16, 15));
     }
 
     /// <summary>
@@ -307,8 +275,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies the example of RH2009-001 that a setting without a valid value keeps the default of 15, including the
-    /// configurations SHARED-LIMIT-001 names
+    /// Verifies the example of RH2009-001 that a setting without a valid value keeps the default of 15
     /// </summary>
     /// <param name="configuration">Text of <c>reihitsu.json</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -324,14 +291,42 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("""{ "design": { "maximumMethodComplexity": null } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": true } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 2147483648 } }""")]
+    public async Task SettingWithoutValidValueKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
+    /// Verifies that a configuration SHARED-LIMIT-001 names, valid JSON that does not hold the setting, keeps the
+    /// default of 15
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-001")]
+    [Requirement("SHARED-LIMIT-001")]
     [DataRow("""{ "design": { } }""")]
     [DataRow("""{ "design": [ ] }""")]
     [DataRow("""{ }""")]
+    public async Task ConfigurationWithoutTheSettingKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
+    /// Verifies that an empty configuration and one that is not valid JSON, which SHARED-LIMIT-001 names, keep the
+    /// default of 15
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-001")]
+    [Requirement("SHARED-LIMIT-001")]
     [DataRow("")]
     [DataRow("   ")]
     [DataRow("{ } junk")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10 """)]
-    public async Task SettingWithoutValidValueKeepsTheDefaultLimit(string configuration)
+    public async Task InvalidConfigurationTextKeepsTheDefaultLimit(string configuration)
     {
         await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
     }
@@ -361,7 +356,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [TestMethod]
     [Requirement("RH2009-001")]
     [Requirement("SHARED-LIMIT-001")]
-    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "formatting": 1 }""")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "layout": 1 }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10, "maximumMethodLines": "60" } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10, "maximumTestMethodComplexity": 30 } }""")]
     [DataRow("""{ "copyright": "x", "design": { "maximumMethodComplexity": 10 } }""")]
@@ -1022,10 +1017,12 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                   void {|#2:E|}() { if (_a) { while (!(_a && _b) && _c) { } } }
                                   void F(int x) { if (_a) { while (x is 1 or 2 or 3) { } } }
                                   void {|#3:G|}(int x) { if (_a) { while (x is (1 or 2) and not 3) { } } }
-                                  void {|#4:H|}() { if (_a) { while (_a & _b | _c) { } } }
+                                  void H() { if (_a) { while (_a & _b | _c) { } } }
                                   void I(int x) { if (_a) { while ((x & 4) != 0 && _b) { } } }
-                                  void {|#5:J|}(int x) { if (_a) { while (_a && x is 1 or 2) { } } }
+                                  void {|#4:J|}(int x) { if (_a) { while (_a && x is 1 or 2) { } } }
                                   void K(bool? x) { if (_a) { while ((x & _b) == true) { } } }
+                                  void L() { if (_a) { while (_a && (_b | _c) && _a) { } } }
+                                  void {|#5:N|}() { if (_a) { while ((_a && _b) & (_b && _c)) { } } }
                               }
                               """;
 
@@ -1040,8 +1037,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies how the trees and sequences of binary logical operators and pattern combinators are counted, in the
-    /// condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// Verifies how the trees and sequences of <c>&amp;&amp;</c> and <c>||</c> are counted, in the condition of a
+    /// <c>while</c> (2) inside an <c>if</c> (1)
     /// </summary>
     /// <param name="expression">Condition of the <c>while</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -1056,20 +1053,74 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("(_a && _b) == (_c && _d)", 5)]
     [DataRow("(_n ?? _a && _b) && _c", 5)]
     [DataRow("_a && (_b ? _c && _d : _e)", 7)]
-    [DataRow("_a ^ _b ^ _c", 4)]
-    [DataRow("_a | _b & _c", 5)]
+    public async Task LogicalOperatorSequencesAreCountedPerTree(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that <c>&amp;</c>, <c>|</c>, and <c>^</c> are not counted, on <see langword="bool"/>, nullable,
+    /// integer, and enumeration operands, in the condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("_a & _b", 3)]
+    [DataRow("_a ^ _b ^ _c", 3)]
+    [DataRow("_a | _b & _c", 3)]
     [DataRow("(_x & 4) != 0 && _b", 4)]
     [DataRow("(_x | 1) > 0 || (_x ^ 2) > 0", 4)]
     [DataRow("(_flags & Flags.B) == Flags.B && _a", 4)]
-    [DataRow("(_n & _b) == true", 4)]
-    [DataRow("(_n | _b) == true", 4)]
+    [DataRow("(_n & _b) == true", 3)]
+    [DataRow("(_n | _b) == true", 3)]
+    [DataRow("(_n ^ _b) == true", 3)]
+    [DataRow("(_flags & Flags.B) != 0", 3)]
+    public async Task OperatorsWithoutShortCircuitEvaluationAreNotCounted(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies how the sequences of <c>&amp;&amp;</c> and <c>||</c> next to and inside the operands of <c>&amp;</c>,
+    /// <c>|</c>, and <c>^</c> are counted, in the condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("_a && _b & _c", 4)]
+    [DataRow("_a && _b | _c", 4)]
+    [DataRow("_a && (_b | _c) && _a", 4)]
+    [DataRow("_a && (_b ^ _c) || _a", 5)]
+    [DataRow("(_a && _b) & (_b && _c)", 5)]
+    [DataRow("(_a && _b) | (_b || _c)", 5)]
+    [DataRow("(_a && _b) ^ (_b && _c) ^ (_c && _d)", 6)]
+    [DataRow("_a & (_b && _c)", 4)]
+    [DataRow("_a && (_b & (_c && _d)) && _e", 5)]
+    public async Task OperatorsWithoutShortCircuitEvaluationSeparateLogicalOperatorSequences(string expression, int complexity)
+    {
+        await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies how the trees and sequences of pattern combinators are counted, also next to <c>&amp;&amp;</c>, in the
+    /// condition of a <c>while</c> (2) inside an <c>if</c> (1)
+    /// </summary>
+    /// <param name="expression">Condition of the <c>while</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("_x is 1 or 2 or 3", 4)]
     [DataRow("_x is (1 or 2) or 3", 4)]
     [DataRow("_x is > 0 and < 10 or 20", 5)]
     [DataRow("_x is not (> 0 and < 10) and not 20", 5)]
     [DataRow("_a && _x is 1 or 2", 5)]
     [DataRow("_x is 1 or 2 && _a", 5)]
-    public async Task LogicalOperatorSequencesAreCountedPerTree(string expression, int complexity)
+    public async Task PatternCombinatorSequencesAreCountedPerTree(string expression, int complexity)
     {
         await VerifyComplexity(LogicalOperatorTemplate.Replace("EXPRESSION", expression), Limit(1), Complexity(0, complexity, 1));
     }
@@ -1516,8 +1567,8 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies the example of RH2009-003 on recursion: a method that calls itself scores 1 once, however many calls it
-    /// holds, and a member that calls it back scores nothing for recursion
+    /// Verifies the example of RH2009-003 on recursion: calls by the own name score 1 once, however many the method holds,
+    /// and two methods that call each other score nothing for it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1554,114 +1605,6 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                   }
 
                                   bool IsOdd(int n) => n != 0 && IsEven(n - 1);
-                              }
-                              """;
-
-        await VerifyComplexity(source, Limit(3), Complexity(0, 4, 3));
-    }
-
-    /// <summary>
-    /// Verifies which uses of the method count as recursion, in a method with two nested <c>if</c> statements (3): an
-    /// invocation of the method itself, also through <c>this</c>, on another instance, and inside a lambda, adds 1 once,
-    /// also when a call on another instance and a direct call stand together; a call of another overload, also on
-    /// another instance, or of another method, a method group, and a self-call inside a local function add nothing
-    /// </summary>
-    /// <param name="call">Statements inside the inner <c>if</c></param>
-    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    [DataRow("M(n - 1);", 4)]
-    [DataRow("this.M(n - 1);", 4)]
-    [DataRow("M(n - 1); M(n - 2);", 4)]
-    [DataRow("new C().M(n - 1);", 4)]
-    [DataRow("new C().M(n - 1); M(n - 2);", 4)]
-    [DataRow("new C().M(\"text\");", 3)]
-    [DataRow("System.Func<int> f = () => M(n - 1);", 4)]
-    [DataRow("M(\"text\");", 3)]
-    [DataRow("S(n);", 3)]
-    [DataRow("G<int>(n);", 3)]
-    [DataRow("System.Func<int, int> f = M;", 3)]
-    [DataRow("Local(n); int Local(int value) { return M(value); }", 3)]
-    public async Task OnlyAnInvocationOfTheMemberItselfIsRecursion(string call, int complexity)
-    {
-        await VerifyComplexity(RecursionTemplate.Replace("CALL", call), Limit(1), Complexity(0, complexity, 1));
-    }
-
-    /// <summary>
-    /// Verifies that a static method called through its type name and a generic method called with type arguments
-    /// score 1 for recursion: 3 and 1
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    public async Task QualifiedAndGenericSelfCallsAreRecursion()
-    {
-        const string source = """
-                              class C
-                              {
-                                  static int {|#0:S|}(int n)
-                                  {
-                                      if (n > 0)
-                                      {
-                                          if (n > 1)
-                                          {
-                                              return C.S(n - 1);
-                                          }
-                                      }
-
-                                      return n;
-                                  }
-
-                                  int {|#1:G|}<T>(int n)
-                                  {
-                                      if (n > 0)
-                                      {
-                                          if (n > 1)
-                                          {
-                                              return G<T>(n - 1);
-                                          }
-                                      }
-
-                                      return n;
-                                  }
-                              }
-                              """;
-
-        await VerifyComplexity(source, Limit(1), Complexity(0, 4, 1), Complexity(1, 4, 1));
-    }
-
-    /// <summary>
-    /// Verifies the example of RH2009-003 on recursion on another instance: <c>Depth</c> calls itself on
-    /// <c>Left</c> and <c>Right</c> and has a cognitive complexity of 4 — <c>if</c> 1, <c>if</c> 2 (nesting 1),
-    /// recursion 1, once for both calls — and is reported at a limit of 3
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH2009-003")]
-    public async Task RecursionOnAnotherInstanceExample()
-    {
-        const string source = """
-                              using System;
-
-                              class Node
-                              {
-                                  public Node Left;
-
-                                  public Node Right;
-
-                                  public int {|#0:Depth|}()
-                                  {
-                                      if (Left != null)
-                                      {
-                                          if (Right != null)
-                                          {
-                                              return 1 + Math.Max(Left.Depth(), Right.Depth());
-                                          }
-                                      }
-
-                                      return 1;
-                                  }
                               }
                               """;
 
@@ -1810,8 +1753,28 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies that none of the statements RH2009-003 lists as not nesting raises the nesting of an <c>if</c> inside
-    /// it: the outer <c>if</c> 1 and the inner <c>if</c> 2
+    /// Verifies that none of the statements RH2009-003 lists as not nesting that are a plain, labeled, <c>checked</c>,
+    /// <c>unchecked</c>, or <c>unsafe</c> block raises the nesting of an <c>if</c> inside it: the outer <c>if</c> 1 and
+    /// the inner <c>if</c> 2
+    /// </summary>
+    /// <param name="statement">Statement inside the outer <c>if</c> that holds the inner <c>if</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
+    [DataRow("checked { if (b) { x++; } }")]
+    [DataRow("unchecked { if (b) { x++; } }")]
+    [DataRow("{ if (b) { x++; } }")]
+    [DataRow("label: { if (b) { x++; } }")]
+    [DataRow("unsafe { if (b) { x++; } }")]
+    public async Task BlockThatDoesNotNestLeavesTheNestingUnchanged(string statement)
+    {
+        await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, 3, 1));
+    }
+
+    /// <summary>
+    /// Verifies that none of the statements RH2009-003 lists as not nesting that hold a lock, a resource, or a pinned
+    /// pointer, or that clean up behind a <c>try</c> raises the nesting of an <c>if</c> inside it: the outer <c>if</c>
+    /// 1 and the inner <c>if</c> 2
     /// </summary>
     /// <param name="statement">Statement inside the outer <c>if</c> that holds the inner <c>if</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1820,15 +1783,10 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("lock (_gate) { if (b) { x++; } }")]
     [DataRow("using (var stream = new System.IO.MemoryStream()) { if (b) { x++; } }")]
     [DataRow("using var stream = new System.IO.MemoryStream(); if (b) { x++; }")]
-    [DataRow("checked { if (b) { x++; } }")]
-    [DataRow("unchecked { if (b) { x++; } }")]
-    [DataRow("{ if (b) { x++; } }")]
     [DataRow("try { if (b) { x++; } } finally { }")]
     [DataRow("try { } finally { if (b) { x++; } }")]
-    [DataRow("label: { if (b) { x++; } }")]
-    [DataRow("unsafe { if (b) { x++; } }")]
     [DataRow("fixed (int* p = xs) { if (b) { x++; } }")]
-    public async Task StatementThatDoesNotNestLeavesTheNestingUnchanged(string statement)
+    public async Task StatementThatHoldsAResourceOrCleansUpLeavesTheNestingUnchanged(string statement)
     {
         await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, 3, 1));
     }
@@ -2063,9 +2021,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies that a conditional expression in a condition, a loop header, a governing expression, or an exception
-    /// filter lies outside the nested part of its construct: inside an <c>if</c> (1), the construct scores 2 and the
-    /// conditional expression 2, not 3
+    /// Verifies that a conditional expression in a condition, a governing expression, or an exception filter lies
+    /// outside the nested part of its construct: inside an <c>if</c> (1), the construct scores 2 and the conditional
+    /// expression 2, not 3
     /// </summary>
     /// <param name="statement">Statement inside the outer <c>if</c></param>
     /// <param name="complexity">Cognitive complexity of <c>M</c></param>
@@ -2074,17 +2032,31 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-003")]
     [DataRow("if (b ? a : x > 0) { }", 5)]
     [DataRow("if (a) { } else if (b ? a : x > 0) { }", 6)]
+    [DataRow("switch (b ? x : 0) { default: break; }", 5)]
+    [DataRow("x = (b ? x : 0) switch { 0 => 1, _ => 2 };", 5)]
+    [DataRow("x = (b ? a : x > 0) ? 1 : 2;", 5)]
+    [DataRow("try { } catch (System.Exception) when (b ? a : x > 0) { }", 5)]
+    public async Task StructureInConditionIsOutsideTheNestedPartOfItsConstruct(string statement, int complexity)
+    {
+        await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, complexity, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional expression in the condition or the header of a loop lies outside the nested part of
+    /// the loop: inside an <c>if</c> (1), the loop scores 2 and the conditional expression 2, not 3
+    /// </summary>
+    /// <param name="statement">Statement inside the outer <c>if</c></param>
+    /// <param name="complexity">Cognitive complexity of <c>M</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-003")]
     [DataRow("while (b ? a : x > 0) { }", 5)]
     [DataRow("do { } while (b ? a : x > 0);", 5)]
     [DataRow("for (var i = b ? 1 : 0; i < 3; i++) { }", 5)]
     [DataRow("for (var i = 0; i < (b ? 2 : 3); i++) { }", 5)]
     [DataRow("for (var i = 0; i < 3; i += b ? 1 : 2) { }", 5)]
     [DataRow("foreach (var item in b ? xs : ys) { }", 5)]
-    [DataRow("switch (b ? x : 0) { default: break; }", 5)]
-    [DataRow("x = (b ? x : 0) switch { 0 => 1, _ => 2 };", 5)]
-    [DataRow("x = (b ? a : x > 0) ? 1 : 2;", 5)]
-    [DataRow("try { } catch (System.Exception) when (b ? a : x > 0) { }", 5)]
-    public async Task StructureInConditionIsOutsideTheNestedPartOfItsConstruct(string statement, int complexity)
+    public async Task StructureInLoopHeaderIsOutsideTheNestedPartOfItsLoop(string statement, int complexity)
     {
         await VerifyComplexity(NestedStatementTemplate.Replace("STATEMENT", statement), Limit(1), AllowUnsafe, Complexity(0, complexity, 1));
     }
@@ -3015,7 +2987,12 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-006")]
     public async Task MembersWithoutIdentifierAreReportedOnTheirNamingToken()
     {
-        await VerifyComplexity(LocationExample(true), Limit(1), DefineSymbols("FEATURE"), Complexity(0, 3, 1), Complexity(1, 3, 1), Complexity(2, 3, 1));
+        await VerifyComplexity(LocationExample(true),
+                               Limit(1),
+                               DefineSymbols("FEATURE"),
+                               Complexity(0, 3, 1),
+                               Complexity(1, 3, 1),
+                               Complexity(2, 3, 1));
     }
 
     /// <summary>
@@ -3071,8 +3048,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     /// <returns>Expected diagnostic</returns>
     private static DiagnosticResult Complexity(int markupKey, int complexity, int limit)
     {
-        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey, DiagnosticLocationOptions.InterpretAsMarkupKey)
-                                                                                              .WithMessage(string.Format(MessageFormat, complexity, limit));
+        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
+                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                              .WithMessage(string.Format(MessageFormat,
+                                                                                                                         complexity,
+                                                                                                                         limit));
     }
 
     /// <summary>
@@ -3151,9 +3131,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     /// <returns>Configuration of the test</returns>
     private static Action<CSharpAnalyzerVerifierTest<RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer>> DefineSymbols(params string[] symbols)
     {
-        return test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols(symbols))
-                                                                                : solution);
+        return test => test.SolutionTransforms.Add((solution,
+                                                    projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                      ? solution.WithProjectParseOptions(projectId,
+                                                                                                         parseOptions.WithPreprocessorSymbols(symbols))
+                                                                      : solution);
     }
 
     /// <summary>

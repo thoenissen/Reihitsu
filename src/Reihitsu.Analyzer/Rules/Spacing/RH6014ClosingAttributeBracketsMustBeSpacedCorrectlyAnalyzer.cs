@@ -44,10 +44,10 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer : Diagn
     /// <param name="context">Context</param>
     private void OnSyntaxNode(SyntaxNodeAnalysisContext context)
     {
-        var tokenStart = ((AttributeListSyntax)context.Node).CloseBracketToken.SpanStart;
+        var token = ((AttributeListSyntax)context.Node).CloseBracketToken;
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
 
-        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, tokenStart) is { } whitespaceSpan)
+        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, token) is { } whitespaceSpan)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, whitespaceSpan)));
         }

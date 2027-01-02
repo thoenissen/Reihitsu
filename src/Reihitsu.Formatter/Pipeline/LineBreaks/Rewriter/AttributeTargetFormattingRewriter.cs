@@ -279,7 +279,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
                        ? accessorList
                        : (SyntaxNode)accessorDeclaration;
 
-        return _context.RootConstruct.IsRootIn(root, RootConstruct.OneLineProperty)
+        return _context.RootConstruct.IsRootIn(root, RootConstructs.OneLineProperty)
                && LineBreakDetection.IsMultiLine(root) == false
                && root.GetLeadingTrivia().Any(SyntaxTriviaUtilities.EndsLine) == false;
     }
@@ -324,6 +324,19 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitIndexerDeclaration(IndexerDeclarationSyntax node)
     {
         return base.VisitIndexerDeclaration(_accessorListLayout?.ApplyToAttributedAccessorList(node) ?? node);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// An interpolation that cannot hold a line break stays as written (FMT-BREAK-044). Its attribute lists are not placed, so
+    /// <see cref="LineBreakListRewriter"/>, which reads a list element through this rewriter, counts no line break the phase
+    /// withholds there
+    /// </remarks>
+    public override SyntaxNode VisitInterpolation(InterpolationSyntax node)
+    {
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node, _context.LanguageVersion)
+                   ? node
+                   : base.VisitInterpolation(node);
     }
 
     #endregion // CSharpSyntaxVisitor

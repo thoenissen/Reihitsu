@@ -60,6 +60,7 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                 union U(int, string)
                                 {
                                     public int X => 1;
+
                                     public int Y => 2;
                                 }
                                 """;
@@ -84,8 +85,10 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                 public union U1(int, string)
                                 {
                                     public int X => 1;
+
                                     public int Y => 2;
                                 }
+
                                 public union U4(int, string) : System.IComparable
                                 {
                                     public int CompareTo(object o)
@@ -143,6 +146,7 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                 public readonly union R1(int, string)
                                 {
                                     public int X => 1;
+
                                     public int Y => 2;
                                 }
                                 """;
@@ -167,6 +171,7 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                     union In(int, string)
                                     {
                                         public int X => 1;
+
                                         union Deep(long, string)
                                         {
                                             public int Y => 2;
@@ -229,6 +234,7 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                  public union Pet(Cat, Dog)
                                  {
                                      public int X => 1;
+
                                      public int Y => 2;
                                  }
 
@@ -392,6 +398,7 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
         const string expected = """
                                 public union U6<T>(T, string)
                                     where T : class;
+
                                 public union U8<T, S>(T, S)
                                     where T : class
                                     where S : struct

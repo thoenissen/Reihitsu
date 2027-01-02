@@ -40,10 +40,15 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer : TargetAt
     #region AttributeTargetRuleAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
+    /// <remarks>
+    /// On an inline auto-property, the lists of every target are in scope, because the target does not decide whether lists
+    /// that could share brackets are reported there (RH5531-002)
+    /// </remarks>
+    protected internal override bool IsAttributeListInScope(AttributeListSyntax attributeList)
     {
-        return base.IsAttributeListInScope(attributeList, target)
-               && attributeList.Parent is AccessorDeclarationSyntax;
+        return attributeList.Parent is AccessorDeclarationSyntax
+               && (base.IsAttributeListInScope(attributeList)
+                   || AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList));
     }
 
     #endregion // AttributeTargetRuleAnalyzerBase
@@ -51,9 +56,9 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer : TargetAt
     #region TargetAttributeListShapeAnalyzerBase
 
     /// <inheritdoc/>
-    protected override TargetAttributeListShapeMode ResolveListShapeMode(AttributeListSyntax attributeList)
+    protected internal override TargetAttributeListShapeMode ResolveListShapeMode(AttributeListSyntax attributeList)
     {
-        if (AttributeTargetUtilities.IsAttributeListOnSingleLinePropertyAccessor(attributeList))
+        if (AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList))
         {
             return TargetAttributeListShapeMode.MergedList;
         }

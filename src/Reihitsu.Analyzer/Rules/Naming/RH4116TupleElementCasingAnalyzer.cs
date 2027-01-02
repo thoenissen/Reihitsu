@@ -52,7 +52,13 @@ public class RH4116TupleElementCasingAnalyzer : CasingAnalyzerBase
     {
         var outermostType = type;
 
-        for (var current = type.Parent; current is TypeSyntax or TupleElementSyntax or TypeArgumentListSyntax or FunctionPointerParameterSyntax or FunctionPointerParameterListSyntax; current = current.Parent)
+        for (var current = type.Parent;
+             current is TypeSyntax
+                     or TupleElementSyntax
+                     or TypeArgumentListSyntax
+                     or FunctionPointerParameterSyntax
+                     or FunctionPointerParameterListSyntax;
+             current = current.Parent)
         {
             if (current is TypeSyntax currentType)
             {
@@ -133,7 +139,10 @@ public class RH4116TupleElementCasingAnalyzer : CasingAnalyzerBase
     /// signature of the property and the <c>Deconstruct</c> method the compiler declares from it, and the type of an event
     /// field in that of each event it declares (SHARED-CASING-014)
     /// </remarks>
-    private protected override bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected override bool IsDictatedName(SyntaxNode node,
+                                                   Location location,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         return node is TypeSyntax type
                && GetDeclaredMembers(GetOutermostType(type), semanticModel, cancellationToken).Any(IsDictatedMember);

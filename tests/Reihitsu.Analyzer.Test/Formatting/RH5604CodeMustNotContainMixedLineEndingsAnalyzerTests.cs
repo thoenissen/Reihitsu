@@ -47,7 +47,9 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
         const string testData = "internal class TestClass\r\n{\n    void Method()\r\n    {\r\n    }\r\n}";
         const string fixedData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n    }\r\n}";
 
-        await Verify(testData, fixedData, Diagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId).WithSpan(2, 1, 3, 1).WithMessage(MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId).WithSpan(2, 1, 3, 1).WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -322,6 +324,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingsInsideMultiLineCommentsDoNotProduceDiagnostics()
     {
         const string testData = "internal class TestClass\r\n"
@@ -338,6 +341,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingsInsideDisabledTextDoNotProduceDiagnostics()
     {
         const string testData = "#if false\r\n"
@@ -346,7 +350,10 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                 + "/// </summary>\n"
                                 + "internal class DisabledClass { }\n"
                                 + "#endif\r\n"
-                                + "internal class TestClass { }";
+                                + "internal class TestClass\r\n"
+                                + "{\r\n"
+                                + "    int _value;\r\n"
+                                + "}";
 
         await Verify(testData);
     }
@@ -379,11 +386,11 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
 
     /// <summary>
     /// Verifies that a line ending inside a multi-line comment stays exempt even when the very same ending is
-    /// reported elsewhere in the same, genuinely mixed file — the interior is never counted or reported,
-    /// regardless of whether it happens to match the file's minority or majority style
+    /// reported elsewhere in the same, genuinely mixed file — the interior counts, but it is never reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingInsideMultiLineCommentStaysExemptWhenTheSameEndingIsReportedElsewhere()
     {
         const string testData = "internal class TestClass\n"
@@ -405,6 +412,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingInsideDisabledTextStaysExemptWhenTheSameEndingIsReportedElsewhere()
     {
         const string testData = "internal class TestClass\r\n"
@@ -415,7 +423,100 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                 + "#endif\r\n"
                                 + "}";
 
-        await Verify(testData, Diagnostics(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, MessageFormat));
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck,
+                     Diagnostics(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: five CRLF line breaks inside a block comment outnumber four LF outside it, so the four lines
+    /// outside the comment are reported and get CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-002")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideABlockCommentDecideThePredominantLineEnding()
+    {
+        const string testData = "{|RH5604:class C\n|}{|RH5604:{\n|}    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n{|RH5604:       f */\n|}{|RH5604:    int _a;\n|}}";
+        const string fixedData = "class C\r\n{\r\n    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n       f */\r\n    int _a;\r\n}";
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     fixedData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        var actual = await ApplyCodeFixAsync("class C\n{\n    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n       f */\n    int _a;\n}");
+
+        Assert.AreEqual(fixedData, actual);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: one CRLF inside a block comment against four LF outside it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-006")]
+    public async Task SingleForeignLineBreakInsideABlockCommentIsNotReported()
+    {
+        const string testData = "class C\n{\n    /* a\r\n       b */\n    int _a;\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: six CRLF line breaks inside disabled text outnumber five LF outside it, so the five lines outside
+    /// the disabled text are reported and get CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-002")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideDisabledTextDecideThePredominantLineEnding()
+    {
+        const string testData = "{|RH5604:class C\n|}{|RH5604:{\n|}{|RH5604:    int _a;\n|}{|RH5604:#if NEVER\n|}    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n{|RH5604:#endif\n|}}";
+        const string fixedData = "class C\r\n{\r\n    int _a;\r\n#if NEVER\r\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n#endif\r\n}";
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     fixedData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        var actual = await ApplyCodeFixAsync("class C\n{\n    int _a;\n#if NEVER\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n#endif\n}");
+
+        Assert.AreEqual(fixedData, actual);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the line breaks inside disabled text that holds a verbatim string do not count, so nothing is
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-043")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideDisabledTextWithAVerbatimStringDoNotCount()
+    {
+        const string testData = "class C\n{\n    int _a;\n#if NEVER\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    string _g = @\"g\";\r\n#endif\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a line outside a block comment and disabled text leaves a line break inside either of them as it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-006")]
+    public async Task FixKeepsTheLineBreaksInsideABlockCommentAndDisabledText()
+    {
+        const string testData = "class C\n{\r\n    /* a\r\n       b */\n    int _a;\n#if NEVER\n    int _b;\r\n#endif\n    int _c;\n}";
+        const string fixedData = "class C\n{\n    /* a\r\n       b */\n    int _a;\n#if NEVER\n    int _b;\r\n#endif\n    int _c;\n}";
+
+        Assert.AreEqual(fixedData, await ApplyCodeFixAsync(testData));
     }
 
     /// <summary>
@@ -500,7 +601,9 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
             var changedDocument = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution.Projects.Single().Documents.Single();
             var changedText = (await changedDocument.GetTextAsync(CancellationToken.None)).ToString();
 
-            Assert.AreEqual(fixedData, changedText, $"Applying the fix to the diagnostic at {span} must convert every differing line ending of the file.");
+            Assert.AreEqual(fixedData,
+                            changedText,
+                            $"Applying the fix to the diagnostic at {span} must convert every differing line ending of the file.");
         }
     }
 
@@ -646,9 +749,11 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                   : "\n";
         var expectedText = ConvertEndOfLine(fixedData, endOfLine);
 
-        var expectedRoot = await CSharpSyntaxTree.ParseText(expectedText, cancellationToken: CancellationToken.None).GetRootAsync(CancellationToken.None);
+        var expectedRoot = await CSharpSyntaxTree.ParseText(expectedText, cancellationToken: CancellationToken.None)
+                                                 .GetRootAsync(CancellationToken.None);
 
-        Assert.IsNotNull(ReihitsuFormatter.FindUnsupportedSyntax(expectedRoot), "The fixture must hold a shape the formatter refuses as unsupported.");
+        Assert.IsNotNull(ReihitsuFormatter.FindUnsupportedSyntax(expectedRoot),
+                         "The fixture must hold a shape the formatter refuses as unsupported.");
 
         // Suppression verification injects directives whose line endings change this document-wide policy fixture.
         await Verify(ConvertEndOfLine(testData, endOfLine).Replace(ForeignTerminatorPlaceholder, otherLineEnding),
@@ -842,7 +947,8 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     [DataRow("\n", "\r\n")]
     [DataRow("\r", "\n")]
     [DataRow("\u2028", "\r\n")]
-    public async Task VerifyForeignLineBreakInsideADelimitedDocumentationCDataSectionIsFixedToThePredominantLineEnding(string terminator, string endOfLine)
+    public async Task VerifyForeignLineBreakInsideADelimitedDocumentationCDataSectionIsFixedToThePredominantLineEnding(string terminator,
+                                                                                                                       string endOfLine)
     {
         const string testData = "internal class TestClass\n"
                                 + "{\n"
@@ -979,6 +1085,213 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
 
         // Suppression verification injects directives whose line endings change this document-wide policy fixture.
         await Verify(testData.Replace("\n", terminator), static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which only replaces the line break behind the line, is offered for a line of code with a comment
+    /// at its end and for the last line of a comment that spans lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineWhoseLineBreakTheFixReplacesDoesNotWithholdTheFix()
+    {
+        const string testData = "class C\r\n"
+                                + "{\r\n"
+                                + "{|RH5604:    int _a; // c\n|}"
+                                + "    int _b; /* d\r\n"
+                                + "{|RH5604:            e */\n|}"
+                                + "    int _c;\r\n"
+                                + "}";
+        const string fixedData = "class C\r\n"
+                                 + "{\r\n"
+                                 + "    int _a; // c\r\n"
+                                 + "    int _b; /* d\r\n"
+                                 + "            e */\r\n"
+                                 + "    int _c;\r\n"
+                                 + "}";
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the line breaks of the directive lines in the string do not count, although they are the more
+    /// frequent ones, so every line break that counts is the same and nothing is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-007")]
+    [Requirement("FMT-PIPE-007")]
+    public async Task LineBreaksOfDirectiveLinesInsideAStringOfAnotherBuildDoNotCount(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              ";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the line breaks of the directive lines
+    /// decide the predominant line ending, and every other line is reported and converted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-001")]
+    [Requirement("RH5604-007")]
+    [Requirement("FMT-PIPE-007")]
+    public async Task LineBreaksOfDirectiveLinesOfAnUncompiledBranchBelowARegularStringCount(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              {|RH5604:class C
+                              |}{|RH5604:{
+                              |}{|RH5604:#if NEVER
+                              |}    string _s = "a";¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              {|RH5604:#endif
+                              |}{|RH5604:    int _a;
+                              |}}
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #pragma warning restore X
+                                   #nullable enable
+                                   #nullable disable
+                                   #region A
+                                   #endregion // A
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = ConvertEndOfLine(fixedSource, markedEndOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: only the line of the field is reported, and its fix leaves the line break of the <c>#pragma</c>
+    /// line in the string as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-007")]
+    public async Task LineBreakOfADirectiveLineInsideAStringOfAnotherBuildIsNeitherReportedNorConverted(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #pragma warning disable X¶
+                              ";
+                              #endif
+                              {|RH5604:    int _a;¶
+                              |}}
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"
+                                   #pragma warning disable X¶
+                                   ";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = WriteMarkedEndOfLines(fixedSource, endOfLine, markedEndOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the line of the <c>#pragma</c> is reported
+    /// and converted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("RH5604-001")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-007")]
+    public async Task LineBreakOfADirectiveLineOfAnUncompiledBranchBelowARegularStringIsReportedAndConverted(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "a";
+                              {|RH5604:#pragma warning disable X¶
+                              |}#endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        var markedSource = WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine);
+        var expected = ConvertEndOfLine(fixedSource, endOfLine);
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(markedSource, expected, static test => test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(markedSource)));
     }
 
     #endregion // Tests

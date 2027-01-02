@@ -35,6 +35,8 @@ class D<T>
 ;
 ```
 
+The same holds where the RH5110 fix lays out the whole declaration because a line of the body would start left of it: the semicolon and the text in front of it stay (FMT-STRUCT-031, RH5110-003).
+
 Observed on the branch of PR #2316 at `4703daf` with `scripts/apply-fix.sh RH5110 <fixture-dir>`, under LF and CRLF. The rest of this section is the earlier observation; the RH5404 part of it is unchanged by that run.
 
 Both are reported, and neither fix is offered (`no-fix-offered`):
@@ -78,3 +80,4 @@ Why B: every fix that formats a type declaration then treats this gap alike, and
 |---|---|---|
 | 2026-12-11 | issue #2238 | #2225 |
 | 2026-12-13 | fix-scope-p9 (issue #1140) | #2316 |
+| 2026-12-24 | issue #2291 | #2454 |

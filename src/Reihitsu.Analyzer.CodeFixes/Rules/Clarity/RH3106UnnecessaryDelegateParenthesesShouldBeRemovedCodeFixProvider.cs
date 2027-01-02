@@ -25,7 +25,9 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedCodeFixProvider 
     /// Constructor
     /// </summary>
     public RH3106UnnecessaryDelegateParenthesesShouldBeRemovedCodeFixProvider()
-        : base(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId, CodeFixResources.RH3106Title, new RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer())
+        : base(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId,
+               CodeFixResources.RH3106Title,
+               new RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer())
     {
     }
 
@@ -50,7 +52,10 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedCodeFixProvider 
     }
 
     /// <inheritdoc/>
-    private protected override async Task<bool> KeepsMeaningAsync(Document document, SyntaxNode root, AnonymousMethodExpressionSyntax node, CancellationToken cancellationToken)
+    private protected override async Task<bool> KeepsMeaningAsync(Document document,
+                                                                  SyntaxNode root,
+                                                                  AnonymousMethodExpressionSyntax node,
+                                                                  CancellationToken cancellationToken)
     {
         // Without a parameter list, an anonymous method converts to a delegate of any parameter list and has no natural
         // type, so it can convert to another delegate type, another overload, user-defined operator, or collection

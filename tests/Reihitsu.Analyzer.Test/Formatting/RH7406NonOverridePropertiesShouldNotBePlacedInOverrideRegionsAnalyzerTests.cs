@@ -40,7 +40,8 @@ public class RH7406NonOverridePropertiesShouldNotBePlacedInOverrideRegionsAnalyz
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7406NonOverridePropertiesShouldNotBePlacedInOverrideRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
+        await Verify(testData,
+                     Diagnostics(RH7406NonOverridePropertiesShouldNotBePlacedInOverrideRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
     }
 
     /// <summary>
@@ -380,6 +381,44 @@ public class RH7406NonOverridePropertiesShouldNotBePlacedInOverrideRegionsAnalyz
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends between its members holds a
+    /// property that overrides nothing, and one that ends behind the type does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task NonOverrideInARegionThatStartsInTheHeaderIsReportedOnlyWhenTheRegionEndsInTheBody()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class A : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    public string {|RH7406:Path|} => "";
+
+                                    #endregion
+                                }
+
+                                class B : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    public string Path => "";
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

@@ -22,6 +22,7 @@ public class AttributeListBracketJoinTests : FormatterTestsBase
                                   using System;
 
                                   class A : Attribute;
+
                                   class B : Attribute;
 
                                   class C
@@ -106,6 +107,7 @@ public class AttributeListBracketJoinTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -189,6 +191,7 @@ public class AttributeListBracketJoinTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C

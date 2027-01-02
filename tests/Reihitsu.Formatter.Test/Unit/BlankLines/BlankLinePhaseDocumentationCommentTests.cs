@@ -166,7 +166,9 @@ public class BlankLinePhaseDocumentationCommentTests
     {
         foreach (var endOfLine in _lineEndings)
         {
-            Assert.AreEqual(Normalize(expectedWithLf, endOfLine), Apply(Normalize(inputWithLf, endOfLine), endOfLine), $"Unexpected phase output under {Describe(endOfLine)} line endings.");
+            Assert.AreEqual(Normalize(expectedWithLf, endOfLine),
+                            Apply(Normalize(inputWithLf, endOfLine), endOfLine),
+                            $"Unexpected phase output under {Describe(endOfLine)} line endings.");
         }
     }
 

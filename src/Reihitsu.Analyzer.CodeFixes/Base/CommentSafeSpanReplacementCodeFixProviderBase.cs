@@ -50,6 +50,34 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
     #region Methods
 
     /// <summary>
+    /// Computes the edit that removes the whole gap between a token and its neighbor on each side that carries unwanted
+    /// whitespace. The other side is neither changed nor guarded, so a line break or a comment there keeps the fix
+    /// (SHARED-SPACING-002, SHARED-GAP-001)
+    /// </summary>
+    /// <param name="token">Reported token</param>
+    /// <param name="hasLeadingSpace">Whether the gap in front of the token is removed</param>
+    /// <param name="hasTrailingSpace">Whether the gap behind the token is removed</param>
+    /// <param name="guardSpan">Span inspected for comments and directives</param>
+    /// <param name="replacementSpan">Span to replace</param>
+    /// <param name="replacementText">Replacement text</param>
+    /// <returns><see langword="true"/> when a gap is removed; otherwise <see langword="false"/></returns>
+    protected static bool TryGetAdjacentGapRemoval(SyntaxToken token,
+                                                   bool hasLeadingSpace,
+                                                   bool hasTrailingSpace,
+                                                   out TextSpan guardSpan,
+                                                   out TextSpan replacementSpan,
+                                                   out string replacementText)
+    {
+        var start = hasLeadingSpace ? token.GetPreviousToken().Span.End : token.SpanStart;
+        var end = hasTrailingSpace ? token.GetNextToken().SpanStart : token.Span.End;
+
+        guardSpan = replacementSpan = TextSpan.FromBounds(start, end);
+        replacementText = token.Text;
+
+        return hasLeadingSpace || hasTrailingSpace;
+    }
+
+    /// <summary>
     /// Computes the edit for a diagnostic
     /// </summary>
     /// <param name="root">Syntax root</param>
@@ -59,7 +87,12 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
     /// <param name="replacementSpan">Span to replace</param>
     /// <param name="replacementText">Replacement text</param>
     /// <returns><see langword="true"/> when the fix should be offered; otherwise <see langword="false"/></returns>
-    protected abstract bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText);
+    protected abstract bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText);
 
     /// <summary>
     /// Applies the code fix
@@ -69,7 +102,10 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
     /// <param name="replacementText">Replacement text</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan replacementSpan, string replacementText, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          TextSpan replacementSpan,
+                                                          string replacementText,
+                                                          CancellationToken cancellationToken)
     {
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
@@ -107,14 +143,22 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (TryGetReplacement(root, sourceText, diagnostic.Location.SourceSpan, out var guardSpan, out var replacementSpan, out var replacementText) == false
+            if (TryGetReplacement(root,
+                                  sourceText,
+                                  diagnostic.Location.SourceSpan,
+                                  out var guardSpan,
+                                  out var replacementSpan,
+                                  out var replacementText) == false
                 || SyntaxNodeUtilities.SpanContainsCommentOrDirective(root, guardSpan))
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(_title,
-                                                      cancellationToken => ApplyCodeFixAsync(context.Document, replacementSpan, replacementText, cancellationToken),
+                                                      cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                             replacementSpan,
+                                                                                             replacementText,
+                                                                                             cancellationToken),
                                                       GetType().Name),
                                     diagnostic);
         }

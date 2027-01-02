@@ -990,17 +990,18 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: a comment inside an accessor of a list on one line travels with its accessor
-    /// when the accessors swap places within the line
+    /// Verifies that a comment inside an accessor of a list on one line withholds the fix, which would swap the accessors
+    /// within the line: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-ORDER-009")]
     [Requirement("RH7107-004")]
-    public async Task CommentInsideAnAccessorTravelsWithItWhenTheAccessorsSwapWithinTheLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInsideAnAccessorOfAListOnOneLineWithholdsTheSwap(string endOfLine)
     {
         const string source = """
                               class C
@@ -1009,64 +1010,32 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A { get => 1; set { /* s */ } }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifying that a comment inside the expression body of the moved accessor travels with it when the accessors swap
-    /// places within the line
+    /// Verifying that a comment below the closing brace of an accessor list on one line stands outside the list and does not
+    /// withhold the swap
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ORDER-009")]
     [Requirement("RH7107-004")]
-    public async Task CommentInsideTheExpressionBodyOfTheMovedAccessorTravelsWithIt()
+    public async Task CommentBelowTheClosingBraceOfAListOnOneLineKeepsTheSwap()
     {
         const string source = """
                               class C
                               {
-                                  public int A { set { } {|RH7107:get|} => /* one */ 1; }
+                                  public int A { set { } {|RH7107:get|} => 1; }
+                                  // value
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       public int A { get => /* one */ 1; set { } }
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifying that a comment behind the closing brace of an accessor list on one line stands outside the list and does
-    /// not withhold the swap
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-ORDER-009")]
-    [Requirement("RH7107-004")]
-    public async Task CommentBehindTheClosingBraceOfAListOnOneLineKeepsTheSwap()
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int A { set { } {|RH7107:get|} => 1; } // value
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A { get => 1; set { } } // value
+                                       public int A { get => 1; set { } }
+                                       // value
                                    }
                                    """;
 
@@ -1561,6 +1530,314 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
                                    """;
 
         await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered when disabled text of the crossed accessor holds a line break that differs from
+    /// the line ending of the document
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="otherEndOfLine">Line break of the marked lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
+    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task NoCodeFixWhenDisabledTextOfTheCrossedAccessorHoldsAnotherLineBreak(string endOfLine, string otherEndOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    int P
+                                    {
+                                        set
+                                        {
+                                #if NEVER
+                                            _a = 1;¶
+                                #endif
+                                            _a = value;
+                                        }
+                                        {|RH7107:get|}
+                                        {
+                                            return _a;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when the body of the crossed accessor holds disabled text and every line break of the
+    /// document is the same, and that the disabled text stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixMovesTheGetAccessorInFrontOfASetAccessorWithDisabledTextInItsBody(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    int P
+                                    {
+                                        set
+                                        {
+                                #if NEVER
+                                            _a = 1;
+                                #endif
+                                            _a = value;
+                                        }
+                                        {|RH7107:get|}
+                                        {
+                                            return _a;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _a;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _a;
+                                         }
+                                         set
+                                         {
+                                 #if NEVER
+                                             _a = 1;
+                                 #endif
+                                             _a = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved accessor withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheGetterWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        set { }
+                                        {|RH7107:get|} { return 1; } /// read
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that the move is offered where documentation comments are not parsed, and that a <c>///</c> comment behind the getter moves with it, as
+    /// a <c>//</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheGetterMovesWithItWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        set { }
+                                        {|RH7107:get|} { return 1; } /// read
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P
+                                     {
+                                         get { return 1; } /// read
+                                         set { }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment outside the accessors of an accessor list on one line withholds the swap in every documentation mode, as a
+    /// <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentInAnAccessorListOnOneLineWithholdsTheSwapInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P { set { } {|RH7107:get|} { return 1; } /** read */ }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the region lines in the moved accessor keep their column, because the disabled text of the file
+    /// holds an <c>@"</c>, while the code around them moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task RegionLinesOfAnUncompiledBranchKeepTheirColumnNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #endif
+
+                                  int _a;
+
+                                  public int A
+                                  {
+                                      set
+                                      {
+                                          _a = value;
+                                      }
+                                          {|RH7107:get|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              return _a;
+                                          }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #endif
+
+                                       int _a;
+
+                                       public int A
+                                       {
+                                           get
+                                           {
+                                   #if NEVER
+                                                   #region   Later
+                                                   #endregion
+                                   #endif
+                                               return _a;
+                                           }
+                                           set
+                                           {
+                                               _a = value;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the region lines move with the moved
+    /// accessor
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task RegionLinesOfAnUncompiledBranchMoveNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "C";
+                              #endif
+
+                                  int _a;
+
+                                  public int A
+                                  {
+                                      set
+                                      {
+                                          _a = value;
+                                      }
+                                          {|RH7107:get|}
+                                          {
+                              #if NEVER
+                                              #region   Later
+                                              #endregion
+                              #endif
+                                              return _a;
+                                          }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "C";
+                                   #endif
+
+                                       int _a;
+
+                                       public int A
+                                       {
+                                           get
+                                           {
+                                   #if NEVER
+                                               #region   Later
+                                               #endregion
+                                   #endif
+                                               return _a;
+                                           }
+                                           set
+                                           {
+                                               _a = value;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

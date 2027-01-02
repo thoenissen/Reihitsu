@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -40,28 +41,33 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           GetFormatTarget(conditional),
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Gets the node the fix formats: the conditional expression, or the outermost conditional it is directly nested in as a
-    /// condition or a branch, so that a nested conditional is laid out with the conditionals around it, as one stair. Its
-    /// first token keeps its line and column, so the code around it stays as written (RH5308-004, SHARED-FIX-006)
+    /// Gets the node the fix formats: the conditional expression, or the outermost conditional it is nested in, in parentheses
+    /// or not, so that one fix lays out the whole conditional. Its first token keeps its line and column, so the code around
+    /// it stays as written (RH5308-004, SHARED-FIX-006)
     /// </summary>
     /// <param name="conditional">Conditional expression</param>
     /// <returns>The node to format</returns>
     private static ConditionalExpressionSyntax GetFormatTarget(ConditionalExpressionSyntax conditional)
     {
-        while (conditional.Parent is ConditionalExpressionSyntax parent)
+        while (SyntaxNodeUtilities.GetOuterConditional(conditional) is { } outer)
         {
-            conditional = parent;
+            conditional = outer;
         }
 
         return conditional;
     }
 
     /// <summary>
-    /// Gets the parts of the conditional expression: the condition of each conditional in the construct, and each branch that is not itself a conditional expression (RH5308-004, SHARED-FIX-013)
+    /// Gets the parts of the conditional expression: the condition of each conditional in the construct, and each branch that holds no nested conditional, in parentheses or not (RH5308-004, SHARED-FIX-013)
     /// </summary>
     /// <param name="conditional">The construct</param>
     /// <returns>The spans of the parts</returns>
@@ -80,7 +86,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
 
             foreach (var branch in new[] { current.WhenTrue, current.WhenFalse })
             {
-                if (branch is ConditionalExpressionSyntax nestedConditional)
+                if (SyntaxNodeUtilities.GetNestedConditional(branch) is { } nestedConditional)
                 {
                     pending.Push(nestedConditional);
                 }
@@ -120,7 +126,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -129,11 +134,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
                 var operatorToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, operatorToken, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     operatorToken,
+                                                                                                     cancellationToken),
                                                               nameof(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

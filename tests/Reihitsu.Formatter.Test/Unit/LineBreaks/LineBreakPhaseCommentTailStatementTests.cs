@@ -127,8 +127,12 @@ public class LineBreakPhaseCommentTailStatementTests : FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.TrimStart().StartsWith(lineStart, StringComparison.Ordinal));
 
-            Assert.IsGreaterThan(0, index, $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
-            Assert.AreEqual("*/", lines[index - 1].Trim(), $"The line above '{lineStart}' is not the comment's closing line under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.IsGreaterThan(0,
+                                 index,
+                                 $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
+            Assert.AreEqual("*/",
+                            lines[index - 1].Trim(),
+                            $"The line above '{lineStart}' is not the comment's closing line under {endingName} line endings:{Environment.NewLine}{output}");
         }
     }
 

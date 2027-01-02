@@ -39,7 +39,13 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           declaration,
-                                                                          static (separatedDocument, separatedDeclaration, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedDeclaration, GetParts, keepsLinesAboveParts: true, token),
+                                                                          static (separatedDocument,
+                                                                                  separatedDeclaration,
+                                                                                  token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument,
+                                                                                                                                                  separatedDeclaration,
+                                                                                                                                                  GetParts,
+                                                                                                                                                  keepsLinesAboveParts: true,
+                                                                                                                                                  token),
                                                                           cancellationToken);
     }
 
@@ -87,18 +93,18 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
             foreach (var diagnostic in context.Diagnostics)
             {
                 // No fix is offered for a declaration with a comment, a directive, or disabled text between its closing brace
-                // and its own semicolon: once formatting removes the semicolon, that trivia lies behind the declaration, outside
-                // the code the fix formats (RH5404-004).
+                // and its own semicolon: a fix that removed the semicolon would leave that trivia behind the declaration, outside
+                // the code the fix formats (RH5404-004). Nor is one offered where a multi-line comment joins the declaration to
+                // another member (SHARED-FIX-020).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: true) == false
+                    && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(declaration) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

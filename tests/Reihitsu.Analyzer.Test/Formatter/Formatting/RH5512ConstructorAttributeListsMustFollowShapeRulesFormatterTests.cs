@@ -45,7 +45,9 @@ public class RH5512ConstructorAttributeListsMustFollowShapeRulesFormatterTests :
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

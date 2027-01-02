@@ -121,8 +121,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies the RH5110-003 example: an expression body behind the last clause on its line, of a method and of a local
-    /// function, stays an expression body behind the clause and moves with it to the clause's line, with its code kept
+    /// Verifies the RH5110-003 example: the <c>=&gt;</c> of an expression body behind the last clause on its line, of a method and
+    /// of a local function, starts a line of its own below the clause, one level deeper than the declaration, and the expression
+    /// stays an expression body on the arrow's line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -130,7 +131,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
-    public async Task VerifySpecificationExampleOfAnExpressionBodyBehindTheClauseIsKept(string endOfLine)
+    public async Task VerifySpecificationExampleOfAnArrowOnTheClausesLineStartsALineBelowTheClause(string endOfLine)
     {
         const string testCode = """
                                 class D
@@ -147,12 +148,14 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                  class D
                                  {
                                      int M<T>()
-                                         where T : class => 1+2;
+                                         where T : class
+                                         => 1+2;
 
                                      void N()
                                      {
                                          int L<T>()
-                                             where T : class => 1+2;
+                                             where T : class
+                                             => 1+2;
                                      }
                                  }
                                  """;
@@ -482,8 +485,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that a semicolon behind a comment on the last clause's line stays behind the clause and moves with it to the
-    /// clause's line
+    /// Verifies that no fix is offered for a declaration whose semicolon stands behind a comment on the last clause's line,
+    /// because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -491,7 +494,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
-    public async Task VerifyFixKeepsASemicolonBehindACommentOnTheClausesLine(string endOfLine)
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForASemicolonBehindACommentOnTheClausesLine(string endOfLine)
     {
         const string testCode = """
                                 namespace N
@@ -499,19 +503,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                     delegate void D<T>(T x) {|RH5110:where|} T : class /* c */;
                                 }
                                 """;
-        const string fixedCode = """
-                                 namespace N
-                                 {
-                                     delegate void D<T>(T x)
-                                         where T : class /* c */;
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a line comment behind the last clause stays behind it, and the body below keeps its lines
+    /// Verifies the specification example: a declaration's semicolon on a line of its own behind the last clause joins the
+    /// clause's line, as the formatter joins it
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -519,23 +517,53 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
-    public async Task VerifyFixKeepsALineCommentBehindTheLastClause(string endOfLine)
+    [Requirement("FMT-BREAK-009")]
+    public async Task VerifySpecificationExampleOfASemicolonOnALineOfItsOwnBehindTheLastClause(string endOfLine)
     {
         const string testCode = """
-                                class C<T> {|RH5110:where|} T : class // c
+                                abstract class C
                                 {
-                                    T  _x;
+                                    public abstract void M<T>() {|RH5110:where|} T : class
+                                        ;
                                 }
+
+                                class D<T> {|RH5110:where|} T : class
+                                    ;
                                 """;
         const string fixedCode = """
-                                 class C<T>
-                                     where T : class // c
+                                 abstract class C
                                  {
-                                     T  _x;
+                                     public abstract void M<T>()
+                                         where T : class;
                                  }
+
+                                 class D<T>
+                                     where T : class;
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line comment behind the last clause withholds the fix, under LF and CRLF: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyALineCommentBehindTheLastClauseWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C<T> {|RH5110:where|} T : class // c
+                              {
+                                  T  _x;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1085,9 +1113,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that an expression body on a later line behind the last clause stays an expression body and keeps its code: its
-    /// arrow is placed as the formatter places it, one level deeper than the declaration, where it was written there and where it
-    /// was written further right
+    /// Verifies the RH5110-003 example: an expression body on a later line behind the last clause stays an expression body and
+    /// keeps its code: its arrow is placed as the formatter places it, one level deeper than the declaration, where it was written
+    /// there and where it was written further right, and the expression joins the arrow's line where the arrow stood alone on its
+    /// line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1105,6 +1134,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
 
                                     int N<T>() {|RH5110:where|} T : class
                                                 => 3+4;
+
+                                    int O<T>() {|RH5110:where|} T : class
+                                        =>
+                                        5+6;
                                 }
                                 """;
         const string fixedCode = """
@@ -1117,10 +1150,128 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                      int N<T>()
                                          where T : class
                                          => 3+4;
+
+                                     int O<T>()
+                                         where T : class
+                                         => 5+6;
                                  }
                                  """;
 
         await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line between the last clause and an arrow that starts a later line is removed: the <c>=&gt;</c> starts
+    /// the line below the clause, one level deeper than the declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixRemovesABlankLineInFrontOfTheArrow(string endOfLine)
+    {
+        const string testCode = """
+                                class D
+                                {
+                                    int M<T>() {|RH5110:where|} T : class
+
+                                        => 1+2;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class D
+                                 {
+                                     int M<T>()
+                                         where T : class
+                                         => 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an arrow at the end of the last clause's line, with its expression on the next line, starts a line of its own
+    /// below the clause, and the expression joins the arrow's line and stays an expression body, for a method returning
+    /// <c>int</c> and for an <c>async</c> method returning an alias
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixPlacesAnArrowAtTheEndOfTheClausesLineBelowTheClause(string endOfLine)
+    {
+        const string testCode = """
+                                using T = System.Threading.Tasks.Task;
+
+                                class D
+                                {
+                                    int M<U>() {|RH5110:where|} U : class =>
+                                        1+2;
+
+                                    async T N<U>() {|RH5110:where|} U : class =>
+                                        await T.Delay(1);
+                                }
+                                """;
+        const string fixedCode = """
+                                 using T = System.Threading.Tasks.Task;
+
+                                 class D
+                                 {
+                                     int M<U>()
+                                         where U : class
+                                         => 1+2;
+
+                                     async T N<U>()
+                                         where U : class
+                                         => await T.Delay(1);
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an expression over several lines behind an arrow alone on its line joins the arrow's line, and its later line
+    /// keeps its offset to the expression's first token: <c>Foo</c> moves from column 8 to column 11, so <c>2);</c> moves from
+    /// column 12 to column 15
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsTheOffsetOfALaterLineToTheFirstTokenOfAnExpressionBehindALoneArrow(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M<T>() {|RH5110:where|} T : class
+                                        =>
+                                        Foo(1,
+                                            2);
+
+                                    int Foo(int a, int b) => a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M<T>()
+                                         where T : class
+                                         => Foo(1,
+                                                2);
+
+                                     int Foo(int a, int b) => a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1277,8 +1428,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
 
     /// <summary>
     /// Verifies the other side of the RH5110-003 example of code that cannot keep its lines: where the later line of the expression
-    /// body stays right of the declaration's line once it moves with the clause, the expression body keeps its code and its lines,
-    /// and its later line moves by as many columns as the arrow
+    /// body stays right of the declaration's line once the expression moves with its first token behind the arrow, which starts a
+    /// line below the clause, the expression body keeps its code and its lines, and its later line moves by as many columns as the
+    /// expression's first token
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1301,8 +1453,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                  class C
                                  {
                                      int M<T>()
-                                         where T : class => Foo(1,
-                                                                2);
+                                         where T : class
+                                         => Foo(1,
+                                                2);
 
                                      int Foo(int a, int b) => a;
                                  }
@@ -1350,15 +1503,15 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies the RH5110-003 example of a tab in front of a line that moves, in the code in front of the clause: the whitespace in
-    /// front of <c>U&gt;</c> is one tab, so the fix is withheld, while the diagnostic stays
+    /// Verifies that a tab in front of a later line of the code in front of the clause withholds the fix, because
+    /// RH5601 reports the tab; the diagnostic stays
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-015")]
     public async Task VerifyNoFixIsOfferedForCodeInFrontOfTheClauseWithATabInFrontOfALine(string endOfLine)
     {
         const string testCode = """
@@ -1372,15 +1525,15 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies the RH5110-003 example of a tab in front of a line that moves, in the body behind the clause: the whitespace in front
-    /// of the member <c>T _x;</c> is one tab, so the fix is withheld, while the diagnostic stays
+    /// Verifies that a tab in front of a member of the body behind the clause withholds the fix, because RH5601 reports
+    /// the tab; the diagnostic stays
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-015")]
     public async Task VerifyNoFixIsOfferedForABodyWithATabInFrontOfAMember(string endOfLine)
     {
         const string testCode = """
@@ -1394,125 +1547,183 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies the RH5110-003 tab rule for a method that does not start in column 0: a tab in front of a statement of its block body
-    /// withholds the fix, while the diagnostic stays
+    /// Verifies that a tab inside a comment in front of the first token of an expression that spans lines counts as one column,
+    /// so the later line stays under the first argument, under LF and CRLF, in an interpolated string that spans lines, where
+    /// RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH5110-003")]
-    public async Task VerifyNoFixIsOfferedForAMethodBodyWithATabInFrontOfAStatement(string endOfLine)
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyATabInsideACommentOnTheLineOfTheFirstTokenOfAnExpressionCountsAsOneColumn(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void P<T>() {|RH5110:where|} T : class
-                                    {
-                                →int x = 1;
-                                    }
-                                }
-                                """;
+        const string source = """"
+                              class C
+                              {
+                                  static int F(System.Func<int> f) => f();
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+                                  static int Foo(int a, int b) => a;
+
+                                  string S() => $"""
+                                      {F(() =>
+                                      {
+                                          int M<T>() /*→*/ {|RH5110:where|} T : class => Foo(1,
+                                                                                  2);
+
+                                          return M<string>();
+                                      })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       static int F(System.Func<int> f) => f();
+
+                                       static int Foo(int a, int b) => a;
+
+                                       string S() => $"""
+                                           {F(() =>
+                                           {
+                                               int M<T>() /*→*/
+                                                   where T : class
+                                                   => Foo(1,
+                                                          2);
+
+                                               return M<string>();
+                                           })}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
-    /// Verifies the other side of the RH5110-003 tab rule: a tab in front of a <c>#pragma</c> line in the body, a line that keeps its
-    /// column, leaves the fix offered, and the line keeps its tab
+    /// Verifies that a tab inside a string literal in front of the first token of an expression that spans lines counts as
+    /// one column, so the later line stays under the first argument, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH5110-003")]
-    public async Task VerifySpecificationExampleOfATabInFrontOfAPragmaLineIsKept(string endOfLine)
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyATabInsideALiteralOnTheLineOfTheFirstTokenOfAnExpressionCountsAsOneColumn(string endOfLine)
     {
-        const string testCode = """
-                                class E<T> {|RH5110:where|} T : class
-                                {
-                                →#pragma warning disable CS0169
-                                    T _x;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class E<T>
-                                     where T : class
-                                 {
-                                 →#pragma warning disable CS0169
-                                     T _x;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  [System.Obsolete("a→b")] int M<T>() {|RH5110:where|} T : class => Foo(1,
+                                                                                             2);
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+                                  int Foo(int a, int b) => a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       [System.Obsolete("a→b")] int M<T>()
+                                           where T : class
+                                           => Foo(1,
+                                                  2);
+
+                                       int Foo(int a, int b) => a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
-    /// Verifies the other side of the RH5110-003 tab rule for tabs between two tokens: a tab inside the code in front of the clause
-    /// and a tab inside a member of the body withhold nothing, and both stay
+    /// Verifies the RH5110-003 example of tabs inside a comment and a verbatim string: in front of the first token of a body,
+    /// in front of a later line of a comment, and in front of a line on which the kept expression goes on, none withholds the
+    /// fix, and the kept code stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH5110-003")]
-    public async Task VerifyATabBetweenTwoTokensWithholdsNothingAndIsKept(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifySpecificationExampleOfTabsInsideCommentsAndAVerbatimString(string endOfLine)
     {
-        const string testCode = """
-                                class G<T,→U> {|RH5110:where|} T : class
-                                {
-                                    T→_x;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class G<T,→U>
-                                     where T : class
-                                 {
-                                     T→_x;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void D<T>() {|RH5110:where|} T : class
+                                  /*→*/ {
+                                      Foo(1, 2);
+                                      /* a
+                              →b */
+                                  }
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+                                  string E<T>() {|RH5110:where|} T : class => @"a
+                              →b" + Foo(1,
+                                      2);
+
+                                  int Foo(int a, int b) => a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void D<T>()
+                                           where T : class
+                                       /*→*/ {
+                                           Foo(1, 2);
+                                           /* a
+                                   →b */
+                                       }
+
+                                       string E<T>()
+                                           where T : class
+                                           => @"a
+                                   →b" + Foo(1,
+                                           2);
+
+                                       int Foo(int a, int b) => a;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
-    /// Verifies the other side of the RH5110-003 tab rule for the lines above the code: a tab in front of a comment line above the
-    /// declaration withholds nothing, and the comment line keeps its tab
+    /// Verifies that a tab inside a comment in front of the opening brace of a type body, on the line of the body's first
+    /// token, does not withhold the fix, and the body stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH5110-003")]
-    public async Task VerifyATabInFrontOfACommentLineAboveTheDeclarationWithholdsNothingAndIsKept(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyATabInsideACommentInFrontOfTheOpeningBraceOfATypeBodyIsKept(string endOfLine)
     {
-        const string testCode = """
-                                namespace N
-                                {
-                                →// c
-                                    class F<T> {|RH5110:where|} T : class
-                                    {
-                                        T _x;
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 namespace N
-                                 {
-                                 →// c
-                                     class F<T>
-                                         where T : class
-                                     {
-                                         T _x;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class E<T> {|RH5110:where|} T : class
+                              /*→*/ {
+                                  int x;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class E<T>
+                                       where T : class
+                                   /*→*/ {
+                                       int x;
+                                   }
+                                   """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
@@ -1537,6 +1748,126 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                               """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5110-003 example of a raw string literal in the body whose closing quotes stand behind tabs: it does
+    /// not move, its indentation is written as spaces, and its value stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifySpecificationExampleOfARawStringIndentedWithTabsIsWrittenWithSpaces(string endOfLine)
+    {
+        const string source = """"
+                              class E<T> {|RH5110:where|} T : class
+                              {
+                                  string _s = """
+                              →→a
+                              →→""";
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class E<T>
+                                       where T : class
+                                   {
+                                       string _s = """
+                                     a
+                                     """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in disabled text of a body that moves withholds nothing, and that the line stays as written, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyATabInDisabledTextOfABodyIsKept(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M<T>() {|RH5110:where|} T : class
+                                      {
+                              #if NEVER
+                              →→a++;→// b
+                              #endif
+                                          return;
+                                      }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M<T>()
+                                           where T : class
+                                       {
+                                   #if NEVER
+                                   →→a++;→// b
+                                   #endif
+                                           return;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the expression of an expression body, which then becomes a block body, is laid out as formatting lays it
+    /// out where the target's line starts in column 0 and the lines of the raw string literal would start left of it, so the
+    /// literal keeps its value, with the literal indented with spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C {
+                              string F<T>() {|RH5110:where|} T : class => """
+                              →→a
+                              →→  b
+                              →→""";
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C {
+                                   string F<T>()
+                                       where T : class
+                                   {
+                                       return """
+                                              a
+                                                b
+                                              """;
+                                   }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     #endregion // Tests
@@ -1567,7 +1898,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                      }
 
                                      int N<U>()
-                                         where U : struct => 1+2;
+                                         where U : struct
+                                         => 1+2;
                                  }
                                  """;
 

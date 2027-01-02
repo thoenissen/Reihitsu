@@ -128,7 +128,8 @@ internal static class RequirementReferenceCatalog
                 continue;
             }
 
-            foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories).OrderBy(path => path, StringComparer.Ordinal))
+            foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
+                                          .OrderBy(path => path, StringComparer.Ordinal))
             {
                 if (BuildOutputDirectories.Contains(projectDirectory, file) == false)
                 {

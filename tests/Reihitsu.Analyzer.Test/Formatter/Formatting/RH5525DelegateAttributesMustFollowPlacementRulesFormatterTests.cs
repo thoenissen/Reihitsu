@@ -35,7 +35,9 @@ public class RH5525DelegateAttributesMustFollowPlacementRulesFormatterTests : Fo
         const string fixedData = """
                                  [First]
                                  internal delegate void ExampleDelegate();
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

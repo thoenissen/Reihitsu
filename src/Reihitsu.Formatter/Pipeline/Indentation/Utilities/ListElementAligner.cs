@@ -1,7 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
 
 using Reihitsu.Core;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
@@ -83,8 +82,8 @@ internal static class ListElementAligner
     /// <summary>
     /// Aligns every line that starts inside an element at a token other than the element's first token with that
     /// first token. A line inside a construct that lays out its own lines - as
-    /// <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/> decides, the same constructs whose interior wraps the
-    /// line-break phase keeps - is left to that construct; the clauses of a query are the query clause
+    /// <see cref="ConstructDelimiterUtilities.IsOwningConstruct"/> decides, counting every token of the construct's own
+    /// syntax, unlike the line-break phase, which counts only those between its delimiters - is left to that construct; the clauses of a query are the query clause
     /// contributor's (FMT-INDENT-035), and a line inside a clause is a continuation line of that clause (FMT-INDENT-034). The
     /// alignment is a fallback (<see cref="LayoutModel.SetUnlessPlaced"/>): a construct inside the element whose contributor
     /// places the line, such as a wrapped binary operator, a conditional, or a chain link, is the line's only owner
@@ -98,21 +97,13 @@ internal static class ListElementAligner
         foreach (var element in elements)
         {
             var firstToken = element.GetFirstToken(includeZeroWidth: true);
+            TokenLayout? layout = null;
 
-            foreach (var token in element.DescendantTokens())
+            foreach (var line in LineStartOwners.For(element.SyntaxTree).GetLinesOf(element))
             {
-                if (token == firstToken
-                    || LayoutComputer.IsFirstOnLine(token) == false)
-                {
-                    continue;
-                }
-
-                if (ListElementInteriorUtilities.FindOwningConstruct(token, element) != null)
-                {
-                    continue;
-                }
-
-                model.SetUnlessPlaced(LayoutComputer.GetLine(token), new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation", firstToken));
+                // The first token stands on a line in front, so none of these layouts moves it
+                layout ??= new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation", firstToken);
+                model.SetUnlessPlaced(line, layout.Value);
             }
         }
     }

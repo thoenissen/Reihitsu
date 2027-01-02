@@ -145,50 +145,53 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a documentation comment does not suppress the diagnostic. The list-pattern phase only
-    /// inserts line breaks, it never joins, so it reshapes the pattern without losing the comment and a
-    /// documented pattern must be reported exactly like an undocumented one.
+    /// Verifies that a <c>/** */</c> comment in front of an inner pattern on its line does not keep the list pattern from being reported,
+    /// as a <c>/* */</c> comment there does not, and that no fix is offered, because the fix would split the line of the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticForListPatternWithDocumentationComment()
+    [Requirement("RH5306-001")]
+    [Requirement("RH5306-002")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ListPatternWithADelimitedDocumentationCommentInFrontOfAPatternIsReported()
     {
-        const string testData = """
+        const string testCode = """
                                 internal class Example
                                 {
                                     private static bool Method(int[] values)
                                     {
-                                        return values is {|#0:[/** doc */ 1,
+                                        return values is {|RH5306:[/** doc */ 1,
                                             2]|};
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     /// <summary>
-    /// Verifies that the fix offered for a documented list pattern preserves the documentation comment. The rule
-    /// reports on a documentation comment on purpose, so the formatter-backed fix has to keep it.
+    /// Verifies that a list pattern with a <c>/** */</c> comment behind the token in front of it is reported, whether or not
+    /// documentation comments are parsed, and that no fix is offered, because another rule forbids the comment there
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCodeFixForListPatternWithDocumentationCommentPreservesTheComment()
+    [Requirement("RH5306-002")]
+    [Requirement("SHARED-FIX-019")]
+    public async Task ListPatternBelowADocumentationCommentBehindTheTokenInFrontIsReported()
     {
-        const string codeFixData = """
-                                   internal class Example
-                                   {
-                                       private static bool Method(int[] values)
-                                       {
-                                           return values is [/** doc */ 1,
-                                               2];
-                                       }
-                                   }
-                                   """;
+        const string testCode = """
+                                class C
+                                {
+                                    bool M(int[] v)
+                                    {
+                                        return v is /** note */
+                                                {|RH5306:[1,
+                                                 2]|};
+                                    }
+                                }
+                                """;
 
-        var fixedCode = await ApplyCodeFixAsync(codeFixData);
-
-        Assert.Contains("/** doc */", fixedCode);
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     /// <summary>
@@ -336,16 +339,18 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a comment behind the token in front of the list pattern does not withhold the fix and stays on its
-    /// line, and that the list pattern keeps its opening bracket in its line and column and is laid out from there, while the
-    /// statement around it stays as written
+    /// Verifies that a list pattern behind a comment on the line of the <c>is</c> in front of it is reported, and that no fix is
+    /// offered, because another rule forbids the comment there
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5306-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5306-002")]
     [Requirement("RH5306-004")]
-    [Requirement("SHARED-FIX-006")]
-    public async Task VerifyFixLaysOutListPatternBehindTrailingCommentOfPrecedingToken()
+    [Requirement("SHARED-FIX-019")]
+    public async Task VerifyNoFixIsOfferedForAListPatternBehindTrailingCommentOfPrecedingToken(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -360,116 +365,85 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
                                     }
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     bool M(int[] v)
-                                     {
-                                         var c = v is // note
-                                                 [
-                                                     1,
-                                                     2
-                                                 ];
 
-                                         return c;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a comment behind the token in front of the list pattern does not withhold the fix and stays on its
-    /// line, and that the list pattern keeps its opening bracket in its line and column and is laid out from there, while the
-    /// statement around it stays as written, with CRLF line endings
+    /// Verifies that a line comment behind an inner pattern on the line of the opening bracket does not keep the list pattern from being
+    /// reported, and that no fix is offered, because the fix would split the line of the comment
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5306-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5306-002")]
     [Requirement("RH5306-004")]
-    [Requirement("SHARED-FIX-006")]
-    public async Task VerifyFixLaysOutListPatternBehindTrailingCommentOfPrecedingTokenWithCarriageReturnLineFeed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentInsideListPatternDoesNotKeepItFromBeingReported(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
                                     bool M(int[] v)
                                     {
-                                        var c = v is // note
-                                                {|RH5306:[1,
-                                                 2]|};
-
-                                        return c;
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     bool M(int[] v)
-                                     {
-                                         var c = v is // note
-                                                 [
-                                                     1,
-                                                     2
-                                                 ];
-
-                                         return c;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
-    }
-
-    /// <summary>
-    /// Characterizes the current behavior that a line comment inside a wrapped list pattern keeps it from being
-    /// reported
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task VerifyCommentInsideListPatternKeepsItFromBeingReported()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    bool M(int[] v)
-                                    {
-                                        var a = v is [1, // note
-                                                      2];
+                                        var a = v is {|RH5306:[1, // note
+                                                      2]|};
 
                                         return a;
                                     }
                                 }
                                 """;
 
-        await Verify(testCode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
-    /// Characterizes the current behavior that a wrapped list pattern whose inner pattern spans several lines is not
-    /// reported
+    /// Verifies that a wrapped list pattern whose inner pattern spans several lines is reported, and that the fix moves that inner
+    /// pattern as one piece
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyMultiLineInnerPatternKeepsListPatternFromBeingReported()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5306-001")]
+    [Requirement("RH5306-002")]
+    [Requirement("RH5306-004")]
+    public async Task VerifyMultiLineInnerPatternDoesNotKeepListPatternFromBeingReported(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
                                     bool M(int[][] v)
                                     {
-                                        var a = v is [{ Length: 1,
+                                        var a = v is {|RH5306:[{ Length: 1,
                                                         Rank: 1 }, { Length: 2 },
-                                                      { Length: 3 }];
+                                                      { Length: 3 }]|};
 
                                         return a;
                                     }
                                 }
                                 """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     bool M(int[][] v)
+                                     {
+                                         var a = v is [
+                                                          { Length: 1,
+                                                            Rank: 1 },
+                                                          { Length: 2 },
+                                                          { Length: 3 }
+                                                      ];
 
-        await Verify(testCode);
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -501,29 +475,43 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a list pattern whose closing bracket stands behind a comment that starts its line outside the column of the opening bracket is not reported, because the rule does not report a list pattern with a comment inside
+    /// Verifies that a list pattern whose closing bracket stands behind a comment that starts the bracket's line outside the column of the
+    /// opening bracket is reported, and that the fix moves the comment with the bracket
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5306-001")]
+    [Requirement("RH5306-004")]
+    [Requirement("SHARED-COMMENT-011")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyClosingBracketBehindMisplacedLeadingCommentIsNotReported(string endOfLine)
+    public async Task VerifyClosingBracketBehindMisplacedLeadingCommentIsReportedAndFixed(string endOfLine)
     {
         const string testData = """
                                 class C
                                 {
                                     bool M(int[] v)
                                     {
-                                        return v is [
+                                        return v is {|RH5306:[
                                                         1
-                                            /* e */ ];
+                                            /* e */ ]|};
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(int[] v)
+                                     {
+                                         return v is [
+                                                         1
+                                                     /* e */ ];
+                                     }
+                                 }
+                                 """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -654,6 +642,50 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the examples of RH5306-001 and RH5306-002: a list pattern out of place with a comment of any kind inside, in front of its
+    /// opening bracket on a line of its own, or behind its closing bracket is reported, whether or not documentation comments are parsed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5306-001")]
+    [Requirement("RH5306-002")]
+    public async Task SpecExampleListPatternWithACommentIsReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    bool M(int[] v)
+                                    {
+                                        var a = v is {|RH5306:[
+                                            /// first
+                                            1,
+                                            2
+                                        ]|};
+                                        var b = v is {|RH5306:[
+                                            1, /** one */
+                                            2
+                                        ]|};
+                                        var c = v is
+                                                /** own line */
+                                                {|RH5306:[1,
+                                                 2]|};
+                                        var d = v is {|RH5306:[1,
+                                                 2]|} /** behind */;
+                                        var e = v is {|RH5306:[
+                                            // first
+                                            1,
+                                            2
+                                        ]|};
+
+                                        return a;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -693,12 +725,8 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
                                  }
                                  """;
 
-        // The two list patterns sit side by side in one logical expression, so both resolve to the identical fix
-        // target: the enclosing return statement. The batch fixer discards the second, overlapping action, and
-        // the surviving single fix already re-anchors both list patterns' brackets in one pass. Nesting a list
-        // pattern inside another instead would make the outer pattern's own elements multi-line, and
-        // CanSafelyFormat requires every immediate element to be single-line, so that shape would silently
-        // withhold the outer diagnostic rather than exercise interference
+        // The two list patterns stand side by side on the lines of one expression, so the fix of the first one moves the second, whose
+        // own fix then lays it out from the column its opening bracket has reached, in the same application
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));

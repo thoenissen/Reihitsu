@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -45,6 +46,44 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the fix puts the base list behind a primary constructor's parameter list over several lines on a line of its
+    /// own, as formatting does, and leaves one behind a parameter list on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-003")]
+    [Requirement("FMT-BREAK-087")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsTheBaseListBehindAWrappedParameterListOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                interface IOrderCache;
+
+                                struct {|RH5413:OrderCache|}(int orders,
+                                                  int logger) : IOrderCache
+                                {
+                                }
+
+                                struct {|RH5413:PlainCache|}(int orders, int logger) : IOrderCache
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 interface IOrderCache;
+
+                                 struct OrderCache(int orders,
+                                                   int logger)
+                                     : IOrderCache;
+
+                                 struct PlainCache(int orders, int logger) : IOrderCache;
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifying that semicolon struct declarations are not flagged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -77,7 +116,8 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await Verify(testData,
                      test => test.SolutionTransforms.Add(ApplyCSharp11ToTestProject));
 
-        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution, Microsoft.CodeAnalysis.ProjectId projectId)
+        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution,
+                                                                          Microsoft.CodeAnalysis.ProjectId projectId)
         {
             var project = solution.GetProject(projectId);
 
@@ -186,7 +226,10 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -204,7 +247,9 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp12)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp12)),
                      Diagnostics(RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -343,7 +388,7 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that an empty struct with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -356,13 +401,15 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string testData = """
                                 struct {|RH5413:S|}
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 struct E;
                                 """;
         const string fixedData = """
-                                 struct S; // note
+                                 struct S;
+                                 // note
 
                                  struct E;
                                  """;
@@ -427,6 +474,53 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the semicolon that documents the declaration below it, so that RH5104 does not
+    /// report it, withholds the fix where a comment or a directive lies in front of the semicolon, in every documentation mode, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="gap">Line between the closing brace and the semicolon</param>
+    /// <param name="comment">Documentation comment behind the semicolon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// note", "/// <summary>d</summary>")]
+    [DataRow("// note", "/** <summary>d</summary> */")]
+    [DataRow("#pragma warning disable CS0169", "/// <summary>d</summary>")]
+    [Requirement("SHARED-EMPTY-012")]
+    public async Task VerifyDocumentationOfTheNextDeclarationBehindTheSemicolonWithholdsTheFix(string gap, string comment)
+    {
+        const string testCode = """
+                                struct {|RH5413:S|}
+                                {
+                                }
+                                GAP
+                                ; COMMENT
+                                class E;
+                                """;
+
+        var source = testCode.Replace("GAP", gap, StringComparison.Ordinal)
+                             .Replace("COMMENT", comment, StringComparison.Ordinal);
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source), DocumentationMode.None);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("struct {|RH5413:D|} { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    struct {|RH5413:D|} { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

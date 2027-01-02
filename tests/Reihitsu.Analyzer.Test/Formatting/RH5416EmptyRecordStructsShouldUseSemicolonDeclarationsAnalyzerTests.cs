@@ -46,6 +46,44 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
     }
 
     /// <summary>
+    /// Verifies that the fix puts the base list behind a primary constructor's parameter list over several lines on a line of its
+    /// own, as formatting does, and leaves one behind a parameter list on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-003")]
+    [Requirement("FMT-BREAK-087")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsTheBaseListBehindAWrappedParameterListOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                interface IOrderCache;
+
+                                record struct {|RH5416:OrderCache|}(int orders,
+                                                         int logger) : IOrderCache
+                                {
+                                }
+
+                                record struct {|RH5416:PlainCache|}(int orders, int logger) : IOrderCache
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 interface IOrderCache;
+
+                                 record struct OrderCache(int orders,
+                                                          int logger)
+                                     : IOrderCache;
+
+                                 record struct PlainCache(int orders, int logger) : IOrderCache;
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifying that semicolon record struct declarations are not flagged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -191,7 +229,8 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
 
         var root = SyntaxFactory.ParseCompilationUnit(testData, options: new CSharpParseOptions(LanguageVersion.CSharp9));
 
-        Assert.IsNotEmpty(root.DescendantNodes().Where(node => node.IsKind(SyntaxKind.RecordStructDeclaration)), "The source must be parsed as a record struct declaration under C# 9.");
+        Assert.IsNotEmpty(root.DescendantNodes().Where(node => node.IsKind(SyntaxKind.RecordStructDeclaration)),
+                          "The source must be parsed as a record struct declaration under C# 9.");
 
         await Verify(testData,
                      test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp9)),
@@ -213,7 +252,9 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)),
                      Diagnostics(RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -250,8 +291,8 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that an empty record struct with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// Verifies that an empty record struct with a line comment between its closing brace and the semicolon behind it is fixed,
+    /// and that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -264,13 +305,15 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
         const string testData = """
                                 record struct {|RH5416:S|}(int Value)
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 record struct E;
                                 """;
         const string fixedData = """
-                                 record struct S(int Value); // note
+                                 record struct S(int Value);
+                                 // note
 
                                  record struct E;
                                  """;
@@ -297,6 +340,21 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("record struct {|RH5416:D|}(int X) { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    record struct {|RH5416:D|}(int X) { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

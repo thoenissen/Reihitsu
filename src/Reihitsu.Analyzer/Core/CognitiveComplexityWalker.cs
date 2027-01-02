@@ -8,9 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Reihitsu.Analyzer.Core;
 
 /// <summary>
-/// Computes the cognitive complexity of a judged body (RH2009-003) and whether one of its structures with a nesting
-/// increment lies in the nested part of a nesting construct other than a lambda expression or an anonymous method
-/// (RH2009-004). Local functions declared in the body are left out; the bodies of lambda expressions and anonymous
+/// Computes the cognitive complexity of a judged body as the list of its increments (RH2009-003) and whether one of its
+/// structures with a nesting increment lies in the nested part of a nesting construct other than a lambda expression or an
+/// anonymous method (RH2009-004). Local functions declared in the body are left out; the bodies of lambda expressions and anonymous
 /// methods count one nesting level deeper (RH2009-005). Code that a conditional directive excludes is disabled text,
 /// which the walk does not visit (SHARED-DIAG-008)
 /// </summary>
@@ -19,20 +19,24 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     #region Fields
 
     /// <summary>
-    /// Semantic model of the body's syntax tree
+    /// Name that a call of the judged member uses, or <see langword="null"/> for a member that no call reaches by its name
     /// </summary>
-    private readonly SemanticModel _semanticModel;
+    private readonly string _ownName;
 
     /// <summary>
-    /// The judged method or local function, normalized by <see cref="Normalize"/>, or <see langword="null"/> for a
-    /// member that cannot be invoked
+    /// Whether a call on <c>this</c> reaches the judged member: it reaches a method and never a local function
     /// </summary>
-    private readonly IMethodSymbol _member;
+    private readonly bool _isCalledOnThis;
 
     /// <summary>
     /// Cancellation token
     /// </summary>
     private readonly CancellationToken _cancellationToken;
+
+    /// <summary>
+    /// Increments counted so far, recursion left out
+    /// </summary>
+    private readonly List<CognitiveComplexityIncrement> _increments = [];
 
     /// <summary>
     /// Number of nesting constructs whose nested part contains the current node
@@ -52,14 +56,10 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     private bool _countsPatternCombinators;
 
     /// <summary>
-    /// Whether the body holds an invocation of the judged member itself
+    /// The name in the call by the judged member's own name whose name comes first in the source, or <see langword="null"/>
+    /// when no such call was found so far
     /// </summary>
-    private bool _isRecursive;
-
-    /// <summary>
-    /// Sum of the increments counted so far, recursion left out
-    /// </summary>
-    private int _increments;
+    private SyntaxToken? _recursion;
 
     /// <summary>
     /// Whether a structure with a nesting increment lies in the nested part of a nesting construct other than a lambda
@@ -74,13 +74,18 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
-    /// <param name="member">The judged method or local function, or <see langword="null"/> for another member</param>
+    /// <param name="member">Declaration of the judged member</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    private CognitiveComplexityWalker(SemanticModel semanticModel, IMethodSymbol member, CancellationToken cancellationToken)
+    private CognitiveComplexityWalker(SyntaxNode member, CancellationToken cancellationToken)
     {
-        _semanticModel = semanticModel;
-        _member = member == null ? null : Normalize(member);
+        // No call by its name reaches an explicit interface implementation
+        _ownName = member switch
+                   {
+                       MethodDeclarationSyntax { ExplicitInterfaceSpecifier: null } method => method.Identifier.ValueText,
+                       LocalFunctionStatementSyntax localFunction => localFunction.Identifier.ValueText,
+                       _ => null
+                   };
+        _isCalledOnThis = member is MethodDeclarationSyntax;
         _cancellationToken = cancellationToken;
     }
 
@@ -92,34 +97,21 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// Computes the cognitive complexity of a judged body
     /// </summary>
     /// <param name="body">Block body, the expression of an expression body, or the value of a field, event, or property initializer</param>
-    /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
-    /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
+    /// <param name="member">Declaration of the judged member; the calls by the own name of a method or local function count as recursion</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <param name="hasNestedStructure">Whether a structure with a nesting increment lies in the nested part of a nesting construct other than a lambda expression or an anonymous method (RH2009-004)</param>
     /// <returns>Cognitive complexity</returns>
-    internal static int Compute(SyntaxNode body, SemanticModel semanticModel, IMethodSymbol member, CancellationToken cancellationToken, out bool hasNestedStructure)
+    internal static CognitiveComplexity Compute(SyntaxNode body, SyntaxNode member, CancellationToken cancellationToken)
     {
-        var walker = new CognitiveComplexityWalker(semanticModel, member, cancellationToken);
+        var walker = new CognitiveComplexityWalker(member, cancellationToken);
 
         walker.Visit(body);
 
-        hasNestedStructure = walker._hasNestedStructure;
+        if (walker._recursion != null)
+        {
+            walker.AddIncrement(walker._recursion.Value);
+        }
 
-        return walker._increments + (walker._isRecursive ? 1 : 0);
-    }
-
-    /// <summary>
-    /// Normalizes a method symbol so that every reference to one method compares equal: the defining part of a partial
-    /// method, the declared form of a reduced extension method, and the original definition of a constructed method
-    /// </summary>
-    /// <param name="method">Method symbol</param>
-    /// <returns>Normalized symbol</returns>
-    private static IMethodSymbol Normalize(IMethodSymbol method)
-    {
-        method = method.ReducedFrom ?? method;
-        method = method.OriginalDefinition;
-
-        return method.PartialDefinitionPart ?? method;
+        return new CognitiveComplexity(walker._increments, walker._hasNestedStructure);
     }
 
     /// <summary>
@@ -138,25 +130,72 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Counts the sequences of one tree of operators: the first operator in source order and each operator that differs
-    /// from the operator before it
+    /// Strips what changes neither which name an expression calls nor on what: every pair of parentheses and every
+    /// null-forgiving <c>!</c> around it
     /// </summary>
-    /// <param name="operators">Operators of the tree in source order</param>
-    /// <returns>Number of sequences</returns>
-    private static int CountSequences(List<SyntaxKind> operators)
+    /// <param name="expression">Expression</param>
+    /// <returns>The expression inside</returns>
+    private static ExpressionSyntax StripParenthesesAndNullForgiving(ExpressionSyntax expression)
     {
-        var sequences = 0;
+        expression = StripParentheses(expression);
 
-        for (var index = 0; index < operators.Count; index++)
+        while (expression.IsKind(SyntaxKind.SuppressNullableWarningExpression))
         {
-            if (index == 0
-                || operators[index] != operators[index - 1])
-            {
-                sequences++;
-            }
+            expression = StripParentheses(((PostfixUnaryExpressionSyntax)expression).Operand);
         }
 
-        return sequences;
+        return expression;
+    }
+
+    /// <summary>
+    /// Determines whether a binary expression is a binary logical operator, <c>&amp;&amp;</c> or <c>||</c>. The operators
+    /// <c>&amp;</c>, <c>|</c>, and <c>^</c> never are, whatever their operands
+    /// </summary>
+    /// <param name="expression">Binary expression</param>
+    /// <returns><see langword="true"/> for a binary logical operator; otherwise <see langword="false"/></returns>
+    private static bool IsLogicalOperator(BinaryExpressionSyntax expression)
+    {
+        return expression.Kind() is SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression;
+    }
+
+    /// <summary>
+    /// Collects the operators of a tree of binary logical operators joined directly or through parentheses, in source
+    /// order
+    /// </summary>
+    /// <param name="expression">Expression</param>
+    /// <param name="operators">Collected operators</param>
+    private static void CollectLogicalOperators(ExpressionSyntax expression, List<SyntaxToken> operators)
+    {
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            CollectLogicalOperators(parenthesized.Expression, operators);
+        }
+        else if (expression is BinaryExpressionSyntax binary
+                 && IsLogicalOperator(binary))
+        {
+            CollectLogicalOperators(binary.Left, operators);
+            operators.Add(binary.OperatorToken);
+            CollectLogicalOperators(binary.Right, operators);
+        }
+    }
+
+    /// <summary>
+    /// Determines whether a binary logical operator is the root of its tree: no binary logical operator holds it
+    /// directly or through parentheses
+    /// </summary>
+    /// <param name="expression">Binary logical operator</param>
+    /// <returns><see langword="true"/> for the root of a tree; otherwise <see langword="false"/></returns>
+    private static bool IsLogicalTreeRoot(ExpressionSyntax expression)
+    {
+        var parent = expression.Parent;
+
+        while (parent is ParenthesizedExpressionSyntax)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is not BinaryExpressionSyntax binary
+               || IsLogicalOperator(binary) == false;
     }
 
     /// <summary>
@@ -165,14 +204,14 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// </summary>
     /// <param name="pattern">Pattern</param>
     /// <param name="operators">Collected combinators</param>
-    private static void CollectCombinators(PatternSyntax pattern, List<SyntaxKind> operators)
+    private static void CollectCombinators(PatternSyntax pattern, List<SyntaxToken> operators)
     {
         switch (pattern)
         {
             case BinaryPatternSyntax binary:
                 {
                     CollectCombinators(binary.Left, operators);
-                    operators.Add(binary.Kind());
+                    operators.Add(binary.OperatorToken);
                     CollectCombinators(binary.Right, operators);
                 }
                 break;
@@ -186,26 +225,38 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Determines whether a type is <c>bool</c> or <c>bool?</c>
+    /// Adds an increment of 1 without nesting points
     /// </summary>
-    /// <param name="type">Type</param>
-    /// <returns><see langword="true"/> for <c>bool</c> or <c>bool?</c>; otherwise <see langword="false"/></returns>
-    private static bool IsBooleanOrNullableBoolean(ITypeSymbol type)
+    /// <param name="token">Token the increment is for</param>
+    private void AddIncrement(SyntaxToken token)
     {
-        if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
-        {
-            type = nullable.TypeArguments[0];
-        }
+        _increments.Add(new CognitiveComplexityIncrement(token, 0));
+    }
 
-        return type.SpecialType == SpecialType.System_Boolean;
+    /// <summary>
+    /// Adds an increment for each sequence of one tree of operators: for the first operator in source order and for each
+    /// operator that differs from the operator before it
+    /// </summary>
+    /// <param name="operators">Operators of the tree in source order</param>
+    private void AddSequences(List<SyntaxToken> operators)
+    {
+        for (var index = 0; index < operators.Count; index++)
+        {
+            if (index == 0
+                || operators[index].RawKind != operators[index - 1].RawKind)
+            {
+                AddIncrement(operators[index]);
+            }
+        }
     }
 
     /// <summary>
     /// Adds the increment of a structure with a nesting increment: 1 plus the nesting level
     /// </summary>
-    private void AddNestingStructure()
+    /// <param name="token">Token the increment is for</param>
+    private void AddNestingStructure(SyntaxToken token)
     {
-        _increments += 1 + _nesting;
+        _increments.Add(new CognitiveComplexityIncrement(token, _nesting));
 
         if (_structuralNesting > 0)
         {
@@ -259,69 +310,27 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Determines whether a binary expression is a binary logical operator: <c>&amp;&amp;</c> and <c>||</c>, and
-    /// <c>&amp;</c>, <c>|</c>, and <c>^</c> when the operator is the logical operator of <c>bool</c> or <c>bool?</c>
-    /// operands
+    /// Determines whether an invocation is a call by the judged member's own name: with no receiver or, for a method, on
+    /// <c>this</c>. The name and the receiver alone decide, not what the call binds to (RH2009-008)
     /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> for a binary logical operator; otherwise <see langword="false"/></returns>
-    private bool IsLogicalOperator(ExpressionSyntax expression)
+    /// <param name="node">Invocation</param>
+    /// <param name="name">The called name</param>
+    /// <returns><see langword="true"/> for a call by the own name; otherwise <see langword="false"/></returns>
+    private bool IsCallByOwnName(InvocationExpressionSyntax node, out SyntaxToken name)
     {
-        switch (expression.Kind())
-        {
-            case SyntaxKind.LogicalAndExpression:
-            case SyntaxKind.LogicalOrExpression:
-                return true;
+        var (called, receiver) = StripParenthesesAndNullForgiving(node.Expression) switch
+                                 {
+                                     SimpleNameSyntax simpleName => (simpleName, null),
+                                     MemberAccessExpressionSyntax memberAccess when _isCalledOnThis => (memberAccess.Name, memberAccess.Expression),
+                                     MemberBindingExpressionSyntax memberBinding when _isCalledOnThis => (memberBinding.Name, FluentChainAnalysisHelper.GetConditionalAccess(memberBinding).Expression),
+                                     _ => ((SimpleNameSyntax)null, (ExpressionSyntax)null)
+                                 };
 
-            case SyntaxKind.BitwiseAndExpression:
-            case SyntaxKind.BitwiseOrExpression:
-            case SyntaxKind.ExclusiveOrExpression:
-                return _semanticModel.GetSymbolInfo(expression, _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
-                       && IsBooleanOrNullableBoolean(method.ReturnType);
+        name = called?.Identifier ?? default;
 
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>
-    /// Collects the operators of a tree of binary logical operators joined directly or through parentheses, in source
-    /// order
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <param name="operators">Collected operators</param>
-    private void CollectLogicalOperators(ExpressionSyntax expression, List<SyntaxKind> operators)
-    {
-        if (expression is ParenthesizedExpressionSyntax parenthesized)
-        {
-            CollectLogicalOperators(parenthesized.Expression, operators);
-        }
-        else if (expression is BinaryExpressionSyntax binary
-                 && IsLogicalOperator(binary))
-        {
-            CollectLogicalOperators(binary.Left, operators);
-            operators.Add(binary.Kind());
-            CollectLogicalOperators(binary.Right, operators);
-        }
-    }
-
-    /// <summary>
-    /// Determines whether a binary logical operator is the root of its tree: no binary logical operator holds it
-    /// directly or through parentheses
-    /// </summary>
-    /// <param name="expression">Binary logical operator</param>
-    /// <returns><see langword="true"/> for the root of a tree; otherwise <see langword="false"/></returns>
-    private bool IsLogicalTreeRoot(ExpressionSyntax expression)
-    {
-        var parent = expression.Parent;
-
-        while (parent is ParenthesizedExpressionSyntax)
-        {
-            parent = parent.Parent;
-        }
-
-        return parent is not BinaryExpressionSyntax binary
-               || IsLogicalOperator(binary) == false;
+        return called != null
+               && name.ValueText == _ownName
+               && (receiver == null || StripParenthesesAndNullForgiving(receiver) is ThisExpressionSyntax);
     }
 
     /// <summary>
@@ -330,7 +339,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <param name="node">The <c>if</c> statement that starts the chain</param>
     private void VisitIfChain(IfStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.IfKeyword);
 
         while (true)
         {
@@ -342,7 +351,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
                 return;
             }
 
-            _increments++;
+            AddIncrement(node.Else.ElseKeyword);
 
             if (node.Else.Statement is IfStatementSyntax elseIf)
             {
@@ -363,7 +372,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <param name="node">The conditional expression that starts the chain</param>
     private void VisitConditionalChain(ConditionalExpressionSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.QuestionToken);
 
         while (true)
         {
@@ -372,7 +381,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
 
             if (StripParentheses(node.WhenFalse) is ConditionalExpressionSyntax continuation)
             {
-                _increments++;
+                AddIncrement(continuation.QuestionToken);
                 node = continuation;
 
                 continue;
@@ -437,7 +446,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitSwitchStatement(SwitchStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.SwitchKeyword);
 
         Visit(node.Expression);
 
@@ -457,7 +466,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitSwitchExpression(SwitchExpressionSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.SwitchKeyword);
 
         Visit(node.GoverningExpression);
 
@@ -495,11 +504,11 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
         if (_countsPatternCombinators
             && parent is not BinaryPatternSyntax)
         {
-            var operators = new List<SyntaxKind>();
+            var operators = new List<SyntaxToken>();
 
             CollectCombinators(node, operators);
 
-            _increments += CountSequences(operators);
+            AddSequences(operators);
         }
 
         base.VisitBinaryPattern(node);
@@ -511,11 +520,11 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
         if (IsLogicalOperator(node)
             && IsLogicalTreeRoot(node))
         {
-            var operators = new List<SyntaxKind>();
+            var operators = new List<SyntaxToken>();
 
             CollectLogicalOperators(node, operators);
 
-            _increments += CountSequences(operators);
+            AddSequences(operators);
         }
 
         base.VisitBinaryExpression(node);
@@ -524,7 +533,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitForStatement(ForStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.ForKeyword);
 
         Visit(node.Declaration);
 
@@ -546,7 +555,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitForEachStatement(ForEachStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.ForEachKeyword);
 
         Visit(node.Expression);
         VisitNested(node.Statement);
@@ -555,7 +564,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitForEachVariableStatement(ForEachVariableStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.ForEachKeyword);
 
         Visit(node.Variable);
         Visit(node.Expression);
@@ -565,7 +574,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitWhileStatement(WhileStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.WhileKeyword);
 
         Visit(node.Condition);
         VisitNested(node.Statement);
@@ -574,7 +583,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitDoStatement(DoStatementSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.DoKeyword);
 
         VisitNested(node.Statement);
         Visit(node.Condition);
@@ -583,7 +592,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitCatchClause(CatchClauseSyntax node)
     {
-        AddNestingStructure();
+        AddNestingStructure(node.CatchKeyword);
 
         Visit(node.Declaration);
         Visit(node.Filter);
@@ -593,7 +602,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitGotoStatement(GotoStatementSyntax node)
     {
-        _increments++;
+        AddIncrement(node.GotoKeyword);
 
         base.VisitGotoStatement(node);
     }
@@ -601,12 +610,12 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <inheritdoc/>
     public override void VisitInvocationExpression(InvocationExpressionSyntax node)
     {
-        if (_member != null
-            && _isRecursive == false
-            && _semanticModel.GetSymbolInfo(node, _cancellationToken).Symbol is IMethodSymbol target
-            && SymbolEqualityComparer.Default.Equals(Normalize(target), _member))
+        // The walk reaches the call at the end of a chain before the calls in front of it
+        if (_ownName != null
+            && IsCallByOwnName(node, out var name)
+            && (_recursion == null || name.SpanStart < _recursion.Value.SpanStart))
         {
-            _isRecursive = true;
+            _recursion = name;
         }
 
         base.VisitInvocationExpression(node);

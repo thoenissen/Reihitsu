@@ -24,7 +24,9 @@ public class RH7102ConstantsMustAppearBeforeFieldsCodeFixProvider : TypeMemberOr
     /// Constructor
     /// </summary>
     public RH7102ConstantsMustAppearBeforeFieldsCodeFixProvider()
-        : base(new RH7102ConstantsMustAppearBeforeFieldsAnalyzer(), RH7102ConstantsMustAppearBeforeFieldsAnalyzer.DiagnosticId, CodeFixResources.RH7102Title)
+        : base(new RH7102ConstantsMustAppearBeforeFieldsAnalyzer(),
+               RH7102ConstantsMustAppearBeforeFieldsAnalyzer.DiagnosticId,
+               CodeFixResources.RH7102Title)
     {
     }
 
@@ -33,7 +35,9 @@ public class RH7102ConstantsMustAppearBeforeFieldsCodeFixProvider : TypeMemberOr
     #region TypeMemberOrderingCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, out MemberDeclarationSyntax targetMember)
+    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration,
+                                               MemberDeclarationSyntax memberDeclaration,
+                                               out MemberDeclarationSyntax targetMember)
     {
         targetMember = null;
 

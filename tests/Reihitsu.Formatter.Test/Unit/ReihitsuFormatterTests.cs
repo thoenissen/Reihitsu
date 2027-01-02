@@ -121,7 +121,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert
         Assert.AreSame(tree, result, "Tree with syntax errors should be returned unchanged.");
@@ -148,7 +148,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert
         Assert.AreSame(tree, result, "Syntax-invalid source with an unmatched region should remain unchanged.");
@@ -175,7 +175,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert
         Assert.AreSame(tree, result, "Syntax-invalid source with an unmatched endregion should remain unchanged.");
@@ -206,7 +206,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert
         Assert.AreSame(tree, result, "Tree with single-line auto-generated marker should be returned unchanged.");
@@ -241,7 +241,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert
         Assert.AreSame(tree, result, "Tree with multi-line auto-generated marker should be returned unchanged.");
@@ -283,7 +283,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -319,7 +319,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -356,16 +356,22 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var result = ReihitsuFormatter.FormatNode(property, indentLevel: 1, cancellationToken: TestContext.CancellationToken).Output;
             var firstPass = result.ToFullString();
 
-            Assert.AreEqual(expected, firstPass, $"Subtree formatting should preserve documentation under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            firstPass,
+                            $"Subtree formatting should preserve documentation under {DescribeLineEnding(endOfLine)} line endings.");
 
             var reparsedTree = CSharpSyntaxTree.ParseText(firstPass, cancellationToken: TestContext.CancellationToken);
             var reparsedProperty = reparsedTree.GetRoot(TestContext.CancellationToken)
                                                .DescendantNodes()
                                                .OfType<PropertyDeclarationSyntax>()
                                                .Single();
-            var secondResult = ReihitsuFormatter.FormatNode(reparsedProperty, indentLevel: 1, cancellationToken: TestContext.CancellationToken).Output;
+            var secondResult = ReihitsuFormatter.FormatNode(reparsedProperty,
+                                                            indentLevel: 1,
+                                                            cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(firstPass, secondResult.ToFullString(), $"Subtree formatting should be idempotent under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(firstPass,
+                            secondResult.ToFullString(),
+                            $"Subtree formatting should be idempotent under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -383,15 +389,17 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var input = NormalizeLineEndings(inputWithLf, endOfLine);
             var expected = NormalizeLineEndings(expectedWithLf, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-            var firstResult = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+            var firstResult = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
             var firstPass = firstResult.GetRoot(TestContext.CancellationToken).ToFullString();
 
             Assert.AreEqual(expected, firstPass, $"Documentation-only input should preserve {DescribeLineEnding(endOfLine)} line endings.");
 
             var reparsedTree = CSharpSyntaxTree.ParseText(firstPass, cancellationToken: TestContext.CancellationToken);
-            var secondResult = ReihitsuFormatter.FormatSyntaxTree(reparsedTree, TestContext.CancellationToken).Output;
+            var secondResult = ReihitsuFormatter.FormatSyntaxTree(reparsedTree, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(firstPass, secondResult.GetRoot(TestContext.CancellationToken).ToFullString(), $"Documentation-only input should be idempotent under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(firstPass,
+                            secondResult.GetRoot(TestContext.CancellationToken).ToFullString(),
+                            $"Documentation-only input should be idempotent under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -422,7 +430,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         foreach (var testCase in testCases)
         {
             var tree = CSharpSyntaxTree.ParseText(testCase.Input, cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
             var firstPass = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
             Assert.AreEqual(testCase.Expected,
@@ -435,7 +443,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                                   reparsedTree.GetDiagnostics(TestContext.CancellationToken),
                                   $"Reparsed {testCase.Description} output should not have syntax errors.");
 
-            var secondResult = ReihitsuFormatter.FormatSyntaxTree(reparsedTree, TestContext.CancellationToken).Output;
+            var secondResult = ReihitsuFormatter.FormatSyntaxTree(reparsedTree, cancellationToken: TestContext.CancellationToken).Output;
 
             Assert.AreEqual(firstPass,
                             secondResult.GetRoot(TestContext.CancellationToken).ToFullString(),
@@ -455,11 +463,13 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         // Assert — the formatter may normalize the file (e.g. add a trailing newline),
         // but it must not throw or produce syntax errors.
-        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, result.GetDiagnostics(TestContext.CancellationToken), "Formatted empty file should not have syntax errors.");
+        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                              result.GetDiagnostics(TestContext.CancellationToken),
+                              "Formatted empty file should not have syntax errors.");
     }
 
     /// <summary>
@@ -586,7 +596,9 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                 var reparsedType = SyntaxFactory.ParseMemberDeclaration(firstPass);
 
                 Assert.IsNotNull(reparsedType, "Expected the first-pass output to parse as a type declaration.");
-                Assert.AreEqual(firstPass, ReihitsuFormatter.FormatNode(reparsedType, cancellationToken: TestContext.CancellationToken).Output.ToFullString(), $"The second pass must not change the output under {description}.");
+                Assert.AreEqual(firstPass,
+                                ReihitsuFormatter.FormatNode(reparsedType, cancellationToken: TestContext.CancellationToken).Output.ToFullString(),
+                                $"The second pass must not change the output under {description}.");
             }
         }
     }
@@ -644,7 +656,8 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                                                     /// Summary text
                                                     /// </summary>
                                                     """;
-        var detachedMethodNode = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)), SyntaxFactory.Identifier("Foo"))
+        var detachedMethodNode = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)),
+                                                                 SyntaxFactory.Identifier("Foo"))
                                               .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
                                               .WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("""
                                                                                                   /// <summary>Summary text</summary>
@@ -679,7 +692,8 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                                                               Hello
                                                               """;
                                                               """");
-        var detachedMethodNode = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)), SyntaxFactory.Identifier("Foo"))
+        var detachedMethodNode = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)),
+                                                                 SyntaxFactory.Identifier("Foo"))
                                               .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
                                               .WithBody(SyntaxFactory.Block(rawStringStatement));
 
@@ -704,7 +718,9 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         // Assert
         Assert.AreEqual("Foo", ((MethodDeclarationSyntax)result).Identifier.ValueText, "Detached/generated node identity should be preserved.");
         Assert.AreEqual(openingColumn, contentColumn, "Raw string content should align with the opening delimiter for detached/generated nodes.");
-        Assert.AreEqual(openingColumn, closingColumn, "Raw string closing delimiter should align with the opening delimiter for detached/generated nodes.");
+        Assert.AreEqual(openingColumn,
+                        closingColumn,
+                        "Raw string closing delimiter should align with the opening delimiter for detached/generated nodes.");
     }
 
     /// <summary>
@@ -733,7 +749,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var document = project.AddDocument("Test.cs", SourceText.From(input));
 
             // Act
-            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
             // Assert
             var originalText = await document.GetTextAsync(TestContext.CancellationToken);
@@ -772,7 +788,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var document = project.AddDocument("Test.cs", SourceText.From(input));
 
             // Act
-            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
             // Assert
             var originalText = await document.GetTextAsync(TestContext.CancellationToken);
@@ -824,7 +840,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var document = project.AddDocument("Test.cs", SourceText.From(input));
 
             // Act
-            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
             // Assert
@@ -833,7 +849,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps blank-line changes scoped to the target node
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps blank-line changes scoped to the target node
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -886,7 +902,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             // Act
             var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                             namespaceDeclaration,
-                                                                            TestContext.CancellationToken)).Output;
+                                                                            cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
             // Assert
@@ -895,7 +911,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps both region directives between the members
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps both region directives between the members
     /// of a type inside the target root, with their text as written, while it formats the code around them
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -939,7 +955,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                 // Act
                 var firstResult = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                                      root,
-                                                                                     TestContext.CancellationToken)).Output;
+                                                                                     cancellationToken: TestContext.CancellationToken)).Output;
                 var firstPass = (await firstResult.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
@@ -954,7 +970,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
 
                 var secondResult = (await ReihitsuFormatter.FormatNodeInDocumentAsync(firstResult,
                                                                                       firstRoot,
-                                                                                      TestContext.CancellationToken)).Output;
+                                                                                      cancellationToken: TestContext.CancellationToken)).Output;
                 var secondPass = (await secondResult.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(firstPass,
@@ -965,7 +981,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps using-ordering changes scoped to the target node
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps using-ordering changes scoped to the target node
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -1029,7 +1045,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             // Act
             var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                             namespaceDeclaration,
-                                                                            TestContext.CancellationToken)).Output;
+                                                                            cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
             // Assert
@@ -1038,7 +1054,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> aligns raw strings within the target node without touching sibling members
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> aligns raw strings within the target node without touching sibling members
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -1085,7 +1101,9 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                                                     .Text;
 
             // Act
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, methods[0], TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                            methods[0],
+                                                                            cancellationToken: TestContext.CancellationToken)).Output;
             var resultRoot = await result.GetSyntaxRootAsync(TestContext.CancellationToken);
             var resultMethods = resultRoot?.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
 
@@ -1165,7 +1183,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                        target,
                                                                                        classDeclaration,
-                                                                                       TestContext.CancellationToken)).Output;
+                                                                                       cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
             // Assert
@@ -1176,7 +1194,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> returns the original document when the document has syntax errors
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> returns the original document when the document has syntax errors
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -1201,7 +1219,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
 
             Assert.IsNotNull(root);
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, cancellationToken: TestContext.CancellationToken)).Output;
             var originalText = await document.GetTextAsync(TestContext.CancellationToken);
             var resultText = await result.GetTextAsync(TestContext.CancellationToken);
 
@@ -1212,7 +1230,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> formats the root of a document whose header marks it as
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> formats the root of a document whose header marks it as
     /// generated when the root is the target, because the node-level entry points do not check the marker
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1231,7 +1249,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
 
             Assert.IsNotNull(root);
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = await result.GetTextAsync(TestContext.CancellationToken);
 
             Assert.AreEqual(expected, resultText.ToString(), "The root of a generated document must be formatted when it is the target.");
@@ -1239,7 +1257,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> formats the whole document when the target node is the root
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> formats the whole document when the target node is the root
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -1279,7 +1297,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
 
             Assert.IsNotNull(root);
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, cancellationToken: TestContext.CancellationToken)).Output;
             var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
             Assert.AreEqual(expected,
@@ -1325,7 +1343,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1369,7 +1387,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1403,7 +1421,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1448,7 +1466,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1470,7 +1488,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1491,7 +1509,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1524,7 +1542,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         {
             cts.Cancel();
 
-            Assert.ThrowsExactly<OperationCanceledException>(() => ReihitsuFormatter.FormatSyntaxTree(tree, cts.Token).Output);
+            Assert.ThrowsExactly<OperationCanceledException>(() => ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: cts.Token).Output);
         }
     }
 
@@ -1568,7 +1586,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
@@ -1591,10 +1609,12 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var syntaxTree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
             // Act
-            var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken).Output;
+            var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: TestContext.CancellationToken).Output;
 
             // Assert
-            Assert.AreEqual(expected, result.GetText(TestContext.CancellationToken).ToString(), $"Document-level formatting must convert the accessor under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            result.GetText(TestContext.CancellationToken).ToString(),
+                            $"Document-level formatting must convert the accessor under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -1619,11 +1639,13 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                 var document = project.AddDocument("Test.cs", SourceText.From(input));
 
                 // Act
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
-                Assert.AreEqual(expected, resultText, $"Document-level formatting must convert the accessor under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(expected,
+                                resultText,
+                                $"Document-level formatting must convert the accessor under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -1650,13 +1672,15 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             // Assert
             var accessor = result.DescendantNodes().OfType<AccessorDeclarationSyntax>().First();
 
-            Assert.IsNotNull(accessor.Body, $"Node-level formatting must keep the accessor block under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.IsNull(accessor.ExpressionBody, $"Node-level formatting must not add an expression body under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNotNull(accessor.Body,
+                             $"Node-level formatting must keep the accessor block under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNull(accessor.ExpressionBody,
+                          $"Node-level formatting must not add an expression body under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps a single-statement accessor block when the
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps a single-statement accessor block when the
     /// target is the containing property
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1667,11 +1691,15 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(BlockBodiedAccessorSource,
                                                    static root => root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(),
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                                                                          target,
+                                                                                                                                          cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps a single-statement accessor block when the
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps a single-statement accessor block when the
     /// target is the document root, because the decision follows the entry point rather than the kind of the target node
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1681,7 +1709,11 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(BlockBodiedAccessorSource,
                                                    static root => root,
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                                                                          target,
+                                                                                                                                          cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
@@ -1696,14 +1728,18 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(BlockBodiedAccessorSource,
                                                    static root => root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(),
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
-                                                                                                                                                                       target,
-                                                                                                                                                                       target.Ancestors().OfType<ClassDeclarationSyntax>().First(),
-                                                                                                                                                                       cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                                                                     target,
+                                                                                                                                                     target.Ancestors()
+                                                                                                                                                           .OfType<ClassDeclarationSyntax>()
+                                                                                                                                                           .First(),
+                                                                                                                                                     cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps the blank line above a nested member
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps the blank line above a nested member
     /// whose accessor body a structural transform braces, under both LF and CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1772,7 +1808,9 @@ public class ReihitsuFormatterTests : FormatterTestsBase
 
                 // Act — the set accessor's if-statement body is braced by a structural transform, without
                 // reordering the accessors, so the only expected change is the braced if-body
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, property, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                property,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
@@ -1784,7 +1822,7 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps an expression-bodied indexer, because
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps an expression-bodied indexer, because
     /// node-level formatting serves code fixes, which must not rewrite an indexer's body form
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1793,7 +1831,11 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(ExpressionBodiedIndexerSource,
                                                    static root => root.DescendantNodes().OfType<IndexerDeclarationSyntax>().Single(),
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                                                                          target,
+                                                                                                                                          cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
@@ -1817,11 +1859,13 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                 var document = project.AddDocument("Test.cs", SourceText.From(input));
 
                 // Act
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
-                Assert.AreEqual(expected, resultText, $"Document-level formatting must convert the get-only property under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(expected,
+                                resultText,
+                                $"Document-level formatting must convert the get-only property under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -1846,13 +1890,15 @@ public class ReihitsuFormatterTests : FormatterTestsBase
             var result = (PropertyDeclarationSyntax)ReihitsuFormatter.FormatNode(property, cancellationToken: TestContext.CancellationToken).Output;
 
             // Assert
-            Assert.IsNotNull(result.AccessorList, $"Node-level formatting must keep the accessor list under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.IsNull(result.ExpressionBody, $"Node-level formatting must not add a member expression body under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNotNull(result.AccessorList,
+                             $"Node-level formatting must keep the accessor list under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNull(result.ExpressionBody,
+                          $"Node-level formatting must not add a member expression body under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps the accessor list of a get-only
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps the accessor list of a get-only
     /// property when the target is the property
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1863,11 +1909,15 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(GetOnlyAccessorListSource,
                                                    static root => root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(),
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                                                                          target,
+                                                                                                                                          cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> keeps the accessor list of a get-only
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps the accessor list of a get-only
     /// property when the target is the document root
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1877,7 +1927,11 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(GetOnlyAccessorListSource,
                                                    static root => root,
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                                                                          target,
+                                                                                                                                          cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
@@ -1892,10 +1946,14 @@ public class ReihitsuFormatterTests : FormatterTestsBase
     {
         await AssertNodeLevelFormattingKeepsSource(GetOnlyAccessorListSource,
                                                    static root => root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(),
-                                                   static async (document, target, cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
-                                                                                                                                                                       target,
-                                                                                                                                                                       target.Ancestors().OfType<ClassDeclarationSyntax>().First(),
-                                                                                                                                                                       cancellationToken)).Output);
+                                                   static async (document,
+                                                                 target,
+                                                                 cancellationToken) => (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                                                                     target,
+                                                                                                                                                     target.Ancestors()
+                                                                                                                                                           .OfType<ClassDeclarationSyntax>()
+                                                                                                                                                           .First(),
+                                                                                                                                                     cancellationToken: cancellationToken)).Output);
     }
 
     /// <summary>
@@ -1964,7 +2022,9 @@ public class ReihitsuFormatterTests : FormatterTestsBase
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
-                Assert.AreEqual(input, resultText, $"Node-level formatting must keep the source unchanged under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(input,
+                                resultText,
+                                $"Node-level formatting must keep the source unchanged under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

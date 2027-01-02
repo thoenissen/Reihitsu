@@ -71,7 +71,7 @@ public class RH5201CommentExemptChainWithNonInvokedPrefixDotTests : FormatterTes
                               """;
 
         var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
-        var formattedRoot = await ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+        var formattedRoot = await ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                                    .Output
                                                    .GetRootAsync(TestContext.CancellationToken);
         var formatted = formattedRoot.ToFullString();

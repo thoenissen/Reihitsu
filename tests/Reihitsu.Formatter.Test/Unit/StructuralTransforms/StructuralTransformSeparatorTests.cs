@@ -45,7 +45,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var returnStatement = output.DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
-                              Assert.AreEqual(" ", GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()), description);
+                              Assert.AreEqual(" ",
+                                              GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()),
+                                              description);
                           });
     }
 
@@ -69,7 +71,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var returnStatement = output.DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
-                              Assert.AreEqual(string.Empty, GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()), description);
+                              Assert.AreEqual(string.Empty,
+                                              GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()),
+                                              description);
                           });
     }
 
@@ -146,7 +150,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var ifStatement = output.DescendantNodes().OfType<IfStatementSyntax>().Single();
                               var block = (BlockSyntax)ifStatement.Statement;
 
-                              Assert.AreEqual(" /* x */ ", GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken), description);
+                              Assert.AreEqual(" /* x */ ",
+                                              GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken),
+                                              description);
                               AssertNoLineBreak(GetGap(output, block.CloseBraceToken, ifStatement.Else.ElseKeyword), description);
                               AssertSameTree(output, description);
                           });
@@ -334,7 +340,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var block = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
 
-                              Assert.AreEqual(endOfLine, GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken), description);
+                              Assert.AreEqual(endOfLine,
+                                              GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken),
+                                              description);
                               AssertNoLineBreak(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()), description);
                           });
     }
@@ -365,7 +373,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var block = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
 
-                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
@@ -525,7 +535,10 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              var arrows = output.DescendantNodes().OfType<AccessorDeclarationSyntax>().Select(accessor => accessor.ExpressionBody).ToList();
+                              var arrows = output.DescendantNodes()
+                                                 .OfType<AccessorDeclarationSyntax>()
+                                                 .Select(accessor => accessor.ExpressionBody)
+                                                 .ToList();
 
                               Assert.HasCount(2, arrows, description);
 
@@ -692,18 +705,60 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var (inner, outer) = GetNestedIfBlocks(output);
 
                               AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
-                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
 
     /// <summary>
     /// Verifies the directive variant of the nested-<c>if</c> example of FMT-STRUCT-026: no line break between the two inserted
-    /// <c>}</c>, and a line break between the outer one and <c>#if DEBUG</c>
+    /// <c>}</c>, and a line break between the outer one and the <c>#pragma</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-026")]
     public void NestedInsertedCloseBracesInFrontOfADirectiveBreakOnlyBehindTheOuterBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     if (a)
+                                         if (b)
+                                             Foo();
+                             #pragma warning disable CS0618
+                                     Bar();
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var (inner, outer) = GetNestedIfBlocks(output);
+
+                              AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "#pragma",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies the <c>#if</c> variant of the same example, whether or not the group's code is compiled: the outer body ends in an
+    /// <c>if</c> without <c>else</c> and stays unbraced (FMT-STRUCT-003), so the line break stands between the inner inserted
+    /// <c>}</c> and <c>#if DEBUG</c>
+    /// </summary>
+    /// <param name="symbols">Preprocessor symbols the input is parsed with</param>
+    [TestMethod]
+    [DataRow(new string[0], DisplayName = "disabled")]
+    [DataRow(new[] { "DEBUG" }, DisplayName = "compiled")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("FMT-STRUCT-026")]
+    public void InnerInsertedCloseBraceInFrontOfAnIfDirectiveIsFollowedByALineBreakWhereTheOuterBodyStaysUnbraced(string[] symbols)
     {
         const string input = """
                              class C
@@ -720,19 +775,24 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                              }
                              """;
 
-        foreach (var parseOptions in new[] { CSharpParseOptions.Default, CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG") })
-        {
-            ForEachLineEnding(input,
-                              (output, _, description) =>
-                              {
-                                  var (inner, outer) = GetNestedIfBlocks(output);
+        var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
 
-                                  AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
-                                  AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "#if DEBUG", description);
-                                  AssertSameTree(output, description, parseOptions);
-                              },
-                              parseOptions);
-        }
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var ifStatements = output.DescendantNodes().OfType<IfStatementSyntax>().ToList();
+
+                              Assert.HasCount(2, ifStatements, description);
+                              Assert.AreSame(ifStatements[1], ifStatements[0].Statement, description);
+
+                              var inner = (BlockSyntax)ifStatements[1].Statement;
+
+                              AssertLineBreakBefore(GetGap(output, inner.CloseBraceToken, inner.CloseBraceToken.GetNextToken()),
+                                                    "#if DEBUG",
+                                                    description);
+                              AssertSameTree(output, description, parseOptions);
+                          },
+                          parseOptions);
     }
 
     /// <summary>
@@ -769,7 +829,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var innerElse = (BlockSyntax)innerIf.Else.Statement;
 
                               AssertNoLineBreak(GetGap(output, innerElse.CloseBraceToken, outer.CloseBraceToken), description);
-                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
@@ -798,7 +860,10 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              var blocks = output.DescendantNodes().OfType<IfStatementSyntax>().Select(ifStatement => (BlockSyntax)ifStatement.Statement).ToList();
+                              var blocks = output.DescendantNodes()
+                                                 .OfType<IfStatementSyntax>()
+                                                 .Select(ifStatement => (BlockSyntax)ifStatement.Statement)
+                                                 .ToList();
 
                               Assert.HasCount(3, blocks, description);
                               AssertNoLineBreak(GetGap(output, blocks[2].CloseBraceToken, blocks[1].CloseBraceToken), description);
@@ -806,6 +871,136 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               AssertNoLineBreak(GetGap(output, blocks[0].CloseBraceToken, blocks[0].CloseBraceToken.GetNextToken()), description);
                               AssertSameTree(output, description);
                           });
+    }
+
+    /// <summary>
+    /// Verifies that no line break stands behind the inserted <c>}</c> in front of the <c>while</c> of a <c>do</c> without a
+    /// comment between them, and that none stands behind the inserted <c>{</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void InsertedCloseBraceInFrontOfTheWhileOfADoIsFollowedByNoLineBreak()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     do
+                                         b = a;
+                                     while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var doStatement = output.DescendantNodes().OfType<DoStatementSyntax>().Single();
+                              var block = (BlockSyntax)doStatement.Statement;
+
+                              AssertNoLineBreak(output.ToFullString()
+                                                      .Substring(block.OpenBraceToken.Span.End, block.OpenBraceToken.TrailingTrivia.Span.Length),
+                                                description);
+                              AssertNoLineBreak(GetGap(output, block.CloseBraceToken, doStatement.WhileKeyword), description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies that a line break stands between the inserted <c>}</c> and a comment that leads the <c>while</c> of a <c>do</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void InsertedCloseBraceInFrontOfACommentLeadingTheWhileOfADoIsFollowedByALineBreak()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     do
+                                         b = a;
+                                     // about the while
+                                     while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var doStatement = output.DescendantNodes().OfType<DoStatementSyntax>().Single();
+                              var block = (BlockSyntax)doStatement.Statement;
+
+                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, doStatement.WhileKeyword),
+                                                    "// about the while",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies the nested-body sentence of FMT-STRUCT-026 across kinds of statements: of the three inserted <c>}</c> of a loop
+    /// in an <c>if</c> in a loop, only the outer one has a line break behind it, in front of the comment that leads the next
+    /// statement
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void NestedInsertedCloseBracesOfDifferentKindsBreakOnlyBehindTheOuterBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     while (a)
+                                         if (b)
+                                             for (;;)
+                                                 b = a;
+                                     // about the next
+                                     b = a;
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input,
+                          (output, _, description) =>
+                          {
+                              var outer = (BlockSyntax)output.DescendantNodes().OfType<WhileStatementSyntax>().Single().Statement;
+                              var middle = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
+                              var inner = (BlockSyntax)output.DescendantNodes().OfType<ForStatementSyntax>().Single().Statement;
+
+                              AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, middle.CloseBraceToken), description);
+                              AssertNoLineBreak(GetGap(output, middle.CloseBraceToken, outer.CloseBraceToken), description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about the next",
+                                                    description);
+                              AssertSameTree(output, description);
+                          });
+    }
+
+    /// <summary>
+    /// Verifies that no token inserted around the body of a loop and of a <c>do</c> carries elastic trivia
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-026")]
+    public void TokensCreatedForBracedLoopBodiesCarryNoElasticTrivia()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, bool b)
+                                 {
+                                     while (a)
+                                         // leading
+                                         b = a;
+                                     do b = a; while (a);
+                                 }
+                             }
+                             """;
+
+        ForEachLineEnding(input, (output, _, description) => AssertNoElasticTrivia(output, description));
     }
 
     /// <summary>
@@ -893,7 +1088,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -918,7 +1117,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -943,7 +1146,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -964,7 +1171,12 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsTrue(output.DescendantNodes().OfType<ClassDeclarationSyntax>().Single().SemicolonToken.IsKind(SyntaxKind.SemicolonToken), description);
+                              Assert.IsTrue(output.DescendantNodes()
+                                                  .OfType<ClassDeclarationSyntax>()
+                                                  .Single()
+                                                  .SemicolonToken
+                                                  .IsKind(SyntaxKind.SemicolonToken),
+                                            description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -1127,7 +1339,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding($"class C\n{{\n{members}\n}}",
                           (output, endOfLine, description) =>
                           {
-                              Assert.AreEqual(NormalizeLineEndings($"class C\n{{\n{expectedMembers}\n}}", endOfLine), output.ToFullString(), description);
+                              Assert.AreEqual(NormalizeLineEndings($"class C\n{{\n{expectedMembers}\n}}", endOfLine),
+                                              output.ToFullString(),
+                                              description);
                               AssertSameTree(output, description, parseOptions);
                           },
                           parseOptions);

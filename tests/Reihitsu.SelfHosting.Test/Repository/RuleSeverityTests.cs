@@ -28,7 +28,9 @@ public sealed class RuleSeverityTests
     /// <summary>
     /// Matches a rule severity entry of an <c>.editorconfig</c>
     /// </summary>
-    private static readonly Regex _severityEntry = new(@"^\s*dotnet_diagnostic\.(?<id>[A-Za-z0-9]+)\.severity\s*=\s*(?<severity>\w+)\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _severityEntry = new(@"^\s*dotnet_diagnostic\.(?<id>[A-Za-z0-9]+)\.severity\s*=\s*(?<severity>\w+)\s*$",
+                                                       RegexOptions.Multiline | RegexOptions.CultureInvariant,
+                                                       Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 
@@ -108,7 +110,9 @@ public sealed class RuleSeverityTests
 
         // Act
         var staleRuleIds = _rulesWithoutEnablingEntry.Where(ruleId => shippedRuleIds.Contains(ruleId) == false
-                                                                      || string.Equals(entries.GetValueOrDefault(ruleId), "warning", StringComparison.OrdinalIgnoreCase))
+                                                                      || string.Equals(entries.GetValueOrDefault(ruleId),
+                                                                                       "warning",
+                                                                                       StringComparison.OrdinalIgnoreCase))
                                                      .Order(StringComparer.Ordinal)
                                                      .ToList();
 
@@ -117,19 +121,46 @@ public sealed class RuleSeverityTests
     }
 
     /// <summary>
-    /// Verifies that the <c>.editorconfig</c> enables the line-count rules RH2008 and RH2111, the complexity rule
-    /// RH2009, and the shipped rules it once had no entry for, as warnings, like every other rule it enables
+    /// Verifies that the <c>.editorconfig</c> enables RH2011 and the limit rules RH2008, RH2009, RH2010, and RH2111
+    /// as warnings, like every other rule it enables
     /// </summary>
     /// <param name="ruleId">Rule ID</param>
     [TestMethod]
     [DataRow("RH2008")]
     [DataRow("RH2009")]
+    [DataRow("RH2010")]
+    [DataRow("RH2011")]
     [DataRow("RH2111")]
+    public void EditorConfigReportsDesignRuleAsWarning(string ruleId)
+    {
+        AssertEditorConfigReportsRuleAsWarning(ruleId);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>.editorconfig</c> enables the shipped layout and spacing rules it once had no entry for as
+    /// warnings, like every other rule it enables
+    /// </summary>
+    /// <param name="ruleId">Rule ID</param>
+    [TestMethod]
     [DataRow("RH5113")]
     [DataRow("RH5308")]
     [DataRow("RH5417")]
     [DataRow("RH6023")]
     [DataRow("RH6024")]
+    [DataRow("RH6025")]
+    [DataRow("RH6026")]
+    [DataRow("RH6027")]
+    public void EditorConfigReportsLayoutOrSpacingRuleAsWarning(string ruleId)
+    {
+        AssertEditorConfigReportsRuleAsWarning(ruleId);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>.editorconfig</c> enables the shipped organization rules it once had no entry for as warnings,
+    /// like every other rule it enables
+    /// </summary>
+    /// <param name="ruleId">Rule ID</param>
+    [TestMethod]
     [DataRow("RH7110")]
     [DataRow("RH7308")]
     [DataRow("RH7309")]
@@ -139,13 +170,9 @@ public sealed class RuleSeverityTests
     [DataRow("RH7410")]
     [DataRow("RH7411")]
     [DataRow("RH7412")]
-    public void EditorConfigReportsRuleAsWarning(string ruleId)
+    public void EditorConfigReportsOrganizationRuleAsWarning(string ruleId)
     {
-        // Act
-        var entries = LoadReihitsuEntries();
-
-        // Assert
-        Assert.AreEqual("warning", entries.GetValueOrDefault(ruleId), true, $"Severity of {ruleId} in .editorconfig");
+        AssertEditorConfigReportsRuleAsWarning(ruleId);
     }
 
     /// <summary>
@@ -164,6 +191,19 @@ public sealed class RuleSeverityTests
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Asserts that the <c>.editorconfig</c> enables a rule as a warning
+    /// </summary>
+    /// <param name="ruleId">Rule ID</param>
+    private static void AssertEditorConfigReportsRuleAsWarning(string ruleId)
+    {
+        // Act
+        var entries = LoadReihitsuEntries();
+
+        // Assert
+        Assert.AreEqual("warning", entries.GetValueOrDefault(ruleId), true, $"Severity of {ruleId} in .editorconfig");
+    }
 
     /// <summary>
     /// Gets the IDs of every rule the analyzer assembly ships

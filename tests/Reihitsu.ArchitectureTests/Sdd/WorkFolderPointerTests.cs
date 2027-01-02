@@ -36,13 +36,17 @@ public sealed class WorkFolderPointerTests
     /// <c>&lt;slug&gt;</c>, the folder <c>sdd/work/</c> alone, and paths that only share the text prefix, such as
     /// <c>sdd/workflow.md</c>, do not match. Trailing sentence punctuation is not part of the match
     /// </summary>
-    private static readonly Regex _workFolderPathPattern = new($@"(?:(?<![A-Za-z0-9_-]){Regex.Escape(TemporaryDocuments.RunWorkFolder)}|(?<![A-Za-z0-9_./-])(?:\.\./)+{Regex.Escape(TemporaryDocuments.RunWorkFolderName)}/)[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*", RegexOptions.None, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _workFolderPathPattern = new($@"(?:(?<![A-Za-z0-9_-]){Regex.Escape(TemporaryDocuments.RunWorkFolder)}|(?<![A-Za-z0-9_./-])(?:\.\./)+{Regex.Escape(TemporaryDocuments.RunWorkFolderName)}/)[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*",
+                                                               RegexOptions.None,
+                                                               Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Matches a handover named by its number, such as <c>handover 05</c> or <c>Handovers 04</c>; the word without a
     /// number directly after it does not match
     /// </summary>
-    private static readonly Regex _handoverNumberPattern = new(@"(?<![A-Za-z0-9_-])handovers?[ \t]+[0-9]+(?![A-Za-z0-9_])", RegexOptions.IgnoreCase, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _handoverNumberPattern = new(@"(?<![A-Za-z0-9_-])handovers?[ \t]+[0-9]+(?![A-Za-z0-9_])",
+                                                               RegexOptions.IgnoreCase,
+                                                               Regex.InfiniteMatchTimeout);
 
     #endregion // Constants
 
@@ -62,7 +66,8 @@ public sealed class WorkFolderPointerTests
         var findings = ScanForWorkFolderPointers(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, $"Change docs or specs point into a run's working folder, which is deleted before the pull request is ready; state the facts instead:{Environment.NewLine}{string.Join(Environment.NewLine, findings.Select(finding => $"{finding.FilePath}:{finding.Line}: {finding.MatchedText}"))}");
+        Assert.IsEmpty(findings,
+                       $"Change docs or specs point into a run's working folder, which is deleted before the pull request is ready; state the facts instead:{Environment.NewLine}{string.Join(Environment.NewLine, findings.Select(finding => $"{finding.FilePath}:{finding.Line}: {finding.MatchedText}"))}");
     }
 
     /// <summary>
@@ -75,7 +80,8 @@ public sealed class WorkFolderPointerTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"), "# Sample\n\nThe skeptic's finding is in `sdd/work/sample-run/04-skeptic.md`.\n");
+            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"),
+                              "# Sample\n\nThe skeptic's finding is in `sdd/work/sample-run/04-skeptic.md`.\n");
 
             // Act
             var findings = ScanForWorkFolderPointers(fixture.Path);
@@ -106,7 +112,10 @@ public sealed class WorkFolderPointerTests
 
             // Assert
             Assert.HasCount(2, findings);
-            Assert.Contains(finding => finding.FilePath == "sdd/specs/README.md" && finding.Line == 1 && finding.MatchedText == "sdd/work/sample-run/", findings);
+            Assert.Contains(finding => finding.FilePath == "sdd/specs/README.md"
+                                       && finding.Line == 1
+                                       && finding.MatchedText == "sdd/work/sample-run/",
+                            findings);
             Assert.Contains(finding => finding.FilePath == "sdd/specs/cli/sample.md" && finding.Line == 2, findings);
         }
     }
@@ -121,7 +130,8 @@ public sealed class WorkFolderPointerTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"), "# Sample\n\nAs [the skeptic found](../../work/sample-run/04-skeptic.md), the input breaks.\n");
+            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"),
+                              "# Sample\n\nAs [the skeptic found](../../work/sample-run/04-skeptic.md), the input breaks.\n");
 
             // Act
             var findings = ScanForWorkFolderPointers(fixture.Path);
@@ -144,15 +154,22 @@ public sealed class WorkFolderPointerTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"), "# Sample\n\nThe maintainer chose the first option (handover 05, output question 1).\nHandover 3 records the input.\nAs handovers 04 and 06 show, it holds.\n");
+            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"),
+                              "# Sample\n\nThe maintainer chose the first option (handover 05, output question 1).\nHandover 3 records the input.\nAs handovers 04 and 06 show, it holds.\n");
 
             // Act
             var findings = ScanForWorkFolderPointers(fixture.Path);
 
             // Assert
             Assert.HasCount(3, findings);
-            Assert.Contains(finding => finding.FilePath == "sdd/changes/2026-01/sample.md" && finding.Line == 3 && finding.MatchedText == "handover 05", findings);
-            Assert.Contains(finding => finding.FilePath == "sdd/changes/2026-01/sample.md" && finding.Line == 4 && finding.MatchedText == "Handover 3", findings);
+            Assert.Contains(finding => finding.FilePath == "sdd/changes/2026-01/sample.md"
+                                       && finding.Line == 3
+                                       && finding.MatchedText == "handover 05",
+                            findings);
+            Assert.Contains(finding => finding.FilePath == "sdd/changes/2026-01/sample.md"
+                                       && finding.Line == 4
+                                       && finding.MatchedText == "Handover 3",
+                            findings);
             Assert.Contains(finding => finding.FilePath == "sdd/changes/2026-01/sample.md" && finding.Line == 5, findings);
         }
     }
@@ -188,7 +205,8 @@ public sealed class WorkFolderPointerTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"), "See `sdd/work/sample-run/00-lead.md`.\n\nThe test in `sdd/work/sample-run/03-test-implementer.md` (handover 03) fails.\n");
+            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"),
+                              "See `sdd/work/sample-run/00-lead.md`.\n\nThe test in `sdd/work/sample-run/03-test-implementer.md` (handover 03) fails.\n");
 
             // Act
             var findings = ScanForWorkFolderPointers(fixture.Path);
@@ -211,7 +229,8 @@ public sealed class WorkFolderPointerTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"), "# Sample\r\n\r\nSee sdd/work/sample-run/04-skeptic.md\r\nDecided in handover 05\r\n");
+            fixture.WriteFile(Path.Combine("sdd", "changes", "2026-01", "sample.md"),
+                              "# Sample\r\n\r\nSee sdd/work/sample-run/04-skeptic.md\r\nDecided in handover 05\r\n");
 
             // Act
             var findings = ScanForWorkFolderPointers(fixture.Path);

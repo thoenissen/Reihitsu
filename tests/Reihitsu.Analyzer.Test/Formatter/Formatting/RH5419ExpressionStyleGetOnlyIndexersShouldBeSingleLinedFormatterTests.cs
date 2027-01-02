@@ -235,5 +235,52 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedFormatterTes
                               Diagnostics(RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins every line break of a wrapped head the rule reports, so its output is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5419-001")]
+    [Requirement("SHARED-JOIN-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterJoinsAWrappedHead()
+    {
+        const string input = """
+                             unsafe class C
+                             {
+                                 {|RH5419:int
+                                     this[int i] => 1;|}
+
+                                 {|RH5419:(int X,
+                                  int Y) this[long i] => (1, 2);|}
+
+                                 {|RH5419:int[
+                                     ] this[short i] => null;|}
+
+                                 {|RH5419:delegate*
+                                     <int, void> this[byte i] => null;|}
+
+                                 {|RH5419:int this
+                                     [char i] => 1;|}
+                             }
+                             """;
+        const string fixedData = """
+                                 unsafe class C
+                                 {
+                                     int this[int i] => 1;
+
+                                     (int X, int Y) this[long i] => (1, 2);
+
+                                     int[] this[short i] => null;
+
+                                     delegate*<int, void> this[byte i] => null;
+
+                                     int this[char i] => 1;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
     #endregion // Tests
 }

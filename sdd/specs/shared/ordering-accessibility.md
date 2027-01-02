@@ -5,9 +5,9 @@
 | ID prefix | SHARED-ORDACC |
 | Status | Active |
 | Code owners | `OrderingAccessibilityGroup` |
-| Uses | RH7103-009, RH7103-010, RH7110-005, RH7110-006 |
+| Uses | FMT-BLANK-022, RH7103-009, RH7103-010, RH7110-005, RH7110-006 |
 
-This spec covers which accessibility a member counts with when an ordering rule compares the members of a type, or of an extension block, by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). Which members each rule compares, and what it reports, is that rule's own spec, except for the two declarations that no ordering rule compares at all: an extension block (SHARED-ORDACC-005) and a `partial` type declaration without a stated accessibility (SHARED-ORDACC-006).
+This spec covers which accessibility a member counts with when an ordering rule compares the members of a type, or of an extension block, by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). The formatter counts the accessibility of a field or a field-like event in the same way when it decides whether a blank line stands between two of them (FMT-BLANK-022). Which members each rule compares, and what it reports, is that rule's own spec, except for the two declarations that no ordering rule compares at all: an extension block (SHARED-ORDACC-005) and a `partial` type declaration without a stated accessibility (SHARED-ORDACC-006).
 
 ## Non-goals
 

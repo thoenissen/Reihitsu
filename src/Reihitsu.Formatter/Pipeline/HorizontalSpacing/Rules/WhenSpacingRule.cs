@@ -6,7 +6,7 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
 /// <summary>
 /// Puts one space in front of the <c>when</c> of a <c>case</c> guard, a switch-expression arm, and a <c>catch</c> filter
-/// (FMT-SPACE-020). The space behind <c>when</c> is not decided by this rule
+/// (FMT-SPACE-020). The space behind <c>when</c> is decided by <see cref="WhenConditionSpacingRule"/>
 /// </summary>
 internal sealed class WhenSpacingRule : ISpacingRule
 {

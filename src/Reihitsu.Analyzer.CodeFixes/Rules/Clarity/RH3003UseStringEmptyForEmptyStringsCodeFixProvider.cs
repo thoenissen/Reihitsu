@@ -30,7 +30,9 @@ public class RH3003UseStringEmptyForEmptyStringsCodeFixProvider : ReihitsuCodeFi
     /// <param name="literalExpression">Literal expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LiteralExpressionSyntax literalExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LiteralExpressionSyntax literalExpression,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -117,7 +119,11 @@ public class RH3003UseStringEmptyForEmptyStringsCodeFixProvider : ReihitsuCodeFi
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var literalExpression = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<LiteralExpressionSyntax>().FirstOrDefault();
+                var literalExpression = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                            .Parent
+                                            ?.AncestorsAndSelf()
+                                            .OfType<LiteralExpressionSyntax>()
+                                            .FirstOrDefault();
 
                 if (literalExpression != null)
                 {

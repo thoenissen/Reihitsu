@@ -497,6 +497,7 @@ public class SwitchCaseBraceRequirementTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;
@@ -551,6 +552,7 @@ public class SwitchCaseBraceRequirementTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;
@@ -930,6 +932,90 @@ public class SwitchCaseBraceRequirementTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a section whose only statement is a terminal <c>return</c> or <c>throw</c>, under a label with a
+    /// multi-line property pattern, is multi-line: unlike a <c>break</c>-only section, it braces the switch and gets
+    /// its own block one level under the label
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SWITCH-004")]
+    [Requirement("FMT-SWITCH-006")]
+    public void ReturnOnlyAndThrowOnlySectionsWithMultiLinePropertyPatternBraceTheSwitch()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(object o)
+                                 {
+                                     switch (o)
+                                     {
+                                         case Point
+                                         {
+                                             X: 1
+                                         }:
+                                             return;
+                                         case Point
+                                         {
+                                             X: 2
+                                         }:
+                                             throw new System.Exception();
+                                         case string s:
+                                             B();
+                                             break;
+                                     }
+                                 }
+
+                                 void B()
+                                 {
+                                 }
+                             }
+
+                             record Point(int X);
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        switch (o)
+                                        {
+                                            case Point
+                                                 {
+                                                     X: 1
+                                                 }:
+                                                {
+                                                    return;
+                                                }
+
+                                            case Point
+                                                 {
+                                                     X: 2
+                                                 }:
+                                                {
+                                                    throw new System.Exception();
+                                                }
+
+                                            case string s:
+                                                {
+                                                    B();
+                                                }
+                                                break;
+                                        }
+                                    }
+
+                                    void B()
+                                    {
+                                    }
+                                }
+
+                                record Point(int X);
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

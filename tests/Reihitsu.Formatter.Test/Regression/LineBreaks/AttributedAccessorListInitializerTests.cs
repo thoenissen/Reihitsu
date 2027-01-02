@@ -357,7 +357,7 @@ public class AttributedAccessorListInitializerTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that an attributed accessor list stays on the property's line when a delimited documentation comment stands
-    /// between the list and the equals sign, and that the comment is relocated as it is without the attribute
+    /// between the list and the equals sign, and that the comment stays there as it does without the attribute
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -374,10 +374,8 @@ public class AttributedAccessorListInitializerTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int E { [A] get; set; }
-
-                                        /** e */ = 1
-                                                   + 2;
+                                    int E { [A] get; set; } /** e */ = 1
+                                                                       + 2;
                                 }
                                 """;
 

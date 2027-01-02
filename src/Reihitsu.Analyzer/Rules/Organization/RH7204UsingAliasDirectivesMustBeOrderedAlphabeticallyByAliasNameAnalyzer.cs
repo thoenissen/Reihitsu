@@ -48,7 +48,8 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
         var usingDirectives = UsingDirectiveOrderingUtilities.GetUsings(context.Node);
 
         foreach (var usingDirective in UsingDirectiveOrderingUtilities.GetDirectivesOutOfOrderWithinTheirGroup(usingDirectives)
-                                                                      .Where(obj => UsingDirectiveOrderingUtilities.GetUsingDirectiveGroup(obj) == UsingDirectiveOrderingGroup.Alias))
+                                                                      .Where(obj => UsingDirectiveOrderingUtilities.GetUsingDirectiveGroup(obj)
+                                                                                    == UsingDirectiveOrderingGroup.Alias))
         {
             context.ReportDiagnostic(CreateDiagnostic(UsingDirectiveOrderingUtilities.GetDiagnosticLocation(usingDirective)));
         }
@@ -63,7 +64,10 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnUsingScope, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration, SyntaxKind.FileScopedNamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(OnUsingScope,
+                                         SyntaxKind.CompilationUnit,
+                                         SyntaxKind.NamespaceDeclaration,
+                                         SyntaxKind.FileScopedNamespaceDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Formatter;
 
@@ -30,9 +31,15 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
     /// <param name="lambdaExpression">Lambda expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LambdaExpressionSyntax lambdaExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LambdaExpressionSyntax lambdaExpression,
+                                                          CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  lambdaExpression,
+                                                                  CodeFixLineLength.NoLimit,
+                                                                  cancellationToken: cancellationToken)
+                                       .ConfigureAwait(false)).Output;
     }
 
     #endregion // Methods
@@ -45,7 +52,9 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // The fix lays the lambda out from the column its anchor has, and moves a lambda that starts behind its closing brace,
+        // so the lambdas are fixed one after another, each from the column the fixes in front of it left (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(new RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer());
     }
 
     #endregion // CodeFixProvider

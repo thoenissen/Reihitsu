@@ -228,6 +228,12 @@ public class CliHiddenCodeEndToEndTests
     private const string AttachedConditionalElementAccessCommentSource = "class C\n{\n    int? M(int[]? n)\n    {\n        return n? // first\n            [0];\n    }\n}\n";
 
     /// <summary>
+    /// The file of the FMT-UNSUP-014 change's example of comments in front of the argument lists of two attributes, the first of
+    /// which starts in line 5, column 15, in a file the formatter would otherwise correct
+    /// </summary>
+    private const string AttachedAttributeArgumentListCommentSource = "using System;\n\nclass C\n{\n    [Obsolete // old\n        (\"old\")]\n    int Foo() => 1;\n\n    [Obsolete /* old */ (\"old\")]\n    void Bar()\n    {\n    }\n}\n";
+
+    /// <summary>
     /// The file of the FMT-UNSUP-015 change's example of a line comment between the <c>?</c> and the <c>.</c> of a <c>?.</c>, which
     /// starts in line 5, column 20
     /// </summary>
@@ -356,7 +362,11 @@ public class CliHiddenCodeEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(Join($"Skipped (code hidden in another build configuration): {Path.GetFullPath(filePath)}", string.Empty, "0 of 1 file(s) need formatting.", SkippedSummaryLine), output);
+            Assert.AreEqual(Join($"Skipped (code hidden in another build configuration): {Path.GetFullPath(filePath)}",
+                                 string.Empty,
+                                 "0 of 1 file(s) need formatting.",
+                                 SkippedSummaryLine),
+                            output);
         }
     }
 
@@ -463,7 +473,11 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, output, _) = await Run(["--check", filePath, unformattedPath]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
-            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}", string.Empty, "1 of 2 file(s) need formatting.", SkippedSummaryLine), output);
+            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}",
+                                 string.Empty,
+                                 "1 of 2 file(s) need formatting.",
+                                 SkippedSummaryLine),
+                            output);
         }
     }
 
@@ -525,7 +539,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(5,21): unsupported syntax: a comment or directive between a conditional operator and its branch. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(5,21): unsupported syntax: a comment or directive between a conditional operator and its branch. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(ConditionalCommentSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -547,7 +562,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(3,21): unsupported syntax: a comment or directive between a list element and the comma behind it. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(3,21): unsupported syntax: a comment or directive between a list element and the comma behind it. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(ListSeparatorCommentSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -576,7 +592,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a binary operator and its right operand. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a binary operator and its right operand. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -611,17 +628,18 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and its expression. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and its expression. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
 
     /// <summary>
-    /// Verifies the visible output examples of FMT-UNSUP-013: files with a comment, a directive, or a conditional group between the
-    /// arrow of an expression body and the code in front of it, of a property, an indexer, an accessor, a method, a constructor with
-    /// an initializer, a method with a constraint clause, and a local function, behind the token in front of the arrow, on a line of
-    /// its own, directly at the arrow, and on one line beside code the formatter would correct, are each left unchanged, reported
-    /// with the reason and the first comment's or directive's line and column, and the run exits with code 2
+    /// Verifies the visible output examples of FMT-UNSUP-013 with a comment: files with a comment between the arrow of an
+    /// expression body and the code in front of it, of a property, an indexer, an accessor, a method, a constructor with an
+    /// initializer, and a local function, behind the token in front of the arrow, on a line of its own, directly at the arrow,
+    /// and on one line beside code the formatter would correct, are each left unchanged, reported with the reason and the
+    /// first comment's line and column, and the run exits with code 2
     /// </summary>
     /// <param name="source">The file's text</param>
     /// <param name="line">The reported line</param>
@@ -637,21 +655,28 @@ public class CliHiddenCodeEndToEndTests
     [DataRow(LeadingArrowSameLineSource, 2, 11, DisplayName = "Block comment in front of the arrow on one line")]
     [DataRow(LeadingArrowConstructorSource, 12, 26, DisplayName = "Comment behind a constructor initializer")]
     [DataRow(LeadingArrowLocalFunctionSource, 5, 21, DisplayName = "Comment behind the signature of a local function")]
+    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
+    {
+        await AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(source, line, column);
+    }
+
+    /// <summary>
+    /// Verifies the visible output examples of FMT-UNSUP-013 with a directive: files with a directive or a conditional group
+    /// between the arrow of an expression body and the code in front of it are each left unchanged, reported with the reason
+    /// and the first directive's line and column, and the run exits with code 2
+    /// </summary>
+    /// <param name="source">The file's text</param>
+    /// <param name="line">The reported line</param>
+    /// <param name="column">The reported column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-013")]
     [DataRow(LeadingArrowDirectiveSource, 4, 1, DisplayName = "Conditional group that chooses the arrow")]
     [DataRow(LeadingArrowRegionSource, 4, 9, DisplayName = "Region directive in front of the arrow")]
     [DataRow(LeadingArrowSharedArrowSource, 9, 1, DisplayName = "Conditional groups that close in front of a shared arrow")]
-    public async Task CommentOrDirectiveInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
+    public async Task DirectiveInFrontOfTheArrowOfAnExpressionBodyIsReportedAsUnsupported(string source, int line, int column)
     {
-        using (var tempDir = new TemporaryDirectoryFixture())
-        {
-            var filePath = tempDir.CreateFile("e.cs", source);
-
-            var (exitCode, _, error) = await Run([filePath]);
-
-            Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." }, Lines(error));
-            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
-        }
+        await AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(source, line, column);
     }
 
     /// <summary>
@@ -674,6 +699,7 @@ public class CliHiddenCodeEndToEndTests
     [DataRow(AttachedSameLineCommentSource, 4, 20, DisplayName = "Block comments in the gaps on one line")]
     [DataRow(AttachedWithElementCommentSource, 7, 32, DisplayName = "Block comment in front of the argument list of a with element")]
     [DataRow(AttachedConditionalElementAccessCommentSource, 5, 19, DisplayName = "Comment between the question mark and the bracket")]
+    [DataRow(AttachedAttributeArgumentListCommentSource, 5, 15, DisplayName = "Comment in front of the argument list of an attribute")]
     public async Task CommentOrDirectiveInFrontOfAnAttachedPartIsReportedAsUnsupported(string source, int line, int column)
     {
         using (var tempDir = new TemporaryDirectoryFixture())
@@ -683,7 +709,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive in front of an argument list, an element access, or a null-forgiving operator. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive in front of an argument list, an element access, or a null-forgiving operator. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -713,7 +740,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive inside a ?. or !. operator. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive inside a ?. or !. operator. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -743,7 +771,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a . and its member name. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a . and its member name. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -791,7 +820,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(4,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(4,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -814,7 +844,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(7,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(7,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -895,7 +926,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a region directive inside a member. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a region directive inside a member. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -933,6 +965,29 @@ public class CliHiddenCodeEndToEndTests
     private static string Join(params string[] lines)
     {
         return string.Concat(lines.Select(line => line + Environment.NewLine));
+    }
+
+    /// <summary>
+    /// Asserts that a file with a comment or directive between the arrow of an expression body and the code in front of it is
+    /// left unchanged and reported with the reason and the given position, and that the run exits with code 2
+    /// </summary>
+    /// <param name="source">The file's text</param>
+    /// <param name="line">The reported line</param>
+    /// <param name="column">The reported column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertCodeInFrontOfTheArrowIsReportedAsUnsupported(string source, int line, int column)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("e.cs", source);
+
+            var (exitCode, _, error) = await Run([filePath]);
+
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." },
+                                    Lines(error));
+            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+        }
     }
 
     #endregion // Methods

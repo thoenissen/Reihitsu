@@ -50,12 +50,20 @@ public sealed class RoslynPackageVersionTests
         // Assert
         var files = items.Select(item => item.File).ToHashSet(StringComparer.Ordinal);
 
-        foreach (var shippedProject in new[] { "src/Reihitsu.Core/Reihitsu.Core.csproj", "src/Reihitsu.Analyzer/Reihitsu.Analyzer.csproj", "src/Reihitsu.Analyzer.CodeFixes/Reihitsu.Analyzer.CodeFixes.csproj", "src/Reihitsu.Formatter/Reihitsu.Formatter.csproj" })
+        foreach (var shippedProject in new[]
+                                       {
+                                           "src/Reihitsu.Core/Reihitsu.Core.csproj",
+                                           "src/Reihitsu.Analyzer/Reihitsu.Analyzer.csproj",
+                                           "src/Reihitsu.Analyzer.CodeFixes/Reihitsu.Analyzer.CodeFixes.csproj",
+                                           "src/Reihitsu.Formatter/Reihitsu.Formatter.csproj"
+                                       })
         {
             Assert.Contains(shippedProject, files, $"The guard found no Roslyn package item in {shippedProject}.");
         }
 
-        Assert.Contains("scripts/proof/verify-text-only.cs", files, "The guard found no Roslyn #:package directive in scripts/proof/verify-text-only.cs.");
+        Assert.Contains("scripts/proof/verify-text-only.cs",
+                        files,
+                        "The guard found no Roslyn #:package directive in scripts/proof/verify-text-only.cs.");
 
         Assert.IsEmpty(violations, $"Roslyn versions not owned by {RoslynVersionOwnership.VersionPropertyName}: {string.Join("; ", violations)}");
     }
@@ -102,8 +110,10 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
-            fixture.WriteFile("src/B/B.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/B/B.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -123,7 +133,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
             fixture.WriteFile("src/B/B.csproj",
                               Project("""
                                       <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
@@ -158,7 +169,8 @@ public sealed class RoslynPackageVersionTests
                                 </ItemGroup>
                               </Project>
                               """);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -218,7 +230,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" VersionOverride="5.6.0" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" VersionOverride="5.6.0" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -238,7 +251,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><VersionOverride>5.6.0</VersionOverride></PackageReference>"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><VersionOverride>5.6.0</VersionOverride></PackageReference>"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -258,7 +272,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="SonarAnalyzer.CSharp; Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="SonarAnalyzer.CSharp; Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -286,8 +301,10 @@ public sealed class RoslynPackageVersionTests
                                 </PropertyGroup>
                               </Project>
                               """);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
-            fixture.WriteFile("src/B/B.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/B/B.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -367,7 +384,8 @@ public sealed class RoslynPackageVersionTests
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
             fixture.WriteFile("src/B/Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/B/B.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/B/B.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -407,7 +425,8 @@ public sealed class RoslynPackageVersionTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -426,7 +445,8 @@ public sealed class RoslynPackageVersionTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile("Directory.Build.props", """<Project><PropertyGroup><RoslynVersion>$(CompilerVersion)</RoslynVersion></PropertyGroup></Project>""");
+            fixture.WriteFile("Directory.Build.props",
+                              """<Project><PropertyGroup><RoslynVersion>$(CompilerVersion)</RoslynVersion></PropertyGroup></Project>""");
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -446,8 +466,10 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<packagereference Include="Microsoft.CodeAnalysis.CSharp" version="$(RoslynVersion)" />"""));
-            fixture.WriteFile("Directory.Packages.props", Project("""<PACKAGEVERSION Include="Microsoft.CodeAnalysis.CSharp" VERSION="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<packagereference Include="Microsoft.CodeAnalysis.CSharp" version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("Directory.Packages.props",
+                              Project("""<PACKAGEVERSION Include="Microsoft.CodeAnalysis.CSharp" VERSION="$(RoslynVersion)" />"""));
 
             // Act
             var (items, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -508,7 +530,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><version>5.6.0</version></PackageReference>"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><version>5.6.0</version></PackageReference>"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -528,8 +551,10 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
-            fixture.WriteFile("src/B/B.props", Project("""<PackageReference Update="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><version>5.6.0</version></PackageReference>"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />"""));
+            fixture.WriteFile("src/B/B.props",
+                              Project("""<PackageReference Update="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"><version>5.6.0</version></PackageReference>"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -549,7 +574,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" versionoverride="5.6.0" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" versionoverride="5.6.0" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -569,7 +595,8 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/A.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" version="5.6.0" />"""));
+            fixture.WriteFile("src/A/A.csproj",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" version="5.6.0" />"""));
 
             // Act
             var (_, violations) = RoslynVersionOwnership.Check(fixture.Path);
@@ -609,8 +636,10 @@ public sealed class RoslynPackageVersionTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("Directory.Build.props", RootPropsWithVersion);
-            fixture.WriteFile("src/A/obj/A.csproj.nuget.g.props", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
-            fixture.WriteFile("src/A/bin/Release/A.targets", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
+            fixture.WriteFile("src/A/obj/A.csproj.nuget.g.props",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
+            fixture.WriteFile("src/A/bin/Release/A.targets",
+                              Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
             fixture.WriteFile(".tools/Tool.csproj", Project("""<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />"""));
 
             // Act

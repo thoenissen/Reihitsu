@@ -719,9 +719,10 @@ public class PositionalPatternLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the construct: a parenthesized variable designation behind <c>var</c> is no positional
-    /// pattern, so its wrapped line keeps the continuation indent
+    /// pattern, so its wrapped names are joined onto one line instead of getting lines of their own
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-BREAK-022")]
     public void WrappedParenthesizedVariableDesignationIsNotLaidOutAsAPositionalPattern()
     {
@@ -736,9 +737,18 @@ public class PositionalPatternLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    bool M(object o)
+                                    {
+                                        return o is var (x, y);
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

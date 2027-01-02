@@ -478,7 +478,8 @@ public class RH4122SingleLetterParameterNamesAnalyzerTests : AnalyzerTestsBase<R
                                 }
                                 """;
 
-        await Verify(testData, test => test.TestState.Sources.Add(("/0/C.g.cs", "public partial class C\n{\n    public partial C(int a)\n    {\n    }\n}\n")));
+        await Verify(testData,
+                     test => test.TestState.Sources.Add(("/0/C.g.cs", "public partial class C\n{\n    public partial C(int a)\n    {\n    }\n}\n")));
     }
 
     /// <summary>

@@ -16,7 +16,9 @@ internal static class PropertySymbolExtensions
     /// <returns>Is the given property an auto property?</returns>
     public static bool IsAutoProperty(this IPropertySymbol property)
     {
-        return property.ContainingType.GetMembers().Any(member => member is IFieldSymbol field && SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property));
+        return property.ContainingType.GetMembers()
+                                      .Any(member => member is IFieldSymbol field
+                                                     && SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property));
     }
 
     #endregion // Methods

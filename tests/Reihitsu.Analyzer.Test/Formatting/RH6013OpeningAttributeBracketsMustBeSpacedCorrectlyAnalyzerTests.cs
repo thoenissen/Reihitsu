@@ -151,7 +151,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces, a tab, and a run at the end of the line after an opening attribute bracket
+    /// Verifies that the fix deletes a space, two spaces, and a run at the end of the line after an opening attribute bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -165,7 +165,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 [{|RH6013: |}Obsolete]
                                 class C
                                 {
-                                    [{|RH6013:→|}Obsolete]
+                                    [{|RH6013:··|}Obsolete]
                                     void M()
                                     {
                                     }
@@ -214,7 +214,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 [{|RH6013: |}Obsolete]
                                 class C
                                 {
-                                    [{|RH6013:→|}Obsolete]
+                                    [{|RH6013:··|}Obsolete]
                                     void M()
                                     {
                                     }
@@ -304,6 +304,37 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that the whitespace between an opening attribute bracket and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6013-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAnOpeningAttributeBracketInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    [ /* c */ Obsolete]
+                                    void P()
+                                    {
+                                    }
+
+                                    [ // c
+                                        Obsolete]
+                                    void Q()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that a directive on the next line of the gap after an opening attribute bracket keeps the diagnostic
     /// and withholds the fix
     /// </summary>
@@ -341,7 +372,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     {
         const string testData = """
                                 [{|#0: |}System.Obsolete]
-                                [{|#1:	|}System.CLSCompliant(true)]
+                                [{|#1:  |}System.CLSCompliant(true)]
                                 internal class TestClass
                                 {
                                 }

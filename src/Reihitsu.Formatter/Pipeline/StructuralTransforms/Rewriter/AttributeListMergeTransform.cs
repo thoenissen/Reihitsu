@@ -56,7 +56,9 @@ internal sealed class AttributeListMergeTransform : KeptPartSkippingRewriter
             return updated;
         }
 
-        return AttributeListShapeUtilities.MergeAttributeLists(updated, AttributeListShapeUtilities.UsesMergedListShape, AttributeListMergeSeparators.None);
+        return AttributeListShapeUtilities.MergeAttributeLists(updated,
+                                                               AttributeListShapeUtilities.UsesMergedListShape,
+                                                               AttributeListMergeSeparators.None);
     }
 
     #endregion // CSharpSyntaxVisitor

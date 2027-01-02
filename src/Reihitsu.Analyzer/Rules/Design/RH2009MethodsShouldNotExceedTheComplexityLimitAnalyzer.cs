@@ -29,6 +29,15 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// Receives each judged member, above the limit or not, or <see langword="null"/>
+    /// </summary>
+    private readonly Action<CognitiveComplexityJudgment> _onJudged;
+
+    #endregion // Fields
+
     #region Constructor
 
     /// <summary>
@@ -37,6 +46,19 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     public RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer()
         : base(DiagnosticId, DiagnosticCategory.Design)
     {
+    }
+
+    /// <summary>
+    /// Constructor for a caller that shows the cognitive complexity of every judged member. The analyzer hands over each
+    /// member it judges and reports a diagnostic on each, above the limit or not, so the caller takes from the rule itself
+    /// what it decides, and from the diagnostics that come back which members the compiler lets it report: the compiler
+    /// also runs the analyzer on some code it treats as generated and drops the diagnostics afterwards
+    /// </summary>
+    /// <param name="onJudged">Receives each judged member, above the limit or not</param>
+    internal RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(Action<CognitiveComplexityJudgment> onJudged)
+        : this()
+    {
+        _onJudged = onJudged;
     }
 
     #endregion // Constructor
@@ -56,7 +78,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     {
         (initializer, nameToken) = node switch
                                    {
-                                       VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax or EventFieldDeclarationSyntax } variable => (variable.Initializer, variable.Identifier),
+                                       VariableDeclaratorSyntax
+                                       {
+                                           Parent.Parent: FieldDeclarationSyntax
+                                                          or EventFieldDeclarationSyntax
+                                       } variable => (variable.Initializer, variable.Identifier),
                                        PropertyDeclarationSyntax property => (property.Initializer, property.Identifier),
                                        _ => ((EqualsValueClauseSyntax)null, default(SyntaxToken))
                                    };
@@ -75,26 +101,31 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
                                                           DefaultLimit);
 
         context.RegisterSyntaxNodeAction(analysisContext => OnMember(analysisContext, limit), MemberBodyUtilities.MemberKinds);
-        context.RegisterSyntaxNodeAction(analysisContext => OnInitializer(analysisContext, limit), SyntaxKind.VariableDeclarator, SyntaxKind.PropertyDeclaration);
+        context.RegisterSyntaxNodeAction(analysisContext => OnInitializer(analysisContext, limit),
+                                         SyntaxKind.VariableDeclarator,
+                                         SyntaxKind.PropertyDeclaration);
     }
 
     /// <summary>
-    /// Judges a body and reports the member when its cognitive complexity exceeds the limit
+    /// Judges a body, reports the member when RH2009 objects to it or a caller receives every judgment, and hands the
+    /// judgment over
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="body">Block body, the expression of an expression body, or the value of an initializer</param>
-    /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
     /// <param name="nameToken">Token that names the member</param>
     /// <param name="limit">Limit that applies</param>
-    private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, IMethodSymbol member, SyntaxToken nameToken, int limit)
+    private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, SyntaxToken nameToken, int limit)
     {
-        var complexity = CognitiveComplexityWalker.Compute(body, context.SemanticModel, member, context.CancellationToken, out var hasNestedStructure);
+        var complexity = CognitiveComplexityWalker.Compute(body, context.Node, context.CancellationToken);
+        var judgment = new CognitiveComplexityJudgment(nameToken, complexity, limit);
 
-        if (hasNestedStructure
-            && ConfiguredLimitUtilities.ExceedsLimit(complexity, limit))
+        if (judgment.IsReported
+            || _onJudged != null)
         {
-            context.ReportDiagnostic(CreateDiagnostic(nameToken.GetLocation(), complexity, limit));
+            context.ReportDiagnostic(CreateDiagnostic(nameToken.GetLocation(), complexity.Total, limit));
         }
+
+        _onJudged?.Invoke(judgment);
     }
 
     /// <summary>
@@ -109,11 +140,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
             return;
         }
 
-        var member = context.Node is MethodDeclarationSyntax or LocalFunctionStatementSyntax
-                         ? context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken) as IMethodSymbol
-                         : null;
-
-        Judge(context, (SyntaxNode)body ?? expressionBody.Expression, member, nameToken, limit);
+        Judge(context, (SyntaxNode)body ?? expressionBody.Expression, nameToken, limit);
     }
 
     /// <summary>
@@ -129,7 +156,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
             return;
         }
 
-        Judge(context, initializer.Value, null, nameToken, limit);
+        Judge(context, initializer.Value, nameToken, limit);
     }
 
     #endregion // Methods

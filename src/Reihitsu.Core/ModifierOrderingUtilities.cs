@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 
@@ -156,7 +157,11 @@ public static class ModifierOrderingUtilities
     /// <param name="rewrittenModifiers">The rewritten modifiers</param>
     /// <param name="nextTokenLeadingTrivia">The leading trivia of the token behind the modifiers</param>
     /// <returns><see langword="true"/> if the modifiers could be written in the new order</returns>
-    public static bool TryWriteModifiersInOrder(SyntaxTokenList modifiers, SyntaxToken nextToken, SyntaxTokenList orderedModifiers, out SyntaxTokenList rewrittenModifiers, out SyntaxTriviaList nextTokenLeadingTrivia)
+    public static bool TryWriteModifiersInOrder(SyntaxTokenList modifiers,
+                                                SyntaxToken nextToken,
+                                                SyntaxTokenList orderedModifiers,
+                                                out SyntaxTokenList rewrittenModifiers,
+                                                out SyntaxTriviaList nextTokenLeadingTrivia)
     {
         rewrittenModifiers = default;
         nextTokenLeadingTrivia = nextToken.LeadingTrivia;
@@ -359,7 +364,11 @@ public static class ModifierOrderingUtilities
     /// <param name="writtenIndices">The written index of every modifier of the new order, or a negative value for one the new order adds</param>
     /// <param name="gapBehindModifier">The gap written behind each modifier of the new order, or <see langword="null"/> for none</param>
     /// <returns><see langword="false"/> if a gap that holds a comment or a directive would have to move across a modifier</returns>
-    private static bool TryGetGapBehindModifier(SyntaxTokenList modifiers, SyntaxToken nextToken, SyntaxTokenList orderedModifiers, int[] writtenIndices, out int?[] gapBehindModifier)
+    private static bool TryGetGapBehindModifier(SyntaxTokenList modifiers,
+                                                SyntaxToken nextToken,
+                                                SyntaxTokenList orderedModifiers,
+                                                int[] writtenIndices,
+                                                out int?[] gapBehindModifier)
     {
         gapBehindModifier = new int?[orderedModifiers.Count];
 
@@ -434,7 +443,7 @@ public static class ModifierOrderingUtilities
             }
         }
 
-        return isMatched.All(obj => obj);
+        return Array.TrueForAll(isMatched, obj => obj);
     }
 
     /// <summary>

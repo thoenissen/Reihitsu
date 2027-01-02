@@ -90,7 +90,8 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
 
         await Verify(ConvertEndOfLine(testCode, endOfLine),
                      ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)),
+                     test => test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                      MessageFormat)),
                      Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
@@ -262,28 +263,23 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifies that a comment behind the closing brace follows the semicolon
+    /// Verifies that a comment behind the closing brace withholds the fix: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-003")]
-    public async Task CommentBehindClosingBraceFollowsTheSemicolon()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBehindTheClosingBraceWithholdsTheFix()
     {
-        const string testCode = """
-                                union {|RH5418:U|}(int, string) { } // note
+        const string source = """
+                              union {|RH5418:U|}(int, string) { } // note
 
-                                union {|RH5418:W|}(int, string)
-                                {
-                                } // note
-                                """;
+                              union {|RH5418:W|}(int, string)
+                              {
+                              } // note
+                              """;
 
-        const string fixedCode = """
-                                 union U(int, string); // note
-
-                                 union W(int, string); // note
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -373,13 +369,15 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
     public async Task UnionWithCommentInCaseTypeListIsFixedAndKeepsTheComment()
     {
         const string testCode = """
-                                union {|RH5418:U|}(int /* a */, string)
+                                union {|RH5418:U|}(int /* a */,
+                                        string)
                                 {
                                 }
                                 """;
 
         const string fixedCode = """
-                                 union U(int /* a */, string);
+                                 union U(int /* a */,
+                                         string);
                                  """;
 
         await Verify(testCode, fixedCode);
@@ -446,7 +444,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
 
     /// <summary>
     /// Verifies that a union with a comment between its closing brace and the semicolon behind it is fixed, and that the
-    /// comment stays behind the new semicolon, under LF and CRLF
+    /// comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -459,11 +457,15 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
         const string testCode = """
                                 union {|RH5418:U|}(int, string)
                                 {
-                                } /* note */;
+                                }
+                                /* note */
+                                ;
                                 """;
 
         const string fixedCode = """
-                                 union U(int, string); /* note */
+                                 union U(int, string);
+                                 /* note */
+
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
@@ -488,6 +490,21 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("union {|RH5418:D|}(int, string) { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    union {|RH5418:D|}(int, string) { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

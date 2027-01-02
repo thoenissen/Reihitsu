@@ -11,7 +11,8 @@ public class CasingUtilitiesTests
     #region Tests
 
     /// <summary>
-    /// Tests the <see cref="CasingUtilities.ToPascalCase(string)"/> method with various inputs
+    /// Tests the <see cref="CasingUtilities.ToPascalCase(string)"/> method with names in every casing, with and without
+    /// underscores
     /// </summary>
     /// <param name="input">The string to convert to PascalCase</param>
     /// <param name="expected">The expected PascalCase string</param>
@@ -27,18 +28,32 @@ public class CasingUtilitiesTests
     [DataRow("firstName", "FirstName")]
     [DataRow("first_SName", "FirstSName")]
     [DataRow("FName", "FName")]
-    [DataRow("_", "_")]
-    [DataRow("__", "__")]
-    [DataRow("___", "___")]
-    [DataRow("", "")]
-    [DataRow(null, null)]
-    public void ToPascalCaseTest(string input, string expected)
+    public void ToPascalCaseTestForNames(string input, string expected)
     {
         Assert.AreEqual(expected, CasingUtilities.ToPascalCase(input));
     }
 
     /// <summary>
-    /// Tests the <see cref="CasingUtilities.ToCamelCase(string)"/> method with various inputs
+    /// Tests that the <see cref="CasingUtilities.ToPascalCase(string)"/> method keeps underscores alone, an empty string, and
+    /// <see langword="null"/>
+    /// </summary>
+    /// <param name="input">The string to convert to PascalCase</param>
+    /// <param name="expected">The expected PascalCase string</param>
+    [TestMethod]
+    [Requirement("SHARED-CASING-006")]
+    [DataRow("_", "_")]
+    [DataRow("__", "__")]
+    [DataRow("___", "___")]
+    [DataRow("", "")]
+    [DataRow(null, null)]
+    public void ToPascalCaseTestForTextWithoutLetters(string input, string expected)
+    {
+        Assert.AreEqual(expected, CasingUtilities.ToPascalCase(input));
+    }
+
+    /// <summary>
+    /// Tests the <see cref="CasingUtilities.ToCamelCase(string)"/> method with names in every casing, with and without
+    /// underscores
     /// </summary>
     /// <param name="input">The string to convert to camelCase</param>
     /// <param name="expected">The expected camelCase string</param>
@@ -54,18 +69,32 @@ public class CasingUtilitiesTests
     [DataRow("firstName", "firstName")]
     [DataRow("first_SName", "firstSName")]
     [DataRow("FName", "fName")]
-    [DataRow("_", "_")]
-    [DataRow("__", "__")]
-    [DataRow("___", "___")]
-    [DataRow("", "")]
-    [DataRow(null, null)]
-    public void ToCamelCaseTest(string input, string expected)
+    public void ToCamelCaseTestForNames(string input, string expected)
     {
         Assert.AreEqual(expected, CasingUtilities.ToCamelCase(input));
     }
 
     /// <summary>
-    /// Tests the <see cref="CasingUtilities.IsTypeParameterName(string)"/> method with various inputs
+    /// Tests that the <see cref="CasingUtilities.ToCamelCase(string)"/> method keeps underscores alone, an empty string, and
+    /// <see langword="null"/>
+    /// </summary>
+    /// <param name="input">The string to convert to camelCase</param>
+    /// <param name="expected">The expected camelCase string</param>
+    [TestMethod]
+    [Requirement("SHARED-CASING-006")]
+    [DataRow("_", "_")]
+    [DataRow("__", "__")]
+    [DataRow("___", "___")]
+    [DataRow("", "")]
+    [DataRow(null, null)]
+    public void ToCamelCaseTestForTextWithoutLetters(string input, string expected)
+    {
+        Assert.AreEqual(expected, CasingUtilities.ToCamelCase(input));
+    }
+
+    /// <summary>
+    /// Tests that the <see cref="CasingUtilities.IsTypeParameterName(string)"/> method accepts <c>T</c> alone, in front of a
+    /// PascalCase name, and in front of a number
     /// </summary>
     /// <param name="input">The string to check</param>
     /// <param name="expected">The expected result</param>
@@ -74,30 +103,60 @@ public class CasingUtilitiesTests
     [DataRow("TKey", true)]
     [DataRow("TValue", true)]
     [DataRow("TFirstName", true)]
-    [DataRow("Tkey", false)]
-    [DataRow("tValue", false)]
-    [DataRow("Key", false)]
-    [DataRow("key", false)]
     [DataRow("T1", true)]
     [DataRow("T2", true)]
-    [DataRow("T1a", false)]
-    [DataRow("T_Key", false)]
-    [DataRow("_", false)]
-    [DataRow("", false)]
-    [DataRow(null, false)]
-    public void IsTypeParameterNameTest(string input, bool expected)
+    public void IsTypeParameterNameTestForTypeParameterNames(string input, bool expected)
     {
         Assert.AreEqual(expected, CasingUtilities.IsTypeParameterName(input));
     }
 
     /// <summary>
-    /// Tests the <see cref="CasingUtilities.ToTypeParameterName(string)"/> method with various inputs
+    /// Tests that the <see cref="CasingUtilities.IsTypeParameterName(string)"/> method rejects names in another form, an empty
+    /// string, and <see langword="null"/>
+    /// </summary>
+    /// <param name="input">The string to check</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [DataRow("Tkey", false)]
+    [DataRow("tValue", false)]
+    [DataRow("Key", false)]
+    [DataRow("key", false)]
+    [DataRow("T1a", false)]
+    [DataRow("T_Key", false)]
+    [DataRow("_", false)]
+    [DataRow("", false)]
+    [DataRow(null, false)]
+    public void IsTypeParameterNameTestForOtherText(string input, bool expected)
+    {
+        Assert.AreEqual(expected, CasingUtilities.IsTypeParameterName(input));
+    }
+
+    /// <summary>
+    /// Tests that the <see cref="CasingUtilities.ToTypeParameterName(string)"/> method keeps type parameter names, an
+    /// underscore, an empty string, and <see langword="null"/>
     /// </summary>
     /// <param name="input">The string to convert to a type parameter name</param>
     /// <param name="expected">The expected type parameter name</param>
     [TestMethod]
     [DataRow("T", "T")]
     [DataRow("TKey", "TKey")]
+    [DataRow("T1", "T1")]
+    [DataRow("T2", "T2")]
+    [DataRow("_", "_")]
+    [DataRow("", "")]
+    [DataRow(null, null)]
+    public void ToTypeParameterNameTestForTextThatIsKept(string input, string expected)
+    {
+        Assert.AreEqual(expected, CasingUtilities.ToTypeParameterName(input));
+    }
+
+    /// <summary>
+    /// Tests that the <see cref="CasingUtilities.ToTypeParameterName(string)"/> method converts names that are no type
+    /// parameter names
+    /// </summary>
+    /// <param name="input">The string to convert to a type parameter name</param>
+    /// <param name="expected">The expected type parameter name</param>
+    [TestMethod]
     [DataRow("Key", "TKey")]
     [DataRow("key", "TKey")]
     [DataRow("value", "TValue")]
@@ -106,14 +165,9 @@ public class CasingUtilitiesTests
     [DataRow("t", "T")]
     [DataRow("Type", "TType")]
     [DataRow("Tkey", "TTkey")]
-    [DataRow("T1", "T1")]
-    [DataRow("T2", "T2")]
     [DataRow("t1", "T1")]
     [DataRow("first_name", "TFirstName")]
-    [DataRow("_", "_")]
-    [DataRow("", "")]
-    [DataRow(null, null)]
-    public void ToTypeParameterNameTest(string input, string expected)
+    public void ToTypeParameterNameTestForNamesThatAreConverted(string input, string expected)
     {
         Assert.AreEqual(expected, CasingUtilities.ToTypeParameterName(input));
     }

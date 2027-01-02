@@ -32,7 +32,8 @@ internal sealed class DeclaredNameSpacingRule : ISpacingRule
                             {
                                 ParameterSyntax parameter when right == parameter.Identifier => parameter.Type,
                                 TupleElementSyntax tupleElement when right == tupleElement.Identifier => tupleElement.Type,
-                                VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration } declarator when right == declarator.Identifier => declaration.Type,
+                                VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration } declarator when right
+                                                                                                                           == declarator.Identifier => declaration.Type,
                                 ForEachStatementSyntax forEach when right == forEach.Identifier => forEach.Type,
                                 CatchDeclarationSyntax catchDeclaration when right == catchDeclaration.Identifier => catchDeclaration.Type,
                                 FromClauseSyntax fromClause when right == fromClause.Identifier => fromClause.Type,

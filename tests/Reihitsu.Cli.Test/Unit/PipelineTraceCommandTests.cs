@@ -27,10 +27,12 @@ public sealed class PipelineTraceCommandTests
 
     /// <summary>
     /// Verifies that changed phases and their unified diffs are reported while the input bytes remain untouched. The file lies
-    /// outside the process's current directory, so every diff names it by its full path without the <c>a/</c> and <c>b/</c> prefixes
+    /// outside the process's current directory, so every diff names it by its full path without the <c>a/</c> and <c>b/</c> prefixes.
+    /// The test sets the current directory, so it does not run in parallel with other tests
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
+    [DoNotParallelize]
     public async Task ExecuteAsyncReportsChangedPhasesAndLeavesInputUntouched()
     {
         // Arrange
@@ -41,12 +43,24 @@ public sealed class PipelineTraceCommandTests
             var originalBytes = await File.ReadAllBytesAsync(filePath, TestContext.CancellationToken);
             var output = new StringWriter();
             var error = new StringWriter();
+            var currentDirectory = Directory.CreateDirectory(Path.Combine(fixture.Path, "work")).FullName;
+            var previousDirectory = Directory.GetCurrentDirectory();
+            int exitCode;
 
             // Act
-            var exitCode = await PipelineTraceCommand.ExecuteAsync([filePath],
+            try
+            {
+                Directory.SetCurrentDirectory(currentDirectory);
+
+                exitCode = await PipelineTraceCommand.ExecuteAsync([filePath],
                                                                    output,
                                                                    error,
                                                                    TestContext.CancellationToken);
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(previousDirectory);
+            }
 
             // Assert
             var trace = output.ToString();
@@ -229,7 +243,9 @@ public sealed class PipelineTraceCommandTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.IsGreaterThanOrEqualTo(0, firstPhaseHeader, "The trace should report a phase change in the first pass.");
-            Assert.AreEqual(firstPhaseHeader, trace.IndexOf("== Pass 1: PreparationPhase/TabReplacement ==", StringComparison.Ordinal), "The first phase change of the trace should be the TabReplacement sub-phase.");
+            Assert.AreEqual(firstPhaseHeader,
+                            trace.IndexOf("== Pass 1: PreparationPhase/TabReplacement ==", StringComparison.Ordinal),
+                            "The first phase change of the trace should be the TabReplacement sub-phase.");
             Assert.DoesNotContain("TabReplacementPhase", trace);
             Assert.AreEqual(string.Empty, error.ToString());
         }

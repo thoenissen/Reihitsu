@@ -38,8 +38,10 @@ public class RH6002CommasMustBeSpacedCorrectlyCodeFixProvider : ReihitsuCodeFixP
             return document;
         }
 
+        var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var token = root.FindToken(diagnosticSpan.Start);
-        var (previousToken, normalizedPreviousToken, normalizedCommaToken) = RH6002CommasMustBeSpacedCorrectlyAnalyzer.AnalyzeSpacing(token);
+        var (previousToken, normalizedPreviousToken, normalizedCommaToken) = RH6002CommasMustBeSpacedCorrectlyAnalyzer.AnalyzeSpacing(token,
+                                                                                                                                      sourceText);
 
         var tokensToReplace = ImmutableArray.CreateBuilder<SyntaxToken>(2);
 

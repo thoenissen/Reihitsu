@@ -1140,7 +1140,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedFieldKeywordTests : Batch
                                   }
                                   """;
 
-        return new FixAllScenario(testData, resultData, Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

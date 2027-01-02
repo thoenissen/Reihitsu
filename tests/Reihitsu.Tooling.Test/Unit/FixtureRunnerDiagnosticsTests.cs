@@ -132,7 +132,7 @@ public sealed class FixtureRunnerDiagnosticsTests
                                                            source,
                                                            FixtureLineEndings.LineFeed,
                                                            "nested/Fixture.cs",
-                                                           LanguageVersion.Latest,
+                                                           new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                            TestContext.CancellationToken);
     }
 

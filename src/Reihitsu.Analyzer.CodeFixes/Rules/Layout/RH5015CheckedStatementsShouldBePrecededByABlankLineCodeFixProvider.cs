@@ -21,7 +21,9 @@ public class RH5015CheckedStatementsShouldBePrecededByABlankLineCodeFixProvider 
     /// Constructor
     /// </summary>
     public RH5015CheckedStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5015CheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5015Title, new RH5015CheckedStatementsShouldBePrecededByABlankLineAnalyzer())
+        : base(RH5015CheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5015Title,
+               new RH5015CheckedStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

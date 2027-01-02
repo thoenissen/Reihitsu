@@ -168,6 +168,9 @@
   <data name="RH3107Title" xml:space="preserve">
     <value>Remove unnecessary attribute constructor parentheses</value>
   </data>
+  <data name="RH3108Title" xml:space="preserve">
+    <value>Remove semicolon</value>
+  </data>
   <data name="RH4001Title" xml:space="preserve">
     <value>Rename file to match type name</value>
   </data>
@@ -336,6 +339,9 @@
   <data name="RH5206Title" xml:space="preserve">
     <value>Fix the indentation of the switch expression</value>
   </data>
+  <data name="RH5207Title" xml:space="preserve">
+    <value>Normalize anonymous method brace alignment</value>
+  </data>
   <data name="RH5304Title" xml:space="preserve">
     <value>Fix the formatting of the nested collection initializer assignment</value>
   </data>
@@ -423,6 +429,12 @@
   <data name="RH5308Title" xml:space="preserve">
     <value>Fix the alignment of the conditional expression</value>
   </data>
+  <data name="RH5309Title" xml:space="preserve">
+    <value>Fix the alignment of the pattern combinator</value>
+  </data>
+  <data name="RH5310Title" xml:space="preserve">
+    <value>Put the braces of the array initializer on their own lines</value>
+  </data>
   <data name="RH5202Title" xml:space="preserve">
     <value>Fix the alignment of the raw string literal</value>
   </data>
@@ -471,6 +483,9 @@
   <data name="RH8309Title" xml:space="preserve">
     <value>Reorder XML documentation elements</value>
   </data>
+  <data name="RH8310Title" xml:space="preserve">
+    <value>Normalize nested XML documentation element text layout</value>
+  </data>
   <data name="RH8402Title" xml:space="preserve">
     <value>Insert configured copyright header</value>
   </data>
@@ -488,6 +503,9 @@
   </data>
   <data name="RH8204Title" xml:space="preserve">
     <value>Remove &lt;placeholder&gt; tag</value>
+  </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>Write documentation tag in lower case</value>
   </data>
   <data name="RH6001Title" xml:space="preserve">
     <value>Fix keyword spacing</value>
@@ -564,6 +582,15 @@
   <data name="RH6024Title" xml:space="preserve">
     <value>Fix binary operator spacing</value>
   </data>
+  <data name="RH6025Title" xml:space="preserve">
+    <value>Fix comment spacing</value>
+  </data>
+  <data name="RH6026Title" xml:space="preserve">
+    <value>Fix space in front of keyword</value>
+  </data>
+  <data name="RH6027Title" xml:space="preserve">
+    <value>Fix range operator spacing</value>
+  </data>
   <data name="RH5601Title" xml:space="preserve">
     <value>Replace tab characters</value>
   </data>
@@ -613,10 +640,10 @@
     <value>Move comment to its own line</value>
   </data>
   <data name="RH5105Title" xml:space="preserve">
-    <value>Move opening parenthesis</value>
+    <value>Move opening parenthesis or bracket</value>
   </data>
   <data name="RH5106Title" xml:space="preserve">
-    <value>Move closing parenthesis</value>
+    <value>Move closing parenthesis or bracket</value>
   </data>
   <data name="RH5107Title" xml:space="preserve">
     <value>Move comma</value>
@@ -659,6 +686,18 @@
   </data>
   <data name="RH5032Title" xml:space="preserve">
     <value>Insert blank line after region directive</value>
+  </data>
+  <data name="RH5050Title" xml:space="preserve">
+    <value>Insert blank line after extern alias directives</value>
+  </data>
+  <data name="RH5051Title" xml:space="preserve">
+    <value>Insert blank line after using directives</value>
+  </data>
+  <data name="RH5052Title" xml:space="preserve">
+    <value>Insert blank line after assembly and module attributes</value>
+  </data>
+  <data name="RH5053Title" xml:space="preserve">
+    <value>Insert blank line after file-scoped namespace declaration</value>
   </data>
   <data name="RH7501Title" xml:space="preserve">
     <value>Move break statement after explicit switch case block</value>
@@ -815,5 +854,38 @@
   </data>
   <data name="RH5116Title" xml:space="preserve">
     <value>Move null-forgiving operator onto the line of its expression</value>
+  </data>
+  <data name="RH5117Title" xml:space="preserve">
+    <value>Place each arm on its own line</value>
+  </data>
+  <data name="RH5118Title" xml:space="preserve">
+    <value>Move closing parenthesis</value>
+  </data>
+  <data name="RH5119Title" xml:space="preserve">
+    <value>Move extern alias directive to a new line</value>
+  </data>
+  <data name="RH5120Title" xml:space="preserve">
+    <value>Move embedded statement to a new line</value>
+  </data>
+  <data name="RH5121Title" xml:space="preserve">
+    <value>Move else to a new line</value>
+  </data>
+  <data name="RH5122Title" xml:space="preserve">
+    <value>Move switch label to a new line</value>
+  </data>
+  <data name="RH5123Title" xml:space="preserve">
+    <value>Move statement to a new line</value>
+  </data>
+  <data name="RH5124Title" xml:space="preserve">
+    <value>Move opening parenthesis</value>
+  </data>
+  <data name="RH5125Title" xml:space="preserve">
+    <value>Move comma</value>
+  </data>
+  <data name="RH5126Title" xml:space="preserve">
+    <value>Move the first argument to the same line</value>
+  </data>
+  <data name="RH5127Title" xml:space="preserve">
+    <value>Place each argument on its own line</value>
   </data>
 </root>

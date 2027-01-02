@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | formatter line-break phase, `LineBreakInitializerRewriter.VisitSwitchExpression` (`TokenGapNormalizer.EnsureTokenStartsLine` once per arm) |
+| Component | formatter line-break phase, `LineBreakInitializerRewriter.VisitSwitchExpression`, which places each arm on its own |
 
 ## Input
 
@@ -42,3 +42,4 @@ Measured on `main` at `e2e198d0` with a file-based harness that references `Reih
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2286 | #2281 |
+| 2026-12-27 | comment-closing-line: `TokenGapNormalizer.EnsureTokenStartsLine` is gone, the arms are still placed one by one; the times were not measured again | #2506 |

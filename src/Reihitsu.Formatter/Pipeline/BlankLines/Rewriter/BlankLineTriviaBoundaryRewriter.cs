@@ -120,7 +120,10 @@ internal sealed class BlankLineTriviaBoundaryRewriter : CSharpSyntaxRewriter
     /// </remarks>
     private static bool StartsOwnLine(SyntaxToken token, int leadingTriviaEndExclusive, PrecedingTokenFacts previousTokenFacts)
     {
-        return TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, leadingTriviaEndExclusive, previousTokenFacts.Exists, previousTokenFacts.TrailingTrivia);
+        return TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token,
+                                                               leadingTriviaEndExclusive,
+                                                               previousTokenFacts.Exists,
+                                                               previousTokenFacts.TrailingTrivia);
     }
 
     /// <summary>

@@ -37,9 +37,11 @@ export REIHITSU_REPO_ROOT
 
 benchmark_app="$REIHITSU_REPO_ROOT/scripts/benchmark/benchmark.cs"
 
+reihitsu_build_app "$benchmark_app" || exit 2
+
 runner_exit_code=0
 
-dotnet run "$benchmark_app" --verbosity quiet -- "$@" || runner_exit_code=$?
+dotnet run "$benchmark_app" --no-build -- "$@" || runner_exit_code=$?
 
 case "$runner_exit_code" in
     0) exit 0 ;;

@@ -53,7 +53,8 @@ internal static class ByteOrderMarkUtilities
     /// <returns>The byte order mark trivia, joined with the following white space</returns>
     internal static SyntaxTrivia CreateByteOrderMarkTrivia(IEnumerable<SyntaxTrivia> followingWhitespace)
     {
-        return SyntaxFactory.Whitespace(string.Concat(ByteOrderMark, string.Concat(followingWhitespace.Select(static trivia => trivia.ToFullString()))));
+        return SyntaxFactory.Whitespace(string.Concat(ByteOrderMark,
+                                                      string.Concat(followingWhitespace.Select(static trivia => trivia.ToFullString()))));
     }
 
     #endregion // Methods

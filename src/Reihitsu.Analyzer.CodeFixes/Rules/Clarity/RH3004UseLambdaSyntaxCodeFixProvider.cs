@@ -56,8 +56,10 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return true;
         }
 
-        return SyntaxNodeUtilities.SpanContainsCommentOrDirective(anonymousMethodExpression, TextSpan.FromBounds(anonymousMethodExpression.Span.Start, parameterList.Span.Start))
-               || SyntaxNodeUtilities.SpanContainsCommentOrDirective(anonymousMethodExpression, TextSpan.FromBounds(parameterList.Span.End, block.Span.Start));
+        return SyntaxNodeUtilities.SpanContainsCommentOrDirective(anonymousMethodExpression,
+                                                                  TextSpan.FromBounds(anonymousMethodExpression.Span.Start, parameterList.Span.Start))
+               || SyntaxNodeUtilities.SpanContainsCommentOrDirective(anonymousMethodExpression,
+                                                                     TextSpan.FromBounds(parameterList.Span.End, block.Span.Start));
     }
 
     /// <summary>
@@ -92,7 +94,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
     /// <param name="lambdaAnnotation">Annotation added to the lambda, or <see langword="null"/></param>
     /// <returns>The lambda</returns>
-    private static ExpressionSyntax CreateLambdaExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression, SyntaxAnnotation lambdaAnnotation)
+    private static ExpressionSyntax CreateLambdaExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression,
+                                                           SyntaxAnnotation lambdaAnnotation)
     {
         var modifierPrefix = new StringBuilder();
 
@@ -126,7 +129,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
     /// <param name="lambdaExpression">Lambda created by <see cref="CreateLambdaExpression"/></param>
     /// <returns>The replacement expression, with the anonymous method's leading and trailing trivia</returns>
-    private static ExpressionSyntax CreateReplacementExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression, ExpressionSyntax lambdaExpression)
+    private static ExpressionSyntax CreateReplacementExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression,
+                                                                ExpressionSyntax lambdaExpression)
     {
         if (IsWrittenInParentheses(anonymousMethodExpression) == false)
         {
@@ -148,7 +152,9 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <param name="anonymousMethodExpression">Anonymous method expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          AnonymousMethodExpressionSyntax anonymousMethodExpression,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -160,7 +166,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         var expressionBody = GetExpressionBody(anonymousMethodExpression);
         var formattingAnnotation = new SyntaxAnnotation();
-        var replacementExpression = CreateReplacementExpression(anonymousMethodExpression, CreateLambdaExpression(anonymousMethodExpression, formattingAnnotation));
+        var replacementExpression = CreateReplacementExpression(anonymousMethodExpression,
+                                                                CreateLambdaExpression(anonymousMethodExpression, formattingAnnotation));
         var updatedDocument = document.WithSyntaxRoot(root.ReplaceNode(anonymousMethodExpression, replacementExpression));
         var updatedRoot = await updatedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -171,14 +178,22 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         // The code the fix creates, the parameter list, the arrow, and the braces, is laid out as the formatter lays it
         // out: a block body on lines of its own, aligned under the lambda's anchor
-        var formattedDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(updatedDocument, lambdaExpression, cancellationToken).ConfigureAwait(false)).Output;
+        var formattedDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(updatedDocument,
+                                                                                   lambdaExpression,
+                                                                                   CodeFixLineLength.NoLimit,
+                                                                                   cancellationToken: cancellationToken)
+                                                        .ConfigureAwait(false)).Output;
 
         if (expressionBody != null)
         {
             return formattedDocument;
         }
 
-        return await MoveStatementsAsync(document, formattedDocument, anonymousMethodExpression.Block, formattingAnnotation, cancellationToken).ConfigureAwait(false);
+        return await MoveStatementsAsync(document,
+                                         formattedDocument,
+                                         anonymousMethodExpression.Block,
+                                         formattingAnnotation,
+                                         cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -200,11 +215,16 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <param name="formattingAnnotation">Annotation of the lambda</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The document with the statements moved into the lambda's block</returns>
-    private static async Task<Document> MoveStatementsAsync(Document originalDocument, Document formattedDocument, BlockSyntax originalBlock, SyntaxAnnotation formattingAnnotation, CancellationToken cancellationToken)
+    private static async Task<Document> MoveStatementsAsync(Document originalDocument,
+                                                            Document formattedDocument,
+                                                            BlockSyntax originalBlock,
+                                                            SyntaxAnnotation formattingAnnotation,
+                                                            CancellationToken cancellationToken)
     {
         var formattedRoot = await formattedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-        if (formattedRoot?.GetAnnotatedNodes(formattingAnnotation).FirstOrDefault() is not ParenthesizedLambdaExpressionSyntax { Block: { } formattedBlock })
+        if (formattedRoot?.GetAnnotatedNodes(formattingAnnotation)
+                         .FirstOrDefault() is not ParenthesizedLambdaExpressionSyntax { Block: { } formattedBlock })
         {
             return formattedDocument;
         }
@@ -252,27 +272,21 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         // layout no requirement asks for
         if (laterLineNumber < originalText.Lines.Count
             && originalText.Lines[laterLineNumber].Start < contentEnd
-            && SyntaxIndentationUtilities.TryShiftWrappedLines(originalRoot, originalText, TextSpan.FromBounds(originalText.Lines[laterLineNumber].Start, contentEnd), laterColumnDelta, out laterLinesText) == false)
+            && SyntaxIndentationUtilities.TryShiftWrappedLines(originalRoot,
+                                                               originalText,
+                                                               TextSpan.FromBounds(originalText.Lines[laterLineNumber].Start, contentEnd),
+                                                               laterColumnDelta,
+                                                               out laterLinesText) == false)
         {
             return originalDocument;
         }
 
-        var content = new StringBuilder();
-
-        content.Append(openBraceTail)
-               .Append(endOfLine);
-
-        if (startsOnOpenBraceLine)
-        {
-            content.Append(new string(' ', GetColumn(originalText, contentStart) + columnDelta))
-                   .Append(originalText.ToString(TextSpan.FromBounds(contentStart, Math.Min(firstLine.EndIncludingLineBreak, contentEnd))));
-        }
-
-        content.Append(laterLinesText)
-               .Append(endOfLine)
-               .Append(closeBraceIndentation);
-
-        var change = new TextChange(TextSpan.FromBounds(formattedBlock.OpenBraceToken.Span.End, formattedBlock.CloseBraceToken.SpanStart), content.ToString());
+        var firstLineText = startsOnOpenBraceLine
+                                ? new string(' ', GetColumn(originalText, contentStart) + columnDelta)
+                                  + originalText.ToString(TextSpan.FromBounds(contentStart, Math.Min(firstLine.EndIncludingLineBreak, contentEnd)))
+                                : string.Empty;
+        var change = new TextChange(TextSpan.FromBounds(formattedBlock.OpenBraceToken.Span.End, formattedBlock.CloseBraceToken.SpanStart),
+                                    string.Concat(openBraceTail, endOfLine, firstLineText, laterLinesText, endOfLine, closeBraceIndentation));
 
         return formattedDocument.WithText(formattedText.WithChanges(change));
     }
@@ -329,13 +343,15 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return SkipIndentation(text, Math.Max(statementLine.Start, contentStart), statementLine.End);
         }
 
-        for (var lineNumber = text.Lines.GetLineFromPosition(contentStart).LineNumber; lineNumber <= text.Lines.GetLineFromPosition(contentEnd).LineNumber; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(contentStart).LineNumber;
+             lineNumber <= text.Lines.GetLineFromPosition(contentEnd).LineNumber;
+             lineNumber++)
         {
             var line = text.Lines[lineNumber];
             var position = SkipIndentation(text, Math.Max(line.Start, contentStart), line.End);
 
             if (position < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd, keepsInactiveDirectives: false) == true)
             {
                 return position;
             }
@@ -364,7 +380,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             var textStart = SkipIndentation(text, line.Start, Math.Min(line.End, contentEnd));
 
             if (textStart < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd, keepsInactiveDirectives: false) == true)
             {
                 columns.Add(GetColumn(text, textStart));
             }
@@ -394,7 +410,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         contentSearchStart = trailingTrivia.Span.End;
 
-        var comments = trailingTrivia.Where(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+        var comments = trailingTrivia.Where(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                                                             || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
                                      .Select(static trivia => trivia.ToFullString())
                                      .ToList();
 
@@ -431,9 +448,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// shift of the moving lines (RH3004-008), and so does a raw string literal that spans lines and is opened on the line of
     /// the block's opening brace, whose later lines would move by another shift than its opening quotes (RH3004-006,
     /// RH3004-008), and so does a block that spans lines inside an interpolation of an interpolated string, whose later
-    /// lines start inside the string around the anonymous method (RH3004-008). A tab in front of a moving line
-    /// (RH3004-006) and a line break in the block other than the document's line ending, which the moved lines would keep
-    /// (SHARED-FIX-008), withhold it as well
+    /// lines start inside the string around the anonymous method (RH3004-008). A line break in the block other than
+    /// the document's line ending, which the moved lines would keep (SHARED-FIX-008), withholds it as well
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="text">Text of the document</param>
@@ -449,7 +465,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         var carrierSpans = SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(anonymousMethodExpression, anonymousMethodExpression.Span)
                                               .ToList();
 
-        if (carrierSpans.Any(carrierSpan => ContainsLineStartingWithHash(text, carrierSpan)))
+        if (carrierSpans.Exists(carrierSpan => ContainsLineStartingWithHash(text, carrierSpan)))
         {
             return true;
         }
@@ -462,13 +478,14 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         var block = anonymousMethodExpression.Block;
 
         if (StringInterpolationUtilities.IsInsideInterpolation(anonymousMethodExpression)
-            && text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber != text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber)
+            && text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber
+               != text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber)
         {
             return true;
         }
 
         if (anonymousMethodExpression.ParameterList is { } parameterList
-            && carrierSpans.Any(carrierSpan => carrierSpan.OverlapsWith(parameterList.Span)))
+            && carrierSpans.Exists(carrierSpan => carrierSpan.OverlapsWith(parameterList.Span)))
         {
             return true;
         }
@@ -481,16 +498,16 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         if (block.Statements.Count > 0
             && text.Lines.GetLineFromPosition(block.Statements[0].SpanStart) is var statementLine
             && statementLine.Start > block.OpenBraceToken.SpanStart
-            && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, statementLine, block.CloseBraceToken.SpanStart) != true)
+            && SyntaxIndentationUtilities.MovesWithWrappedCode(root,
+                                                               text,
+                                                               statementLine,
+                                                               block.CloseBraceToken.SpanStart,
+                                                               keepsInactiveDirectives: false) != true)
         {
             return true;
         }
 
-        var firstMovingLineNumber = text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber + 1;
-
-        return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root))
-               || (firstMovingLineNumber <= text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber
-                   && SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, TextSpan.FromBounds(text.Lines[firstMovingLineNumber].Start, block.CloseBraceToken.SpanStart)));
+        return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root));
     }
 
     /// <summary>
@@ -656,7 +673,9 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the code binds as before with the replacement and its converted type stays the same; <see langword="false"/> otherwise, or when the semantic model is not available</returns>
-    private static async Task<bool> BindsAsBeforeWithLambdaAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
+    private static async Task<bool> BindsAsBeforeWithLambdaAsync(Document document,
+                                                                 AnonymousMethodExpressionSyntax anonymousMethodExpression,
+                                                                 CancellationToken cancellationToken)
     {
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
@@ -667,7 +686,10 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         var replacementExpression = CreateReplacementExpression(anonymousMethodExpression, CreateLambdaExpression(anonymousMethodExpression, null));
 
-        return RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, anonymousMethodExpression, replacementExpression, cancellationToken);
+        return RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel,
+                                                                          anonymousMethodExpression,
+                                                                          replacementExpression,
+                                                                          cancellationToken);
     }
 
     #endregion // Methods
@@ -705,14 +727,20 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
             foreach (var diagnostic in context.Diagnostics)
             {
-                var anonymousMethodExpression = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<AnonymousMethodExpressionSyntax>().FirstOrDefault();
+                var anonymousMethodExpression = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                                    .Parent
+                                                    ?.AncestorsAndSelf()
+                                                    .OfType<AnonymousMethodExpressionSyntax>()
+                                                    .FirstOrDefault();
 
                 if (anonymousMethodExpression?.ParameterList != null
                     && ContainsDiscardedTrivia(anonymousMethodExpression) == false
                     && ContainsDirectiveOrDisabledText(anonymousMethodExpression) == false
                     && WithholdsFixForLines(root, text, anonymousMethodExpression) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(CreateLambdaExpression(anonymousMethodExpression, null)) == null
-                    && await BindsAsBeforeWithLambdaAsync(context.Document, anonymousMethodExpression, context.CancellationToken).ConfigureAwait(false))
+                    && await BindsAsBeforeWithLambdaAsync(context.Document,
+                                                          anonymousMethodExpression,
+                                                          context.CancellationToken).ConfigureAwait(false))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3004Title,
                                                               token => ApplyCodeFixAsync(context.Document, anonymousMethodExpression, token),

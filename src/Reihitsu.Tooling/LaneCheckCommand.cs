@@ -24,7 +24,12 @@ public static class LaneCheckCommand
     /// </returns>
     public static int Execute(string[] args, TextReader changes, TextWriter output, TextWriter error)
     {
-        if (TryParseArguments(args, out var claimed, out var isTextOnlyProven, out var showHelp, out var listWordingPaths, out var parseError) == false)
+        if (TryParseArguments(args,
+                              out var claimed,
+                              out var isTextOnlyProven,
+                              out var showHelp,
+                              out var listWordingPaths,
+                              out var parseError) == false)
         {
             error.WriteLine($"lane-check: {parseError}");
             PrintUsage(error);

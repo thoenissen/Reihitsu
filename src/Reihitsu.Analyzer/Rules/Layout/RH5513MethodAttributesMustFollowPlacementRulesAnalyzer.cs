@@ -39,9 +39,9 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzer : TargetAttr
     #region AttributeTargetRuleAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
+    protected internal override bool IsAttributeListInScope(AttributeListSyntax attributeList)
     {
-        return base.IsAttributeListInScope(attributeList, target)
+        return base.IsAttributeListInScope(attributeList)
                && attributeList.Parent is not AccessorDeclarationSyntax;
     }
 

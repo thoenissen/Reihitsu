@@ -3,11 +3,13 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Shared;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -631,52 +633,64 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the specification example of the fix: the braces of a method body start their own lines with the
-    /// statement between them, a comment behind the opening brace stays on the brace's line, and an accessor's
-    /// braces start their own lines together with the braces of its accessor list
+    /// Verifies the specification example of the fix: the braces of a method body start their own lines with the statement
+    /// between them, and an accessor's braces start their own lines together with the braces of its accessor list
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5417-003")]
     public async Task VerifySpecificationExampleOfBraceLayoutFix()
     {
-        const string testData = """
-                                class C
-                                {
-                                    int _x;
+        const string source = """
+                              class C
+                              {
+                                  int _x;
 
-                                    int M() {|#0:{|} return 1; }
+                                  int M() {|RH5417:{|} return 1; }
 
-                                    void N() {|#1:{|} /* c */ }
+                                  int P { get {|RH5417:{|} return _x; } }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _x;
 
-                                    int P { get {|#2:{|} return _x; } }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int _x;
+                                       int M()
+                                       {
+                                           return 1;
+                                       }
 
-                                     int M()
-                                     {
-                                         return 1;
-                                     }
+                                       int P
+                                       {
+                                           get
+                                           {
+                                               return _x;
+                                           }
+                                       }
+                                   }
+                                   """;
 
-                                     void N()
-                                     { /* c */
-                                     }
+        await Verify(source, fixedSource);
+    }
 
-                                     int P
-                                     {
-                                         get
-                                         {
-                                             return _x;
-                                         }
-                                     }
-                                 }
-                                 """;
+    /// <summary>
+    /// Verifies the specification example: a comment behind the opening brace on the line of the body withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentBetweenTheBracesWithholdsTheFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void N() {|RH5417:{|} /* c */ }
+                              }
+                              """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 3));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -891,7 +905,9 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 3)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId,
+                                                                                             MessageFormat,
+                                                                                             3)));
     }
 
     /// <summary>
@@ -915,7 +931,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId,
+                                                                                             MessageFormat)));
     }
 
     /// <summary>
@@ -1067,7 +1084,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1088,7 +1108,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1109,7 +1132,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1130,7 +1156,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1151,7 +1180,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -1172,7 +1204,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -1193,7 +1228,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1214,7 +1252,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1235,7 +1276,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1312,43 +1356,28 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the change doc's example: an ordinary comment in the gap between the fixed member and a member on its line
-    /// stays behind the code in front of it, and the member behind the comment starts the next line, one fix at a time and
-    /// with Fix All, under LF and CRLF
+    /// Verifies that an ordinary comment in the gap between the member and a member on its line, behind it or in front of it,
+    /// withholds the fix, under LF and CRLF: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5417-003")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheFixedMemberFromTheMemberOnItsLineAcrossAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTheMemberAndAMemberOnItsLineWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } /* c */ int _x;
+        const string source = """
+                              class C
+                              {
+                                  void M() {|RH5417:{|} } /* c */ int _x;
 
-                                    int _y; /* d */ void P() {|RH5417:{|} }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                     } /* c */
-                                     int _x;
+                                  int _y; /* d */ void P() {|RH5417:{|} }
+                              }
+                              """;
 
-                                     int _y; /* d */
-                                     void P()
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1399,65 +1428,6 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  class C { int _x; void M()
                                                    {
                                                    } }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies that a member behind the fixed member, separated from it by an ordinary comment on their line, starts
-    /// the next line, and the comment stays behind the closing brace, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5417-003")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheMemberBehindTheFixedMemberAcrossACommentAndKeepsTheCommentBehindTheBrace()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } /* c */ int _x;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                     } /* c */
-                                     int _x;
-                                 }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies that the fixed member, separated from the member in front of it by an ordinary comment on their line,
-    /// starts the next line with its body laid out from the member column, and the comment stays behind the member in
-    /// front, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5417-003")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheFixedMemberFromTheMemberInFrontAcrossACommentAndKeepsTheCommentBehindIt()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int _y; /* c */ void P() {|RH5417:{|} }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _y; /* c */
-                                     void P()
-                                     {
-                                     }
-                                 }
                                  """;
 
         await VerifyUnderBothLineEndings(testCode, fixedCode);
@@ -1566,38 +1536,33 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that when the line of the fixed member begins with the tail of the member's own multi-line comment, the
-    /// fix does not separate the member behind it, and the result is the one the fix gave before the shared-line
-    /// separation existed, under LF and CRLF
+    /// Verifies the specification example: a member behind the closing line of a comment that spans several lines is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("RH5417-003")]
-    public async Task FixLeavesTheMemberBehindOnALineThatBeginsWithTheTailOfAMultiLineComment()
+    public async Task MemberBehindTheTailOfItsMultiLineDocumentationCommentIsReportedWithoutFix()
     {
         const string testCode = """
                                 class C
                                 {
-                                    /* a
+                                    int _a;
+
+                                    /** a
                                        b */ void M() {|RH5417:{|} } int _y;
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /* a
-                                        b */ void M()
-                                     {
-                                     } int _y;
-                                 }
-                                 """;
 
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
     }
 
     /// <summary>
-    /// Verifies that when the fixed member is the first token of its line behind a comment that starts on that line, the
-    /// fix still gives the member behind it a line of its own in the column of the line, under LF and CRLF
+    /// Verifies the specification example: when the fixed member is the first token of its line behind a documentation comment
+    /// that starts on that line, the fix still gives the member behind it a line of its own in the column of the line, under LF
+    /// and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1608,13 +1573,17 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    /* c */ void M() {|RH5417:{|} } int _y;
+                                    int _a;
+
+                                    /** c */ void M() {|RH5417:{|} } int _y;
                                 }
                                 """;
         const string fixedCode = """
                                  class C
                                  {
-                                     /* c */ void M()
+                                     int _a;
+
+                                     /** c */ void M()
                                      {
                                      }
                                      int _y;
@@ -2344,6 +2313,455 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  """;
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the code-fix example of the label-colon spacing: each statement of the body is a part that keeps its own code, so
+    /// the fix keeps the gap behind a labeled statement's colon as written while it moves the statements to their own lines,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-013")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsTheGapBehindALabelsColonInTheBodyAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x) {|#0:{|} goto L; L:M(x); }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         goto L;
+                                         L:M(x);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment behind a statement in the body, which documents nothing, withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentThatDocumentsNothingWithholdsTheFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a) {|RH5417:{|} a++; /** x */ a--; }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives between two parts of a statement in the body of another
+    /// accessor as written where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAnotherAccessorNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            while (true)
+                                            {
+                                                P = 1;
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                                return 1;
+                                            }
+                                        }
+
+                                        set {|RH5417:{|} P = value; }
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         int P
+                                         {
+                                             get
+                                             {
+                                                 while (true)
+                                                 {
+                                                     P = 1;
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                                     return 1;
+                                                 }
+                                             }
+
+                                             set
+                                             {
+                                                 P = value;
+                                             }
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives behind the attribute of a parameter as written, next to a
+    /// documentation comment that documents nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfASignatureNextToADocumentationCommentNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class BAttribute : System.Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void M([B]
+                                           /// <summary>x</summary>
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                           int b) {|RH5417:{|} M(b); }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class BAttribute : System.Attribute
+                                     {
+                                     }
+
+                                     class C
+                                     {
+                                         void M([B]
+                                                /// <summary>x</summary>
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                                int b)
+                                         {
+                                             M(b);
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the statements of the body as the formatter does: the statement behind an empty one starts its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixStartsTheStatementBehindAnEmptyStatementOnItsOwnLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int i) {|RH5417:{|} ; i++; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         ;
+                                         i++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("void O() {|RH5417:{|} } /** c\n        d */ int _a;")]
+    [DataRow("int P\n    {\n        get {|RH5417:{|} return 1; }\n        set {|RH5417:{|} }\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ void O()\n    {|RH5417:{|} }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for the last member of a type that a comment on several lines separates from the next
+    /// member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereTheCommentSeparatesMembersOfTheListAround(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  class D
+                                  {
+                                      void M() {|RH5417:{|} } } /** a
+                                          b */ int _a;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       class D
+                                       {
+                                           void M()
+                                           {
+                                           }
+                                       } /** a
+                                               b */ int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered where the comment on several lines stands between two other members on the lines of
+    /// the method, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedWhereTheCommentSeparatesTwoOtherMembers(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; /** c
+                                      d */ int _b; void M()
+                                  {|RH5417:{|} }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; /** c
+                                           d */ int _b; void M()
+                                                        {
+                                                        }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered in front of the comment in a type written on one line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedInFrontOfTheCommentInATypeWrittenOnOneLine()
+    {
+        const string source = """
+                              class D { void N() {|RH5417:{|} } /** e
+                                  f */ int _b; }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered behind the comment in a type written on one line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedBehindTheCommentInATypeWrittenOnOneLine()
+    {
+        const string source = """
+                              class C { int _a; /* c
+                                  d */ void M()
+                                  {|RH5417:{|} } }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a member of an extension block that only a comment on several lines separates from the
+    /// next one, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedForAMemberOfAnExtensionBlock()
+    {
+        const string source = """
+                              static class C
+                              {
+                                  extension(int i)
+                                  {
+                                      public void M() {|RH5417:{|} } /** c
+                                          d */ public int P => i;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All leaves the member that only a comment on several lines separates from the next one, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixAllLeavesAMemberInFrontOfACommentOnSeveralLinesAndCorrectsTheOthers(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void K() {|RH5417:{|} } /** c
+                                      d */ int _a;
+
+                                  void M() {|RH5417:{|} }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void K() {|RH5417:{|} } /** c
+                                           d */ int _a;
+
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfIncrementalIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All separates a member from the withheld one behind it, and from one in front of the comment, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixAllSeparatesAMemberFromTheOneWhoseFixIsWithheld(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void P() {|RH5417:{|} } void Q() {|RH5417:{|} } /** c
+                                      d */ int _d;
+
+                                  void O() {|RH5417:{|} } int _b; /** c
+                                      d */ int _c;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void P()
+                                       {
+                                       }
+                                       void Q() {|RH5417:{|} } /** c
+                                           d */ int _d;
+
+                                       void O()
+                                       {
+                                       }
+                                       int _b; /** c
+                                           d */ int _c;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfIncrementalIterations = 2;
+                     });
     }
 
     #endregion // Tests

@@ -58,7 +58,8 @@ public class RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzerTests : Batc
 
         await Verify(testData,
                      fixedData,
-                     Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan(1, 1, 3, 1).WithMessage(MessageFormat));
+                     Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan(1, 1, 3, 1)
+                                                                                                     .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -97,7 +98,7 @@ public class RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzerTests : Batc
     [Requirement("RH5028-003")]
     public async Task VerifyWhitespaceOnlyFileIsReportedOverWholeFileAndEmptied()
     {
-        const string testCode = "{|RH5028:  \n\t\n    |}";
+        const string testCode = "{|RH5028:  \n  \n    |}";
 
         await Verify(testCode, string.Empty);
     }
@@ -244,8 +245,18 @@ public class RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzerTests : Batc
         return new FixAllScenario(testData,
                                   fixedData,
                                   [
-                                      Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs", 1, 1, 3, 1).WithMessage(MessageFormat),
-                                      Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs", 1, 1, 2, 1).WithMessage(MessageFormat)
+                                      Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs",
+                                                                                                                                1,
+                                                                                                                                1,
+                                                                                                                                3,
+                                                                                                                                1)
+                                                                                                                      .WithMessage(MessageFormat),
+                                      Diagnostic(RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs",
+                                                                                                                                1,
+                                                                                                                                1,
+                                                                                                                                2,
+                                                                                                                                1)
+                                                                                                                      .WithMessage(MessageFormat)
                                   ],
                                   config =>
                                   {

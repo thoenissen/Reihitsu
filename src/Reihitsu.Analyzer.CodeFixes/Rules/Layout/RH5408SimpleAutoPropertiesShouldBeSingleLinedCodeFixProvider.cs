@@ -32,7 +32,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider : Reih
     /// <param name="propertyDeclaration">Property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    PropertyDeclarationSyntax propertyDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, propertyDeclaration, cancellationToken);
     }
@@ -71,6 +73,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider : Reih
         {
             if (root.FindNode(diagnostic.Location.SourceSpan) is PropertyDeclarationSyntax propertyDeclaration
                 && RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.IsEligibleSimpleAutoProperty(propertyDeclaration)
+                && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(propertyDeclaration) == false
                 && ReihitsuFormatter.FindUnsupportedSyntax(propertyDeclaration) == null)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5408Title,

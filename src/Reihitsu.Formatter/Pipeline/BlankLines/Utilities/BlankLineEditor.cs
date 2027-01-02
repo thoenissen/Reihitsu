@@ -48,7 +48,9 @@ internal sealed class BlankLineEditor
     /// The facts about the token that precedes <paramref name="token"/>
     /// </param>
     /// <returns>The analysis of the trivia up to the specified leading-trivia index</returns>
-    public static TokenGapAnalysis AnalyzeGapBeforeLeadingTriviaIndex(SyntaxToken token, int leadingTriviaEndExclusive, PrecedingTokenFacts previousToken)
+    public static TokenGapAnalysis AnalyzeGapBeforeLeadingTriviaIndex(SyntaxToken token,
+                                                                      int leadingTriviaEndExclusive,
+                                                                      PrecedingTokenFacts previousToken)
     {
         var gap = SyntaxFactory.TriviaList(previousToken.TrailingTrivia.Concat(token.LeadingTrivia.Take(leadingTriviaEndExclusive)));
 
@@ -68,16 +70,26 @@ internal sealed class BlankLineEditor
     /// <param name="lineStartIndex">The index in <paramref name="trivia"/> at which the directive's line starts, in front of its indentation</param>
     /// <param name="hasTokenBefore">Whether a token stands in front of <paramref name="trivia"/>; without one the list starts the file</param>
     /// <param name="tokenBeforeEndsLine">Whether the trivia of the token in front of <paramref name="trivia"/> ends that token's line</param>
-    /// <param name="tokenBeforeIsOpenBraceWithoutComment">
-    /// Whether the token in front of <paramref name="trivia"/> is an opening brace with no comment behind it on its line
+    /// <param name="openBraceLineBelowStartIndex">
+    /// The index in <paramref name="trivia"/> at which the line directly below the opening brace in front of the list starts
+    /// (<see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/>); <c>-1</c> when no such line starts in the list
     /// </param>
     /// <returns><see langword="true"/> when a blank line must be inserted at <paramref name="lineStartIndex"/></returns>
-    public static bool IsMissingRequiredBlankLineBeforeRegionDirective(SyntaxTriviaList trivia, int lineStartIndex, bool hasTokenBefore, bool tokenBeforeEndsLine, bool tokenBeforeIsOpenBraceWithoutComment)
+    public static bool IsMissingRequiredBlankLineBeforeRegionDirective(SyntaxTriviaList trivia,
+                                                                       int lineStartIndex,
+                                                                       bool hasTokenBefore,
+                                                                       bool tokenBeforeEndsLine,
+                                                                       int openBraceLineBelowStartIndex)
     {
+        if (lineStartIndex == openBraceLineBelowStartIndex)
+        {
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, false, true);
+        }
+
         if (lineStartIndex == 0)
         {
             // The directive's line starts the list, so the line above is the line of the token in front of it
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(hasTokenBefore, false, tokenBeforeIsOpenBraceWithoutComment);
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(hasTokenBefore, false, false);
         }
 
         if (trivia[lineStartIndex - 1].IsKind(SyntaxKind.EndOfLineTrivia) == false)
@@ -96,16 +108,14 @@ internal sealed class BlankLineEditor
 
         if (triviaIndex >= 0)
         {
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, SyntaxTriviaUtilities.EndsLine(trivia[triviaIndex]), false);
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true,
+                                                                                      SyntaxTriviaUtilities.EndsLine(trivia[triviaIndex]),
+                                                                                      false);
         }
 
         // The line above starts the list: it is blank when the list starts a line, and otherwise it continues the line of
         // the token in front of the list
-        var isLineAboveBlank = hasTokenBefore == false || tokenBeforeEndsLine;
-
-        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true,
-                                                                                  isLineAboveBlank,
-                                                                                  isLineAboveBlank == false && tokenBeforeIsOpenBraceWithoutComment);
+        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, hasTokenBefore == false || tokenBeforeEndsLine, false);
     }
 
     /// <summary>
@@ -166,7 +176,9 @@ internal sealed class BlankLineEditor
     /// <returns><see langword="true"/> if a blank line exists before the token; otherwise, <see langword="false"/></returns>
     public static bool HasBlankLineBeforeToken(SyntaxToken token)
     {
-        return AnalyzeGapBeforeLeadingTriviaIndex(token, token.LeadingTrivia.Count, PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token))).BlankLineCount > 0;
+        return AnalyzeGapBeforeLeadingTriviaIndex(token,
+                                                  token.LeadingTrivia.Count,
+                                                  PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token))).BlankLineCount > 0;
     }
 
     /// <summary>
@@ -191,8 +203,12 @@ internal sealed class BlankLineEditor
     {
         var trivia = token.LeadingTrivia;
         var isChanged = false;
-        var tokenBeforeIsOpenBraceWithoutComment = previousToken.Kind == SyntaxKind.OpenBraceToken
-                                                   && previousToken.HasTrailingComment == false;
+        var openBraceLineBelowStartIndex = -1;
+
+        if (previousToken.Kind == SyntaxKind.OpenBraceToken)
+        {
+            TokenGapAnalysis.TryFindOpeningBraceLineEnd(previousToken.TrailingTrivia, trivia, out _, out openBraceLineBelowStartIndex);
+        }
 
         for (var directiveIndex = trivia.Count - 1; directiveIndex >= 0; directiveIndex--)
         {
@@ -212,7 +228,11 @@ internal sealed class BlankLineEditor
                 lineStartIndex--;
             }
 
-            if (IsMissingRequiredBlankLineBeforeRegionDirective(trivia, lineStartIndex, previousToken.Exists, previousToken.EndsLine, tokenBeforeIsOpenBraceWithoutComment))
+            if (IsMissingRequiredBlankLineBeforeRegionDirective(trivia,
+                                                                lineStartIndex,
+                                                                previousToken.Exists,
+                                                                previousToken.EndsLine,
+                                                                openBraceLineBelowStartIndex))
             {
                 trivia = trivia.Insert(lineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
                 isChanged = true;
@@ -283,6 +303,36 @@ internal sealed class BlankLineEditor
     }
 
     /// <summary>
+    /// Ensures one blank line at every separation point of the gap in front of the specified token that holds none
+    /// (<see cref="GapSeparationPoints.FindMissingBlankLines"/>): the gap between two members (FMT-BLANK-021) and in front of a
+    /// switch section behind a section that ends with a closing brace (FMT-BLANK-025)
+    /// </summary>
+    /// <param name="token">The first token of the code behind the gap</param>
+    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
+    /// <returns>The token with the blank lines inserted, or the original if every separation point holds one</returns>
+    public SyntaxToken EnsureBlankLinesAtSeparationPoints(SyntaxToken token, bool previousTokenEndsLine)
+    {
+        return InsertBlankLines(token, new GapSeparationPoints(token.LeadingTrivia, 0, previousTokenEndsLine).FindMissingBlankLines());
+    }
+
+    /// <summary>
+    /// Ensures the blank lines of the gap behind a header element
+    /// (<see cref="GapSeparationPoints.FindMissingBlankLinesBehindHeaderElement"/>): the last extern alias directive
+    /// (FMT-BLANK-028), the last using directive (FMT-BLANK-023), the last file attribute list (FMT-BLANK-027), or the head of a
+    /// file-scoped namespace (FMT-BLANK-024)
+    /// </summary>
+    /// <param name="token">The first token of the element behind the gap</param>
+    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
+    /// <param name="isBehindNamespaceHead">Whether the header element is the head of a file-scoped namespace</param>
+    /// <returns>The token with the blank lines inserted, or the original if none is missing</returns>
+    public SyntaxToken EnsureBlankLinesBehindHeaderElement(SyntaxToken token, bool previousTokenEndsLine, bool isBehindNamespaceHead)
+    {
+        var gap = new GapSeparationPoints(token.LeadingTrivia, 0, previousTokenEndsLine);
+
+        return InsertBlankLines(token, gap.FindMissingBlankLinesBehindHeaderElement(isBehindNamespaceHead));
+    }
+
+    /// <summary>
     /// Combines the trailing trivia of the token preceding the specified token with its own leading trivia
     /// </summary>
     /// <param name="token">The token whose preceding trivia gap should be combined</param>
@@ -319,9 +369,45 @@ internal sealed class BlankLineEditor
     }
 
     /// <summary>
+    /// Inserts one blank line in front of each of the specified leading trivia of a token
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <param name="insertIndexes">The leading-trivia indexes, each the start of a line, in source order</param>
+    /// <returns>The token with the blank lines inserted, or the original if there are no indexes</returns>
+    private SyntaxToken InsertBlankLines(SyntaxToken token, IReadOnlyList<int> insertIndexes)
+    {
+        if (insertIndexes.Count == 0)
+        {
+            return token;
+        }
+
+        var trivia = token.LeadingTrivia;
+        var newTrivia = new List<SyntaxTrivia>(trivia.Count + insertIndexes.Count);
+        var copiedCount = 0;
+
+        // One forward pass that copies every trivia once, so the cost stays linear in the size of the gap
+        foreach (var insertIndex in insertIndexes)
+        {
+            for (; copiedCount < insertIndex; copiedCount++)
+            {
+                newTrivia.Add(trivia[copiedCount]);
+            }
+
+            newTrivia.Add(SyntaxFactory.EndOfLine(_context.EndOfLine));
+        }
+
+        for (; copiedCount < trivia.Count; copiedCount++)
+        {
+            newTrivia.Add(trivia[copiedCount]);
+        }
+
+        return token.WithLeadingTrivia(newTrivia);
+    }
+
+    /// <summary>
     /// Inserts a blank line into the leading trivia of the specified token at the given index. When the gap in front of the
-    /// index does not end its line — the token stands on the line of the preceding token, or behind the last line of a
-    /// multi-line comment there — the line break that ends that line is inserted together with the blank line
+    /// index does not end its line, because the token stands on the line of the preceding token, the line break that ends that
+    /// line is inserted together with the blank line
     /// </summary>
     /// <typeparam name="TNode">The syntax node type containing the token</typeparam>
     /// <param name="node">The node whose token should be replaced</param>
@@ -334,7 +420,9 @@ internal sealed class BlankLineEditor
         var eol = SyntaxFactory.EndOfLine(_context.EndOfLine);
         var previousToken = PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token));
         var lineBreakCount = previousToken.Exists
-                                 ? AnalyzeGapBeforeLeadingTriviaIndex(token, token.LeadingTrivia.Count, previousToken).RequiredLineBreakCountForBlankLine
+                                 ? AnalyzeGapBeforeLeadingTriviaIndex(token,
+                                                                      token.LeadingTrivia.Count,
+                                                                      previousToken).RequiredLineBreakCountForBlankLine
                                  : 1;
         var newLeading = token.LeadingTrivia;
 

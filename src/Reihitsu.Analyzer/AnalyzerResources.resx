@@ -261,6 +261,18 @@
   <data name="RH2009Title" xml:space="preserve">
     <value>Methods should not exceed the complexity limit.</value>
   </data>
+  <data name="RH2010MessageFormat" xml:space="preserve">
+    <value>This test method has {0} data rows, which exceeds the limit of {1}. Split the test method, or supply its cases with [{2}].</value>
+  </data>
+  <data name="RH2010Title" xml:space="preserve">
+    <value>Test methods should not exceed the data row limit.</value>
+  </data>
+  <data name="RH2011MessageFormat" xml:space="preserve">
+    <value>Tests should not use the system's temporary directory. Use the test directory instead.</value>
+  </data>
+  <data name="RH2011Title" xml:space="preserve">
+    <value>Tests should not use the system's temporary directory.</value>
+  </data>
   <data name="RH3106MessageFormat" xml:space="preserve">
     <value>Unnecessary delegate parentheses should be removed.</value>
   </data>
@@ -272,6 +284,12 @@
   </data>
   <data name="RH3107Title" xml:space="preserve">
     <value>Unnecessary attribute constructor parentheses should be removed.</value>
+  </data>
+  <data name="RH3108MessageFormat" xml:space="preserve">
+    <value>Declarations must not have a semicolon behind their closing brace</value>
+  </data>
+  <data name="RH3108Title" xml:space="preserve">
+    <value>Declarations must not have a semicolon behind their closing brace</value>
   </data>
   <data name="RH7002MessageFormat" xml:space="preserve">
     <value>File may only contain a single top-level type.</value>
@@ -344,6 +362,12 @@
   </data>
   <data name="RH2111Title" xml:space="preserve">
     <value>Types should not exceed the line limit.</value>
+  </data>
+  <data name="RH2112MessageFormat" xml:space="preserve">
+    <value>Types with extension blocks should only expose extensions.</value>
+  </data>
+  <data name="RH2112Title" xml:space="preserve">
+    <value>Types with extension blocks should only expose extensions.</value>
   </data>
   <data name="RH4001MessageFormat" xml:space="preserve">
     <value>The name of the type should match the filename</value>
@@ -741,6 +765,12 @@
   <data name="RH5206Title" xml:space="preserve">
     <value>Switch expression braces should be anchored.</value>
   </data>
+  <data name="RH5207MessageFormat" xml:space="preserve">
+    <value>Anonymous method opening brace should be on its own line, aligned with the anonymous method anchor.</value>
+  </data>
+  <data name="RH5207Title" xml:space="preserve">
+    <value>Anonymous method opening braces should be aligned</value>
+  </data>
   <data name="RH7401MessageFormat" xml:space="preserve">
     <value>Override methods should be placed in a top-level region named '{0}'.</value>
   </data>
@@ -927,6 +957,18 @@
   <data name="RH5308Title" xml:space="preserve">
     <value>Conditional expressions should be formatted correctly.</value>
   </data>
+  <data name="RH5309MessageFormat" xml:space="preserve">
+    <value>Pattern combinators should be formatted correctly.</value>
+  </data>
+  <data name="RH5309Title" xml:space="preserve">
+    <value>Pattern combinators should be formatted correctly.</value>
+  </data>
+  <data name="RH5310MessageFormat" xml:space="preserve">
+    <value>Braces of multi-line array initializers should be on their own lines.</value>
+  </data>
+  <data name="RH5310Title" xml:space="preserve">
+    <value>Braces of multi-line array initializers should be on their own lines.</value>
+  </data>
   <data name="RH3202MessageFormat" xml:space="preserve">
     <value>Expression style methods should not be used.</value>
   </data>
@@ -1066,10 +1108,10 @@
     <value>Summary element must span at least three lines</value>
   </data>
   <data name="RH8306MessageFormat" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8306Title" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8307MessageFormat" xml:space="preserve">
     <value>Content after opening XML tag must be on same line as closing tag</value>
@@ -1088,6 +1130,12 @@
   </data>
   <data name="RH8309Title" xml:space="preserve">
     <value>XML documentation elements must follow a prescribed order</value>
+  </data>
+  <data name="RH8310MessageFormat" xml:space="preserve">
+    <value>Content after opening tag of nested XML element must be on same line as closing tag</value>
+  </data>
+  <data name="RH8310Title" xml:space="preserve">
+    <value>Content after opening tag of nested XML element must be on same line as closing tag</value>
   </data>
   <data name="RH6001MessageFormat" xml:space="preserve">
     <value>Keywords must be spaced correctly</value>
@@ -1120,10 +1168,10 @@
     <value>Preprocessor keywords must not be preceded by space</value>
   </data>
   <data name="RH6005MessageFormat" xml:space="preserve">
-    <value>Operator keyword must be followed by space</value>
+    <value>Operator keyword must be followed by exactly one space</value>
   </data>
   <data name="RH6005Title" xml:space="preserve">
-    <value>Operator keyword must be followed by space</value>
+    <value>Operator keyword must be followed by exactly one space</value>
   </data>
   <data name="RH6006MessageFormat" xml:space="preserve">
     <value>Opening parenthesis must be spaced correctly</value>
@@ -1239,6 +1287,24 @@
   <data name="RH6024Title" xml:space="preserve">
     <value>Binary operators must be spaced correctly</value>
   </data>
+  <data name="RH6025MessageFormat" xml:space="preserve">
+    <value>Comments must not touch code</value>
+  </data>
+  <data name="RH6025Title" xml:space="preserve">
+    <value>Comments must not touch code</value>
+  </data>
+  <data name="RH6026MessageFormat" xml:space="preserve">
+    <value>Keywords must be preceded by exactly one space</value>
+  </data>
+  <data name="RH6026Title" xml:space="preserve">
+    <value>Keywords must be preceded by exactly one space</value>
+  </data>
+  <data name="RH6027MessageFormat" xml:space="preserve">
+    <value>Range operators must be spaced correctly</value>
+  </data>
+  <data name="RH6027Title" xml:space="preserve">
+    <value>Range operators must be spaced correctly</value>
+  </data>
   <data name="RH5601MessageFormat" xml:space="preserve">
     <value>Tab characters must not be used</value>
   </data>
@@ -1336,16 +1402,16 @@
     <value>Comments must be on their own line</value>
   </data>
   <data name="RH5105MessageFormat" xml:space="preserve">
-    <value>Opening parenthesis must be on declaration line</value>
+    <value>Opening parenthesis or bracket must be on declaration line</value>
   </data>
   <data name="RH5105Title" xml:space="preserve">
-    <value>Opening parenthesis must be on declaration line</value>
+    <value>Opening parenthesis or bracket must be on declaration line</value>
   </data>
   <data name="RH5106MessageFormat" xml:space="preserve">
-    <value>Closing parenthesis must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last parameter</value>
   </data>
   <data name="RH5106Title" xml:space="preserve">
-    <value>Closing parenthesis must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last parameter</value>
   </data>
   <data name="RH5107MessageFormat" xml:space="preserve">
     <value>Comma must be on same line as previous parameter</value>
@@ -1561,7 +1627,7 @@
     <value>Assignments must have proper line breaks</value>
   </data>
   <data name="RH5111MessageFormat" xml:space="preserve">
-    <value>Assignment target and equals operator must be on the same line, and the equals operator and the start of the value must be on the same line.</value>
+    <value>Assignment target and assignment operator must be on the same line, and the assignment operator and the start of the value must be on the same line.</value>
   </data>
   <data name="RH5205Title" xml:space="preserve">
     <value>Statement lambda opening braces should be aligned</value>
@@ -1694,6 +1760,30 @@
   </data>
   <data name="RH5049MessageFormat" xml:space="preserve">
     <value>Comments must not be placed after a binary operator</value>
+  </data>
+  <data name="RH5050Title" xml:space="preserve">
+    <value>Extern alias directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5050MessageFormat" xml:space="preserve">
+    <value>Extern alias directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5051Title" xml:space="preserve">
+    <value>Using directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5051MessageFormat" xml:space="preserve">
+    <value>Using directives should be followed by a blank line</value>
+  </data>
+  <data name="RH5052Title" xml:space="preserve">
+    <value>Assembly and module attributes should be followed by a blank line</value>
+  </data>
+  <data name="RH5052MessageFormat" xml:space="preserve">
+    <value>Assembly and module attributes should be followed by a blank line</value>
+  </data>
+  <data name="RH5053Title" xml:space="preserve">
+    <value>File-scoped namespace declarations should be followed by a blank line</value>
+  </data>
+  <data name="RH5053MessageFormat" xml:space="preserve">
+    <value>File-scoped namespace declarations should be followed by a blank line</value>
   </data>
   <data name="RH7501Title" xml:space="preserve">
     <value>Break statements should not be inside explicit switch case blocks.</value>
@@ -2013,6 +2103,12 @@
   <data name="RH8204Title" xml:space="preserve">
     <value>Do not use placeholder elements</value>
   </data>
+  <data name="RH8205MessageFormat" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
+  </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
+  </data>
   <data name="RH1001MessageFormat" xml:space="preserve">
     <value>Types used as dictionary keys or in hash sets must implement equality members</value>
   </data>
@@ -2240,5 +2336,71 @@
   </data>
   <data name="RH5116MessageFormat" xml:space="preserve">
     <value>Null-forgiving operator must stay on the line of its expression</value>
+  </data>
+  <data name="RH5117Title" xml:space="preserve">
+    <value>Switch expression arms must be placed on separate lines</value>
+  </data>
+  <data name="RH5117MessageFormat" xml:space="preserve">
+    <value>Switch expression arms must be placed on separate lines</value>
+  </data>
+  <data name="RH5118Title" xml:space="preserve">
+    <value>Closing parenthesis must be on line of last argument</value>
+  </data>
+  <data name="RH5118MessageFormat" xml:space="preserve">
+    <value>Closing parenthesis must be on line of last argument</value>
+  </data>
+  <data name="RH5119Title" xml:space="preserve">
+    <value>Extern alias directives must be placed on separate lines</value>
+  </data>
+  <data name="RH5119MessageFormat" xml:space="preserve">
+    <value>Extern alias directives must be placed on separate lines</value>
+  </data>
+  <data name="RH5120Title" xml:space="preserve">
+    <value>Embedded statements must start on their own line</value>
+  </data>
+  <data name="RH5120MessageFormat" xml:space="preserve">
+    <value>Embedded statements must start on their own line</value>
+  </data>
+  <data name="RH5121Title" xml:space="preserve">
+    <value>An else must start on its own line</value>
+  </data>
+  <data name="RH5121MessageFormat" xml:space="preserve">
+    <value>An else must start on its own line</value>
+  </data>
+  <data name="RH5122Title" xml:space="preserve">
+    <value>Switch labels must start on their own line</value>
+  </data>
+  <data name="RH5122MessageFormat" xml:space="preserve">
+    <value>Switch labels must start on their own line</value>
+  </data>
+  <data name="RH5123Title" xml:space="preserve">
+    <value>The first statement of a switch section must start on its own line</value>
+  </data>
+  <data name="RH5123MessageFormat" xml:space="preserve">
+    <value>The first statement of a switch section must start on its own line</value>
+  </data>
+  <data name="RH5124Title" xml:space="preserve">
+    <value>Opening parenthesis of an argument list must not start a line</value>
+  </data>
+  <data name="RH5124MessageFormat" xml:space="preserve">
+    <value>Opening parenthesis of an argument list must not start a line</value>
+  </data>
+  <data name="RH5125Title" xml:space="preserve">
+    <value>Comma must be on same line as previous argument</value>
+  </data>
+  <data name="RH5125MessageFormat" xml:space="preserve">
+    <value>Comma must be on same line as previous argument</value>
+  </data>
+  <data name="RH5126Title" xml:space="preserve">
+    <value>The first attribute argument should be on the same line as the opening parenthesis</value>
+  </data>
+  <data name="RH5126MessageFormat" xml:space="preserve">
+    <value>The first attribute argument should be on the same line as the opening parenthesis</value>
+  </data>
+  <data name="RH5127Title" xml:space="preserve">
+    <value>Attribute arguments should either all be on one line or each on its own line</value>
+  </data>
+  <data name="RH5127MessageFormat" xml:space="preserve">
+    <value>Attribute arguments should either all be on one line or each on its own line</value>
   </data>
 </root>

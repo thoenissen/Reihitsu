@@ -49,7 +49,9 @@ public class RH4009NamespaceNotAllowedAnalyzer : DiagnosticAnalyzerBase
 
         if (configuration?.Naming?.AllowedNamespaceDeclarations?.Count > 0)
         {
-            context.RegisterSyntaxNodeAction(analysisContext => OnNamespaceDeclarationSyntax(configuration, analysisContext), SyntaxKind.NamespaceDeclaration, SyntaxKind.FileScopedNamespaceDeclaration);
+            context.RegisterSyntaxNodeAction(analysisContext => OnNamespaceDeclarationSyntax(configuration, analysisContext),
+                                             SyntaxKind.NamespaceDeclaration,
+                                             SyntaxKind.FileScopedNamespaceDeclaration);
         }
     }
 
@@ -63,7 +65,8 @@ public class RH4009NamespaceNotAllowedAnalyzer : DiagnosticAnalyzerBase
     private void OnNamespaceDeclarationSyntax(Configuration configuration, SyntaxNodeAnalysisContext context)
     {
         if (context.Node is BaseNamespaceDeclarationSyntax namespaceSyntax
-            && configuration.Naming.AllowedNamespaceDeclarations.Contains(string.Join(".", NamespaceCasingHelper.GetFullNameParts(namespaceSyntax))) == false)
+            && configuration.Naming.AllowedNamespaceDeclarations.Contains(string.Join(".",
+                                                                                      NamespaceCasingHelper.GetFullNameParts(namespaceSyntax))) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(namespaceSyntax.Name.GetLocation()));
         }

@@ -77,7 +77,8 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
         await Verify(testData,
                      test => test.SolutionTransforms.Add(ApplyCSharp11ToTestProject));
 
-        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution, Microsoft.CodeAnalysis.ProjectId projectId)
+        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution,
+                                                                          Microsoft.CodeAnalysis.ProjectId projectId)
         {
             var project = solution.GetProject(projectId);
 
@@ -174,7 +175,10 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -192,7 +196,9 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp12)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp12)),
                      Diagnostics(RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -230,7 +236,7 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
 
     /// <summary>
     /// Verifies that an empty interface with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -243,13 +249,15 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
         const string testData = """
                                 interface {|RH5414:I|}
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 interface E;
                                 """;
         const string fixedData = """
-                                 interface I; // note
+                                 interface I;
+                                 // note
 
                                  interface E;
                                  """;
@@ -276,6 +284,21 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("interface {|RH5414:D|} { } /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ [System.Obsolete]\n    interface {|RH5414:D|} { }")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

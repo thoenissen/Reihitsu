@@ -53,7 +53,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
         var semicolonToken = GetSemicolonToken(declarationNode);
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
-        return document.WithText(sourceText.Replace(TextSpan.FromBounds(semicolonToken.GetPreviousToken().Span.End, semicolonToken.SpanStart), string.Empty));
+        return document.WithText(sourceText.Replace(TextSpan.FromBounds(semicolonToken.GetPreviousToken().Span.End, semicolonToken.SpanStart),
+                                                    string.Empty));
     }
 
     /// <summary>
@@ -156,7 +157,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
 
             var semicolonToken = GetSemicolonToken(declarationNode);
 
-            if (CanApplyCodeFix(declarationNode, semicolonToken) == false)
+            if (CanApplyCodeFix(declarationNode, semicolonToken) == false
+                || BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(declarationNode))
             {
                 continue;
             }

@@ -52,7 +52,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer : DiagnosticA
         // Every top-level summary is judged on its own, whatever its position among the others
         var summaryElements = documentationComment.Content
                                                   .OfType<XmlElementSyntax>()
-                                                  .Where(element => element.StartTag.Name.LocalName.ValueText == "summary")
+                                                  .Where(DocumentationCommentUtilities.IsSummaryElement)
                                                   .ToList();
 
         if (summaryElements.Count == 0)
@@ -60,14 +60,14 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer : DiagnosticA
             return;
         }
 
-        var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
-
-        // The formatter keeps a comment stranded behind code, or one with an element without an end tag of its own, as
+        // The formatter keeps a comment that documents nothing, or one with an element without an end tag of its own, as
         // written, so the fix would change nothing and the diagnostic would stay for good
-        if (DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia, sourceText))
+        if (DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia))
         {
             return;
         }
+
+        var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
 
         foreach (var summaryElement in summaryElements)
         {
@@ -90,7 +90,8 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer : DiagnosticA
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia,
+                                                                         SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     #endregion // DiagnosticAnalyzer

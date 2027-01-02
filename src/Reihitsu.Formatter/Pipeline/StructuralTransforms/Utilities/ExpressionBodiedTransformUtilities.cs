@@ -16,8 +16,9 @@ internal static class ExpressionBodiedTransformUtilities
 
     /// <summary>
     /// Determines whether an expression-bodied member must keep its expression body because a
-    /// directive in its span would not survive the rewrite, or because the expression body belongs to a part that keeps its
-    /// code in the layout-only mode (FMT-PIPE-035)
+    /// directive in its span would not survive the rewrite, or because the expression body, or its expression without the
+    /// arrow, belongs to a part that keeps its code in the layout-only mode (FMT-PIPE-035) — a part may leave the arrow to
+    /// the target's own tokens, as the RH5110 fix does (RH5110-003)
     /// </summary>
     /// <param name="member">The member declaration that owns the expression body</param>
     /// <param name="expressionBody">The expression body to inspect</param>
@@ -34,6 +35,7 @@ internal static class ExpressionBodiedTransformUtilities
                                                             SyntaxToken semicolonToken)
     {
         return KeptParts.IsKeptNode(expressionBody)
+               || KeptParts.IsKeptNode(expressionBody.Expression)
                || ExpressionBodyRewriteUtilities.BlocksRewrite(member, expressionBody, semicolonToken);
     }
 
@@ -56,7 +58,8 @@ internal static class ExpressionBodiedTransformUtilities
         return member switch
                {
                    MethodDeclarationSyntax method => RequiresAsyncExpressionBodyPreservation(method.ReturnType, method.Modifiers),
-                   LocalFunctionStatementSyntax localFunction => RequiresAsyncExpressionBodyPreservation(localFunction.ReturnType, localFunction.Modifiers),
+                   LocalFunctionStatementSyntax localFunction => RequiresAsyncExpressionBodyPreservation(localFunction.ReturnType,
+                                                                                                         localFunction.Modifiers),
                    _ => false,
                };
     }

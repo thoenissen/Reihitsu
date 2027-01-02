@@ -363,7 +363,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix puts the operand in parentheses and keeps a comment in front of it outside the parentheses
+    /// Verifies the specification example: the fix puts the operand in parentheses and keeps a comment on a line of its own in
+    /// front of it outside the parentheses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -375,7 +376,9 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                 {
                                     bool M(bool a, bool b, bool c, bool d, int x)
                                     {
-                                        var p = a || /* x */ {|RH3006:b && c|};
+                                        var p = a ||
+                                                // x
+                                                {|RH3006:b && c|};
                                         var q = {|RH3006:a && b|} || {|RH3006:c && d|};
                                         return x is {|RH3006:> 0 and < 10|} or 20;
                                     }
@@ -387,7 +390,9 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                  {
                                      bool M(bool a, bool b, bool c, bool d, int x)
                                      {
-                                         var p = a || /* x */ (b && c);
+                                         var p = a ||
+                                                 // x
+                                                 (b && c);
                                          var q = (a && b) || (c && d);
                                          return x is (> 0 and < 10) or 20;
                                      }
@@ -398,8 +403,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of an operand on the line after the operator, behind a block comment, keeps the line break that
-    /// ends the operator's line as it was, under LF and CRLF
+    /// Verifies the fix of an operand on the line after the operator, behind a block comment, keeps the line break that ends
+    /// the operator's line as it was, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -416,7 +421,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     bool M(bool a, bool b, bool c)
                                     {
                                         return a ||
-                                            /* x */ {|RH3006:b && c|};
+                                            /* x */
+                                            {|RH3006:b && c|};
                                     }
                                 }
                                 """;
@@ -427,7 +433,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      bool M(bool a, bool b, bool c)
                                      {
                                          return a ||
-                                             /* x */ (b && c);
+                                             /* x */
+                                             (b && c);
                                      }
                                  }
                                  """;
@@ -513,9 +520,9 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of an operand behind a blank line and a comment writes the line break of the blank line, which
-    /// lies in the operand's own leading trivia, as the document's line ending, and keeps the line break in front of it,
-    /// under LF and CRLF
+    /// Verifies the fix of an operand behind a blank line and a comment writes the line break of the blank line, which lies in
+    /// the operand's own leading trivia, as the document's line ending, and keeps the line break in front of it, under LF and
+    /// CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -534,7 +541,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     {
                                         return a ||
 
-                                            /* x */ {|RH3006:b && c|};
+                                            /* x */
+                                            {|RH3006:b && c|};
                                     }
                                 }
                                 """;
@@ -546,7 +554,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      {
                                          return a ||
 
-                                             /* x */ (b && c);
+                                             /* x */
+                                             (b && c);
                                      }
                                  }
                                  """;
@@ -555,8 +564,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of a commented operand on the next line keeps the line breaks when the semicolon stands on a line
-    /// of its own, under LF and CRLF
+    /// Verifies the fix of a commented operand on the next line keeps the line breaks when the semicolon stands on a line of
+    /// its own, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -572,7 +581,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     bool M(bool a, bool b, bool c)
                                     {
                                         return a ||
-                                            /* x */ {|RH3006:b && c|}
+                                            /* x */
+                                            {|RH3006:b && c|}
                                             ;
                                     }
                                 }
@@ -584,7 +594,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      bool M(bool a, bool b, bool c)
                                      {
                                          return a ||
-                                             /* x */ (b && c)
+                                             /* x */
+                                             (b && c)
                                              ;
                                      }
                                  }
@@ -594,8 +605,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of a commented left operand on the line after <c>return</c> keeps the line break in front of it,
-    /// under LF and CRLF
+    /// Verifies the fix of a commented left operand on the line after <c>return</c> keeps the line break in front of it, under
+    /// LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -612,7 +623,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     bool M(bool a, bool b, bool c)
                                     {
                                         return
-                                            /* x */ {|RH3006:a && b|} || c;
+                                            /* x */
+                                            {|RH3006:a && b|} || c;
                                     }
                                 }
                                 """;
@@ -623,7 +635,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      bool M(bool a, bool b, bool c)
                                      {
                                          return
-                                             /* x */ (a && b) || c;
+                                             /* x */
+                                             (a && b) || c;
                                      }
                                  }
                                  """;
@@ -632,8 +645,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of a commented left operand of a whole argument on the line after <c>(</c> keeps the line break
-    /// in front of it, under LF and CRLF
+    /// Verifies the fix of a commented left operand of a whole argument on the line after <c>(</c> keeps the line break in
+    /// front of it, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -654,7 +667,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     void M(bool a, bool b, bool c)
                                     {
                                         N(
-                                            /* x */ {|RH3006:a && b|} || c);
+                                            /* x */
+                                            {|RH3006:a && b|} || c);
                                     }
                                 }
                                 """;
@@ -669,7 +683,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      void M(bool a, bool b, bool c)
                                      {
                                          N(
-                                             /* x */ (a && b) || c);
+                                             /* x */
+                                             (a && b) || c);
                                      }
                                  }
                                  """;
@@ -678,8 +693,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the fix of a commented pattern operand on the line after <c>or</c> keeps the line break in front of it,
-    /// under LF and CRLF
+    /// Verifies the fix of a commented pattern operand on the line after <c>or</c> keeps the line break in front of it, under
+    /// LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -696,7 +711,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                     bool M(int i)
                                     {
                                         return i is 1 or
-                                            /* x */ {|RH3006:> 2 and < 5|};
+                                            /* x */
+                                            {|RH3006:> 2 and < 5|};
                                     }
                                 }
                                 """;
@@ -707,7 +723,8 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceAnalyzerTests : Ba
                                      bool M(int i)
                                      {
                                          return i is 1 or
-                                             /* x */ (> 2 and < 5);
+                                             /* x */
+                                             (> 2 and < 5);
                                      }
                                  }
                                  """;

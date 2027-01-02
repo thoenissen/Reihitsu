@@ -206,5 +206,174 @@ public class RH8018PrivateConstructorsMustBeDocumentedAnalyzerTests : AnalyzerTe
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies a diagnostic is reported for the undocumented static constructor of an interface
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("RH8018-002")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForStaticConstructorOfInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  static {|#0:IContract|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8018PrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for the undocumented static constructor of a private interface nested in a class
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForStaticConstructorOfNestedPrivateInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Service.</summary>
+                              public class Service
+                              {
+                                  /// <summary>Contract.</summary>
+                                  private interface IContract
+                                  {
+                                      static {|#0:IContract|}()
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8018PrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for undocumented static constructors with an access modifier, which C# rejects
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForStaticConstructorsWithAccessModifier()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Service.</summary>
+                              public class Service
+                              {
+                                  public static {|CS0515:{|#0:Service|}|}()
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Base.</summary>
+                              public class ServiceBase
+                              {
+                                  private protected static {|CS0515:{|#1:ServiceBase|}|}()
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  public static {|CS0515:{|#2:IContract|}|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8018PrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for the undocumented static constructor in the body of a union
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForStaticConstructorOfUnion()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Shape.</summary>
+                              public union Shape(int, string)
+                              {
+                                  static {|#0:Shape|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8018PrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for the undocumented static constructor of a class nested in an interface
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForStaticConstructorOfClassNestedInInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  /// <summary>Default.</summary>
+                                  class Default
+                                  {
+                                      static {|#0:Default|}()
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8018PrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies no diagnostic is reported for an undocumented instance constructor in an interface, which C# rejects and which belongs to the non-private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8018-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyNoDiagnosticForInstanceConstructorOfInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  {|CS0526:IContract|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Tests
 }

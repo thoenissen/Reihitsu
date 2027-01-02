@@ -37,7 +37,9 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesFormatterTests : Forma
                                  [First]
                                  [Second]
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

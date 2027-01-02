@@ -40,32 +40,14 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     #region Methods
 
     /// <summary>
-    /// Analyzing all <see cref="SyntaxKind.ObjectInitializerExpression"/> occurrences
+    /// Analyzing the collection initializer assignments within every <see cref="SyntaxKind.ObjectInitializerExpression"/>,
+    /// whether it belongs to an object creation or is itself assigned inside another object initializer (RH5304-001)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnObjectInitializerExpression(SyntaxNodeAnalysisContext context)
     {
         var objectInitializer = (InitializerExpressionSyntax)context.Node;
 
-        switch (objectInitializer.Parent)
-        {
-            case ObjectCreationExpressionSyntax { Initializer: not null } objectCreationExpression:
-                AnalyzeObjectInitializer(context, objectCreationExpression.Initializer);
-                break;
-
-            case ImplicitObjectCreationExpressionSyntax { Initializer: not null } implicitObjectCreationExpression:
-                AnalyzeObjectInitializer(context, implicitObjectCreationExpression.Initializer);
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Analyzing the nested collection initializer assignments within an object initializer
-    /// </summary>
-    /// <param name="context">Context</param>
-    /// <param name="objectInitializer">Object initializer</param>
-    private void AnalyzeObjectInitializer(SyntaxNodeAnalysisContext context, InitializerExpressionSyntax objectInitializer)
-    {
         foreach (var memberInitializer in objectInitializer.Expressions.OfType<AssignmentExpressionSyntax>())
         {
             // Only analyze assignments where the value is a collection initializer
@@ -90,7 +72,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     /// <param name="context">Context</param>
     /// <param name="assignment">The assignment expression</param>
     /// <param name="collectionInitializer">The collection initializer</param>
-    private void CheckNestedCollectionInitializerAssignment(SyntaxNodeAnalysisContext context, AssignmentExpressionSyntax assignment, InitializerExpressionSyntax collectionInitializer)
+    private void CheckNestedCollectionInitializerAssignment(SyntaxNodeAnalysisContext context,
+                                                            AssignmentExpressionSyntax assignment,
+                                                            InitializerExpressionSyntax collectionInitializer)
     {
         var assignmentTargetPosition = assignment.Left.GetLocation().GetLineSpan().StartLinePosition;
         var equalsTokenPosition = assignment.OperatorToken.GetLocation().GetLineSpan().StartLinePosition;
@@ -113,7 +97,6 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
             return;
         }
 
-        var expressionLinePositions = collectionInitializer.Expressions.Select(expression => expression.GetLocation().GetLineSpan().StartLinePosition).ToArray();
         var isSingleLineCollection = openBracePosition.Line == closeBracePosition.Line;
 
         // Rule 3: Single-line nested collection initializers are always allowed, because every item is
@@ -123,7 +106,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
             return;
         }
 
-        // Rule 4: In multi-line form, opening and closing braces must be in the same column.
+        // Rule 4: In multi-line form, the closing brace must be the first code on its line, in the column of the opening brace.
         if (InitializerLayoutAnalysisUtilities.IsAlignedAt(collectionInitializer.CloseBraceToken, openBracePosition.Character) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
@@ -131,19 +114,12 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
             return;
         }
 
-        // Rule 5: In multi-line form, every collection element must be on its own line between
-        // the opening and closing braces.
-        if (Array.Exists(expressionLinePositions, position => position.Line <= openBracePosition.Line || position.Line >= closeBracePosition.Line)
-            || expressionLinePositions.Select(position => position.Line).Distinct().Count() != expressionLinePositions.Length)
-        {
-            context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
-
-            return;
-        }
-
+        // Rule 5: In multi-line form, every collection element must be the first code on its line, one level deeper than
+        // the opening brace.
         foreach (var expression in collectionInitializer.Expressions)
         {
-            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(expression.GetFirstToken(), openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
+            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(expression.GetFirstToken(),
+                                                               openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
             {
                 context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
 
@@ -152,7 +128,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
             if (expression is InitializerExpressionSyntax complexElement
                 && complexElement.IsKind(SyntaxKind.ComplexElementInitializerExpression)
-                && InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement, openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) != null)
+                && InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement,
+                                                                                          openBracePosition.Character
+                                                                                          + SyntaxIndentationUtilities.IndentSize) != null)
             {
                 context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
 

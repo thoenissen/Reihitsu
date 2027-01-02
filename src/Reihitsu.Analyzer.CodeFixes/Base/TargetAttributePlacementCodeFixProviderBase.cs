@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,8 +8,8 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
@@ -29,19 +30,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     protected abstract string DiagnosticId { get; }
 
     /// <summary>
-    /// Analyzer that reports the diagnostics the code fix corrects
+    /// Analyzer that reports the diagnostics the code fix corrects, and the owner of which lists the rule checks and of the
+    /// placement it requires
     /// </summary>
-    protected abstract DiagnosticAnalyzer Analyzer { get; }
-
-    /// <summary>
-    /// Target handled by this provider
-    /// </summary>
-    protected abstract AttributeTargets Target { get; }
-
-    /// <summary>
-    /// Default placement mode
-    /// </summary>
-    protected abstract TargetAttributePlacementMode DefaultPlacementMode { get; }
+    protected abstract TargetAttributePlacementAnalyzerBase Analyzer { get; }
 
     /// <summary>
     /// Code-fix title
@@ -53,70 +45,21 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     #region Methods
 
     /// <summary>
-    /// Resolves the placement mode for a specific attribute list
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns>Placement mode</returns>
-    protected virtual TargetAttributePlacementMode ResolvePlacementMode(AttributeListSyntax attributeList)
-    {
-        return DefaultPlacementMode;
-    }
-
-    /// <summary>
-    /// Determines whether the attribute list is in scope for this code-fix provider
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <param name="target">Resolved layout target (see <see cref="AttributeTargetUtilities.TryResolveLayoutTarget"/>)</param>
-    /// <returns><see langword="true"/> when the attribute list should be processed</returns>
-    protected virtual bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
-    {
-        return target == Target;
-    }
-
-    /// <summary>
-    /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its line with another
-    /// member of its list, in front of it or behind it, is then separated from that member on each side, and each line the
-    /// fix starts there gets the indentation of the declaration (SHARED-ATTR-026, SHARED-FIX-007)
+    /// Places the attribute list on a line of its own or on the line of the token behind it. Only a gap that breaks the rule
+    /// is rewritten: the one behind the list (SHARED-ATTR-008, SHARED-ATTR-010), the one in front of the declaration's first
+    /// list (SHARED-ATTR-032), or both. The separate-line fix also breaks the line behind a member that shares its last line
+    /// with the next member of its list (SHARED-ATTR-026)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
-    /// <param name="placementMode">Placement mode</param>
+    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          AttributeListSyntax attributeList,
+                                                          TargetAttributePlacementAnalyzerBase analyzer,
+                                                          CancellationToken cancellationToken)
     {
-        var listAnnotation = new SyntaxAnnotation();
-        var placedDocument = await PlaceAttributeListAsync(document, attributeList, placementMode, listAnnotation, cancellationToken).ConfigureAwait(false);
-
-        if (placementMode != TargetAttributePlacementMode.SeparateLine
-            || attributeList.Parent is not MemberDeclarationSyntax)
-        {
-            return placedDocument;
-        }
-
-        var placedRoot = await placedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-
-        return placedRoot?.GetAnnotatedTokens(listAnnotation).FirstOrDefault().Parent?.Parent is MemberDeclarationSyntax placedMember
-                   ? await BlankLineCodeFixUtilities.SeparateMemberAsync(placedDocument, placedMember, GetDeclarationIndentation(attributeList), cancellationToken).ConfigureAwait(false)
-                   : placedDocument;
-    }
-
-    /// <summary>
-    /// Places the attribute list on a line of its own or on the line of the token behind it
-    /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="attributeList">Attribute list</param>
-    /// <param name="placementMode">Placement mode</param>
-    /// <param name="listAnnotation">The annotation the closing bracket of the placed list carries in the result</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>Updated document</returns>
-    private static async Task<Document> PlaceAttributeListAsync(Document document, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode, SyntaxAnnotation listAnnotation, CancellationToken cancellationToken)
-    {
-        if (AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
-        {
-            return document;
-        }
-
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         if (root == null)
@@ -124,16 +67,102 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return document;
         }
 
-        var closeBracket = attributeList.CloseBracketToken;
-        var updatedCloseBracket = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root, attributeList, placementMode))
-                                              .WithAdditionalAnnotations(listAnnotation);
-        var updatedTokenAfter = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
-        var updatedRoot = root.ReplaceTokens([closeBracket, tokenAfter],
-                                             (original, _) => original == closeBracket
-                                                                  ? updatedCloseBracket
-                                                                  : updatedTokenAfter);
+        var updatedTokens = new Dictionary<SyntaxToken, SyntaxToken>();
 
-        return document.WithSyntaxRoot(updatedRoot);
+        if (analyzer.HasViolationBehindList(attributeList, out var tokenAfter))
+        {
+            var closeBracket = attributeList.CloseBracketToken;
+
+            updatedTokens[closeBracket] = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root,
+                                                                                                           attributeList,
+                                                                                                           analyzer.PlacementMode));
+            updatedTokens[tokenAfter] = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        }
+
+        if (analyzer.PlacementMode == TargetAttributePlacementMode.SeparateLine)
+        {
+            var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
+            var indentation = GetDeclarationIndentation(attributeList);
+
+            if (TryGetGapInFrontToBreak(attributeList, analyzer, out var tokenBefore, out var firstToken))
+            {
+                BlankLineCodeFixUtilities.BreakGap(updatedTokens, tokenBefore, firstToken, indentation, endOfLine);
+            }
+
+            if (attributeList.Parent is MemberDeclarationSyntax member)
+            {
+                var lastToken = member.GetLastToken();
+                var nextToken = lastToken.GetNextToken();
+
+                if (BlankLineCodeFixUtilities.SharesLineWithSiblingMember(member, lastToken, nextToken))
+                {
+                    BlankLineCodeFixUtilities.BreakGap(updatedTokens, lastToken, nextToken, indentation, endOfLine);
+                }
+            }
+        }
+
+        return document.WithSyntaxRoot(root.ReplaceTokens(updatedTokens.Keys, (original, _) => updatedTokens[original]));
+    }
+
+    /// <summary>
+    /// Tries to get the gap in front of the declaration's first list in which the separate-line fix breaks the line
+    /// (SHARED-ATTR-032): the gap in front of the given list when the rule reports the list for it, or, for a later list of a
+    /// member, the gap between the member and another member of the same list on its first line
+    /// </summary>
+    /// <param name="attributeList">Attribute list the fix places</param>
+    /// <param name="analyzer">Analyzer that decides which gaps break the rule</param>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="firstToken">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the fix breaks the line there</returns>
+    private static bool TryGetGapInFrontToBreak(AttributeListSyntax attributeList,
+                                                TargetAttributePlacementAnalyzerBase analyzer,
+                                                out SyntaxToken tokenBefore,
+                                                out SyntaxToken firstToken)
+    {
+        firstToken = attributeList.OpenBracketToken;
+
+        if (analyzer.HasViolationInFrontOfList(attributeList, out tokenBefore))
+        {
+            return true;
+        }
+
+        if (attributeList.Parent is not MemberDeclarationSyntax member)
+        {
+            return false;
+        }
+
+        firstToken = member.GetFirstToken();
+        tokenBefore = firstToken.GetPreviousToken();
+
+        return BlankLineCodeFixUtilities.SharesLineWithSiblingMember(member, tokenBefore, firstToken);
+    }
+
+    /// <summary>
+    /// Determines whether only a multi-line comment separates the member that carries the attribute list from another member
+    /// in a gap in which the separate-line fix would break the line (SHARED-FIX-020). For the first list of an enum member,
+    /// that includes the gap behind the comma in front of the member (SHARED-ATTR-032); the fix never separates an enum
+    /// member from the one behind it. A declaration that is no member, such as a local function or an accessor, has no such gap
+    /// </summary>
+    /// <param name="attributeList">Attribute list the fix places</param>
+    /// <returns><see langword="true"/> when the fix could not separate the member from the other one</returns>
+    private static bool SharesLineAcrossMultiLineComment(AttributeListSyntax attributeList)
+    {
+        if (attributeList.Parent is not MemberDeclarationSyntax member)
+        {
+            return false;
+        }
+
+        if (BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member))
+        {
+            return true;
+        }
+
+        var tokenBefore = attributeList.OpenBracketToken.GetPreviousToken();
+
+        return member is EnumMemberDeclarationSyntax
+               && attributeList.SpanStart == member.SpanStart
+               && tokenBefore.IsKind(SyntaxKind.CommaToken)
+               && BlankLineCodeFixUtilities.IsMultiLineCommentGap(tokenBefore, attributeList.OpenBracketToken);
     }
 
     /// <summary>
@@ -144,7 +173,9 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="attributeList">Attribute list</param>
     /// <param name="placementMode">Placement mode</param>
     /// <returns>The trailing trivia of the closing bracket</returns>
-    private static SyntaxTriviaList CreateCloseBracketTrailingTrivia(SyntaxNode root, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode)
+    private static SyntaxTriviaList CreateCloseBracketTrailingTrivia(SyntaxNode root,
+                                                                     AttributeListSyntax attributeList,
+                                                                     TargetAttributePlacementMode placementMode)
     {
         if (placementMode != TargetAttributePlacementMode.SeparateLine)
         {
@@ -165,14 +196,14 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
     /// <summary>
     /// Gets the indentation of the declaration that carries the attribute list (SHARED-ATTR-008), which every line the
-    /// separate-line fix starts gets (SHARED-ATTR-026)
+    /// separate-line fix starts gets (SHARED-ATTR-026, SHARED-ATTR-032)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns>The indentation, in spaces</returns>
     private static string GetDeclarationIndentation(AttributeListSyntax attributeList)
     {
         // The indentation is normally the declaration's nesting depth, which is canonical: it self-corrects a stray
-        // extra space or tab on the attribute list's own line instead of propagating it. That canonical value does not
+        // extra space on the attribute list's own line instead of propagating it. That canonical value does not
         // exist when an object initializer or anonymous object sits between the declaration and its nearest brace
         // scope, because neither is a level - SyntaxIndentationUtilities' nesting-depth model has no way to turn "one
         // more initializer" into the anchor-derived column the formatter's own alignment contributors would place it
@@ -193,11 +224,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// count instead of raising an error, which would understate the level-fallback indentation on exactly the transient,
     /// mid-edit documents where an IDE offers "Fix all in document" most often. This is unrelated to whether the level
     /// fallback is actually taken for a given attribute list, so the guard stays unconditional rather than trying to
-    /// predict it. The scopes and their braces come from <see cref="SyntaxIndentationUtilities.TryGetEnclosingBraces"/>,
+    /// predict it. The scopes and their braces come from <see cref="ConstructDelimiterUtilities.TryGetEnclosingBraces"/>,
     /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
     /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
     /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
-    /// per enclosing scope, a tab counted as four spaces: the nesting depth matches the formatter's column only where that
+    /// per enclosing scope, every whitespace character counted as one column: the nesting depth matches the formatter's column only where that
     /// brace sits at its own depth (SHARED-ATTR-021)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
@@ -208,7 +239,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         for (var ancestor = attributeList.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            if (SyntaxIndentationUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
+            if (ConstructDelimiterUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
             {
                 continue;
             }
@@ -234,8 +265,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, a tab
-    /// counted as four spaces
+    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, every
+    /// whitespace character counted as one column
     /// </summary>
     /// <param name="openBrace">Opening brace of the scope</param>
     /// <param name="scope">The scope</param>
@@ -244,7 +275,45 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     {
         var line = openBrace.SyntaxTree.GetText().Lines.GetLineFromPosition(openBrace.SpanStart).ToString();
 
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Sum(obj => obj == '\t' ? SyntaxIndentationUtilities.IndentSize : 1) != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Length
+               != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
+    }
+
+    /// <summary>
+    /// Determines whether the gap between two neighboring tokens holds nothing but whitespace on one line
+    /// </summary>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="tokenAfter">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the gap holds only whitespace</returns>
+    private static bool HoldsOnlyWhitespace(SyntaxToken tokenBefore, SyntaxToken tokenAfter)
+    {
+        return tokenBefore.TrailingTrivia.Concat(tokenAfter.LeadingTrivia)
+                                         .All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether the gap between two neighboring tokens holds text the parser skipped because of a syntax error
+    /// </summary>
+    /// <param name="tokenBefore">Token in front of the gap</param>
+    /// <param name="tokenAfter">Token behind the gap</param>
+    /// <returns><see langword="true"/> when the gap holds skipped text</returns>
+    private static bool HoldsSkippedText(SyntaxToken tokenBefore, SyntaxToken tokenAfter)
+    {
+        return tokenBefore.TrailingTrivia.Concat(tokenAfter.LeadingTrivia)
+                                         .Any(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether the attribute list belongs to a declaration inside an initializer or anonymous object that stands
+    /// behind other code on its line, so that neither its nesting depth nor the column of its first token gives the column
+    /// of the lines the fix starts (SHARED-ATTR-033)
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> when the column of the declaration is not known</returns>
+    private static bool HasUnknownDeclarationColumn(AttributeListSyntax attributeList)
+    {
+        return SyntaxIndentationUtilities.HasAnchorScopeAncestor(attributeList)
+               && TargetAttributePlacementAnalyzerBase.SharesLineWithTokenInFront(attributeList.Parent.GetFirstToken(), out _);
     }
 
     /// <summary>
@@ -253,48 +322,46 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="root">Root</param>
     /// <param name="diagnostic">Diagnostic</param>
     /// <param name="attributeList">Resolved attribute list</param>
-    /// <param name="placementMode">Resolved placement mode</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
-    private bool TryGetFixableAttributeList(SyntaxNode root, Diagnostic diagnostic, out AttributeListSyntax attributeList, out TargetAttributePlacementMode placementMode)
+    private bool TryGetFixableAttributeList(SyntaxNode root,
+                                            Diagnostic diagnostic,
+                                            out AttributeListSyntax attributeList)
     {
+        var analyzer = Analyzer;
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
-        placementMode = default;
         attributeList = diagnosticNode?.AncestorsAndSelf()
                                       .OfType<AttributeListSyntax>()
                                       .FirstOrDefault();
 
         if (attributeList == null
-            || AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
-            || IsAttributeListInScope(attributeList, target) == false
-            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
+            || analyzer.IsAttributeListInScope(attributeList) == false)
         {
             return false;
         }
 
-        // Both placements rewrite the gap between the closing bracket and the member token: the fix overwrites the
-        // bracket's trailing trivia and clears the member token's leading trivia, so trivia in that gap is destroyed
-        // whichever placement is resolved. Trivia between the list's brackets is outside that gap and stays where it is,
-        // so it does not withhold the fix. The formatter preserves a comment in the gap, so the fix stays unregistered
-        // rather than reshaping the source destructively
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(attributeList.CloseBracketToken, tokenAfter))
+        var isBehind = analyzer.HasViolationBehindList(attributeList, out var tokenAfter);
+
+        if (isBehind == false
+            && analyzer.HasViolationInFrontOfList(attributeList, out _) == false)
         {
             return false;
         }
 
-        placementMode = ResolvePlacementMode(attributeList);
-
-        // The analyzer base never enforces a separate line on an inline auto-property accessor, because the formatter
-        // keeps every attribute list there on the property's line. Such a list already sits where a single-line
-        // placement would put it, so there is nothing to offer
-        if (placementMode == TargetAttributePlacementMode.SeparateLine
-            && (AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList)
-                || HasUnusableEnclosingScope(attributeList)))
+        if (analyzer.PlacementMode != TargetAttributePlacementMode.SeparateLine)
         {
-            return false;
+            return true;
         }
 
-        return true;
+        // The gap behind the list is replaced as a whole, so nothing but whitespace may stand in it (SHARED-ATTR-008). In the
+        // gap in front, each comment stays with its token, but nothing tells on which side of the line break text the parser
+        // skipped belongs (SHARED-ATTR-032)
+        return (isBehind == false || HoldsOnlyWhitespace(attributeList.CloseBracketToken, tokenAfter))
+               && (TryGetGapInFrontToBreak(attributeList, analyzer, out var tokenBefore, out var firstToken) == false
+                   || HoldsSkippedText(tokenBefore, firstToken) == false)
+               && SharesLineAcrossMultiLineComment(attributeList) == false
+               && HasUnknownDeclarationColumn(attributeList) == false
+               && HasUnusableEnclosingScope(attributeList) == false;
     }
 
     #endregion // Methods
@@ -327,10 +394,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (TryGetFixableAttributeList(root, diagnostic, out var attributeList, out var placementMode))
+            if (TryGetFixableAttributeList(root, diagnostic, out var attributeList))
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,
-                                                          token => ApplyCodeFixAsync(context.Document, attributeList, placementMode, token),
+                                                          token => ApplyCodeFixAsync(context.Document, attributeList, Analyzer, token),
                                                           GetType().Name),
                                         diagnostic);
             }

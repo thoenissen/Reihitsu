@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -37,36 +38,6 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer : Diagnost
     #endregion // Constructor
 
     #region Methods
-
-    /// <summary>
-    /// Gets the anchor token for a parenthesized lambda expression
-    /// </summary>
-    /// <param name="lambda">Lambda expression</param>
-    /// <returns>Anchor token</returns>
-    private static SyntaxToken GetAnchorToken(ParenthesizedLambdaExpressionSyntax lambda)
-    {
-        if (lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
-        {
-            return lambda.AsyncKeyword;
-        }
-
-        return lambda.ParameterList.OpenParenToken;
-    }
-
-    /// <summary>
-    /// Gets the anchor token for a simple lambda expression
-    /// </summary>
-    /// <param name="lambda">Lambda expression</param>
-    /// <returns>Anchor token</returns>
-    private static SyntaxToken GetAnchorToken(SimpleLambdaExpressionSyntax lambda)
-    {
-        if (lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword))
-        {
-            return lambda.AsyncKeyword;
-        }
-
-        return lambda.Parameter.Identifier;
-    }
 
     /// <summary>
     /// Analyzes a statement lambda block
@@ -101,33 +72,18 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer : Diagnost
     }
 
     /// <summary>
-    /// Analyzing parenthesized lambda expressions
+    /// Analyzing lambda expressions
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnParenthesizedLambdaExpression(SyntaxNodeAnalysisContext context)
+    private void OnLambdaExpression(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not ParenthesizedLambdaExpressionSyntax lambda
+        if (context.Node is not LambdaExpressionSyntax lambda
             || lambda.Block == null)
         {
             return;
         }
 
-        AnalyzeBlock(context, lambda.Block, GetAnchorToken(lambda));
-    }
-
-    /// <summary>
-    /// Analyzing simple lambda expressions
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnSimpleLambdaExpression(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is not SimpleLambdaExpressionSyntax lambda
-            || lambda.Block == null)
-        {
-            return;
-        }
-
-        AnalyzeBlock(context, lambda.Block, GetAnchorToken(lambda));
+        AnalyzeBlock(context, lambda.Block, SyntaxTokenPositionUtilities.GetBlockAnchorToken(lambda));
     }
 
     #endregion // Methods
@@ -139,8 +95,7 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer : Diagnost
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnSimpleLambdaExpression, SyntaxKind.SimpleLambdaExpression);
-        context.RegisterSyntaxNodeAction(OnParenthesizedLambdaExpression, SyntaxKind.ParenthesizedLambdaExpression);
+        context.RegisterSyntaxNodeAction(OnLambdaExpression, SyntaxKind.SimpleLambdaExpression, SyntaxKind.ParenthesizedLambdaExpression);
     }
 
     #endregion // DiagnosticAnalyzer

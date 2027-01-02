@@ -17,7 +17,8 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     #region Tests
 
     /// <summary>
-    /// Verifies the example of the lines above the comparison: a documentation comment, a comment line in column 0, and a comment line behind a tab stay as written, and the fix is offered, under LF and CRLF
+    /// Verifies the example of the lines above the comparison: a documentation comment, a comment line in column 0, and
+    /// a comment line in another column than the comparison stay as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -26,7 +27,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH3005-009")]
     [Requirement("SHARED-FIX-013")]
-    public async Task SpecExampleTheLinesAboveTheComparisonStayAsWrittenAndATabInFrontOfOneWithholdsNothing(string endOfLine)
+    public async Task SpecExampleTheLinesAboveTheComparisonStayAsWritten(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -36,7 +37,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                         if (
                                                 /// <summary>x</summary>
                                 // c
-                                →        // d
+                                         // d
                                             0 {|RH3005:<|} a)
                                         {
                                             return true;
@@ -55,7 +56,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                          if (
                                                  /// <summary>x</summary>
                                  // c
-                                 →        // d
+                                          // d
                                              a > 0)
                                          {
                                              return true;
@@ -66,11 +67,12 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a tab in front of a documentation comment line above the comparison withholds nothing, and the line keeps its tab and its text, under LF and CRLF
+    /// Verifies a documentation comment line above the comparison, in another column than the comparison, keeps its
+    /// text and its column, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -79,7 +81,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH3005-009")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfADocumentationCommentAboveTheComparisonAndKeepsTheTab(string endOfLine)
+    public async Task FixKeepsADocumentationCommentInAnotherColumnAboveTheComparison(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -87,7 +89,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                     bool M(int a)
                                     {
                                         return
-                                →    /// <summary>x</summary>
+                                     /// <summary>x</summary>
                                             0 {|RH3005:<|} a;
                                     }
                                 }
@@ -99,17 +101,18 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                      bool M(int a)
                                      {
                                          return
-                                 →    /// <summary>x</summary>
+                                      /// <summary>x</summary>
                                              a > 0;
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a tab in front of the first line of a comment that spans lines above the comparison withholds nothing, and every line of the comment keeps its text and its column, under LF and CRLF
+    /// Verifies every line of a comment that spans lines above the comparison, in another column than the comparison,
+    /// keeps its text and its column, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -118,7 +121,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH3005-009")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfACommentThatSpansLinesAboveTheComparisonAndKeepsIt(string endOfLine)
+    public async Task FixKeepsACommentThatSpansLinesInAnotherColumnAboveTheComparison(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -126,7 +129,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                     bool M(int a)
                                     {
                                         return
-                                →     /* a
+                                      /* a
                                       b */
                                             0 {|RH3005:<|} a;
                                     }
@@ -139,14 +142,14 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                      bool M(int a)
                                      {
                                          return
-                                 →     /* a
+                                       /* a
                                        b */
                                              a > 0;
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -192,7 +195,8 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies a tab in front of a comment line above the comparison withholds nothing where the comparison is an argument, and the line keeps its tab, under LF and CRLF
+    /// Verifies a comment line above the comparison, in another column than the comparison, stays as written where the
+    /// comparison is an argument, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -201,7 +205,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH3005-009")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfACommentAboveAComparisonThatIsAnArgument(string endOfLine)
+    public async Task FixKeepsACommentInAnotherColumnAboveAComparisonThatIsAnArgument(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -209,7 +213,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                     void M(int a)
                                     {
                                         N(
-                                →   // c
+                                    // c
                                             0 {|RH3005:<|} a);
                                     }
 
@@ -225,7 +229,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                      void M(int a)
                                      {
                                          N(
-                                 →   // c
+                                     // c
                                              a > 0);
                                      }
 
@@ -235,11 +239,12 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies Fix All corrects two comparisons in one document, each with a comment line behind a tab above it, in one iteration, and both lines keep their tab, under LF and CRLF
+    /// Verifies Fix All corrects two comparisons in one document, each with a comment line in another column above it,
+    /// in one iteration, and both comment lines stay as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -248,7 +253,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH3005-009")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixAllCorrectsComparisonsWithATabInFrontOfACommentAboveEach(string endOfLine)
+    public async Task FixAllCorrectsComparisonsWithACommentInAnotherColumnAboveEach(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -256,10 +261,10 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                     bool M(int a, int b)
                                     {
                                         var x =
-                                →   // c
+                                    // c
                                             0 {|RH3005:<|} a;
                                         var y =
-                                →   // d
+                                    // d
                                             1 {|RH3005:==|} b;
 
                                         return x && y;
@@ -273,10 +278,10 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                      bool M(int a, int b)
                                      {
                                          var x =
-                                 →   // c
+                                     // c
                                              a > 0;
                                          var y =
-                                 →   // d
+                                     // d
                                              b == 1;
 
                                          return x && y;
@@ -284,7 +289,7 @@ public class RH3005UseReadableConditionsLinesAboveComparisonTests : BatchCodeFix
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

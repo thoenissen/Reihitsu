@@ -46,33 +46,43 @@ internal static class RuleDocumentationExampleVerifier
     {
         if (analyzers.TryGetValue(example.DiagnosticId, out var discoveredAnalyzer) == false)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.NoMatchingAnalyzer, $"No shipped analyzer reports diagnostic '{example.DiagnosticId}'.");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.NoMatchingAnalyzer,
+                           $"No shipped analyzer reports diagnostic '{example.DiagnosticId}'.");
         }
 
         var analyzer = CreateAnalyzer(discoveredAnalyzer.AnalyzerType);
 
         if (TryParseCompilationUnit(example.Violation, out var violationParseError) == false)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.ExampleDoesNotParse, $"Violation example does not parse as a compilation unit: {violationParseError}");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.ExampleDoesNotParse,
+                           $"Violation example does not parse as a compilation unit: {violationParseError}");
         }
 
         if (TryParseCompilationUnit(example.Correction, out var correctionParseError) == false)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.ExampleDoesNotParse, $"Correction example does not parse as a compilation unit: {correctionParseError}");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.ExampleDoesNotParse,
+                           $"Correction example does not parse as a compilation unit: {correctionParseError}");
         }
 
         var violationDiagnosticCount = CountDiagnostics(example.Violation, analyzer, example.DiagnosticId);
 
         if (violationDiagnosticCount < 1)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.ViolationDoesNotReport, $"Violation example reported '{example.DiagnosticId}' {violationDiagnosticCount} time(s); expected at least once.");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.ViolationDoesNotReport,
+                           $"Violation example reported '{example.DiagnosticId}' {violationDiagnosticCount} time(s); expected at least once.");
         }
 
         var correctionDiagnosticCount = CountDiagnostics(example.Correction, analyzer, example.DiagnosticId);
 
         if (correctionDiagnosticCount != 0)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.CorrectionStillReports, $"Correction example reported '{example.DiagnosticId}' {correctionDiagnosticCount} time(s); expected zero.");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.CorrectionStillReports,
+                           $"Correction example reported '{example.DiagnosticId}' {correctionDiagnosticCount} time(s); expected zero.");
         }
 
         if (example.HasCodeFix == false)
@@ -86,28 +96,40 @@ internal static class RuleDocumentationExampleVerifier
 
         if (matchingCodeFixProviderTypes.Length == 0)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.NoMatchingCodeFix, $"Metadata advertises a code fix for '{example.DiagnosticId}' but none is shipped.");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.NoMatchingCodeFix,
+                           $"Metadata advertises a code fix for '{example.DiagnosticId}' but none is shipped.");
         }
 
         string fixedText;
 
         try
         {
-            fixedText = ApplyCodeFixUntilResolved(example.Violation, analyzer, matchingCodeFixProviderTypes, example.DiagnosticId, out var iterations);
+            fixedText = ApplyCodeFixUntilResolved(example.Violation,
+                                                  analyzer,
+                                                  matchingCodeFixProviderTypes,
+                                                  example.DiagnosticId,
+                                                  out var iterations);
 
             if (iterations > MaxFixIterations)
             {
-                return Failure(example, RuleDocumentationExampleOutcome.CodeFixDoesNotConverge, $"Code fix did not converge within {MaxFixIterations} iterations.");
+                return Failure(example,
+                               RuleDocumentationExampleOutcome.CodeFixDoesNotConverge,
+                               $"Code fix did not converge within {MaxFixIterations} iterations.");
             }
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.CodeFixDoesNotConverge, $"Code fix threw: {exception.GetType().Name}: {exception.Message}");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.CodeFixDoesNotConverge,
+                           $"Code fix threw: {exception.GetType().Name}: {exception.Message}");
         }
 
         if (string.Equals(fixedText, example.Correction, StringComparison.Ordinal) == false)
         {
-            return Failure(example, RuleDocumentationExampleOutcome.CodeFixOutputDiffers, $"Code fix output does not match the documented correction character for character.{Environment.NewLine}--- expected ---{Environment.NewLine}{example.Correction}{Environment.NewLine}--- actual ---{Environment.NewLine}{fixedText}");
+            return Failure(example,
+                           RuleDocumentationExampleOutcome.CodeFixOutputDiffers,
+                           $"Code fix output does not match the documented correction character for character.{Environment.NewLine}--- expected ---{Environment.NewLine}{example.Correction}{Environment.NewLine}--- actual ---{Environment.NewLine}{fixedText}");
         }
 
         return Success(example);
@@ -167,7 +189,11 @@ internal static class RuleDocumentationExampleVerifier
     /// <param name="diagnosticId">Diagnostic ID to resolve</param>
     /// <param name="iterations">Number of fix applications performed</param>
     /// <returns>The source text once the diagnostic is no longer reported</returns>
-    private static string ApplyCodeFixUntilResolved(string source, DiagnosticAnalyzer analyzer, IReadOnlyList<Type> codeFixProviderTypes, string diagnosticId, out int iterations)
+    private static string ApplyCodeFixUntilResolved(string source,
+                                                    DiagnosticAnalyzer analyzer,
+                                                    IReadOnlyList<Type> codeFixProviderTypes,
+                                                    string diagnosticId,
+                                                    out int iterations)
     {
         var currentText = source;
 
@@ -214,7 +240,9 @@ internal static class RuleDocumentationExampleVerifier
                                     .AddDocument(documentId, "Test.cs", SourceText.From(source));
             var document = solution.GetDocument(documentId)
                                ?? throw new InvalidOperationException("Failed to create test document.");
-            var diagnostic = Diagnostic.Create(targetDiagnosticTemplate.Descriptor, targetDiagnosticTemplate.Location, targetDiagnosticTemplate.AdditionalLocations);
+            var diagnostic = Diagnostic.Create(targetDiagnosticTemplate.Descriptor,
+                                               targetDiagnosticTemplate.Location,
+                                               targetDiagnosticTemplate.AdditionalLocations);
             var actions = new List<CodeAction>();
 
             foreach (var codeFixProviderType in codeFixProviderTypes)

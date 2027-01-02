@@ -75,7 +75,9 @@ public class JoinSeparatorPhaseTests
 
             foreach (var lineStart in new[] { "- -a;", "/ *p;", "?1", ":2;" })
             {
-                Assert.Contains(line => line.StartsWith(lineStart, StringComparison.Ordinal), lines, $"No line of the phase's text starts with '{lineStart}':{Environment.NewLine}{result}");
+                Assert.Contains(line => line.StartsWith(lineStart, StringComparison.Ordinal),
+                                lines,
+                                $"No line of the phase's text starts with '{lineStart}':{Environment.NewLine}{result}");
             }
 
             AssertSameTokens(input, result);
@@ -508,7 +510,9 @@ public class JoinSeparatorPhaseTests
             var result = ExecuteLineBreakPhase(normalized, endOfLine);
             var lines = result.Split(endOfLine).Select(line => line.TrimStart()).ToList();
 
-            Assert.Contains("#pragma warning disable CS0003", lines, $"The directive disabling CS0003 must still stand on a line of its own:{Environment.NewLine}{result}");
+            Assert.Contains("#pragma warning disable CS0003",
+                            lines,
+                            $"The directive disabling CS0003 must still stand on a line of its own:{Environment.NewLine}{result}");
 
             AssertSameTokens(normalized, result);
         }

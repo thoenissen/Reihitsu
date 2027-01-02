@@ -632,7 +632,9 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -889,7 +891,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
+    /// Verifies that a single-line documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
     /// documentation mode, under LF and CRLF line endings
     /// </summary>
     /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
@@ -902,6 +904,20 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.Parse, DisplayName = "Single-line, own line, Parse")]
     [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.Diagnose, DisplayName = "Single-line, own line, Diagnose")]
     [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.None, DisplayName = "Single-line, own line, None")]
+    [Requirement("RH5105-004")]
+    public async Task SingleLineDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
+    {
+        await VerifyListWithholdsTheFix(list, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
+    /// documentation mode, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.Parse, DisplayName = "Delimited, followed by a parameter, Parse")]
     [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.Diagnose, DisplayName = "Delimited, followed by a parameter, Diagnose")]
     [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.None, DisplayName = "Delimited, followed by a parameter, None")]
@@ -909,22 +925,9 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     [DataRow("int a, /** c */\n        int b)", DocumentationMode.Diagnose, DisplayName = "Delimited, ending the line, Diagnose")]
     [DataRow("int a, /** c */\n        int b)", DocumentationMode.None, DisplayName = "Delimited, ending the line, None")]
     [Requirement("RH5105-004")]
-    public async Task DocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
+    public async Task DelimitedDocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
     {
-        var testData = $$"""
-                         class C
-                         {
-                             void M
-                                 {|RH5105:(|}{{list}}
-                             {
-                             }
-                         }
-                         """;
-
-        foreach (var endOfLine in new[] { "\n", "\r\n" })
-        {
-            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
-        }
+        await VerifyListWithholdsTheFix(list, documentationMode);
     }
 
     /// <summary>
@@ -1396,7 +1399,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAParameter(string endOfLine)
     {
         const string testData = """
@@ -1412,41 +1415,6 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a parameter on one line withholds nothing: the fix is offered and aligns the parameter,
-    /// under LF and CRLF line endings
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixAlignsAParameterOnOneLineWithATabInFrontOfIt(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M
-                                        {|RH5105:(|}int a,
-                                →→int b)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1560,6 +1528,35 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the parameter list keeps the diagnostic and that no fix is offered in the given documentation mode, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyListWithholdsTheFix(string list, DocumentationMode documentationMode)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M
+                                 {|RH5105:(|}{{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+        }
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

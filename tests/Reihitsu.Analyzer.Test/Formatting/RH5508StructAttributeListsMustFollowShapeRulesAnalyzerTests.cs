@@ -237,7 +237,9 @@ public class RH5508StructAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                      NormalizeToCarriageReturnLineFeed(fixedData),
                      Diagnostics(RH5508StructAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
 
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData), await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))), "Every line break the fix inserts must be CRLF.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData),
+                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))),
+                        "Every line break the fix inserts must be CRLF.");
     }
 
     /// <summary>
@@ -380,6 +382,19 @@ public class RH5508StructAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                 """;
 
         await Verify(testCode, testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every struct, record struct, and
+    /// union with several attributes is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5508-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5508"));
     }
 
     #endregion // Tests

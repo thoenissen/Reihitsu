@@ -2,9 +2,11 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms;
@@ -38,17 +40,25 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
     /// an earlier rewriter replaced belongs to a new tree whose options fall back to the defaults, which would silently
     /// lift the gate. <see cref="DeclarationClosingBraceSemicolonRemovalTransform"/> runs in front of
     /// <see cref="EmptyTypeDeclarationSemicolonTransform"/>, so an empty type is converted as the same declaration written without
-    /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031)
+    /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031).
+    /// <see cref="ControlFlowBraceTransform"/> and <see cref="ExpressionBodiedLocalFunctionTransform"/>, the transforms that
+    /// add braces inside a statement, are left out when <see cref="FormattingContext.AddsBraces"/> is
+    /// <see langword="false"/> (FMT-PIPE-045)
     /// </remarks>
-    private static IReadOnlyList<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
+    private static List<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
     {
-        var rewriters = new List<CSharpSyntaxRewriter>
-                        {
-                            new ControlFlowBraceTransform(context, cancellationToken),
-                            new ExpressionBodiedMethodTransform(cancellationToken),
-                            new ExpressionBodiedConstructorTransform(cancellationToken),
-                            new ExpressionBodiedOperatorTransform(cancellationToken)
-                        };
+        var rewriters = new List<CSharpSyntaxRewriter>();
+
+        if (context.AddsBraces)
+        {
+            rewriters.Add(new ControlFlowBraceTransform(context, cancellationToken));
+        }
+
+        rewriters.AddRange([
+                               new ExpressionBodiedMethodTransform(cancellationToken),
+                               new ExpressionBodiedConstructorTransform(cancellationToken),
+                               new ExpressionBodiedOperatorTransform(cancellationToken)
+                           ]);
 
         if (context.IsStructuralTransformEnabled(ConfigurableStructuralTransforms.AccessorExpressionBody))
         {
@@ -65,8 +75,15 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
 
         rewriters.AddRange([
                                new ExpressionBodiedConversionTransform(cancellationToken),
-                               new ExpressionBodiedFinalizerTransform(cancellationToken),
-                               new ExpressionBodiedLocalFunctionTransform(cancellationToken),
+                               new ExpressionBodiedFinalizerTransform(cancellationToken)
+                           ]);
+
+        if (context.AddsBraces)
+        {
+            rewriters.Add(new ExpressionBodiedLocalFunctionTransform(cancellationToken));
+        }
+
+        rewriters.AddRange([
                                new DeclarationClosingBraceSemicolonRemovalTransform(cancellationToken),
                                new EmptyTypeDeclarationSemicolonTransform(context, cancellationToken),
                                new EnumTrailingCommaRemovalTransform(cancellationToken),
@@ -79,12 +96,35 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
         return rewriters;
     }
 
-    #endregion // Methods
+    /// <summary>
+    /// Determines whether a transform may remove the token a comment stands in front of: the closing brace of an accessor
+    /// list or of an accessor block, behind a statement of its own, or a semicolon. The comments there stay as parsed until
+    /// the transforms have run, because a conversion refuses to delete a brace that holds one (FMT-STRUCT-012,
+    /// FMT-STRUCT-015), and a comment in front of a removed semicolon documents the declaration behind it (FMT-STRUCT-031,
+    /// FMT-DOC-001)
+    /// </summary>
+    /// <param name="token">The token behind the comment</param>
+    /// <returns><see langword="true"/> if the documentation-comment phase decides the comments</returns>
+    private static bool IsRemovableToken(SyntaxToken token)
+    {
+        return token.Kind() switch
+               {
+                   SyntaxKind.SemicolonToken => true,
+                   SyntaxKind.CloseBraceToken => token.Parent is AccessorListSyntax
+                                                 || (token.Parent is BlockSyntax { Parent: AccessorDeclarationSyntax } block
+                                                     && token.GetPreviousToken().Parent?.Parent == block),
+                   _ => false
+               };
+    }
 
-    #region IFormattingPhase
-
-    /// <inheritdoc/>
-    public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    /// <summary>
+    /// Runs every transform on a root in order
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The transformed root</returns>
+    private static SyntaxNode Transform(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
         var current = root;
 
@@ -96,6 +136,21 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
         }
 
         return current;
+    }
+
+    #endregion // Methods
+
+    #region IFormattingPhase
+
+    /// <inheritdoc/>
+    public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    {
+        // A brace the transforms insert goes behind a comment that documents nothing, as behind an ordinary one (FMT-STRUCT-026)
+        return KeptDocumentationComments.Rewrite(root,
+                                                 context,
+                                                 IsRemovableToken,
+                                                 settledRoot => Transform(settledRoot, context, cancellationToken),
+                                                 cancellationToken);
     }
 
     #endregion // IFormattingPhase

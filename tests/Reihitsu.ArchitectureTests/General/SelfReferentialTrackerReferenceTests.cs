@@ -39,10 +39,8 @@ public sealed class SelfReferentialTrackerReferenceTests
     private const string RepositoryName = "Reihitsu";
 
     /// <summary>
-    /// File-name suffixes that mark generated source excluded from the scan, matching
-    /// <c>Reihitsu.Cli.GeneratedFileUtilities.IsGeneratedFile</c>. That helper is <see langword="internal"/> to
-    /// <c>Reihitsu.Cli</c> with no <c>InternalsVisibleTo</c> to this project — hence no resolvable <c>cref</c>
-    /// above — so this repeats the list rather than referencing it
+    /// File-name suffixes that mark generated source excluded from the scan of this repository's own files. This is the scan's own
+    /// list, not the one of <c>reihitsu-format</c>, which SHARED-GEN-001 states
     /// </summary>
     private static readonly string[] _generatedFileSuffixes = [".Designer.cs", ".g.cs", ".g.i.cs"];
 
@@ -487,7 +485,9 @@ public sealed class SelfReferentialTrackerReferenceTests
 
                     if (nameMatch.Success)
                     {
-                        findings.Add(new TrackerReference(relativePath, token.GetLocation().GetLineSpan().StartLinePosition.Line + 1, nameMatch.Value));
+                        findings.Add(new TrackerReference(relativePath,
+                                                          token.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
+                                                          nameMatch.Value));
                     }
                 }
             }
@@ -627,7 +627,7 @@ public sealed class SelfReferentialTrackerReferenceTests
     private static bool IsExcludedFromScan(string rootDirectory, string filePath)
     {
         return BuildOutputDirectories.Contains(rootDirectory, filePath)
-               || _generatedFileSuffixes.Any(suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+               || Array.Exists(_generatedFileSuffixes, suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

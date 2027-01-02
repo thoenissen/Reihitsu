@@ -621,12 +621,13 @@ public class UsingDirectiveHeaderDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the change doc's unchanged case: a directive between the tokens of the block's first directive keeps the block as written
+    /// Verifies the specification example: a directive between the <c>using</c> of the block's first directive and its name is
+    /// a shape the formatter refuses, so the block is left unchanged
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-USING-009")]
-    [Requirement("FMT-USING-004")]
-    public void DirectiveBetweenTokensOfTheFirstDirectiveKeepsTheBlock()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveBetweenTokensOfTheFirstDirectiveIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -642,16 +643,17 @@ public class UsingDirectiveHeaderDirectiveTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DirectiveNameCommentReason, input, "#pragma warning disable CS0105");
     }
 
     /// <summary>
-    /// Verifies that a block led by a header directive that also holds a directive between the tokens of its first directive is not reordered
+    /// Verifies that a block led by a header directive that also holds a directive between the <c>using</c> of its first
+    /// directive and its name is a shape the formatter refuses, so the block is left unchanged
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-USING-009")]
-    [Requirement("FMT-USING-004")]
-    public void HeaderDirectiveDoesNotMakeABlockWithADirectiveBetweenTokensOfItsFirstDirectiveSafe()
+    [Requirement("FMT-UNSUP-017")]
+    public void HeaderDirectiveAndADirectiveBetweenTokensOfTheFirstDirectiveAreUnsupported()
     {
         // Arrange
         const string input = """
@@ -668,7 +670,7 @@ public class UsingDirectiveHeaderDirectiveTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DirectiveNameCommentReason, input, "#pragma warning disable CS0105");
     }
 
     /// <summary>

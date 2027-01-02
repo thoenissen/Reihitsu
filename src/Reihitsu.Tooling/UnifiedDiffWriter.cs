@@ -155,7 +155,8 @@ public static class UnifiedDiffWriter
     /// <param name="beforeLines">Lines before the fix</param>
     /// <param name="afterLines">Lines after the fix</param>
     /// <returns>A table whose entry [i, j] is the common length of the suffixes starting at i and j</returns>
-    private static int[,] ComputeCommonSubsequenceLengths(List<(string Text, bool IsTerminated)> beforeLines, List<(string Text, bool IsTerminated)> afterLines)
+    private static int[,] ComputeCommonSubsequenceLengths(List<(string Text, bool IsTerminated)> beforeLines,
+                                                          List<(string Text, bool IsTerminated)> afterLines)
     {
         var lengths = new int[beforeLines.Count + 1, afterLines.Count + 1];
 

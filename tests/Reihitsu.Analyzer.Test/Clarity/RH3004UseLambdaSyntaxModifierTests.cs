@@ -948,39 +948,42 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
     [TestMethod]
     public async Task FixKeepsACommentInFrontOfStatic()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        N(/* lead */ static {|RH3004:delegate|} (int x) { return x + 1; });
-                                    }
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      N(
+                                          /* lead */
+                                          static {|RH3004:delegate|} (int x) { return x + 1; });
+                                  }
 
-                                    void N(Func<int, int> f)
-                                    {
-                                    }
-                                }
-                                """;
+                                  void N(Func<int, int> f)
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           N(
+                                               /* lead */
+                                               static (int x) => x + 1);
+                                       }
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         N(/* lead */ static (int x) => x + 1);
-                                     }
+                                       void N(Func<int, int> f)
+                                       {
+                                       }
+                                   }
+                                   """;
 
-                                     void N(Func<int, int> f)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1186,9 +1189,9 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies the specification example of a delimited comment over two lines in the parameter list of a static anonymous
-    /// method: the parameter list moves behind static and one space, the later line of the comment keeps its column, in a
-    /// document whose line breaks are LF
+    /// Verifies the specification example of a delimited comment over two lines on a line of its own in the parameter list of a
+    /// static anonymous method: the parameter list moves behind static and one space, the later line of the comment keeps its
+    /// column, in a document whose line breaks are LF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1202,8 +1205,10 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                 {
                                     void M()
                                     {
-                                        Func<int, int> a = static {|RH3004:delegate|} (int x /* first
-                                                                                     second */) { return x; };
+                                        Func<int, int, int> a = static {|RH3004:delegate|} (int x,
+                                                                                 /* first
+                                                                                    second */
+                                                                                 int y) { return x + y; };
                                     }
                                 }
                                 """;
@@ -1215,8 +1220,11 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                  {
                                      void M()
                                      {
-                                         Func<int, int> a = static (int x /* first
-                                                                                      second */) => x;
+                                         Func<int, int, int> a = static (int x,
+
+                                                                         /* first
+                                                                                     second */
+                                                                         int y) => x + y;
                                      }
                                  }
                                  """;
@@ -1227,8 +1235,8 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies the specification example of a delimited comment over two lines in the parameter list of a static anonymous
-    /// method in a document whose line breaks are CRLF, and that the line breaks stay CRLF
+    /// Verifies the specification example of a delimited comment over two lines on a line of its own in the parameter list of a
+    /// static anonymous method in a document whose line breaks are CRLF, and that the line breaks stay CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1242,8 +1250,10 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                 {
                                     void M()
                                     {
-                                        Func<int, int> a = static {|RH3004:delegate|} (int x /* first
-                                                                                     second */) { return x; };
+                                        Func<int, int, int> a = static {|RH3004:delegate|} (int x,
+                                                                                 /* first
+                                                                                    second */
+                                                                                 int y) { return x + y; };
                                     }
                                 }
                                 """;
@@ -1255,8 +1265,11 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                  {
                                      void M()
                                      {
-                                         Func<int, int> a = static (int x /* first
-                                                                                      second */) => x;
+                                         Func<int, int, int> a = static (int x,
+
+                                                                         /* first
+                                                                                     second */
+                                                                         int y) => x + y;
                                      }
                                  }
                                  """;
@@ -1267,89 +1280,99 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies a delimited comment over two lines in the parameter list of a static async anonymous method: the parameter
-    /// list moves behind async, the last modifier, and one space, and the later line of the comment keeps its column
+    /// Verifies a delimited comment over two lines on a line of its own in the parameter list of a static async anonymous
+    /// method: the parameter list moves behind async, the last modifier, and one space, and the later line of the comment keeps
+    /// its column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-011")]
     public async Task FixKeepsTheLaterLineOfAParameterListCommentOfAStaticAsyncAnonymousMethod()
     {
-        const string testCode = """
-                                using System;
-                                using System.Threading.Tasks;
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Func<int, Task<int>> g = static async {|RH3004:delegate|} (int x /* first
-                                                                                                 second */) { return await Task.FromResult(x); };
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Func<int, int, Task<int>> g = static async {|RH3004:delegate|} (int x,
+                                                  /* first
+                                                                  second */
+                                                  int y) { return await Task.FromResult(x + y); };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+                                   using System.Threading.Tasks;
 
-        const string fixedCode = """
-                                 using System;
-                                 using System.Threading.Tasks;
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Func<int, int, Task<int>> g = static async (int x,
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Func<int, Task<int>> g = static async (int x /* first
-                                                                                                  second */) => await Task.FromResult(x);
-                                     }
-                                 }
-                                 """;
+                                                                                       /* first
+                                                                       second */
+                                                                                       int y) => await Task.FromResult(x + y);
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies a delimited comment over two lines in the parameter list of an async static anonymous method: the parameter
-    /// list moves behind static, the last modifier, and one space, and the later line of the comment keeps its column
+    /// Verifies a delimited comment over two lines on a line of its own in the parameter list of an async static anonymous
+    /// method: the parameter list moves behind static, the last modifier, and one space, and the later line of the comment
+    /// keeps its column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-011")]
     public async Task FixKeepsTheLaterLineOfAParameterListCommentOfAnAsyncStaticAnonymousMethod()
     {
-        const string testCode = """
-                                using System;
-                                using System.Threading.Tasks;
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Func<int, Task<int>> g = async static {|RH3004:delegate|} (int x /* first
-                                                                                                 second */) { return await Task.FromResult(x); };
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Func<int, int, Task<int>> g = async static {|RH3004:delegate|} (int x,
+                                                  /* first
+                                                                  second */
+                                                  int y) { return await Task.FromResult(x + y); };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+                                   using System.Threading.Tasks;
 
-        const string fixedCode = """
-                                 using System;
-                                 using System.Threading.Tasks;
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Func<int, int, Task<int>> g = async static (int x,
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Func<int, Task<int>> g = async static (int x /* first
-                                                                                                  second */) => await Task.FromResult(x);
-                                     }
-                                 }
-                                 """;
+                                                                                       /* first
+                                                                       second */
+                                                                                       int y) => await Task.FromResult(x + y);
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies a delimited comment over two lines in the parameter list of a static anonymous method with the closing
-    /// parenthesis on a line after the comment's last line: the later line of the comment keeps its column, and the arrow
-    /// and the expression body follow the closing parenthesis on its line
+    /// Verifies a delimited comment over two lines on lines of its own behind the last parameter of a static anonymous method,
+    /// with the closing parenthesis on the line after the comment: the later line of the comment keeps its column, and the
+    /// arrow and the expression body follow the closing parenthesis on its line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1363,7 +1386,8 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                 {
                                     void M()
                                     {
-                                        Func<int, int> g = static {|RH3004:delegate|} (int x /* first
+                                        Func<int, int> g = static {|RH3004:delegate|} (int x
+                                            /* first
                                             second */
                                             ) { return x; };
                                     }
@@ -1377,7 +1401,9 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
                                  {
                                      void M()
                                      {
-                                         Func<int, int> g = static (int x /* first
+                                         Func<int, int> g = static (int x
+
+                                                                    /* first
                                              second */
                                                                     ) => x;
                                      }
@@ -1390,47 +1416,55 @@ public class RH3004UseLambdaSyntaxModifierTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies a delimited comment over two lines behind a comma in the parameter list of a static anonymous method keeps
-    /// the fix, while one between a parameter and the comma behind it, with the comma on a later line, withholds it and
-    /// keeps the diagnostic
+    /// Verifies a delimited comment over two lines on lines of its own behind a comma in the parameter list of a static
+    /// anonymous method keeps the fix, while one between a parameter and the comma behind it, with the comma on a later line,
+    /// withholds it and keeps the diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-011")]
     public async Task FixOfAStaticAnonymousMethodIsWithheldOnlyForAParameterListCommentBetweenAParameterAndALaterComma()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Func<int, int, int> a = static {|RH3004:delegate|} (int x, /* first
-                                            second */ int y) { return x + y; };
-                                        Func<int, int, int> b = static {|RH3004:delegate|} (int x /* first
-                                            second */, int y) { return x + y; };
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Func<int, int, int> a = static {|RH3004:delegate|} (int x,
+                                          /* first
+                                          second */
+                                          int y) { return x + y; };
+                                      Func<int, int, int> b = static {|RH3004:delegate|} (int x
+                                          /* first
+                                          second */
+                                          , int y) { return x + y; };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Func<int, int, int> a = static (int x,
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Func<int, int, int> a = static (int x, /* first
-                                             second */ int y) => x + y;
-                                         Func<int, int, int> b = static {|RH3004:delegate|} (int x /* first
-                                             second */, int y) { return x + y; };
-                                     }
-                                 }
-                                 """;
+                                                                           /* first
+                                               second */
+                                                                           int y) => x + y;
+                                           Func<int, int, int> b = static {|RH3004:delegate|} (int x
+                                               /* first
+                                               second */
+                                               , int y) { return x + y; };
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testCode,
-                     fixedCode,
+        await Verify(source,
+                     fixedSource,
                      test =>
                      {
                          // The diagnostic whose fix is withheld stays and is marked in the expected source

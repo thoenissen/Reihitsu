@@ -472,7 +472,8 @@ public class RewriteParseUtilitiesTests
         var tokens = root.DescendantTokens().Where(token => token.TrailingTrivia.Any(SyntaxKind.MultiLineCommentTrivia));
 
         return root.ReplaceTokens(tokens,
-                                  (token, _) => token.WithTrailingTrivia(token.TrailingTrivia.Where(trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false)));
+                                  (token,
+                                   _) => token.WithTrailingTrivia(token.TrailingTrivia.Where(trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false)));
     }
 
     #endregion // Methods

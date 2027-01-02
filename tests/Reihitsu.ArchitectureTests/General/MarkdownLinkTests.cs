@@ -53,7 +53,9 @@ public sealed class MarkdownLinkTests
     /// <summary>
     /// Matches every character GitHub drops when it derives an anchor from a heading
     /// </summary>
-    private static readonly Regex _anchorDroppedCharacterPattern = new(@"[^\p{L}\p{Mn}\p{Nd}\p{Pc} -]", RegexOptions.None, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _anchorDroppedCharacterPattern = new(@"[^\p{L}\p{Mn}\p{Nd}\p{Pc} -]",
+                                                                       RegexOptions.None,
+                                                                       Regex.InfiniteMatchTimeout);
 
     #endregion // Constants
 
@@ -150,7 +152,8 @@ public sealed class MarkdownLinkTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile("sdd/README.md", "# Spec Driven Development\n\n## The formatter may do more than the analyzers (P11)\n\n### Code-fix coverage\n\n## `Output` questions, *briefly* ##\n");
+            fixture.WriteFile("sdd/README.md",
+                              "# Spec Driven Development\n\n## The formatter may do more than the analyzers (P11)\n\n### Code-fix coverage\n\n## `Output` questions, *briefly* ##\n");
             fixture.WriteFile("AGENTS.md",
                               "# Instructions\n\n"
                               + "See [P11](sdd/README.md#the-formatter-may-do-more-than-the-analyzers-p11), "
@@ -407,7 +410,8 @@ public sealed class MarkdownLinkTests
         var anchor = anchorStart >= 0 ? target[(anchorStart + 1)..] : string.Empty;
         var targetPath = path.Length == 0
                              ? filePath
-                             : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(filePath), Uri.UnescapeDataString(path).Replace('/', Path.DirectorySeparatorChar)));
+                             : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(filePath),
+                                                             Uri.UnescapeDataString(path).Replace('/', Path.DirectorySeparatorChar)));
 
         if (File.Exists(targetPath) == false
             && Directory.Exists(targetPath) == false)

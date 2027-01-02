@@ -47,43 +47,21 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyCodeFixProvider : Com
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
-        var previousToken = token.GetPreviousToken();
-        var nextToken = token.GetNextToken();
 
         // Mirrors RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzer: only a same-line side can carry the
-        // flagged unwanted space, so the fix must never reach across a line break into the other side.
+        // flagged unwanted space, so the fix must never reach across a line break or into a side that touches a
+        // comment (SHARED-SPACING-002).
         var (hasLeadingSpace, hasTrailingSpace) = AdjacentTokenSpacingUtilities.DetermineSameLineAdjacentSpacing(token, sourceText);
 
-        if (hasLeadingSpace == false && hasTrailingSpace == false)
-        {
-            guardSpan = replacementSpan = default;
-            replacementText = string.Empty;
-
-            return false;
-        }
-
-        if (hasLeadingSpace && hasTrailingSpace)
-        {
-            // The flagged symbol is a dot, the question mark of a conditional access or a pointer arrow, so
-            // the replacement has to carry the token's own text rather than a hard-coded "."
-            guardSpan = replacementSpan = TextSpan.FromBounds(previousToken.Span.End, nextToken.SpanStart);
-            replacementText = token.Text;
-        }
-        else if (hasLeadingSpace)
-        {
-            guardSpan = replacementSpan = TextSpan.FromBounds(previousToken.Span.End, token.SpanStart);
-            replacementText = string.Empty;
-        }
-        else
-        {
-            guardSpan = replacementSpan = TextSpan.FromBounds(token.Span.End, nextToken.SpanStart);
-            replacementText = string.Empty;
-        }
-
-        return true;
+        return TryGetAdjacentGapRemoval(token, hasLeadingSpace, hasTrailingSpace, out guardSpan, out replacementSpan, out replacementText);
     }
 
     #endregion // CommentSafeSpanReplacementCodeFixProviderBase

@@ -32,7 +32,10 @@ public class RH7301RegionsShouldMatchCodeFixProvider : ReihitsuCodeFixProviderBa
     /// <param name="startDescription">Normalized start-region description</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxTrivia node, string startDescription, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          SyntaxTrivia node,
+                                                          string startDescription,
+                                                          CancellationToken cancellationToken)
     {
         var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -100,7 +103,10 @@ public class RH7301RegionsShouldMatchCodeFixProvider : ReihitsuCodeFixProviderBa
                     && TryGetStartDescription(root, syntaxTrivia, out var startDescription))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7301Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, syntaxTrivia, startDescription, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     syntaxTrivia,
+                                                                                                     startDescription,
+                                                                                                     cancellationToken),
                                                               nameof(RH7301RegionsShouldMatchCodeFixProvider)),
                                             diagnostic);
                 }

@@ -7,7 +7,7 @@
 | Code owners | `InitializerLayoutAnalysisUtilities` |
 | Uses | FMT-INDENT-023, FMT-INDENT-030, SHARED-COMMENT-011, SHARED-DIAG-011 |
 
-This spec covers what the rules that check the layout of object and collection initializers share: which column a line holding a comment in front of a brace or an element counts as, and when a complex element initializer (`{ 1, 2 }` inside a collection initializer) is laid out correctly. Each rule that uses this spec states which initializers it checks, the columns it expects, and where it reports.
+This spec covers what the rules that check the layout of object and collection initializers share: when a brace or an element stands at the column it belongs in, also with a comment or other code in front of it on its line, and when a complex element initializer (`{ 1, 2 }` inside a collection initializer) is laid out correctly. Each rule that uses this spec states which initializers it checks, the columns it expects, and where it reports.
 
 ## Non-goals
 
@@ -16,7 +16,7 @@ This spec covers what the rules that check the layout of object and collection i
 
 ## Requirements
 
-### SHARED-INIT-001 — A comment in front of a token anchors its line
+### SHARED-INIT-001 — The first code on a line is checked, and a comment in front of it anchors the line
 
 A rule that uses this requirement and checks the column at which a brace or an element of an initializer starts MUST check a token in front of which comments may stand as follows, with every comment in the token's leading trivia taken into account:
 
@@ -24,8 +24,9 @@ A rule that uses this requirement and checks the column at which a brace or an e
 - A comment that starts the token's line — only whitespace stands in front of it on that line — MUST start at the expected column. Every further comment on the token's line in front of the token, whether behind that comment or behind the end of a comment that started on an earlier line, MUST NOT be checked, for the same reason.
 - Every further line of a `///` comment MUST start its `///` at the same column as the comment's first line.
 - When a comment ends on the token's line, the token itself MUST NOT be checked: it may follow the comment anywhere on that line. Otherwise the token MUST start at the expected column.
+- A token behind other code on its line MUST be treated as not starting at the expected column, whatever column it stands in. Other code is any token that ends on that line in front of it, a brace and a comma included, also when that token started on an earlier line. A comment is no code: a token with nothing but comments and whitespace in front of it on its line is judged by the points above.
 
-Why: The formatter indents the first thing on a line, and a comment that starts the line is that first thing; the code after it on the same line, a further comment included, keeps its distance to that comment. A comment that starts above a closing brace belongs to the last element of the block, so it is indented like the elements, also when it ends on the brace's line.
+Why: The formatter indents the first thing on a line, and a comment that starts the line is that first thing; the code after it on the same line, a further comment included, keeps its distance to that comment. A comment that starts above a closing brace belongs to the last element of the block, so it is indented like the elements, also when it ends on the brace's line. Each element and each brace starts a line of its own in the formatter's layout, so a token behind other code is out of place, and the right column there is a coincidence; the maintainer decided that it is reported, also behind a comma at the start of the line.
 
 Example — RH5301, whose braces belong at the column of `new` and whose members one level deeper:
 
@@ -136,15 +137,75 @@ class C
 
 is not reported: `/* b */` and `/* d` are not checked, and `Q = 2` stands behind a comment that ends on its line.
 
+Example — RH5301, with a member, a closing brace, and an opening brace in their columns behind other code:
+
+```csharp
+class C
+{
+    int P { get; set; }
+    int Q { get; set; }
+
+    C()
+    {
+    }
+
+    C(int p)
+    {
+    }
+
+    void M()
+    {
+        var a = new C
+                {
+                    P = int.Parse(
+        "1"),       {|RH5301:Q = 2|}
+                };
+        var b = {|RH5301:new C
+                {
+                    P = int.Parse(
+        "1")    }|};
+        var c = {|RH5301:new C(int.Parse(
+        "1"))   {
+                    P = 1
+                }|};
+    }
+}
+```
+
+while a member that only the end of a comment stands in front of is the first code on its line, so its column decides:
+
+```csharp
+class C
+{
+    int P { get; set; }
+    int Q { get; set; }
+
+    void M()
+    {
+        var a = new C
+                {
+                    P = 1, /* one
+                two */  {|RH5301:Q = 2|}
+                };
+        var b = new C
+                {
+                    P = 1, /* one
+            two */  Q = 2
+                };
+    }
+}
+```
+
+`Q = 2` starts in column 24 in `a` and in column 20, the member column, in `b`. The comment stands behind the comma, not in the member's leading trivia, so the member's own column is checked.
+
 ### SHARED-INIT-002 — A wrapped complex element is laid out as a block
 
 A rule that uses this requirement MUST accept a complex element initializer (`{ 1, 2 }` inside a collection initializer) that is on one line. A complex element initializer that spans several lines MUST be treated as misaligned when:
 
-- its closing brace does not start at the column of its opening brace;
-- one of its expressions starts on the line of the opening brace, on the line of the closing brace, or on a line on which an earlier expression starts; or
+- its closing brace does not start at the column of its opening brace; or
 - one of its expressions does not start one level (four columns) deeper than the opening brace.
 
-The columns follow SHARED-INIT-001. The column of the opening brace is the column at which the brace itself stands on its line. When a comment ends on the opening brace's line in front of it, SHARED-INIT-001 checks the comment's column and not the brace's, and the brace stands behind the comment: the closing brace and the expressions MUST then be measured from the column the brace stands in behind the comment, not from the comment's column. When no comment ends on that line in front of the brace — the comment, if any, stands on a line above, or there is none — the brace starts its line, and its column is the column of that line.
+The columns follow SHARED-INIT-001, so an expression or a closing brace behind other code on its line — the opening brace or an earlier expression — is out of its column. The column of the opening brace is the column at which the brace itself stands on its line. When a comment ends on the opening brace's line in front of it, SHARED-INIT-001 checks the comment's column and not the brace's, and the brace stands behind the comment: the closing brace and the expressions MUST then be measured from the column the brace stands in behind the comment, not from the comment's column. When no comment ends on that line in front of the brace — the comment, if any, stands on a line above, or there is none — the brace starts its line, and its column is the column of that line.
 
 Why: A complex element is a small initializer of its own. On one line it reads as one value; once it is wrapped, its braces and its expressions follow the same block layout as the initializer around it, so the nesting stays visible. The formatter measures the opening brace where it stands, also behind a comment that leads its line (FMT-INDENT-023, FMT-INDENT-030); measuring it from the comment instead would report the formatter's output.
 
@@ -175,6 +236,30 @@ class C
                         9,
                         10
                   }|}
+                };
+    }
+}
+```
+
+Example — RH5303, an expression in its column behind the last line of the one in front of it, and one in its column behind a comma:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var d = new Dictionary<int, int>
+                {
+                    {
+                        int.Parse(
+        "1"),           {|RH5303:2|}
+                    },
+                    {
+                        3
+                      , {|RH5303:4|}
+                    }
                 };
     }
 }

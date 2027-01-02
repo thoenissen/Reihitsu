@@ -34,8 +34,11 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesFormatterTests : Fo
                              """;
         const string fixedData = """
                                  [assembly: First]
+
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -83,6 +86,36 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesFormatterTests : Fo
         await VerifyFormatter(input,
                               fixedData,
                               Diagnostics(RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter starts a list behind a using directive on its own line, a comment between the two staying behind the
+    /// directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-064")]
+    public async Task VerifyFormatterStartsAListBehindUsingDirectiveOnItsOwnLine()
+    {
+        const string input = """
+                             using System; /* c */ {|RH5501:[assembly: CLSCompliant(true)]|}
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string fixedData = """
+                                 using System; /* c */
+
+                                 [assembly: CLSCompliant(true)]
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
     }
 
     #endregion // Tests

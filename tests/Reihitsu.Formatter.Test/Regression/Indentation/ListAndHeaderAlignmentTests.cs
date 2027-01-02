@@ -250,7 +250,8 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a constructor initializer and the <c>where</c> clauses are indented one level deeper than their declaration
+    /// Verifies the spec example: a constructor initializer, the <c>where</c> clauses, and the base list on a line of its own behind a
+    /// primary constructor's parameters are indented one level deeper than their declaration
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-017")]
@@ -277,6 +278,10 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
                                  {
                                  }
                              }
+
+                             class D(int a,
+                                     int b)
+                               : B(a + b);
                              """;
         const string expected = """
                                 class B
@@ -299,6 +304,10 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
                                     {
                                     }
                                 }
+
+                                class D(int a,
+                                        int b)
+                                    : B(a + b);
                                 """;
 
         AssertRuleResult(input, expected);

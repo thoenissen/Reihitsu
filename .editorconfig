@@ -85,7 +85,7 @@ csharp_style_expression_bodied_properties = true:silent
 csharp_style_expression_bodied_indexers = true:silent
 csharp_style_expression_bodied_accessors = true:silent
 csharp_style_expression_bodied_lambdas = when_on_single_line:warning
-csharp_style_expression_bodied_local_functions = when_on_single_line:warning
+csharp_style_expression_bodied_local_functions = false:silent
 
 [*.{cs,vb}]
 dotnet_diagnostic.IDE0045.severity = none
@@ -214,6 +214,8 @@ dotnet_diagnostic.RH2006.severity = warning
 dotnet_diagnostic.RH2007.severity = warning
 dotnet_diagnostic.RH2008.severity = warning
 dotnet_diagnostic.RH2009.severity = warning
+dotnet_diagnostic.RH2010.severity = warning
+dotnet_diagnostic.RH2011.severity = warning
 dotnet_diagnostic.RH2101.severity = warning
 dotnet_diagnostic.RH2102.severity = warning
 dotnet_diagnostic.RH2103.severity = warning
@@ -225,6 +227,7 @@ dotnet_diagnostic.RH2108.severity = warning
 dotnet_diagnostic.RH2109.severity = warning
 dotnet_diagnostic.RH2110.severity = warning
 dotnet_diagnostic.RH2111.severity = warning
+dotnet_diagnostic.RH2112.severity = warning
 dotnet_diagnostic.RH3001.severity = warning
 dotnet_diagnostic.RH3002.severity = warning
 dotnet_diagnostic.RH3003.severity = warning
@@ -239,6 +242,7 @@ dotnet_diagnostic.RH3104.severity = warning
 dotnet_diagnostic.RH3105.severity = warning
 dotnet_diagnostic.RH3106.severity = warning
 dotnet_diagnostic.RH3107.severity = warning
+dotnet_diagnostic.RH3108.severity = warning
 dotnet_diagnostic.RH3201.severity = warning
 dotnet_diagnostic.RH3202.severity = warning
 dotnet_diagnostic.RH3203.severity = warning
@@ -337,6 +341,10 @@ dotnet_diagnostic.RH5046.severity = warning
 dotnet_diagnostic.RH5047.severity = warning
 dotnet_diagnostic.RH5048.severity = warning
 dotnet_diagnostic.RH5049.severity = warning
+dotnet_diagnostic.RH5050.severity = warning
+dotnet_diagnostic.RH5051.severity = warning
+dotnet_diagnostic.RH5052.severity = warning
+dotnet_diagnostic.RH5053.severity = warning
 dotnet_diagnostic.RH5101.severity = warning
 dotnet_diagnostic.RH5102.severity = warning
 dotnet_diagnostic.RH5103.severity = warning
@@ -353,12 +361,24 @@ dotnet_diagnostic.RH5113.severity = warning
 dotnet_diagnostic.RH5114.severity = warning
 dotnet_diagnostic.RH5115.severity = warning
 dotnet_diagnostic.RH5116.severity = warning
+dotnet_diagnostic.RH5117.severity = warning
+dotnet_diagnostic.RH5118.severity = warning
+dotnet_diagnostic.RH5119.severity = warning
+dotnet_diagnostic.RH5120.severity = warning
+dotnet_diagnostic.RH5121.severity = warning
+dotnet_diagnostic.RH5122.severity = warning
+dotnet_diagnostic.RH5123.severity = warning
+dotnet_diagnostic.RH5124.severity = warning
+dotnet_diagnostic.RH5125.severity = warning
+dotnet_diagnostic.RH5126.severity = warning
+dotnet_diagnostic.RH5127.severity = warning
 dotnet_diagnostic.RH5201.severity = warning
 dotnet_diagnostic.RH5202.severity = warning
 dotnet_diagnostic.RH5203.severity = warning
 dotnet_diagnostic.RH5204.severity = warning
 dotnet_diagnostic.RH5205.severity = warning
 dotnet_diagnostic.RH5206.severity = warning
+dotnet_diagnostic.RH5207.severity = warning
 dotnet_diagnostic.RH5301.severity = warning
 dotnet_diagnostic.RH5302.severity = warning
 dotnet_diagnostic.RH5303.severity = warning
@@ -367,6 +387,8 @@ dotnet_diagnostic.RH5305.severity = warning
 dotnet_diagnostic.RH5306.severity = warning
 dotnet_diagnostic.RH5307.severity = warning
 dotnet_diagnostic.RH5308.severity = warning
+dotnet_diagnostic.RH5309.severity = warning
+dotnet_diagnostic.RH5310.severity = warning
 dotnet_diagnostic.RH5401.severity = warning
 dotnet_diagnostic.RH5402.severity = warning
 dotnet_diagnostic.RH5403.severity = warning
@@ -445,6 +467,9 @@ dotnet_diagnostic.RH6021.severity = warning
 dotnet_diagnostic.RH6022.severity = warning
 dotnet_diagnostic.RH6023.severity = warning
 dotnet_diagnostic.RH6024.severity = warning
+dotnet_diagnostic.RH6025.severity = warning
+dotnet_diagnostic.RH6026.severity = warning
+dotnet_diagnostic.RH6027.severity = warning
 dotnet_diagnostic.RH7001.severity = warning
 dotnet_diagnostic.RH7002.severity = warning
 dotnet_diagnostic.RH7003.severity = warning
@@ -542,6 +567,7 @@ dotnet_diagnostic.RH8201.severity = warning
 dotnet_diagnostic.RH8202.severity = warning
 dotnet_diagnostic.RH8203.severity = warning
 dotnet_diagnostic.RH8204.severity = warning
+dotnet_diagnostic.RH8205.severity = warning
 dotnet_diagnostic.RH8301.severity = warning
 dotnet_diagnostic.RH8302.severity = warning
 dotnet_diagnostic.RH8303.severity = warning
@@ -551,12 +577,53 @@ dotnet_diagnostic.RH8306.severity = warning
 dotnet_diagnostic.RH8307.severity = warning
 dotnet_diagnostic.RH8308.severity = warning
 dotnet_diagnostic.RH8309.severity = warning
+dotnet_diagnostic.RH8310.severity = warning
 dotnet_diagnostic.RH8401.severity = warning
 dotnet_diagnostic.RH8402.severity = none
 dotnet_diagnostic.RH8501.severity = warning
 
-# SonarAnalyzer.CSharp
+# .NET code-quality and code-style rules whose default severity is a suggestion. A suggestion does not fail the Release
+# build, but the SonarCloud scan imports it, so each such rule is decided here: a warning, or none.
+dotnet_diagnostic.CA1068.severity = warning
+dotnet_diagnostic.CA1517.severity = warning
+dotnet_diagnostic.CA1826.severity = warning
+dotnet_diagnostic.CA1859.severity = warning
+dotnet_diagnostic.CA1861.severity = warning
+dotnet_diagnostic.CA1865.severity = warning
+dotnet_diagnostic.CA2027.severity = warning
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0037.severity = warning
+dotnet_diagnostic.IDE0270.severity = warning
+dotnet_diagnostic.SYSLIB1045.severity = warning
+
+# CA1861 asks for a static field per constant array argument and SYSLIB1045 for a source-generated method per regular
+# expression. Neither gains anything in a test, and both move a value away from the assertion that reads it.
+[tests/**.cs]
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.SYSLIB1045.severity = none
+
+[*.cs]
+
+# SonarAnalyzer.CSharp. The package ships some rules switched off although the SonarCloud quality profile uses them.
+# They are switched on here, so the build reports what SonarCloud reports.
+dotnet_diagnostic.S107.severity = warning
+dotnet_diagnostic.S110.severity = warning
 dotnet_diagnostic.S1125.severity = none
+dotnet_diagnostic.S1192.severity = warning
+dotnet_diagnostic.S1264.severity = warning
+dotnet_diagnostic.S1479.severity = warning
+dotnet_diagnostic.S2342.severity = warning
+dotnet_diagnostic.S2436.severity = warning
+dotnet_diagnostic.S2692.severity = warning
+dotnet_diagnostic.S3249.severity = warning
+dotnet_diagnostic.S3256.severity = warning
+dotnet_diagnostic.S3885.severity = warning
+dotnet_diagnostic.S6602.severity = warning
+dotnet_diagnostic.S6603.severity = warning
+dotnet_diagnostic.S6605.severity = warning
+dotnet_diagnostic.S6664.severity = warning
+dotnet_diagnostic.S6669.severity = warning
+dotnet_diagnostic.S6670.severity = warning
 
 # The file-based script apps under scripts/ have no TreatWarningsAsErrors, so an unused using directive is an error there.
 [scripts/**.cs]

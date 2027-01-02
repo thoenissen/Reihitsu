@@ -85,13 +85,13 @@ public class RightCarriedDocumentationCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the double space in front of the comment stays as written, while the gap behind the comment gets the one
+    /// Verifies that the double space in front of the comment becomes one space, and the gap behind the comment gets the one
     /// space the operator demands
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
     [Requirement("FMT-SPACE-010")]
-    public void DoubleSpaceInFrontOfTheCommentIsKept()
+    public void DoubleSpaceInFrontOfTheCommentIsCollapsed()
     {
         // Arrange
         const string input = """
@@ -111,10 +111,10 @@ public class RightCarriedDocumentationCommentSpacingTests : FormatterTestsBase
                                 {
                                     int M(int b)
                                     {
-                                        var d = b  /** sum */ + b;
-                                        var e = b  /** sum */ + b;
+                                        var d = b /** sum */ + b;
+                                        var e = b /** sum */ + b;
 
-                                        return d  /** both */ + e;
+                                        return d /** both */ + e;
                                     }
                                 }
                                 """;
@@ -161,13 +161,13 @@ public class RightCarriedDocumentationCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the whitespace between a comment the left token carries and a comment the right token carries stays as
-    /// written, and the gap behind the right token's comment follows the operator's rule
+    /// Verifies that the whitespace between a comment the left token carries and a comment the right token carries becomes
+    /// one space, and the gap behind the right token's comment follows the operator's rule
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
     [Requirement("FMT-SPACE-013")]
-    public void WhitespaceBetweenTheCommentsOfBothTokensIsKept()
+    public void WhitespaceBetweenTheCommentsOfBothTokensIsCollapsed()
     {
         // Arrange
         const string input = """
@@ -184,7 +184,7 @@ public class RightCarriedDocumentationCommentSpacingTests : FormatterTestsBase
                                 {
                                     int M(int b)
                                     {
-                                        return b /* x */   /** y */ + b;
+                                        return b /* x */ /** y */ + b;
                                     }
                                 }
                                 """;

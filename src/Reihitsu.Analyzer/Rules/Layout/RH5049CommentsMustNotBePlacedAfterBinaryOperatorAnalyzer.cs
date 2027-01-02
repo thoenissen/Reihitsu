@@ -38,7 +38,8 @@ public class RH5049CommentsMustNotBePlacedAfterBinaryOperatorAnalyzer : CommentP
     /// <inheritdoc/>
     protected override bool IsMisplaced(SyntaxTrivia comment, SyntaxToken previousToken, SyntaxToken nextToken)
     {
-        return CommentPositionUtilities.IsBinaryOperator(previousToken);
+        return CommentPositionUtilities.IsBinaryOperator(previousToken)
+               || CommentPositionUtilities.IsTypeTestOrConversion(previousToken);
     }
 
     #endregion // CommentPositionAnalyzerBase

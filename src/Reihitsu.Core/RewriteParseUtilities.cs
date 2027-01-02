@@ -21,9 +21,12 @@ public static class RewriteParseUtilities
     /// <summary>
     /// Determines whether the text of a rewritten root parses back into the same tokens and the same structure as the
     /// rewritten root itself. Trivia is not compared; the parse options of the original tree are used, so the language
-    /// version and the preprocessor symbols stay the same. The work is bounded by the rewrite: only the smallest node
-    /// that contains every change is re-parsed, incrementally, and only the innermost member declaration around it is
-    /// compared, so the cost does not grow with the size of the document
+    /// version and the preprocessor symbols stay the same. The text is re-parsed incrementally, and only the innermost
+    /// member declaration around the change that is not a namespace is compared, or the whole root when there is none.
+    /// The cost of one call still grows with the document: with the number of children of every node around the change,
+    /// such as the statements of a block, the members of a type, or the types of a file, and with the size of the
+    /// compared member. Checking every element of one list with a call of its own therefore takes time quadratic in the
+    /// number of elements
     /// </summary>
     /// <param name="originalRoot">Root of the syntax tree the rewrite started from</param>
     /// <param name="rewrittenRoot">Root with the rewrite applied, built from <paramref name="originalRoot"/></param>
@@ -67,8 +70,8 @@ public static class RewriteParseUtilities
             changedRewritten = changedRewritten.ChildNodesAndTokens()[changedChildIndex].AsNode();
         }
 
-        // The change replaces only the text of the smallest node that contains every difference, so the parser re-parses
-        // the region around the rewrite and reuses the rest of the original tree
+        // The change replaces only the text of the smallest node that contains every difference, so the parser can reuse
+        // parts of the original tree outside it
         var originalTree = originalRoot.SyntaxTree;
         var originalText = originalTree.GetText(cancellationToken);
         var change = new TextChange(changedOriginal.FullSpan, changedRewritten.ToFullString());

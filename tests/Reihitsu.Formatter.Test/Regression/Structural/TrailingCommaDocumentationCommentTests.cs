@@ -183,11 +183,14 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that removing an enum's trailing comma with a documentation comment in front of it and a comment line between
-    /// the comma's line and the closing brace gives the comma-less text's output in one pass, without a blank line in front of
-    /// the comment line, in the documentation modes that make the documentation comment the comma's leading trivia
+    /// the comma's line and the closing brace keeps the documentation comment behind the last element and puts one blank line
+    /// in front of the comment line, as behind an ordinary comment, in the documentation modes that make the documentation
+    /// comment the comma's leading trivia
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-STRUCT-019")]
     [Requirement("FMT-PIPE-004")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
@@ -208,6 +211,7 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
                                 {
                                     A,
                                     B /** doc B */
+
                                     // note
                                 }
                                 """;
@@ -218,11 +222,14 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that removing an array initializer's trailing comma with a documentation comment in front of it and a comment
-    /// line between the comma's line and the closing brace gives the comma-less text's output in one pass, without a blank line
-    /// in front of the comment line, in the documentation modes that make the documentation comment the comma's leading trivia
+    /// line between the comma's line and the closing brace keeps the documentation comment behind the last element and puts
+    /// one blank line in front of the comment line, as behind an ordinary comment, in the documentation modes that make the
+    /// documentation comment the comma's leading trivia
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-STRUCT-020")]
     [Requirement("FMT-PIPE-004")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
@@ -246,6 +253,7 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
                                     int[] _c = {
                                                    1,
                                                    2 /** two */
+
                                                    // note
                                                };
                                 }
@@ -257,12 +265,14 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that removing a collection initializer's trailing comma with a documentation comment in front of it and a
-    /// comment line between the comma's line and the closing brace gives the comma-less text's output in one pass, without a
-    /// blank line in front of the comment line, in the documentation modes that make the documentation comment the comma's
-    /// leading trivia
+    /// comment line between the comma's line and the closing brace keeps the documentation comment behind the last element
+    /// and puts one blank line in front of the comment line, as behind an ordinary comment, in the documentation modes that
+    /// make the documentation comment the comma's leading trivia
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-STRUCT-020")]
     [Requirement("FMT-PIPE-004")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
@@ -297,6 +307,7 @@ public class TrailingCommaDocumentationCommentTests : FormatterTestsBase
                                                 {
                                                     1,
                                                     2 /** two */
+
                                                     // note
                                                 };
                                     }

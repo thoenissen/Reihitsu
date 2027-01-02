@@ -57,7 +57,9 @@ internal static class AttributeListShapeUtilities
     /// <param name="usesMergedListShape">Whether a list has the merged-list shape</param>
     /// <param name="separators">The separators the merge writes</param>
     /// <returns>Updated owner node</returns>
-    internal static SyntaxNode MergeAttributeLists(SyntaxNode owner, Func<AttributeListSyntax, bool> usesMergedListShape, AttributeListMergeSeparators separators)
+    internal static SyntaxNode MergeAttributeLists(SyntaxNode owner,
+                                                   Func<AttributeListSyntax, bool> usesMergedListShape,
+                                                   AttributeListMergeSeparators separators)
     {
         while (true)
         {
@@ -109,7 +111,8 @@ internal static class AttributeListShapeUtilities
     /// <param name="lists">The owner's attribute lists</param>
     /// <param name="usesMergedListShape">Whether a list has the merged-list shape</param>
     /// <returns>The mergeable group, or an empty array when no group can be merged</returns>
-    private static AttributeListSyntax[] FindMergeableGroup(IReadOnlyList<AttributeListSyntax> lists, Func<AttributeListSyntax, bool> usesMergedListShape)
+    private static AttributeListSyntax[] FindMergeableGroup(IReadOnlyList<AttributeListSyntax> lists,
+                                                            Func<AttributeListSyntax, bool> usesMergedListShape)
     {
         var candidates = lists.Where(list => AttributeTargetUtilities.TryResolveTarget(list, out var _)
                                              && usesMergedListShape(list))
@@ -117,7 +120,7 @@ internal static class AttributeListShapeUtilities
 
         // A list of a part that keeps its code in the layout-only mode, such as a list in the header of the target, is
         // neither merged nor merged into, so a group that holds one is not merged (FMT-PIPE-035)
-        if (candidates.Any(KeptParts.IsKeptNode))
+        if (Array.Exists(candidates, KeptParts.IsKeptNode))
         {
             return [];
         }

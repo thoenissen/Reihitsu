@@ -56,12 +56,13 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that the formatter's output for an <c>if</c> keyword directly followed by a documentation comment stays
-    /// unchanged and raises no diagnostic
+    /// Verifies that the formatter's output for an <c>if</c> keyword directly followed by a documentation comment gets
+    /// one space between them, and that neither the source nor the output raises a diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6001-002")]
+    [Requirement("FMT-SPACE-046")]
     public async Task VerifyFormatterOutputWithStrayDocumentationCommentBehindKeywordIsNotReported()
     {
         const string testData = """
@@ -76,17 +77,31 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class C
+                                 {
+                                     internal void M(bool c, int[] items)
+                                     {
+                                         if /// x
+                                             (c)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
 
-        await VerifyFormatter(testData);
+        await VerifyFormatter(testData, fixedData);
     }
 
     /// <summary>
     /// Verifies that the formatter's output for an <c>if</c> keyword followed by a block comment and a documentation comment
-    /// stays unchanged and raises no diagnostic
+    /// gets one space behind the keyword and none between the comments, and that neither the source nor the output raises a
+    /// diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6001-002")]
+    [Requirement("FMT-SPACE-046")]
     public async Task VerifyFormatterOutputWithBlockCommentAndStrayDocumentationCommentBehindKeywordIsNotReported()
     {
         const string testData = """
@@ -101,8 +116,20 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class C
+                                 {
+                                     internal void M(bool c)
+                                     {
+                                         if /* c *//// x
+                                             (c)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
 
-        await VerifyFormatter(testData);
+        await VerifyFormatter(testData, fixedData);
     }
 
     /// <summary>
@@ -159,12 +186,89 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
             var firstPass = Format(plainSource.Replace("\r\n", "\n").Replace("\n", endOfLine));
 
             Assert.AreEqual(expected, firstPass, $"Unexpected formatter output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
-            Assert.AreEqual(firstPass, Format(firstPass), $"The second pass must not change the output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
+            Assert.AreEqual(firstPass,
+                            Format(firstPass),
+                            $"The second pass must not change the output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
 
             PhaseStabilityCheck.AssertNoPhaseChanges(firstPass, endOfLine, CSharpParseOptions.Default);
 
             await Verify(firstPass, test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
         }
+    }
+
+    /// <summary>
+    /// Verifies that the formatter writes the space behind a <c>when</c> in all three places, so that its output raises no
+    /// diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6001-001")]
+    [Requirement("RH6001-002")]
+    [Requirement("FMT-SPACE-041")]
+    public async Task VerifyFormatterFixesGluedWhen()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int M(int i, bool b)
+                                    {
+                                        switch (i)
+                                        {
+                                            case 1 {|RH6001:when|}(b):
+                                                return 1;
+                                            case 2 when!b:
+                                                return 2;
+                                        }
+
+                                        try
+                                        {
+                                        }
+                                        catch (Exception) {|RH6001:when|}(b)
+                                        {
+                                        }
+
+                                        return i switch
+                                               {
+                                                   1 {|RH6001:when|}(b) => 10,
+                                                   _ => 0
+                                               };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int M(int i, bool b)
+                                     {
+                                         switch (i)
+                                         {
+                                             case 1 when (b):
+                                                 return 1;
+                                             case 2 when !b:
+                                                 return 2;
+                                         }
+
+                                         try
+                                         {
+                                         }
+                                         catch (Exception) when (b)
+                                         {
+                                         }
+
+                                         return i switch
+                                                {
+                                                    1 when (b) => 10,
+                                                    _ => 0
+                                                };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
     }
 
     #endregion // Tests
@@ -178,7 +282,7 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
     /// <returns>The formatted text</returns>
     private static string Format(string source)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source), CancellationToken.None)
+        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source), cancellationToken: CancellationToken.None)
                                 .Output
                                 .GetText()
                                 .ToString();

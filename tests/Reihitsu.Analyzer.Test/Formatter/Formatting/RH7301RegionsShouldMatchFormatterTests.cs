@@ -108,8 +108,8 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
     }
 
     /// <summary>
-    /// Verifies that a lowercase opening description with trailing whitespace and a bare close is capitalized,
-    /// normalized, synchronized, and stable on a second formatter pass
+    /// Verifies that a lowercase opening description with trailing whitespace and a bare close keeps its
+    /// casing, is normalized and synchronized, and is stable on a second formatter pass
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -128,11 +128,11 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
         const string fixedSource = """
                                    internal class Example
                                    {
-                                       #region Methods
+                                       #region methods
 
                                        private readonly int _value;
 
-                                       #endregion // Methods
+                                       #endregion // methods
                                    }
                                    """;
         var input = source.Replace("#region methods", "#region methods   ");
@@ -140,6 +140,69 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
         await VerifyFormatter(input,
                               fixedSource,
                               Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter repeats a description that starts with <c>//</c> as the rule reads it, so its output is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-REGION-002")]
+    public async Task VerifyFormatterRepeatsDescriptionStartingWithSlashes()
+    {
+        const string source = """
+                              class C
+                              {
+                                  #region // Fields
+
+                                  private readonly int _value;
+
+                                  {|#0:#endregion // Fields|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region // Fields
+
+                                       private readonly int _value;
+
+                                       #endregion // // Fields
+                                   }
+                                   """;
+
+        await VerifyFormatter(source,
+                              fixedSource,
+                              Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the formatter keeps the reported region, whose lines are text of a string in the build that
+    /// compiles the branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7301-006")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("FMT-REGION-006")]
+    public async Task VerifyFormatterKeepsARegionInsideAStringOfAnotherBuild()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if NEVER
+                                    string _s = @"
+                                #region Na me
+                                x
+                                {|RH7301:#endregion|}
+                                ";
+                                #endif
+                                    int _a;
+                                }
+                                """;
+
+        await VerifyFormatterKeepsReportedShape(testData);
     }
 
     #endregion // Tests

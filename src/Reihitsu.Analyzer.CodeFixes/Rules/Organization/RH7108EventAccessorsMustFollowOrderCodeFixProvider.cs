@@ -57,7 +57,9 @@ public class RH7108EventAccessorsMustFollowOrderCodeFixProvider : ReihitsuCodeFi
     /// <param name="eventDeclaration">Event declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, EventDeclarationSyntax eventDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          EventDeclarationSyntax eventDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         if (TryCreateMove(eventDeclaration, out var change) == false)
         {
@@ -114,7 +116,11 @@ public class RH7108EventAccessorsMustFollowOrderCodeFixProvider : ReihitsuCodeFi
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<EventDeclarationSyntax>().FirstOrDefault() is EventDeclarationSyntax eventDeclaration
+                if (root.FindToken(diagnostic.Location.SourceSpan.Start)
+                        .Parent
+                        ?.AncestorsAndSelf()
+                        .OfType<EventDeclarationSyntax>()
+                        .FirstOrDefault() is EventDeclarationSyntax eventDeclaration
                     && IsMoveSafe(eventDeclaration)
                     && TryCreateMove(eventDeclaration, out _))
                 {

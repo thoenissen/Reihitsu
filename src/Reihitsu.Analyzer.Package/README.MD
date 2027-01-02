@@ -10,6 +10,20 @@ A Roslyn-based C# analyzer package that enforces coding rules across multiple ca
 dotnet add package Reihitsu.Analyzer
 ```
 
+## Maximum line length
+
+The Reihitsu formatter (`reihitsu-format`) wraps lines that are longer than the maximum line length, 150 characters by default. Set another length in the `formatting` section of the project's `reihitsu.json`:
+
+```json
+{
+  "formatting": {
+    "maximumLineLength": 120
+  }
+}
+```
+
+`reihitsu-format` takes the length from the nearest `reihitsu.json` in a file's directory or above it. The value is a whole number of `1` or more; [RH0001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH0001.md) reports an invalid one. No rule reports a long line, and the code fixes do not read the setting and never wrap a line because of its length.
+
 ## Rules
 
 Behavior that applies to every rule — comments and preprocessor directives, generated code, and turning a rule off — is described in the [general notes](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/general-notes.md).
@@ -35,6 +49,8 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH2007](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2007.md)| Debug.Fail must provide message text.| ✔| ❌| ❌|
 | [RH2008](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2008.md)| Methods should not exceed the line limit.| ✔| ❌| ❌|
 | [RH2009](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2009.md)| Methods should not exceed the complexity limit.| ✔| ❌| ❌|
+| [RH2010](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2010.md)| Test methods should not exceed the data row limit.| ✔| ❌| ❌|
+| [RH2011](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2011.md)| Tests should not use the system's temporary directory.| ✔| ❌| ❌|
 | [RH2101](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2101.md)| Nested classes should not be used.| ✔| ❌| ❌|
 | [RH2102](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2102.md)| Classes should not use parameterized primary constructors.| ✔| ❌| ❌|
 | [RH2103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2103.md)| Structs should not use parameterized primary constructors.| ✔| ❌| ❌|
@@ -46,6 +62,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH2109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2109.md)| Razor @code and @functions blocks should not be used.| ✔| ❌| ❌|
 | [RH2110](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2110.md)| Nested unions should not be used.| ✔| ❌| ❌|
 | [RH2111](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2111.md)| Types should not exceed the line limit.| ✔| ❌| ❌|
+| [RH2112](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2112.md)| Types with extension blocks should only expose extensions.| ✔| ❌| ❌|
 || **Clarity**||||
 | [RH3001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3001.md)| Not operator should not be used.| ✔| ✔| ❌|
 | [RH3002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3002.md)| Statement must not use unnecessary parentheses.| ✔| ✔| ❌|
@@ -61,6 +78,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH3105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3105.md)| Do not prefix local members with `this.`.| ✔| ✔| ❌|
 | [RH3106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3106.md)| Unnecessary delegate parentheses should be removed.| ✔| ✔| ❌|
 | [RH3107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3107.md)| Unnecessary attribute constructor parentheses should be removed.| ✔| ✔| ❌|
+| [RH3108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3108.md)| Declarations must not have a semicolon behind their closing brace.| ✔| ✔| ✔|
 | [RH3201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3201.md)| Comments must contain text.| ✔| ✔| ❌|
 | [RH3202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3202.md)| Expression style methods should not be used.| ✔| ✔| ✔|
 | [RH3203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH3203.md)| Expression style constructors should not be used.| ✔| ✔| ✔|
@@ -161,12 +179,16 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5047](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5047.md)| Comments must not be placed inside an auto-property accessor list.| ✔| ❌| ❌|
 | [RH5048](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5048.md)| Comments must not be placed before the first member access of a wrapped chain.| ✔| ❌| ❌|
 | [RH5049](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5049.md)| Comments must not be placed after a binary operator.| ✔| ❌| ❌|
+| [RH5050](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5050.md)| Extern alias directives should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5051](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5051.md)| Using directives should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5052](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5052.md)| Assembly and module attributes should be followed by a blank line.| ✔| ✔| ✔|
+| [RH5053](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5053.md)| File-scoped namespace declarations should be followed by a blank line.| ✔| ✔| ✔|
 | [RH5101](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5101.md)| The first argument should be on the same line as the opening parenthesis.| ✔| ✔| ✔|
 | [RH5102](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5102.md)| Arguments should either all be on one line or each on its own line.| ✔| ✔| ✔|
 | [RH5103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5103.md)| Code must not contain multiple statements on one line.| ✔| ✔| ✔|
 | [RH5104](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5104.md)| Comments must be on their own line.| ✔| ✔| ✔|
-| [RH5105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5105.md)| Opening parenthesis must be on declaration line.| ✔| ✔| ✔|
-| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis must be on line of last argument.| ✔| ✔| ✔|
+| [RH5105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5105.md)| Opening parenthesis or bracket must be on declaration line.| ✔| ✔| ✔|
+| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis or bracket must be on line of last parameter.| ✔| ✔| ✔|
 | [RH5107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5107.md)| Comma must be on same line as previous parameter.| ✔| ✔| ✔|
 | [RH5108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5108.md)| Parameter list must follow declaration.| ✔| ✔| ✔|
 | [RH5109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5109.md)| Parameters must be on same line or separate lines.| ✔| ✔| ✔|
@@ -177,12 +199,24 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5114](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5114.md)| Using directives must be placed on separate lines.| ✔| ✔| ✔|
 | [RH5115](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5115.md)| Index access must stay on the line of its expression.| ✔| ✔| ✔|
 | [RH5116](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5116.md)| Null-forgiving operator must stay on the line of its expression.| ✔| ✔| ✔|
+| [RH5117](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5117.md)| Switch expression arms must be placed on separate lines.| ✔| ✔| ✔|
+| [RH5118](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5118.md)| Closing parenthesis must be on line of last argument.| ✔| ✔| ✔|
+| [RH5119](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5119.md)| Extern alias directives must be placed on separate lines.| ✔| ✔| ✔|
+| [RH5120](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5120.md)| Embedded statements must start on their own line.| ✔| ✔| ✔|
+| [RH5121](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5121.md)| An else must start on its own line.| ✔| ✔| ✔|
+| [RH5122](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5122.md)| Switch labels must start on their own line.| ✔| ✔| ✔|
+| [RH5123](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5123.md)| The first statement of a switch section must start on its own line.| ✔| ✔| ✔|
+| [RH5124](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5124.md)| Opening parenthesis of an argument list must not start a line.| ✔| ✔| ✔|
+| [RH5125](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5125.md)| Comma must be on same line as previous argument.| ✔| ✔| ✔|
+| [RH5126](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5126.md)| The first attribute argument should be on the same line as the opening parenthesis.| ✔| ✔| ✔|
+| [RH5127](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5127.md)| Attribute arguments should either all be on one line or each on its own line.| ✔| ✔| ✔|
 | [RH5201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5201.md)| Member-access chains should be aligned.| ✔| ✔| ✔|
 | [RH5202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5202.md)| Raw string literals should be formatted correctly.| ✔| ✔| ✔|
 | [RH5203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5203.md)| Multi-line arguments should be aligned.| ✔| ✔| ✔|
 | [RH5204](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5204.md)| Indentation must use 4 spaces per scope level.| ✔| ✔| ✔|
 | [RH5205](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5205.md)| Statement lambda opening braces should be aligned.| ✔| ✔| ✔|
 | [RH5206](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5206.md)| Switch expression braces should be anchored.| ✔| ✔| ✔|
+| [RH5207](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5207.md)| Anonymous method opening braces should be aligned.| ✔| ✔| ✔|
 | [RH5301](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5301.md)| Object initializer should be formatted correctly.| ✔| ✔| ✔|
 | [RH5302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5302.md)| Logical expressions should be formatted correctly.| ✔| ✔| ✔|
 | [RH5303](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5303.md)| Collection initializer should be formatted correctly.| ✔| ✔| ✔|
@@ -191,6 +225,8 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5306](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5306.md)| List patterns should be formatted correctly.| ✔| ✔| ✔|
 | [RH5307](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5307.md)| Indexer bracketed arguments should be single lined.| ✔| ✔| ✔|
 | [RH5308](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5308.md)| Conditional expressions should be formatted correctly.| ✔| ✔| ✔|
+| [RH5309](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5309.md)| Pattern combinators should be formatted correctly.| ✔| ✔| ✔|
+| [RH5310](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5310.md)| Braces of multi-line array initializers should be on their own lines.| ✔| ✔| ✔|
 | [RH5401](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5401.md)| Expression style get-only properties should be single lined.| ✔| ✔| ✔|
 | [RH5402](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5402.md)| Braces for multi-line statements must not share line.| ✔| ✔| ✔|
 | [RH5403](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5403.md)| Statement must not be on a single line.| ✔| ✔| ✔|
@@ -250,7 +286,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH6002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6002.md)| Commas must be spaced correctly.| ✔| ✔| ✔|
 | [RH6003](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6003.md)| Semicolons must be spaced correctly.| ✔| ✔| ✔|
 | [RH6004](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6004.md)| Preprocessor keywords must not be preceded by space.| ✔| ✔| ✔|
-| [RH6005](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6005.md)| Operator keyword must be followed by space.| ✔| ✔| ✔|
+| [RH6005](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6005.md)| Operator keyword must be followed by exactly one space.| ✔| ✔| ✔|
 | [RH6006](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6006.md)| Opening parenthesis must be spaced correctly.| ✔| ✔| ✔|
 | [RH6007](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6007.md)| Opening square brackets must be spaced correctly.| ✔| ✔| ✔|
 | [RH6008](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6008.md)| Closing square brackets must be spaced correctly.| ✔| ✔| ✔|
@@ -270,6 +306,9 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH6022](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6022.md)| No space after new for implicitly typed arrays.| ✔| ✔| ✔|
 | [RH6023](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6023.md)| Assignment operators must be spaced correctly.| ✔| ✔| ✔|
 | [RH6024](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6024.md)| Binary operators must be spaced correctly.| ✔| ✔| ✔|
+| [RH6025](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6025.md)| Comments must not touch code.| ✔| ✔| ✔|
+| [RH6026](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6026.md)| Keywords must be preceded by exactly one space.| ✔| ✔| ✔|
+| [RH6027](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6027.md)| Range operators must be spaced correctly.| ✔| ✔| ✔|
 || **Organization**||||
 | [RH7001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7001.md)| File may only contain a single namespace.| ✔| ❌| ❌|
 | [RH7002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7002.md)| File may only contain a single top-level type.| ✔| ❌| ❌|
@@ -293,7 +332,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH7206](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7206.md)| Using static directives must be ordered alphabetically.| ✔| ✔| ❌|
 | [RH7207](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7207.md)| Using directives should be organized into groups.| ✔| ✔| ✔|
 | [RH7301](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7301.md)| #region and #endregion descriptions should match.| ✔| ✔| ✔|
-| [RH7302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7302.md)| #region description should start with an uppercase letter.| ✔| ✔| ✔|
+| [RH7302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7302.md)| #region description should start with an uppercase letter.| ✔| ✔| ❌|
 | [RH7303](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7303.md)| Do not place regions within elements.| ✔| ✔| ❌|
 | [RH7304](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7304.md)| Region directives must use consistent indentation with containing code.| ✔| ✔| ✔|
 | [RH7305](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7305.md)| Types should be organized with regions.| ✔| ❌| ❌|
@@ -369,15 +408,17 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH8202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8202.md)| `<value>` tag must not be used.| ✔| ✔| ❌|
 | [RH8203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8203.md)| `<inheritdoc>` must be used with inheriting class.| ✔| ❌| ❌|
 | [RH8204](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8204.md)| Do not use placeholder elements.| ✔| ✔| ❌|
+| [RH8205](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8205.md)| XML documentation tags must be written in lower case.| ✔| ✔| ❌|
 | [RH8301](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8301.md)| Documentation lines must begin with single space.| ✔| ✔| ✔|
 | [RH8302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8302.md)| Element documentation headers must not be followed by blank line.| ✔| ✔| ✔|
 | [RH8303](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8303.md)| Element documentation header must be preceded by blank line.| ✔| ✔| ✔|
 | [RH8304](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8304.md)| XML documentation elements must be on separate lines.| ✔| ✔| ❌|
 | [RH8305](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8305.md)| Summary element must span at least three lines.| ✔| ✔| ✔|
-| [RH8306](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8306.md)| Property summary must use a noun phrase instead of a sentence.| ✔| ❌| ❌|
+| [RH8306](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8306.md)| Property or indexer summary must use a noun phrase instead of a sentence.| ✔| ❌| ❌|
 | [RH8307](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8307.md)| Content after opening XML tag must be on same line as closing tag.| ✔| ✔| ✔|
 | [RH8308](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8308.md)| No content should appear after closing XML tags.| ✔| ✔| ❌|
 | [RH8309](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8309.md)| XML documentation elements must follow a prescribed order.| ✔| ✔| ❌|
+| [RH8310](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8310.md)| Content after opening tag of nested XML element must be on same line as closing tag.| ✔| ✔| ✔|
 | [RH8401](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8401.md)| Single-line comments must not use documentation style slashes.| ✔| ✔| ❌|
 | [RH8402](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8402.md)| Files must start with configured copyright header.| ✔| ✔| ❌|
 | [RH8501](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8501.md)| Code analysis suppressions must have a justification.| ✔| ❌| ❌|

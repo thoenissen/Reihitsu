@@ -61,3 +61,4 @@ Why A: the shape is rare, and the exception keeps the rule from reporting a memb
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-09 | issue #2193 | #2182 |
+| 2026-12-21 | issue #2098 (`int x; /*→*/ int G<T>(…) where …`, a tab inside the comment) | #2376 |

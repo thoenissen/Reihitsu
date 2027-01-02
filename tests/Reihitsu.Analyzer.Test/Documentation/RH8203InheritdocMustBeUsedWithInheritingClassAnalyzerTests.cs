@@ -393,7 +393,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -583,7 +585,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1437,7 +1441,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
     }
 
     /// <summary>
@@ -1493,7 +1498,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
     }
 
     /// <summary>
@@ -1550,7 +1556,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
     }
 
     /// <summary>
@@ -1624,7 +1631,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", PartialMemberIncludedDocumentation)));
     }
 
     /// <summary>
@@ -2202,6 +2210,96 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                          test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
                      },
                      DiagnosticResult.CompilerError("CS0260").WithSpan(2, 14, 2, 19).WithArguments("Shape"));
+    }
+
+    /// <summary>
+    /// Verifies an inheritdoc element is not reported on an enum member and an extension block, unlike on the enum
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8203-001")]
+    public async Task VerifyNoDiagnosticForInheritdocOnEnumMemberAndExtensionBlock()
+    {
+        const string source = """
+                              /// {|#0:<inheritdoc/>|}
+                              public enum Color
+                              {
+                                  /// <inheritdoc/>
+                                  Red
+                              }
+
+                              public static class Extensions
+                              {
+                                  /// <inheritdoc/>
+                                  extension(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element in another letter case, one with a prefix, and one in front of an
+    /// ordinary comment are not reported, and one behind an ordinary comment and one in a malformed comment are
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8203-001")]
+    [Requirement("RH8203-002")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifySpecificationExampleOnlyTheInheritdocThatCountsIsReported(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <INHERITDOC/>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <x:inheritdoc xmlns:x="urn:x"/>
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <inheritdoc/>
+                                  // Ordinary comment
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  public void Pause()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Dropped
+                                  /// </remarks>
+                                  // Ordinary comment
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  public void Resume()
+                                  {
+                                  }
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <remarks>
+                                  /// a & b
+                                  /// </remarks>
+                                  public void Close()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
     }
 
     #endregion // Tests

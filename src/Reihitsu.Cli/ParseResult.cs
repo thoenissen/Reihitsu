@@ -21,6 +21,7 @@ namespace Reihitsu.Cli;
 /// <param name="ExceedingLanguageVersion">The --lang-version value that named a version newer than the newest supported one, or null</param>
 /// <param name="ArgumentError">The first error in an option value, or null</param>
 /// <param name="MaxParallelism">The maximum number of files processed at the same time selected by --max-parallelism, or the number of logical processors</param>
+/// <param name="MaxLineLength">The maximum line length selected by --max-line-length, or <see langword="null"/> when the option is absent (CLI-025)</param>
 internal readonly record struct ParseResult(bool CheckOnly,
                                             bool DryRun,
                                             bool Verbose,
@@ -34,4 +35,5 @@ internal readonly record struct ParseResult(bool CheckOnly,
                                             LanguageVersion LanguageVersion,
                                             string ExceedingLanguageVersion,
                                             string ArgumentError,
-                                            int MaxParallelism);
+                                            int MaxParallelism,
+                                            int? MaxLineLength);

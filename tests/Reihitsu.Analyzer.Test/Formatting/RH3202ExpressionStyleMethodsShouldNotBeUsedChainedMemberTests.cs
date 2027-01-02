@@ -99,27 +99,20 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("PQR", "\n")]
-    [DataRow("PQR", "\r\n")]
-    [DataRow("PRQ", "\n")]
-    [DataRow("PRQ", "\r\n")]
-    [DataRow("QPR", "\n")]
-    [DataRow("QPR", "\r\n")]
-    [DataRow("QRP", "\n")]
-    [DataRow("QRP", "\r\n")]
-    [DataRow("RPQ", "\n")]
-    [DataRow("RPQ", "\r\n")]
-    [DataRow("RQP", "\n")]
-    [DataRow("RQP", "\r\n")]
+    [DynamicData(nameof(ChainedFixRows.OrdersAndLineEndings), typeof(ChainedFixRows), "PQR")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-007")]
     public async Task VerifySpecificationExampleOfEveryOrderOfTheSingleFixesOfChainedMethods(string order, string endOfLine)
     {
         var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(ChainedMethods, endOfLine),
                                                         RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                        order.Select(name => (System.Func<SyntaxNode, Location>)(root => FindArrow(root, name.ToString()).GetLocation())).ToArray());
+                                                        order.Select(name => (System.Func<SyntaxNode, Location>)(root => FindArrow(root,
+                                                                                                                                   name.ToString()).GetLocation()))
+                                                             .ToArray());
 
-        Assert.AreEqual(ConvertEndOfLine(ChainedMethodsFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+        Assert.AreEqual(ConvertEndOfLine(ChainedMethodsFixed, endOfLine),
+                        actual,
+                        $"The fixes applied in the order {order} must give the result of Fix All.");
 
         await Verify(actual);
     }
@@ -253,71 +246,50 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
 
     /// <summary>
     /// Verifies the specification example of a method whose line begins with the tail of a comment that started on the line
-    /// above behind a member: the token behind the tail is the method's own, so the line is not followed further, the
-    /// members stay where they are, and the method is laid out from its column, under LF and CRLF
+    /// above behind a member: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is
+    /// reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfACommentTailInFrontOfTheMethodsOwnToken(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentTailInFrontOfTheMethodsOwnTokenWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a; /* a
-                                       b */ int Get() {|RH3202:=> _a|}; int _y;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a; /* a
-                                        b */ int Get()
-                                             {
-                                                 return _a;
-                                             } int _y;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int _a; /* a
+                                     b */ int Get() {|RH3202:=> _a|}; int _y;
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies the specification example across the comment-tail boundary: the token behind the tail belongs to the member
-    /// in front, so the line is followed back to where that member's chain starts, and the method gets lines of its own in
-    /// that line's column, under LF and CRLF
+    /// Verifies the specification example across the comment-tail boundary, where the token behind the tail belongs to the
+    /// member in front: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfACommentTailInFrontOfATokenOfTheMemberInFront(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentTailInFrontOfATokenOfTheMemberInFrontWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a; int P /* a
-                                       b */ => 1; int Q() {|RH3202:=> 2|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a; int P /* a
-                                        b */ => 1;
-                                     int Q()
-                                     {
-                                         return 2;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int _a; int P /* a
+                                     b */ => 1; int Q() {|RH3202:=> 2|};
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -664,24 +636,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     }
 
     /// <summary>
-    /// Verifies that where the line where the chain starts is indented with a tab, the separated method starts with that tab,
-    /// and its block is laid out from there as for a method separated on its own line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAMethodWithTheTabThatIndentsTheLineWhereTheChainStarts(string endOfLine)
-    {
-        const string testCode = "class C\n{\n\tint P\n\t\t=> 1; int Q() {|RH3202:=> 2|};\n}";
-        const string fixedCode = "class C\n{\n\tint P\n\t\t=> 1;\n\tint Q()\n {\n     return 2;\n }\n}";
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that where the sibling in front carries an attribute list on a line of its own, the line of its <c>[</c>
     /// decides the column, not the line of its type, which is indented differently, under LF and CRLF
     /// </summary>
@@ -762,40 +716,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     }
 
     /// <summary>
-    /// Verifies that an ordinary comment in the gap that the fix breaks on a chain stays behind the token in front of it,
-    /// under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAChainedMethodAcrossACommentThatStaysBehindTheTokenInFront(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int P
-                                        => 1; /* c */ int Q() {|RH3202:=> 2|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int P
-                                         => 1; /* c */
-                                     int Q()
-                                     {
-                                         return 2;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that a documentation comment in the gap that the fix breaks on a chain starts the next line with the method it
     /// documents where the document is parsed with documentation comments, under LF and CRLF
     /// </summary>
@@ -829,7 +749,11 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -863,7 +787,9 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

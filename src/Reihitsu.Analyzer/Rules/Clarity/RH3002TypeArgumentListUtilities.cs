@@ -118,7 +118,9 @@ internal static class RH3002TypeArgumentListUtilities
     /// <param name="remainingTokens">The token already found for each pair, in the same direction; extended by this call</param>
     /// <param name="isFirst">Whether to get the first token; otherwise the last</param>
     /// <returns>The remaining token, or the default token when the content holds none</returns>
-    internal static SyntaxToken GetRemainingToken(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> remainingTokens, bool isFirst)
+    internal static SyntaxToken GetRemainingToken(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                  Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> remainingTokens,
+                                                  bool isFirst)
     {
         var walkedExpressions = new List<ParenthesizedExpressionSyntax>();
         var remainingToken = default(SyntaxToken);
@@ -177,7 +179,8 @@ internal static class RH3002TypeArgumentListUtilities
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
     /// <returns><see langword="true"/> if the type argument list would lose its following token</returns>
-    internal static bool WouldDetachTypeArgumentList(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    internal static bool WouldDetachTypeArgumentList(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                     Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         if (IsTypeArgumentListFollower(SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken)))
         {
@@ -267,7 +270,8 @@ internal static class RH3002TypeArgumentListUtilities
     /// <see cref="int.MaxValue"/>; <see cref="RH3002OperatorSpanUtilities.GetPairsKeptByJoiningOperators"/> owns them
     /// </param>
     /// <returns><see langword="true"/> if a <c>&lt;</c> and a later <c>&gt;</c> could join around the parentheses</returns>
-    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression, Func<BinaryExpressionSyntax, (int LatestJoiningGreaterThan, int EarliestLessThan)> getJoiningOperatorPositions)
+    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                                 Func<BinaryExpressionSyntax, (int LatestJoiningGreaterThan, int EarliestLessThan)> getJoiningOperatorPositions)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
@@ -632,7 +636,9 @@ internal static class RH3002TypeArgumentListUtilities
     /// A predicate for the token kind that may follow the declared identifier, or <see langword="null"/> if the
     /// name does not stand at the start of a declaration
     /// </returns>
-    private static Func<SyntaxKind, bool> GetDeclarationEnd(SyntaxNode argument, ExpressionSyntax unparenthesizedExpression, SyntaxToken lastNameToken)
+    private static Func<SyntaxKind, bool> GetDeclarationEnd(SyntaxNode argument,
+                                                            ExpressionSyntax unparenthesizedExpression,
+                                                            SyntaxToken lastNameToken)
     {
         var name = GetWholeName(lastNameToken.Parent);
 
@@ -646,7 +652,11 @@ internal static class RH3002TypeArgumentListUtilities
 
         var firstNameToken = name.GetFirstToken();
 
-        if (SyntaxTokenNavigationUtilities.GetPreviousToken(firstNameToken).Kind() is SyntaxKind.IsKeyword or SyntaxKind.OutKeyword or SyntaxKind.NotKeyword or SyntaxKind.AndKeyword or SyntaxKind.OrKeyword)
+        if (SyntaxTokenNavigationUtilities.GetPreviousToken(firstNameToken).Kind() is SyntaxKind.IsKeyword
+                                                                                   or SyntaxKind.OutKeyword
+                                                                                   or SyntaxKind.NotKeyword
+                                                                                   or SyntaxKind.AndKeyword
+                                                                                   or SyntaxKind.OrKeyword)
         {
             return static _ => true;
         }
@@ -738,7 +748,9 @@ internal static class RH3002TypeArgumentListUtilities
             return false;
         }
 
-        for (var expression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(GetArgumentExpression(argument)); expression != null; expression = GetLeadingOperand(expression))
+        for (var expression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(GetArgumentExpression(argument));
+             expression != null;
+             expression = GetLeadingOperand(expression))
         {
             if (expression is BinaryExpressionSyntax binaryExpression
                 && binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)

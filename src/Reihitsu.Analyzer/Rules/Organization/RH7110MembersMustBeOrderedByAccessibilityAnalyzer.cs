@@ -67,8 +67,7 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzer : DiagnosticAnaly
                 continue;
             }
 
-            var group = (RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions),
-                         OrderingDeclarationUtilities.GetMemberKind(memberDeclaration));
+            var group = (RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions), OrderingDeclarationUtilities.GetMemberKind(memberDeclaration));
 
             if (narrowestSeenByGroup.TryGetValue(group, out var narrowestSeen)
                 && accessibilityGroup < narrowestSeen)

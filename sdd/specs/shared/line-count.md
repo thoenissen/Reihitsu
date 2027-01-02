@@ -7,7 +7,7 @@
 | Code owners | `LineCountAnalyzerBase` |
 | Uses | SHARED-DIAG-008, SHARED-LIMIT-001, SHARED-LIMIT-002 |
 
-This spec covers the rules that count the lines of code of a declaration's body and report the declaration when the count exceeds a limit: RH2008 for methods and the other members with a body, RH2111 for types. It defines what a line of code is, which code is test code, and which limit applies to a declaration; when a default applies and how the count is compared with the limit are shared with every rule that has a configured limit (SHARED-LIMIT). Each rule that uses this spec states which declarations it judges, which span of each declaration it counts, which settings hold its limits, and their default values, and where its diagnostic is located.
+This spec covers the rules that count the lines of code of a declaration's body and report the declaration when the count exceeds a limit: RH2008 for methods and the other members with a body, RH2111 for types. It defines what a line of code is, which code is test code, and which limit applies to a declaration; when a default applies and how the count is compared with the limit are shared with every rule that has a configured limit (SHARED-LIMIT). RH2011 counts no lines; it uses only the definition of test code (SHARED-LINES-003). Each line-counting rule that uses this spec states which declarations it judges, which span of each declaration it counts, which settings hold its limits, and their default values, and where its diagnostic is located.
 
 ## Non-goals
 

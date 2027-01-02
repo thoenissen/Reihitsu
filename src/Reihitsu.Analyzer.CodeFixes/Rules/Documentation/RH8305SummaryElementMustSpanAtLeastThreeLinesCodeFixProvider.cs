@@ -27,7 +27,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesCodeFixProvider : Reih
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer());
     }
 
     #endregion // CodeFixProvider
@@ -46,10 +46,14 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesCodeFixProvider : Reih
 
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
-        foreach (var diagnostic in context.Diagnostics.Where(obj => DocumentationCommentCodeFixUtilities.CanLayOutElement(root, sourceText, obj.Location.SourceSpan)))
+        foreach (var diagnostic in context.Diagnostics.Where(obj => DocumentationCommentCodeFixUtilities.CanLayOutElement(root,
+                                                                                                                          sourceText,
+                                                                                                                          obj.Location.SourceSpan)))
         {
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH8305Title,
-                                                      token => DocumentationCommentCodeFixUtilities.LayOutElementAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => DocumentationCommentCodeFixUtilities.LayOutElementAsync(context.Document,
+                                                                                                                       diagnostic.Location.SourceSpan,
+                                                                                                                       token),
                                                       nameof(RH8305SummaryElementMustSpanAtLeastThreeLinesCodeFixProvider)),
                                     diagnostic);
         }

@@ -1645,59 +1645,63 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     }
 
     /// <summary>
-    /// Verifying that a tab at the start of a moving line counts as one column: the continuation line starts with one
-    /// tab, fewer whitespace characters than the shift of four columns to the left removes, so no code fix is offered
+    /// Verifying that no code fix is offered when a shift to the left would cut a later line of the member's documentation comment
+    /// off at column 0: the line starts with one space, fewer whitespace characters than the shift of four columns removes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ORDER-010")]
     [Requirement("SHARED-FIX-007")]
-    public async Task NoCodeFixWhenALeftShiftRemovesMoreColumnsThanATabAtTheStartOfAMovingLine()
+    public async Task NoCodeFixWhenALeftShiftWouldCutALaterDocumentationLineOffAtColumnZero()
     {
         const string source = """
                               class C
                               {
                                   private int _a;
-                                      private readonly int {|RH7109:_b|} = 1
-                              {TAB}+ 2;
+                                      /// <summary>b
+                               /// </summary>
+                                      private readonly int {|RH7109:_b|} = 1;
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source.Replace("{TAB}", "\t"));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifying that a shift to the right writes spaces in front of a moving line that starts with a tab and keeps the
-    /// tab: the field is indented two columns less than its slot, so every one of its lines moves two columns to the
-    /// right
+    /// Verifying that a tab in front of a later line of the member's documentation comment withholds the fix, and that with a space
+    /// in its place the field, which is indented two columns less than its slot, moves two columns to the right with every line of
+    /// its comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-FIX-007")]
-    public async Task RightShiftWritesSpacesInFrontOfATabAtTheStartOfAMovingLine(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInFrontOfALaterDocumentationLineOfAMovingMemberWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
                               {
                                   private int _a;
-                                private readonly int {|RH7109:_b|} = 1
-                              {TAB}+ 2;
+                                /// <summary>b
+                              →/// </summary>
+                                private readonly int {|RH7109:_b|} = 1;
                               }
                               """;
-
         const string fixedSource = """
                                    class C
                                    {
-                                       private readonly int _b = 1
-                                     {TAB}+ 2;
+                                       /// <summary>b
+                                      /// </summary>
+                                       private readonly int _b = 1;
                                        private int _a;
                                    }
                                    """;
 
-        await VerifyCodeFixWithEndOfLine(source.Replace("{TAB}", "\t"), fixedSource.Replace("{TAB}", "\t"), endOfLine);
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(source, endOfLine)));
+        await VerifyCodeFixWithEndOfLine(source.Replace("→", " "), fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -2153,6 +2157,50 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
                                  """;
 
         await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a readonly field behind its end is compared with the
+    /// field in front of it. No fix is offered, because the move would cross the end of the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-ORDER-004")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    private readonly int {|RH7109:_b|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved readonly field withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheReadonlyFieldWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private readonly int {|RH7109:_r|} = 1; /// limit
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
     }
 
     #endregion // Tests

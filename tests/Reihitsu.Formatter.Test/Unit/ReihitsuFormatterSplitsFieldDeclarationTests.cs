@@ -128,7 +128,8 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [DataRow("interface", "private static")]
     public void ReturnsTrueForACombinedDeclarationInEveryTypeKindTheSplitSplitsIn(string keyword, string modifiers)
     {
-        var root = CSharpSyntaxTree.ParseText($"{keyword} T\n{{\n    {modifiers} int _x, _y;\n}}", cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText($"{keyword} T\n{{\n    {modifiers} int _x, _y;\n}}", cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")));
     }
@@ -148,7 +149,10 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
                               }
                               """;
 
-        var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(source,
+                                              CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15),
+                                              cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "A")));
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "C")));
@@ -161,7 +165,10 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [Requirement("FMT-PIPE-031")]
     public void ReturnsFalseForADeclarationWithOneDeclaratorInAUnion()
     {
-        var root = CSharpSyntaxTree.ParseText("union U(int, string)\n{\n    public static int A = 1;\n}", CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText("union U(int, string)\n{\n    public static int A = 1;\n}",
+                                              CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15),
+                                              cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "A")));
     }
@@ -173,7 +180,8 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [Requirement("FMT-PIPE-031")]
     public void ReturnsFalseForADeclarationWithOneDeclarator()
     {
-        var root = CSharpSyntaxTree.ParseText("class C\n{\n    private int _x;\n}", cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText("class C\n{\n    private int _x;\n}", cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")));
     }
@@ -196,7 +204,10 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
                               }
                               """;
 
-        var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(source,
+                                              CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview),
+                                              cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")));
     }
@@ -218,7 +229,8 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     public void ReturnsTrueForACombinedDeclarationWithADirectiveAndNoDisabledTextInItsLeadingTrivia(string declaration)
     {
         var options = CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG");
-        var root = CSharpSyntaxTree.ParseText($"class C\n{{\n{declaration}\n}}", options, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText($"class C\n{{\n{declaration}\n}}", options, cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")));
     }
@@ -239,7 +251,8 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [DataRow("    #region Fields\n#if NEVER\n    private int _p;\n#endif\n    private int _x, _y;\n    #endregion", DisplayName = "Region and disabled member")]
     public void ReturnsFalseForACombinedDeclarationWithDisabledTextInItsLeadingTrivia(string declaration)
     {
-        var root = CSharpSyntaxTree.ParseText($"class C\n{{\n{declaration}\n}}", cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText($"class C\n{{\n{declaration}\n}}", cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")));
     }
@@ -254,7 +267,10 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [Requirement("FMT-PIPE-031")]
     public void SpecExampleReturnsFalseOnlyForTheDocumentedDeclaration()
     {
-        var root = CSharpSyntaxTree.ParseText(DocumentationAndCommentExample, CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.Parse), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(DocumentationAndCommentExample,
+                                              CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.Parse),
+                                              cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "X")));
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "Width")));
@@ -273,14 +289,17 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example in the documentation mode None: the documentation-style comment is an ordinary comment, so the
-    /// method returns true for the declaration it precedes as well
+    /// Characterizes the documentation mode None, which no known caller passes: a documentation-style comment is an ordinary
+    /// comment, so the method returns true for the declaration it precedes as well
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-031")]
     public void ReturnsTrueForADeclarationWithADocumentationStyleCommentInDocumentationModeNone()
     {
-        var root = CSharpSyntaxTree.ParseText(DocumentationAndCommentExample, CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(DocumentationAndCommentExample,
+                                              CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None),
+                                              cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "X")));
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "Width")));
@@ -307,19 +326,26 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
 
         foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithDocumentationMode(documentationMode), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(source,
+                                                  CSharpParseOptions.Default.WithDocumentationMode(documentationMode),
+                                                  cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
 
             Assert.IsFalse(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "X")), $"Documentation mode {documentationMode}");
         }
 
-        var rootWithoutDocumentation = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var rootWithoutDocumentation = CSharpSyntaxTree.ParseText(source,
+                                                                  CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None),
+                                                                  cancellationToken: TestContext.CancellationToken)
+                                                       .GetRoot(TestContext.CancellationToken);
 
         Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(rootWithoutDocumentation, "X")));
     }
 
     /// <summary>
-    /// Verifies that the method returns true for a combined declaration with a comment anywhere in it, in every documentation
-    /// mode: whether the formatter refuses the declaration as unsupported is not part of the answer
+    /// Verifies that the method returns true for a combined declaration with a comment in its attribute list, next to a
+    /// modifier, or inside its type, in every documentation mode: whether the formatter refuses the declaration as
+    /// unsupported is not part of the answer
     /// </summary>
     /// <param name="declaration">The combined declaration with its comment</param>
     [TestMethod]
@@ -331,28 +357,76 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [DataRow("    public /* c */ static int _x, _y;")]
     [DataRow("    private /* c */ int _x, _y;")]
     [DataRow("    private System. /* c */ Int32 _x, _y;")]
-    [DataRow("    private int /* c */ _x, _y;")]
-    [DataRow("    private int // c\n        _x, _y;")]
-    [DataRow("    private int /* c */\n        _x, _y;")]
     [DataRow("    private /* a\n       b */ int _x, _y;")]
     [DataRow("    // The coordinates\n    private int _x, _y;")]
     [DataRow("    /* c */ private int _x, _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithACommentInFrontOfOrInsideItsType(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with an ordinary comment between its type and its
+    /// first name, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
+    [DataRow("    private int /* c */ _x, _y;")]
+    [DataRow("    private int // c\n        _x, _y;")]
+    [DataRow("    private int /* c */\n        _x, _y;")]
     [DataRow("    private int\n        /* c */ _x, _y;")]
     [DataRow("    private int\n        // c\n        _x, _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithAnOrdinaryCommentBetweenItsTypeAndItsFirstName(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with a documentation comment between its type and its
+    /// first name, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
     [DataRow("    private int\n        /// <summary>First.</summary>\n        _x, _y;")]
     [DataRow("    private int\n        /** c */ _x, _y;")]
-    [DataRow("    private int _x = /* c */ 1, _y;")]
-    [DataRow("    private int _x /* c */, _y;")]
-    [DataRow("    private int _x, /* c */ _y;")]
-    [DataRow("    private int _x, // c\n                _y;")]
-    [DataRow("    private int _x,\n                /// <summary>Second.</summary>\n                _y;")]
-    [DataRow("    private int _x,\n                /** Second. */\n                _y;")]
     [DataRow("    private int /** c */ _x, _y;")]
     [DataRow("    private int /** c */\n        _x, _y;")]
     [DataRow("    private int /// <summary>c</summary>\n        _x, _y;")]
     [DataRow("    private System.Collections.Generic.List<int> /// c\n        _x, _y;")]
     [DataRow("    private int[] /** c */ _x, _y;")]
     [DataRow("    [System.Obsolete]\n    private int /** c */ _x, _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithADocumentationCommentBetweenItsTypeAndItsFirstName(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with a comment in the value of its first declarator
+    /// or next to the comma, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
+    [DataRow("    private int _x = /* c */ 1, _y;")]
+    [DataRow("    private int _x /* c */, _y;")]
+    [DataRow("    private int _x, /* c */ _y;")]
+    [DataRow("    private int _x, // c\n                _y;")]
+    [DataRow("    private int _x,\n                /// <summary>Second.</summary>\n                _y;")]
+    [DataRow("    private int _x,\n                /** Second. */\n                _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithACommentBehindItsFirstName(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with a documentation comment and a further comment
+    /// behind it between its type and its first name, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
     [DataRow("    private int /** c */ /* d */ _x, _y;")]
     [DataRow("    private int /** c */ /* d */\n        _x, _y;")]
     [DataRow("    private int /** c */ // d\n        _x, _y;")]
@@ -362,22 +436,39 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     [DataRow("    private int /// c\n        /* d */ _x, _y;")]
     [DataRow("    private System.Collections.Generic.List<int> /** c */ /* d */ _x, _y;")]
     [DataRow("    [System.Obsolete]\n    private int /** c */ /* d */ _x, _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithACommentBehindADocumentationCommentInFrontOfItsFirstName(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with an ordinary comment and a documentation comment
+    /// behind it between its type and its first name, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
     [DataRow("    private int /* d */ /** c */ _x, _y;")]
     [DataRow("    private int /* d */ /** c */\n        _x, _y;")]
     [DataRow("    private int /* d */ /// c\n        _x, _y;")]
     [DataRow("    private int // d\n        /** c */ _x, _y;")]
+    public void ReturnsTrueForACombinedDeclarationWithADocumentationCommentBehindAnotherCommentInFrontOfItsFirstName(string declaration)
+    {
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for a combined declaration with a documentation comment and a further comment
+    /// behind it in front of its type, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration with its comment</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-031")]
     [DataRow("    private /** c */ /* d */ int _x, _y;")]
     [DataRow("    [System.Obsolete] /** c */ /* d */\n    private int _x, _y;")]
-    public void ReturnsTrueForACombinedDeclarationWithACommentInEveryDocumentationMode(string declaration)
+    public void ReturnsTrueForACombinedDeclarationWithADocumentationCommentAndAnotherCommentInFrontOfItsType(string declaration)
     {
-        var source = $"class C\n{{\n{declaration}\n}}";
-
-        foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose, DocumentationMode.None })
-        {
-            var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithDocumentationMode(documentationMode), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
-
-            Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")), $"Documentation mode {documentationMode}");
-        }
+        AssertSplitsFieldDeclarationInEveryDocumentationMode(declaration);
     }
 
     /// <summary>
@@ -391,6 +482,25 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
         return root.DescendantNodes()
                    .OfType<FieldDeclarationSyntax>()
                    .Single(field => field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == variableName));
+    }
+
+    /// <summary>
+    /// Verifies that the method returns true for the declaration that declares <c>_x</c>, in every documentation mode
+    /// </summary>
+    /// <param name="declaration">The combined declaration</param>
+    private void AssertSplitsFieldDeclarationInEveryDocumentationMode(string declaration)
+    {
+        var source = $"class C\n{{\n{declaration}\n}}";
+
+        foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose, DocumentationMode.None })
+        {
+            var root = CSharpSyntaxTree.ParseText(source,
+                                                  CSharpParseOptions.Default.WithDocumentationMode(documentationMode),
+                                                  cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
+
+            Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration(FindField(root, "_x")), $"Documentation mode {documentationMode}");
+        }
     }
 
     #endregion // Methods

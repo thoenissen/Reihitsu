@@ -78,7 +78,7 @@ public class DirectiveJoinTests
         var parseOptions = new CSharpParseOptions(preprocessorSymbols: _preprocessorSymbols);
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(input, result.Output.ToString(), "The formatter must return a refused input unchanged.");
         Assert.AreEqual(reason, result.Unsupported?.Reason);

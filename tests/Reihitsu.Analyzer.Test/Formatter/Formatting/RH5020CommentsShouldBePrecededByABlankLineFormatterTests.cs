@@ -392,5 +392,100 @@ public class RH5020CommentsShouldBePrecededByABlankLineFormatterTests : Formatte
                               Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter inserts the blank line above a comment glued to the first token of a field behind a
+    /// field of its group, which the rule reports, and keeps the author's blank line above such a comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public async Task VerifyFormatterSeparatesCommentGluedToFieldOfItsGroup()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private int _a;
+
+                                 /* b */ private int _b;
+                                 {|#0:/* c */|} private int _c;
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private int _a;
+
+                                     /* b */ private int _b;
+
+                                     /* c */ private int _c;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter inserts the blank line the rule asks for above comments on lines of their own that document nothing, also
+    /// below a comment behind code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("FMT-BLANK-011")]
+    public async Task BlankLineIsInsertedAboveCommentsThatDocumentNothing()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     a++;
+                                     {|#0:/// x|}
+                                     a--;
+                                     {|#1:/** y */|}
+                                     a++; /// one
+                                          /// two
+                                     a--; // three
+                                     {|#2:/// four|}
+                                     a++;
+                                 }
+
+                                 int _a;
+
+                                 /** documents _b */
+                                 int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        /// x
+                                        a--;
+
+                                        /** y */
+                                        a++; /// one
+                                             /// two
+                                        a--; // three
+
+                                        /// four
+                                        a++;
+                                    }
+
+                                    int _a;
+
+                                    /** documents _b */
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyFormatter(input, expected, Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
     #endregion // Tests
 }

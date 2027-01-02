@@ -32,17 +32,22 @@ public class RH6021ColonsMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanR
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
-        var previousToken = token.GetPreviousToken();
-        var nextToken = token.GetNextToken();
+        var leadingGap = AdjacentTokenSpacingUtilities.GetWhitespaceRunInFront(token, sourceText);
+        var trailingGap = AdjacentTokenSpacingUtilities.GetWhitespaceRunBehind(token, sourceText);
 
-        // Mirrors RH6021ColonsMustBeSpacedCorrectlyAnalyzer: a line-broken side already counts as spaced, so the
-        // fix must never touch it - only the flagged same-line side(s) may be rewritten.
-        var (hasLeadingSpace, hasTrailingSpace) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
+        // Mirrors RH6021ColonsMustBeSpacedCorrectlyAnalyzer: a line-broken side and a side that touches a comment
+        // already count as spaced, so the fix must never touch them - only the flagged side(s) may be rewritten.
+        var (isLeadingSideSpaced, isTrailingSideSpaced) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
 
-        if (hasLeadingSpace && hasTrailingSpace)
+        if (isLeadingSideSpaced && isTrailingSideSpaced)
         {
             guardSpan = replacementSpan = default;
             replacementText = string.Empty;
@@ -50,19 +55,19 @@ public class RH6021ColonsMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanR
             return false;
         }
 
-        if (hasLeadingSpace == false && hasTrailingSpace == false)
+        if (isLeadingSideSpaced == false && isTrailingSideSpaced == false)
         {
-            guardSpan = replacementSpan = TextSpan.FromBounds(previousToken.Span.End, nextToken.SpanStart);
+            guardSpan = replacementSpan = TextSpan.FromBounds(leadingGap.Start, trailingGap.End);
             replacementText = " : ";
         }
-        else if (hasLeadingSpace == false)
+        else if (isLeadingSideSpaced == false)
         {
-            guardSpan = replacementSpan = TextSpan.FromBounds(previousToken.Span.End, token.SpanStart);
+            guardSpan = replacementSpan = leadingGap;
             replacementText = " ";
         }
         else
         {
-            guardSpan = replacementSpan = TextSpan.FromBounds(token.Span.End, nextToken.SpanStart);
+            guardSpan = replacementSpan = trailingGap;
             replacementText = " ";
         }
 

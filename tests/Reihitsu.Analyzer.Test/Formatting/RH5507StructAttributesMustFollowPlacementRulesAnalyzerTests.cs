@@ -75,8 +75,8 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -88,14 +88,16 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
         const string testCode = """
-                                {|RH5507:[A /* c */]|} struct S
+                                {|RH5507:[A // c
+                                ]|} struct S
                                 {
                                 }
 
                                 sealed class A : System.Attribute;
                                 """;
         const string fixedCode = """
-                                 [A /* c */]
+                                 [A // c
+                                 ]
                                  struct S
                                  {
                                  }
@@ -357,7 +359,97 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                     }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every struct, record struct, and
+    /// union that shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5507-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5507"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a list that shares its line only with the code in front of it is reported, behind
+    /// the head of a file-scoped namespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5507-001")]
+    [Requirement("SHARED-ATTR-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleListBehindCodeOnItsLineIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N; {|RH5507:[A]|}
+                                struct S
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix starts the list on its own line at the indentation of the declaration, and the declaration on
+    /// the next one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5507-003")]
+    [Requirement("SHARED-ATTR-032")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFixGivesAListBehindCodeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N; {|RH5507:[A]|} struct S
+                                {
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 namespace N;
+                                 [A]
+                                 struct S
+                                 {
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5507:[System.Obsolete]|} struct D { int _x; } /** c\n        d */ int _a;")]
+    [DataRow("{|RH5507:[System.Obsolete]|} struct D\n    {\n    } /* c\n        d */ int _a;")]
+    [DataRow("int _a; /** c\n        d */ {|RH5507:[System.Obsolete]|} struct D { int _x; }")]
+    [DataRow("int _a; /* c\n        d */ [System.CLSCompliant(false)]\n    {|RH5507:[System.Obsolete]|} struct D { int _x; }")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
     }
 
     #endregion // Tests

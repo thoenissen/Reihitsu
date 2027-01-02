@@ -26,6 +26,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     public AAttribute()
                                     {
                                     }
+
                                     public AAttribute(string s)
                                     {
                                     }
@@ -50,6 +51,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     public C()
                                     {
                                     }
+
                                     public C(string s)
                                     {
                                     }
@@ -75,6 +77,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     }
+
                                     void B()
                                     {
                                     }
@@ -99,6 +102,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     }
+
                                     int _f;
                                 }
                                 """;
@@ -119,6 +123,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                 class C
                                 {
                                     int _f;
+
                                     void A()
                                     {
                                     }
@@ -185,6 +190,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     }
+
                                     void B()
                                     {
                                     }
@@ -227,6 +233,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                 interface I
                                 {
                                     void A();
+
                                     void B();
                                 }
                                 """;
@@ -259,6 +266,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     }
+
                                     void B()
                                     {
                                     }
@@ -286,6 +294,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                         int a;
                                         int b;
                                     }
+
                                     int c;
                                 }
                                 """;
@@ -318,6 +327,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                         public void A()
                                         {
                                         }
+
                                         public void B()
                                         {
                                         }
@@ -345,6 +355,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     {
                                         int a;
                                     }
+
                                     class B
                                     {
                                         int b;
@@ -367,10 +378,12 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
         const string input = "namespace N; class A { int a; } class B { int b; }";
         const string expected = """
                                 namespace N;
+
                                 class A
                                 {
                                     int a;
                                 }
+
                                 class B
                                 {
                                     int b;
@@ -395,6 +408,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                 {
                                     int a;
                                 }
+
                                 class B
                                 {
                                     int b;
@@ -415,6 +429,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
         const string input = "using System; class A { int a; }";
         const string expected = """
                                 using System;
+
                                 class A
                                 {
                                     int a;
@@ -435,6 +450,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
         const string input = "extern alias X; class A { int a; }";
         const string expected = """
                                 extern alias X;
+
                                 class A
                                 {
                                     int a;
@@ -449,6 +465,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that top-level statements sharing a line are split onto separate lines
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     [Requirement("FMT-BREAK-007")]
     public void SeparatesTopLevelStatements()
     {
@@ -473,6 +490,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
         const string input = "System.Console.WriteLine(); class A { int a; }";
         const string expected = """
                                 System.Console.WriteLine();
+
                                 class A
                                 {
                                     int a;
@@ -499,6 +517,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     }
+
                                     [System.Obsolete]
                                     void B()
                                     {
@@ -526,6 +545,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
                                     void A()
                                     {
                                     } /* c */
+
                                     void B()
                                     {
                                     }
@@ -556,37 +576,20 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that members already on their own lines with one blank line between them stay unchanged
+    /// Verifies that members of different field groups already on their own lines with one blank line between them stay
+    /// unchanged
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BLANK-022")]
     public void KeepsAlreadySeparatedMembersWithBlankLine()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int a;
+                                 static int a;
 
                                  int b;
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a member following a multi-line comment that ends mid-line is not moved, because the comment already breaks the line
-    /// </summary>
-    [TestMethod]
-    public void KeepsMemberAfterMultiLineCommentEndingMidLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int a; /* first
-                                 second */ int b;
                              }
                              """;
 
@@ -619,6 +622,7 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     /// Verifies that an empty top-level statement stays on the line of the preceding statement
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-006")]
     public void KeepsEmptyTopLevelStatementOnSharedLine()
     {
         // Arrange
@@ -776,16 +780,19 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a top-level statement following an empty top-level statement stays on its line
+    /// Verifies that a top-level statement following an empty top-level statement starts its own line, while the empty one stays on
+    /// the line of the statement in front of it
     /// </summary>
     [TestMethod]
-    public void KeepsStatementAfterEmptyTopLevelStatementOnSharedLine()
+    [Requirement("FMT-BREAK-006")]
+    public void SplitsStatementAfterEmptyTopLevelStatementFromItsLine()
     {
         // Arrange
         const string input = "System.Console.WriteLine();; System.Console.WriteLine();";
+        const string expected = "System.Console.WriteLine();;\nSystem.Console.WriteLine();";
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

@@ -42,7 +42,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            RemoveList(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
     }
 
@@ -63,7 +67,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -86,7 +94,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsFalse(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsFalse(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                             expression,
+                                                             Probe(expression),
+                                                             out var convertedType,
+                                                             CancellationToken.None));
         Assert.IsNull(convertedType);
     }
 
@@ -180,7 +192,11 @@ public class RewriteBindingUtilitiesTests
                                                   """,
                                                   expectErrors: true);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            RemoveList(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
     }
 
@@ -206,7 +222,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            RemoveList(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
     }
 
@@ -320,7 +340,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            RemoveList(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
     }
 
@@ -402,7 +426,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            RemoveList(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
     }
 
@@ -514,7 +542,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -538,7 +570,12 @@ public class RewriteBindingUtilitiesTests
 
         foreach (var expression in root.DescendantNodes().OfType<AnonymousMethodExpressionSyntax>())
         {
-            Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, RemoveList(expression), out var convertedType, CancellationToken.None), expression.Parent?.Kind().ToString());
+            Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                                expression,
+                                                                RemoveList(expression),
+                                                                out var convertedType,
+                                                                CancellationToken.None),
+                          expression.Parent?.Kind().ToString());
             Assert.AreEqual("System.Action", convertedType?.ToDisplayString());
         }
     }
@@ -561,7 +598,11 @@ public class RewriteBindingUtilitiesTests
 
         var expression = root.DescendantNodes().OfType<LiteralExpressionSyntax>().Single();
 
-        Assert.IsFalse(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, SyntaxFactory.ParseExpression("\"text\""), out var convertedType, CancellationToken.None));
+        Assert.IsFalse(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                             expression,
+                                                             SyntaxFactory.ParseExpression("\"text\""),
+                                                             out var convertedType,
+                                                             CancellationToken.None));
         Assert.IsNull(convertedType);
     }
 
@@ -588,7 +629,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -615,7 +660,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -642,7 +691,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -692,7 +745,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Action<int>", convertedType?.ToDisplayString());
     }
 
@@ -717,7 +774,11 @@ public class RewriteBindingUtilitiesTests
                                                   }
                                                   """);
 
-        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel, expression, Probe(expression), out var convertedType, CancellationToken.None));
+        Assert.IsTrue(RewriteBindingUtilities.BindsAsBefore(semanticModel,
+                                                            expression,
+                                                            Probe(expression),
+                                                            out var convertedType,
+                                                            CancellationToken.None));
         Assert.AreEqual("System.Func<int, bool>", convertedType?.ToDisplayString());
     }
 

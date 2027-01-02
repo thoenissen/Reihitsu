@@ -38,7 +38,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzer : DiagnosticAnalyz
     #region Methods
 
     /// <summary>
-    /// Analyze a declaration with a void return type
+    /// Analyzes a declaration with a void return type and reports each of its <c>&lt;returns&gt;</c> elements
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -49,21 +49,12 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzer : DiagnosticAnalyz
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (documentationComment == null)
+        foreach (var returnsNode in DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
+                                                                    .SelectMany(static comment => DirectDocumentationSyntaxChecker.GetDocumentingTags(comment,
+                                                                                                                                                      "returns")))
         {
-            return;
+            context.ReportDiagnostic(CreateDiagnostic(returnsNode.GetLocation()));
         }
-
-        var returnsNode = DirectDocumentationSyntaxChecker.GetFirstDocumentingTag(documentationComment, "returns");
-
-        if (returnsNode == null)
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(CreateDiagnostic(returnsNode.GetLocation()));
     }
 
     #endregion // Methods

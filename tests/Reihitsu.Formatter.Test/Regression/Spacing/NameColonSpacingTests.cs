@@ -320,12 +320,13 @@ public class NameColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment example of the rule: a comment the colon carries behind it keeps its place, and the value follows it
-    /// after one space
+    /// Verifies the comment example of the rule: a comment that touches the colon in front of it gets one space there, and
+    /// the value follows it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-019")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheColonKeepsItsPlace()
     {
         // Arrange
@@ -343,7 +344,7 @@ public class NameColonSpacingTests : FormatterTestsBase
                                 {
                                     void M(bool b)
                                     {
-                                        M(b:/* x */ b);
+                                        M(b: /* x */ b);
                                     }
                                 }
                                 """;

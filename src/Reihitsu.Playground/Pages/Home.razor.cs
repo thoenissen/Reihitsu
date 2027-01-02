@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
-using Microsoft.AspNetCore.Components;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
@@ -31,7 +30,7 @@ public partial class Home
     /// <summary>
     /// The most recently formatted output, coloured by its syntax tree
     /// </summary>
-    private RenderFragment _outputContent;
+    private PlaygroundHighlighting _outputHighlighting;
 
     /// <summary>
     /// The lines of the message describing why the input was left unchanged; empty when the last format formatted it
@@ -44,10 +43,10 @@ public partial class Home
     private PlaygroundHighlighting _inputHighlighting;
 
     /// <summary>
-    /// The highlighting of the input the page showed when it decided to render last; the page skips a render while the
-    /// highlighting is the same (<see cref="ShouldRender"/>)
+    /// What the page showed when it decided to render last; the page skips a render while this is the same
+    /// (<see cref="ShouldRender"/>)
     /// </summary>
-    private PlaygroundHighlighting _renderedInputHighlighting;
+    private (PlaygroundHighlighting Input, bool IsComplexityShown, PlaygroundComplexity Complexity, string ComplexityLine) _renderedState;
 
     /// <summary>
     /// Whether an input event is being handled: its own text is highlighted at once, and the handling then lets input events
@@ -59,6 +58,27 @@ public partial class Home
     /// Whether the input changed since its last highlighting by an input event left to the deferred handling
     /// </summary>
     private bool _isInputHighlightPending;
+
+    /// <summary>
+    /// Whether the checkbox for the cognitive complexity is ticked (PLAY-016)
+    /// </summary>
+    private bool _isComplexityShown;
+
+    /// <summary>
+    /// Whether the output is code whose cognitive complexity RH2009 would compute: neither code with a syntax error nor code
+    /// marked as generated (PLAY-021)
+    /// </summary>
+    private bool _isOutputScored;
+
+    /// <summary>
+    /// The cognitive complexity of the output; <see langword="null"/> while it is not counted
+    /// </summary>
+    private PlaygroundComplexity _complexity;
+
+    /// <summary>
+    /// Whether the cognitive complexity is being counted
+    /// </summary>
+    private bool _isCounting;
 
     #endregion // Fields
 
@@ -99,8 +119,9 @@ public partial class Home
     }
 
     /// <summary>
-    /// Formats the current input and updates the output, the message, and the input's marks; the input's colours then follow
-    /// its latest text, so a change an input event left to the deferred highlighting is covered
+    /// Formats the current input and updates the output, the message, and the input's marks, and drops the cognitive complexity
+    /// of the last output; the input's colours then follow its latest text, so a change an input event left to the deferred
+    /// highlighting is covered
     /// </summary>
     private void FormatInput()
     {
@@ -109,7 +130,9 @@ public partial class Home
 
         List<TextSpan> marks;
 
-        _outputContent = PlaygroundHighlighter.Highlight(result.Text, []).Content;
+        _outputHighlighting = PlaygroundHighlighter.Highlight(result.Text, []);
+        _isOutputScored = errors.Count == 0 && result.IsGenerated == false;
+        _complexity = null;
 
         if (result.Formatted)
         {
@@ -144,6 +167,63 @@ public partial class Home
 
         // The format coloured the latest text, so a change an input event recorded is covered
         _isInputHighlightPending = false;
+    }
+
+    /// <summary>
+    /// Formats the current input and counts the cognitive complexity of the new output while it is shown
+    /// </summary>
+    /// <returns>A task that completes when the output and its notes are there</returns>
+    private Task FormatAndCount()
+    {
+        FormatInput();
+
+        return CountComplexity();
+    }
+
+    /// <summary>
+    /// Counts the cognitive complexity of the output when the page shows it and has not counted it yet, and again when
+    /// another output replaces it meanwhile. A call during a count leaves the new output to that count
+    /// </summary>
+    /// <returns>A task that completes when the output shown is counted</returns>
+    private async Task CountComplexity()
+    {
+        if (_isCounting)
+        {
+            return;
+        }
+
+        _isCounting = true;
+
+        try
+        {
+            while (_isComplexityShown
+                   && _isOutputScored
+                   && _complexity == null)
+            {
+                var output = _outputHighlighting;
+                var complexity = await PlaygroundComplexityCounter.CountAsync(output.Tree);
+
+                if (ReferenceEquals(output, _outputHighlighting))
+                {
+                    _complexity = complexity;
+                }
+            }
+        }
+        finally
+        {
+            _isCounting = false;
+        }
+    }
+
+    /// <summary>
+    /// Gets the line about the cognitive complexity, which says why code that RH2009 would score has no notes (PLAY-021)
+    /// </summary>
+    /// <returns>The line, or <see langword="null"/> when there is nothing to say</returns>
+    private string GetComplexityLine()
+    {
+        return _isComplexityShown && _complexity?.Rows.Count == 0
+                   ? "This code has no member that RH2009 scores."
+                   : null;
     }
 
     /// <summary>
@@ -210,15 +290,25 @@ public partial class Home
     /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        // Every format and every highlighting replaces the input's highlighting, and they are the only changes of the output,
-        // the message, and the coloured copy. An input event left to the deferred highlighting changes only the input's text,
-        // which the text area already shows, so the page renders only when the highlighting changed
-        if (ReferenceEquals(_inputHighlighting, _renderedInputHighlighting))
+        // The notes appear together with the output they belong to, so the page keeps what it shows while it counts
+        if (_isCounting
+            && _isComplexityShown)
         {
             return false;
         }
 
-        _renderedInputHighlighting = _inputHighlighting;
+        // Every format and every highlighting replaces the input's highlighting, so it stands for the output, the message,
+        // and the coloured copy too. An input event left to the deferred highlighting changes only the input's text, which the
+        // text area already shows, so the page renders only when the highlighting or what it shows about the cognitive
+        // complexity changed
+        var state = (_inputHighlighting, _isComplexityShown, _complexity, GetComplexityLine());
+
+        if (state == _renderedState)
+        {
+            return false;
+        }
+
+        _renderedState = state;
 
         return true;
     }

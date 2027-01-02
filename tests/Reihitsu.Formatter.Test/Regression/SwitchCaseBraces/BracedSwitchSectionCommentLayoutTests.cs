@@ -274,13 +274,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited comment spanning two lines and ending in front of the first statement keeps the statement on
-    /// its closing line inside the new block
+    /// Verifies that a delimited comment spanning two lines above the first statement keeps its lines and stays above the
+    /// statement inside the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-013")]
     [Requirement("FMT-SWITCH-007")]
-    public void MultiLineCommentEndingInFrontOfTheFirstStatementStaysOnTheStatementsLine()
+    public void MultiLineCommentAboveTheFirstStatementStaysAboveIt()
     {
         // Arrange
         const string input = """
@@ -292,7 +292,8 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                      {
                                          case 1:
                                              /* multi
-                                                line */ A();
+                                                line */
+                                             A();
                                              B();
                                              break;
                                      }
@@ -309,7 +310,8 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     /* multi
-                                                   line */ A();
+                                                   line */
+                                                    A();
                                                     B();
                                                 }
                                                 break;
@@ -415,12 +417,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment written directly behind the last wrapped statement, with no whitespace in front of it, keeps
-    /// that missing gap in the new block
+    /// Verifies that a comment written directly behind the last wrapped statement, with no whitespace in front of it, gets
+    /// one space there in the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
-    public void MissingGapInFrontOfTheCommentBehindTheLastStatementStaysMissing()
+    [Requirement("FMT-SPACE-046")]
+    public void CommentThatTouchesTheLastStatementGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -448,7 +451,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     A();
-                                                    B();// none
+                                                    B(); // none
                                                 }
                                                 break;
                                         }
@@ -1170,7 +1173,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                          case 2: /* p */ /* q */
                                              {
                                                  /* one */ /* two */
-                                                 C();// none
+                                                 C(); // near
                                              }
                                              break;    // gap
                                      }
@@ -1807,13 +1810,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line behind a <c>///</c> comment that leads the first statement is gone before the wrap, so the
-    /// new block holds the comment directly above the statement
+    /// Verifies that a blank line behind a <c>///</c> comment that leads the first statement, which documents nothing, is
+    /// carried into the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
     [Requirement("FMT-BLANK-010")]
-    public void BlankLineBehindADocumentationCommentLeadingTheFirstStatementIsNotCarried()
+    public void BlankLineBehindADocumentationCommentLeadingTheFirstStatementIsCarried()
     {
         // Arrange
         const string input = """
@@ -1847,6 +1850,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     /// doc
+
                                                     A();
                                                     B();
                                                 }
@@ -1867,13 +1871,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line behind a <c>///</c> comment that leads the terminal <c>break</c> is gone before the wrap, so
-    /// the comment stays directly above the <c>break</c>
+    /// Verifies that a blank line behind a <c>///</c> comment that leads the terminal <c>break</c>, which documents nothing,
+    /// stays between the comment and the <c>break</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
     [Requirement("FMT-BLANK-010")]
-    public void BlankLineBehindADocumentationCommentLeadingTheTerminalBreakIsNotCarried()
+    public void BlankLineBehindADocumentationCommentLeadingTheTerminalBreakIsKept()
     {
         // Arrange
         const string input = """
@@ -1911,6 +1915,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                                 }
 
                                                 /// doc
+
                                                 break;
 
                                             case 2:

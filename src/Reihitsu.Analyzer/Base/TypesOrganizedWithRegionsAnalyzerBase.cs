@@ -38,7 +38,8 @@ public abstract class TypesOrganizedWithRegionsAnalyzerBase : DiagnosticAnalyzer
     /// <param name="memberDeclaration">Member declaration</param>
     /// <param name="regions">Region pairs</param>
     /// <returns><see langword="true"/> if contained in a region</returns>
-    protected static bool IsWithinRegion(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
+    protected static bool IsWithinRegion(MemberDeclarationSyntax memberDeclaration,
+                                         IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
     {
         return RegionDirectiveUtilities.IsWithinRegion(memberDeclaration, regions);
     }
@@ -71,7 +72,8 @@ public abstract class TypesOrganizedWithRegionsAnalyzerBase : DiagnosticAnalyzer
     /// <param name="relevantMembers">Relevant member declarations of the type</param>
     /// <param name="regions">Top-level region pairs of the type</param>
     /// <returns><see langword="true"/> if a diagnostic should be reported</returns>
-    protected abstract bool ShouldReport(MemberDeclarationSyntax[] relevantMembers, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions);
+    protected abstract bool ShouldReport(MemberDeclarationSyntax[] relevantMembers,
+                                         IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions);
 
     /// <summary>
     /// Determines whether the member must be organized by this rule

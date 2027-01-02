@@ -261,8 +261,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the keywords of a member declaration: a modifier, <c>const</c>, <c>event</c>, and the <c>where</c> of a method's
-    /// and a delegate's constraint clause each get one space in front of the verbatim type or type parameter behind them
+    /// Verifies the keywords in front of the type or the name of a member declaration: a modifier, <c>const</c>, and <c>event</c> each get one
+    /// space in front of the verbatim identifier behind them
     /// </summary>
     /// <param name="member">The member, written without the space</param>
     /// <param name="spaced">The member with the space</param>
@@ -277,9 +277,22 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     [DataRow("public@int K;", "public @int K;", DisplayName = "public in front of a verbatim keyword name")]
     [DataRow("public@T M<@V>()\n    {\n        return default;\n    }", "public @T M<@V>()\n    {\n        return default;\n    }", DisplayName = "public in front of a return type")]
     [DataRow("public async@Task W()\n    {\n        await Task.Yield();\n    }", "public async @Task W()\n    {\n        await Task.Yield();\n    }", DisplayName = "async in front of a return type")]
+    public void ModifierInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
+    {
+        AssertRuleResult(WrapInClass(member), WrapInClass(spaced));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>where</c> of a method's and a delegate's constraint clause gets one space in front of the verbatim type parameter
+    /// behind it
+    /// </summary>
+    /// <param name="member">The member, written without the space</param>
+    /// <param name="spaced">The member with the space</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-031")]
     [DataRow("void N<@V>()\n        where@V : class\n    {\n    }", "void N<@V>()\n        where @V : class\n    {\n    }", DisplayName = "where of a method's constraint clause")]
     [DataRow("delegate void D<@V>()\n        where@V : struct;", "delegate void D<@V>()\n        where @V : struct;", DisplayName = "where of a delegate's constraint clause")]
-    public void MemberKeywordInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
+    public void ConstraintClauseKeywordInFrontOfAVerbatimIdentifierGetsOneSpace(string member, string spaced)
     {
         AssertRuleResult(WrapInClass(member), WrapInClass(spaced));
     }
@@ -518,11 +531,13 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the identifier condition: a verbatim string literal directly behind the <c>when</c> of a
-    /// <c>case</c> guard is a literal token, not an identifier, and keeps its gap
+    /// <c>case</c> guard is a literal token, not an identifier, so the gap is not the verbatim-identifier rule's; it is the gap
+    /// behind <c>when</c>, which gets one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-031")]
-    public void VerbatimStringLiteralBehindAKeywordKeepsItsGap()
+    [Requirement("FMT-SPACE-041")]
+    public void VerbatimStringLiteralBehindWhenGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -540,9 +555,24 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(string s)
+                                    {
+                                        switch (s)
+                                        {
+                                            case string t when @"y" == t:
+                                                return 2;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -589,7 +619,7 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment case: a block comment the keyword carries keeps its place, and the space is written between the
+    /// Verifies the comment case: a block comment the keyword carries keeps its place, one space behind the keyword, and the space is written between the
     /// comment and the verbatim identifier
     /// </summary>
     /// <param name="clause">The constraint clause, with the comment in the gap</param>
@@ -597,7 +627,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-SPACE-031")]
     [Requirement("FMT-SPACE-013")]
-    [DataRow("where/* a */@T : class", "where/* a */ @T : class", DisplayName = "Comment directly behind the keyword")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("where/* a */@T : class", "where /* a */ @T : class", DisplayName = "Comment directly behind the keyword")]
     [DataRow("where  /* a */@T : class", "where /* a */ @T : class", DisplayName = "Comment behind a run of spaces")]
     public void BlockCommentBehindTheKeywordKeepsItsPlaceAndTheIdentifierGetsTheSpace(string clause, string spaced)
     {
@@ -678,7 +709,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C<@T>\n    where@T : class\n{\n    bool M(object o)\n    {\n        goto@L;\n    @L:\n        return o is var@v;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C<@T>\n    where@T : class\n{\n    bool M(object o)\n    {\n        goto@L;\n    @L:\n        return o is var@v;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().First(node => node.IsKind(nodeKind));
 

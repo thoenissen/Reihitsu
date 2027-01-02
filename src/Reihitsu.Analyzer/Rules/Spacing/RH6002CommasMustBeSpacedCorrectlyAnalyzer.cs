@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
@@ -38,26 +39,31 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Analyzes the formatter-owned trivia gaps directly adjacent to a comma
+    /// Analyzes the formatter-owned trivia gaps directly adjacent to a comma. A side on which a line
+    /// break or a comment ends the whitespace next to the comma stays as written (RH6002-004)
     /// </summary>
     /// <param name="token">Comma token</param>
+    /// <param name="sourceText">Source text backing the token</param>
     /// <returns>The previous token together with the normalized previous and comma tokens</returns>
-    internal static (SyntaxToken PreviousToken, SyntaxToken NormalizedPreviousToken, SyntaxToken NormalizedCommaToken) AnalyzeSpacing(SyntaxToken token)
+    internal static (SyntaxToken PreviousToken, SyntaxToken NormalizedPreviousToken, SyntaxToken NormalizedCommaToken) AnalyzeSpacing(SyntaxToken token,
+                                                                                                                                      SourceText sourceText)
     {
-        var previousToken = token.GetPreviousToken();
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
         var normalizedPreviousToken = previousToken;
 
         if (previousToken.RawKind != 0
-            && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token) == false)
+            && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token) == false
+            && AdjacentTokenSpacingUtilities.TouchesCommentInFront(token, sourceText) == false)
         {
             normalizedPreviousToken = SyntaxTriviaUtilities.SetTrailingWhitespace(previousToken, 0);
         }
 
-        var nextToken = token.GetNextToken();
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
         var normalizedCommaToken = token;
 
         if (nextToken.RawKind != 0
-            && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, nextToken) == false)
+            && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, nextToken) == false
+            && AdjacentTokenSpacingUtilities.TouchesCommentBehind(token, sourceText) == false)
         {
             normalizedCommaToken = SyntaxTriviaUtilities.SetTrailingWhitespace(token, CommaSpacingUtilities.GetDesiredSpacesAfter(token));
         }
@@ -72,6 +78,7 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         var root = context.Tree.GetRoot(context.CancellationToken);
+        var sourceText = context.Tree.GetText(context.CancellationToken);
 
         foreach (var token in root.DescendantTokens().Where(currentToken => currentToken.IsKind(SyntaxKind.CommaToken)))
         {
@@ -80,7 +87,7 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
                 continue;
             }
 
-            var (previousToken, normalizedPreviousToken, normalizedCommaToken) = AnalyzeSpacing(token);
+            var (previousToken, normalizedPreviousToken, normalizedCommaToken) = AnalyzeSpacing(token, sourceText);
 
             if (previousToken == normalizedPreviousToken
                 && token == normalizedCommaToken)

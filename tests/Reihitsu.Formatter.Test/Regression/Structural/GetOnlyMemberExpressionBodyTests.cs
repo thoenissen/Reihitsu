@@ -857,10 +857,13 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment trailing the getter's expression travels with the expression
+    /// Verifies that a block comment between the getter's expression and its semicolon is refused, so the getter is not
+    /// converted, and the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void BlockCommentTrailingExpressionTravelsWithExpression()
+    [Requirement("FMT-STRUCT-015")]
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentTrailingExpressionIsRefused()
     {
         // Arrange
         const string input = """
@@ -874,17 +877,9 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    private int _value;
-
-                                    public int Value => _value /* c */;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/* c */");
     }
 
     /// <summary>
@@ -1236,10 +1231,13 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line comment between the getter expression and its semicolon keeps the accessor list
+    /// Verifies that a line comment between the getter's expression and its semicolon is refused, and the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    public void LineCommentTrailingExpressionKeepsAccessorList()
+    [Requirement("FMT-STRUCT-015")]
+    [Requirement("FMT-UNSUP-017")]
+    public void LineCommentTrailingExpressionIsRefused()
     {
         // Arrange
         const string input = """
@@ -1255,21 +1253,8 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                              }
                              """;
 
-        const string expected = """
-                                class C
-                                {
-                                    private int _value;
-
-                                    public int Value
-                                    {
-                                        get => _value // c
-                                            ;
-                                    }
-                                }
-                                """;
-
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "// c");
     }
 
     /// <summary>
@@ -1342,6 +1327,7 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                                     private int _value;
 
                                     public int Value => _value; // Explains the value
+
                                     public int Other => 1;
                                 }
                                 """;
@@ -1626,11 +1612,13 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment line between the getter's expression and its semicolon keeps the accessor list
+    /// Verifies that a comment line between the getter's expression and its semicolon is refused, and the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-015")]
-    public void CommentBeforeGetterSemicolonKeepsAccessorList()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBeforeGetterSemicolonIsRefused()
     {
         // Arrange
         const string input = """
@@ -1647,23 +1635,8 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                              }
                              """;
 
-        const string expected = """
-                                class C
-                                {
-                                    private int _value;
-
-                                    public int Value
-                                    {
-                                        get => _value
-
-                                            // Explains the value
-                                            ;
-                                    }
-                                }
-                                """;
-
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "// Explains the value");
     }
 
     /// <summary>

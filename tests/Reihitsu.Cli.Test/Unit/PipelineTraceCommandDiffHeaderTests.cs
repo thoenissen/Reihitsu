@@ -51,7 +51,8 @@ public sealed class PipelineTraceCommandDiffHeaderTests
             fixture.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
 
             // Act
-            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(fixture.Path, "work"), directory => [Path.Combine(directory, "src", "A.cs")]);
+            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(fixture.Path, "work"),
+                                                                          directory => [Path.Combine(directory, "src", "A.cs")]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode);
@@ -165,7 +166,12 @@ public sealed class PipelineTraceCommandDiffHeaderTests
             fixture.CreateFile(Path.Combine("other", "B.cs"), UnformattedSource);
 
             // Act
-            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(fixture.Path, "work"), directory => [Path.Combine(Path.GetDirectoryName(directory), "other", "B.cs")]);
+            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(fixture.Path, "work"),
+                                                                          directory => [
+                                                                                           Path.Combine(Path.GetDirectoryName(directory),
+                                                                                                        "other",
+                                                                                                        "B.cs")
+                                                                                       ]);
 
             // Assert
             var fullPath = Path.Combine(Path.GetDirectoryName(currentDirectory), "other", "B.cs");
@@ -202,7 +208,8 @@ public sealed class PipelineTraceCommandDiffHeaderTests
     /// <param name="directory">The directory to make the current directory</param>
     /// <param name="createArguments">Builds the trace arguments from the current directory as the process reports it</param>
     /// <returns>The exit code, the standard output, the standard error, and the current directory as the process reports it</returns>
-    private async Task<(int ExitCode, string Output, string Error, string CurrentDirectory)> RunIn(string directory, Func<string, string[]> createArguments)
+    private async Task<(int ExitCode, string Output, string Error, string CurrentDirectory)> RunIn(string directory,
+                                                                                                   Func<string, string[]> createArguments)
     {
         var previousDirectory = Directory.GetCurrentDirectory();
 

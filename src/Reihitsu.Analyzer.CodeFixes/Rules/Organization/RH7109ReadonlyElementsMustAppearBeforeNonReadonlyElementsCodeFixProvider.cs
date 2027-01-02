@@ -24,7 +24,9 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsCodeFixPro
     /// Constructor
     /// </summary>
     public RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsCodeFixProvider()
-        : base(new RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzer(), RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzer.DiagnosticId, CodeFixResources.RH7109Title)
+        : base(new RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzer(),
+               RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzer.DiagnosticId,
+               CodeFixResources.RH7109Title)
     {
     }
 
@@ -33,7 +35,9 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsCodeFixPro
     #region TypeMemberOrderingCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, out MemberDeclarationSyntax targetMember)
+    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration,
+                                               MemberDeclarationSyntax memberDeclaration,
+                                               out MemberDeclarationSyntax targetMember)
     {
         targetMember = null;
 

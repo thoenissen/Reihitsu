@@ -27,6 +27,11 @@ public sealed class TestScriptProjectSelectionTests
     /// </summary>
     private const string ArchitectureTestProject = "tests/Reihitsu.ArchitectureTests/Reihitsu.ArchitectureTests.csproj";
 
+    /// <summary>
+    /// The tooling test project, which the tooling workflow runs on its own instead of the SonarCloud test loop
+    /// </summary>
+    private const string ToolingTestProject = "tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj";
+
     #endregion // Constants
 
     #region Fields
@@ -132,15 +137,20 @@ public sealed class TestScriptProjectSelectionTests
     }
 
     /// <summary>
-    /// Verifies that the SonarCloud test loop runs every test project of the solution except the architecture tests,
-    /// which the build workflow runs on its own, and the self-hosting scans, which the self-hosting workflow runs on its own
+    /// Verifies that the SonarCloud test loop runs every test project of the solution except the three that a workflow
+    /// of their own runs: the architecture tests, the self-hosting scans, and the tooling tests
     /// </summary>
     [TestMethod]
-    public void SonarCloudTestLoopRunsEverySolutionTestProjectExceptArchitecture()
+    public void SonarCloudTestLoopRunsEverySolutionTestProjectWithoutAWorkflowOfItsOwn()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var expected = SolutionTestProjects(repositoryRoot).Where(path => path != ArchitectureTestProject && path != SelfHostingTestProject)
+        var expected = SolutionTestProjects(repositoryRoot).Where(path => path is not
+                                                                               (
+                                                                                   ArchitectureTestProject
+                                                                                   or SelfHostingTestProject
+                                                                                   or ToolingTestProject
+                                                                               ))
                                                            .ToArray();
 
         // Act
@@ -167,6 +177,101 @@ public sealed class TestScriptProjectSelectionTests
     }
 
     /// <summary>
+    /// Verifies that every <c>dotnet test</c> call of the SonarCloud test loop leaves out the cost test category, which the
+    /// cost workflow runs on its own
+    /// </summary>
+    [TestMethod]
+    public void SonarCloudTestLoopLeavesOutTheCostCategory()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+        var workflow = File.ReadAllText(Path.Combine(repositoryRoot, ".github", "workflows", "SonarCloud.yml"));
+        var loop = Regex.Match(workflow, @"(?ms)^\s*for\s+project\s+in\s+[^;\r\n]+;\s*do\s*$(?<body>.*?)^\s*done\s*$");
+
+        Assert.IsTrue(loop.Success, "Could not locate the SonarCloud test loop.");
+
+        // Act
+        var testCalls = Regex.Matches(loop.Groups["body"].Value, @"(?m)^.*\bdotnet\s+test\b.*$")
+                             .Select(match => match.Value)
+                             .ToArray();
+
+        // Assert
+        Assert.IsNotEmpty(testCalls, "The SonarCloud test loop runs no dotnet test.");
+
+        foreach (var testCall in testCalls)
+        {
+            Assert.IsTrue(Regex.IsMatch(testCall, @"--filter\s+(?:\\?[""'])?TestCategory!=Cost(?:\\?[""'])?(?=\s|$)"),
+                          $"The SonarCloud test loop runs the cost tests: {testCall.Trim()}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that exactly one workflow of its own runs a selection the SonarCloud test loop leaves out, on every pull
+    /// request, and builds before it when the test call skips the build
+    /// </summary>
+    /// <param name="selection">Selection of the test script</param>
+    [TestMethod]
+    [DataRow("cost")]
+    [DataRow("tooling")]
+    public void WorkflowOfItsOwnRunsTheSelectionOnEveryPullRequest(string selection)
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+        var workflowDirectory = Path.Combine(repositoryRoot, ".github", "workflows");
+
+        // Act
+        var running = Directory.GetFiles(workflowDirectory, "*.yml")
+                               .Concat(Directory.GetFiles(workflowDirectory, "*.yaml"))
+                               .Select(path => (Name: Path.GetFileName(path), Text: File.ReadAllText(path)))
+                               .Select(workflow => (workflow.Name, workflow.Text, Call: Regex.Match(workflow.Text, $@"(?m)^.*\bscripts/test\.sh\b[^\r\n]*--project\s+{selection}\b.*$")))
+                               .Where(workflow => workflow.Call.Success)
+                               .ToArray();
+
+        // Assert
+        Assert.HasCount(1, running, $"Workflows running the {selection} selection: {string.Join(", ", running.Select(workflow => workflow.Name))}");
+
+        var (name, text, call) = running[0];
+
+        Assert.AreNotEqual("SonarCloud.yml", name, $"The {selection} tests run in a workflow of their own.");
+        Assert.AreNotEqual("SelfHosting.yml", name, $"The {selection} tests run in a workflow of their own.");
+        Assert.IsTrue(RunsOnPullRequests(text), $"{name} does not run on pull requests.");
+
+        if (Regex.IsMatch(call.Value, @"--no-build\b"))
+        {
+            Assert.IsTrue(Regex.IsMatch(text[..call.Index], @"\bscripts/build\.sh\b|\bdotnet\s+build\b"),
+                          $"{name} skips the build in its test call but builds nothing before it.");
+        }
+    }
+
+    /// <summary>
+    /// Determines whether a workflow triggers on pull requests: through a <c>pull_request</c> key at the top level of the
+    /// indented block below <c>on:</c>, or through an inline <c>on:</c> value that is <c>pull_request</c> or a flow
+    /// sequence holding it. A commented-out line, a key nested deeper, and an inline value that only contains the word
+    /// in another name do not count
+    /// </summary>
+    /// <param name="workflow">Workflow text</param>
+    /// <returns><see langword="true"/> when the workflow triggers on pull requests</returns>
+    private static bool RunsOnPullRequests(string workflow)
+    {
+        var trigger = Regex.Match(workflow, @"(?m)^[""']?on[""']?\s*:(?<inline>[^\r\n]*)\r?\n(?<block>(?:(?:[ \t]+[^\r\n]*|[ \t]*)\r?\n)*)");
+
+        Assert.IsTrue(trigger.Success, "Could not locate the workflow trigger.");
+
+        var inline = trigger.Groups["inline"].Value;
+
+        if (string.IsNullOrWhiteSpace(Regex.Replace(inline, @"#.*$", string.Empty)) == false)
+        {
+            return Regex.IsMatch(inline, @"^\s*(?:[""']?pull_request[""']?|\[(?:[^\]]*,)?\s*[""']?pull_request[""']?\s*(?:,[^\]]*)?\])\s*(?:#.*)?$");
+        }
+
+        var block = trigger.Groups["block"].Value;
+        var topLevel = Regex.Match(block, @"(?m)^(?<indent>[ \t]+)[^\s#]");
+
+        return topLevel.Success
+               && Regex.IsMatch(block, $@"(?m)^{Regex.Escape(topLevel.Groups["indent"].Value)}[""']?pull_request[""']?\s*:");
+    }
+
+    /// <summary>
     /// Verifies an all branch against the expected ordered set and the solution's current test projects
     /// </summary>
     /// <param name="script">Script text</param>
@@ -182,7 +287,10 @@ public sealed class TestScriptProjectSelectionTests
         var solutionProjects = SolutionTestProjects(repositoryRoot);
 
         Assert.AreSequenceEqual(_expectedTestProjects, selected, "The all-project order changed.");
-        Assert.AreSequenceEqual(_expectedTestProjects.Append(SelfHostingTestProject).ToArray(), solutionProjects, SequenceOrder.InAnyOrder, "The all branch and the self-hosting project do not match the solution's test projects.");
+        Assert.AreSequenceEqual(_expectedTestProjects.Append(SelfHostingTestProject).ToArray(),
+                                solutionProjects,
+                                SequenceOrder.InAnyOrder,
+                                "The all branch and the self-hosting project do not match the solution's test projects.");
     }
 
     /// <summary>

@@ -43,7 +43,9 @@ public class RH5520EventAttributeListsMustFollowShapeRulesFormatterTests : Forma
                                      [Second]
                                      internal event System.Action Changed;
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

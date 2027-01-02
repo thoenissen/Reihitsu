@@ -59,7 +59,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the chain contains a non-constant segment</returns>
-    private static bool ContainsNonConstantSegment(BinaryExpressionSyntax headExpression, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool ContainsNonConstantSegment(BinaryExpressionSyntax headExpression,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         foreach (var segment in EnumerateChainSegments(headExpression, semanticModel, cancellationToken))
         {
@@ -81,7 +83,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Concatenation chain segments</returns>
-    private static IEnumerable<ExpressionSyntax> EnumerateChainSegments(BinaryExpressionSyntax headExpression, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static IEnumerable<ExpressionSyntax> EnumerateChainSegments(BinaryExpressionSyntax headExpression,
+                                                                        SemanticModel semanticModel,
+                                                                        CancellationToken cancellationToken)
     {
         foreach (var segment in EnumerateOperandSegments(headExpression.Left, semanticModel, cancellationToken))
         {
@@ -102,7 +106,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Concatenation chain segments</returns>
-    private static IEnumerable<ExpressionSyntax> EnumerateOperandSegments(ExpressionSyntax expressionSyntax, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static IEnumerable<ExpressionSyntax> EnumerateOperandSegments(ExpressionSyntax expressionSyntax,
+                                                                          SemanticModel semanticModel,
+                                                                          CancellationToken cancellationToken)
     {
         if (expressionSyntax is ParenthesizedExpressionSyntax parenthesizedExpression)
         {
@@ -164,7 +170,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the addition is flattened into an enclosing chain</returns>
-    private static bool IsFlattenedIntoEnclosingChain(BinaryExpressionSyntax addExpression, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool IsFlattenedIntoEnclosingChain(BinaryExpressionSyntax addExpression,
+                                                      SemanticModel semanticModel,
+                                                      CancellationToken cancellationToken)
     {
         var enclosingAddition = GetEnclosingAddition(addExpression);
 
@@ -218,7 +226,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the expression is a flattenable addition</returns>
-    private static bool IsFlattenableAddition(BinaryExpressionSyntax expressionSyntax, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool IsFlattenableAddition(BinaryExpressionSyntax expressionSyntax,
+                                              SemanticModel semanticModel,
+                                              CancellationToken cancellationToken)
     {
         if (expressionSyntax.IsKind(SyntaxKind.AddExpression) == false)
         {

@@ -5,7 +5,7 @@ using System.Text;
 namespace Reihitsu.ArchitectureTests.Helpers;
 
 /// <summary>
-/// Creates and cleans up a temporary directory holding the disposable fixture files of one self-test of a scan
+/// Creates and cleans up a temporary directory below the test directory holding the disposable fixture files of one self-test of a scan
 /// </summary>
 internal sealed class FixtureDirectory : IDisposable
 {
@@ -14,9 +14,23 @@ internal sealed class FixtureDirectory : IDisposable
     /// <summary>
     /// Full path of the temporary directory
     /// </summary>
-    public string Path { get; } = Directory.CreateTempSubdirectory("ReihitsuArchitectureTest").FullName;
+    public string Path { get; }
 
     #endregion // Properties
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FixtureDirectory"/> class
+    /// </summary>
+    public FixtureDirectory()
+    {
+        Path = System.IO.Path.Combine(AppContext.BaseDirectory, "ReihitsuArchitectureTest", Guid.NewGuid().ToString("N"));
+
+        Directory.CreateDirectory(Path);
+    }
+
+    #endregion // Constructor
 
     #region Methods
 

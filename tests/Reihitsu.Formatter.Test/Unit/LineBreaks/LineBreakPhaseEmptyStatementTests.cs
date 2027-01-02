@@ -8,8 +8,9 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit.LineBreaks;
 
 /// <summary>
-/// Tests that <see cref="LineBreakPhase"/>, run alone, splits an empty statement from the statement next to it where a
-/// blank-line requirement separates the two, without inserting the blank line, and leaves the pair as written otherwise
+/// Tests that <see cref="LineBreakPhase"/>, run alone, starts a new line for every statement behind an empty one, without
+/// inserting a blank line, and leaves an empty statement behind another statement as written unless a blank-line requirement
+/// separates the two
 /// </summary>
 [TestClass]
 public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
@@ -44,7 +45,9 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
     [Requirement("FMT-BREAK-006")]
     public void YieldBehindEmptyStatementStartsItsLine()
     {
-        AssertLineStartsWithoutBlankLineAbove(CreateMethod("System.Collections.Generic.IEnumerable<int>", "a++;|; yield return a;"), "yield return a;", ";");
+        AssertLineStartsWithoutBlankLineAbove(CreateMethod("System.Collections.Generic.IEnumerable<int>", "a++;|; yield return a;"),
+                                              "yield return a;",
+                                              ";");
     }
 
     /// <summary>
@@ -101,23 +104,50 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty statement and an expression statement that no blank-line requirement separates are left on
-    /// one line
+    /// Verifies that a statement of every kind that no blank-line requirement separates from the empty statement in front of it
+    /// starts the line below that empty statement, with no blank line between them
     /// </summary>
+    /// <param name="body">The statements of the method body, one line each, separated by <c>|</c></param>
+    /// <param name="lineStart">The text the split statement's line starts with</param>
+    /// <param name="previousLineStart">The text the line directly above it starts with</param>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void EmptyStatementAndExpressionStatementAreLeftAsWritten()
+    [DataRow("a--;|; Foo();", "Foo();", ";", DisplayName = "Expression statement")]
+    [DataRow("a++; ; a--;", "a--;", "a++; ;", DisplayName = "Expression statement behind a statement and an empty one")]
+    [DataRow("; ; ; a--;", "a--;", "; ; ;", DisplayName = "Expression statement behind three empty statements")]
+    [DataRow("; void L() { }", "void L()", ";", DisplayName = "Local function")]
+    [DataRow("; [A] void L() { }", "[A]", ";", DisplayName = "Local function with an attribute list")]
+    [DataRow("; /* c */ a--;", "a--;", "; /* c */", DisplayName = "Comment behind the empty statement")]
+    [DataRow("goto x;|; x: a--;", "x: a--;", ";", DisplayName = "Labeled statement")]
+    [DataRow("; unsafe { }", "unsafe", ";", DisplayName = "Unsafe block")]
+    public void StatementThatNoBlankLineRequirementSeparatesStartsItsLine(string body, string lineStart, string previousLineStart)
     {
-        AssertUnchanged(CreateMethod("void", "a++;|; a--;|; Foo();"));
+        AssertLineStartsWithoutBlankLineAbove(CreateMethod("void", body), lineStart, previousLineStart);
     }
 
     /// <summary>
-    /// Verifies that an empty statement in front of the terminal <c>break</c> of a switch section, which no blank-line
-    /// requirement separates from it, is left on the <c>break</c>'s line
+    /// Verifies the other side: an empty statement behind another statement is left as written, on that statement's line, also
+    /// behind an empty one, and empty statements on lines of their own stay there
+    /// </summary>
+    /// <param name="body">The statements of the method body, one line each, separated by <c>|</c></param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    [DataRow("a++;|a--; ;", DisplayName = "Behind an expression statement")]
+    [DataRow("a++;|; ;", DisplayName = "Behind an empty statement")]
+    [DataRow("a++; ; ;", DisplayName = "Two behind an expression statement")]
+    [DataRow(";|;|a++;", DisplayName = "On lines of their own")]
+    public void EmptyStatementBehindAnotherStatementIsLeftAsWritten(string body)
+    {
+        AssertUnchanged(CreateMethod("void", body));
+    }
+
+    /// <summary>
+    /// Verifies that the terminal <c>break</c> of a switch section starts the line below the empty statement in front of it, with
+    /// no blank line between them
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void EmptyStatementInFrontOfTerminalBreakIsLeftAsWritten()
+    public void TerminalBreakBehindEmptyStatementStartsItsLine()
     {
         const string input = """
                              class C
@@ -133,7 +163,7 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
                              }
                              """;
 
-        AssertUnchanged(input);
+        AssertLineStartsWithoutBlankLineAbove(input, "break;", ";");
     }
 
     #endregion // Tests
@@ -163,7 +193,9 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
         {
             var normalized = NormalizeLineEndings(input, endOfLine);
 
-            Assert.AreEqual(normalized, ExecutePhase(normalized, endOfLine), $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(normalized,
+                            ExecutePhase(normalized, endOfLine),
+                            $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -186,8 +218,11 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.TrimStart().StartsWith(lineStart, StringComparison.Ordinal));
 
-            Assert.IsGreaterThan(0, index, $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
-            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal), $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.IsGreaterThan(0,
+                                 index,
+                                 $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
+            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal),
+                          $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
         }
     }
 

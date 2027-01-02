@@ -71,7 +71,11 @@ public class CliGeneratedSkipEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(Join($"Skipped (syntax errors): {Path.GetFullPath(filePath)}", string.Empty, "0 of 1 file(s) need formatting.", "Skipped 1 file(s) with syntax errors."), output);
+            Assert.AreEqual(Join($"Skipped (syntax errors): {Path.GetFullPath(filePath)}",
+                                 string.Empty,
+                                 "0 of 1 file(s) need formatting.",
+                                 "Skipped 1 file(s) with syntax errors."),
+                            output);
             Assert.AreSequenceEqual(originalBytes, await File.ReadAllBytesAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -94,7 +98,11 @@ public class CliGeneratedSkipEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(Join($"Skipped (generated): {Path.GetFullPath(filePath)}", string.Empty, "0 of 0 file(s) need formatting.", "Skipped 1 generated file(s)."), output);
+            Assert.AreEqual(Join($"Skipped (generated): {Path.GetFullPath(filePath)}",
+                                 string.Empty,
+                                 "0 of 0 file(s) need formatting.",
+                                 "Skipped 1 generated file(s)."),
+                            output);
         }
     }
 
@@ -122,7 +130,11 @@ public class CliGeneratedSkipEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(Join($"Skipped (generated): {Path.GetFullPath(filePath)}", string.Empty, "0 of 0 file(s) need formatting.", "Skipped 1 generated file(s)."), output);
+            Assert.AreEqual(Join($"Skipped (generated): {Path.GetFullPath(filePath)}",
+                                 string.Empty,
+                                 "0 of 0 file(s) need formatting.",
+                                 "Skipped 1 generated file(s)."),
+                            output);
             Assert.AreSequenceEqual(originalBytes, await File.ReadAllBytesAsync(filePath, TestContext.CancellationToken));
         }
     }

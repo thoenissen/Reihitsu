@@ -83,7 +83,12 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(4, 13), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(4, 13),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -132,12 +137,17 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(3, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(3, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: comments above a member, inside an expression, behind an expression or
-    /// its semicolon, and inside a lambda's expression body do not refuse the input, and the input is formatted
+    /// Verifies the specification example of the other side: comments above a member, inside an expression, behind a
+    /// semicolon, and inside a lambda's expression body do not refuse the input, and the input is formatted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-012")]
@@ -153,8 +163,6 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
 
                                  int C2 => (/* c2 */ 1);
 
-                                 int D => 1 /* c3 */;
-
                                  int E => 1; // c4
 
                                  void M(int n)
@@ -168,10 +176,8 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment behind the arrow of every owner of an expression body refuses the input: a method, also an
-    /// <c>async</c> one, a constructor, a static constructor, a finalizer, an operator, a conversion operator, a property, an
-    /// indexer, an explicit interface implementation, a <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, or <c>remove</c>
-    /// accessor, and a local function, also an <c>async</c> or a <c>static</c> one
+    /// Verifies that a comment behind the arrow of the expression body of a method, also an <c>async</c> one, a constructor,
+    /// a static constructor, and a finalizer refuses the input
     /// </summary>
     /// <param name="members">The members of the class</param>
     [TestMethod]
@@ -183,10 +189,34 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    C() => /* c */ _v = 1;", DisplayName = "Constructor")]
     [DataRow("    static C() => /* c */ Console.WriteLine();", DisplayName = "Static constructor")]
     [DataRow("    ~C() => /* c */ _v = 0;", DisplayName = "Finalizer")]
+    public void CommentBehindTheArrowOfEveryMethodAndConstructorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of an operator and a conversion operator refuses the
+    /// input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    public static C operator +(C a, C b) => /* c */ a;", DisplayName = "Binary operator")]
     [DataRow("    public static C operator !(C a) => /* c */ a;", DisplayName = "Unary operator")]
     [DataRow("    public static implicit operator int(C c) => /* c */ 1;", DisplayName = "Implicit conversion operator")]
     [DataRow("    public static explicit operator string(C c) => /* c */ \"\";", DisplayName = "Explicit conversion operator")]
+    public void CommentBehindTheArrowOfEveryOperatorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of a property, an indexer, an explicit interface
+    /// implementation, and a <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, or <c>remove</c> accessor refuses the input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    int P => /* c */ 1;", DisplayName = "Property")]
     [DataRow("    static int S => /* c */ 1;", DisplayName = "Static property")]
     [DataRow("    int this[int i] => /* c */ i;", DisplayName = "Indexer")]
@@ -197,10 +227,22 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int this[int i] { get => /* c */ i; }", DisplayName = "Get accessor of an indexer")]
     [DataRow("    event Action E { add => /* c */ Console.WriteLine(); remove => Console.WriteLine(); }", DisplayName = "Add accessor")]
     [DataRow("    event Action E { add => Console.WriteLine(); remove => /* c */ Console.WriteLine(); }", DisplayName = "Remove accessor")]
+    public void CommentBehindTheArrowOfEveryPropertyIndexerAndAccessorIsUnsupported(string members)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of the expression body of a local function, also an <c>async</c> or a
+    /// <c>static</c> one, refuses the input
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    void M()\n    {\n        int L() => /* c */ 1;\n\n        L();\n    }", DisplayName = "Local function")]
     [DataRow("    async Task M()\n    {\n        async Task<int> L() => /* c */ await Task.FromResult(1);\n\n        await L();\n    }", DisplayName = "Async local function")]
     [DataRow("    void M()\n    {\n        static int L() => /* c */ 1;\n\n        L();\n    }", DisplayName = "Static local function")]
-    public void CommentBehindTheArrowOfEveryExpressionBodyIsUnsupported(string members)
+    public void CommentBehindTheArrowOfEveryLocalFunctionIsUnsupported(string members)
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), "/* c */");
     }
@@ -214,7 +256,9 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-021")]
     public void CommentBehindTheArrowOfASwitchArmGivesTheReasonOfTheArm()
     {
-        AssertUnsupportedFor(SwitchArmExpressionCommentReason, WrapInClass("    void M()\n    {\n        var s = _v switch\n        {\n            1 => /* c */ \"one\",\n            _ => \"other\",\n        };\n    }"), "/* c */");
+        AssertUnsupportedFor(SwitchArmExpressionCommentReason,
+                             WrapInClass("    void M()\n    {\n        var s = _v switch\n        {\n            1 => /* c */ \"one\",\n            _ => \"other\",\n        };\n    }"),
+                             "/* c */");
     }
 
     /// <summary>
@@ -235,9 +279,8 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every kind of comment refuses the input in each position of the gap: behind the arrow on its line, on a line
-    /// of its own in front of the expression, behind a blank line, at the start of a line, as a multi-line block comment, without
-    /// whitespace around it, behind a tab, and as two comments
+    /// Verifies that a comment refuses the input in each position of a gap that holds a line break: behind the arrow on its
+    /// line, on a line of its own in front of the expression, next to a blank line, and at the start of the expression's line
     /// </summary>
     /// <param name="members">The members of the class</param>
     /// <param name="comment">The comment that is reported</param>
@@ -249,18 +292,31 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int M() =>\n\n        // c\n        1;", "// c", DisplayName = "Comment line behind a blank line in front of the expression")]
     [DataRow("    int M() =>\n/* c */ 1;", "/* c */", DisplayName = "Block comment at the start of the expression's line")]
     [DataRow("    int M() => // c\n        // d\n        1;", "// c", DisplayName = "Line comment behind the arrow and a comment line")]
-    [DataRow("    int M() => /* c\n        d */ 1;", "/* c\n        d */", DisplayName = "Multi-line block comment")]
-    [DataRow("    int M() =>/* c */1;", "/* c */", DisplayName = "Block comment without whitespace")]
-    [DataRow("    int M() =>\t/* c */ 1;", "/* c */", DisplayName = "Block comment behind a tab")]
-    [DataRow("    int M() => /* c */ /* d */ 1;", "/* c */", DisplayName = "Two block comments")]
     [DataRow("    int P =>\n        // c\n\n        1;", "// c", DisplayName = "Comment line behind the arrow of a property followed by a blank line")]
-    public void EveryCommentPositionInTheGapIsUnsupported(string members, string comment)
+    public void CommentInAGapWithALineBreakIsUnsupportedInEveryPosition(string members, string comment)
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), comment);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment behind the arrow refuses the input in every documentation mode, in which it is a
+    /// Verifies that a block comment refuses the input when the code behind the gap follows on the comment's line: as a
+    /// multi-line block comment, without whitespace around it, behind a tab, and as two comments
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
+    [DataRow("    int M() => /* c\n        d */ 1;", "/* c\n        d */", DisplayName = "Multi-line block comment")]
+    [DataRow("    int M() =>/* c */1;", "/* c */", DisplayName = "Block comment without whitespace")]
+    [DataRow("    int M() =>\t/* c */ 1;", "/* c */", DisplayName = "Block comment behind a tab")]
+    [DataRow("    int M() => /* c */ /* d */ 1;", "/* c */", DisplayName = "Two block comments")]
+    public void BlockCommentInAGapWithoutALineBreakIsUnsupportedInEveryForm(string members, string comment)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), comment);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the arrow refuses the input in every documentation mode, in which it is a
     /// structured documentation comment or an ordinary comment
     /// </summary>
     /// <param name="members">The members of the class</param>
@@ -274,15 +330,39 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.Parse)]
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.None)]
     [DataRow("    int M() =>\n        /** c */\n        1;", "/** c */", DocumentationMode.Diagnose)]
+    public void DelimitedDocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members,
+                                                                                                 string comment,
+                                                                                                 DocumentationMode documentationMode)
+    {
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass(members),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the arrow refuses the input in every documentation mode, in which it is a
+    /// structured documentation comment or an ordinary comment
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <param name="documentationMode">The documentation mode of the parse</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.Parse)]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.None)]
     [DataRow("    int A =>\n        /// <summary>x</summary>\n        1;", "/// <summary>x</summary>", DocumentationMode.Diagnose)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.Parse)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.None)]
     [DataRow("    int A => /// x\n        1;", "/// x", DocumentationMode.Diagnose)]
-    public void DocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members, string comment, DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string members,
+                                                                                                  string comment,
+                                                                                                  DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass(members), comment, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass(members),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -318,7 +398,10 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow(true, DisplayName = "X defined")]
     public void DisabledTextBehindTheArrowIsUnsupportedInEveryBuild(bool defineX)
     {
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass("    int M() =>\n#if X\n        2 +\n#endif\n        1;"), "#if X", parseOptions: CreateOptions(defineX, "X"));
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass("    int M() =>\n#if X\n        2 +\n#endif\n        1;"),
+                             "#if X",
+                             parseOptions: CreateOptions(defineX, "X"));
     }
 
     /// <summary>
@@ -354,7 +437,6 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    ref int M() => ref /* c */ _v;", DisplayName = "Behind a ref")]
     [DataRow("    int M() => (/* c */ 1);", DisplayName = "Inside parentheses")]
     [DataRow("    int M() => N(/* c */ 1);\n\n    int N(int i) => i;", DisplayName = "Inside an argument list")]
-    [DataRow("    int P => 1 /* c */;", DisplayName = "In front of the semicolon of a property")]
     [DataRow("    int M() => 1; // c", DisplayName = "Behind the semicolon")]
     public void CommentOutsideTheGapIsSupported(string members)
     {
@@ -438,8 +520,14 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
         const string body = "    {\n        int L() =>\n#if X\n            1;\n#else\n            2;\n#endif\n\n        return L();\n    }";
         var parseOptions = CreateOptions(defineX, "X");
 
-        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass($"    private Func<int> _f = () =>\n{body}, _g;"), "#if X", parseOptions: parseOptions);
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass($"    private Func<int> _f = () =>\n{body};"), "#if X", parseOptions: parseOptions);
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason,
+                             WrapInClass($"    private Func<int> _f = () =>\n{body}, _g;"),
+                             "#if X",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass($"    private Func<int> _f = () =>\n{body};"),
+                             "#if X",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -452,11 +540,21 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     public void FirstShapeInTheTextIsReported()
     {
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass("    int M(int i) => /* first */ i + /* second */ 1;"), "/* first */");
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInClass("    int M(int i) => i + /* first */ 1;\n\n    int N() => /* second */ 1;"), "/* first */");
-        AssertUnsupportedFor(ConditionalOperatorCommentReason, WrapInClass("    int M(bool b) => b ? /* first */ 1 : 2;\n\n    int N() => /* second */ 1;"), "/* first */");
-        AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInClass("    void M()\n    {\n        int /* first */ x = 1;\n    }\n\n    int N() => /* second */ 1;"), "/* first */");
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass("    int N() => /* first */ 1;\n\n    void M()\n    {\n        int /* second */ x = 1;\n    }"), "/* first */");
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, WrapInClass("    int N() => /* first */ 1;\n\n    int P => /* second */ 2;"), "/* first */");
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInClass("    int M(int i) => i + /* first */ 1;\n\n    int N() => /* second */ 1;"),
+                             "/* first */");
+        AssertUnsupportedFor(ConditionalOperatorCommentReason,
+                             WrapInClass("    int M(bool b) => b ? /* first */ 1 : 2;\n\n    int N() => /* second */ 1;"),
+                             "/* first */");
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             WrapInClass("    void M()\n    {\n        int /* first */ x = 1;\n    }\n\n    int N() => /* second */ 1;"),
+                             "/* first */");
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass("    int N() => /* first */ 1;\n\n    void M()\n    {\n        int /* second */ x = 1;\n    }"),
+                             "/* first */");
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             WrapInClass("    int N() => /* first */ 1;\n\n    int P => /* second */ 2;"),
+                             "/* first */");
     }
 
     /// <summary>
@@ -476,7 +574,7 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text);
@@ -508,25 +606,38 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
                 Assert.AreEqual(FindMethod(root, "M").ToFullString(), nodeResult.Output.ToFullString());
                 AssertReportsComment(nodeResult.Unsupported, text);
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "M"), TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "M"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var arrowResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<ArrowExpressionClauseSyntax>().Single(), TestContext.CancellationToken);
+                var arrowResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                    root.DescendantNodes()
+                                                                                        .OfType<ArrowExpressionClauseSyntax>()
+                                                                                        .Single(),
+                                                                                    cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await arrowResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(arrowResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "N"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -559,7 +670,9 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
                 AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(root), text);
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(arrow.Expression));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(arrow.Expression, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, arrow.Expression, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 arrow.Expression,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
@@ -600,7 +713,7 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         var found = ReihitsuFormatter.FindUnsupportedSyntax(tree.GetRoot(TestContext.CancellationToken));
-        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(formatted.Unsupported?.Reason, found?.Reason);
         Assert.AreEqual(formatted.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan);
@@ -630,12 +743,18 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

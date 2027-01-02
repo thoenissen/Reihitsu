@@ -2943,6 +2943,79 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzerTests :
                      });
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a static field behind its end is compared with the
+    /// field in front of it. No fix is offered, because the move would cross the end of the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-ORDER-004")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    private static int {|RH7103:_b|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix moves the field together with the comment on its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineTheFixOnlyMovesDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+                                  static int {|RH7103:_b|}; // shared
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       static int _b; // shared
+                                       int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved static field withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheStaticFieldWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private static int {|RH7103:_s|}; /// limit
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

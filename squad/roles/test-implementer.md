@@ -49,13 +49,15 @@ Then — after the skeptic when the reproduction came from an intake pass (*Inpu
 - for a code fix: one-pass convergence, and Fix All across several diagnostics in one document when instances can co-occur;
 - for a rule touching token gaps or line joins: one case with a comment and one with a directive in the gap;
 - for a naming fix: references retargeted through the Renamer, not only a syntax rename;
-- for a shape the run declares unsupported (FC-038 to FC-043): every example of its FMT-UNSUP requirement; both sides of the shape's boundary — every exception the requirement states next to the refused case it borders, a nested occurrence inside an excepted region, and each documentation mode where a `///` or `/** */` comment can occur; every entry point FMT-UNSUP-002 names and `FindUnsupportedSyntax`, with a node-level target that holds part of the shape next to one that holds all of it (FMT-UNSUP-003); closure, where the output of every phase that writes near the shape is formatted again and not refused (FMT-UNSUP-005); a test through a public entry point for each throw site of `SyntaxNotSupportedException`, under the requirement that names it; and existing tests of the special cases the change doc lists as deleted, rewritten to the refusal.
+- for a shape the run declares unsupported (FC-038 to FC-043): every example of its FMT-UNSUP requirement; both sides of the shape's boundary — every exception the requirement states next to the refused case it borders, a nested occurrence inside an excepted region, and a `///` and a `/** */` comment where one can occur, parsed as documentation comments, as every known caller of the formatter does ([*Supported inputs*](../../sdd/policy.md#supported-inputs)); every entry point FMT-UNSUP-002 names and `FindUnsupportedSyntax`, with a node-level target that holds part of the shape next to one that holds all of it (FMT-UNSUP-003); closure, where the output of every phase that writes near the shape is formatted again and not refused (FMT-UNSUP-005); a test through a public entry point for each throw site of `SyntaxNotSupportedException`, under the requirement that names it; and existing tests of the special cases the change doc lists as deleted, rewritten to the refusal.
 
 A candidate dimension whose arms provably reach one call site — the exact `rg` and the shared symbol, written into your handover — needs one test, not one per arm. A shared base class with overrides, a switch to different helpers, or a condition inside the shared method is no such proof. Line endings are always tested separately when layout is involved.
 
 Size the matrix to the production change: it holds every test the list above requires — the conditions the change adds, removes, or moves among them, with the catalog cells they reach — and no test for surrounding behavior the change does not reach.
 
 Watch every new test fail for the right reason before handing over. A test for existing behavior must pass. Prefer many small focused analyzer tests over one large test.
+
+Run the test classes you write or change, and the ones you search for characterization or existing outputs, with `--filter`, and `scripts/test.sh --project architecture`; never a whole Analyzer or Formatter test project, or the default run. The validator's default run is the run's one full run.
 
 ## Helpers
 
@@ -107,4 +109,4 @@ Verdict: reproduced | not reproduced | no scenario | tests written | blocked
 <out-of-scope finds, such as a pre-existing test that asserts a disputed output outside the run; or _None._>
 ```
 
-Format your test files with `scripts/format.sh`, then commit them and the handover with `[skip ci]`.
+Format your test files with the format command in [`AGENTS.md`](../../AGENTS.md#workflow-expectations), its options included, then commit them and the handover with `[skip ci]`.

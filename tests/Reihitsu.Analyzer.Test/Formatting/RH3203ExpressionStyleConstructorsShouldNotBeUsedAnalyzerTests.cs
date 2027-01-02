@@ -160,6 +160,30 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that a comment trailing the semicolon of a constructor withholds the fix, under LF and CRLF: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int _value;
+
+                                  public C() {|RH3203:=> _value = 1|}; // why
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a constructor whose expression body carries a directive after the expression is still
     /// reported and fixed, because that directive travels into the generated statement
     /// </summary>
@@ -701,40 +725,6 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a constructor whose expression body the fix converts, and which shares its line with a field in front
-    /// of it and, across a comment, with a field behind it, gets lines of its own, and the comment stays behind the new
-    /// closing brace, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixSeparatesAConstructorFromAFieldBehindItAcrossAComment(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    int _a; public C(int v) {|RH3203:=> _a = v|}; /* c */ int _b;
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int _a;
-                                     public C(int v)
-                                     {
-                                         _a = v;
-                                     } /* c */
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that Fix All of two reported constructors on one line gives the result of the single fixes one after another,
     /// in one iteration, under LF and CRLF
     /// </summary>
@@ -775,44 +765,28 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that Fix All of two reported constructors on one line with a comment in the gap between them gives the
-    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first closing brace,
-    /// under LF and CRLF
+    /// Verifies that a comment between two reported constructors on one line withholds the fix of both, under LF and CRLF: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-002")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixAllOfTwoConstructorsOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTwoConstructorsOnOneLineWithholdsBothFixes(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    private int _x;
+        const string source = """
+                              class C
+                              {
+                                  private int _x;
 
-                                    C() {|RH3203:=> _x = 1|}; /* c */ C(int x) {|RH3203:=> _x = x|};
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     private int _x;
+                                  C() {|RH3203:=> _x = 1|}; /* c */ C(int x) {|RH3203:=> _x = x|};
+                              }
+                              """;
 
-                                     C()
-                                     {
-                                         _x = 1;
-                                     } /* c */
-                                     C(int x)
-                                     {
-                                         _x = x;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -953,6 +927,131 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the converted constructor body as the formatter does, so a switch section in a lambda
+    /// of the body, behind a section that ends with a closing brace, gets the blank line in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixSeparatesSwitchSectionBehindClosingBraceInLambdaOfConstructor(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    C(int x) {|#0:=> Run(() =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    x++;
+
+                                                    break;
+                                                }
+                                            default:
+                                                {
+                                                    x--;
+
+                                                    break;
+                                                }
+                                        }
+                                    })|};
+
+                                    static void Run(Action a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     C(int x)
+                                     {
+                                         Run(() =>
+                                             {
+                                                 switch (x)
+                                                 {
+                                                     case 1:
+                                                         {
+                                                             x++;
+
+                                                             break;
+                                                         }
+
+                                                     default:
+                                                         {
+                                                             x--;
+
+                                                             break;
+                                                         }
+                                                 }
+                                             });
+                                     }
+
+                                     static void Run(Action a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     Diagnostics(RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("C() {|RH3203:=> _ = 1|}; /** c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ C()\n        {|RH3203:=> _ = 1|};")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the formatter refuses a constructor with a comment in front of the argument list of its attribute, so no
+    /// fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfAnAttributesArgumentList(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  private int _v;
+
+                                  [Obsolete // old
+                                      ("old")]
+                                  public C() {|RH3203:=> _v = 1|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

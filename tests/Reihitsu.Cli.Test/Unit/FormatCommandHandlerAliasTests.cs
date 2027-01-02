@@ -83,7 +83,7 @@ public sealed class FormatCommandHandlerAliasTests
                             [FormattedPrefix] = FormattedPrefixFormatted
                         };
 
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
@@ -105,17 +105,22 @@ public sealed class FormatCommandHandlerAliasTests
     private static async Task<int> RunWriteModeOverBothPaths(SharedFileFileSystem fileSystem, bool utf8Bom)
     {
         var console = new CapturedConsoleOutput();
-        var dependencies = new FormatCommandDependencies(fileSystem, console, Substitute.For<IConsoleInput>(), CreateFormatter(), Substitute.For<IDiffGenerator>());
+        var dependencies = new FormatCommandDependencies(fileSystem,
+                                                         console,
+                                                         Substitute.For<IConsoleInput>(),
+                                                         CreateFormatter(),
+                                                         Substitute.For<IDiffGenerator>());
         var handler = new FormatCommandHandler([RealPath, LinkPath],
-                                               checkOnly: false,
-                                               dryRun: false,
-                                               verbose: true,
-                                               force: true,
-                                               utf8Bom,
-                                               LanguageVersionResolver.MaxSupportedLanguageVersion,
-                                               dependencies,
-                                               suppressUnsupported: false,
-                                               maxParallelism: 2);
+                                               new FormatCommandOptions(CheckOnly: false,
+                                                                        DryRun: false,
+                                                                        Verbose: true,
+                                                                        Force: true,
+                                                                        utf8Bom,
+                                                                        LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                                                        SuppressUnsupported: false,
+                                                                        MaxParallelism: 2,
+                                                                        MaxLineLength: null),
+                                               dependencies);
 
         return await handler.ExecuteAsync(CancellationToken.None);
     }

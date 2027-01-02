@@ -49,7 +49,8 @@ public class RH5023CodeMustNotContainMultipleBlankLinesInARowAnalyzer : Diagnost
 
         foreach (var blankLine in FormattingTextAnalysisUtilities.EnumerateConsecutiveBlankLines(sourceText, nonFormattableLineIndices))
         {
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
         }
     }
 

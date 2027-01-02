@@ -5,12 +5,14 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Shared;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
 /// Test methods for <see cref="RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer"/> and <see cref="RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider"/>
-/// /// where another build configuration can read a semicolon behind a closing brace in the declaration the fix formats or behind it
+/// where another build configuration can read a semicolon behind a closing brace in the declaration the fix formats or behind it, or can
+/// read directive lines in that declaration as text of a string
 /// </summary>
 [TestClass]
 public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests : BatchCodeFixTestsBase<RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer, RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider>
@@ -204,6 +206,348 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, parsed without a symbol <c>X</c>, keeps the semicolon of an extension block below a conditional
+    /// directive where it lays out the body, because the line of the closing brace starts left of the block
+    /// </summary>
+    /// <param name="closing">The closing brace of the extension block and its semicolon</param>
+    /// <param name="fixedClosing">The same code in the expected result</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("};", "};", "\n", DisplayName = "Semicolon on the line of the brace, LF")]
+    [DataRow("};", "};", "\r\n", DisplayName = "Semicolon on the line of the brace, CRLF")]
+    [DataRow("}\n;", "}\n    ;", "\n", DisplayName = "Semicolon on a line of its own, LF")]
+    [DataRow("}\n;", "}\n    ;", "\r\n", DisplayName = "Semicolon on a line of its own, CRLF")]
+    public async Task VerifySemicolonOfAnExtensionBlockBelowAConditionalDirectiveStaysWhenTheBodyIsLaidOut(string closing,
+                                                                                                           string fixedClosing,
+                                                                                                           string endOfLine)
+    {
+        const string testData = """
+                                static class S
+                                {
+                                #if X
+                                    static int _a;
+                                #endif
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public int P => 1;
+                                SEMI
+                                }
+                                """;
+        const string fixedData = """
+                                 static class S
+                                 {
+                                 #if X
+                                     static int _a;
+                                 #endif
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public int P => 1;
+                                     SEMI
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData.Replace("SEMI", closing), fixedData.Replace("SEMI", fixedClosing), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which keeps the members of the type as written, leaves the lines of the inactive directives between
+    /// two members as written where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfATypeBelowTooManyBlankLinesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    int _a;
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                    int _b;
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         int _a;
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                         int _b;
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which keeps the members of the type as written, leaves the lines of the inactive directives between
+    /// two members as written where the formatter would insert a blank line next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfATypeWithoutBlankLinesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    int _a;
+                                {{KeptDirectiveLines.InsideAString}}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         int _a;
+                                     {{KeptDirectiveLines.InsideAString}}
+                                         void M()
+                                         {
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which keeps the body of the method as written, leaves the lines of the inactive directives between
+    /// two statements as written where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAMethodBodyNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C
+                                {
+                                    void M<T>() {|RH5110:where|} T : class
+                                    {
+                                        M<T>();
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                        M<T>();
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         void M<T>()
+                                             where T : class
+                                         {
+                                             M<T>();
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                             M<T>();
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the opening of a string in front of the type the fix lays out keeps the lines of the inactive directives
+    /// between two members of that type as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfATypeBehindAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              #if NEVER
+                              class A
+                              {
+                                  string _s = @"C:\temp";
+                              }
+                              #endif
+
+                              class C<T> {|RH5110:where|} T : class
+                              {
+                                  int _a;
+                              #if NEVER
+                              ··#pragma→warning disable X···
+                              #endif
+                                  void M()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   #if NEVER
+                                   class A
+                                   {
+                                       string _s = @"C:\temp";
+                                   }
+                                   #endif
+
+                                   class C<T>
+                                       where T : class
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                   ··#pragma→warning disable X···
+                                   #endif
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: next to a regular string, the line of the inactive directive between two members of the type loses
+    /// the whitespace at its end, as every line of the type does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixRemovesWhitespaceAtTheEndOfADirectiveLineOfATypeNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C<T> {|RH5110:where|} T : class
+                              {
+                                  int _a;
+                              #if NEVER
+                                  string _s = "a";
+                              ··#pragma warning disable X···
+                              #endif
+                                  void M()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C<T>
+                                       where T : class
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                       string _s = "a";
+                                   ··#pragma warning disable X
+                                   #endif
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All over a type and a method leaves the lines of the inactive directives inside both as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixAllKeepsDirectiveLinesOfSeveralTypesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    int _a;
+                                {{KeptDirectiveLines.InsideAString}}
+                                    void M()
+                                    {
+                                    }
+                                }
+
+                                class D
+                                {
+                                    void M<T>() {|RH5110:where|} T : class
+                                    {
+                                        M<T>();
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                        M<T>();
+                                    }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         int _a;
+                                     {{KeptDirectiveLines.InsideAString}}
+                                         void M()
+                                         {
+                                         }
+                                     }
+
+                                     class D
+                                     {
+                                         void M<T>()
+                                             where T : class
+                                         {
+                                             M<T>();
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                             M<T>();
+                                         }
+                                     }
+                                     """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

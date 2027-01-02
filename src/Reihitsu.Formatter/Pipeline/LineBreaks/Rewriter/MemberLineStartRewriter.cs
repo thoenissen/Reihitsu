@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -80,18 +79,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the element must start its own line behind that token; otherwise, <see langword="false"/></returns>
     private static bool FollowsHeaderSemicolon(SyntaxNode element, SyntaxToken previousToken)
     {
-        if (previousToken.IsKind(SyntaxKind.SemicolonToken) == false)
-        {
-            return false;
-        }
-
-        return previousToken.Parent switch
-               {
-                   ExternAliasDirectiveSyntax => true,
-                   FileScopedNamespaceDeclarationSyntax => true,
-                   UsingDirectiveSyntax => element is not UsingDirectiveSyntax,
-                   _ => false
-               };
+        return SyntaxTokenPositionUtilities.EndsHeaderElement(previousToken)
+               && (element is UsingDirectiveSyntax && previousToken.Parent is UsingDirectiveSyntax) == false;
     }
 
     /// <summary>
@@ -105,7 +94,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// The preceding token is the element's actual token predecessor, which may lie in front of the list. The inserted break
     /// carries no blank line; any comment in the gap stays on the preceding line, and a gap that already contains a line
-    /// break — including one inside a multi-line comment — is left untouched
+    /// break is left untouched
     /// </remarks>
     private TElement[] EnsureElementsStartOnSeparateLines<TElement>(SyntaxList<TElement> elements,
                                                                     Func<TElement[], int, SyntaxToken, bool> isMoved,
@@ -120,7 +109,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
             var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(currentToken);
 
             if (previousToken.IsKind(SyntaxKind.None)
-                || TokenGapUtilities.HasLineBreakBetween(previousToken, currentToken)
+                || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, currentToken)
                 || isMoved(elementArray, elementIndex, previousToken) == false)
             {
                 continue;
@@ -145,8 +134,9 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// The preceding token is the member's actual token predecessor, so the first member is also covered when it
     /// follows a using directive, an extern alias, a file attribute list, or a file-scoped namespace header. In namespace
     /// and type bodies whose braces have a brace-placement owner, the first member already starts a line after the opening
-    /// brace, and this rewriter leaves it in place. An empty top-level statement and the member that directly follows one
-    /// are left in place, matching the statement-list rule in <see cref="LineBreakBlockRewriter"/>
+    /// brace, and this rewriter leaves it in place. An empty top-level statement is
+    /// left in place, and the member behind it starts its own line like every other member, matching the statement-list rule
+    /// in <see cref="LineBreakBlockRewriter"/> (FMT-BREAK-006, FMT-BREAK-007)
     /// </remarks>
     private TNode EnsureMembersStartOnSeparateLines<TNode>(TNode node,
                                                            Func<TNode, SyntaxList<MemberDeclarationSyntax>> getMembers,
@@ -155,8 +145,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var modified = false;
         var members = EnsureElementsStartOnSeparateLines(getMembers(node),
-                                                         static (elements, index, _) => IsEmptyGlobalStatement(elements[index]) == false
-                                                                                        && (index == 0 || IsEmptyGlobalStatement(elements[index - 1]) == false),
+                                                         static (elements, index, _) => IsEmptyGlobalStatement(elements[index]) == false,
                                                          ref modified);
 
         return modified
@@ -189,7 +178,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var externsModified = false;
         var externs = EnsureElementsStartOnSeparateLines(getExterns(node),
-                                                         static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                         static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                           previousToken),
                                                          ref externsModified);
 
         if (externsModified)
@@ -199,7 +189,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
 
         var usingsModified = false;
         var usings = EnsureElementsStartOnSeparateLines(getUsings(node),
-                                                        static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                        static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                          previousToken),
                                                         ref usingsModified);
 
         return usingsModified
@@ -221,7 +212,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var modified = false;
         var attributeLists = EnsureElementsStartOnSeparateLines(node.AttributeLists,
-                                                                static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                                static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                                  previousToken),
                                                                 ref modified);
 
         return modified
@@ -237,10 +229,9 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// A comma that starts a line between two members, or behind the last member, first moves behind the member in front of
     /// it (FMT-BREAK-038). Then each member whose first token — the <c>[</c> of its first attribute list, or its name — does
-    /// not start its line, counted as SHARED-BLANK-008 counts line breaks, gets a line break in front of the first content of
-    /// its line (<see cref="TokenGapNormalizer.StartLineOfToken"/>): the comma and every comment that trails it stay on the
-    /// line of the member in front of it, and a member behind the <c>*/</c> of a multi-line comment starts a new line. The
-    /// inserted line break carries no blank line. The first member follows the opening brace, which the brace placement
+    /// not start its line, counted as SHARED-BLANK-008 counts line breaks, gets a line break in front of it
+    /// (<see cref="TokenGapNormalizer.StartLineOfToken"/>): the comma and every comment that trails it stay on the
+    /// line of the member in front of it. The inserted line break carries no blank line. The first member follows the opening brace, which the brace placement
     /// puts on a line of its own (FMT-BREAK-002). Every member is placed in one rewrite of the enum, so the cost grows in
     /// proportion to the number of members
     /// </remarks>
@@ -255,7 +246,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         for (var memberIndex = 1; memberIndex < node.Members.Count; memberIndex++)
         {
             var firstToken = node.Members[memberIndex].GetFirstToken();
-            var placedToken = _gapNormalizer.StartLineOfToken(firstToken);
+            var placedToken = _gapNormalizer.StartLineOfToken(node.Members.GetSeparator(memberIndex - 1), firstToken);
 
             if (placedToken != firstToken)
             {
@@ -268,7 +259,10 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return (EnumDeclarationSyntax)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
+        return (EnumDeclarationSyntax)TokenRewriter.RewriteTokens(node,
+                                                                  token => replacements.TryGetValue(token, out var replacement)
+                                                                               ? replacement
+                                                                               : token);
     }
 
     #endregion // Methods
@@ -291,7 +285,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (CompilationUnitSyntax)base.VisitCompilationUnit(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
         node = EnsureFileAttributeListsStartOnSeparateLines(node);
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
@@ -303,7 +301,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
     }
@@ -314,7 +316,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
     }

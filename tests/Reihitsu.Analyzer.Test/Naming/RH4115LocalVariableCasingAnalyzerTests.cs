@@ -718,7 +718,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                          """;
 
         var (fixedSources, initialAnalyzerDiagnostics, postFixAnalyzerDiagnostics, compilerErrors) = await ApplyFixAllAcrossSolutionAsync(FixAllScope.Project,
-                                                                                                                                          [firstSource, secondSource]);
+                                                                                                                                          [
+                                                                                                                                              firstSource,
+                                                                                                                                              secondSource
+                                                                                                                                          ]);
 
         Assert.HasCount(2, initialAnalyzerDiagnostics);
         Assert.AreSequenceEqual(new[] { firstFixedSource, secondFixedSource }, fixedSources);
@@ -2140,8 +2143,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                         return new
                                                {
                                                    // The sum
-                                                   Total, // trailing
-                                                   Count /* last */
+                                                   Total,
+                                                   // trailing
+                                                   Count
+                                                   /* last */
                                                };
                                     }
                                 }
@@ -2158,8 +2163,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                          return new
                                                 {
                                                     // The sum
-                                                    Total = total, // trailing
-                                                    Count = count /* last */
+                                                    Total = total,
+                                                    // trailing
+                                                    Count = count
+                                                    /* last */
                                                 };
                                      }
                                  }
@@ -2176,8 +2183,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                               return new
                                                      {
                                                          // The sum
-                                                         Total = total, // trailing
-                                                         Count /* last */
+                                                         Total = total,
+                                                         // trailing
+                                                         Count
+                                                         /* last */
                                                      };
                                           }
                                       }
@@ -2194,8 +2203,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                               return new
                                                      {
                                                          // The sum
-                                                         Total, // trailing
-                                                         Count = count /* last */
+                                                         Total,
+                                                         // trailing
+                                                         Count = count
+                                                         /* last */
                                                      };
                                           }
                                       }
@@ -2206,8 +2217,14 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
         // The source holds two diagnostics, so each single action is checked on its own, line endings included
         var plainSource = ConvertEndOfLine(RemoveMarkup(testCode), endOfLine);
 
-        Assert.AreEqual(ConvertEndOfLine(totalFixedCode, endOfLine), await TryApplyCodeFixAtAsync(plainSource, RH4115LocalVariableCasingAnalyzer.DiagnosticId, static root => GetLocalIdentifierLocation(root, "Total")));
-        Assert.AreEqual(ConvertEndOfLine(countFixedCode, endOfLine), await TryApplyCodeFixAtAsync(plainSource, RH4115LocalVariableCasingAnalyzer.DiagnosticId, static root => GetLocalIdentifierLocation(root, "Count")));
+        Assert.AreEqual(ConvertEndOfLine(totalFixedCode, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH4115LocalVariableCasingAnalyzer.DiagnosticId,
+                                                     static root => GetLocalIdentifierLocation(root, "Total")));
+        Assert.AreEqual(ConvertEndOfLine(countFixedCode, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH4115LocalVariableCasingAnalyzer.DiagnosticId,
+                                                     static root => GetLocalIdentifierLocation(root, "Count")));
     }
 
     /// <summary>
@@ -2286,6 +2303,59 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a tab in the document withholds the rename, although it lays out nothing, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                              →→int {|RH4115:Local|} = a;
+
+                                      return Local;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind the declaration of a local withholds the rename of the local
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheLocalWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      int {|RH4115:Local|}=1; // one
+
+                                      return Local;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -2333,10 +2403,8 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     /// <param name="source">Source text</param>
     /// <param name="scope">Fix All scope</param>
     /// <returns>The fixed source, initial and post-fix analyzer diagnostics, and compiler errors after Fix All</returns>
-    private static async Task<(string FixedSource,
-                               ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAsync(string source, FixAllScope scope = FixAllScope.Document)
+    private static async Task<(string FixedSource, ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics, ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics, ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAsync(string source,
+                                                                                                                                                                                                                              FixAllScope scope = FixAllScope.Document)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -2393,10 +2461,8 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     /// <param name="scope">Fix All scope</param>
     /// <param name="projectSources">Source documents grouped by project</param>
     /// <returns>Fixed sources plus initial/post-fix analyzer diagnostics and post-fix compiler errors</returns>
-    private static async Task<(ImmutableArray<string> FixedSources,
-                               ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossSolutionAsync(FixAllScope scope, params string[][] projectSources)
+    private static async Task<(ImmutableArray<string> FixedSources, ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics, ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics, ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossSolutionAsync(FixAllScope scope,
+                                                                                                                                                                                                                                                             params string[][] projectSources)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -2484,10 +2550,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                                                           .ConfigureAwait(false));
             }
 
-            return (fixedSources.ToImmutable(),
-                    initialAnalyzerDiagnostics.ToImmutable(),
-                    postFixAnalyzerDiagnostics.ToImmutable(),
-                    compilerErrors.ToImmutable());
+            return (fixedSources.ToImmutable(), initialAnalyzerDiagnostics.ToImmutable(), postFixAnalyzerDiagnostics.ToImmutable(), compilerErrors.ToImmutable());
         }
     }
 
@@ -2498,12 +2561,9 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     /// <param name="provider">Code fix provider</param>
     /// <param name="sources">Project source documents</param>
     /// <returns>The action count, resulting sources, post-fix analyzer diagnostics, and compiler errors</returns>
-    private static async Task<(int ActionCount,
-                               ImmutableArray<string> FixedSources,
-                               ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyOrdinaryFixAcrossDocumentsAsync(DiagnosticAnalyzer analyzer,
-                                                                                                                RH4002ClassNameCasingCodeFixProvider provider,
-                                                                                                                params string[] sources)
+    private static async Task<(int ActionCount, ImmutableArray<string> FixedSources, ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics, ImmutableArray<Diagnostic> CompilerErrors)> ApplyOrdinaryFixAcrossDocumentsAsync(DiagnosticAnalyzer analyzer,
+                                                                                                                                                                                                                             RH4002ClassNameCasingCodeFixProvider provider,
+                                                                                                                                                                                                                             params string[] sources)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -2583,12 +2643,9 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     /// <param name="provider">Code fix provider</param>
     /// <param name="sources">Project source documents</param>
     /// <returns>The resulting sources plus initial/post-fix analyzer diagnostics and compiler errors</returns>
-    private static async Task<(ImmutableArray<string> FixedSources,
-                               ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossDocumentsAsync(DiagnosticAnalyzer analyzer,
-                                                                                                           RH4002ClassNameCasingCodeFixProvider provider,
-                                                                                                           params string[] sources)
+    private static async Task<(ImmutableArray<string> FixedSources, ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics, ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics, ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossDocumentsAsync(DiagnosticAnalyzer analyzer,
+                                                                                                                                                                                                                                                              RH4002ClassNameCasingCodeFixProvider provider,
+                                                                                                                                                                                                                                                              params string[] sources)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -2674,6 +2731,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Supplies the document diagnostics used by the focused Fix All tests
     /// </summary>

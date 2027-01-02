@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | FMT-INDENT |
 | Status | Active |
-| Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
+| Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `LineStartOwners`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `ForHeaderContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-009, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-075, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-088, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-102, FMT-BREAK-104, FMT-BREAK-105, FMT-BREAK-106, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-012, FMT-EOL-005, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-044, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-001, FMT-STRUCT-003, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, FMT-UNSUP-026, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007, SHARED-COMMENT-006 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -209,7 +209,7 @@ class C
 
 The formatter MUST indent the unbraced embedded statement of `if`, `else`, `while`, `do`, `for`, `foreach`, `using`, `lock`, and `fixed` one level deeper than its owner. An `else if` MUST stay at the level of its `if`.
 
-Why: Without braces the indentation is the only visual sign of what the statement controls. FMT-STRUCT braces `if` and `else` bodies, so in the formatter's output this mostly concerns the loop and resource statements.
+Why: Without braces the indentation is the only visual sign of what the statement controls. The formatter braces these statements (FMT-STRUCT-001), so in its output this concerns the ones it leaves unbraced, such as one behind a directive (FMT-STRUCT-003).
 
 Example:
 
@@ -219,7 +219,9 @@ class C
     void M(int x)
     {
         while (x < 10)
+#pragma warning disable CS0618
         x++;
+#pragma warning restore CS0618
     }
 }
 ```
@@ -230,7 +232,65 @@ class C
     void M(int x)
     {
         while (x < 10)
+#pragma warning disable CS0618
             x++;
+#pragma warning restore CS0618
+    }
+}
+```
+
+Example — a nested `using` is an embedded statement like any other and stands one level deeper than its owner, with its block; the `while` of a `do` stays at the level of its `do`, and behind a label the owner's level is the label's, so the embedded statement stands one level deeper than the label. The directive in front of each embedded statement keeps it unbraced:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M(bool a)
+    {
+        using (var m = new MemoryStream())
+#pragma warning disable CS0618
+        using (var n = new MemoryStream())
+#pragma warning restore CS0618
+        {
+        }
+
+        do
+#pragma warning disable CS0618
+        a = false;
+#pragma warning restore CS0618
+        while (a);
+    W: while (a)
+#pragma warning disable CS0618
+    a = false;
+#pragma warning restore CS0618
+    }
+}
+```
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M(bool a)
+    {
+        using (var m = new MemoryStream())
+#pragma warning disable CS0618
+            using (var n = new MemoryStream())
+#pragma warning restore CS0618
+            {
+            }
+
+        do
+#pragma warning disable CS0618
+            a = false;
+#pragma warning restore CS0618
+        while (a);
+        W: while (a)
+#pragma warning disable CS0618
+            a = false;
+#pragma warning restore CS0618
     }
 }
 ```
@@ -265,7 +325,7 @@ class C
 
 ### FMT-INDENT-006 — A comment on its own line takes the column of the code that follows it
 
-The formatter MUST indent a comment that starts its line — as decided by SHARED-BLANK-002 — to the column of the token it precedes. When that token stands behind another comment that leads the token's line, the line starts with that comment: the comment on its own line above takes the column the token's line starts in, which is the column of the leading comment, not the column of the token behind it (FMT-INDENT-030): in a method body, `  // above` above `            /* c */ M();` gives `        // above` above `        /* c */ M();`. A comment that precedes a closing brace MUST be indented one level deeper than the brace, inside the scope it closes — except the closing brace of an interpolation (`InterpolationSyntax`) of a regular, verbatim, or single-line raw interpolated string, which closes no content one level deeper: the lines of its hole and the brace itself are continuation lines of the statement (FMT-INDENT-034), so a comment that precedes that brace MUST be indented to the column of the brace, also when the hole's content stands in another column, such as an operand aligned under the one above it. Which string the interpolation belongs to decides, not where that string stands: the closing brace of an interpolation of a regular string nested in a hole of a multi-line raw string literal takes the comment to its own column as well, while the closing brace of an interpolation of a multi-line raw string literal keeps the comment one level deeper; a comment that precedes the closing delimiter of a collection expression, a list pattern, or a positional pattern MUST be indented one level deeper than the delimiter, in the column of the construct's elements (FMT-INDENT-025), and a comment that precedes the closing parenthesis of a parenthesized pattern MUST be indented to the column of the pattern inside it, four columns right of the opening parenthesis (FMT-INDENT-026). Each of these closing delimiters closes content that this spec indents one level deeper than the delimiter, as the closing brace of an initializer does (FMT-PIPE-014). A comment that precedes the closing delimiter of any other construct, such as the closing parenthesis of an argument list, is not decided by this sentence and takes the column of that delimiter. A comment that does not start its line, such as a delimited documentation comment written behind an opening brace, MUST be left where it is and MUST NOT receive indentation in the middle of its line.
+The formatter MUST indent a comment that starts its line — as decided by SHARED-BLANK-002 — to the column of the token it precedes. When that token stands behind another comment that leads the token's line, the line starts with that comment: the comment on its own line above takes the column the token's line starts in, which is the column of the leading comment, not the column of the token behind it (FMT-INDENT-030): in a method body, `  // above` above `            /* c */ M();` gives `        // above` above `        /* c */ M();`. A comment that precedes a closing brace MUST be indented one level deeper than the brace, inside the scope it closes — except the closing brace of an interpolation (`InterpolationSyntax`) of a regular, verbatim, or single-line raw interpolated string, which closes no content one level deeper: the lines of its hole and the brace itself are continuation lines of the statement (FMT-INDENT-034), so a comment that precedes that brace MUST be indented to the column of the brace, also when the hole's content stands in another column, such as an operand aligned under the one above it. Which string the interpolation belongs to decides, not where that string stands: the closing brace of an interpolation of a regular string nested in a hole of a multi-line raw string literal takes the comment to its own column as well, while the closing brace of an interpolation of a multi-line raw string literal keeps the comment one level deeper; a comment that precedes the closing delimiter of a collection expression, a list pattern, or a positional pattern MUST be indented one level deeper than the delimiter, in the column of the construct's elements (FMT-INDENT-025), and a comment that precedes the closing parenthesis of a parenthesized pattern MUST be indented to the column of the pattern inside it, four columns right of the opening parenthesis (FMT-INDENT-026). Each of these closing delimiters closes content that this spec indents one level deeper than the delimiter, as the closing brace of an initializer does (FMT-PIPE-014). A comment that precedes the closing delimiter of any other construct, such as the closing parenthesis of an argument list, is not decided by this sentence and takes the column of that delimiter. A comment that does not start its line, such as a comment written behind an opening brace, MUST be left where it is and MUST NOT receive indentation in the middle of its line.
 
 Why: A comment on its own line describes the code below it and reads as part of that code's block. A comment at the end of a scope describes the scope's contents, not the brace. The hole of an interpolation that is not part of a multi-line raw string literal holds no content one level deeper than its closing brace, so a comment there one level deeper would stand apart from the lines around it; the comment takes the column of the brace it precedes, as in front of the closing delimiter of any construct whose content is not one level deeper. Indenting a comment that shares a line with code would insert whitespace into the middle of that line.
 
@@ -509,25 +569,36 @@ class C
 }
 ```
 
-and a documentation comment behind the opening brace stays there while the member below it is re-indented:
+and a comment that does not start its line stays behind the opening brace while the line below it is re-indented; a documentation comment that documents the member below it starts its own line first (FMT-DOC-001) and takes the member's column:
 
 ```csharp
-public class TestClass
+public class C
 { /** Doc */
         public string Description { get; set; }
+
+    void M(int a)
+    { /** note */
+            a++;
+    }
 }
 ```
 
 ```csharp
-public class TestClass
-{ /** Doc */
+public class C
+{
+    /** Doc */
     public string Description { get; set; }
+
+    void M(int a)
+    { /** note */
+        a++;
+    }
 }
 ```
 
 ### FMT-INDENT-007 — Multi-line comments move only their first line
 
-The formatter MUST re-indent only the first line of a multi-line delimited comment (`/* … */`, `/** … */`). The following lines of the comment are part of its text and MUST be kept as written (FMT-PIPE-002, FMT-DOC-012).
+The formatter MUST re-indent only the first line of a multi-line delimited comment (`/* … */`, `/** … */`). The following lines of the comment are part of its text and MUST keep the whitespace in front of them as written (FMT-PIPE-002, FMT-DOC-012); the end of each line is decided by FMT-CLEAN-012 and FMT-EOL-005.
 
 Why: The lines inside a delimited comment are not separate trivia; their whitespace is content the author laid out, for example an aligned list or ASCII art.
 
@@ -627,7 +698,7 @@ class C
 
 ### FMT-INDENT-010 — Region directives are indented like the members around them
 
-The formatter MUST indent an active `#region` or `#endregion` directive to the member column of the position it is in: the column of the members of the type, the namespace, or the file whose members it stands between, also in front of the closing brace of a type or a namespace, where it takes the column of the members that brace closes. A region directive in a conditional-compilation branch the current build does not compile is not re-indented and keeps the column it is written in, as every directive in such a branch (FMT-INDENT-011); this holds wherever it stands, between members or inside a member. Of such a directive, this requirement adds only what is particular to regions: its description and its `#endregion` comment are written as FMT-REGION-006 and FMT-REGION-007 state, as for an active one, and no blank line is padded around it (SHARED-BLANK-007).
+The formatter MUST indent an active `#region` or `#endregion` directive to the member column of the position it is in: the column of the members of the type, the namespace, or the file whose members it stands between, also in front of the closing brace of a type or a namespace, where it takes the column of the members that brace closes. A region directive in a conditional-compilation branch the current build does not compile is not re-indented and keeps the column it is written in, as every directive in such a branch (FMT-INDENT-011); this holds wherever it stands, between members or inside a member. Of such a directive, this requirement adds only what is particular to regions: its description and its `#endregion` comment are written as FMT-REGION-006 and FMT-REGION-007 state, as for an active one, unless FMT-PIPE-044 keeps its line as written, and no blank line is padded around it (SHARED-BLANK-007).
 
 An active region directive inside a member — behind the member's first token, up to its last token — reaches no phase in whole-document formatting: the formatter refuses such an input (FMT-UNSUP-023), and so it does a file with top-level statements that holds an active region directive. An inactive one is not refused; it reaches every phase and keeps its column as the first paragraph states. The one active region directive inside a member that the phases receive stands in the leading trivia of the first token of a node-level input (FMT-UNSUP-023 excepts it). That directive is the target's leading trivia, which `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` write back as it stands in the document, in its column (FMT-PIPE-018); this requirement gives it no column. `FormatNode` is given a property or an indexer declaration by its callers, and a region directive in front of one stands in front of a member's first token, not inside a member.
 
@@ -707,9 +778,9 @@ class C
 class C
 {
 #if NEVER
-  #region Inner
+  #region inner
     disabled
-          #endregion // Inner
+          #endregion // inner
 #endif
 
     int _a;
@@ -741,9 +812,9 @@ class C
     void M()
     {
 #if NEVER
-  #region Inner
+  #region inner
         disabled();
-          #endregion // Inner
+          #endregion // inner
 #endif
         M();
     }
@@ -752,13 +823,13 @@ class C
 
 ### FMT-INDENT-011 — Disabled text, inactive directives, and literal content are never re-indented
 
-The formatter MUST NOT change the whitespace inside disabled text or inside the text of a string or character literal, including the continuation lines of a verbatim string, and MUST NOT give a content line or the closing line of a multi-line raw string literal, nor a line inside one of its interpolation holes that FMT-RAW-007 moves only with the literal, a column from the requirements of this spec: such a line moves only as FMT-RAW-001 and FMT-RAW-007 move it, and the only whitespace of a raw string's text the formatter rewrites is the indentation the compiler strips, which FMT-RAW-010 writes as spaces.
+The formatter MUST NOT change the whitespace inside disabled text, apart from that at the end of its lines (FMT-CLEAN-013), or inside the text of a string or character literal, including the continuation lines of a verbatim string, and MUST NOT give a content line or the closing line of a multi-line raw string literal, nor a line inside one of its interpolation holes that FMT-RAW-007 moves only with the literal, a column from the requirements of this spec: such a line moves only as FMT-RAW-001 and FMT-RAW-007 move it, and the only whitespace of a raw string's text the formatter rewrites is the indentation the compiler strips, which FMT-RAW-010 writes as spaces.
 
-The formatter MUST NOT re-indent a directive in a conditional-compilation branch the current build does not compile — a region directive or any other, such as a `#pragma` or a nested `#if` and its `#endif`: it keeps the column it is written in. Such a directive is not disabled text: the parser reads it as an inactive directive, and only the other lines of the branch are disabled text. So a tab in front of it or between its tokens becomes four spaces (FMT-TAB-001, FMT-TAB-002), and the directive then keeps the column the replacement gives it. FMT-INDENT-009 and FMT-INDENT-010 give a column only to an active directive.
+The formatter MUST NOT re-indent a directive in a conditional-compilation branch the current build does not compile — a region directive or any other, such as a `#pragma` or a nested `#if` and its `#endif`: it keeps the column it is written in. Such a directive is not disabled text: the parser reads it as an inactive directive, and only the other lines of the branch are disabled text. So a tab in front of it or between its tokens becomes four spaces (FMT-TAB-001, FMT-TAB-002), and the directive then keeps the column the replacement gives it; where FMT-PIPE-044 keeps the directive's line as written, the tab stays. FMT-INDENT-009 and FMT-INDENT-010 give a column only to an active directive.
 
 Only the other lines that start with a token, a comment, or an active directive are re-indented; a line inside a hole that an alignment inside the hole places keeps that alignment.
 
-Why: Disabled text is not parsed, so its structure is unknown; re-indenting it would half-format code nobody compiles. A directive in such a branch stands among that disabled text, so no structure gives it a column either, and it stays where it stands among the lines around it. Its own tokens are parsed, though, so replacing a tab between them needs no structure; keeping the tab would leave a tab that no other directive keeps. The whitespace inside a literal is part of its value (FMT-PIPE-002). Multi-line raw strings are aligned as FMT-RAW-001 states, which moves the lines of their holes with them; giving a hole line a column from the scope depth or from a construct outside the hole as well would add a second move that does not depend on where the literal sits.
+Why: Disabled text is not parsed, so its structure is unknown; re-indenting it would half-format code nobody compiles. A directive in such a branch stands among that disabled text, so no structure gives it a column either, and it stays where it stands among the lines around it. Its own tokens are parsed, though, so replacing a tab between them needs no structure; keeping the tab would leave a tab that no directive keeps outside the lines a string of another build can run over (FMT-PIPE-044). The whitespace inside a literal is part of its value (FMT-PIPE-002). Multi-line raw strings are aligned as FMT-RAW-001 states, which moves the lines of their holes with them; giving a hole line a column from the scope depth or from a construct outside the hole as well would add a second move that does not depend on where the literal sits.
 
 Example:
 
@@ -883,9 +954,11 @@ unsafe struct S
 
 ### FMT-INDENT-013 — A line inside a list element aligns with the element
 
-When a line starts inside an element of a list from FMT-INDENT-012, FMT-INDENT-015, or FMT-INDENT-016 at a token other than the element's first token, the formatter MUST indent it to the column of the element's first token. A line inside a construct that lays out its own lines — such as a nested list, an initializer, a switch expression, a lambda body, or an interpolation hole — MUST be left to that construct; the clauses of a query expression are placed by FMT-INDENT-035.
+When a line starts inside an element of a list from FMT-INDENT-012, FMT-INDENT-015, or FMT-INDENT-016 at a token other than the element's first token, the formatter MUST indent it to the column of the element's first token. A line inside a construct that lays out its own lines — such as a nested list, an initializer, a switch expression, a lambda body, or an interpolation hole — MUST be left to that construct; the clauses of a query expression are placed by FMT-INDENT-035, and the later orderings of a wrapped `orderby` clause by FMT-INDENT-041.
 
-Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would be laid out as a continuation of the whole statement (FMT-INDENT-034), away from the element it belongs to.
+For this requirement, a construct holds every token of its own syntax, also one in front of its opening delimiter or behind its closing one: a switch expression from the first token of the expression it switches on, an anonymous object from its `new`, a pattern from the first token of its type through its designation, and an initializer from its `{`. The one exception is a collection expression, which holds the tokens behind its `[`. A query holds the clauses behind its first `from` clause. This boundary is wider than the one that decides which line breaks are joined (SHARED-COMMENT-006, FMT-BREAK-015).
+
+Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would be laid out as a continuation of the whole statement (FMT-INDENT-034), away from the element it belongs to. A line in front of a construct's opening delimiter, or its opening brace, belongs to the construct's layout, whose anchor can stand behind the element's first token, so the requirements of the construct place it.
 
 Example:
 
@@ -917,6 +990,46 @@ class C
     void N(out int v)
     {
         v = 0;
+    }
+}
+```
+
+Example — a comment keeps the line break; the `(` of `checked` aligns with the element, and the brace of the anonymous object, a token of the construct, with its `new`:
+
+```csharp
+class C
+{
+    void M(object o, long a)
+    {
+        Use(o ?? (object)checked // c
+        ((int)a));
+        Use(o ?? new // c
+        {
+            A = 1
+        });
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(object o, long a)
+    {
+        Use(o ?? (object)checked // c
+            ((int)a));
+        Use(o ?? new // c
+                 {
+                     A = 1
+                 });
+    }
+
+    void Use(object value)
+    {
     }
 }
 ```
@@ -1119,11 +1232,11 @@ class C : System.IDisposable, // first
 }
 ```
 
-### FMT-INDENT-017 — Constructor initializers and constraint clauses are indented one level
+### FMT-INDENT-017 — Constructor initializers, constraint clauses, and a base list on its own line are indented one level
 
-The formatter MUST indent a constructor initializer (`: base(…)`, `: this(…)`) and every `where` constraint clause that starts a line one level deeper than the first line of the declaration that owns it.
+The formatter MUST indent a constructor initializer (`: base(…)`, `: this(…)`), a base list whose `:` starts a line (FMT-BREAK-087), and every `where` constraint clause that starts a line one level deeper than the first line of the declaration that owns it. The later base types that start a line align under the first one (FMT-INDENT-016).
 
-Why: Both are part of the declaration's header, not of its body. One level of indentation separates them from the declaration name and from the body's braces, which stay at the declaration's own column.
+Why: Each is part of the declaration's header, not of its body. One level of indentation separates them from the declaration name and from the body's braces, which stay at the declaration's own column.
 
 Example:
 
@@ -1148,6 +1261,10 @@ class C<T> : B
     {
     }
 }
+
+class D(int a,
+        int b)
+  : B(a + b);
 ```
 
 ```csharp
@@ -1171,6 +1288,10 @@ class C<T> : B
     {
     }
 }
+
+class D(int a,
+        int b)
+    : B(a + b);
 ```
 
 ### FMT-INDENT-018 — Binary operators align to the left operand
@@ -2545,7 +2666,7 @@ class C
 
 When the literal is not moved, because its closing marker already starts under its opening quotes, the link aligns to the same column, and the output is left unchanged.
 
-The column of an anchor is the column it has in this phase's output, counting everything that stands in front of it on its line. When a comment stands in front of a line's first token, on that token's line, the comment takes the column FMT-INDENT-006 gives it and the token keeps its gap behind the comment (FMT-INDENT-005): an anchor on that line is measured behind the comment, and so are the opening quotes of a raw string literal on it (FMT-RAW-005). The same holds for a token behind the last line of a multi-line comment, which this phase does not move (FMT-INDENT-007): the token is measured where that line puts it. A comment that ends with its line — a `//` comment, or a delimited comment followed by a line break — is not in front of the token on the token's line; the token then starts its line and is measured at the line's column.
+The column of an anchor is the column it has in this phase's output, counting everything that stands in front of it on its line. When a comment stands in front of a line's first token, on that token's line, the comment takes the column FMT-INDENT-006 gives it and the token keeps its gap behind the comment (FMT-INDENT-005): an anchor on that line is measured behind the comment, and so are the opening quotes of a raw string literal on it (FMT-RAW-005). The same holds for a token behind the last line of a multi-line comment, which this phase does not move (FMT-INDENT-007): the token is measured where that line puts it. This phase meets such a line only in front of a node-level target whose input does not hold the comment; an input that holds the comment and code behind it is refused (FMT-UNSUP-026). A comment that ends with its line — a `//` comment, or a delimited comment followed by a line break — is not in front of the token on the token's line; the token then starts its line and is measured at the line's column.
 
 This holds also when the anchor is itself the first token of its line, such as the opening brace of a complex element initializer (FMT-INDENT-023), the opening bracket of a collection expression (FMT-INDENT-025), the `new` keyword of a creation expression (FMT-INDENT-022), the first token of a governing expression (FMT-INDENT-027), or the left operand of a wrapped binary expression (FMT-INDENT-018): the comment takes the column that the requirement placing the line gives its start, and the anchor is measured behind the comment, where it stands. A token that starts its line behind such a comment but anchors nothing — such as the opening brace of a creation initializer, whose members align to `new` (FMT-INDENT-022) — moves no other line.
 
@@ -2673,7 +2794,7 @@ When the opening brace of an anonymous method's block starts a line, the formatt
 
 This holds wherever the anonymous method stands — as an argument, as the value of a field, a declaration, an assignment, a compound assignment, or a return statement, in an object initializer, a conditional branch, a switch-expression arm, or a collection expression, in a chain of calls, inside the block body of a lambda or of another anonymous method, and in an interpolation hole of any interpolated string — exactly as FMT-INDENT-028 aligns a block lambda in every position. A block whose opening brace does not start its line, such as one that stays on the line of `delegate` in an interpolation that cannot hold a line break (FMT-BREAK-044), is not shifted.
 
-Why: An anonymous method can start anywhere on its line, typically after `=` or inside an argument list, as a lambda can. Aligning its block with its own first token keeps the block visually attached to it rather than to the statement around it, the layout FMT-INDENT-028 gives the block lambda that is the newer spelling of the same construct. The maintainer decided that an interpolation hole has no layout rules of its own, so the anonymous method has one layout in every position: the scope-depth column, which it took outside the holes of multi-line raw string literals before, is not available inside them (FMT-RAW-007), while the anchor is available everywhere. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
+Why: An anonymous method can start anywhere on its line, typically after `=` or inside an argument list, as a lambda can. Aligning its block with its anchor keeps the block visually attached to the anonymous method rather than to the statement around it, the layout FMT-INDENT-028 gives the block lambda that is the newer spelling of the same construct. The maintainer decided that an interpolation hole has no layout rules of its own, so the anonymous method has one layout in every position: the scope-depth column, which it took outside the holes of multi-line raw string literals before, is not available inside them (FMT-RAW-007), while the anchor is available everywhere. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
 
 Example — as an argument, followed by another argument, behind a `static` modifier (under `delegate`), behind an `async` modifier (under `async`), with a parameter list, and as the value of a declaration, an assignment, and a return statement:
 
@@ -2718,7 +2839,7 @@ class C
                             {
                                 return 1;
                             };
-        Func<int, int> d = delegate (int a)
+        Func<int, int> d = delegate(int a)
                            {
                                return a;
                            };
@@ -2826,10 +2947,10 @@ class C
                  Console.WriteLine();
              };
 
-        var q = new List<int>().Select(delegate (int b)
+        var q = new List<int>().Select(delegate(int b)
                                        {
                                            return b;
-                                       }).Where(delegate (int b)
+                                       }).Where(delegate(int b)
                                                 {
                                                     return b > 0;
                                                 });
@@ -3282,7 +3403,7 @@ The formatter MUST indent a continuation line that no other requirement of this 
 - **The column.** The column at which that line begins is the column the indentation phase gives the first token or comment on it, measured where the phase puts it (FMT-INDENT-030), so a continuation line of a continuation line is indented one more level.
 - **A root formatted on its own.** When a node-level entry point formats a node as a root of its own (FMT-PIPE-023) and the line of the construct is the line on which the root's first token stands, the column at which that line begins is the line-start column (FMT-PIPE-024): the column of the first token or comment on that line in the document, which may stand in front of the root. The entry point keeps everything in front of the root as written, so that line begins where the document has it, and the continuation line gets the column whole-document formatting gives it when the document's line begins where whole-document formatting puts it. `FormatNode`, which has no such fact, measures from the root's first token.
 
-The gaps FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, and FMT-BREAK-067 join, the gaps behind an assignment operator and behind an `=` that FMT-BREAK-016 joins, and the combinators FMT-BREAK-017 moves to the start of a line leave no continuation line behind them; a comment or a directive in one of those gaps is refused (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, FMT-UNSUP-024), except a directive or disabled text in front of a statement's `;`, which FMT-UNSUP-017 leaves supported. The lines this requirement places are those no join removes: a line kept behind a comment or a directive that no requirement refuses, such as the operand behind `( // c` of a parenthesized expression, a later declarator, a `;` behind a conditional group, the `;` of a member declaration behind a documentation comment written behind code, a line inside the hole of a verbatim interpolated string, and a line behind any other line break no requirement joins, such as the expression behind a switch arm's `=>` (a comment there is refused, FMT-UNSUP-021). Among them are the lines a comment keeps inside a base list and inside an attribute, type argument, type parameter, or function-pointer parameter list: a first base type below the base list's `:`, which FMT-BREAK-042 does not join across the comment (FMT-BREAK-001), and a first element below the opening bracket of one of those lists, which FMT-BREAK-014 does not join across it. No requirement aligns them with the colon or the bracket: this requirement places them, the later base types and list elements align under the first (FMT-INDENT-015, FMT-INDENT-016), and a line inside an element of a list that FMT-INDENT-013 places keeps that column.
+The gaps FMT-BREAK-009, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, and FMT-BREAK-076 join, the gaps behind an assignment operator and behind an `=` that FMT-BREAK-016 joins, the combinators FMT-BREAK-017 moves to the start of a line, and the gaps of a `for` header and a tuple that FMT-BREAK-099 and FMT-BREAK-100 join leave no continuation line behind them; a comment or a directive in one of those gaps is refused (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, FMT-UNSUP-024), except a directive or disabled text in front of a statement's, a declaration's, or a directive's `;`, which FMT-UNSUP-017 leaves supported. The gaps FMT-BREAK-102 joins leave no continuation line behind them either; a comment or a directive in one of them is refused only in the type of a declaration or a parameter (FMT-UNSUP-004, FMT-UNSUP-024), and elsewhere the line it keeps is one this requirement places, unless FMT-INDENT-012 aligns it as one of the calling conventions. The lines this requirement places are those no join removes: a line kept behind a comment or a directive that no requirement refuses, such as the operand behind `( // c` of a parenthesized expression, a later declarator, a `;` behind a conditional group, a line inside the hole of a verbatim interpolated string, and a line behind any other line break no requirement joins, such as the expression behind a switch arm's `=>` (a comment there is refused, FMT-UNSUP-021). Among them are the lines a comment keeps inside a base list and inside an attribute, type argument, type parameter, or function-pointer parameter list: a first base type below the base list's `:`, which FMT-BREAK-042 does not join across the comment (FMT-BREAK-001), and a first element below the opening bracket of one of those lists, which FMT-BREAK-014 does not join across it. No requirement aligns them with the colon or the bracket: this requirement places them, the later base types and list elements align under the first (FMT-INDENT-015, FMT-INDENT-016), as do the later orderings of a wrapped `orderby` clause (FMT-INDENT-041), and a line inside an element of a list that FMT-INDENT-013 places keeps that column.
 
 Why: A continuation line that took the column of its statement or member read like a new statement, or, inside an expression laid out to the right, landed left of the construct it belongs to. One rule for every construct replaces one contributor per construct, which kept leaving gaps; the requirements that align a construct to an anchor keep their own columns, so this rule only places what none of them owns. Taking the nearest construct that starts on an earlier line keeps a continuation inside an element of a collection expression or an initializer to the right of that construct, and makes the column independent of the entry point: a code fix that formats only a node measures from the same line as whole-document formatting, and where that line begins in front of the node, the line-start column carries where the document begins it, so the fix gives the line the same column as whole-document formatting. A line that block indentation places by its scope is not a continuation, so a statement, an `else`, a label, or an attribute list on its own line keeps its column. The lines a comment keeps inside a base list or a bracket list get no column of their own: a comment there is reported by another rule — RH5043 in a base list, RH5044 in an attribute list, RH5046 in a type parameter or type argument list, RH5104 behind code on its line — or stands where code hardly ever holds one, so the class is rare, and a column behind the colon or behind the bracket would be a placement rule for that class alone. A comment inside a qualified name keeps no line at all: the formatter refuses it (FMT-UNSUP-017).
 
@@ -3585,7 +3706,7 @@ is left unchanged.
 
 ### FMT-INDENT-035 — Query clauses align with the query's first token
 
-When a clause of a query expression starts a line — a `from`, `let`, `where`, `join`, `orderby`, `select`, or `group` clause, or the `into` of a query continuation —, the formatter MUST indent it to the column of the first token of the query expression the clause belongs to, inside a list element as anywhere else. The clauses behind an `into` belong to the query expression that holds the continuation. A line inside a clause that starts at another token of the clause is a continuation line of that clause (FMT-INDENT-034).
+When a clause of a query expression starts a line — a `from`, `let`, `where`, `join`, `orderby`, `select`, or `group` clause (FMT-BREAK-104), or the `into` of a query continuation that a comment, a directive, or disabled text keeps on its own line (FMT-BREAK-105) or that starts a line in an interpolated string (FMT-BREAK-106) —, the formatter MUST indent it to the column of the first token of the query expression the clause belongs to, inside a list element as anywhere else. The clauses behind an `into` belong to the query expression that holds the continuation. A line inside a clause that starts at another token of the clause is a continuation line of that clause (FMT-INDENT-034), except that the later orderings of a wrapped `orderby` clause align under the first (FMT-INDENT-041).
 
 Why: The clauses of one query read as a column under `from`, which is how a query is read top to bottom; the statement's column would put them left of the query they belong to, and one level deeper than the statement would put them in no relation to `from`. Inside a list element the clauses already aligned with the query's first token, and a query outside a list element has no reason to look different.
 
@@ -3651,9 +3772,9 @@ Status: Retired in the change that added it — no semicolon stays behind the cl
 
 ### FMT-INDENT-040 — A semicolon kept behind a declaration's closing brace starts its line in the brace's column
 
-The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. A kept semicolon on the brace's line, which only a conditional directive inside the declaration keeps (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`), begins no line, and this requirement does not place it.
+The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. It holds for both cases in which FMT-STRUCT-031 keeps the semicolon. A semicolon that FMT-STRUCT-031 keeps on the brace's line, in either case — such as `{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`, or `} /* c */;` where a code fix formats the declaration — begins no line, and this requirement does not place it.
 
-Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
+Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. The same holds for one that a code fix leaves behind the declaration it formats. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
 
 Example — nested in a namespace and a class, parsed without a symbol `X`:
 
@@ -3717,4 +3838,120 @@ class B
 class E
 #endif
 /* c */ ;
+```
+
+### FMT-INDENT-041 — The later orderings of a wrapped `orderby` clause align under the first
+
+In an `orderby` clause whose orderings FMT-BREAK-075 or FMT-BREAK-088 puts on lines of their own, the formatter MUST begin the line of every ordering behind the first at the column of the first ordering's first token, inside a list element as anywhere else. A comment in front of the ordering on its line, or on a line of its own above it, starts in that column too (FMT-INDENT-006). A line inside an ordering that starts at another token of it is placed by the requirements of the ordering's own construct, or continues the line of that construct (FMT-INDENT-034).
+
+Why: The orderings are one list, and aligned under the first one they read as a list from top to bottom, as the arguments of a call do (FMT-INDENT-012); one level right of `orderby`, as FMT-INDENT-034 placed them, they lined up with nothing. The maintainer chose this column for a clause that an ordering over several lines, a comment, or a directive wraps; a clause that is too long for one line is the same list.
+
+Example:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y, // c
+                -y,
+                /* d */ y + 2,
+                ( // e
+                y + 3)
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y, // c
+                        -y,
+                        /* d */ y + 2,
+                        ( // e
+                            y + 3)
+                select y;
+    }
+}
+```
+
+The other side — a clause on one line has no such ordering: `orderby y,⏎-y` becomes `orderby y, -y` (FMT-BREAK-075) where that line is not longer than the maximum line length.
+
+### FMT-INDENT-042 — The parts of a `for` header align under its first token
+
+In a `for` header that FMT-BREAK-099 lays out with one part per line, the formatter MUST begin the line behind each `;` at the column of the first token behind the header's opening parenthesis. The line behind the first `;` begins with the condition, or with the second `;` when there is none, and the line behind the second `;` with the incrementors, or with the closing parenthesis when there are none. In a header without an initializer, the first `;` is the first token behind the opening parenthesis. A comment on a line of its own above a part starts in that column too (FMT-INDENT-006). A line that starts at another token of a part is placed by the requirements of the part's own construct, or continues the line of that construct (FMT-INDENT-034); so does a `;` or a closing parenthesis that a comment or a directive keeps on a line of its own behind the code of its part, and the first part when a comment behind the opening parenthesis does.
+
+Why: The parts are one list, and aligned under the first one they read from top to bottom, as the arguments of a call do (FMT-INDENT-012); an empty part keeps its place in the list. The maintainer chose this column.
+
+Example — the block of the lambda gives every part a line of its own:
+
+```csharp
+using System;
+
+class C
+{
+    void M(Func<Func<int>, int> create)
+    {
+        for (var index = create(() => { return 1; }); index < 9; index++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(Func<Func<int>, int> create)
+    {
+        for (var index = create(() =>
+                                {
+                                    return 1;
+                                });
+             index < 9;
+             index++)
+        {
+        }
+    }
+}
+```
+
+Example — with the maximum line length 80; the first `;` is the first token behind the opening parenthesis, and the condition and the closing parenthesis align under it:
+
+```csharp
+class C
+{
+    void M(dynamic module, dynamic access)
+    {
+        for (; module.IsActive && access.Permits(module.DisplayName, module.Owner, 1);)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic module, dynamic access)
+    {
+        for (;
+             module.IsActive
+             && access.Permits(module.DisplayName, module.Owner, 1);
+             )
+        {
+        }
+    }
+}
 ```

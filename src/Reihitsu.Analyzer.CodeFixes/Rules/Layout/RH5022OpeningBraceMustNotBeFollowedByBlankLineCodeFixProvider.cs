@@ -2,9 +2,11 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -26,4 +28,14 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCodeFixProvider : Bla
     }
 
     #endregion // Constructor
+
+    #region WhitespaceSpanRemovalCodeFixProviderBase
+
+    /// <inheritdoc/>
+    private protected override bool CanOfferFix(SyntaxNode root, TextSpan diagnosticSpan)
+    {
+        return FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective(root, diagnosticSpan.Start, diagnosticSpan.Start) == false;
+    }
+
+    #endregion // WhitespaceSpanRemovalCodeFixProviderBase
 }

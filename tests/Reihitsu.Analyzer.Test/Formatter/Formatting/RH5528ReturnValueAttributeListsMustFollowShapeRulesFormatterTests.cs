@@ -49,7 +49,9 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesFormatterTests :
                                          return 0;
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -70,7 +72,9 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesFormatterTests :
                              {
                                  public int Other { [return: First, Second] get; set; }
                              }
+
                              sealed class FirstAttribute : System.Attribute;
+
                              sealed class SecondAttribute : System.Attribute;
                              """;
 

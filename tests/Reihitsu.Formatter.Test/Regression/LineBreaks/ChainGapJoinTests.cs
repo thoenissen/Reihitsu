@@ -94,12 +94,11 @@ public class ChainGapJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a link operator whose parts are joined while the line breaks in front of it, because it stands behind the closing line of a multi-line comment
+    /// Verifies a link operator whose parts are joined while the line break in front of it stays, below a comment that spans several lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-019")]
-    [Requirement("SHARED-COMMENT-012")]
-    public void OperatorBehindMultiLineCommentTailIsJoinedInsideAndBrokenInFront()
+    public void OperatorBelowAMultiLineCommentIsJoinedInside()
     {
         // Arrange
         const string input = """
@@ -109,7 +108,8 @@ public class ChainGapJoinTests : FormatterTestsBase
                                  {
                                      var x = a.B()
                              /* one
-                             two */ ?
+                             two */
+                             ?
                              .C()
                              .D();
                                  }

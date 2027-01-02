@@ -73,15 +73,19 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the declaration's braces are normalized</returns>
     private static bool IsBracedTypeDeclaration(BaseTypeDeclarationSyntax node)
     {
-        return node is ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax or RecordDeclarationSyntax or UnionDeclarationSyntax or ExtensionBlockDeclarationSyntax
+        return node is ClassDeclarationSyntax
+                    or StructDeclarationSyntax
+                    or InterfaceDeclarationSyntax
+                    or RecordDeclarationSyntax
+                    or UnionDeclarationSyntax
+                    or ExtensionBlockDeclarationSyntax
                && node.OpenBraceToken.IsMissing == false;
     }
 
     /// <summary>
     /// Joins the <c>this</c> or <c>base</c> keyword of a constructor initializer onto the line of its colon
     /// (FMT-BREAK-055), removing the line breaks and blank lines between them. A gap that no line break separates is left
-    /// as it is, also where a multi-line comment puts the keyword on a later line of the text
-    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and the shared collapse
+    /// as it is (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and the shared collapse
     /// (<see cref="LineBreakTriviaUtilities.CollapseTokenToSameLine"/>) refuses a gap that holds a comment, a directive, or
     /// disabled text (FMT-BREAK-001)
     /// </summary>
@@ -189,16 +193,23 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
                    EnumDeclarationSyntax enumDeclaration => NormalizeTypeBraces(enumDeclaration),
                    NamespaceDeclarationSyntax namespaceDeclaration => NormalizeBraces(namespaceDeclaration,
                                                                                       static declaration => declaration.OpenBraceToken,
-                                                                                      static (declaration, token) => declaration.WithOpenBraceToken(token),
+                                                                                      static (declaration,
+                                                                                              token) => declaration.WithOpenBraceToken(token),
                                                                                       static declaration => declaration.CloseBraceToken,
-                                                                                      static (declaration, token) => declaration.WithCloseBraceToken(token)),
+                                                                                      static (declaration,
+                                                                                              token) => declaration.WithCloseBraceToken(token)),
                    ConstructorDeclarationSyntax constructor => NormalizeConstructor(constructor),
                    MethodDeclarationSyntax method => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(method, method.ParameterList),
-                   ConversionOperatorDeclarationSyntax conversionOperator => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(conversionOperator, conversionOperator.ParameterList),
-                   DestructorDeclarationSyntax destructor => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(destructor, destructor.ParameterList),
-                   IndexerDeclarationSyntax indexer => _accessorListLayout.Apply(LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(indexer, indexer.ParameterList)),
-                   LocalFunctionStatementSyntax localFunction => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(localFunction, localFunction.ParameterList),
-                   DelegateDeclarationSyntax delegateDeclaration => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(delegateDeclaration, delegateDeclaration.ParameterList),
+                   ConversionOperatorDeclarationSyntax conversionOperator => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(conversionOperator,
+                                                                                                                                           conversionOperator.ParameterList),
+                   DestructorDeclarationSyntax destructor => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(destructor,
+                                                                                                                           destructor.ParameterList),
+                   IndexerDeclarationSyntax indexer => _accessorListLayout.Apply(LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(indexer,
+                                                                                                                                               indexer.ParameterList)),
+                   LocalFunctionStatementSyntax localFunction => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(localFunction,
+                                                                                                                               localFunction.ParameterList),
+                   DelegateDeclarationSyntax delegateDeclaration => LineBreakListRewriter.CollapseOwnedOpenParenToDeclarationLine(delegateDeclaration,
+                                                                                                                                  delegateDeclaration.ParameterList),
                    _ => node
                };
     }

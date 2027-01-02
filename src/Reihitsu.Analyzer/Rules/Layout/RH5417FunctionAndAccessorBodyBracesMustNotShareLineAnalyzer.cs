@@ -39,6 +39,21 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer : Diagn
     #region Methods
 
     /// <summary>
+    /// Determines whether a block is reported: a covered body whose braces stand on one line, unless an interpolation that
+    /// cannot hold a line break contains it
+    /// </summary>
+    /// <param name="block">Block to inspect</param>
+    /// <returns><see langword="true"/> if the block is reported; otherwise, <see langword="false"/></returns>
+    internal static bool IsReported(BlockSyntax block)
+    {
+        return IsCoveredBody(block)
+               && block.OpenBraceToken.IsMissing == false
+               && block.CloseBraceToken.IsMissing == false
+               && SyntaxTokenPositionUtilities.GetLine(block.OpenBraceToken) == SyntaxTokenPositionUtilities.GetLine(block.CloseBraceToken)
+               && StringInterpolationUtilities.IsInsideSingleLineInterpolation(block) == false;
+    }
+
+    /// <summary>
     /// Determines whether the block is a directly owned function or accessor body covered by RH5417
     /// </summary>
     /// <param name="block">Block to inspect</param>
@@ -63,23 +78,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer : Diagn
     /// <param name="context">Context</param>
     private void OnBlock(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not BlockSyntax block)
-        {
-            return;
-        }
-
-        if (IsCoveredBody(block) == false
-            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(block)
-            || block.OpenBraceToken.IsMissing
-            || block.CloseBraceToken.IsMissing)
-        {
-            return;
-        }
-
-        var openBraceLine = block.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-        var closeBraceLine = block.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-
-        if (openBraceLine == closeBraceLine)
+        if (context.Node is BlockSyntax block
+            && IsReported(block))
         {
             context.ReportDiagnostic(CreateDiagnostic(block.OpenBraceToken.GetLocation()));
         }

@@ -38,7 +38,11 @@ internal sealed class RecursivePatternContributor : ILayoutContributor
         {
             var positionalClause = recursivePattern.PositionalPatternClause;
 
-            LayoutComputer.AlignDelimitedList(positionalClause.OpenParenToken, positionalClause.CloseParenToken, positionalClause.Subpatterns, RecursivePatternSource, model);
+            LayoutComputer.AlignDelimitedList(positionalClause.OpenParenToken,
+                                              positionalClause.CloseParenToken,
+                                              positionalClause.Subpatterns,
+                                              RecursivePatternSource,
+                                              model);
         }
 
         var propertyClause = recursivePattern.PropertyPatternClause;

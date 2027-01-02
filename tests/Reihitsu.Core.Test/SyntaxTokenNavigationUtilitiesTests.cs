@@ -32,8 +32,12 @@ public class SyntaxTokenNavigationUtilitiesTests
         {
             var description = $"'{token.Text}' ({token.Kind()}) at {token.SpanStart}";
 
-            Assert.AreEqual(token.GetPreviousToken(), SyntaxTokenNavigationUtilities.GetPreviousToken(token), $"The token in front of {description} differs from Roslyn's.");
-            Assert.AreEqual(token.GetNextToken(), SyntaxTokenNavigationUtilities.GetNextToken(token), $"The token behind {description} differs from Roslyn's.");
+            Assert.AreEqual(token.GetPreviousToken(),
+                            SyntaxTokenNavigationUtilities.GetPreviousToken(token),
+                            $"The token in front of {description} differs from Roslyn's.");
+            Assert.AreEqual(token.GetNextToken(),
+                            SyntaxTokenNavigationUtilities.GetNextToken(token),
+                            $"The token behind {description} differs from Roslyn's.");
         }
     }
 

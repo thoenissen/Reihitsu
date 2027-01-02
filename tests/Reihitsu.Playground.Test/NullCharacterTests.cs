@@ -100,7 +100,9 @@ public class NullCharacterTests
 
             PlaygroundMarkup.Format(page, input);
 
-            Assert.Contains("line 1, column 29 — CS1513: } expected", PlaygroundMarkup.GetMessageLines(page), "The input must show the message of PLAY-006.");
+            Assert.Contains("line 1, column 29 — CS1513: } expected",
+                            PlaygroundMarkup.GetMessageLines(page),
+                            "The input must show the message of PLAY-006.");
 
             var copy = PlaygroundMarkup.GetInputCopy(PlaygroundBrowserDocument.Build(context, page));
 

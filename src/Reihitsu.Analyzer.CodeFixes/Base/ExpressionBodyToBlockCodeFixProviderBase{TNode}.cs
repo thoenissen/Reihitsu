@@ -71,7 +71,10 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
     protected virtual Task<Document> ApplyCodeFixAsync(Document document, TNode node, CancellationToken cancellationToken)
     {
         return node is MemberDeclarationSyntax member
-                   ? BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, member, ExpressionBodyCodeFixUtilities.ConvertBodyAsync, cancellationToken)
+                   ? BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
+                                                                                member,
+                                                                                ExpressionBodyCodeFixUtilities.ConvertBodyAsync,
+                                                                                cancellationToken)
                    : ExpressionBodyCodeFixUtilities.ConvertBodyAsync(document, node, cancellationToken);
     }
 
@@ -134,12 +137,15 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
 
                 // The member stays reported without a fix wherever the fix could not deliver its result: the formatter keeps
                 // the expression body of an async member whose task type it cannot see, so delegating to it would change
-                // nothing; the formatter refuses input that holds a shape it does not support; the new braces would split a
+                // nothing; the formatter refuses input that holds a shape it does not support; a multi-line comment joins the
+                // member to another one the fix could not separate it from (SHARED-FIX-020); the new braces would split a
                 // directive pair (SHARED-BODY-005); and a derived provider can withhold the fix for an input its own
                 // conversion cannot handle, such as a statement it would have to move to a column the text does not hold
                 if (node != null
                     && ExpressionBodiedTransformUtilities.RequiresAsyncExpressionBodyPreservation(node) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormattingInput(node)) == null
+                    && (node is not MemberDeclarationSyntax member
+                        || BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member) == false)
                     && ExpressionBodyCodeFixUtilities.BracesWouldSplitDirectivePair(root, node) == false
                     && CanRegisterCodeFix(root, node))
                 {

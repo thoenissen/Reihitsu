@@ -14,11 +14,12 @@ public class InlineDocumentationCommentIndentationTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the opening brace of a type leaves the brace at its column
+    /// Verifies that the opening brace of a type keeps its column when the delimited documentation comment behind it starts
+    /// its own line, in the column of the member it documents
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-006")]
-    public void KeepsOpeningBraceColumnWithDelimitedDocumentationBehindIt()
+    public void KeepsOpeningBraceColumnWhenDelimitedDocumentationBehindItStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -27,9 +28,16 @@ public class InlineDocumentationCommentIndentationTests : FormatterTestsBase
                                  public string Description { get; set; }
                              }
                              """;
+        const string expected = """
+                                public class TestClass
+                                {
+                                    /** Doc */
+                                    public string Description { get; set; }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

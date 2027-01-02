@@ -99,6 +99,7 @@ public sealed class TriviaFreeCommandArgumentTests
     {
         // Arrange
         using (var first = new TemporaryDirectoryFixture())
+        {
             using (var second = new TemporaryDirectoryFixture())
             {
                 first.CreateFile("A.cs", PassingSource);
@@ -114,6 +115,7 @@ public sealed class TriviaFreeCommandArgumentTests
                 Assert.Contains("measured: 2", output);
                 Assert.Contains("TRIVIA-FREE: 3 / 3 passed (100.0 %)", output);
             }
+        }
     }
 
     /// <summary>
@@ -125,7 +127,7 @@ public sealed class TriviaFreeCommandArgumentTests
     public async Task ExecuteAsyncClonesAndMeasuresACloneUrl()
     {
         // Arrange
-        if (await TryRunGitAsync(Path.GetTempPath(), "--version") == false)
+        if (await TryRunGitAsync(AppContext.BaseDirectory, "--version") == false)
         {
             Assert.Inconclusive("git is not available in this environment.");
 
@@ -138,7 +140,17 @@ public sealed class TriviaFreeCommandArgumentTests
 
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "init", "--quiet"));
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "add", "A.cs"));
-            Assert.IsTrue(await TryRunGitAsync(fixture.Path, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Add A"));
+            Assert.IsTrue(await TryRunGitAsync(fixture.Path,
+                                               "-c",
+                                               "user.name=Test",
+                                               "-c",
+                                               "user.email=test@example.invalid",
+                                               "-c",
+                                               "commit.gpgsign=false",
+                                               "commit",
+                                               "--quiet",
+                                               "-m",
+                                               "Add A"));
 
             var (hasCommit, commit) = await RunGitAsync(fixture.Path, "rev-parse", "--short=12", "HEAD");
 

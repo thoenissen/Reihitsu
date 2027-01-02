@@ -3,6 +3,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -313,7 +314,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesTreatsLaterSlashesAsContent()
     {
-        Assert.AreEqual("/// see /// here", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("/// see /// here", TestContext.CancellationToken));
+        Assert.AreEqual("/// see /// here",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("/// see /// here", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -322,7 +324,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesPreservesContinuationIndentation()
     {
-        Assert.AreEqual("/// A\n\t /// B", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\t ///B", TestContext.CancellationToken));
+        Assert.AreEqual("/// A\n\t /// B",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\t ///B", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -331,7 +334,9 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesAcceptsExoticIndentation()
     {
-        Assert.AreEqual("/// A\n\u00A0\u000B\u000C/// B", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\u00A0\u000B\u000C///B", TestContext.CancellationToken));
+        Assert.AreEqual("/// A\n\u00A0\u000B\u000C/// B",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\u00A0\u000B\u000C///B",
+                                                                                         TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -368,7 +373,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesCopiesNonDocumentationLinesVerbatim()
     {
-        Assert.AreEqual("  plain\n/// A", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("  plain\n///A", TestContext.CancellationToken));
+        Assert.AreEqual("  plain\n/// A",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("  plain\n///A", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -388,7 +394,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesRejectsNullText()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes(null, TestContext.CancellationToken));
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes(null,
+                                                                                                                           TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -416,7 +423,9 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void ConvertDocumentationExteriorsToCommentsPreservesContent()
     {
-        Assert.AreEqual("//  spaced /// content", DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments("///  spaced /// content", TestContext.CancellationToken));
+        Assert.AreEqual("//  spaced /// content",
+                        DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments("///  spaced /// content",
+                                                                                              TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -436,7 +445,350 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void ConvertDocumentationExteriorsToCommentsRejectsNullText()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments(null, TestContext.CancellationToken));
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments(null,
+                                                                                                                                TestContext.CancellationToken));
+    }
+
+    /// <summary>
+    /// Verifies that an element that formats text is an inline element by its name
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("b", true)]
+    [DataRow("c", true)]
+    [DataRow("em", true)]
+    [DataRow("i", true)]
+    [DataRow("strong", true)]
+    [DataRow("tt", true)]
+    [DataRow("u", true)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementReturnsTrueForTextFormattingNames(string name, bool expected)
+    {
+        AssertIsInlineElement(name, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element that links or refers to something is an inline element by its name
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("a", true)]
+    [DataRow("paramref", true)]
+    [DataRow("see", true)]
+    [DataRow("typeparamref", true)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementReturnsTrueForReferenceNames(string name, bool expected)
+    {
+        AssertIsInlineElement(name, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element is no inline element when its name has a prefix or is not exactly one of the listed names,
+    /// casing included
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("B", false)]
+    [DataRow("ParamRef", false)]
+    [DataRow("seealso", false)]
+    [DataRow("code", false)]
+    [DataRow("para", false)]
+    [DataRow("summary", false)]
+    [DataRow("bold", false)]
+    [DataRow("x:b", false)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementReturnsFalseForOtherNames(string name, bool expected)
+    {
+        AssertIsInlineElement(name, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a null element is rejected
+    /// </summary>
+    [TestMethod]
+    public void IsInlineElementRejectsNullElement()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.IsInlineElement(null));
+    }
+
+    /// <summary>
+    /// Verifies that the XML namespace of an element decides together with its name whether it is an inline element, for an
+    /// element with an end tag and for one of a single tag
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is judged</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("<see langword=\"null\"/>", true)]
+    [DataRow("<see langword=\"null\" xmlns=\"urn:x\"/>", false)]
+    [DataRow("<remarks xmlns=\"urn:x\"><b>Text</b></remarks>", false)]
+    [DataRow("<remarks xmlns=\"urn:x\"><b xmlns=\"\">Text</b></remarks>", true)]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("SHARED-DOC-023")]
+    public void IsInlineElementDecidesByTheNamespace(string text, bool expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInlineElement(element);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that the name and the namespace result of the caller together decide whether an element is an inline element
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is judged</param>
+    /// <param name="isInXmlNamespace">Whether the caller found the element in an XML namespace</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("<b>Text</b>", false, true)]
+    [DataRow("<b>Text</b>", true, false)]
+    [DataRow("<B>Text</B>", false, false)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementUsesTheNamespaceResultOfTheCaller(string text, bool isInXmlNamespace, bool expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInlineElement(element, isInXmlNamespace);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that an element is a summary exactly when its name is <c>summary</c>, casing included, and it is in no XML
+    /// namespace
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is judged</param>
+    /// <param name="expected">Whether the element is a summary</param>
+    [TestMethod]
+    [DataRow("<summary>Text</summary>", true)]
+    [DataRow("<Summary>Text</Summary>", false)]
+    [DataRow("<remarks>Text</remarks>", false)]
+    [DataRow("<x:summary>Text</x:summary>", false)]
+    [DataRow("<summary xmlns=\"urn:x\">Text</summary>", false)]
+    [DataRow("<summary xmlns:x=\"urn:x\">Text</summary>", true)]
+    [DataRow("<remarks xmlns=\"urn:x\"><summary>Text</summary></remarks>", false)]
+    [DataRow("<remarks xmlns=\"urn:x\"><summary xmlns=\"\">Text</summary></remarks>", true)]
+    [Requirement("FMT-DOC-008")]
+    [Requirement("SHARED-DOC-023")]
+    public void IsSummaryElementDecidesByTheNameAndTheNamespace(string text, bool expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.IsSummaryElement(element);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that a null element is rejected
+    /// </summary>
+    [TestMethod]
+    public void IsSummaryElementRejectsNullElement()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.IsSummaryElement(null));
+    }
+
+    /// <summary>
+    /// Verifies that the default namespace declaration on an element decides, and that an element without one lies in the
+    /// namespace of the element around it
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is judged</param>
+    /// <param name="isParentInDefaultNamespace">Whether the element around it lies in a default namespace</param>
+    /// <param name="expected">Whether the element lies in a default namespace</param>
+    [TestMethod]
+    [DataRow("<b>Text</b>", false, false)]
+    [DataRow("<b>Text</b>", true, true)]
+    [DataRow("<b xmlns=\"urn:x\">Text</b>", false, true)]
+    [DataRow("<b xmlns=\"\">Text</b>", true, false)]
+    [DataRow("<b xmlns:x=\"urn:x\">Text</b>", false, false)]
+    [DataRow("<b xmlns:x=\"\">Text</b>", true, true)]
+    [DataRow("<see xmlns=\"urn:x\"/>", false, true)]
+    [DataRow("<see xmlns=\"\"/>", true, false)]
+    [Requirement("SHARED-DOC-023")]
+    public void IsInDefaultNamespaceFollowsTheInnermostDeclaration(string text, bool isParentInDefaultNamespace, bool expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInDefaultNamespace(element, isParentInDefaultNamespace);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that an element is in an XML namespace exactly when its name has a prefix, declared or not, or it lies in a
+    /// default namespace
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is judged</param>
+    /// <param name="isInDefaultNamespace">Whether the element lies in a default namespace</param>
+    /// <param name="expected">Whether the element is in an XML namespace</param>
+    [TestMethod]
+    [DataRow("<b>Text</b>", false, false)]
+    [DataRow("<b>Text</b>", true, true)]
+    [DataRow("<x:b>Text</x:b>", false, true)]
+    [DataRow("<x:see/>", false, true)]
+    [Requirement("SHARED-DOC-023")]
+    public void IsInXmlNamespaceDecidesByThePrefixAndTheDefaultNamespace(string text, bool isInDefaultNamespace, bool expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInXmlNamespace(element, isInDefaultNamespace);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that the name of an element is read from its start tag or from its only tag, prefix included
+    /// </summary>
+    /// <param name="text">Content of the comment, whose innermost element is read</param>
+    /// <param name="expected">Name of the element</param>
+    [TestMethod]
+    [DataRow("<x:b>Text</x:b>", "x:b")]
+    [DataRow("<See/>", "See")]
+    public void GetElementNameReadsTheTagOfTheElement(string text, string expected)
+    {
+        // Arrange
+        var element = ParseInnermostElement(text);
+
+        // Act
+        var result = DocumentationCommentUtilities.GetElementName(element);
+
+        // Assert
+        Assert.AreEqual(expected, result.ToString());
+    }
+
+    /// <summary>
+    /// Verifies that an XML node that is no element has no name
+    /// </summary>
+    [TestMethod]
+    public void GetElementNameReturnsNullForText()
+    {
+        // Arrange
+        var text = ParseElement("/// <b>Text</b>\n").Content.Single();
+
+        // Act
+        var result = DocumentationCommentUtilities.GetElementName(text);
+
+        // Assert
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Verifies that the content span reaches from the first to the last content of the element: a character that is not
+    /// white space or another XML node, without the white space and the documentation exteriors around it
+    /// </summary>
+    /// <param name="content">Text between the tags of the element</param>
+    /// <param name="expected">Text of the content span</param>
+    [TestMethod]
+    [DataRow("Text", "Text")]
+    [DataRow("  First second \t", "First second")]
+    [DataRow("\n/// First.\n///\n///   Second.\n/// ", "First.\n///\n///   Second.")]
+    [DataRow("\r\n/// First.\r\n/// Second.\r\n/// ", "First.\r\n/// Second.")]
+    [DataRow("\n///   <para>\n/// Text\n/// </para> \n/// ", "<para>\n/// Text\n/// </para>")]
+    [DataRow(" <see cref=\"C\"/> text <br/> ", "<see cref=\"C\"/> text <br/>")]
+    [DataRow("\n/// <!-- c -->\n/// ", "<!-- c -->")]
+    [DataRow("\n/// <![CDATA[ x ]]>\n/// ", "<![CDATA[ x ]]>")]
+    [DataRow("/// First.\n/// ", "/// First.")]
+    public void GetContentSpanReachesFromTheFirstToTheLastContent(string content, string expected)
+    {
+        // Arrange
+        var element = ParseElement($"/// <remarks>{content}</remarks>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.GetContentSpan(element);
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(expected, element.SyntaxTree.GetText(TestContext.CancellationToken).ToString(result.Value));
+    }
+
+    /// <summary>
+    /// Verifies that an element that holds nothing or only white space has no content span
+    /// </summary>
+    /// <param name="content">Text between the tags of the element</param>
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(" \t ")]
+    [DataRow("\n///\n/// ")]
+    public void GetContentSpanReturnsNullWithoutContent(string content)
+    {
+        // Arrange
+        var element = ParseElement($"/// <remarks>{content}</remarks>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.GetContentSpan(element);
+
+        // Assert
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Verifies that a null element is rejected
+    /// </summary>
+    [TestMethod]
+    public void GetContentSpanRejectsNullElement()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.GetContentSpan(null));
+    }
+
+    /// <summary>
+    /// Asserts whether an element of the given name is an inline element
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    private void AssertIsInlineElement(string name, bool expected)
+    {
+        // Arrange
+        var element = ParseElement($"/// <{name}>Text</{name}>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInlineElement(element);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Parses a documentation comment and returns its first XML element with a start and an end tag
+    /// </summary>
+    /// <param name="text">Documentation comment text</param>
+    /// <returns>The first element</returns>
+    private XmlElementSyntax ParseElement(string text)
+    {
+        return ParseDocumentationTrivia(text).GetStructure()
+                                             .DescendantNodes()
+                                             .OfType<XmlElementSyntax>()
+                                             .First();
+    }
+
+    /// <summary>
+    /// Parses a one-line documentation comment and gets its innermost element, with an end tag or of a single tag
+    /// </summary>
+    /// <param name="text">Content of the comment, whose elements each hold at most one other</param>
+    /// <returns>The innermost element</returns>
+    private XmlNodeSyntax ParseInnermostElement(string text)
+    {
+        return ParseDocumentationTrivia($"/// {text}\n").GetStructure()
+                                                        .DescendantNodes()
+                                                        .OfType<XmlNodeSyntax>()
+                                                        .Last(static node => node is XmlElementSyntax or XmlEmptyElementSyntax);
     }
 
     /// <summary>

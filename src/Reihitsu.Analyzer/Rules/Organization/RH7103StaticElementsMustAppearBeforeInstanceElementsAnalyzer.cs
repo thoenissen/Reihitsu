@@ -65,9 +65,7 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer : Diag
                 continue;
             }
 
-            var group = (RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions),
-                         OrderingDeclarationUtilities.GetMemberKind(memberDeclaration),
-                         accessibilityGroup);
+            var group = (RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions), OrderingDeclarationUtilities.GetMemberKind(memberDeclaration), accessibilityGroup);
 
             if (OrderingDeclarationUtilities.IsStatic(memberDeclaration))
             {

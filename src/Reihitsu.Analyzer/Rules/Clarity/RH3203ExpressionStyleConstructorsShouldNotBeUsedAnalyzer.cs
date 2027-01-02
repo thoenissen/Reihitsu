@@ -56,7 +56,9 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzer : Diagnost
 
         // The formatter refuses to rebuild an expression body whose span carries a directive the
         // rewrite would relocate, so reporting here would offer a code fix that cannot converge.
-        if (ExpressionBodyRewriteUtilities.BlocksRewrite(constructorDeclaration, constructorDeclaration.ExpressionBody, constructorDeclaration.SemicolonToken))
+        if (ExpressionBodyRewriteUtilities.BlocksRewrite(constructorDeclaration,
+                                                         constructorDeclaration.ExpressionBody,
+                                                         constructorDeclaration.SemicolonToken))
         {
             return;
         }

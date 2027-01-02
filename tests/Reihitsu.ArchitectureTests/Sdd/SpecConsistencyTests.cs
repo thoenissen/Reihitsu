@@ -68,7 +68,8 @@ public sealed class SpecConsistencyTests
         var findings = FindLedgerProblems(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings($"The requirement-ID ledger sdd/specs/{SpecCatalog.LedgerFileName} must match the specs", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings($"The requirement-ID ledger sdd/specs/{SpecCatalog.LedgerFileName} must match the specs", findings));
     }
 
     /// <summary>

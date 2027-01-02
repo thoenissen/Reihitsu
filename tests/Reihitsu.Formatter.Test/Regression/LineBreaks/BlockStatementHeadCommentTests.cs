@@ -48,10 +48,12 @@ public class BlockStatementHeadCommentTests : FormatterTestsBase
                                     void M(bool a, bool b, int[] xs)
                                     {
                                         while (b)
+                                        {
                                             if (a) // why
                                             {
                                                 Foo();
                                             }
+                                        }
 
                                         if (a) /* m */
                                         {
@@ -194,8 +196,8 @@ public class BlockStatementHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the reported input and the change doc's third visible output change: an <c>if</c> that is the body of a
-    /// loop keeps the comment behind its condition and is kept unchanged in one run
+    /// Verifies that an <c>if</c> that is the body of a loop keeps the comment behind its condition when the loop's body gets
+    /// its braces
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-036")]
@@ -214,8 +216,78 @@ public class BlockStatementHeadCommentTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b)
+                                    {
+                                        while (b)
+                                        {
+                                            if (a) // why
+                                            {
+                                                Foo();
+                                            }
+                                        }
+                                    }
+                                }
+                                """;
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of a <c>fixed</c> and a <c>do</c>: the comments behind the head and behind <c>do</c> stay there,
+    /// whether the brace is written or inserted
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-036")]
+    public void SpecExampleKeepsTheCommentBehindFixedAndDoAlsoWithInsertedBraces()
+    {
+        const string input = """
+                             class C
+                             {
+                                 unsafe void M(bool a, int[] xs)
+                                 {
+                                     fixed (int* p = xs) /* f */ { a = false; }
+                                     do // d
+                                     { a = false; } while (a);
+                                     fixed (int* q = xs) // g
+                                         a = false;
+                                     do /* e */ a = false; while (a);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    unsafe void M(bool a, int[] xs)
+                                    {
+                                        fixed (int* p = xs) /* f */
+                                        {
+                                            a = false;
+                                        }
+
+                                        do // d
+                                        {
+                                            a = false;
+                                        }
+                                        while (a);
+
+                                        fixed (int* q = xs) // g
+                                        {
+                                            a = false;
+                                        }
+
+                                        do /* e */
+                                        {
+                                            a = false;
+                                        }
+                                        while (a);
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

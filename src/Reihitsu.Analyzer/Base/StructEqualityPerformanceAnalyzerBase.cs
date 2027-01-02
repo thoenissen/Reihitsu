@@ -32,8 +32,10 @@ public class StructEqualityPerformanceAnalyzerBase : DiagnosticAnalyzerBase
     {
         return type switch
                {
-                   INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType => LacksEqualityMembers(compilation, nullableType.TypeArguments[0]),
-                   INamedTypeSymbol { IsTupleType: true } tupleType => tupleType.TupleElements.Any(element => LacksEqualityMembers(compilation, element.Type)),
+                   INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType => LacksEqualityMembers(compilation,
+                                                                                                                                           nullableType.TypeArguments[0]),
+                   INamedTypeSymbol { IsTupleType: true } tupleType => tupleType.TupleElements.Any(element => LacksEqualityMembers(compilation,
+                                                                                                                                   element.Type)),
                    { TypeKind: TypeKind.Struct } => AreEqualityMembersImplemented(compilation, type) == false,
                    _ => false
                };

@@ -1054,56 +1054,71 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
     /// <summary>
     /// Verifies the fix keeps the comments in front of and after the parentheses of <c>goto case</c>, a collection-expression
-    /// element, and a <c>select</c> clause, and adds no space next to them
+    /// element, and a <c>select</c> clause, and adds no space next to them, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-008")]
     public async Task FixKeepsTheCommentsAroundTheParenthesesInTheRemainingPositions()
     {
-        const string testCode = """
-                                using System.Linq;
+        const string source = """"
+                              using System;
+                              using System.Linq;
 
-                                class C
-                                {
-                                    void M(int a, int[] xs)
-                                    {
-                                        int[] e = [/* a */{|RH3002:(a)|} /* b */];
-                                        var q = from x in xs select /* c */{|RH3002:(x + 1)|}/* d */;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-                                        switch (a)
-                                        {
-                                            case 1:
-                                                goto case /* e */{|RH3002:(2)|}/* f */;
-                                            case 2:
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
+                                  static int N(int[] a) => a.Length;
 
-        const string fixedCode = """
-                                 using System.Linq;
+                                  string M(int a, int[] xs) => $"""
+                                      {N([/* a */{|RH3002:(a)|} /* b */])}
+                                      {from x in xs select /* c */{|RH3002:(x + 1)|}/* d */}
+                                      {N(() =>
+                                      {
+                                          switch (a)
+                                          {
+                                              case 1:
+                                                  goto case /* e */{|RH3002:(2)|}/* f */;
+                                              case 2:
+                                                  break;
+                                          }
 
-                                 class C
-                                 {
-                                     void M(int a, int[] xs)
-                                     {
-                                         int[] e = [/* a */a /* b */];
-                                         var q = from x in xs select /* c */x + 1/* d */;
+                                          return 0;
+                                      })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+                                   using System.Linq;
 
-                                         switch (a)
-                                         {
-                                             case 1:
-                                                 goto case /* e */2/* f */;
-                                             case 2:
-                                                 break;
-                                         }
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
 
-        await Verify(testCode, fixedCode);
+                                       static int N(int[] a) => a.Length;
+
+                                       string M(int a, int[] xs) => $"""
+                                           {N([/* a */a /* b */])}
+                                           {from x in xs select /* c */x + 1/* d */}
+                                           {N(() =>
+                                           {
+                                               switch (a)
+                                               {
+                                                   case 1:
+                                                       goto case /* e */2/* f */;
+                                                   case 2:
+                                                       break;
+                                               }
+
+                                               return 0;
+                                           })}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

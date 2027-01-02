@@ -517,11 +517,12 @@ public class DelimitedDocumentationInExpressionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the <c>:</c> of a named argument starts a new line and
-    /// the colon stays at the end of the line in front of it
+    /// Verifies that a delimited documentation comment behind the <c>:</c> of a named argument stays there and wraps nothing
     /// </summary>
     [TestMethod]
-    public void MovesDelimitedDocumentationBehindNamedArgumentColon()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationBehindNamedArgumentColon()
     {
         // Arrange
         const string input = """
@@ -540,10 +541,7 @@ public class DelimitedDocumentationInExpressionTests : FormatterTestsBase
                                 {
                                     internal int M(int a, int b, int? n)
                                     {
-                                        return N(x: a,
-                                                 y:
-
-                                                 /** d */ b);
+                                        return N(x: a, y: /** d */ b);
                                     }
 
                                     internal int N(int x, int y)

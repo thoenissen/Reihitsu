@@ -95,7 +95,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -169,7 +171,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -251,7 +255,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -370,7 +376,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1057,7 +1065,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1181,7 +1191,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1220,7 +1232,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
                                   }
                                   """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2393,7 +2407,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
             TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
             TestFileMarkupParser.GetSpans(intermediate, out var plainIntermediate, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).Last().GetLocation());
+            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource,
+                                                           RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                           root => GetRawStringLiterals(root).Last().GetLocation());
 
             Assert.AreEqual(plainIntermediate, nestedFixed, "The nested literal's fix must move no line and write its indentation as spaces.");
 
@@ -2504,7 +2520,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
             TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
             TestFileMarkupParser.GetSpans(intermediate, out var plainIntermediate, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).Last().GetLocation());
+            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource,
+                                                           RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                           root => GetRawStringLiterals(root).Last().GetLocation());
 
             Assert.AreEqual(plainIntermediate, nestedFixed, "The nested literal's fix must move no line and write its indentation as spaces.");
 
@@ -2681,7 +2699,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
             TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
             TestFileMarkupParser.GetSpans(intermediate, out var plainIntermediate, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).Last().GetLocation());
+            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource,
+                                                           RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                           root => GetRawStringLiterals(root).Last().GetLocation());
 
             Assert.AreEqual(plainIntermediate, nestedFixed, "The nested literal's fix must write its indentation as spaces.");
 
@@ -2949,11 +2969,15 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
 
         TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-        var outerActions = await GetCodeFixActionsAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).First().GetLocation());
+        var outerActions = await GetCodeFixActionsAsync(plainSource,
+                                                        RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                        root => GetRawStringLiterals(root).First().GetLocation());
 
         Assert.IsEmpty(outerActions, "No code fix may be offered for the outer literal.");
 
-        var nestedActions = await GetCodeFixActionsAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).Last().GetLocation());
+        var nestedActions = await GetCodeFixActionsAsync(plainSource,
+                                                         RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                         root => GetRawStringLiterals(root).Last().GetLocation());
 
         Assert.HasCount(1, nestedActions, "The code fix must be offered for the nested literal.");
     }
@@ -2976,15 +3000,22 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyHoleTests : BatchC
             await VerifyOuterLiteralFixIsWithheldAndNestedLiteralFixIsOffered(sourceWithEndOfLine, 2);
 
             TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
-            TestFileMarkupParser.GetSpans(intermediateWithEndOfLine, out var plainIntermediate, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
+            TestFileMarkupParser.GetSpans(intermediateWithEndOfLine,
+                                          out var plainIntermediate,
+                                          out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).Last().GetLocation());
+            var nestedFixed = await TryApplyCodeFixAtAsync(plainSource,
+                                                           RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                           root => GetRawStringLiterals(root).Last().GetLocation());
 
             Assert.AreEqual(plainIntermediate, nestedFixed, "The nested literal's fix must move no line and write its indentation as spaces.");
 
-            await Verify(intermediateWithEndOfLine, Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+            await Verify(intermediateWithEndOfLine,
+                         Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
-            var outerActions = await GetCodeFixActionsAsync(plainIntermediate, RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, root => GetRawStringLiterals(root).First().GetLocation());
+            var outerActions = await GetCodeFixActionsAsync(plainIntermediate,
+                                                            RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                            root => GetRawStringLiterals(root).First().GetLocation());
 
             Assert.HasCount(1, outerActions, "The code fix must be offered for the outer literal once the nested literal holds no tab.");
         }

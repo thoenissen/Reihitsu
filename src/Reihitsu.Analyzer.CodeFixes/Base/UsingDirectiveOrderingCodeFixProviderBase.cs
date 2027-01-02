@@ -86,7 +86,7 @@ public abstract class UsingDirectiveOrderingCodeFixProviderBase : ReihitsuCodeFi
             foreach (var diagnostic in context.Diagnostics)
             {
                 if (UsingDirectiveOrderingUtilities.TryGetUsingDirectiveScope(root, diagnostic, out var scope)
-                    && UsingDirectiveOrderingSafety.CanSafelyReorder(UsingDirectiveOrderingUtilities.GetUsings(scope)))
+                    && UsingDirectiveCodeFixUtilities.CanOrganizeScopeUsings(root, scope))
                 {
                     context.RegisterCodeFix(CodeAction.Create(_title,
                                                               token => ApplyCodeFixAsync(context.Document, scope, token),

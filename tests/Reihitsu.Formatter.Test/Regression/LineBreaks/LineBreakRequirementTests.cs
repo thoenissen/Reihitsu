@@ -116,11 +116,11 @@ public class LineBreakRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that statements sharing a line are split, that a comment trailing the previous
-    /// statement stays on its line, and that an empty statement keeps its neighbor on its line
+    /// statement stays on its line, and that a statement behind an empty one starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void StatementsSharingALineAreSplitExceptNextToAnEmptyStatement()
+    public void StatementsSharingALineAreSplitAlsoBehindAnEmptyStatement()
     {
         // Arrange
         const string input = """
@@ -143,9 +143,41 @@ public class LineBreakRequirementTests : FormatterTestsBase
                                         Qux();
                                         Bar(); /* d */
                                         Baz();
-                                        ; Foo();
+                                        ;
+                                        Foo();
                                     }
                                 }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-BREAK-006 example for top-level statements: statements sharing a line are split, a comment
+    /// trailing the previous one stays on its line, and a statement behind an empty one starts its own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    public void SpecExampleTopLevelStatementsSharingALineAreSplit()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             Console.WriteLine("a"); Console.WriteLine("b");
+                             Console.WriteLine("c"); /* d */ Console.WriteLine("e");
+                             ; Console.WriteLine("f");
+                             """;
+        const string expected = """
+                                using System;
+
+                                Console.WriteLine("a");
+                                Console.WriteLine("b");
+                                Console.WriteLine("c"); /* d */
+                                Console.WriteLine("e");
+                                ;
+                                Console.WriteLine("f");
                                 """;
 
         // Act & Assert
@@ -232,9 +264,12 @@ public class LineBreakRequirementTests : FormatterTestsBase
                                 class C
                                 {
                                     int _a;
+
                                     event Action E;
+
                                     int P { get; set; } = 5;
                                 }
+
                                 delegate void D();
                                 """;
 
@@ -243,13 +278,13 @@ public class LineBreakRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a declaration semicolon keeps the semicolon on its own
-    /// line, because the join would cross the comment
+    /// Verifies that a comment in front of a declaration semicolon is refused, so the join never
+    /// meets it, and the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-001")]
     [Requirement("FMT-BREAK-009")]
-    public void DeclarationSemicolonAfterCommentIsNotJoined()
+    [Requirement("FMT-UNSUP-017")]
+    public void DeclarationSemicolonAfterCommentIsRefused()
     {
         // Arrange
         const string input = """
@@ -261,7 +296,7 @@ public class LineBreakRequirementTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "// c");
     }
 
     /// <summary>

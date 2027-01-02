@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -79,9 +80,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment written behind the closing bracket does not suppress the diagnostic or
-    /// the code fix. The comment sits outside the interior the fix rewrites, so it is not a join
-    /// barrier.
+    /// Verifies that a comment written behind the closing bracket does not suppress the diagnostic or the code fix. The comment
+    /// sits outside the interior the fix rewrites, so it is not a join barrier, in an interpolated string that spans lines,
+    /// where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -90,29 +91,25 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("RH5307-004")]
     public async Task VerifyDiagnosticAndCodeFixForMultilineIndexerArgumentsWithTrailingComment()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    private static int Method(int[] values)
-                                    {
-                                        return {|#0:values[
-                                            0]|} /* note */ + 2;
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     private static int Method(int[] values)
-                                     {
-                                         return values[0] /* note */ + 2;
-                                     }
-                                 }
-                                 """;
+        const string source = """"
+                              class C
+                              {
+                                  string M(int[] values) => $"""
+                                      {{|RH5307:values[
+                                          0]|} /* note */ + 2}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(int[] values) => $"""
+                                           {values[0] /* note */ + 2}
+                                           """;
+                                   }
+                                   """";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -373,13 +370,13 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix joins the argument list onto the line of the opening bracket with a comma and a space
-    /// between the arguments, and that a comment behind the closing bracket stays behind it
+    /// Verifies that the fix joins the argument list onto the line of the opening bracket with a comma and a space between the
+    /// arguments
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5307-004")]
-    public async Task VerifyFixJoinsArgumentListAndKeepsTrailingComment()
+    public async Task VerifyFixJoinsArgumentList()
     {
         const string testCode = """
                                 class C
@@ -389,7 +386,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                         var a = {|RH5307:m[
                                             1, 2]|};
                                         var b = {|RH5307:m[1,
-                                                  2]|}; // note
+                                                  2]|};
                                     }
                                 }
                                 """;
@@ -399,7 +396,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                      void M(int[,] m)
                                      {
                                          var a = m[1, 2];
-                                         var b = m[1, 2]; // note
+                                         var b = m[1, 2];
                                      }
                                  }
                                  """;
@@ -408,13 +405,13 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix joins the argument list onto the line of the opening bracket with a comma and a space
-    /// between the arguments, and that a comment behind the closing bracket stays behind it, with CRLF line endings
+    /// Verifies that the fix joins the argument list onto the line of the opening bracket with a comma and a space between the
+    /// arguments, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5307-004")]
-    public async Task VerifyFixJoinsArgumentListAndKeepsTrailingCommentWithCarriageReturnLineFeed()
+    public async Task VerifyFixJoinsArgumentListWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 class C
@@ -424,7 +421,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                         var a = {|RH5307:m[
                                             1, 2]|};
                                         var b = {|RH5307:m[1,
-                                                  2]|}; // note
+                                                  2]|};
                                     }
                                 }
                                 """;
@@ -434,7 +431,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                      void M(int[,] m)
                                      {
                                          var a = m[1, 2];
-                                         var b = m[1, 2]; // note
+                                         var b = m[1, 2];
                                      }
                                  }
                                  """;
@@ -596,8 +593,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment in the list of the receiver, which is an element access, does not keep the fix from
-    /// joining the reported list, and that the receiver stays as written
+    /// Verifies that a comment in the list of the receiver, which is an element access, does not keep the fix from joining the
+    /// reported list, and that the receiver stays as written, in an interpolated string that spans lines, where RH5104 does not
+    /// report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -607,25 +605,23 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("RH5307-004")]
     public async Task VerifyFixJoinsListBehindAReceiverElementAccessWithAComment(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int[][,] j)
-                                    {
-                                        var c = {|RH5307:j[0 /* c */][1,
-                                                             2]|};
-                                    }
+                                    string M(int[][,] j) => $"""
+                                        {{|RH5307:j[0 /* c */][1,
+                                                      2]|}}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int[][,] j)
-                                     {
-                                         var c = j[0 /* c */][1, 2];
-                                     }
+                                     string M(int[][,] j) => $"""
+                                         {j[0 /* c */][1, 2]}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
@@ -672,8 +668,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the reported element access inside another argument list does not keep the
-    /// fix from joining the reported list, and that the space behind the comment stays
+    /// Verifies that a comment in front of the reported element access inside another argument list does not keep the fix from
+    /// joining the reported list, and that the space behind the comment stays, in an interpolated string that spans lines,
+    /// where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -684,27 +681,54 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("SHARED-FIX-006")]
     public async Task VerifyFixJoinsListBehindACommentInAnotherArgumentList(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int[] x, int[,] m)
-                                    {
-                                        var p = x[/* c */ {|RH5307:m[1,
-                                                            2]|}];
-                                    }
+                                    string M(int[] x, int[,] m) => $"""
+                                        {x[/* c */ {|RH5307:m[1,
+                                                     2]|}]}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int[] x, int[,] m)
-                                     {
-                                         var p = x[/* c */ m[1, 2]];
-                                     }
+                                     string M(int[] x, int[,] m) => $"""
+                                         {x[/* c */ m[1, 2]]}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment in the list of the receiver and one in front of the reported element
+    /// access, on the line that the fix would change, withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5307-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleCommentsOnTheLineOfTheListWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int[] x, int[,] m, int[][,] j)
+                                  {
+                                      var c = {|RH5307:j[0 /* c */][1,
+                                                           2]|};
+                                      var p = x[/* c */ {|RH5307:m[1,
+                                                          2]|}];
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1206,12 +1230,12 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                      2]|}];
                                         var vb = {|RH5307:j[0][1,
                                                       2]|};
-                                        var vc = {|RH5307:j[0 /* c */][1,
+                                        var vc = {|RH5307:j[0][1,
                                                               2]|};
                                         var vd = {|RH5307:j[N(1,
                                                      2)][1,
                                                          2]|};
-                                        var vp = x[/* c */ {|RH5307:m[1,
+                                        var vp = x[{|RH5307:m[1,
                                                              2]|}];
                                         var ve = c?{|RH5307:[0][1,
                                                        2]|};
@@ -1247,10 +1271,10 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                      {
                                          var va = x[m[1, 2]];
                                          var vb = j[0][1, 2];
-                                         var vc = j[0 /* c */][1, 2];
+                                         var vc = j[0][1, 2];
                                          var vd = j[N(1,
                                                       2)][1, 2];
-                                         var vp = x[/* c */ m[1, 2]];
+                                         var vp = x[m[1, 2]];
                                          var ve = c?[0][1, 2];
                                          var vh = n?[m[1, 2]];
                                          var vi = a[0].P[0][1, 2];
@@ -1381,9 +1405,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the spec example: the fix joins the list of a conditional element access and leaves the <c>?</c>, the code in front
-    /// of it, and the code and the comment behind the <c>]</c> as written, and where an element binding is the receiver of an
-    /// element access, both lists are reported and fixing all diagnostics joins both
+    /// Verifies the spec example: the fix joins the list of a conditional element access and leaves the <c>?</c>, the code in
+    /// front of it, and the code behind the <c>]</c> as written, and where an element binding is the receiver of an element
+    /// access, both lists are reported and fixing all diagnostics joins both
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1407,7 +1431,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                    1]|}[1,
                                                       2]|};
                                         var r = c?{|RH5307:[1,
-                                                   2]|}; // note
+                                                   2]|};
                                     }
                                 }
                                 """;
@@ -1418,7 +1442,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                      {
                                          var a = c?[1, 2] ?? 0;
                                          var n = e?[0, 1][1, 2];
-                                         var r = c?[1, 2]; // note
+                                         var r = c?[1, 2];
                                      }
                                  }
                                  """;
@@ -1696,8 +1720,8 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a block comment in front of the <c>?</c> keeps neither the report nor the fix, which joins the list and leaves
-    /// the comment where it is
+    /// Verifies that a block comment in front of the <c>?</c> keeps neither the report nor the fix, which joins the list and
+    /// leaves the comment where it is, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1708,32 +1732,31 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("RH5307-004")]
     public async Task VerifyFixJoinsConditionalElementAccessListWithCommentInFrontOfQuestionMark(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int[,] c)
-                                    {
-                                        var a = c /* c */ ?{|RH5307:[1,
-                                                           2]|};
-                                    }
+                                    string M(int[,] c) => $"""
+                                        {c /* c */ ?{|RH5307:[1,
+                                                    2]|}}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int[,] c)
-                                     {
-                                         var a = c /* c */ ?[1, 2];
-                                     }
+                                     string M(int[,] c) => $"""
+                                         {c /* c */ ?[1, 2]}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a block comment between the <c>?</c> and the <c>[</c> keeps neither the report nor the fix, which joins the
-    /// list and leaves the comment where it is
+    /// Verifies that a block comment between the <c>?</c> and the <c>[</c> keeps neither the report nor the fix, which joins
+    /// the list and leaves the comment where it is, in an interpolated string that spans lines, where RH5104 does not report
+    /// the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1744,25 +1767,23 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("RH5307-004")]
     public async Task VerifyFixJoinsConditionalElementAccessListWithCommentBehindQuestionMark(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int[,] c)
-                                    {
-                                        var a = c? /* c */ {|RH5307:[1,
-                                                            2]|};
-                                    }
+                                    string M(int[,] c) => $"""
+                                        {c? /* c */ {|RH5307:[1,
+                                                     2]|}}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int[,] c)
-                                     {
-                                         var a = c? /* c */ [1, 2];
-                                     }
+                                     string M(int[,] c) => $"""
+                                         {c? /* c */ [1, 2]}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
@@ -1873,7 +1894,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                                      .GetLocation());
 
         Assert.AreEqual(outerJoined, afterOuterFix, "The fix of the element access's diagnostic must join only its own list.");
-        Assert.AreEqual(bothJoined, await ApplyCodeFixAsync(afterOuterFix), "The fix of the remaining diagnostic must join the element binding's list.");
+        Assert.AreEqual(bothJoined,
+                        await ApplyCodeFixAsync(afterOuterFix),
+                        "The fix of the remaining diagnostic must join the element binding's list.");
 
         var afterReceiverFix = await TryApplyCodeFixAtAsync(source,
                                                             RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzer.DiagnosticId,
@@ -1883,7 +1906,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                                         .GetLocation());
 
         Assert.AreEqual(receiverJoined, afterReceiverFix, "The fix of the element binding's diagnostic must join only its own list.");
-        Assert.AreEqual(bothJoined, await ApplyCodeFixAsync(afterReceiverFix), "The fix of the remaining diagnostic must join the element access's list.");
+        Assert.AreEqual(bothJoined,
+                        await ApplyCodeFixAsync(afterReceiverFix),
+                        "The fix of the remaining diagnostic must join the element access's list.");
     }
 
     /// <summary>
@@ -2051,6 +2076,100 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that before C# 11 the fix joins an argument list whose argument holds a local function with an attribute list in an interpolation
+    /// of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5307-004")]
+    [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-044")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsListWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int this[int a, int b] => a + b;
+
+                                    void M(int[] xs)
+                                    {
+                                        var a = {|RH5307:this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                                     1]|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int this[int a, int b] => a + b;
+
+                                     void M(int[] xs)
+                                     {
+                                         var a = this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, 1];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no line break between the clauses of a query on one line in a part it keeps
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyFixWritesNoLineBreakBetweenTheClausesOfAQueryInAnArgument(string endOfLine)
+    {
+        const string source = """
+                              using System.Linq;
+
+                              class C
+                              {
+                                  void M(int[] xs, bool b)
+                                  {
+                                      var c = this;
+                                      var a = {|RH5307:c[from x in xs select x,
+                                          1]|};
+                                  }
+
+                                  object this[object o, int i] => o;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                       void M(int[] xs, bool b)
+                                       {
+                                           var c = this;
+                                           var a = c[from x in xs select x, 1];
+                                       }
+
+                                       object this[object o, int i] => o;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

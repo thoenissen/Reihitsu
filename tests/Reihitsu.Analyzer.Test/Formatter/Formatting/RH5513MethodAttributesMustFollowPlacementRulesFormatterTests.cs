@@ -43,7 +43,9 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -136,6 +138,7 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
                                 using System;
 
                                 internal sealed class A : Attribute;
+
                                 internal sealed class B : Attribute;
 
                                 internal class C
@@ -217,6 +220,189 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
         await VerifyFormatter(input,
                               fixedData,
                               Diagnostics(RH5513MethodAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter places the <c>typevar:</c> and <c>param:</c> lists of methods on lines of their own, and
+    /// that the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-028")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterClearsTheDiagnosticOfParamAndTypevarListsOnMethods()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             sealed class B : System.Attribute;
+
+                             class C
+                             {
+                                 {|RH5513:[typevar: A]|} void N<T>()
+                                 {
+                                 }
+
+                                 {|RH5513:[param: A]|} {|RH5513:[B]|} void M()
+                                 {
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 sealed class B : System.Attribute;
+
+                                 class C
+                                 {
+                                     [typevar: A]
+                                     void N<T>()
+                                     {
+                                     }
+
+                                     [param: A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter starts the list of a local function behind a statement, an empty statement, and a switch label on its own line,
+    /// which clears the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("FMT-BREAK-006")]
+    [Requirement("FMT-BREAK-027")]
+    public async Task FormatterStartsAListBehindAStatementOnItsOwnLineAndClearsTheDiagnostic()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int i)
+                                 {
+                                     i++; {|RH5513:[A]|}
+                                     void K()
+                                     {
+                                     }
+
+                                     ; {|RH5513:[A]|}
+                                     void L()
+                                     {
+                                     }
+
+                                     i++; ; {|RH5513:[A]|}
+                                     void N()
+                                     {
+                                     }
+
+                                     switch (i)
+                                     {
+                                         case 1: {|RH5513:[A]|}
+                                             void O()
+                                             {
+                                             }
+
+                                             break;
+                                         case 2: ; {|RH5513:[A]|}
+                                             void P()
+                                             {
+                                             }
+
+                                             break;
+                                     }
+                                 }
+                             }
+
+                             sealed class A : System.Attribute;
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         i++;
+                                         [A]
+                                         void K()
+                                         {
+                                         }
+
+                                         ;
+                                         [A]
+                                         void L()
+                                         {
+                                         }
+
+                                         i++;;
+                                         [A]
+                                         void N()
+                                         {
+                                         }
+
+                                         switch (i)
+                                         {
+                                             case 1:
+                                                 {
+                                                     [A]
+                                                     void O()
+                                                     {
+                                                     }
+                                                 }
+                                                 break;
+
+                                             case 2:
+                                                 {
+                                                     ;
+                                                     [A]
+                                                     void P()
+                                                     {
+                                                     }
+                                                 }
+                                                 break;
+                                         }
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter keeps the list of a local function on the line of the <c>goto</c> label in front of it, where the rule does not
+    /// report it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("SHARED-ATTR-031")]
+    public async Task FormatterKeepsAListBehindALabelThatTheRuleDoesNotReport()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int i)
+                                 {
+                                     goto x;
+                                     x: [A]
+                                     void N()
+                                     {
+                                     }
+                                 }
+                             }
+
+                             sealed class A : System.Attribute;
+                             """;
+
+        await VerifyFormatter(input);
     }
 
     #endregion // Tests

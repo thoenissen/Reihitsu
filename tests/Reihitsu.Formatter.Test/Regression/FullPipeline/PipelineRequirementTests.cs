@@ -273,41 +273,5 @@ public class PipelineRequirementTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
-    /// <summary>
-    /// Verifies that the formatter breaks the line in front of a statement that stands behind the closing
-    /// <c>*/</c> of a comment that spans several lines, where the block asks the statement to start its own line
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-COMMENT-012")]
-    public void StatementBehindTheEndOfAMultiLineCommentIsPutOnItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     { /* p
-                                     q */ Foo(); }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        { /* p
-                                        q */
-                                            Foo();
-                                        }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
     #endregion // Methods
 }

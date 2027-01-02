@@ -26,9 +26,11 @@ reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --qui
 
 trace_app="$(reihitsu_repo_root)/scripts/trace/trace.cs"
 
+reihitsu_build_app "$trace_app" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
+
 runner_exit_code=0
 
-dotnet run "$trace_app" --verbosity quiet -- "${trace_arguments[@]+"${trace_arguments[@]}"}" || runner_exit_code=$?
+dotnet run "$trace_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- "${trace_arguments[@]+"${trace_arguments[@]}"}" || runner_exit_code=$?
 
 case "$runner_exit_code" in
     0) exit 0 ;;

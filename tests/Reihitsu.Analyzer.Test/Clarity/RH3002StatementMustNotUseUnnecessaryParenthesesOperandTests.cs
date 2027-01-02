@@ -634,42 +634,39 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesOperandTests : Batch
 
     /// <summary>
     /// Verifies the fix keeps the comments in front of and after the parentheses of an operand: between an operator and the
-    /// parentheses, after the parentheses, and at the end of the line
+    /// parentheses, after the parentheses, and at the end of the line, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-008")]
     public async Task FixKeepsTheCommentsAroundTheParenthesesOfAnOperand()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(bool c, int a, int b)
-                                    {
-                                        var r1 = a + /* c */{|RH3002:(b)|};
-                                        var r2 = !/* c */{|RH3002:(c)|};
-                                        var r3 = {|RH3002:(a)|}/* c */ + b;
-                                        var r4 = {|RH3002:(a)|} // c
-                                                 + b;
-                                    }
-                                }
-                                """;
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool c, int a, int b) => $"""
+                                      {a + /* c */{|RH3002:(b)|}}
+                                      {!/* c */{|RH3002:(c)|}}
+                                      {{|RH3002:(a)|}/* c */ + b}
+                                      {{|RH3002:(a)|} // c
+                                          + b}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool c, int a, int b) => $"""
+                                           {a + /* c */b}
+                                           {!/* c */c}
+                                           {a/* c */ + b}
+                                           {a // c
+                                               + b}
+                                           """;
+                                   }
+                                   """";
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(bool c, int a, int b)
-                                     {
-                                         var r1 = a + /* c */b;
-                                         var r2 = !/* c */c;
-                                         var r3 = a/* c */ + b;
-                                         var r4 = a // c
-                                                  + b;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

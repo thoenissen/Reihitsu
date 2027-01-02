@@ -52,7 +52,11 @@ public class ObservedPipelineTests
 
             // Act
             var withDefault = ObservedPipeline.GetPhaseOutput(input, endOfLine, StructuralTransformPhaseName).ToFullString();
-            var withCSharp11 = ObservedPipeline.GetPhaseOutput(input, endOfLine, StructuralTransformPhaseName, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11)).ToFullString();
+            var withCSharp11 = ObservedPipeline.GetPhaseOutput(input,
+                                                               endOfLine,
+                                                               StructuralTransformPhaseName,
+                                                               CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11))
+                                               .ToFullString();
 
             // Assert
             Assert.AreEqual("class C;", withDefault);
@@ -72,7 +76,11 @@ public class ObservedPipelineTests
             var input = $"#if FEATURE{endOfLine}class C{endOfLine}{{{endOfLine}        int _value;{endOfLine}}}{endOfLine}#endif";
 
             // Act
-            var withSymbol = ObservedPipeline.GetPhaseOutput(input, endOfLine, IndentationPhaseName, CSharpParseOptions.Default.WithPreprocessorSymbols("FEATURE")).ToFullString();
+            var withSymbol = ObservedPipeline.GetPhaseOutput(input,
+                                                             endOfLine,
+                                                             IndentationPhaseName,
+                                                             CSharpParseOptions.Default.WithPreprocessorSymbols("FEATURE"))
+                                             .ToFullString();
             var withoutSymbol = ObservedPipeline.GetPhaseOutput(input, endOfLine, IndentationPhaseName).ToFullString();
 
             // Assert

@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Xml.Linq;
 
@@ -44,8 +45,8 @@ internal static class DocumentationAnalysisUtilities
                                                                          ];
 
     /// <summary>
-    /// Syntax kinds which can declare parameters. A union is not one of them: its case types have no names a
-    /// <c>&lt;param&gt;</c> element could document
+    /// Syntax kinds whose parameters must be documented and whose parameter descriptions must have text. A union is not
+    /// one of them: its case types have no names a <c>&lt;param&gt;</c> element could document
     /// </summary>
     internal static readonly SyntaxKind[] ParameterOwnerKinds = [
                                                                     SyntaxKind.MethodDeclaration,
@@ -61,7 +62,7 @@ internal static class DocumentationAnalysisUtilities
                                                                 ];
 
     /// <summary>
-    /// Syntax kinds which can declare generic type parameters
+    /// Syntax kinds whose type parameters must be documented and whose type parameter descriptions must have text
     /// </summary>
     internal static readonly SyntaxKind[] TypeParameterOwnerKinds = [
                                                                         SyntaxKind.ClassDeclaration,
@@ -91,6 +92,15 @@ internal static class DocumentationAnalysisUtilities
                                                                           .. DocumentableDeclarationKinds,
                                                                           SyntaxKind.EnumMemberDeclaration
                                                                       ];
+
+    /// <summary>
+    /// Syntax kinds for which the compiler generates a documentation entry, so that the elements of their documentation
+    /// are checked (SHARED-DOC-020)
+    /// </summary>
+    internal static readonly SyntaxKind[] DocumentationEntryKinds = [
+                                                                        .. SummaryDocumentationKinds,
+                                                                        SyntaxKind.ExtensionBlockDeclaration
+                                                                    ];
 
     /// <summary>
     /// Tag name for XML documentation summaries
@@ -129,7 +139,10 @@ internal static class DocumentationAnalysisUtilities
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
 
-            return CSharpSyntaxTree.ParseText(sourceText, parseOptions.WithDocumentationMode(DocumentationMode.Parse), syntaxTree.FilePath, cancellationToken)
+            return CSharpSyntaxTree.ParseText(sourceText,
+                                              parseOptions.WithDocumentationMode(DocumentationMode.Parse),
+                                              syntaxTree.FilePath,
+                                              cancellationToken)
                                    .GetRoot(cancellationToken);
         }
 
@@ -137,16 +150,27 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the <c>///</c> documentation comments that start behind code on their line and are followed by a token
-    /// that opens its syntax node, such as a declaration, a statement, an argument, a parameter, or an enum member
-    /// (SHARED-DOC-004). A comment behind code in front of a token that closes or separates, such as a <c>;</c> or a
-    /// closing brace, is not returned
+    /// Determines whether a documentation comment holds XML: any XML node other than text, such as an element, an empty
+    /// element, an XML comment, a CDATA section, or a processing instruction. Character references are text
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns><see langword="true"/> if the comment holds XML</returns>
+    internal static bool HoldsXml(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        return documentationComment.Content.Any(static node => node.IsKind(SyntaxKind.XmlText) == false);
+    }
+
+    /// <summary>
+    /// Gets the <c>///</c> documentation comments that start behind code on their line and document a declaration
+    /// (SHARED-DOC-004). A comment behind code that documents nothing stays there (FMT-DOC-003) and is not returned
     /// </summary>
     /// <param name="root">Syntax root whose documentation comments are parsed</param>
     /// <param name="sourceText">Source text of the root</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The documentation comment trivia in source order</returns>
-    internal static ImmutableArray<SyntaxTrivia> GetDocumentationCommentsBehindCode(SyntaxNode root, SourceText sourceText, CancellationToken cancellationToken)
+    internal static ImmutableArray<SyntaxTrivia> GetDocumentationCommentsBehindCode(SyntaxNode root,
+                                                                                    SourceText sourceText,
+                                                                                    CancellationToken cancellationToken)
     {
         var builder = ImmutableArray.CreateBuilder<SyntaxTrivia>();
 
@@ -156,7 +180,7 @@ internal static class DocumentationAnalysisUtilities
 
             if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
                 && DocumentationCommentUtilities.IsWrittenBehindSource(trivia, sourceText)
-                && DocumentationCommentUtilities.DocumentsFollowingCode(trivia.Token))
+                && DocumentingCommentUtilities.IsDocumentingComment(trivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia))
             {
                 builder.Add(trivia);
             }
@@ -212,18 +236,19 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether the XML node is empty
+    /// Determines whether the content of an XML element starts on the line on which its start tag starts, while its end tag
+    /// starts on a later line. RH8307 judges the elements at the top level of a comment by it, and RH8310 the nested ones
     /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns><see langword="true"/> if the node has no meaningful content</returns>
-    internal static bool IsEmpty(XmlNodeSyntax node)
+    /// <param name="element">XML element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the element has this shape; an element that holds only white space never has it</returns>
+    internal static bool IsContentHalfWrapped(XmlElementSyntax element, SourceText sourceText)
     {
-        return node switch
-               {
-                   XmlEmptyElementSyntax => true,
-                   XmlElementSyntax element => element.Content.Any(HasMeaningfulContent) == false,
-                   _ => true
-               };
+        var startTagLine = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start).LineNumber;
+
+        return sourceText.Lines.GetLineFromPosition(element.EndTag.Span.Start).LineNumber != startTagLine
+               && DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
+               && sourceText.Lines.GetLineFromPosition(contentSpan.Start).LineNumber == startTagLine;
     }
 
     /// <summary>
@@ -260,6 +285,62 @@ internal static class DocumentationAnalysisUtilities
                    DelegateDeclarationSyntax { TypeParameterList: not null } delegateDeclaration => delegateDeclaration.TypeParameterList.Parameters.ToImmutableArray(),
                    _ => []
                };
+    }
+
+    /// <summary>
+    /// Gets the names the <c>&lt;param&gt;</c> elements of a declaration are paired with, in order. The <c>value</c> of a
+    /// <c>set</c> or <c>init</c> accessor is the last one (SHARED-DOC-021). A parameter without a name, such as
+    /// <c>__arglist</c>, keeps its position and has no name an element could match
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <returns>Parameter names</returns>
+    internal static ImmutableArray<string> GetDescribableParameterNames(MemberDeclarationSyntax declaration)
+    {
+        var names = GetParameters(declaration).Select(obj => obj.Identifier.IsKind(SyntaxKind.IdentifierToken) ? obj.Identifier.ValueText : null)
+                                              .ToImmutableArray();
+
+        var hasSetter = declaration is BasePropertyDeclarationSyntax { AccessorList: { } accessorList }
+                        && accessorList.Accessors.Any(obj => obj.Kind() is SyntaxKind.SetAccessorDeclaration or SyntaxKind.InitAccessorDeclaration);
+
+        return hasSetter ? names.Add("value") : names;
+    }
+
+    /// <summary>
+    /// Gets the elements whose <c>name</c> attribute differs from the declared name in the same position, or whose
+    /// position is after the last declared name (SHARED-DOC-015). An element without a name takes its position, but is
+    /// not returned
+    /// </summary>
+    /// <param name="elements">Elements in source order</param>
+    /// <param name="declaredNames">Declared names in source order</param>
+    /// <returns>The elements that do not match</returns>
+    internal static IEnumerable<XmlNodeSyntax> GetMismatchedElements(ImmutableArray<XmlNodeSyntax> elements, ImmutableArray<string> declaredNames)
+    {
+        for (var elementIndex = 0; elementIndex < elements.Length; elementIndex++)
+        {
+            var documentedName = GetNameAttributeValue(elements[elementIndex]);
+
+            if (string.IsNullOrWhiteSpace(documentedName))
+            {
+                continue;
+            }
+
+            if (elementIndex >= declaredNames.Length
+                || string.Equals(declaredNames[elementIndex], documentedName, StringComparison.Ordinal) == false)
+            {
+                yield return elements[elementIndex];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the elements which have no <c>name</c> attribute or whose <c>name</c> attribute is empty or only white space
+    /// (SHARED-DOC-016)
+    /// </summary>
+    /// <param name="elements">Elements in source order</param>
+    /// <returns>The elements without a name</returns>
+    internal static IEnumerable<XmlNodeSyntax> GetUnnamedElements(ImmutableArray<XmlNodeSyntax> elements)
+    {
+        return elements.Where(obj => string.IsNullOrWhiteSpace(GetNameAttributeValue(obj)));
     }
 
     /// <summary>
@@ -351,7 +432,9 @@ internal static class DocumentationAnalysisUtilities
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration inherits or implements another declaration</returns>
-    internal static bool CanInheritDocumentation(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool CanInheritDocumentation(MemberDeclarationSyntax declaration,
+                                                 SemanticModel semanticModel,
+                                                 CancellationToken cancellationToken)
     {
         if (declaration is TypeDeclarationSyntax typeDeclaration)
         {
@@ -365,14 +448,16 @@ internal static class DocumentationAnalysisUtilities
 
         if (declaration is EventFieldDeclarationSyntax eventFieldDeclaration)
         {
-            return eventFieldDeclaration.Declaration.Variables.All(variable => OverridesOrImplementsMember(semanticModel.GetDeclaredSymbol(variable, cancellationToken)));
+            return eventFieldDeclaration.Declaration.Variables.All(variable => OverridesOrImplementsMember(semanticModel.GetDeclaredSymbol(variable,
+                                                                                                                                           cancellationToken)));
         }
 
         var declaredSymbol = GetDeclaredSymbol(declaration, semanticModel, cancellationToken);
 
         return declaredSymbol switch
                {
-                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol),
+                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol,
+                                                                                                                        semanticModel.Compilation),
                    _ => OverridesOrImplementsMember(declaredSymbol)
                };
     }
@@ -388,102 +473,68 @@ internal static class DocumentationAnalysisUtilities
     {
         return memberSymbol switch
                {
-                   IMethodSymbol methodSymbol => methodSymbol.OverriddenMethod != null || ImplementsInterfaceMember(methodSymbol, methodSymbol.PartialDefinitionPart ?? methodSymbol.PartialImplementationPart),
-                   IPropertySymbol propertySymbol => propertySymbol.OverriddenProperty != null || ImplementsInterfaceMember(propertySymbol, propertySymbol.PartialDefinitionPart ?? propertySymbol.PartialImplementationPart),
-                   IEventSymbol eventSymbol => eventSymbol.OverriddenEvent != null || ImplementsInterfaceMember(eventSymbol, eventSymbol.PartialDefinitionPart ?? eventSymbol.PartialImplementationPart),
+                   IMethodSymbol methodSymbol => methodSymbol.OverriddenMethod != null
+                                                 || ImplementsInterfaceMember(methodSymbol,
+                                                                              methodSymbol.PartialDefinitionPart
+                                                                                  ?? methodSymbol.PartialImplementationPart),
+                   IPropertySymbol propertySymbol => propertySymbol.OverriddenProperty != null
+                                                     || ImplementsInterfaceMember(propertySymbol,
+                                                                                  propertySymbol.PartialDefinitionPart
+                                                                                      ?? propertySymbol.PartialImplementationPart),
+                   IEventSymbol eventSymbol => eventSymbol.OverriddenEvent != null
+                                               || ImplementsInterfaceMember(eventSymbol,
+                                                                            eventSymbol.PartialDefinitionPart
+                                                                                ?? eventSymbol.PartialImplementationPart),
                    _ => false
                };
     }
 
     /// <summary>
-    /// Determines whether the declaration already has the required documentation contract
+    /// Determines whether the declaration already has the required documentation contract: a top-level summary or
+    /// inheritdoc tag in the documentation it is judged by (SHARED-DOC-005)
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration is documented sufficiently</returns>
-    /// <remarks>
-    /// Top-level summary and inheritdoc tags qualify directly. Semantic expansion is considered when a model is
-    /// available
-    /// </remarks>
-    internal static bool HasRequiredDocumentation(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool HasRequiredDocumentation(MemberDeclarationSyntax declaration,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
     {
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (documentationComment == null)
-        {
-            return false;
-        }
-
-        if (DirectDocumentationSyntaxChecker.HasDirectTag(documentationComment, "inheritdoc"))
-        {
-            return true;
-        }
-
-        if (DirectDocumentationSyntaxChecker.HasDirectTag(documentationComment, SummaryTagName))
-        {
-            return true;
-        }
-
-        if (semanticModel == null)
+        // A partial type is documented by any of its parts, a part of a partial member by its own comment only
+        if (DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            && PartialTypeDocumentation.Get(declaration, semanticModel, cancellationToken) == null)
         {
             return false;
         }
 
         var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, semanticModel, cancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation))
-        {
-            return true;
-        }
-
-        if (XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation, SummaryTagName))
-        {
-            return true;
-        }
-
-        return false;
+        return XmlDocumentationExpander.HasInheritdoc(expandedDocumentation)
+               || XmlDocumentationExpander.HasTag(expandedDocumentation, SummaryTagName);
     }
 
     /// <summary>
-    /// Determines whether the enum member declaration already has the required documentation contract
+    /// Determines whether the compiler discards the documentation of a declaration with a documentation comment, because
+    /// its XML is malformed (SHARED-DOC-025)
     /// </summary>
-    /// <param name="declaration">Declaration</param>
+    /// <param name="declaration">Declaration with a documentation comment</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the declaration is documented sufficiently</returns>
+    /// <returns><see langword="true"/> if the documentation is discarded</returns>
     /// <remarks>
-    /// Top-level summary and inheritdoc tags qualify directly. Semantic expansion is considered when a model is
-    /// available
+    /// The compiler may fail on the documentation of a union that <see cref="IsUnjudgedUnion"/> names, so the comments of
+    /// such a union are expanded apart from the union
     /// </remarks>
-    internal static bool HasRequiredDocumentation(EnumMemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool IsDocumentationDiscarded(MemberDeclarationSyntax declaration,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
     {
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var expandedDocumentation = IsUnjudgedUnion(declaration, semanticModel, cancellationToken)
+                                        ? XmlDocumentationExpander.GetOwnDocumentation([declaration], semanticModel, cancellationToken)[0]
+                                        : XmlDocumentationExpander.GetExpandedDocumentation(declaration, semanticModel, cancellationToken);
 
-        if (documentationComment == null)
-        {
-            return false;
-        }
-
-        if (DirectDocumentationSyntaxChecker.HasDirectTag(documentationComment, "inheritdoc"))
-        {
-            return true;
-        }
-
-        if (DirectDocumentationSyntaxChecker.HasDirectTag(documentationComment, SummaryTagName))
-        {
-            return true;
-        }
-
-        if (semanticModel == null)
-        {
-            return false;
-        }
-
-        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, semanticModel, cancellationToken);
-
-        return XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation)
-               || XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation, "summary");
+        return expandedDocumentation == null;
     }
 
     /// <summary>
@@ -512,7 +563,7 @@ internal static class DocumentationAnalysisUtilities
             return true;
         }
 
-        if (semanticModel?.GetDeclaredSymbol(declaration, cancellationToken) is { } unionSymbol
+        if (semanticModel.GetDeclaredSymbol(declaration, cancellationToken) is { } unionSymbol
             && unionSymbol.DeclaringSyntaxReferences
                           .Select(obj => obj.GetSyntax(cancellationToken))
                           .Any(obj => obj != declaration && HasParameterElement(obj)))
@@ -520,25 +571,32 @@ internal static class DocumentationAnalysisUtilities
             return true;
         }
 
-        return semanticModel != null
-               && XmlDocumentationExpander.CanExpandDocumentation(declaration, semanticModel, cancellationToken) == false;
+        return XmlDocumentationExpander.CanExpandDocumentation(declaration, semanticModel, cancellationToken) == false;
     }
 
     /// <summary>
-    /// Determines whether the declaration belongs to the requested accessibility group
+    /// Determines whether the declaration belongs to the requested accessibility group. A partial type belongs to the group
+    /// that the modifiers of all its parts decide together (SHARED-DOC-002)
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="accessibilityGroup">Accessibility group</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration matches the requested group</returns>
-    internal static bool MatchesAccessibilityGroup(MemberDeclarationSyntax declaration, DocumentationAccessibilityGroup accessibilityGroup)
+    internal static bool MatchesAccessibilityGroup(MemberDeclarationSyntax declaration,
+                                                   DocumentationAccessibilityGroup accessibilityGroup,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
-        return accessibilityGroup switch
-               {
-                   DocumentationAccessibilityGroup.Any => true,
-                   DocumentationAccessibilityGroup.NonPrivate => IsPurePrivateDeclaration(declaration) == false,
-                   DocumentationAccessibilityGroup.Private => IsPurePrivateDeclaration(declaration),
-                   _ => false
-               };
+        if (accessibilityGroup == DocumentationAccessibilityGroup.Any)
+        {
+            return true;
+        }
+
+        var isPrivate = PartialTypeDocumentation.Get(declaration, semanticModel, cancellationToken)?.IsPrivate
+                            ?? IsPurePrivateDeclaration(declaration, declaration.Modifiers);
+
+        return isPrivate == (accessibilityGroup == DocumentationAccessibilityGroup.Private);
     }
 
     /// <summary>
@@ -546,11 +604,47 @@ internal static class DocumentationAnalysisUtilities
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="accessibilityGroup">Accessibility group</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration matches the requested group</returns>
-    internal static bool MatchesAccessibilityGroup(EnumMemberDeclarationSyntax declaration, DocumentationAccessibilityGroup accessibilityGroup)
+    internal static bool MatchesAccessibilityGroup(EnumMemberDeclarationSyntax declaration,
+                                                   DocumentationAccessibilityGroup accessibilityGroup,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         return declaration.Parent is EnumDeclarationSyntax enumDeclaration
-               && MatchesAccessibilityGroup(enumDeclaration, accessibilityGroup);
+               && MatchesAccessibilityGroup(enumDeclaration, accessibilityGroup, semanticModel, cancellationToken);
+    }
+
+    /// <summary>
+    /// Determines whether the declaration belongs to the private documentation group: a static constructor always does, every
+    /// other declaration when its accessibility, declared or by default, is purely <c>private</c>
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="modifiers">Modifiers of the declaration, for a partial type those of all its parts</param>
+    /// <returns><see langword="true"/> if the declaration belongs to the private documentation group</returns>
+    internal static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration, SyntaxTokenList modifiers)
+    {
+        // No code can call a static constructor, so neither its container nor a modifier C# rejects gives it an accessibility
+        if (declaration is ConstructorDeclarationSyntax
+            && modifiers.Any(SyntaxKind.StaticKeyword))
+        {
+            return true;
+        }
+
+        var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
+        var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
+                                    || modifiers.Any(SyntaxKind.InternalKeyword)
+                                    || modifiers.Any(SyntaxKind.ProtectedKeyword)
+                                    || modifiers.Any(SyntaxKind.FileKeyword);
+
+        if (hasPrivateModifier || hasNonPrivateModifier)
+        {
+            return hasPrivateModifier
+                   && hasNonPrivateModifier == false;
+        }
+
+        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration) == Accessibility.Private;
     }
 
     /// <summary>
@@ -562,10 +656,14 @@ internal static class DocumentationAnalysisUtilities
     {
         return declaration switch
                {
-                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || methodDeclaration.ExplicitInterfaceSpecifier != null,
-                   PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || propertyDeclaration.ExplicitInterfaceSpecifier != null,
-                   IndexerDeclarationSyntax indexerDeclaration => indexerDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || indexerDeclaration.ExplicitInterfaceSpecifier != null,
-                   EventDeclarationSyntax eventDeclaration => eventDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || eventDeclaration.ExplicitInterfaceSpecifier != null,
+                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                || methodDeclaration.ExplicitInterfaceSpecifier != null,
+                   PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                    || propertyDeclaration.ExplicitInterfaceSpecifier != null,
+                   IndexerDeclarationSyntax indexerDeclaration => indexerDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                  || indexerDeclaration.ExplicitInterfaceSpecifier != null,
+                   EventDeclarationSyntax eventDeclaration => eventDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                              || eventDeclaration.ExplicitInterfaceSpecifier != null,
                    _ => false
                };
     }
@@ -613,21 +711,6 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether the XML node contributes meaningful documentation content
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns><see langword="true"/> if the node contains meaningful content</returns>
-    private static bool HasMeaningfulContent(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlTextSyntax textSyntax => textSyntax.TextTokens.Any(obj => string.IsNullOrWhiteSpace(obj.ValueText) == false),
-                   XmlElementSyntax or XmlEmptyElementSyntax or XmlCDataSectionSyntax => true,
-                   _ => string.IsNullOrWhiteSpace(node.ToString()) == false
-               };
-    }
-
-    /// <summary>
     /// Determines whether a documentation comment of the declaration holds a <c>param</c> or <c>paramref</c> element at
     /// any depth, with the tag name in any letter case and without a namespace prefix it may carry
     /// </summary>
@@ -659,68 +742,20 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether a constructor matches a base constructor signature
+    /// Determines whether the base type has an instance constructor that is accessible within the constructor's type and has
+    /// the constructor's signature
     /// </summary>
     /// <param name="constructorSymbol">Constructor symbol</param>
+    /// <param name="compilation">Compilation, which decides the accessibility</param>
     /// <returns><see langword="true"/> if a matching base constructor exists</returns>
-    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol)
+    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol, Compilation compilation)
     {
-        var baseType = constructorSymbol.ContainingType?.BaseType;
+        var declaringType = constructorSymbol.ContainingType;
 
-        if (baseType == null)
-        {
-            return false;
-        }
-
-        foreach (var baseParameters in baseType.Constructors.Select(baseConstructor => baseConstructor.Parameters))
-        {
-            if (baseParameters.Length != constructorSymbol.Parameters.Length)
-            {
-                continue;
-            }
-
-            var allParametersMatch = true;
-
-            for (var parameterIndex = 0; parameterIndex < constructorSymbol.Parameters.Length; parameterIndex++)
-            {
-                if (SymbolEqualityComparer.Default.Equals(constructorSymbol.Parameters[parameterIndex].Type, baseParameters[parameterIndex].Type) == false)
-                {
-                    allParametersMatch = false;
-
-                    break;
-                }
-            }
-
-            if (allParametersMatch)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Determines whether the declaration uses the pure <c>private</c> accessibility
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <returns><see langword="true"/> if the declaration is purely private</returns>
-    private static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration)
-    {
-        var modifiers = declaration.Modifiers;
-        var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
-        var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
-                                    || modifiers.Any(SyntaxKind.InternalKeyword)
-                                    || modifiers.Any(SyntaxKind.ProtectedKeyword)
-                                    || modifiers.Any(SyntaxKind.FileKeyword);
-
-        if (hasPrivateModifier || hasNonPrivateModifier)
-        {
-            return hasPrivateModifier
-                   && hasNonPrivateModifier == false;
-        }
-
-        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration) == Accessibility.Private;
+        return declaringType?.BaseType?.InstanceConstructors.Any(baseConstructor => ConstructorSignatureUtilities.HaveSameSignature(constructorSymbol,
+                                                                                                                                    baseConstructor)
+                                                                                    && compilation.IsSymbolAccessibleWithin(baseConstructor,
+                                                                                                                            declaringType)) == true;
     }
 
     #endregion // Methods

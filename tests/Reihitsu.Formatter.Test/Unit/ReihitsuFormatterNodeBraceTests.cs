@@ -11,7 +11,8 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests that a node-level entry point places the braces of a member body, a block, or an event's accessor list it is given as
-/// target, whether the declaration that owns it lies inside the formatted node or not (FMT-BREAK-002)
+/// target, whether the declaration that owns it lies inside the formatted node or not (FMT-BREAK-002), and that it braces the
+/// unbraced body of a loop from what stands behind the target in the document (FMT-PIPE-024)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
@@ -160,6 +161,26 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
                                   root => root.DescendantNodes().OfType<ExtensionBlockDeclarationSyntax>().Single());
     }
 
+    /// <summary>
+    /// Verifies that the body of a loop given as target, which ends in an <c>if</c>, is braced when the only <c>#if</c> behind the
+    /// target is nested in a later branch of a group that starts in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-STRUCT-003")]
+    public async Task LoopTargetGetsItsBodyBracedInFrontOfAnIfDirectiveNestedInALaterBranch()
+    {
+        const string behind = "\n#else\n#if Y\n        Foo();\n#endif\n#endif\n    }\n}";
+
+        await AssertFormatsTarget("class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n            if (a)\n                Foo();"
+                                  + behind,
+                                  "class C\n{\n    void M(bool a)\n    {\n        Foo();\n#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }"
+                                  + behind,
+                                  "#if !X\n        while (a)\n        {\n            if (a)\n            {\n                Foo();\n            }\n        }",
+                                  root => root.DescendantNodes().OfType<WhileStatementSyntax>().Single());
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -178,7 +199,7 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>,
+    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>,
     /// asserting the document's text after one pass and that a second pass leaves it unchanged, and through
     /// <see cref="ReihitsuFormatter.FormatNode"/> on the attached target, asserting the node's text
     /// </summary>
@@ -187,7 +208,10 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     /// <param name="expectedNodeWithLf">Expected text of the node <see cref="ReihitsuFormatter.FormatNode"/> returns, with LF line endings</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTarget(string inputWithLf, string expectedDocumentWithLf, string expectedNodeWithLf, Func<SyntaxNode, SyntaxNode> selectTarget)
+    private async Task AssertFormatsTarget(string inputWithLf,
+                                           string expectedDocumentWithLf,
+                                           string expectedNodeWithLf,
+                                           Func<SyntaxNode, SyntaxNode> selectTarget)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -205,12 +229,14 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
             var root = await CreateDocument(input).GetSyntaxRootAsync(TestContext.CancellationToken);
             var formattedNode = ReihitsuFormatter.FormatNode(selectTarget(root), cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine), formattedNode.ToFullString(), $"Unexpected result of FormatNode on the attached target {description}.");
+            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine),
+                            formattedNode.ToFullString(),
+                            $"Unexpected result of FormatNode on the attached target {description}.");
         }
     }
 
     /// <summary>
-    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>
@@ -219,7 +245,9 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     {
         var document = CreateDocument(text);
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, selectTarget(root), TestContext.CancellationToken)).Output;
+        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                        selectTarget(root),
+                                                                        cancellationToken: TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }

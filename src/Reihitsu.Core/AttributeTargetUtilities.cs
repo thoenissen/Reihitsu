@@ -19,23 +19,10 @@ public static class AttributeTargetUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is attached to an accessor of a single-line property, judged without its
-    /// attribute lists and without what follows its accessor list, such as an initializer
-    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>). Accessor attributes on a single-line
-    /// property stay on the same line, whereas all other accessor attributes follow the rule's default placement
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns><see langword="true"/> if the attribute list belongs to a single-line property accessor; otherwise, <see langword="false"/></returns>
-    public static bool IsAttributeListOnSingleLinePropertyAccessor(AttributeListSyntax attributeList)
-    {
-        return attributeList.Parent is AccessorDeclarationSyntax accessorDeclaration
-               && accessorDeclaration.Parent?.Parent is BasePropertyDeclarationSyntax basePropertyDeclaration
-               && SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(basePropertyDeclaration);
-    }
-
-    /// <summary>
     /// Determines whether the attribute list is attached to an accessor that the formatter keeps on a single-line
-    /// property's line. That holds only when the property is single-line, no accessor has a body or an expression
+    /// property's line. That holds only when the property, judged without its attribute lists and without what follows its
+    /// accessor list, such as an initializer, is single-line
+    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>), no accessor has a body or an expression
     /// body, and the accessor list itself contains no comment or directive — otherwise the formatter expands the
     /// accessor list and lays out the attribute lists by their target's default policy. The accessor-list test is the one
     /// the formatter applies (<see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>),
@@ -45,8 +32,8 @@ public static class AttributeTargetUtilities
     /// <returns><see langword="true"/> if the formatter keeps the attribute list inline on its property's line; otherwise, <see langword="false"/></returns>
     public static bool IsAttributeListOnInlineAutoPropertyAccessor(AttributeListSyntax attributeList)
     {
-        return IsAttributeListOnSingleLinePropertyAccessor(attributeList)
-               && attributeList.Parent?.Parent is AccessorListSyntax accessorList
+        return attributeList.Parent is AccessorDeclarationSyntax { Parent: AccessorListSyntax { Parent: BasePropertyDeclarationSyntax basePropertyDeclaration } accessorList }
+               && SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(basePropertyDeclaration)
                && SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList);
     }
 
@@ -147,10 +134,10 @@ public static class AttributeTargetUtilities
     /// list follows its owner's layout rules instead: <see cref="AttributeTargets.Parameter"/> for a parameter and
     /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A <c>param:</c> specifier on a parameter and a
     /// <c>typevar:</c> specifier on a type parameter name that owner's own target (SHARED-ATTR-003), and a crossed specifier
-    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A <c>param:</c> or <c>typevar:</c> list attached
-    /// to any other node resolves to no layout target: it is laid out like every other list of its owner, and no
-    /// attribute-target rule checks it (FMT-BREAK-027, SHARED-ATTR-028). Every other list keeps the target
-    /// <see cref="TryResolveTarget"/> resolves
+    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A
+    /// <c>param:</c> or <c>typevar:</c> list attached to any other node resolves to the target that node gives a list without
+    /// a specifier, because it is laid out like every other list of its owner (FMT-BREAK-027, SHARED-ATTR-028). Every other
+    /// list keeps the target <see cref="TryResolveTarget"/> resolves
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <param name="target">Resolved layout target</param>
@@ -164,7 +151,8 @@ public static class AttributeTargetUtilities
 
         if (target is AttributeTargets.Parameter or AttributeTargets.GenericParameter)
         {
-            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax;
+            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax
+                   || TryResolveImplicitTarget(attributeList.Parent, out target);
         }
 
         target = attributeList.Parent switch
@@ -208,7 +196,7 @@ public static class AttributeTargetUtilities
     {
         return group.Count > 1
                && SyntaxNodeUtilities.GroupInteriorContainsCommentOrDirective(group) == false
-               && GetGapTokens(group).Any(token => token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)) == false;
+               && Array.Exists(GetGapTokens(group), token => token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)) == false;
     }
 
     /// <summary>
@@ -247,7 +235,9 @@ public static class AttributeTargetUtilities
     /// <param name="group">The owner's attribute lists to merge, in document order</param>
     /// <param name="separators">The separators the merge writes</param>
     /// <returns>Updated owner node</returns>
-    public static SyntaxNode MergeAttributeListGroup(SyntaxNode owner, IReadOnlyList<AttributeListSyntax> group, AttributeListMergeSeparators separators)
+    public static SyntaxNode MergeAttributeListGroup(SyntaxNode owner,
+                                                     IReadOnlyList<AttributeListSyntax> group,
+                                                     AttributeListMergeSeparators separators)
     {
         var lists = GetAttributeLists(owner);
         var groupIndices = group.Select(list => IndexOf(lists, list)).ToArray();
@@ -308,7 +298,8 @@ public static class AttributeTargetUtilities
             owner = KeepLineBreakBehindMergedList(owner, groupIndices[0], tokenAfterGroupAnnotation, writtenLineBreak);
         }
 
-        owner = owner.ReplaceTokens(owner.GetAnnotatedTokens(tokenAfterGroupAnnotation), (_, rewritten) => rewritten.WithoutAnnotations(tokenAfterGroupAnnotation));
+        owner = owner.ReplaceTokens(owner.GetAnnotatedTokens(tokenAfterGroupAnnotation),
+                                    (_, rewritten) => rewritten.WithoutAnnotations(tokenAfterGroupAnnotation));
 
         return owner.ReplaceTokens(owner.GetAnnotatedTokens(annotation), (_, rewritten) => rewritten.WithoutAnnotations(annotation));
     }
@@ -331,7 +322,9 @@ public static class AttributeTargetUtilities
     /// <param name="separator">The trivia between two created lists</param>
     /// <param name="keepsTriviaAroundTheAttributes">Whether the trivia in front of the first and behind the last attribute stays inside the created lists</param>
     /// <returns>The created attribute lists, in the order of their attributes</returns>
-    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList, SyntaxTriviaList separator, bool keepsTriviaAroundTheAttributes)
+    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList,
+                                                                               SyntaxTriviaList separator,
+                                                                               bool keepsTriviaAroundTheAttributes)
     {
         var lastIndex = attributeList.Attributes.Count - 1;
         var target = attributeList.Target?.WithLeadingTrivia(SyntaxFactory.TriviaList());
@@ -398,7 +391,10 @@ public static class AttributeTargetUtilities
     /// <param name="firstList">The first list of the group</param>
     /// <param name="separators">The separators the merge writes</param>
     /// <returns>The merged attribute list</returns>
-    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists, int[] groupIndices, AttributeListSyntax firstList, AttributeListMergeSeparators separators)
+    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists,
+                                                       int[] groupIndices,
+                                                       AttributeListSyntax firstList,
+                                                       AttributeListMergeSeparators separators)
     {
         var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
                                            .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
@@ -406,7 +402,11 @@ public static class AttributeTargetUtilities
                                            .ToArray();
         var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
                                       ? SyntaxFactory.SeparatedList(mergedAttributes)
-                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
+                                      : SyntaxFactory.SeparatedList(mergedAttributes,
+                                                                    mergedAttributes.Skip(1)
+                                                                                    .Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(),
+                                                                                                                     SyntaxKind.CommaToken,
+                                                                                                                     SyntaxFactory.TriviaList())));
         var closeBracket = firstList.CloseBracketToken;
 
         // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the tokens MergeAttributeListGroup joins applies
@@ -418,7 +418,9 @@ public static class AttributeTargetUtilities
 
         return firstList.WithAttributes(mergedAttributeList)
                         .WithCloseBracketToken(closeBracket)
-                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
+                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None
+                                                ? SyntaxFactory.TriviaList(SyntaxFactory.Space)
+                                                : SyntaxFactory.TriviaList());
     }
 
     /// <summary>
@@ -445,7 +447,10 @@ public static class AttributeTargetUtilities
     /// <param name="tokenAfterGroupAnnotation">The annotation on the token behind the last merged list</param>
     /// <param name="lineBreak">The line break the author wrote</param>
     /// <returns>Updated owner node</returns>
-    private static SyntaxNode KeepLineBreakBehindMergedList(SyntaxNode owner, int mergedListIndex, SyntaxAnnotation tokenAfterGroupAnnotation, SyntaxTrivia lineBreak)
+    private static SyntaxNode KeepLineBreakBehindMergedList(SyntaxNode owner,
+                                                            int mergedListIndex,
+                                                            SyntaxAnnotation tokenAfterGroupAnnotation,
+                                                            SyntaxTrivia lineBreak)
     {
         var closeBracket = GetAttributeLists(owner)[mergedListIndex].CloseBracketToken;
         var tokenAfterGroup = owner.GetAnnotatedTokens(tokenAfterGroupAnnotation).FirstOrDefault();

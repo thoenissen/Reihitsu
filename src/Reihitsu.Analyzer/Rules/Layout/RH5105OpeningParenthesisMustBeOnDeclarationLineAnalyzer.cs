@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -11,7 +10,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Rules.Layout;
 
 /// <summary>
-/// RH5105: Opening parenthesis must be on declaration line
+/// RH5105: Opening parenthesis or bracket must be on declaration line
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer : DiagnosticAnalyzerBase
@@ -40,28 +39,28 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer : Diagnosti
     #region Methods
 
     /// <summary>
-    /// Reports a diagnostic when the opening parenthesis of a parameter list is not on the same line as the preceding declaration token
+    /// Reports a diagnostic when the opening parenthesis or bracket of a parameter list is not on the same line as the preceding declaration token
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="parameterList">Parameter list to inspect</param>
-    private void CheckParameterList(SyntaxNodeAnalysisContext context, ParameterListSyntax parameterList)
+    private void CheckParameterList(SyntaxNodeAnalysisContext context, BaseParameterListSyntax parameterList)
     {
-        var openParenToken = parameterList.OpenParenToken;
-        var previousToken = openParenToken.GetPreviousToken();
+        var openingToken = SyntaxNodeUtilities.GetOpeningToken(parameterList);
+        var previousToken = openingToken.GetPreviousToken();
 
-        if (previousToken.GetLocation().GetLineSpan().StartLinePosition.Line == openParenToken.GetLocation().GetLineSpan().StartLinePosition.Line)
+        if (previousToken.GetLocation().GetLineSpan().StartLinePosition.Line == openingToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
             return;
         }
 
-        // The formatter refuses to pull the opening parenthesis onto the declaration line when a comment or
+        // The formatter refuses to pull the opening token onto the declaration line when a comment or
         // directive sits in the gap, so flagging that shape would leave a permanent diagnostic.
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, openParenToken))
+        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, openingToken))
         {
             return;
         }
 
-        context.ReportDiagnostic(CreateDiagnostic(openParenToken.GetLocation()));
+        context.ReportDiagnostic(CreateDiagnostic(openingToken.GetLocation()));
     }
 
     /// <summary>
@@ -71,8 +70,12 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer : Diagnosti
     /// <param name="errorVerdicts">Syntax error verdict per tree</param>
     private void OnParameterList(SyntaxNodeAnalysisContext context, SyntaxTreeErrorVerdictCache errorVerdicts)
     {
-        if (context.Node is not ParameterListSyntax parameterList
-            || ParameterListParentPolicy.IsOpeningParenthesisCovered(parameterList) == false)
+        var parameterList = ParameterListLayoutPolicy.GetCheckedParameterList(context.Node);
+
+        // A parenthesized lambda has no name in front of its parameter list, so its opening parenthesis starts the
+        // expression and is placed by the code around it (RH5105-001)
+        if (parameterList == null
+            || parameterList.Parent is ParenthesizedLambdaExpressionSyntax)
         {
             return;
         }
@@ -95,7 +98,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer : Diagnosti
     {
         var errorVerdicts = new SyntaxTreeErrorVerdictCache();
 
-        context.RegisterSyntaxNodeAction(nodeContext => OnParameterList(nodeContext, errorVerdicts), SyntaxKind.ParameterList);
+        context.RegisterSyntaxNodeAction(nodeContext => OnParameterList(nodeContext, errorVerdicts), ParameterListLayoutPolicy.ParameterListKinds);
     }
 
     #endregion // Methods

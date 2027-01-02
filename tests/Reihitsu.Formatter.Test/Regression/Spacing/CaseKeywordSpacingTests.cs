@@ -121,12 +121,13 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps its
-    /// place and the space is written between the comment and the literal, in a label and behind <c>goto case</c>, while a gap
-    /// with a line break is kept
+    /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps
+    /// its place, with one space between the <c>case</c> and a comment that touches it, and the space is written between the
+    /// comment and the literal of a label, while a gap with a line break is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleCommentInTheGapKeepsItsPlaceAndALineBreakIsKept()
     {
         // Arrange
@@ -143,7 +144,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                              return 2;
                                          case
                                              "z":
-                                             goto case/*d*/"x";
+                                             return 3;
                                      }
 
                                      return 0;
@@ -157,13 +158,13 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                     {
                                         switch (s)
                                         {
-                                            case/*a*/ "x":
+                                            case /*a*/ "x":
                                                 return 1;
                                             case /*b*/ "y":
                                                 return 2;
                                             case
                                                 "z":
-                                                goto case/*d*/ "x";
+                                                return 3;
                                         }
 
                                         return 0;
@@ -599,7 +600,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the line side of the one-line condition: a line break between <c>case</c> and the token behind it is kept, and the
-    /// whole gap with it, whether an end-of-line comment, a block comment in front of the line break, a block comment behind it, a
+    /// trivia in the gap with it — only a comment that touches code gets its missing space —, whether an end-of-line comment, a block comment in front of the line break, a block comment behind it, a
     /// <c>#pragma</c> directive, or an <c>#if</c> directive with disabled text stands in it
     /// </summary>
     /// <param name="gap">The gap between <c>case</c> and the literal, with a line break</param>
@@ -607,9 +608,10 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     /// <param name="behind">The text that starts the next line</param>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
+    [Requirement("FMT-SPACE-046")]
     [DataRow(" // e\n                \"y\"", "case // e", "\"y\":", DisplayName = "End-of-line comment")]
-    [DataRow("/*f*/\n                \"z\"", "case/*f*/", "\"z\":", DisplayName = "Block comment in front of the line break")]
-    [DataRow("\n                /*g*/\"w\"", "case", "/*g*/\"w\":", DisplayName = "Block comment behind the line break")]
+    [DataRow("/*f*/\n                \"z\"", "case /*f*/", "\"z\":", DisplayName = "Block comment in front of the line break")]
+    [DataRow("\n                /*g*/\"w\"", "case", "/*g*/ \"w\":", DisplayName = "Block comment behind the line break")]
     [DataRow("\n#pragma warning disable CS0162\n                \"v\"", "case", "#pragma warning disable CS0162", DisplayName = "Pragma directive")]
     [DataRow("\n#if DEBUG\n                \"u\"\n#else\n                \"t\"\n#endif\n                ", "case", "#if DEBUG", DisplayName = "If directive with disabled text")]
     public void LineBreakBehindCaseIsKeptWithTheTriviaInTheGap(string gap, string front, string behind)
@@ -677,6 +679,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 1;
                                                 }
+
                                             case $"""
                                                   t
                                                   """:
@@ -694,6 +697,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 2;
                                                 }
+
                                             case (
                                                      1
                                                      or 2
@@ -829,7 +833,8 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().First(node => node.IsKind(nodeKind));
 

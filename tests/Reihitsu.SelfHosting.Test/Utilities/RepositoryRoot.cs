@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace Reihitsu.SelfHosting.Test.Utilities;
 
@@ -64,14 +66,29 @@ internal static class RepositoryRoot
     }
 
     /// <summary>
-    /// Determines whether a path is within a build output directory
+    /// Determines whether a path lies in a build output directory below the repository root: a directory named
+    /// <c>bin</c> or <c>obj</c>, in any casing. Directories above the root never count, so a checkout that itself lies
+    /// below such a directory is still scanned
     /// </summary>
-    /// <param name="path">Path to inspect</param>
-    /// <returns><see langword="true"/> if the path is inside bin or obj; otherwise, <see langword="false"/></returns>
-    internal static bool IsInBuildOutputPath(string path)
+    /// <param name="repositoryRoot">The absolute path to the repository root</param>
+    /// <param name="path">The absolute path of a file below the repository root</param>
+    /// <returns><see langword="true"/> if a directory between the root and the file is build output; otherwise, <see langword="false"/></returns>
+    internal static bool IsInBuildOutputPath(string repositoryRoot, string path)
     {
-        return path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-               || path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase);
+        return GetDirectoryNamesBelowRoot(repositoryRoot, path).Any(name => string.Equals(name, "bin", StringComparison.OrdinalIgnoreCase)
+                                                                            || string.Equals(name, "obj", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Determines whether a path lies in a <c>.git</c> directory below the repository root; directories above the root
+    /// never count
+    /// </summary>
+    /// <param name="repositoryRoot">The absolute path to the repository root</param>
+    /// <param name="path">The absolute path of a file below the repository root</param>
+    /// <returns><see langword="true"/> if a directory between the root and the file is named <c>.git</c>; otherwise, <see langword="false"/></returns>
+    internal static bool IsInGitDirectory(string repositoryRoot, string path)
+    {
+        return GetDirectoryNamesBelowRoot(repositoryRoot, path).Contains(".git", StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -84,6 +101,19 @@ internal static class RepositoryRoot
         return path.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase)
                || path.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)
                || path.EndsWith(".g.i.cs", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Gets the names of the directories between the repository root and a file, without the file name
+    /// </summary>
+    /// <param name="repositoryRoot">The absolute path to the repository root</param>
+    /// <param name="path">The absolute path of a file below the repository root</param>
+    /// <returns>The directory names, from the root down</returns>
+    private static IEnumerable<string> GetDirectoryNamesBelowRoot(string repositoryRoot, string path)
+    {
+        return Path.GetRelativePath(repositoryRoot, path)
+                   .Split(Path.DirectorySeparatorChar)
+                   .SkipLast(1);
     }
 
     #endregion // Methods

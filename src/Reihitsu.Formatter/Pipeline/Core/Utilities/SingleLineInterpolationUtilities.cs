@@ -68,7 +68,8 @@ internal static class SingleLineInterpolationUtilities
 
         if (originals.Count > 0)
         {
-            current = current.ReplaceNodes(current.GetAnnotatedNodes(AnnotationKind), (_, interpolation) => interpolation.WithoutAnnotations(AnnotationKind));
+            current = current.ReplaceNodes(current.GetAnnotatedNodes(AnnotationKind),
+                                           (_, interpolation) => interpolation.WithoutAnnotations(AnnotationKind));
         }
 
         return current;
@@ -92,12 +93,14 @@ internal static class SingleLineInterpolationUtilities
         var interpolations = root.DescendantNodes()
                                  .OfType<InterpolationSyntax>()
                                  .Where(interpolation => StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation, languageVersion)
-                                                         && StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation.Parent, languageVersion) == false)
+                                                         && StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation.Parent,
+                                                                                                                         languageVersion) == false)
                                  .ToList();
 
         return interpolations.Count == 0
                    ? root
-                   : root.ReplaceNodes(interpolations, (_, interpolation) => interpolation.WithAdditionalAnnotations(new SyntaxAnnotation(AnnotationKind)));
+                   : root.ReplaceNodes(interpolations,
+                                       (_, interpolation) => interpolation.WithAdditionalAnnotations(new SyntaxAnnotation(AnnotationKind)));
     }
 
     /// <summary>

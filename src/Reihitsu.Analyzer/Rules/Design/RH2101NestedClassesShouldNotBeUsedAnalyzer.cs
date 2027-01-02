@@ -49,7 +49,8 @@ public class RH2101NestedClassesShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBase
             return;
         }
 
-        if (NestedTypeAnalyzerHelper.IsNestedType(classDeclaration) is false || NestedTypeAnalyzerHelper.IsStaticType(classDeclaration, context.SemanticModel, context.CancellationToken))
+        if (NestedTypeAnalyzerHelper.IsNestedType(classDeclaration) is false
+            || NestedTypeAnalyzerHelper.IsStaticType(classDeclaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

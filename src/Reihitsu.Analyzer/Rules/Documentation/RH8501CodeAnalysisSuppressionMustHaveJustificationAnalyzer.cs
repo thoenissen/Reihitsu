@@ -31,8 +31,8 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
     /// The placeholders Roslyn's suppression code fix writes as the justification: <c>&lt;Pending&gt;</c> and its translations into
     /// the IDE's display languages
     /// </summary>
-    private static readonly HashSet<string> _placeholderJustifications = new(StringComparer.Ordinal)
-                                                                         {
+    private static readonly HashSet<string> _placeholderJustifications = [
+                                                                             with(StringComparer.Ordinal),
                                                                              "<Pending>",
                                                                              "<Čeká>",
                                                                              "<Ausstehend>",
@@ -47,7 +47,7 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
                                                                              "<bekleyen>",
                                                                              "<挂起>",
                                                                              "<暫止>"
-                                                                         };
+                                                                         ];
 
     #endregion // Fields
 

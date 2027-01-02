@@ -42,7 +42,9 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesFormatterTests : F
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -133,6 +135,7 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesFormatterTests : F
                                  using System;
 
                                  internal sealed class A : Attribute;
+
                                  internal sealed class B : Attribute;
 
                                  internal class C

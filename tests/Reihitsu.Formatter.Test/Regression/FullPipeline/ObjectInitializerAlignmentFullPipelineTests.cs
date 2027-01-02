@@ -166,6 +166,7 @@ public class ObjectInitializerAlignmentFullPipelineTests : FormatterTestsBase
                                           internal class Outer
                                           {
                                               public string Name { get; set; }
+
                                               public Inner Inner { get; set; }
                                           }
 

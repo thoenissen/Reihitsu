@@ -69,8 +69,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
     /// <summary>
     /// Create the expression replacing the parentheses. The outer trivia of the parentheses moves onto the expression,
-    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise be
-    /// read as one token, as in <c>throw(value)</c> or <c>await (task)is string</c>. The code fix writes this
+    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise not
+    /// read back as themselves, as in <c>throw(value)</c> or <c>await (task)is string</c> (read as one token), or <c>.. (..5)</c>
+    /// (two touching dot tokens that the parser rejects). The code fix writes this
     /// replacement, and the analyzer re-parses it before reporting the parentheses.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression of the original tree, which decides the neighboring tokens</param>
@@ -85,7 +86,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         if (openParenToken.LeadingTrivia.Count == 0
             && previousToken.RawKind != 0
             && previousToken.TrailingTrivia.Count == 0
-            && TokenSeparationUtilities.WouldMergeIntoOneToken(previousToken.Text, TokenSeparationUtilities.GetLexicalUnitText(replacement.GetFirstToken())))
+            && TokenSeparationUtilities.WouldMergeIntoOneToken(previousToken.Text,
+                                                               TokenSeparationUtilities.GetLexicalUnitText(replacement.GetFirstToken())))
         {
             replacement = replacement.WithLeadingTrivia(SyntaxFactory.Space);
         }
@@ -96,7 +98,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         if (closeParenToken.TrailingTrivia.Count == 0
             && nextToken.RawKind != 0
             && nextToken.LeadingTrivia.Count == 0
-            && TokenSeparationUtilities.WouldMergeIntoOneToken(TokenSeparationUtilities.GetLexicalUnitText(replacement.GetLastToken()), nextToken.Text))
+            && TokenSeparationUtilities.WouldMergeIntoOneToken(TokenSeparationUtilities.GetLexicalUnitText(replacement.GetLastToken()),
+                                                               nextToken.Text))
         {
             replacement = replacement.WithTrailingTrivia(SyntaxFactory.Space);
         }
@@ -182,7 +185,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// as the analysis of the syntax tree does; with decisions that lack those pairs, the guards would report them.
     /// </param>
     /// <returns><see langword="true"/> if the parentheses are unnecessary</returns>
-    internal static bool ShouldReport(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    internal static bool ShouldReport(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                      Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         if (decisions.TryGetValue(parenthesizedExpression, out var isUnnecessary) == false)
         {
@@ -219,8 +223,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
             case SyntaxKind.OpenBracketToken:
                 {
-                    return RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, firstRemainingTokens, true).IsKind(SyntaxKind.OpenParenToken)
-                           || RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, lastRemainingTokens, false).IsKind(SyntaxKind.GreaterThanToken);
+                    return RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, firstRemainingTokens, true)
+                                                          .IsKind(SyntaxKind.OpenParenToken)
+                           || RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, lastRemainingTokens, false)
+                                                             .IsKind(SyntaxKind.GreaterThanToken);
                 }
 
             default:
@@ -265,7 +271,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
             }
             else
             {
-                foreach (var nestedExpression in outermostExpression.Expression.DescendantNodes(static node => node is ExpressionSyntax or ArgumentSyntax).OfType<ParenthesizedExpressionSyntax>())
+                foreach (var nestedExpression in outermostExpression.Expression.DescendantNodes(static node => node is ExpressionSyntax
+                                                                                                                    or ArgumentSyntax)
+                                                                               .OfType<ParenthesizedExpressionSyntax>())
                 {
                     yield return nestedExpression;
                 }
@@ -286,7 +294,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// </param>
     /// <param name="lastToken">The last token the lookahead can read</param>
     /// <returns><see langword="true"/> if the parentheses open a declaration position</returns>
-    private static bool OpensDeclarationPosition(ParenthesizedExpressionSyntax parenthesizedExpression, out bool isTupleElement, out SyntaxToken lastToken)
+    private static bool OpensDeclarationPosition(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                 out bool isTupleElement,
+                                                 out SyntaxToken lastToken)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
@@ -371,14 +381,17 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
     /// <returns><see langword="true"/> if a declaration would be read</returns>
-    private static bool WouldStartDeclaration(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    private static bool WouldStartDeclaration(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                              Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         if (OpensDeclarationPosition(parenthesizedExpression, out var isTupleElement, out var lastToken) == false)
         {
             return false;
         }
 
-        var kindAt = RH3002TypeArgumentListUtilities.CreateKindReader(GetTokensWithoutParentheses(parenthesizedExpression.Expression, decisions).Concat(GetFollowingTokens(parenthesizedExpression.CloseParenToken, lastToken)));
+        var kindAt = RH3002TypeArgumentListUtilities.CreateKindReader(GetTokensWithoutParentheses(parenthesizedExpression.Expression,
+                                                                                                  decisions).Concat(GetFollowingTokens(parenthesizedExpression.CloseParenToken,
+                                                                                                                                       lastToken)));
         var index = RH3002TypeArgumentListUtilities.ScanName(kindAt, 0);
 
         if (index < 0)
@@ -411,7 +424,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
     /// <returns><see langword="true"/> if a member initializer would be read</returns>
-    private static bool WouldStartMemberInitializer(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    private static bool WouldStartMemberInitializer(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                    Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         if (parenthesizedExpression.Parent is not AssignmentExpressionSyntax assignmentExpression
             || assignmentExpression.Left != parenthesizedExpression
@@ -481,21 +495,6 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
                                 or DefaultExpressionSyntax
                                 or SizeOfExpressionSyntax
                                 or CheckedExpressionSyntax;
-    }
-
-    /// <summary>
-    /// Determine whether the inner expression keeps its meaning as the operand of a throw expression. The operand of a
-    /// throw expression is only parsed down to the null-coalescing level, so a conditional or an assignment would bind
-    /// the throw expression into itself once the parentheses are gone, and a query expression would only be accepted
-    /// with a compiler warning.
-    /// </summary>
-    /// <param name="expressionSyntax">Expression syntax</param>
-    /// <returns><see langword="true"/> if the expression is safe</returns>
-    private static bool IsSafeThrowExpressionOperand(ExpressionSyntax expressionSyntax)
-    {
-        // Nested parentheses are looked through, so that an operand needing one pair keeps its outer pair unreported
-        // and only the redundant inner pairs are reported. Fix All therefore never removes the last pair
-        return GetUnparenthesizedExpression(expressionSyntax) is not (ConditionalExpressionSyntax or AssignmentExpressionSyntax or QueryExpressionSyntax);
     }
 
     /// <summary>
@@ -615,7 +614,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
     /// <returns><see langword="true"/> if the parentheses are unnecessary</returns>
-    private static bool IsUnnecessary(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    private static bool IsUnnecessary(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                      Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         var innerExpression = parenthesizedExpression.Expression;
 
@@ -654,127 +654,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
             return false;
         }
 
-        return IsWholeExpressionPosition(parenthesizedExpression)
-               || (IsOperandOrReceiverPosition(parenthesizedExpression)
+        return RH3002PositionUtilities.IsWholeExpressionPosition(parenthesizedExpression)
+               || (RH3002PositionUtilities.IsOperandOrReceiverPosition(parenthesizedExpression)
                    && IsPrimaryContent(innerExpression, decisions)
                    && KeepsNegatedLiteralALong(parenthesizedExpression) == false);
-    }
-
-    /// <summary>
-    /// Determine whether the parentheses surround a whole expression, which the code around them delimits on both sides:
-    /// a pair directly inside another pair, the expression of a <see langword="return"/> or <see langword="throw"/>
-    /// statement, the safe operand of a throw expression, an initializer value, an expression body, an argument, either
-    /// side of an assignment, the condition of an <see langword="if"/>, <see langword="while"/>, <see langword="do"/>, or
-    /// <see langword="for"/> statement, the expression of a <see langword="switch"/>, <see langword="lock"/>, or
-    /// <see langword="yield return"/> statement, the collection of a <see langword="foreach"/> statement, the body of a
-    /// lambda, the expression of a switch-expression arm, the condition of a <see langword="when"/> clause or a catch
-    /// filter, the resource of a <see langword="using"/> statement, the content of <see langword="checked"/> or
-    /// <see langword="unchecked"/>, the expression of a query clause other than a simple name in <see langword="select"/>
-    /// or in front of the <see langword="by"/> of <see langword="group"/>, an element of a collection expression and the
-    /// operand of a spread in it, a size of an array creation or a <see langword="stackalloc"/>, the expression of a
-    /// <c>goto case</c> statement, and the value of a named member of an anonymous object creation. A pair that
-    /// keeps an element from starting with <c>..</c> or <c>with (</c>, or a query from taking in an <see langword="into"/>,
-    /// is kept by <see cref="IsUnnecessary"/> before this position is asked
-    /// </summary>
-    /// <param name="parenthesizedExpression">Parenthesized expression</param>
-    /// <returns><see langword="true"/> if the parentheses surround a whole expression</returns>
-    private static bool IsWholeExpressionPosition(ParenthesizedExpressionSyntax parenthesizedExpression)
-    {
-        return parenthesizedExpression.Parent switch
-               {
-                   ParenthesizedExpressionSyntax => true,
-                   ReturnStatementSyntax => true,
-                   ThrowStatementSyntax => true,
-                   ThrowExpressionSyntax => IsSafeThrowExpressionOperand(parenthesizedExpression.Expression),
-                   EqualsValueClauseSyntax => true,
-                   ArrowExpressionClauseSyntax => true,
-                   ArgumentSyntax => true,
-                   AttributeArgumentSyntax => true,
-                   AssignmentExpressionSyntax => true,
-                   IfStatementSyntax ifStatement => ifStatement.Condition == parenthesizedExpression,
-                   WhileStatementSyntax whileStatement => whileStatement.Condition == parenthesizedExpression,
-                   DoStatementSyntax doStatement => doStatement.Condition == parenthesizedExpression,
-                   ForStatementSyntax forStatement => forStatement.Condition == parenthesizedExpression,
-                   SwitchStatementSyntax switchStatement => switchStatement.Expression == parenthesizedExpression,
-                   LockStatementSyntax lockStatement => lockStatement.Expression == parenthesizedExpression,
-                   YieldStatementSyntax yieldStatement => yieldStatement.IsKind(SyntaxKind.YieldReturnStatement) && yieldStatement.Expression == parenthesizedExpression,
-                   CommonForEachStatementSyntax forEachStatement => forEachStatement.Expression == parenthesizedExpression,
-                   LambdaExpressionSyntax lambdaExpression => lambdaExpression.ExpressionBody == parenthesizedExpression,
-                   SwitchExpressionArmSyntax switchExpressionArm => switchExpressionArm.Expression == parenthesizedExpression,
-                   WhenClauseSyntax => true,
-                   CatchFilterClauseSyntax => true,
-                   UsingStatementSyntax usingStatement => usingStatement.Expression == parenthesizedExpression,
-                   CheckedExpressionSyntax => true,
-                   FromClauseSyntax => true,
-                   JoinClauseSyntax => true,
-                   LetClauseSyntax => true,
-                   WhereClauseSyntax => true,
-                   OrderingSyntax => true,
-                   SelectClauseSyntax => IsSimpleNameContent(parenthesizedExpression.Expression) == false,
-                   GroupClauseSyntax groupClause => groupClause.ByExpression == parenthesizedExpression
-                                                    || IsSimpleNameContent(parenthesizedExpression.Expression) == false,
-                   ExpressionElementSyntax => true,
-                   SpreadElementSyntax => true,
-                   ArrayRankSpecifierSyntax => true,
-                   GotoStatementSyntax gotoStatement => gotoStatement.IsKind(SyntaxKind.GotoCaseStatement),
-                   AnonymousObjectMemberDeclaratorSyntax anonymousObjectMemberDeclarator => anonymousObjectMemberDeclarator.NameEquals != null,
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determine whether the content of parentheses, through the pairs inside it, is a simple name: an identifier without
-    /// type arguments. As the expression of a <see langword="select"/> clause or the grouped element of a
-    /// <see langword="group"/> clause, such a pair keeps the query method call that the compiler drops or replaces once the
-    /// pair is gone, a <c>Select</c> behind another clause or <c>GroupBy(k, x => x)</c>
-    /// </summary>
-    /// <param name="expressionSyntax">Content of the parentheses</param>
-    /// <returns><see langword="true"/> if the content is a simple name</returns>
-    private static bool IsSimpleNameContent(ExpressionSyntax expressionSyntax)
-    {
-        return GetUnparenthesizedExpression(expressionSyntax) is IdentifierNameSyntax;
-    }
-
-    /// <summary>
-    /// Determine whether the parentheses are a receiver or an operand, where only a primary expression keeps its meaning
-    /// without them: the receiver of a member access, an invocation, an element access, or a conditional access, the
-    /// operand of <see langword="await"/>, either operand of a binary operator, the left operand of
-    /// <see langword="is"/> or <see langword="as"/>, the operand of a prefix <c>!</c>, <c>-</c>, <c>+</c>, <c>~</c>,
-    /// <c>++</c>, <c>--</c>, <c>&amp;</c>, <c>*</c>, or <c>^</c>, the operand of a postfix <c>++</c>, <c>--</c>, or
-    /// <c>!</c>, either operand of a range, the condition of a conditional expression, and the expression in front of
-    /// <see langword="switch"/> or <see langword="with"/>. The operands of a preprocessor directive's condition are such
-    /// operands as well.
-    /// </summary>
-    /// <param name="parenthesizedExpression">Parenthesized expression</param>
-    /// <returns><see langword="true"/> if the parentheses are a receiver or an operand</returns>
-    private static bool IsOperandOrReceiverPosition(ParenthesizedExpressionSyntax parenthesizedExpression)
-    {
-        return parenthesizedExpression.Parent switch
-               {
-                   MemberAccessExpressionSyntax memberAccessExpression => memberAccessExpression.Expression == parenthesizedExpression,
-                   InvocationExpressionSyntax invocationExpression => invocationExpression.Expression == parenthesizedExpression,
-                   ElementAccessExpressionSyntax elementAccessExpression => elementAccessExpression.Expression == parenthesizedExpression,
-                   ConditionalAccessExpressionSyntax conditionalAccessExpression => conditionalAccessExpression.Expression == parenthesizedExpression,
-                   AwaitExpressionSyntax => true,
-                   BinaryExpressionSyntax binaryExpression when binaryExpression.IsKind(SyntaxKind.IsExpression) || binaryExpression.IsKind(SyntaxKind.AsExpression) => binaryExpression.Left == parenthesizedExpression,
-                   BinaryExpressionSyntax => true,
-                   IsPatternExpressionSyntax isPatternExpression => isPatternExpression.Expression == parenthesizedExpression,
-                   PrefixUnaryExpressionSyntax prefixUnaryExpression => prefixUnaryExpression.Kind() is SyntaxKind.LogicalNotExpression
-                                                                                                     or SyntaxKind.UnaryMinusExpression
-                                                                                                     or SyntaxKind.UnaryPlusExpression
-                                                                                                     or SyntaxKind.BitwiseNotExpression
-                                                                                                     or SyntaxKind.PreIncrementExpression
-                                                                                                     or SyntaxKind.PreDecrementExpression
-                                                                                                     or SyntaxKind.AddressOfExpression
-                                                                                                     or SyntaxKind.PointerIndirectionExpression
-                                                                                                     or SyntaxKind.IndexExpression,
-                   PostfixUnaryExpressionSyntax => true,
-                   RangeExpressionSyntax => true,
-                   ConditionalExpressionSyntax conditionalExpression => conditionalExpression.Condition == parenthesizedExpression,
-                   SwitchExpressionSyntax switchExpression => switchExpression.GoverningExpression == parenthesizedExpression,
-                   WithExpressionSyntax withExpression => withExpression.Expression == parenthesizedExpression,
-                   _ => false
-               };
     }
 
     /// <summary>
@@ -817,16 +700,21 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <returns>
     /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check
     /// </returns>
-    private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
+    private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root,
+                                                          ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                          HashSet<ParenthesizedExpressionSyntax> reportedExpressions,
+                                                          CancellationToken cancellationToken)
     {
         var removedExpressions = parenthesizedExpression.DescendantNodes()
                                                         .OfType<ParenthesizedExpressionSyntax>()
-                                                        .Where(nestedExpression => reportedExpressions.Contains(nestedExpression) && IsFixable(nestedExpression))
+                                                        .Where(nestedExpression => reportedExpressions.Contains(nestedExpression)
+                                                                                   && IsFixable(nestedExpression))
                                                         .Append(parenthesizedExpression);
 
         try
         {
-            var rewrittenRoot = root.ReplaceNodes(removedExpressions, static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
+            var rewrittenRoot = root.ReplaceNodes(removedExpressions,
+                                                  static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
 
             return RewriteParseUtilities.ParsesAsWritten(root, rewrittenRoot, cancellationToken);
         }

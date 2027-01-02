@@ -70,6 +70,7 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineFormatterTests :
                                               class C
                                               {
                                                   private static readonly string? Name = null;
+
                                                   private string _first = Name!;
 
                                                   public string Second => Name!;

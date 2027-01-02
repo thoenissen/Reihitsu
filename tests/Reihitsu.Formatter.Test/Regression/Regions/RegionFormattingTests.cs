@@ -13,11 +13,13 @@ public class RegionFormattingTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a region name starting with a lowercase letter is capitalized
+    /// Verifies that a region name starting with a lowercase letter is kept and that an endregion
+    /// comment that differs from it in casing is replaced
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
-    public void LowercaseRegionNameCapitalizesFirstLetter()
+    [Requirement("FMT-REGION-008")]
+    [Requirement("FMT-REGION-002")]
+    public void LowercaseRegionNameIsKept()
     {
         // Arrange
         const string input = """
@@ -29,19 +31,19 @@ public class RegionFormattingTests : FormatterTestsBase
                                  {
                                  }
 
-                                 #endregion // methods
+                                 #endregion // Methods
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    #region Methods
+                                    #region methods
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Methods
+                                    #endregion // methods
                                 }
                                 """;
 
@@ -53,7 +55,7 @@ public class RegionFormattingTests : FormatterTestsBase
     /// Verifies that a region name already starting with an uppercase letter is not changed
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
+    [Requirement("FMT-REGION-008")]
     public void AlreadyUppercaseNoChange()
     {
         // Arrange
@@ -226,17 +228,17 @@ public class RegionFormattingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Outer
+                                    #region outer
 
-                                    #region Inner
+                                    #region inner
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Inner
+                                    #endregion // inner
 
-                                    #endregion // Outer
+                                    #endregion // outer
                                 }
                                 """;
 
@@ -298,19 +300,19 @@ public class RegionFormattingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Fields
+                                    #region fields
 
                                     int _x;
 
-                                    #endregion // Fields
+                                    #endregion // fields
 
-                                    #region Methods
+                                    #region methods
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Methods
+                                    #endregion // methods
                                 }
                                 """;
 
@@ -376,11 +378,11 @@ public class RegionFormattingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a lowercase opening description with trailing whitespace and a bare close is fully
-    /// canonicalized and idempotent
+    /// Verifies that a lowercase opening description with trailing whitespace is trimmed and keeps its casing, and
+    /// that the bare close repeats it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
+    [Requirement("FMT-REGION-008")]
     [Requirement("FMT-REGION-002")]
     public void LowercaseTrailingOpeningAndBareCloseAreCanonicalized()
     {
@@ -397,11 +399,11 @@ public class RegionFormattingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Methods
+                                    #region methods
 
                                     int _value;
 
-                                    #endregion // Methods
+                                    #endregion // methods
                                 }
                                 """;
         var input = source.Replace("#region methods", "#region methods   ");

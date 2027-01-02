@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -170,20 +171,62 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that trailing whitespace immediately after a multi-line comment's closing delimiter, on the same
-    /// line, is still detected and fixed, since that whitespace sits outside the comment's own trivia and the
-    /// formatter can remove it
+    /// Verifies that trailing whitespace behind the closing delimiter of a multi-line comment that shares its line with code is
+    /// still detected, since that whitespace sits outside the comment, and that the comment withholds the fix: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5602-001")]
-    [Requirement("RH5602-004")]
-    public async Task VerifyTrailingWhitespaceAfterMultiLineCommentIsStillFlagged()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyTrailingWhitespaceBehindACommentIsReportedAndTheCommentWithholdsTheFix()
     {
-        const string testData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n        var value = 0; /* note */{|#0:   |}\r\n    }\r\n}";
-        const string fixedData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n        var value = 0; /* note */\r\n    }\r\n}";
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var value = 0; /* note */{|RH5602:   |}
+                                  }
+                              }
+                              """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace behind an opening brace, a statement, and a comment on its own line is deleted, and that a line
+    /// of whitespace only becomes an empty line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5602-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyTrailingWhitespaceBehindCodeAndACommentOnItsOwnLineIsDeleted(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {{|RH5602:···|}
+                                  int x;{|RH5602:·|}
+                              {|RH5602:········|}
+                                  /* note */{|RH5602:···|}
+                                  int y;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int x;
+
+                                       /* note */
+                                       int y;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     /// <summary>
@@ -192,6 +235,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5602-001")]
     public async Task VerifyIssueIsDetectedAndFixedForTrailingWhitespaceInPragmaDirective()
     {
         const string testData = "internal class TestClass\r\n{\r\n#pragma warning disable CS0168{|#0:   |}\r\n    void Method()\r\n    {\r\n    }\r\n#pragma warning restore CS0168\r\n}";
@@ -211,7 +255,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     [Requirement("RH5602-004")]
     public async Task VerifyTrailingWhitespaceAfterBraceStatementAndCharacterLiteralIsDetectedAndFixed()
     {
-        const string testData = "internal class TestClass\n{{|#0:   |}\n    int x;{|#1:\t|}\n    char c = 'a';{|#2:  |}\n}";
+        const string testData = "internal class TestClass\n{{|#0:   |}\n    int x;{|#1: |}\n    char c = 'a';{|#2:  |}\n}";
         const string fixedData = "internal class TestClass\n{\n    int x;\n    char c = 'a';\n}";
 
         await Verify(testData, fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 3));
@@ -336,7 +380,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -362,7 +408,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)), NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)),
+                     NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -387,7 +435,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -412,7 +462,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -443,7 +495,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -473,7 +527,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -502,7 +558,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -531,7 +589,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -560,7 +620,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -593,7 +655,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -628,7 +692,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -711,7 +777,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -743,7 +811,331 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 4));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies the spec example for directive lines: the whitespace at the end of every directive line is reported and deleted,
+    /// behind a token, a comment, a region description, a message, skipped text, and inside a string that is not closed, while the
+    /// whitespace at the end of a comment behind code is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5602-001")]
+    [Requirement("SHARED-DIAG-003")]
+    public async Task VerifyWhitespaceAtTheEndOfEveryDirectiveLineIsDetectedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                #if DEBUG{|RH5602:···|}
+                                #endif // DEBUG{|RH5602:··|}
+                                class C
+                                {
+                                    #region R{|RH5602:··|}
+                                    int x; // note···
+                                    #endregion
+                                #warning a  b{|RH5602:·|}
+                                #pragma foo bar{|RH5602:··|}
+                                #pragma foo "a{|RH5602:··|}
+                                }
+                                """;
+        const string fixedData = """
+                                 #if DEBUG
+                                 #endif // DEBUG
+                                 class C
+                                 {
+                                     #region R
+                                     int x; // note···
+                                     #endregion
+                                 #warning a  b
+                                 #pragma foo bar
+                                 #pragma foo "a
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedData), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a directive's line is reported and deleted in a branch the build does not compile,
+    /// and that the disabled text next to it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5602-001")]
+    public async Task VerifyWhitespaceAtTheEndOfAnInactiveDirectiveLineIsDetectedAndFixed()
+    {
+        const string testData = """
+                                #if NEVER
+                                #error no{|RH5602:··|}
+                                disabled··
+                                #endif
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 #if NEVER
+                                 #error no
+                                 disabled··
+                                 #endif
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab at the end of a comment, of a message, and of any other text of a directive is reported and that the fix
+    /// is offered and removes it, one after the other and with Fix All, because RH5601 does not report such a tab
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5601-002")]
+    [Requirement("RH5602-001")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabAtTheEndOfTheTextOfADirectiveIsDetectedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                #pragma warning disable CS1591 // a{|RH5602:→|}
+
+                                class C
+                                {
+                                #warning a{|RH5602:→|}
+                                    int _a;
+                                #pragma foo a{|RH5602:→|}
+                                #if NEVER
+                                #:package x{|RH5602:→|}
+                                #endif
+                                }
+                                """;
+        const string fixedData = """
+                                 #pragma warning disable CS1591 // a
+
+                                 class C
+                                 {
+                                 #warning a
+                                     int _a;
+                                 #pragma foo a
+                                 #if NEVER
+                                 #:package x
+                                 #endif
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a tab at the end of a region's text and behind the last token of a directive is reported, and no
+    /// fix is offered, because RH5601 reports the same tab
+    /// </summary>
+    /// <param name="lines">The lines of the class, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    #region Na{|RH5602:→|}\n    #endregion", DisplayName = "Region name")]
+    [DataRow("    #region\n    #endregion // Na{|RH5602:→|}", DisplayName = "Text behind the end of a region")]
+    [DataRow("#if NEVER\n#endif{|RH5602:→|}", DisplayName = "Last token of a directive")]
+    [Requirement("RH5602-001")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabAtTheEndOfADirectiveLineRH5601ReportsWithholdsTheFix(string lines)
+    {
+        var source = ExpandWhitespaceMarkers($"class C\n{{\n{lines}\n}}");
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All removes the whitespace at the end of a line without a comment, and leaves the whitespace behind a
+    /// comment that shares its line with code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInFrontOfTheReportedWhitespaceWithholdsTheFixInFixAll(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++;{|RH5602:  |}
+                                      a++; // c
+                                      /* d */{|RH5602:  |}
+                                      a--; /* e */{|RH5602:  |}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++;
+                                           a++; // c
+                                           /* d */
+                                           a--; /* e */{|RH5602:  |}
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the whitespace behind the <c>#endif</c> that closes the branch is reported and removed, that on
+    /// the directive lines inside the string is neither reported nor changed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-001")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfDirectiveLinesInsideAStringOfAnotherBuildIsNotReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #region Na me···
+                              #endregion // Na me···
+                              #pragma warning disable X···
+                              ";
+                              #endif{|RH5602:···|}
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"
+                                   #region Na me···
+                                   #endregion // Na me···
+                                   #pragma warning disable X···
+                                   ";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the whitespace behind the <c>#pragma</c> is
+    /// reported and removed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-001")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfADirectiveOfAnUncompiledBranchBelowARegularStringIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "a";
+                              #pragma warning disable X{|RH5602:···|}
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                   #pragma warning disable X
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an opening behind the directives, in another branch, silences the whitespace at the end of the line of every
+    /// directive of an uncompiled branch, while that behind the <c>#elif</c> that divides the branches is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5602-005")]
+    public async Task WhitespaceAtTheEndOfEveryDirectiveOfAnUncompiledBranchIsNotReportedWithAnOpeningInAnotherBranch(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  int _b;
+                              #pragma warning disable X // x···
+                                  #region
+                                  #endregion // Name→
+                              #nullable enable···
+                              #define FOO···
+                              #if FOO···
+                              #elif BAR···
+                              #else···
+                              #endif···
+                              #elif OTHER{|RH5602:···|}
+                                  string _s = @"C:\temp";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       int _b;
+                                   #pragma warning disable X // x···
+                                       #region
+                                       #endregion // Name→
+                                   #nullable enable···
+                                   #define FOO···
+                                   #if FOO···
+                                   #elif BAR···
+                                   #else···
+                                   #endif···
+                                   #elif OTHER
+                                       string _s = @"C:\temp";
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
     }
 
     #endregion // Tests

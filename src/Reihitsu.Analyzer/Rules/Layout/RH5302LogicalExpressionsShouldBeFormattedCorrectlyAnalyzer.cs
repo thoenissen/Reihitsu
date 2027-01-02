@@ -81,7 +81,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzer : Diagno
     }
 
     /// <summary>
-    /// Checks a binary expression for correct formatting of the operator in relation to its operands
+    /// Checks a binary expression for correct formatting of the operator in relation to its operands: the
+    /// right operand must start on the operator's line, and an operator below its left operand must start
+    /// at the column of that operand
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="binaryExpression">The binary expression to check</param>
@@ -101,22 +103,11 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzer : Diagno
         var rightLineSpan = binaryExpression.Right.SyntaxTree.GetLineSpan(binaryExpression.Right.Span, context.CancellationToken);
         var rightStartLine = rightLineSpan.StartLinePosition.Line;
 
-        if (operatorLine != leftEndLine || rightStartLine != operatorLine)
+        if (rightStartLine > operatorLine
+            || (operatorLine > leftEndLine
+                && CommentPositionUtilities.GetLineStartColumn(binaryExpression.OperatorToken) != leftLineSpan.StartLinePosition.Character))
         {
-            if (operatorLine > leftEndLine)
-            {
-                var leftStartCharacter = leftLineSpan.StartLinePosition.Character;
-                var operatorCharacter = CommentPositionUtilities.GetLineStartColumn(binaryExpression.OperatorToken);
-
-                if (operatorCharacter != leftStartCharacter)
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(binaryExpression.OperatorToken.GetLocation()));
-                }
-            }
-            else
-            {
-                context.ReportDiagnostic(CreateDiagnostic(binaryExpression.OperatorToken.GetLocation()));
-            }
+            context.ReportDiagnostic(CreateDiagnostic(binaryExpression.OperatorToken.GetLocation()));
         }
     }
 

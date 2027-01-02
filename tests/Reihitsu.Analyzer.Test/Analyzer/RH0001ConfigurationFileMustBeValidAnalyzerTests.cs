@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.Testing;
@@ -503,7 +505,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 2, 16));
+                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                          2,
+                                          16));
     }
 
     /// <summary>
@@ -529,7 +533,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 2, 16),
+                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                          2,
+                                          16),
                      InvalidConfiguration("The 'copyright.companyName' setting must be a string.", 4, 21));
     }
 
@@ -581,7 +587,380 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.", 2, 16));
+                     InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                          2,
+                                          16));
+    }
+
+    /// <summary>
+    /// Verifies that a header is reported when a line behind any line terminator of C# does not start with <c>//</c>
+    /// </summary>
+    /// <param name="lineTerminator">Line terminator as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\n")]
+    [DataRow(@"\r")]
+    [DataRow(@"\r\n")]
+    [DataRow(@"\u0085")]
+    [DataRow(@"\u2028")]
+    [DataRow(@"\u2029")]
+    public async Task HeaderLineWithoutCommentBehindALineTerminatorIsReported(string lineTerminator)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{lineTerminator}}b" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                                       1,
+                                                       16));
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when the line behind any line terminator of C# starts with <c>//</c>
+    /// </summary>
+    /// <param name="lineTerminator">Line terminator as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\r")]
+    [DataRow(@"\r\n")]
+    [DataRow(@"\u0085")]
+    [DataRow(@"\u2028")]
+    [DataRow(@"\u2029")]
+    public async Task HeaderLineWithCommentBehindALineTerminatorIsValid(string lineTerminator)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{lineTerminator}}// b" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a character that is no line terminator of C# does not start a new line of the header
+    /// </summary>
+    /// <param name="character">Character as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\u000B")]
+    [DataRow(@"\f")]
+    public async Task CharacterThatIsNoLineTerminatorDoesNotStartAHeaderLine(string character)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{character}}b" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a header of line comments is reported when a value gives it a line that does not start with <c>//</c>:
+    /// code, a directive, a comment of the other style, white space in front of the comment, or nothing
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {company}""", """A\nB""")]
+    [DataRow("""// {company}""", """A\r\nB""")]
+    [DataRow("""// {company}""", """A\u2028B""")]
+    [DataRow("""// {company}""", """A\n#nullable enable""")]
+    [DataRow("""// {company}""", """A\n/* B */""")]
+    [DataRow("""// {company}""", """A\n  // B""")]
+    [DataRow("""// {company}\n// c""", """A\n""")]
+    public async Task HeaderLineOfAPlaceholderValueWithoutLineCommentIsReported(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when it holds only comments in one of the two forms once its placeholder is filled in,
+    /// also when it has neither form as written
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {company}""", """A\n// B""")]
+    [DataRow("""// {company}""", """A\n""")]
+    [DataRow("""// {company}\n""", """A\n\n""")]
+    [DataRow("""/* {company} */""", """A\nB""")]
+    [DataRow("""/* {company} */""", """A */ // c""")]
+    [DataRow("""{company}""", """// A""")]
+    [DataRow("""{company}""", """// {fileName}""")]
+    [DataRow("""/* {company}""", """A */""")]
+    public async Task HeaderThatIsACommentOnceItsPlaceholderIsFilledInIsValid(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited header is reported when a value ends its comment and puts code or a directive behind it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* {company} */""", """A */ B /* C""")]
+    [DataRow("""/* {company} */""", """A */\n#nullable enable\n/* B""")]
+    public async Task DelimitedHeaderWithAPlaceholderValueThatEndsItsCommentIsReported(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header that has neither form is reported when its text comes from a value, an empty one included
+    /// </summary>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""A""")]
+    [DataRow("")]
+    public async Task PlaceholderValueWithoutCommentAsTheHeaderIsReported(string company)
+    {
+        await VerifyConfiguration(CopyrightSection("{company}", company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads a directive in it, or the text
+    /// a directive excludes
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */\n#region x */""")]
+    [DataRow("""/* a */\n#nullable enable\n/* c */""")]
+    [DataRow("""/* a */\r\n#nullable enable\r\n/* c */""")]
+    [DataRow("""/* a */\n#pragma warning disable CS1591\n/* c */""")]
+    [DataRow("""/* a */\n#region x\n#endregion\n/* c */""")]
+    [DataRow("""/* a */\n#if X\nb\n#endif\n/* c */""")]
+    public async Task DelimitedHeaderHoldingADirectiveIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads code, a conflict marker, or a
+    /// comment that is never closed in it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */ b /* c */""")]
+    [DataRow("""/* a */ using System; /* c */""")]
+    [DataRow("""/* a */\n<<<<<<< x\n/* c */""")]
+    [DataRow("""/*/""")]
+    [DataRow("""/* a */ /*/""")]
+    public async Task DelimitedHeaderHoldingCodeAConflictMarkerOrAnUnclosedCommentIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is valid when C# reads only comments, white space, and line breaks in it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */ /* c */""")]
+    [DataRow("""/* a */\n\n/* c */""")]
+    [DataRow("""/* a */\n// b\n/* c */""")]
+    [DataRow("""/* a */\n// #nullable enable\n/* c */""")]
+    [DataRow("""/* a */ // c */""")]
+    [DataRow("""/**/""")]
+    [DataRow("""/*/ a /*/""")]
+    [DataRow("""/** <a */""")]
+    [DataRow("""/* a */\uFEFF/* c */""")]
+    [DataRow("""/* a */\u001A/* c */""")]
+    public async Task DelimitedHeaderHoldingOnlyCommentsIsValid(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText));
+    }
+
+    /// <summary>
+    /// Verifies that a header that holds only comments is reported when it has neither of the two forms: an empty or an indented
+    /// line, a comment of the other style in a header of line comments, or a delimited header that ends in a line comment
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// a\n\n// c""")]
+    [DataRow("""// a\n/* c */""")]
+    [DataRow("""// a\n  // c""")]
+    [DataRow("""/* a */ // c""")]
+    public async Task HeaderOfCommentsInNeitherFormIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that white space and line breaks at the start of the header do not count, and that a documentation comment is a
+    /// comment
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""\u00A0// a""")]
+    [DataRow("""  // a""")]
+    [DataRow("""\n// a""")]
+    [DataRow("""/// <a""")]
+    public async Task HeaderOfLineCommentsBehindWhiteSpaceIsValid(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText));
+    }
+
+    /// <summary>
+    /// Verifies that U+FEFF at the start of the header is no white space, so the header is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task HeaderBehindAByteOrderMarkIsReported()
+    {
+        await VerifyConfiguration(CopyrightSection("""\uFEFF// a"""), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a setting in front of <c>copyrightText</c> is filled in like one behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task PlaceholderValueInFrontOfTheCopyrightTextIsFilledIn()
+    {
+        await VerifyConfiguration("""{ "copyright": { "company": "A\nB", "copyrightText": "// {company}" } }""", NoCommentHeader());
+        await VerifyConfiguration("""{ "copyright": { "company": "// A", "copyrightText": "{company}" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder inside a value is filled in, whatever the order of the settings, so a header that its value
+    /// breaks is reported
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {a}""", """a={b}""", """b=X\nY""")]
+    [DataRow("""/* {a} */""", """a={b}""", """b=X */ Y /* Z""")]
+    [DataRow("""// {a}""", """a={b}""", """b={c}""", """c=X\nY""")]
+    public async Task PlaceholderInsideAPlaceholderValueIsFilledInInAnyOrderOfTheSettings(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings, NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when the placeholders inside its values leave it a comment header, whatever the order of
+    /// the settings: a value that is a comment on each line, or a placeholder inside its own value or without a setting
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {a}""", """a={b}""", """b=X\n// Y""")]
+    [DataRow("""{a}""", """a={b}""", """b=// X""")]
+    [DataRow("""// {a}""", """a={c}""")]
+    [DataRow("""// {a}""", """a={a}""")]
+    public async Task HeaderThatIsACommentOnceThePlaceholdersInsideItsValuesAreFilledInIsValid(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a value that would break the header does not count when only text that looks like its placeholder once
+    /// another one is filled in, or a setting whose name holds a brace, names it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [Requirement("RH8402-010")]
+    [DataRow("""// {{a}}""", """a=b""", """b=X\nY""")]
+    [DataRow("""// {a}""", """a={{b}}""", """b=c""", """c=X\nY""")]
+    [DataRow("""// {{a}}""", """a=Y""", """{a}=X\nZ""")]
+    public async Task ValueThatNoWrittenOutPlaceholderNamesDoesNotCount(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder in the copyright text without a setting is reported when its name starts with an ASCII letter
+    /// or <c>_</c> and holds only ASCII letters, ASCII digits, and <c>_</c>, also between two more braces
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="name">Name of the placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("// {my_key}", "my_key", DisplayName = "Underscore inside the name")]
+    [DataRow("// {_1}", "_1", DisplayName = "Underscore at the start, digit behind it")]
+    [DataRow("// {Z9}", "Z9", DisplayName = "Upper-case letter at the start, digit behind it")]
+    [DataRow("// {{my_key}}", "my_key", DisplayName = "Between two more braces")]
+    public async Task PlaceholderWhoseNameNeedsASettingIsReportedWithoutOne(string copyrightText, string name)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText),
+                                  InvalidConfiguration($"The placeholder '{name}' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16));
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder in the copyright text with any other name is not reported when it has no setting
+    /// </summary>
+    /// <param name="name">Name of the placeholder, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("my key", DisplayName = "Space")]
+    [DataRow("company-name", DisplayName = "Hyphen")]
+    [DataRow("2026", DisplayName = "Digit at the start")]
+    [DataRow("""\u00E9""", DisplayName = "Letter outside ASCII at the start")]
+    [DataRow("""a\u00E9""", DisplayName = "Letter outside ASCII behind the start")]
+    [DataRow("""a\u0661""", DisplayName = "Digit outside ASCII behind the start")]
+    [DataRow("", DisplayName = "Empty name")]
+    public async Task PlaceholderWhoseNameNeedsNoSettingIsValidWithoutOne(string name)
+    {
+        await VerifyConfiguration(CopyrightSection($$"""// {{{name}}}"""));
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder whose name needs no setting is filled in for the check of the header when it has one
+    /// </summary>
+    /// <param name="name">Name of the placeholder, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [Requirement("RH8402-010")]
+    [DataRow("my key", DisplayName = "Space")]
+    [DataRow("company-name", DisplayName = "Hyphen")]
+    [DataRow("2026", DisplayName = "Digit at the start")]
+    [DataRow("""\u00E9""", DisplayName = "Letter outside ASCII at the start")]
+    [DataRow("", DisplayName = "Empty name")]
+    public async Task PlaceholderWhoseNameNeedsNoSettingIsFilledInWithOne(string name)
+    {
+        await VerifyConfiguration(CopyrightSectionWithSettings($$"""// {{{name}}}""", [$"""{name}=X\nY"""]), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder without a setting that is a string stays as written in the checked header, so the header is
+    /// reported next to the missing setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task PlaceholderWithoutAStringSettingIsNoCommentHeader()
+    {
+        const string missingSetting = "The placeholder 'header' used in 'copyright.copyrightText' has no matching setting in 'copyright'.";
+
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "{header}" } }""",
+                                  NoCommentHeader(),
+                                  InvalidConfiguration(missingSetting, 1, 16));
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "{header}", "header": 1 } }""",
+                                  InvalidConfiguration("The 'copyright.header' setting must be a string.", 1, 57),
+                                  NoCommentHeader(),
+                                  InvalidConfiguration(missingSetting, 1, 16));
     }
 
     /// <summary>
@@ -592,7 +971,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     {
         var codeFixProviders = AnalyzerMetadataDiscovery.DiscoverCodeFixProviders();
 
-        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId == RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId, codeFixProviders);
+        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId == RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId,
+                              codeFixProviders);
     }
 
     /// <summary>
@@ -696,7 +1076,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-003")]
     public async Task ContentAfterRootObjectReportsOnlyInvalidJson()
     {
-        await VerifyConfiguration("{ \"formatting\": 1 } junk", InvalidConfiguration("The configuration file contains invalid JSON syntax.", 1, 21));
+        await VerifyConfiguration("{ \"layout\": 1 } junk", InvalidConfiguration("The configuration file contains invalid JSON syntax.", 1, 17));
     }
 
     /// <summary>
@@ -707,7 +1087,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-004")]
     public async Task UnknownSectionIsReportedWhenOnlyWhiteSpaceFollowsRootObject()
     {
-        await VerifyConfiguration("{ \"formatting\": 1 }\n  \n", InvalidConfiguration("Unknown configuration section 'formatting'.", 1, 4));
+        await VerifyConfiguration("{ \"layout\": 1 }\n  \n", InvalidConfiguration("Unknown configuration section 'layout'.", 1, 4));
     }
 
     /// <summary>
@@ -744,7 +1124,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies the valid example of RH0001-007: the four line limits and the complexity limit as whole numbers
+    /// Verifies the valid example of RH0001-007: the four line limits, the complexity limit, and the data row limit as
+    /// whole numbers
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -759,7 +1140,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
                                          "maximumTestMethodLines": 80,
                                          "maximumTypeLines": 400,
                                          "maximumTestTypeLines": 800,
-                                         "maximumMethodComplexity": 20
+                                         "maximumMethodComplexity": 20,
+                                         "maximumTestMethodDataRows": 15
                                        }
                                      }
                                      """;
@@ -803,6 +1185,20 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the bounds of the valid range, 1 and 2147483647, for the data row limit
+    /// </summary>
+    /// <param name="value">Valid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
+    [DataRow("1")]
+    [DataRow("2147483647")]
+    public async Task DataRowLimitAtTheBoundsOfTheRangeIsValid(string value)
+    {
+        await VerifyConfiguration($$"""{ "design": { "maximumTestMethodDataRows": {{value}} } }""");
+    }
+
+    /// <summary>
     /// Verifies that the settings are checked one by one: a test limit below the production limit, or above it, is
     /// valid
     /// </summary>
@@ -820,7 +1216,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies the invalid example of RH0001-007: four invalid values, each reported on the value, and two unknown
+    /// Verifies the invalid example of RH0001-007: five invalid values, each reported on the value, and two unknown
     /// settings, each reported on its property name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -829,15 +1225,22 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-007")]
     public async Task InvalidDesignSettingsAreReported()
     {
-        const string configuration = """{ "design": { "maximumMethodLines": 50.0, "maximumTypeLines": "500", "maximumTestTypeLines": 0, "maximumFileLines": 900, "maximumMethodComplexity": -1, "maximumTestMethodComplexity": 30 } }""";
+        const string configuration = """{ "design": { "maximumMethodLines": 50.0, "maximumTypeLines": "500", "maximumTestTypeLines": 0, "maximumFileLines": 900, "maximumMethodComplexity": -1, "maximumTestMethodComplexity": 30, "maximumTestMethodDataRows": 2.5 } }""";
 
         await VerifyConfiguration(configuration,
                                   InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37),
                                   InvalidConfiguration("The 'design.maximumTypeLines' setting must be a whole number from 1 to 2147483647.", 1, 64),
-                                  InvalidConfiguration("The 'design.maximumTestTypeLines' setting must be a whole number from 1 to 2147483647.", 1, 94),
+                                  InvalidConfiguration("The 'design.maximumTestTypeLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       94),
                                   InvalidConfiguration("Unknown configuration setting 'design.maximumFileLines'.", 1, 98),
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 149),
-                                  InvalidConfiguration("Unknown configuration setting 'design.maximumTestMethodComplexity'.", 1, 154));
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       149),
+                                  InvalidConfiguration("Unknown configuration setting 'design.maximumTestMethodComplexity'.", 1, 154),
+                                  InvalidConfiguration("The 'design.maximumTestMethodDataRows' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       217));
     }
 
     /// <summary>
@@ -861,7 +1264,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NonWholeNumberComplexityLimitIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "design": { "maximumMethodComplexity": {{value}} } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 42));
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       42));
     }
 
     /// <summary>
@@ -874,12 +1279,13 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task StringComplexityLimitIsReported()
     {
         await VerifyConfiguration("""{ "design": { "maximumMethodComplexity": "15" } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 43));
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       43));
     }
 
     /// <summary>
-    /// Verifies that every value that is not a JSON number written as a whole number from 1 to 2147483647 is reported
-    /// on the value
+    /// Verifies that a whole number below 1 or above 2147483647 is reported on the value
     /// </summary>
     /// <param name="value">Invalid value</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -888,6 +1294,21 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("0")]
     [DataRow("-1")]
     [DataRow("-60")]
+    [DataRow("2147483648")]
+    [DataRow("99999999999999999999")]
+    public async Task NumberOutsideTheRangeIsReported(string value)
+    {
+        await VerifyInvalidMaximumMethodLines(value);
+    }
+
+    /// <summary>
+    /// Verifies that a number written with a fraction or an exponent is reported on the value, also when it is a whole
+    /// number
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
     [DataRow("2.5")]
     [DataRow("50.0")]
     [DataRow("1.0")]
@@ -895,17 +1316,26 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("5e1")]
     [DataRow("5E1")]
     [DataRow("1e+2")]
-    [DataRow("2147483648")]
-    [DataRow("99999999999999999999")]
+    public async Task NumberWithAFractionOrAnExponentIsReported(string value)
+    {
+        await VerifyInvalidMaximumMethodLines(value);
+    }
+
+    /// <summary>
+    /// Verifies that a value that is not a JSON number is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-007")]
     [DataRow("null")]
     [DataRow("true")]
     [DataRow("false")]
     [DataRow("[ 50 ]")]
     [DataRow("{ }")]
-    public async Task NonWholeNumberValueIsReported(string value)
+    public async Task ValueOtherThanANumberIsReported(string value)
     {
-        await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": {{value}} } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37));
+        await VerifyInvalidMaximumMethodLines(value);
     }
 
     /// <summary>
@@ -921,11 +1351,13 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task StringValueIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": "{{value}}" } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 38));
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       38));
     }
 
     /// <summary>
-    /// Verifies that an invalid value is reported for each of the five settings, with the setting's name in the
+    /// Verifies that an invalid value is reported for each of the six settings, with the setting's name in the
     /// message
     /// </summary>
     /// <param name="settingName">Name of the setting</param>
@@ -938,10 +1370,13 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("maximumTypeLines", 35)]
     [DataRow("maximumTestTypeLines", 39)]
     [DataRow("maximumMethodComplexity", 42)]
+    [DataRow("maximumTestMethodDataRows", 44)]
     public async Task InvalidValueIsReportedForEverySetting(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 0 } }""",
-                                  InvalidConfiguration($"The 'design.{settingName}' setting must be a whole number from 1 to 2147483647.", 1, column));
+                                  InvalidConfiguration($"The 'design.{settingName}' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       column));
     }
 
     /// <summary>
@@ -1052,10 +1487,14 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("maximumTypeLines", 40)]
     [DataRow("maximumTestTypeLines", 44)]
     [DataRow("maximumMethodComplexity", 47)]
+    [DataRow("maximumTestMethodDataRows", 49)]
     public async Task DesignSettingWrittenTwiceIsReportedOnSecondName(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 40, "{{settingName}}": 80 } }""",
-                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.", 1, column, column + settingName.Length));
+                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.",
+                                                       1,
+                                                       column,
+                                                       column + settingName.Length));
     }
 
     /// <summary>
@@ -1220,7 +1659,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task LaterCopyrightSectionIsNotMergedIntoFirst()
     {
         await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}" }, "copyright": { "company": "A" } }""",
-                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16),
                                   InvalidConfiguration("The 'copyright' section appears more than once.", 1, 54, 63));
     }
 
@@ -1463,7 +1904,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NameRepeatedInsideWrongTypedValueIsNotReported()
     {
         await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": 1, "x": 2 } } }""",
-                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16),
                                   InvalidConfiguration("The 'copyright.company' setting must be a string.", 1, 62));
     }
 
@@ -1643,7 +2086,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-010")]
     public async Task UnpairedSurrogateEscapeInsideUnknownSectionIsInvalidJson()
     {
-        await VerifyConfiguration("""{ "formatting": 1, "Copyright": { "\ud800": 1 } }""", InvalidJsonAt(1, 36));
+        await VerifyConfiguration("""{ "layout": 1, "Copyright": { "\ud800": 1 } }""", InvalidJsonAt(1, 32));
     }
 
     /// <summary>
@@ -1780,7 +2223,7 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-010")]
     public async Task SyntaxErrorBeforeUnpairedSurrogateEscapeIsReportedAtSyntaxError()
     {
-        await VerifyConfiguration("""{ "formatting": 1,, "Copyright": "\uD800" }""", InvalidJsonAt(1, 19));
+        await VerifyConfiguration("""{ "layout": 1,, "Copyright": "\uD800" }""", InvalidJsonAt(1, 15));
     }
 
     /// <summary>
@@ -1804,7 +2247,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-010")]
     public async Task UnpairedSurrogateEscapeOnLaterLineWithCarriageReturnLineFeedIsReportedOnThatLine()
     {
-        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n", InvalidJsonAt(3, 45));
+        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n",
+                                  InvalidJsonAt(3, 45));
     }
 
     /// <summary>
@@ -1824,6 +2268,291 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
     #endregion // Tests — unpaired surrogate escapes (RH0001-010)
 
+    #region Tests — formatting section (RH0001-011)
+
+    /// <summary>
+    /// Verifies the valid examples of RH0001-011: a <c>formatting</c> section with a maximum line length, at both ends of the
+    /// range, and an empty <c>formatting</c> section
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-004")]
+    [Requirement("RH0001-011")]
+    [DataRow("""{ "formatting": { "maximumLineLength": 120 } }""")]
+    [DataRow("""{ "formatting": { "maximumLineLength": 1 } }""")]
+    [DataRow("""{ "formatting": { "maximumLineLength": 2147483647 } }""")]
+    [DataRow("""{ "formatting": { } }""")]
+    public async Task FormattingSectionWithValidMaximumLineLengthIsValid(string configuration)
+    {
+        await VerifyConfiguration(configuration);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>formatting</c> section next to every other section is valid
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-004")]
+    [Requirement("RH0001-011")]
+    public async Task FormattingSectionNextToOtherSectionsIsValid()
+    {
+        const string configuration = """
+                                     {
+                                       "naming": { "allowedNamespaceDeclarations": [ "TestNamespace" ] },
+                                       "formatting": { "maximumLineLength": 120 },
+                                       "copyright": { "copyrightText": "// Copyright (c) {company}.", "company": "Example" },
+                                       "design": { "maximumMethodLines": 60 }
+                                     }
+                                     """;
+
+        await VerifyConfiguration(configuration);
+    }
+
+    /// <summary>
+    /// Verifies the invalid example of RH0001-011: an invalid value reported on the value and an unknown setting reported on
+    /// its property name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-002")]
+    [Requirement("RH0001-011")]
+    public async Task InvalidMaximumLineLengthAndUnknownFormattingSettingAreReported()
+    {
+        await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 0, "maximumLineWidth": 120 } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40),
+                                  InvalidConfiguration("Unknown configuration setting 'formatting.maximumLineWidth'.", 1, 44));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>maximumLineLength</c> below 1 or above 2147483647 is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    [DataRow("0")]
+    [DataRow("-1")]
+    [DataRow("2147483648")]
+    public async Task MaximumLineLengthOutsideTheRangeIsReported(string value)
+    {
+        await VerifyInvalidMaximumLineLength(value);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>maximumLineLength</c> written with a fraction or an exponent is reported on the value, also
+    /// when it is a whole number
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    [DataRow("2.5")]
+    [DataRow("120.0")]
+    [DataRow("150.0")]
+    [DataRow("1e2")]
+    [DataRow("1E2")]
+    [DataRow("1.2e2")]
+    public async Task MaximumLineLengthWithAFractionOrAnExponentIsReported(string value)
+    {
+        await VerifyInvalidMaximumLineLength(value);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>maximumLineLength</c> that is not a JSON number is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    [DataRow("null")]
+    [DataRow("true")]
+    [DataRow("[ 120 ]")]
+    [DataRow("{ }")]
+    public async Task MaximumLineLengthOtherThanANumberIsReported(string value)
+    {
+        await VerifyInvalidMaximumLineLength(value);
+    }
+
+    /// <summary>
+    /// Verifies that a string value of <c>maximumLineLength</c> is reported, also one that holds a valid number, located on
+    /// the text of the string
+    /// </summary>
+    /// <param name="value">Text of the string value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    [DataRow("120")]
+    [DataRow("wide")]
+    public async Task StringMaximumLineLengthIsReported(string value)
+    {
+        await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": "{{value}}" } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       41));
+    }
+
+    /// <summary>
+    /// Verifies that a setting the <c>formatting</c> section does not know is reported on its property name, also one that
+    /// differs from <c>maximumLineLength</c> only in letter case and one that belongs to another section
+    /// </summary>
+    /// <param name="settingName">Name of the unknown setting</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    [DataRow("maximumLineWidth")]
+    [DataRow("MaximumLineLength")]
+    [DataRow("maximumMethodLines")]
+    public async Task UnknownFormattingSettingIsReported(string settingName)
+    {
+        await VerifyConfiguration($$"""{ "formatting": { "{{settingName}}": 120 } }""",
+                                  InvalidConfiguration($"Unknown configuration setting 'formatting.{settingName}'.", 1, 20));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>formatting</c> section whose value is not an object is reported on the value
+    /// </summary>
+    /// <param name="value">Value of the section</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-004")]
+    [DataRow("150")]
+    [DataRow("1")]
+    [DataRow("[ ]")]
+    [DataRow("null")]
+    public async Task FormattingSectionMustBeObject(string value)
+    {
+        await VerifyConfiguration($$"""{ "formatting": {{value}} }""",
+                                  InvalidConfiguration("The 'formatting' section must be a JSON object.", 1, 17));
+    }
+
+    /// <summary>
+    /// Verifies that the root property <c>formatting</c>, now a known section, is reported as a section that is not an
+    /// object rather than as an unknown section when its value is a number and only white space follows the root object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-004")]
+    public async Task FormattingSectionThatIsNumberIsReportedAsNotObjectWhenOnlyWhiteSpaceFollowsRootObject()
+    {
+        await VerifyConfiguration("{ \"formatting\": 1 }\n  \n", InvalidConfiguration("The 'formatting' section must be a JSON object.", 1, 17));
+    }
+
+    /// <summary>
+    /// Verifies that section names are case-sensitive: <c>Formatting</c> is an unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-004")]
+    public async Task FormattingSectionNameDifferingInCaseIsUnknownSection()
+    {
+        await VerifyConfiguration("""{ "Formatting": { "maximumLineLength": 120 } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Formatting'.", 1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-011 and RH0001-009: <c>maximumLineLength</c> written twice is reported on the second
+    /// property name, and the invalid value of the second occurrence is not validated
+    /// </summary>
+    /// <param name="secondValue">Value of the second occurrence</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    [DataRow("100")]
+    [DataRow("0")]
+    public async Task MaximumLineLengthWrittenTwiceIsReportedOnSecondName(string secondValue)
+    {
+        await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": 120, "maximumLineLength": {{secondValue}} } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting appears more than once.", 1, 46, 63));
+    }
+
+    /// <summary>
+    /// Verifies that an invalid first occurrence of <c>maximumLineLength</c> is validated next to a later valid one, and
+    /// the later one is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidFirstMaximumLineLengthIsValidatedNextToLaterValidValue()
+    {
+        await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40),
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting appears more than once.", 1, 44, 61));
+    }
+
+    /// <summary>
+    /// Verifies that a second setting name written with a JSON escape that decodes to <c>maximumLineLength</c> is a repeated
+    /// setting, reported over the name as it is written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task MaximumLineLengthWrittenWithJsonEscapeIsRepeatedSetting()
+    {
+        await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 120, "maximumLineLengt\u0068": 100 } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting appears more than once.", 1, 46, 68));
+    }
+
+    /// <summary>
+    /// Verifies that a section name written with a JSON escape that decodes to <c>formatting</c> is the <c>formatting</c>
+    /// section, whose setting is validated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-011")]
+    public async Task FormattingSectionNameWrittenWithJsonEscapeIsFormattingSection()
+    {
+        await VerifyConfiguration("""{ "formattin\u0067": { "maximumLineLength": 0 } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       45));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>formatting</c> section written twice is reported on the second <c>"formatting"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task FormattingSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "formatting": { }, "formatting": { } }""",
+                                  InvalidConfiguration("The 'formatting' section appears more than once.", 1, 23, 33));
+    }
+
+    /// <summary>
+    /// Verifies that a later <c>formatting</c> section is not read: its unknown setting and its invalid value are not
+    /// reported, only the repeated section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task ProblemsInLaterFormattingSectionAreNotReported()
+    {
+        await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 120 }, "formatting": { "maximumLineWidth": 1, "maximumLineLength": 0 } }""",
+                                  InvalidConfiguration("The 'formatting' section appears more than once.", 1, 48, 58));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in the value of <c>maximumLineLength</c> is reported as invalid JSON syntax
+    /// at the escape, not as an invalid value
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInMaximumLineLengthIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "formatting": { "maximumLineLength": "\uD800" } }""", InvalidJsonAt(1, 41));
+    }
+
+    #endregion // Tests — formatting section (RH0001-011)
+
     #region Methods
 
     /// <summary>
@@ -1835,7 +2564,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static DiagnosticResult InvalidJsonAt(int line, int column)
     {
         return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, column)
-                                                                                  .WithMessage(string.Format(MessageFormat, "The configuration file contains invalid JSON syntax."));
+                                                                                  .WithMessage(string.Format(MessageFormat,
+                                                                                                             "The configuration file contains invalid JSON syntax."));
     }
 
     /// <summary>
@@ -1847,6 +2577,45 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static string NamespaceEntry(string entries)
     {
         return $$"""{ "naming": { "allowedNamespaceDeclarations": ["{{entries}}"] } }""";
+    }
+
+    /// <summary>
+    /// Creates a configuration that holds only a <c>copyright</c> section with the given text and, when it is given, the value
+    /// of the placeholder <c>{company}</c>
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder, with its JSON escapes, or <see langword="null"/> for no setting</param>
+    /// <returns>Text of the configuration file</returns>
+    private static string CopyrightSection(string copyrightText, string company = null)
+    {
+        return company == null
+                   ? $$"""{ "copyright": { "copyrightText": "{{copyrightText}}" } }"""
+                   : $$"""{ "copyright": { "copyrightText": "{{copyrightText}}", "company": "{{company}}" } }""";
+    }
+
+    /// <summary>
+    /// Creates a configuration with a copyright section
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes, in the order to write them in</param>
+    /// <returns>Configuration</returns>
+    private static string CopyrightSectionWithSettings(string copyrightText, IEnumerable<string> settings)
+    {
+        var properties = settings.Select(static setting => setting.Split('=', 2))
+                                 .Select(static setting => $""", "{setting[0]}": "{setting[1]}" """);
+
+        return $$"""{ "copyright": { "copyrightText": "{{copyrightText}}"{{string.Concat(properties)}} } }""";
+    }
+
+    /// <summary>
+    /// Diagnostic of a header that is no comment header, on a <c>copyright</c> section that starts at column 16 of the first line
+    /// </summary>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult NoCommentHeader()
+    {
+        return InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                    1,
+                                    16);
     }
 
     /// <summary>
@@ -1890,6 +2659,19 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies a configuration with a copyright section, with its settings in the given and in the reversed order
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <param name="expected">Expected diagnostics</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyConfigurationInAnyOrderOfTheSettings(string copyrightText, string[] settings, params DiagnosticResult[] expected)
+    {
+        await VerifyConfiguration(CopyrightSectionWithSettings(copyrightText, settings), expected);
+        await VerifyConfiguration(CopyrightSectionWithSettings(copyrightText, Enumerable.Reverse(settings)), expected);
+    }
+
+    /// <summary>
     /// Verifies the analyzer with the given text of <c>reihitsu.json</c>
     /// </summary>
     /// <param name="configuration">Text of the configuration file</param>
@@ -1898,6 +2680,32 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static async Task VerifyConfiguration(string configuration, params DiagnosticResult[] expected)
     {
         await Verify(TestCode, test => test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration)), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a value of <c>maximumMethodLines</c> is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyInvalidMaximumMethodLines(string value)
+    {
+        await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": {{value}} } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       37));
+    }
+
+    /// <summary>
+    /// Verifies that a value of <c>maximumLineLength</c> is reported on the value
+    /// </summary>
+    /// <param name="value">Invalid value</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyInvalidMaximumLineLength(string value)
+    {
+        await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": {{value}} } }""",
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40));
     }
 
     #endregion // Methods

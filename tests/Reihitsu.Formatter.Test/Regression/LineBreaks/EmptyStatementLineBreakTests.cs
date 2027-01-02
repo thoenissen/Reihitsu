@@ -7,7 +7,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Tests that an empty statement and the statement next to it are split where a blank-line requirement separates them, in
 /// a block and in a switch section, so a section that becomes multi-line through the split is braced in the first run,
-/// and that they are left as written where no such requirement applies
+/// and that a statement behind an empty one gets no blank line where no such requirement applies
 /// </summary>
 [TestClass]
 public class EmptyStatementLineBreakTests : FormatterTestsBase
@@ -30,6 +30,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                                   throw null;
                                                               }
+
                                                           default:
                                                               {
                                                                   return 0;
@@ -107,6 +108,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;
@@ -155,6 +157,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;
@@ -260,6 +263,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     A();
@@ -277,12 +281,12 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty statement in front of the terminal <c>break</c> of a section, which no blank-line requirement
-    /// separates from it, is left on the <c>break</c>'s line and the switch is not braced
+    /// Verifies that the terminal <c>break</c> of a section behind an empty statement starts its own line without a blank line,
+    /// and that the switch is not braced
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void EmptyStatementInFrontOfTerminalBreakIsLeftAsWritten()
+    public void TerminalBreakBehindEmptyStatementStartsItsLineAndLeavesTheSwitchUnbraced()
     {
         const string input = """
                              class C
@@ -308,7 +312,8 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 1:
-                                                ; break;
+                                                ;
+                                                break;
 
                                             default:
                                                 A();
@@ -357,6 +362,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     continue;
                                                 }
+
                                             default:
                                                 {
                                                     return;
@@ -370,13 +376,13 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies both sides of the exemption in a block: an empty statement and an expression statement that no blank-line
-    /// requirement separates stay on one line, while a local declaration, a <c>yield</c>, and a <c>break</c> behind an
-    /// empty statement are split from it with a blank line
+    /// Verifies that every statement behind an empty statement in a block starts its own line: an expression statement, which no
+    /// blank-line requirement separates from it, without a blank line, and a local declaration, a <c>yield</c>, and a
+    /// <c>break</c> with one
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void EmptyStatementIsSplitOnlyFromStatementsABlankLineSeparates()
+    public void StatementBehindEmptyStatementGetsABlankLineOnlyWhereARequirementAsksForOne()
     {
         const string input = """
                              class C
@@ -417,7 +423,8 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                     void N()
                                     {
-                                        ; Foo();
+                                        ;
+                                        Foo();
                                         ;
 
                                         var b = 1;

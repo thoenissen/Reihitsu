@@ -61,7 +61,8 @@ internal static class TriviaFreeMinifier
 
             if (mismatch < 0)
             {
-                var firstError = reparsed.GetDiagnostics(cancellationToken).FirstOrDefault(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+                var firstError = reparsed.GetDiagnostics(cancellationToken)
+                                         .FirstOrDefault(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
                 if (firstError == null)
                 {
@@ -188,7 +189,7 @@ internal static class TriviaFreeMinifier
         return tokens.Count == 2
                && tokens[0].Text == left
                && tokens[1].Text == right
-               && tokens.Any(token => token.HasLeadingTrivia || token.HasTrailingTrivia) == false;
+               && tokens.Exists(token => token.HasLeadingTrivia || token.HasTrailingTrivia) == false;
     }
 
     /// <summary>

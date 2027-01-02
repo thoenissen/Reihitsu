@@ -89,9 +89,12 @@ public class CodeFixWarningWaveCheckBaseTests : BatchCodeFixTestsBase<Parenthesi
     [TestMethod]
     public async Task VerifyFailsWhenTheFixWritesAWarningWaveDiagnostic()
     {
-        var source = ParenthesizedQueryInThrow.Replace("throw (from exception in _exception select exception)", "throw {|#0:(from exception in _exception select exception)|}");
+        var source = ParenthesizedQueryInThrow.Replace("throw (from exception in _exception select exception)",
+                                                       "throw {|#0:(from exception in _exception select exception)|}");
 
-        await AssertFailsWithCS8848(() => Verify(source, UnparenthesizedQueryInThrow, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat)));
+        await AssertFailsWithCS8848(() => Verify(source,
+                                                 UnparenthesizedQueryInThrow,
+                                                 Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat)));
     }
 
     /// <summary>
@@ -114,7 +117,9 @@ public class CodeFixWarningWaveCheckBaseTests : BatchCodeFixTestsBase<Parenthesi
     {
         await AssertFailsWithCS8848(() => TryApplyCodeFixAtAsync(ParenthesizedQueryInThrow,
                                                                  RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
-                                                                 root => root.DescendantNodes().First(node => node.IsKind(SyntaxKind.ParenthesizedExpression)).GetLocation()));
+                                                                 root => root.DescendantNodes()
+                                                                             .First(node => node.IsKind(SyntaxKind.ParenthesizedExpression))
+                                                                             .GetLocation()));
     }
 
     /// <summary>
@@ -125,7 +130,8 @@ public class CodeFixWarningWaveCheckBaseTests : BatchCodeFixTestsBase<Parenthesi
     [TestMethod]
     public async Task VerifyCodeFixIsWithheldOrProducesOneOfFailsWhenTheFixWritesAWarningWaveDiagnostic()
     {
-        var source = ParenthesizedQueryInThrow.Replace("throw (from exception in _exception select exception)", "throw {|RH3002:(from exception in _exception select exception)|}");
+        var source = ParenthesizedQueryInThrow.Replace("throw (from exception in _exception select exception)",
+                                                       "throw {|RH3002:(from exception in _exception select exception)|}");
 
         await AssertFailsWithCS8848(() => VerifyCodeFixIsWithheldOrProducesOneOf(source, false, UnparenthesizedQueryInThrow));
     }

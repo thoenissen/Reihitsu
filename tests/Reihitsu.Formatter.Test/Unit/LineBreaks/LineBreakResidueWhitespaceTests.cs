@@ -171,9 +171,9 @@ public class LineBreakResidueWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies, for each construct whose layout writes a line break behind whitespace that ends the trailing trivia of the
-    /// token in front, that the line-break phase keeps that whitespace in front of the line break, and that the final output
-    /// holds no whitespace at the end of any line
+    /// Verifies, for the closing bracket, brace, or parenthesis of each expression and pattern whose layout writes a line
+    /// break behind whitespace that ends the trailing trivia of the token in front, that the line-break phase keeps that
+    /// whitespace in front of the line break, and that the final output holds no whitespace at the end of any line
     /// </summary>
     /// <param name="snippet">The statements of the method body, or the members of the type, without indentation</param>
     /// <param name="isMember">Whether the snippet holds members instead of statements</param>
@@ -187,19 +187,46 @@ public class LineBreakResidueWhitespaceTests : FormatterTestsBase
     [DataRow("var e = o is (1 or\n              2   );", false, "2   ", DisplayName = "Parenthesized pattern, closing parenthesis")]
     [DataRow("int[] f = { 1,\n            2   };", false, "2   ", DisplayName = "Array initializer, closing brace")]
     [DataRow("var g = new C { X = 1,\n                Y = 2   };", false, "Y = 2   ", DisplayName = "Object initializer, closing brace")]
+    [DataRow("var j = new Dictionary<int, int> { { 1,\n                                     2   } };", false, "2   ", DisplayName = "Complex element initializer, closing brace")]
+    public void LineBreakPhaseKeepsTheWhitespaceInFrontOfTheClosingTokenOfAnExpressionOrAPattern(string snippet, bool isMember, string lineEnd)
+    {
+        AssertWhitespaceStandsOnlyInTheLineBreakPhaseOutput(snippet, isMember, lineEnd);
+    }
+
+    /// <summary>
+    /// Verifies, for the opening brace of each initializer whose layout writes a line break behind whitespace that ends the
+    /// trailing trivia of the token in front, that the line-break phase keeps that whitespace in front of the line break, and
+    /// that the final output holds no whitespace at the end of any line
+    /// </summary>
+    /// <param name="snippet">The statements of the method body, or the members of the type, without indentation</param>
+    /// <param name="isMember">Whether the snippet holds members instead of statements</param>
+    /// <param name="lineEnd">The text that must end a line of the line-break phase's output</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-029")]
     [DataRow("C h = new()   { X = 1 };", false, "new()   ", DisplayName = "Implicit object creation, opening brace")]
     [DataRow("var i = r with   { A = 1 };", false, "with   ", DisplayName = "With expression, opening brace")]
-    [DataRow("var j = new Dictionary<int, int> { { 1,\n                                     2   } };", false, "2   ", DisplayName = "Complex element initializer, closing brace")]
+    public void LineBreakPhaseKeepsTheWhitespaceInFrontOfTheOpeningBraceOfAnInitializer(string snippet, bool isMember, string lineEnd)
+    {
+        AssertWhitespaceStandsOnlyInTheLineBreakPhaseOutput(snippet, isMember, lineEnd);
+    }
+
+    /// <summary>
+    /// Verifies, for each part of a block, a type, or an accessor list whose layout writes a line break behind whitespace
+    /// that ends the trailing trivia of the token in front, that the line-break phase keeps that whitespace in front of the
+    /// line break, and that the final output holds no whitespace at the end of any line
+    /// </summary>
+    /// <param name="snippet">The statements of the method body, or the members of the type, without indentation</param>
+    /// <param name="isMember">Whether the snippet holds members instead of statements</param>
+    /// <param name="lineEnd">The text that must end a line of the line-break phase's output</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-029")]
     [DataRow("M();   M();", false, "M();   ", DisplayName = "Two statements on one line")]
     [DataRow("if (true)\n{\n    M(); /* c */   }", false, "/* c */   ", DisplayName = "Delimited comment in front of a closing brace")]
     [DataRow("int a;   int b;", true, "int a;   ", DisplayName = "Two members on one line")]
     [DataRow("event Action E { add => _e += value;   remove => _e -= value; }", true, "add => _e += value;   ", DisplayName = "Two event accessors on one line")]
-    public void LineBreakPhaseKeepsTheWhitespaceInFrontOfALineBreakItWrites(string snippet, bool isMember, string lineEnd)
+    public void LineBreakPhaseKeepsTheWhitespaceInFrontOfTheNextStatementMemberOrClosingBraceOfABlock(string snippet, bool isMember, string lineEnd)
     {
-        var input = CreateFixture(snippet, isMember);
-
-        AssertLineBreakPhaseOutputEndsLinesWith(input, lineEnd);
-        AssertFinalOutputEndsNoLineWithWhitespace(input);
+        AssertWhitespaceStandsOnlyInTheLineBreakPhaseOutput(snippet, isMember, lineEnd);
     }
 
     /// <summary>
@@ -299,6 +326,21 @@ public class LineBreakResidueWhitespaceTests : FormatterTestsBase
         }
 
         AssertSecondPassIsStable(input);
+    }
+
+    /// <summary>
+    /// Verifies that the line-break phase keeps the whitespace in front of the line break it writes, and that the final output holds no
+    /// whitespace at the end of any line
+    /// </summary>
+    /// <param name="snippet">The statements of the method body, or the members of the type, without indentation</param>
+    /// <param name="isMember">Whether the snippet holds members instead of statements</param>
+    /// <param name="lineEnd">The text that must end a line of the line-break phase's output</param>
+    private static void AssertWhitespaceStandsOnlyInTheLineBreakPhaseOutput(string snippet, bool isMember, string lineEnd)
+    {
+        var input = CreateFixture(snippet, isMember);
+
+        AssertLineBreakPhaseOutputEndsLinesWith(input, lineEnd);
+        AssertFinalOutputEndsNoLineWithWhitespace(input);
     }
 
     #endregion // Methods

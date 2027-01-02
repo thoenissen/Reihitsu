@@ -134,6 +134,27 @@ internal static class PlaygroundStyles
     }
 
     /// <summary>
+    /// Finds the Playground's project directory by walking up from the test assembly's location to the solution root
+    /// </summary>
+    /// <returns>The absolute path of <c>src/Reihitsu.Playground</c></returns>
+    internal static string FindPlaygroundDirectory()
+    {
+        var directory = AppContext.BaseDirectory;
+
+        while (directory != null)
+        {
+            if (File.Exists(Path.Combine(directory, "Reihitsu.sln")))
+            {
+                return Path.Combine(directory, "src", "Reihitsu.Playground");
+            }
+
+            directory = Directory.GetParent(directory)?.FullName;
+        }
+
+        throw new InvalidOperationException("Could not find the solution root (Reihitsu.sln).");
+    }
+
+    /// <summary>
     /// Creates the stylesheet of one colour scheme and screen width: the rules of a <c>prefers-color-scheme</c> media rule of
     /// that scheme, and on a narrow screen the rules of a <c>max-width</c> media rule, each in place of its media rule, without
     /// every other media rule
@@ -169,27 +190,6 @@ internal static class PlaygroundStyles
         }
 
         return builder.ToString();
-    }
-
-    /// <summary>
-    /// Finds the Playground's project directory by walking up from the test assembly's location to the solution root
-    /// </summary>
-    /// <returns>The absolute path of <c>src/Reihitsu.Playground</c></returns>
-    private static string FindPlaygroundDirectory()
-    {
-        var directory = AppContext.BaseDirectory;
-
-        while (directory != null)
-        {
-            if (File.Exists(Path.Combine(directory, "Reihitsu.sln")))
-            {
-                return Path.Combine(directory, "src", "Reihitsu.Playground");
-            }
-
-            directory = Directory.GetParent(directory)?.FullName;
-        }
-
-        throw new InvalidOperationException("Could not find the solution root (Reihitsu.sln).");
     }
 
     #endregion // Methods

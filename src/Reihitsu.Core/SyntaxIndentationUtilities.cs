@@ -51,25 +51,12 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Computes the indentation level of a statement using the same direct-child scope transitions as full-tree
-    /// layout. This model recognizes only brace-owning scopes and switch sections - see
-    /// <see cref="GetIndentingScopeRange"/> for why <see cref="InitializerExpressionSyntax"/> and
-    /// <see cref="AnonymousObjectCreationExpressionSyntax"/> are deliberately absent - and answers a different
-    /// question from <see cref="ComputeBaseIndentLevel"/>, which recognizes those two kinds in addition
-    /// </summary>
-    /// <param name="statement">Statement whose indentation level should be computed</param>
-    /// <returns>Number of indentation levels owned by the statement's syntax ancestors</returns>
-    public static int ComputeStatementIndentLevel(StatementSyntax statement)
-    {
-        return ComputeIndentLevel(statement);
-    }
-
-    /// <summary>
     /// Computes the indentation level the full-tree layout gives a node at its position: the sum of
     /// <see cref="GetChildIndentLevel"/> over the node and each of its ancestors. That is one level per enclosing brace
     /// scope or switch section and one per unbraced embedded statement the node is or lies in, none for an <c>else if</c>,
-    /// and none for an initializer or anonymous object (see <see cref="ComputeStatementIndentLevel"/>). A node without a
-    /// parent has level 0. The formatter takes this as the depth of a node-level formatting root
+    /// and none for an initializer or anonymous object (see <see cref="GetIndentingScopeRange"/> for why). This answers
+    /// a different question from <see cref="ComputeBaseIndentLevel"/>, which recognizes those two kinds in addition.
+    /// A node without a parent has level 0. The formatter takes this as the depth of a node-level formatting root
     /// </summary>
     /// <param name="node">Node whose indentation level should be computed</param>
     /// <returns>Number of indentation levels owned by the node's syntax ancestors</returns>
@@ -100,7 +87,10 @@ public static class SyntaxIndentationUtilities
     {
         var childIndentLevel = indentLevel;
 
-        if (IsInsideScopeRange(child.SpanStart, GetIndentingScopeRange(parent)))
+        // Reading the start of a node walks down to its first token, so it is read only where a scope needs it: asking every
+        // node of a long wrapped chain would take quadratic time
+        if (GetIndentingScopeRange(parent) is { } scopeRange
+            && IsInsideScopeRange(child.SpanStart, scopeRange))
         {
             childIndentLevel++;
         }
@@ -138,69 +128,40 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Gets the braces of a brace scope that <see cref="ComputeBaseIndentLevel"/> counts when they enclose a position: a
-    /// block, a type, a block-scoped namespace, an enum, a switch statement, an accessor list, an initializer of any kind,
-    /// or an anonymous object. It is the one list of the brace scopes that this count uses; the layout model's own
-    /// question, which scopes indent their children (<see cref="GetIndentingScopeRange"/>), is answered separately. The
-    /// braces enclose a position that starts at or after the end of the opening brace and before the start of the
-    /// closing brace. A brace the parser could not find has no width, so a position that starts exactly where the parser
-    /// placed a missing opening brace is enclosed by it, the same as a position right after a present one. The braces are
-    /// returned with a missing brace among them; <see cref="ComputeBaseIndentLevel"/> counts the scope only when both are
-    /// present. A type declared with a semicolon has no braces and encloses nothing, and the braces of a declaration do
-    /// not enclose its own attribute lists, which stand in front of them
+    /// Determines whether a token begins a part that block indentation places by its scope when a line starts with the token
+    /// (FMT-INDENT-034): it is a brace of a scope or the <c>while</c> of a <c>do</c> statement, it is the first token of a
+    /// statement, a member declaration, or another such part, or it stands directly behind the last attribute list of a
+    /// member, an accessor, or a local function. What the token begins decides, not its kind. This is the one statement of
+    /// those parts for the formatter and RH5204. It does not name the parts only one of them has: the semicolon the
+    /// formatter keeps behind the closing brace of a type, and the attribute lists of the file that RH5204 reports. A token
+    /// of the block body of a lambda or an anonymous method is judged like any other; the caller that gives such a body no
+    /// scope level leaves it out
     /// </summary>
-    /// <param name="node">Node to inspect</param>
-    /// <param name="position">Position that the braces have to enclose</param>
-    /// <param name="openBrace">The opening brace, which may be missing</param>
-    /// <param name="closeBrace">The closing brace, which may be missing</param>
-    /// <returns><see langword="true"/> if the node is such a brace scope and its braces enclose the position</returns>
-    public static bool TryGetEnclosingBraces(SyntaxNode node, int position, out SyntaxToken openBrace, out SyntaxToken closeBrace)
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token begins such a part</returns>
+    public static bool BeginsPartAtScopeLevel(SyntaxToken token)
     {
-        (openBrace, closeBrace) = node switch
-                                  {
-                                      BlockSyntax block => (block.OpenBraceToken, block.CloseBraceToken),
-                                      TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
-                                      NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
-                                      EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
-                                      SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
-                                      AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
-                                      InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
-                                      AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
-                                      _ => (default, default)
-                                  };
+        if (IsScopeToken(token))
+        {
+            return true;
+        }
 
-        return openBrace.IsKind(SyntaxKind.None) == false
-               && position >= openBrace.Span.End
-               && position < closeBrace.SpanStart;
-    }
+        var node = token.Parent;
 
-    /// <summary>
-    /// Determines whether a node on the path from a token to the construct around it lays out the token's line itself -
-    /// an indenting scope (<see cref="IsIndentingScope"/>), an initializer, an anonymous object, a switch expression, the
-    /// interior of a collection expression behind its <c>[</c>, a recursive, list, or parenthesized pattern, an accessor
-    /// list, an interpolation hole, or the clauses of a query. The analyzers decide with it which gaps of a comment region
-    /// belong to a nested construct, and the formatter decides with it which lines inside a list element it joins and
-    /// aligns with the element, so both draw the same boundary
-    /// </summary>
-    /// <param name="node">Node on the path from the token to the construct around it</param>
-    /// <param name="token">Token</param>
-    /// <returns><see langword="true"/> if the node owns the token's line</returns>
-    public static bool IsOwningConstruct(SyntaxNode node, SyntaxToken token)
-    {
-        return node switch
-               {
-                   CollectionExpressionSyntax collection => token != collection.OpenBracketToken,
-                   InitializerExpressionSyntax
-                   or AnonymousObjectCreationExpressionSyntax
-                   or SwitchExpressionSyntax
-                   or RecursivePatternSyntax
-                   or ListPatternSyntax
-                   or ParenthesizedPatternSyntax
-                   or AccessorListSyntax
-                   or InterpolationSyntax
-                   or QueryBodySyntax => true,
-                   _ => IsIndentingScope(node)
-               };
+        // The full spans are compared because reading the start of a node without its trivia walks down to its first token,
+        // which takes quadratic time for the nodes of a long wrapped chain
+        while (node != null
+               && node.FullSpan.Start == token.FullSpan.Start)
+        {
+            if (IsScopePart(node))
+            {
+                return true;
+            }
+
+            node = node.Parent;
+        }
+
+        return IsFirstTokenBehindAttributeLists(node, token);
     }
 
     /// <summary>
@@ -208,7 +169,7 @@ public static class SyntaxIndentationUtilities
     /// anonymous object - not only the nearest one. Both are anchor-derived rather than level-derived: their
     /// members align to a token's own column plus one indentation size, not to a multiple of
     /// <see cref="IndentSize"/> counted from ancestry, so no caller of <see cref="ComputeBaseIndentLevel"/> or
-    /// <see cref="ComputeStatementIndentLevel"/> can turn "one more initializer" into the column the formatter's
+    /// <see cref="ComputeIndentLevel"/> can turn "one more initializer" into the column the formatter's
     /// own alignment contributors would place it at. The search cannot stop at the first brace scope it meets:
     /// a block nested inside an initializer is itself anchor-positioned, even though the block itself is a
     /// recognized brace scope. A caller that needs that column when this returns <see langword="true"/> has to
@@ -278,15 +239,17 @@ public static class SyntaxIndentationUtilities
     /// Determines whether a line of moved code keeps its column when the code around it moves (SHARED-FIX-007,
     /// <i>Moved code</i>): a blank line; a comment line, which holds nothing but comments and whitespace and whose first
     /// comment starts in column 0, each line of a documentation comment written with <c>///</c> decided on its own
-    /// marker; and the line of a directive other than <c>#region</c> and <c>#endregion</c>. Every other line moves, above
+    /// marker; the line of a directive other than <c>#region</c> and <c>#endregion</c>; and the line of an inactive
+    /// <c>#region</c> or <c>#endregion</c> the formatter keeps as written (FMT-PIPE-044). Every other line moves, above
     /// all every line that holds code, also where a comment in column 0 stands in front of the code
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
     /// <param name="line">Line</param>
     /// <param name="end">End of the moved code; the part of the line behind it is not looked at</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
     /// <returns><see langword="true"/> if the line keeps its column</returns>
-    public static bool KeepsItsColumn(SyntaxNode root, SourceText text, TextLine line, int end)
+    public static bool KeepsItsColumn(SyntaxNode root, SourceText text, TextLine line, int end, bool keepsInactiveDirectives)
     {
         var lineEnd = System.Math.Min(line.End, end);
         var position = GetIndentationEnd(text, line.Start, lineEnd);
@@ -300,8 +263,8 @@ public static class SyntaxIndentationUtilities
 
         if (firstTrivia.IsDirective)
         {
-            return firstTrivia.IsKind(SyntaxKind.RegionDirectiveTrivia) == false
-                   && firstTrivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia) == false;
+            return SyntaxTriviaUtilities.IsRegionDirective(firstTrivia) == false
+                   || (keepsInactiveDirectives && SyntaxTriviaUtilities.IsInactiveDirective(firstTrivia));
         }
 
         // A comment in column 0 stands in the leading trivia of the token behind it, so the line holds code when that
@@ -315,75 +278,11 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab
-    /// (SHARED-FIX-013): every line that starts in the span, holds text in front of the span's end, and does not keep its
-    /// column (<see cref="KeepsItsColumn"/>). A tab there has no single column count, so a fix that lays such a line out
-    /// in a column of its own is withheld rather than measured. A tab on a blank line, in front of a line that keeps its
-    /// column, or behind the first character of a line is not looked at
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfMovingLine(SyntaxNode root, SourceText text, TextSpan span)
-    {
-        return HoldsTabInFrontOfLine(root, text, span, false);
-    }
-
-    /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of the statements the RH7004
-    /// fix wraps into a new block, or of the block the RH3004 fix keeps as the lambda's block body, holds a tab
-    /// (RH7004-007, RH3004-006), as <see cref="HoldsTabInFrontOfMovingLine"/> decides it, except that the moving lines are
-    /// those <see cref="MovesWithWrappedCode"/> moves: a line inside a string or a comment that spans lines that keeps its
-    /// column is not looked at, and a line of a raw string literal whose opening quotes move is
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfWrappedMovingLine(SyntaxNode root, SourceText text, TextSpan span)
-    {
-        return HoldsTabInFrontOfLine(root, text, span, true);
-    }
-
-    /// <summary>
-    /// Gets the lines above a token (FMT-PIPE-037): the lines in front of the token's line that start inside its leading
-    /// trivia, where that trivia starts at the start of a line and holds a comment, a directive, or disabled text in front
-    /// of that line. Leading trivia that starts behind code, such as a <c>///</c> comment written behind the code in front of
-    /// the token, gives the token no lines above it, and so does a comment in front of the token on the token's own line
-    /// </summary>
-    /// <param name="token">The token, in its syntax tree</param>
-    /// <param name="text">Text of the token's syntax tree</param>
-    /// <param name="span">The lines above the token, from the start of the first through the start of the token's line</param>
-    /// <returns><see langword="true"/> if the token has lines above it</returns>
-    public static bool TryGetLinesAbove(SyntaxToken token, SourceText text, out TextSpan span)
-    {
-        var fullStart = token.FullSpan.Start;
-        var tokenLineStart = text.Lines.GetLineFromPosition(token.SpanStart).Start;
-
-        if (text.Lines.GetLineFromPosition(fullStart).Start != fullStart
-            || fullStart == tokenLineStart
-            || token.LeadingTrivia.Any(trivia => trivia.SpanStart < tokenLineStart
-                                                 && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
-                                                 && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false) == false)
-        {
-            span = default;
-
-            return false;
-        }
-
-        span = TextSpan.FromBounds(fullStart, tokenLineStart);
-
-        return true;
-    }
-
-    /// <summary>
     /// Determines whether the lines above a part stay with it (FMT-PIPE-037, SHARED-FIX-013): the part's first token is not
     /// the target's first token, whose leading trivia is the target's and stays as FMT-PIPE-017 states, it has lines above it
-    /// (<see cref="TryGetLinesAbove"/>), and the <c>///</c> comments in them line up
+    /// (<see cref="HasLinesAbove"/>), and the <c>///</c> comments in them line up
     /// (<see cref="MarkersLineUp"/>). This is the one statement of the rule: the layout-only mode keeps the lines it holds
-    /// true for, and the code fixes that lay out a construct around its parts withhold the fix for a tab only in front of
-    /// such lines
+    /// true for
     /// </summary>
     /// <param name="partFirstToken">The part's first token, in its syntax tree</param>
     /// <param name="targetFirstToken">The first token of the target the part belongs to, in the same syntax tree</param>
@@ -392,55 +291,8 @@ public static class SyntaxIndentationUtilities
     public static bool LinesAboveStayWithPart(SyntaxToken partFirstToken, SyntaxToken targetFirstToken, SourceText text)
     {
         return partFirstToken != targetFirstToken
-               && TryGetLinesAbove(partFirstToken, text, out _)
+               && HasLinesAbove(partFirstToken, text)
                && MarkersLineUp(partFirstToken, text);
-    }
-
-    /// <summary>
-    /// Determines whether the whitespace in front of the first character of a line above a token that moves with the token
-    /// holds a tab (SHARED-FIX-013, FMT-PIPE-037). The lines above are those <see cref="TryGetLinesAbove"/> gives. A line
-    /// keeps its column, and its tab withholds nothing, where it is a blank line, a line of disabled text, a later line of a
-    /// comment that spans lines other than a <c>///</c> comment, or a line <see cref="KeepsItsColumn"/> keeps; a line of a
-    /// <c>///</c> comment is decided on its own marker
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="token">The token, in <paramref name="root"/></param>
-    /// <returns><see langword="true"/> if a moving line above the token has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfMovingLineAbove(SyntaxNode root, SourceText text, SyntaxToken token)
-    {
-        if (TryGetLinesAbove(token, text, out var span) == false)
-        {
-            return false;
-        }
-
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; text.Lines[lineNumber].Start < span.End; lineNumber++)
-        {
-            var line = text.Lines[lineNumber];
-            var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
-
-            if (indentationEnd == line.End
-                || text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') < 0)
-            {
-                continue;
-            }
-
-            var trivia = SyntaxTriviaUtilities.FindTrivia(root, indentationEnd);
-
-            if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                || (trivia.SpanStart < indentationEnd
-                    && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false))
-            {
-                continue;
-            }
-
-            if (KeepsItsColumn(root, text, line, token.SpanStart) == false)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -458,8 +310,9 @@ public static class SyntaxIndentationUtilities
     /// <param name="text">Text of the document</param>
     /// <param name="line">Line</param>
     /// <param name="end">End of the moved code; the part of the line behind it is not looked at</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>); it decides nothing for code without a directive</param>
     /// <returns><see langword="true"/> if the line moves, <see langword="false"/> if it keeps its column as written, and <see langword="null"/> for a line of disabled text</returns>
-    public static bool? MovesWithWrappedCode(SyntaxNode root, SourceText text, TextLine line, int end)
+    public static bool? MovesWithWrappedCode(SyntaxNode root, SourceText text, TextLine line, int end, bool keepsInactiveDirectives)
     {
         var lineStart = line.Start;
 
@@ -488,7 +341,7 @@ public static class SyntaxIndentationUtilities
 
             if (RawStringLiteralUtilities.IsRawStringLiteralThatCanSpanLines(node))
             {
-                return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end);
+                return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end, keepsInactiveDirectives);
             }
 
             startsInsideInterpolatedString |= node is InterpolatedStringExpressionSyntax;
@@ -502,12 +355,71 @@ public static class SyntaxIndentationUtilities
         var lineEnd = System.Math.Min(line.End, end);
 
         return GetIndentationEnd(text, lineStart, lineEnd) == lineEnd
-               || KeepsItsColumn(root, text, line, end) == false;
+               || KeepsItsColumn(root, text, line, end, keepsInactiveDirectives) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a token is a brace of a scope that block indentation places (<see cref="IsIndentingScope"/>), or the
+    /// <c>while</c> of a <c>do</c> statement
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token is placed by its scope</returns>
+    private static bool IsScopeToken(SyntaxToken token)
+    {
+        return token.Kind() switch
+               {
+                   SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken => IsIndentingScope(token.Parent),
+                   SyntaxKind.WhileKeyword => token.Parent is DoStatementSyntax,
+                   _ => false
+               };
+    }
+
+    /// <summary>
+    /// Determines whether a node is a part that block indentation places by its scope when a line starts with its first
+    /// token: a statement, a member declaration, an accessor, a switch section or label, an <c>else</c>, <c>catch</c>, or
+    /// <c>finally</c> clause, a using directive, an extern alias directive, and an attribute list of a member, an accessor,
+    /// or a local function
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <returns><see langword="true"/> if the node is such a part</returns>
+    private static bool IsScopePart(SyntaxNode node)
+    {
+        return node is StatementSyntax
+                    or MemberDeclarationSyntax
+                    or AccessorDeclarationSyntax
+                    or SwitchSectionSyntax
+                    or SwitchLabelSyntax
+                    or ElseClauseSyntax
+                    or CatchClauseSyntax
+                    or FinallyClauseSyntax
+                    or UsingDirectiveSyntax
+                    or ExternAliasDirectiveSyntax
+                    or AttributeListSyntax { Parent: MemberDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax };
+    }
+
+    /// <summary>
+    /// Determines whether a token is the first token behind the attribute lists of a member, an accessor, or a local function
+    /// </summary>
+    /// <param name="node">Node that may own the attribute lists, or <see langword="null"/></param>
+    /// <param name="token">Token to inspect</param>
+    /// <returns><see langword="true"/> if the token stands directly behind the node's last attribute list</returns>
+    private static bool IsFirstTokenBehindAttributeLists(SyntaxNode node, SyntaxToken token)
+    {
+        var attributeLists = node switch
+                             {
+                                 MemberDeclarationSyntax member => member.AttributeLists,
+                                 AccessorDeclarationSyntax accessor => accessor.AttributeLists,
+                                 LocalFunctionStatementSyntax localFunction => localFunction.AttributeLists,
+                                 _ => default
+                             };
+
+        return attributeLists.Count > 0
+               && SyntaxTokenNavigationUtilities.GetNextToken(attributeLists[attributeLists.Count - 1].GetLastToken()) == token;
     }
 
     /// <summary>
     /// Determines whether an ancestor owns an indenting scope containing the specified position: a brace scope whose
-    /// braces enclose the position and are both present (<see cref="TryGetEnclosingBraces"/>), or a switch section whose
+    /// braces enclose the position and are both present (<see cref="ConstructDelimiterUtilities.TryGetEnclosingBraces"/>), or a switch section whose
     /// statements hold it. This model additionally recognizes <see cref="InitializerExpressionSyntax"/> and
     /// <see cref="AnonymousObjectCreationExpressionSyntax"/>, unlike <see cref="GetIndentingScopeRange"/>, because
     /// its consumer - <see cref="ComputeBaseIndentLevel"/>'s caller in the attribute-placement code fixes - needs an
@@ -529,7 +441,7 @@ public static class SyntaxIndentationUtilities
             return IsInsideScopeRange(spanStart, GetIndentingScopeRange(switchSection));
         }
 
-        return TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
+        return ConstructDelimiterUtilities.TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
                && openBrace.IsMissing == false
                && closeBrace.IsMissing == false;
     }
@@ -546,14 +458,7 @@ public static class SyntaxIndentationUtilities
                             IfStatementSyntax ifStatement => ifStatement.Statement,
                             ElseClauseSyntax { Statement: IfStatementSyntax } => null,
                             ElseClauseSyntax elseClause => elseClause.Statement,
-                            WhileStatementSyntax whileStatement => whileStatement.Statement,
-                            DoStatementSyntax doStatement => doStatement.Statement,
-                            ForStatementSyntax forStatement => forStatement.Statement,
-                            CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
-                            UsingStatementSyntax usingStatement => usingStatement.Statement,
-                            LockStatementSyntax lockStatement => lockStatement.Statement,
-                            FixedStatementSyntax fixedStatement => fixedStatement.Statement,
-                            _ => null
+                            _ => SyntaxNodeUtilities.GetEmbeddedStatement(node)
                         };
 
         return statement is BlockSyntax ? null : statement;
@@ -658,21 +563,34 @@ public static class SyntaxIndentationUtilities
     /// <param name="classifiesStringsAndComments">Whether a line inside a string or a comment that spans lines is classified (<see cref="MovesWithWrappedCode"/>) instead of refusing the shift</param>
     /// <param name="shiftedText">The lines of the span, moved</param>
     /// <returns><see langword="true"/> if every line of the span can be written</returns>
-    private static bool TryShiftLines(SyntaxNode root, SourceText text, TextSpan span, int shift, bool classifiesStringsAndComments, out string shiftedText)
+    private static bool TryShiftLines(SyntaxNode root,
+                                      SourceText text,
+                                      TextSpan span,
+                                      int shift,
+                                      bool classifiesStringsAndComments,
+                                      out string shiftedText)
     {
         shiftedText = null;
 
         var builder = new StringBuilder();
+        var keepsInactiveDirectives = SyntaxTriviaUtilities.ContainsDirectives(root, span)
+                                      && LineEndingUtilities.KeepsDisabledText(root);
         var spanningContent = classifiesStringsAndComments
                                   ? null
                                   : SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
 
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
+             lineNumber++)
         {
-            if (TryAppendShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, builder) == false)
+            var shiftedLine = GetShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, keepsInactiveDirectives);
+
+            if (shiftedLine == null)
             {
                 return false;
             }
+
+            builder.Append(shiftedLine);
         }
 
         shiftedText = builder.ToString();
@@ -681,34 +599,41 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether a line of moved code keeps its column, as <see cref="TryAppendShiftedLine"/> needs
+    /// Determines whether a line of moved code keeps its column, as <see cref="GetShiftedLine"/> needs
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
     /// <param name="span">Span that starts at the start of a line</param>
     /// <param name="line">Line</param>
     /// <param name="spanningContent">Spans of the strings and comments that span lines; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
     /// <param name="isBlank">Whether the line is blank</param>
     /// <returns><see langword="true"/> if the line keeps its column, <see langword="false"/> if it moves, <see langword="null"/> if it cannot move</returns>
-    private static bool? GetKeepsColumn(SyntaxNode root, SourceText text, TextSpan span, TextLine line, List<TextSpan> spanningContent, bool isBlank)
+    private static bool? GetKeepsColumn(SyntaxNode root,
+                                        SourceText text,
+                                        TextSpan span,
+                                        TextLine line,
+                                        List<TextSpan> spanningContent,
+                                        bool keepsInactiveDirectives,
+                                        bool isBlank)
     {
         if (line.Start < span.Start)
         {
-            return isBlank == false && KeepsItsColumn(root, text, line, span.End);
+            return isBlank == false && KeepsItsColumn(root, text, line, span.End, keepsInactiveDirectives);
         }
 
         if (spanningContent == null)
         {
-            return MovesWithWrappedCode(root, text, line, span.End) is { } moves ? moves == false : null;
+            return MovesWithWrappedCode(root, text, line, span.End, keepsInactiveDirectives) is { } moves ? moves == false : null;
         }
 
         return StartsInsideContent(root, spanningContent, line.Start)
                    ? null
-                   : isBlank == false && KeepsItsColumn(root, text, line, span.End);
+                   : isBlank == false && KeepsItsColumn(root, text, line, span.End, keepsInactiveDirectives);
     }
 
     /// <summary>
-    /// Writes one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
+    /// Gets one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
     /// <see cref="TryShiftWrappedLines"/> state. A blank line is written empty, except a content line of a raw string
     /// literal that holds only whitespace, which is text of the literal and loses at most the whitespace it has on a shift
     /// to the left. Such a line starts inside a token — the literal, or a text token of an interpolated one, which for the
@@ -720,86 +645,56 @@ public static class SyntaxIndentationUtilities
     /// <param name="line">Line</param>
     /// <param name="shift">Number of columns to move the line by when it moves; negative to the left</param>
     /// <param name="spanningContent">Spans of the strings and comments that span lines, whose lines cannot move; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
-    /// <param name="builder">Builder the line is written to</param>
-    /// <returns><see langword="true"/> if the line can be written</returns>
-    private static bool TryAppendShiftedLine(SyntaxNode root, SourceText text, TextSpan span, TextLine line, int shift, List<TextSpan> spanningContent, StringBuilder builder)
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/>)</param>
+    /// <returns>The line with its line break, or <see langword="null"/> if it cannot move</returns>
+    private static string GetShiftedLine(SyntaxNode root,
+                                         SourceText text,
+                                         TextSpan span,
+                                         TextLine line,
+                                         int shift,
+                                         List<TextSpan> spanningContent,
+                                         bool keepsInactiveDirectives)
     {
         var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
         var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
         var isBlank = line.End <= span.End
                       && indentationEnd == line.End;
-        var keepsColumn = GetKeepsColumn(root, text, span, line, spanningContent, isBlank);
+        var keepsColumn = GetKeepsColumn(root, text, span, line, spanningContent, keepsInactiveDirectives, isBlank);
 
         if (keepsColumn == null
             && shift != 0)
         {
-            return false;
+            return null;
         }
 
         if (keepsColumn != false
             || (isBlank == false && shift == 0))
         {
-            builder.Append(lineText);
-        }
-        else if (isBlank
-                 && (spanningContent != null
-                     || line.Start < span.Start
-                     || line.Start == line.End
-                     || root.FindToken(line.Start).Span.Contains(line.Start) == false))
-        {
-            builder.Append(lineText, line.End - line.Start, lineText.Length - (line.End - line.Start));
-        }
-        else if (shift >= 0)
-        {
-            builder.Append(' ', shift).Append(lineText);
-        }
-        else if (isBlank)
-        {
-            var removed = System.Math.Min(-shift, line.End - line.Start);
-
-            builder.Append(lineText, removed, lineText.Length - removed);
-        }
-        else if (indentationEnd - line.Start < -shift)
-        {
-            return false;
-        }
-        else
-        {
-            builder.Append(lineText, -shift, lineText.Length + shift);
+            return lineText;
         }
 
-        return true;
-    }
-
-    /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab, as
-    /// <see cref="HoldsTabInFrontOfMovingLine"/> and <see cref="HoldsTabInFrontOfWrappedMovingLine"/> state
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <param name="classifiesStringsAndComments">Whether the moving lines are those <see cref="MovesWithWrappedCode"/> moves rather than those <see cref="KeepsItsColumn"/> does not keep</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    private static bool HoldsTabInFrontOfLine(SyntaxNode root, SourceText text, TextSpan span, bool classifiesStringsAndComments)
-    {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        if (isBlank
+            && (spanningContent != null
+                || line.Start < span.Start
+                || line.Start == line.End
+                || root.FindToken(line.Start).Span.Contains(line.Start) == false))
         {
-            var line = text.Lines[lineNumber];
-            var textEnd = System.Math.Min(line.End, span.End);
-            var indentationEnd = GetIndentationEnd(text, line.Start, textEnd);
-
-            if (line.Start >= span.Start
-                && indentationEnd < textEnd
-                && text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') >= 0
-                && (classifiesStringsAndComments
-                        ? MovesWithWrappedCode(root, text, line, span.End) == true
-                        : KeepsItsColumn(root, text, line, span.End) == false))
-            {
-                return true;
-            }
+            return lineText.Substring(line.End - line.Start);
         }
 
-        return false;
+        if (shift >= 0)
+        {
+            return new string(' ', shift) + lineText;
+        }
+
+        if (isBlank)
+        {
+            return lineText.Substring(System.Math.Min(-shift, line.End - line.Start));
+        }
+
+        return indentationEnd - line.Start < -shift
+                   ? null
+                   : lineText.Substring(-shift);
     }
 
     /// <summary>
@@ -812,7 +707,7 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if the line starts inside such content</returns>
     private static bool StartsInsideContent(SyntaxNode root, List<TextSpan> spanningContent, int position)
     {
-        if (spanningContent.Any(contentSpan => contentSpan.Start < position && position < contentSpan.End))
+        if (spanningContent.Exists(contentSpan => contentSpan.Start < position && position < contentSpan.End))
         {
             return true;
         }
@@ -839,6 +734,28 @@ public static class SyntaxIndentationUtilities
         }
 
         return position;
+    }
+
+    /// <summary>
+    /// Determines whether a token has lines above it (FMT-PIPE-037): lines in front of the token's line that start inside its
+    /// leading trivia, where that trivia starts at the start of a line and holds a comment, a directive, or disabled text in
+    /// front of that line. Leading trivia that starts behind code, such as a <c>///</c> comment written behind the code in
+    /// front of the token, gives the token no lines above it, and so does a comment in front of the token on the token's own
+    /// line
+    /// </summary>
+    /// <param name="token">The token, in its syntax tree</param>
+    /// <param name="text">Text of the token's syntax tree</param>
+    /// <returns><see langword="true"/> if the token has lines above it</returns>
+    private static bool HasLinesAbove(SyntaxToken token, SourceText text)
+    {
+        var fullStart = token.FullSpan.Start;
+        var tokenLineStart = text.Lines.GetLineFromPosition(token.SpanStart).Start;
+
+        return text.Lines.GetLineFromPosition(fullStart).Start == fullStart
+               && fullStart != tokenLineStart
+               && token.LeadingTrivia.Any(trivia => trivia.SpanStart < tokenLineStart
+                                                    && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                    && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false);
     }
 
     /// <summary>
@@ -919,12 +836,7 @@ public static class SyntaxIndentationUtilities
     /// <returns>The position of each marker</returns>
     private static IEnumerable<int> GetExteriorMarkers(SyntaxTrivia trivia)
     {
-        if (trivia.GetStructure() is not { } structure)
-        {
-            yield break;
-        }
-
-        foreach (var exterior in structure.DescendantTrivia().Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        foreach (var exterior in DocumentationCommentUtilities.GetExteriorMarkers(trivia))
         {
             var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
 

@@ -34,7 +34,10 @@ internal sealed class IndentationStrippingPhase : IFormattingPhase
     /// <inheritdoc/>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return CSharpSyntaxTree.ParseText(GetOutput(root.ToFullString(), context.EndOfLine), (CSharpParseOptions)root.SyntaxTree.Options, cancellationToken: cancellationToken).GetRoot(cancellationToken);
+        return CSharpSyntaxTree.ParseText(GetOutput(root.ToFullString(), context.EndOfLine),
+                                          (CSharpParseOptions)root.SyntaxTree.Options,
+                                          cancellationToken: cancellationToken)
+                               .GetRoot(cancellationToken);
     }
 
     #endregion // IFormattingPhase

@@ -83,22 +83,25 @@ internal static class ExcludedCodeUtilities
 
     /// <summary>
     /// Determines whether one of the names occurs as an identifier in code that a conditional directive excludes, in a
-    /// document whose code can refer to one of the symbols, counting only the excluded code a filter accepts
+    /// document whose code can refer to one of the symbols, counting only the occurrences a filter accepts
     /// </summary>
     /// <param name="solution">Solution containing the symbols</param>
     /// <param name="symbols">Symbols whose referring documents are inspected</param>
     /// <param name="names">Names to look for</param>
-    /// <param name="isCounted">Filter that accepts the disabled text whose occurrences count, or <see langword="null"/> to count every one</param>
+    /// <param name="isCounted">
+    /// Filter that accepts an occurrence by the disabled text that holds it and the token behind it in that text, which is
+    /// the end-of-file token when the name is the last one, or <see langword="null"/> to count every occurrence
+    /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> when counted excluded code names one of the names; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> when an occurrence of one of the names counts; otherwise, <see langword="false"/></returns>
     /// <remarks>
     /// Excluded code is not bound, so no reference search or rename reaches a reference in it, and an occurrence there
-    /// cannot be told apart from an unrelated name. Every occurrence therefore counts
+    /// cannot be told apart from an unrelated name. Every occurrence the filter accepts therefore counts
     /// </remarks>
     internal static async Task<bool> HasExcludedCodeOccurrenceAsync(Solution solution,
                                                                     IEnumerable<ISymbol> symbols,
                                                                     ImmutableHashSet<string> names,
-                                                                    Func<SyntaxTrivia, bool> isCounted,
+                                                                    Func<SyntaxTrivia, SyntaxToken, bool> isCounted,
                                                                     CancellationToken cancellationToken)
     {
         foreach (var document in symbols.SelectMany(symbol => GetReferringDocuments(solution, symbol)).Distinct())
@@ -113,18 +116,36 @@ internal static class ExcludedCodeUtilities
             }
 
             if (root.DescendantTrivia(descendIntoTrivia: true)
-                    .Where(trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                                     && (isCounted == null
-                                         || isCounted(trivia)))
-                    .SelectMany(static trivia => SyntaxFactory.ParseTokens(trivia.ToString()))
-                    .Any(token => token.IsKind(SyntaxKind.IdentifierToken)
-                                  && names.Contains(token.ValueText)))
+                    .Where(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                    .Any(trivia => HasCountedOccurrence(trivia, names, isCounted)))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Determines whether one of the names occurs as an identifier in a disabled text, counting only the occurrences a
+    /// filter accepts
+    /// </summary>
+    /// <param name="disabledText">Disabled text</param>
+    /// <param name="names">Names to look for</param>
+    /// <param name="isCounted">Filter that accepts an occurrence by the disabled text and the token behind it, or <see langword="null"/> to count every occurrence</param>
+    /// <returns><see langword="true"/> when an occurrence of one of the names counts; otherwise, <see langword="false"/></returns>
+    private static bool HasCountedOccurrence(SyntaxTrivia disabledText,
+                                             ImmutableHashSet<string> names,
+                                             Func<SyntaxTrivia, SyntaxToken, bool> isCounted)
+    {
+        var tokens = SyntaxFactory.ParseTokens(disabledText.ToString()).ToImmutableArray();
+
+        // The last token is the end-of-file token, so every identifier has a token behind it
+        return tokens.Where((token, index) => token.IsKind(SyntaxKind.IdentifierToken)
+                                              && names.Contains(token.ValueText)
+                                              && (isCounted == null
+                                                  || isCounted(disabledText, tokens[index + 1])))
+                     .Any();
     }
 
     /// <summary>

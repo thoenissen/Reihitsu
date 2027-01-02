@@ -44,14 +44,21 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
-        if (TryGetRegionIndentation(syntaxRoot, sourceText, directiveTrivia, out var regionTrivia, out var endRegionTrivia, out var expectedIndentation) == false)
+        if (TryGetRegionIndentation(syntaxRoot,
+                                    sourceText,
+                                    directiveTrivia,
+                                    out var regionTrivia,
+                                    out var endRegionTrivia,
+                                    out var expectedIndentation) == false)
         {
             return document;
         }
 
         var tokenUpdates = CreateTokenUpdates(regionTrivia, endRegionTrivia, expectedIndentation);
         var updatedRoot = syntaxRoot.ReplaceTokens(tokenUpdates.Keys,
-                                                   (originalToken, rewrittenToken) => ApplyTokenUpdate(originalToken, rewrittenToken, tokenUpdates[originalToken]));
+                                                   (originalToken, rewrittenToken) => ApplyTokenUpdate(originalToken,
+                                                                                                       rewrittenToken,
+                                                                                                       tokenUpdates[originalToken]));
 
         return document.WithSyntaxRoot(updatedRoot);
     }
@@ -69,7 +76,12 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
     /// <param name="endRegionTrivia">Endregion trivia of the pair</param>
     /// <param name="expectedIndentation">Indentation of the region's first element</param>
     /// <returns><see langword="true"/> if the directives can be given the indentation</returns>
-    private static bool TryGetRegionIndentation(SyntaxNode syntaxRoot, SourceText sourceText, SyntaxTrivia directiveTrivia, out SyntaxTrivia regionTrivia, out SyntaxTrivia endRegionTrivia, out string expectedIndentation)
+    private static bool TryGetRegionIndentation(SyntaxNode syntaxRoot,
+                                                SourceText sourceText,
+                                                SyntaxTrivia directiveTrivia,
+                                                out SyntaxTrivia regionTrivia,
+                                                out SyntaxTrivia endRegionTrivia,
+                                                out string expectedIndentation)
     {
         regionTrivia = default;
         endRegionTrivia = default;
@@ -86,7 +98,10 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
         endRegionTrivia = directiveTrivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia)
                               ? directiveTrivia
                               : matchingDirectiveTrivia;
-        expectedIndentation = RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer.GetExpectedIndentation(syntaxRoot, sourceText, regionTrivia, endRegionTrivia);
+        expectedIndentation = RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer.GetExpectedIndentation(syntaxRoot,
+                                                                                                                sourceText,
+                                                                                                                regionTrivia,
+                                                                                                                endRegionTrivia);
 
         return expectedIndentation != null
                && expectedIndentation.All(character => char.IsWhiteSpace(character) || character == '\uFEFF');
@@ -99,7 +114,9 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
     /// <param name="rewrittenToken">Rewritten token</param>
     /// <param name="directiveIndentations">Directive indentations keyed by leading-trivia index</param>
     /// <returns>Updated token</returns>
-    private static SyntaxToken ApplyTokenUpdate(SyntaxToken originalToken, SyntaxToken rewrittenToken, IReadOnlyDictionary<int, string> directiveIndentations)
+    private static SyntaxToken ApplyTokenUpdate(SyntaxToken originalToken,
+                                                SyntaxToken rewrittenToken,
+                                                IReadOnlyDictionary<int, string> directiveIndentations)
     {
         return rewrittenToken.WithLeadingTrivia(RewriteLeadingTrivia(originalToken.LeadingTrivia, directiveIndentations));
     }
@@ -111,7 +128,9 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
     /// <param name="endRegionTrivia">Endregion trivia</param>
     /// <param name="expectedIndentation">Expected indentation</param>
     /// <returns>Token updates</returns>
-    private static Dictionary<SyntaxToken, IReadOnlyDictionary<int, string>> CreateTokenUpdates(SyntaxTrivia regionTrivia, SyntaxTrivia endRegionTrivia, string expectedIndentation)
+    private static Dictionary<SyntaxToken, IReadOnlyDictionary<int, string>> CreateTokenUpdates(SyntaxTrivia regionTrivia,
+                                                                                                SyntaxTrivia endRegionTrivia,
+                                                                                                string expectedIndentation)
     {
         var updates = new Dictionary<SyntaxToken, Dictionary<int, string>>();
 
@@ -128,7 +147,10 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationCodeFixProvider :
     /// <param name="token">Token</param>
     /// <param name="directiveTrivia">Directive trivia</param>
     /// <param name="expectedIndentation">Expected indentation</param>
-    private static void AddTokenUpdate(Dictionary<SyntaxToken, Dictionary<int, string>> updates, SyntaxToken token, SyntaxTrivia directiveTrivia, string expectedIndentation)
+    private static void AddTokenUpdate(Dictionary<SyntaxToken, Dictionary<int, string>> updates,
+                                       SyntaxToken token,
+                                       SyntaxTrivia directiveTrivia,
+                                       string expectedIndentation)
     {
         if (TryGetDirectiveIndex(token.LeadingTrivia, directiveTrivia, out var directiveIndex) == false)
         {

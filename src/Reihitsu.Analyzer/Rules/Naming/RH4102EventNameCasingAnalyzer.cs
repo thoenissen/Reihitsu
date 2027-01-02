@@ -63,7 +63,10 @@ public class RH4102EventNameCasingAnalyzer : CasingAnalyzerBase
     }
 
     /// <inheritdoc/>
-    private protected override bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected override bool IsDictatedName(SyntaxNode node,
+                                                   Location location,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         var declaration = node is EventFieldDeclarationSyntax fieldDeclaration
                               ? fieldDeclaration.Declaration

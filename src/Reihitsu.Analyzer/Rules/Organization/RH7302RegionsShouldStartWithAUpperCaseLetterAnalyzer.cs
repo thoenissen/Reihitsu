@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Organization;
 
@@ -40,37 +42,32 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzer : DiagnosticAn
     /// <summary>
     /// Checks if the region name is valid
     /// </summary>
-    /// <param name="text">Text of the region</param>
+    /// <param name="description">Description of the region, without whitespace around it</param>
     /// <returns>Is the name valid?</returns>
-    private static bool IsRegionNameValid(ReadOnlySpan<char> text)
+    private static bool IsRegionNameValid(string description)
     {
-        foreach (var character in text)
-        {
-            if (char.IsWhiteSpace(character))
-            {
-                continue;
-            }
-
-            // The description is only invalid when its first non-whitespace character is a letter that has a distinct
-            // uppercase form (i.e. a lowercase letter). Digits, symbols and already-uppercase letters are accepted so
-            // the diagnostic never flags a shape that the code fix cannot capitalize
-            return char.ToUpperInvariant(character) == character;
-        }
-
-        return true;
+        // The description is only invalid when its first character is a letter that has a distinct uppercase form (i.e. a
+        // lowercase letter). Digits, symbols and already-uppercase letters are accepted so the diagnostic never flags a
+        // shape that the code fix cannot capitalize
+        return description.Length == 0
+               || char.ToUpperInvariant(description[0]) == description[0];
     }
 
     /// <summary>
-    /// Analyzes start-region directives
+    /// Analyzes start-region directives. A region name that a grouping rule prescribes is not reported (RH7302-006)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnStartRegion(SyntaxNodeAnalysisContext context)
     {
         if (context.Node is RegionDirectiveTriviaSyntax node)
         {
-            var endText = node.ParentTrivia.ToString().AsSpan().Slice(7);
+            var description = RegionDirectiveUtilities.GetRegionDescription(node);
 
-            if (IsRegionNameValid(endText) == false)
+            if (IsRegionNameValid(description) == false
+                && PrescribedRegionNameUtilities.IsPrescribedInAnyBranch(node,
+                                                                         description,
+                                                                         context.SemanticModel,
+                                                                         context.CancellationToken) == false)
             {
                 context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
             }

@@ -216,10 +216,10 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
 
                                  void M(int /* c3 */ a)
                                  {
-                                     Use(/* c4 */(int x) => x);
+                                     Use(/* c4 */ (int x) => x);
                                  }
 
-                                 void N(/* c5 */int a)
+                                 void N(/* c5 */ int a)
                                  {
                                  }
 
@@ -279,11 +279,10 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between a declaration's type and its name refuses the input for every declaration inside a method
-    /// that FMT-BREAK-056 names: a local function, a <c>foreach</c> variable, a <c>catch</c> variable, a declaration expression,
-    /// a deconstruction, a tuple of declarations, a declaration pattern in an <c>is</c> expression, a switch arm, a <c>case</c>
-    /// label and a positional pattern, a <c>var</c> pattern with a name and with a parenthesized designation, and a typed range
-    /// variable of a <c>from</c> and a <c>join</c> clause
+    /// Verifies that a comment between a declaration's type and its name refuses the input for a local function and every
+    /// declaration of a variable inside a method that FMT-BREAK-056 names: a <c>foreach</c> variable, a <c>catch</c>
+    /// variable, a declaration expression, a deconstruction, a tuple of declarations, and a typed range variable of a
+    /// <c>from</c> and a <c>join</c> clause
     /// </summary>
     /// <param name="statement">The statement that holds the gap</param>
     [TestMethod]
@@ -294,15 +293,28 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     [DataRow("        N(out int /* c */ w);", DisplayName = "Out declaration")]
     [DataRow("        var /* c */ (a, b) = (1, 2);", DisplayName = "Deconstruction into a parenthesized designation")]
     [DataRow("        (int /* c */ a, int b) = (1, 2);", DisplayName = "Tuple of declarations")]
+    [DataRow("        var q = from int /* c */ y in xs\n                select y;", DisplayName = "Typed from clause")]
+    [DataRow("        var q = from y in xs\n                join int /* c */ z in xs on y equals z\n                select y;", DisplayName = "Typed join clause")]
+    public void TypeNameGapOfALocalFunctionAndEveryVariableInsideAMethodIsUnsupported(string statement)
+    {
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment between a declaration's type and its name refuses the input for every pattern that
+    /// FMT-BREAK-056 names: a declaration pattern in an <c>is</c> expression, a switch arm, a <c>case</c> label and a
+    /// positional pattern, and a <c>var</c> pattern with a name and with a parenthesized designation
+    /// </summary>
+    /// <param name="statement">The statement that holds the gap</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("        if (o is int /* c */ i)\n        {\n        }", DisplayName = "Declaration pattern in an is expression")]
     [DataRow("        var s = o switch\n                {\n                    int /* c */ i => i,\n                    _ => 0,\n                };", DisplayName = "Declaration pattern in a switch arm")]
     [DataRow("        switch (o)\n        {\n            case int /* c */ i:\n                break;\n        }", DisplayName = "Declaration pattern in a case label")]
     [DataRow("        if ((o, o) is (int /* c */ i, _))\n        {\n        }", DisplayName = "Declaration pattern in a positional pattern")]
     [DataRow("        if (o is var /* c */ v)\n        {\n        }", DisplayName = "Var pattern with a name")]
     [DataRow("        if ((o, o) is var /* c */ (v, w))\n        {\n        }", DisplayName = "Var pattern with a parenthesized designation")]
-    [DataRow("        var q = from int /* c */ y in xs\n                select y;", DisplayName = "Typed from clause")]
-    [DataRow("        var q = from y in xs\n                join int /* c */ z in xs on y equals z\n                select y;", DisplayName = "Typed join clause")]
-    public void TypeNameGapOfEveryDeclarationInsideAMethodIsUnsupported(string statement)
+    public void TypeNameGapOfEveryPatternIsUnsupported(string statement)
     {
         AssertUnsupportedFor(DeclarationTypeNameCommentReason, WrapInMethod(statement), "/* c */");
     }
@@ -347,10 +359,10 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment, a directive, or disabled text behind the keyword of a declaration head refuses the input: behind
-    /// <c>delegate</c>, the <c>event</c> of an event with accessors, <c>implicit</c>, <c>explicit</c>, the <c>operator</c> of an
-    /// operator and of a conversion operator, and the <c>checked</c> of a checked operator and a checked conversion operator, and
-    /// behind the <c>operator</c> in front of <c>checked</c>
+    /// Verifies that a comment behind the keyword of a declaration head refuses the input: behind <c>delegate</c>, the
+    /// <c>event</c> of an event with accessors, <c>implicit</c>, <c>explicit</c>, the <c>operator</c> of an operator and of a
+    /// conversion operator, and the <c>checked</c> of a checked operator and a checked conversion operator, and behind the
+    /// <c>operator</c> in front of <c>checked</c>
     /// </summary>
     /// <param name="member">The member of <c>C</c></param>
     /// <param name="reported">The text that is reported</param>
@@ -358,7 +370,6 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow("    delegate /* c */ int D();", "/* c */", DisplayName = "Delegate")]
     [DataRow("    public event /* c */ Action E\n    {\n        add\n        {\n        }\n\n        remove\n        {\n        }\n    }", "/* c */", DisplayName = "Event with accessors")]
-    [DataRow("    public event\n#pragma warning disable CS0067\n        Action E;", "#pragma warning disable CS0067", DisplayName = "Pragma behind the event of an event field")]
     [DataRow("    public static implicit /* c */ operator int(C c) => 0;", "/* c */", DisplayName = "Implicit")]
     [DataRow("    public static explicit // c\n        operator int(C c) => 0;", "// c", DisplayName = "Explicit")]
     [DataRow("    public static C operator /* c */ -(C a) => a;", "/* c */", DisplayName = "Operator of an operator")]
@@ -366,10 +377,24 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     [DataRow("    public static C operator /* c */ checked -(C a) => a;", "/* c */", DisplayName = "Operator in front of checked")]
     [DataRow("    public static C operator checked /* c */ -(C a) => a;", "/* c */", DisplayName = "Checked of a checked operator")]
     [DataRow("    public static explicit operator checked /* c */ int(C c) => 0;", "/* c */", DisplayName = "Checked of a checked conversion operator")]
+    [DataRow("    delegate /** c */ int D();", "/** c */", DisplayName = "Delimited documentation comment behind delegate")]
+    public void CommentInEveryKeywordGapOfADeclarationHeadIsUnsupported(string member, string reported)
+    {
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapInClass(member), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a directive or disabled text behind the keyword of a declaration head refuses the input: behind the
+    /// <c>event</c> of an event field, <c>operator</c>, and <c>implicit</c>
+    /// </summary>
+    /// <param name="member">The member of <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("    public event\n#pragma warning disable CS0067\n        Action E;", "#pragma warning disable CS0067", DisplayName = "Pragma behind the event of an event field")]
     [DataRow("    public static C operator\n#if X\n#endif\n        +(C a, C b) => a;", "#if X", DisplayName = "Conditional group behind operator")]
     [DataRow("    public static implicit\n#if false\n        disabled\n#endif\n        operator long(C c) => 0;", "#if false", DisplayName = "Disabled text behind implicit")]
-    [DataRow("    delegate /** c */ int D();", "/** c */", DisplayName = "Delimited documentation comment behind delegate")]
-    public void EveryKeywordGapOfADeclarationHeadIsUnsupported(string member, string reported)
+    public void DirectiveInAKeywordGapOfADeclarationHeadIsUnsupported(string member, string reported)
     {
         AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapInClass(member), reported);
     }
@@ -397,9 +422,8 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the <c>(</c> of a parameter list refuses the input for every owner of a member: a
-    /// method, a generic method, a constructor, a finalizer, an operator, a <c>true</c> operator, a checked operator, a conversion
-    /// operator with a predefined and with a generic type, a delegate, and a generic delegate
+    /// Verifies that a comment in front of the <c>(</c> of a parameter list refuses the input for a method, also a generic
+    /// one and one with an explicit interface specifier, a constructor, a finalizer, a delegate, and a generic delegate
     /// </summary>
     /// <param name="member">The member of <c>C</c></param>
     [TestMethod]
@@ -408,15 +432,27 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     [DataRow("    T Get<T> /* c */ (T a) => a;", DisplayName = "Generic method")]
     [DataRow("    C /* c */ (int a)\n    {\n    }", DisplayName = "Constructor")]
     [DataRow("    ~C /* c */ ()\n    {\n    }", DisplayName = "Finalizer")]
+    [DataRow("    delegate int D /* c */ (int a);", DisplayName = "Delegate")]
+    [DataRow("    delegate T D<T> /* c */ (T a);", DisplayName = "Generic delegate")]
+    [DataRow("    void IDisposable.Dispose /* c */ ()\n    {\n    }", DisplayName = "Method with an explicit interface specifier")]
+    public void ParenthesisGapOfEveryMethodConstructorAndDelegateIsUnsupported(string member)
+    {
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, WrapInClass(member), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the <c>(</c> of a parameter list refuses the input for an operator, a <c>true</c>
+    /// operator, a checked operator, and a conversion operator with a predefined and with a generic type
+    /// </summary>
+    /// <param name="member">The member of <c>C</c></param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("    public static C operator - /* c */ (C a) => a;", DisplayName = "Operator")]
     [DataRow("    public static bool operator true /* c */ (C a) => true;", DisplayName = "True operator")]
     [DataRow("    public static C operator checked - /* c */ (C a) => a;", DisplayName = "Checked operator")]
     [DataRow("    public static implicit operator int /* c */ (C c) => 0;", DisplayName = "Conversion operator")]
     [DataRow("    public static implicit operator List<int> /* c */ (C c) => null;", DisplayName = "Conversion operator to a generic type")]
-    [DataRow("    delegate int D /* c */ (int a);", DisplayName = "Delegate")]
-    [DataRow("    delegate T D<T> /* c */ (T a);", DisplayName = "Generic delegate")]
-    [DataRow("    void IDisposable.Dispose /* c */ ()\n    {\n    }", DisplayName = "Method with an explicit interface specifier")]
-    public void ParenthesisGapOfEveryMemberIsUnsupported(string member)
+    public void ParenthesisGapOfEveryOperatorIsUnsupported(string member)
     {
         AssertUnsupportedFor(ParameterListOpenParenCommentReason, WrapInClass(member), "/* c */");
     }
@@ -515,11 +551,26 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     {
         var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
 
-        AssertUnsupportedFor(DeclarationTypeNameCommentReason, WrapInClass("    public int /** c */ P { get; set; }"), "/** c */", parseOptions: parseOptions);
-        AssertUnsupportedFor(DeclarationTypeNameCommentReason, WrapInClass("    public int\n        /// <summary>c</summary>\n        P { get; set; }"), "/// <summary>c</summary>", parseOptions: parseOptions);
-        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapInClass("    delegate\n        /// <summary>c</summary>\n        int D();"), "/// <summary>c</summary>", parseOptions: parseOptions);
-        AssertUnsupportedFor(IndexerBracketCommentReason, WrapInClass("    int this\n        /// <summary>c</summary>\n        [int i] => i;"), "/// <summary>c</summary>", parseOptions: parseOptions);
-        AssertUnsupportedFor(ParameterListOpenParenCommentReason, WrapInClass("    int Get\n        /// <summary>c</summary>\n        (int a) => a;"), "/// <summary>c</summary>", parseOptions: parseOptions);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason,
+                             WrapInClass("    public int /** c */ P { get; set; }"),
+                             "/** c */",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason,
+                             WrapInClass("    public int\n        /// <summary>c</summary>\n        P { get; set; }"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason,
+                             WrapInClass("    delegate\n        /// <summary>c</summary>\n        int D();"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(IndexerBracketCommentReason,
+                             WrapInClass("    int this\n        /// <summary>c</summary>\n        [int i] => i;"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason,
+                             WrapInClass("    int Get\n        /// <summary>c</summary>\n        (int a) => a;"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -549,12 +600,8 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the order and the neighbouring shapes: a comment between the type and the name of a variable declaration, behind
-    /// the <c>event</c> of an event field, and a comment behind a field's modifier keep FMT-UNSUP-004's reason; a directive in a
-    /// field with several declarators keeps FMT-UNSUP-010's; a comment in front of a lambda's parameter list behind a modifier
-    /// keeps the modifier's; a comment in front of an invocation's argument list keeps FMT-UNSUP-014's; a lambda with a return
-    /// type in a local's value gives the gap's reason, because FMT-UNSUP-004 excepts values; and a region directive between a
-    /// declaration's type and its name gives the gap's reason, not FMT-UNSUP-023's
+    /// Verifies the order: a comment between the type and the name of a variable declaration and behind the <c>event</c> of
+    /// an event field keeps FMT-UNSUP-004's reason, and a directive in a field with several declarators keeps FMT-UNSUP-010's
     /// </summary>
     /// <param name="reason">The reason that is given</param>
     /// <param name="member">The member of <c>C</c></param>
@@ -567,14 +614,43 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     [DataRow(VariableDeclarationCommentReason, "    public event /* c */ Action E;", "/* c */", DisplayName = "Comment behind the event of an event field")]
     [DataRow(FieldDeclarationDirectiveReason, "    private int\n#if X\n#endif\n        _a, _b;", "#if X", DisplayName = "Directive between the type and the names of a field with several declarators")]
     [DataRow(FieldDeclarationDirectiveReason, "    private Func<int, int> _a = int\n#if X\n#endif\n        (int x) => x, _b;", "#if X", DisplayName = "Directive in front of a lambda's parenthesis inside a field with several declarators")]
-    [DataRow(ParameterListOpenParenCommentReason, "    void M()\n    {\n        Func<int, int> g = int /* c */ (int x) => x;\n    }", "/* c */", DisplayName = "Lambda with a return type in a local's value")]
+    public void ShapesOfAVariableOrFieldDeclarationKeepTheirReason(string reason, string member, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), reported);
+    }
+
+    /// <summary>
+    /// Verifies the neighbouring shapes: a comment behind a modifier, in front of a lambda's parameter list and in a property
+    /// alike, keeps the modifier's reason, a comment in front of an invocation's argument list keeps FMT-UNSUP-014's, and a
+    /// comment behind the dot of an explicit interface specifier keeps the name separator's
+    /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="member">The member of <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(ModifierCommentReason, "    void M()\n    {\n        Func<int, int> g = static /* c */ (int x) => x;\n    }", "/* c */", DisplayName = "Modifier in front of a lambda's parenthesis")]
     [DataRow(ModifierCommentReason, "    public /* c */ int P { get; set; }", "/* c */", DisplayName = "Behind a property's modifier")]
     [DataRow(AttachedPartCommentReason, "    void M()\n    {\n        Use /* c */ (1);\n    }", "/* c */", DisplayName = "In front of an invocation's argument list")]
+    [DataRow(NameSeparatorCommentReason, "    void IDisposable. /* c */ Dispose()\n    {\n    }", "/* c */", DisplayName = "Behind the dot of an explicit interface specifier")]
+    public void NeighbouringShapesKeepTheirReason(string reason, string member, string reported)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), reported);
+    }
+
+    /// <summary>
+    /// Verifies the order: a lambda with a return type in a local's value gives the gap's reason, because FMT-UNSUP-004
+    /// excepts values; and a region directive in a gap gives the gap's reason, not FMT-UNSUP-023's
+    /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="member">The member of <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(ParameterListOpenParenCommentReason, "    void M()\n    {\n        Func<int, int> g = int /* c */ (int x) => x;\n    }", "/* c */", DisplayName = "Lambda with a return type in a local's value")]
     [DataRow(DeclarationTypeNameCommentReason, "    public int\n#region Name\n#endregion\n        P { get; set; }", "#region Name", DisplayName = "Region directive between a property's type and its name")]
     [DataRow(ParameterListOpenParenCommentReason, "    int Get\n#region Name\n#endregion\n        (int a) => a;", "#region Name", DisplayName = "Region directive in front of a method's parenthesis")]
-    [DataRow(NameSeparatorCommentReason, "    void IDisposable. /* c */ Dispose()\n    {\n    }", "/* c */", DisplayName = "Behind the dot of an explicit interface specifier")]
-    public void OtherShapesAndTheOrderKeepTheirReason(string reason, string member, string reported)
+    public void GapReasonIsGivenForALambdaInAValueAndForARegionDirective(string reason, string member, string reported)
     {
         AssertUnsupportedFor(reason, WrapInClass(member), reported);
     }
@@ -639,7 +715,7 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text);
@@ -673,20 +749,29 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
                 Assert.AreEqual(property.ToFullString(), nodeResult.Output.ToFullString());
                 AssertReportsComment(nodeResult.Unsupported, text);
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, property, TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     property,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 method,
+                                                                                                 type,
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     method,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -705,14 +790,24 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var property = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
             var indexer = root.DescendantNodes().OfType<IndexerDeclarationSyntax>().Single();
             var operatorDeclaration = root.DescendantNodes().OfType<OperatorDeclarationSyntax>().Single();
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(declaration => declaration.Identifier.ValueText == "Get");
             var lambda = root.DescendantNodes().OfType<ParenthesizedLambdaExpressionSyntax>().Single();
 
-            foreach (var node in new SyntaxNode[] { property.Type, property.AccessorList, indexer.ParameterList, operatorDeclaration.ParameterList, method.ParameterList, lambda.ParameterList, lambda.ReturnType })
+            foreach (var node in new SyntaxNode[]
+                                 {
+                                     property.Type,
+                                     property.AccessorList,
+                                     indexer.ParameterList,
+                                     operatorDeclaration.ParameterList,
+                                     method.ParameterList,
+                                     lambda.ParameterList,
+                                     lambda.ReturnType
+                                 })
             {
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(node), $"The node '{node.Kind()}' holds only one token of the gap.");
             }
@@ -843,7 +938,12 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(line, character), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(line, character),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 
@@ -857,12 +957,15 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

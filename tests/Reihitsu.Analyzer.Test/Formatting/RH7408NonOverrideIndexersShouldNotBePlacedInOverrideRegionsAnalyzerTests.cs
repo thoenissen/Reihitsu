@@ -60,7 +60,8 @@ public class RH7408NonOverrideIndexersShouldNotBePlacedInOverrideRegionsAnalyzer
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7408NonOverrideIndexersShouldNotBePlacedInOverrideRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
+        await Verify(testData,
+                     Diagnostics(RH7408NonOverrideIndexersShouldNotBePlacedInOverrideRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
     }
 
     /// <summary>

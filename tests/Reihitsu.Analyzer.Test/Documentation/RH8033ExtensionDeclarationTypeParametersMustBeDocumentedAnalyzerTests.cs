@@ -502,7 +502,9 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzerTes
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -567,7 +569,9 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzerTes
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -747,7 +751,9 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzerTes
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -759,7 +765,8 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzerTes
     [Requirement("SHARED-DOC-013")]
     public async Task VerifySpecificationExampleMergeQualifiersOfTypeParameters()
     {
-        await Verify(MergeQualifiersOfTypeParametersSource, Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 3));
+        await Verify(MergeQualifiersOfTypeParametersSource,
+                     Diagnostics(RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>

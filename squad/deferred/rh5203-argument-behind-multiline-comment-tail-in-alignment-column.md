@@ -36,7 +36,7 @@ The neighbours, each in place of the `*/` line:
 | `          b */2);` | 15 | reported at (7,15)-(7,16) |
 | `          b */ 2);` | 16 | reported at (7,16)-(7,17); the fix is not offered (`no-fix-offered`) |
 
-Asking `StartsLine` instead would not report the argument either, so the repair is an explicit report for a token behind the closing `*/`, not only a swap of the fact. Whole-document formatting leaves all four lines as written. No code is changed by either tool.
+Asking `StartsLine` instead would not report the argument either, so the repair is an explicit report for a token behind the closing `*/`, not only a swap of the fact. Whole-document formatting refuses the file as `unsupported syntax: code behind the closing line of a comment that spans several lines` (FMT-UNSUP-026). No code is changed by either tool.
 
 Observed on `main` at `e2e198d0` with `scripts/apply-fix.sh --diagnostics-only RH5203 <fixture-dir>`, `scripts/apply-fix.sh RH5203 <fixture-dir>`, and `scripts/format.sh --dry-run`. The corpus holds one comment that spans lines, and no token follows its `*/` on its last line.
 
@@ -45,3 +45,4 @@ Observed on `main` at `e2e198d0` with `scripts/apply-fix.sh --diagnostics-only R
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-13 | issue migration | #2314 |
+| 2026-12-27 | comment-closing-line: still not reported; the formatter refuses the file now | #2506 |

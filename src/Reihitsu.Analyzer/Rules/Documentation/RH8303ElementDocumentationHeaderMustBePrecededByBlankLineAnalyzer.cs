@@ -105,20 +105,19 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
     }
 
     /// <summary>
-    /// Determines whether a documentation trivia is the first content behind an opening token, which is the case when the
-    /// token preceding its owning token opens content (<see cref="SyntaxTriviaUtilities.IsContentOpeningToken"/>,
-    /// RH8303-002). Comments behind that token do not change the decision, and a comment that merely ends with a brace,
-    /// parenthesis, or bracket character behind another token does not open content
+    /// Determines whether the declaration that a documentation trivia documents directly follows an opening brace
+    /// (RH8303-002). Comments behind the brace do not change the decision, and a comment that merely ends with a brace
+    /// character behind another token is no opening brace
     /// </summary>
     /// <param name="documentationTrivia">Documentation trivia to inspect</param>
-    /// <returns><see langword="true"/> when the documentation directly follows an opening token; otherwise, <see langword="false"/></returns>
-    private static bool IsFirstBehindOpeningToken(SyntaxTrivia documentationTrivia)
+    /// <returns><see langword="true"/> when the documented declaration directly follows an opening brace; otherwise, <see langword="false"/></returns>
+    private static bool IsFirstBehindOpeningBrace(SyntaxTrivia documentationTrivia)
     {
-        return SyntaxTriviaUtilities.IsContentOpeningToken(documentationTrivia.Token.GetPreviousToken());
+        return documentationTrivia.Token.GetPreviousToken().IsKind(SyntaxKind.OpenBraceToken);
     }
 
     /// <summary>
-    /// Reports delimited XML documentation headers that are missing a preceding blank line
+    /// Reports delimited XML documentation headers that document a declaration and are missing a preceding blank line
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="root">Syntax root</param>
@@ -154,13 +153,15 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
                 continue;
             }
 
-            if (IsFirstBehindOpeningToken(trivia)
+            if (DocumentingCommentUtilities.IsDocumentationOfNothing(trivia)
+                || IsFirstBehindOpeningBrace(trivia)
                 || IsPrecededByCommentOrDirective(trivia))
             {
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(documentationStart, documentationStart + 3))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(documentationStart, documentationStart + 3))));
         }
     }
 
@@ -190,8 +191,8 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
     }
 
     /// <summary>
-    /// Reports the line when it starts a <c>///</c> documentation header that is not preceded by a blank line and none of
-    /// the exemptions applies
+    /// Reports the line when it starts a <c>///</c> documentation header of a declaration that is not preceded by a blank
+    /// line and none of the exemptions applies
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="root">Syntax root</param>
@@ -226,6 +227,12 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
         var diagnosticStart = sourceText.Lines[lineIndex].Start + documentationStart;
         var documentationTrivia = root.FindTrivia(diagnosticStart);
 
+        // A comment that documents nothing is an ordinary comment, which RH5020 judges
+        if (DocumentingCommentUtilities.IsDocumentationOfNothing(documentationTrivia))
+        {
+            return;
+        }
+
         // A line below the first line of a comment written behind code continues that comment, which is judged on
         // its first line below
         if (documentationTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
@@ -234,11 +241,11 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
             return;
         }
 
-        // The first documentation header behind an opening token is exempt. The decision is read from the token
-        // preceding the documentation rather than from line text, so a comment behind the opening token does not hide
+        // The first documentation header behind an opening brace is exempt. The decision is read from the token
+        // preceding the documentation rather than from line text, so a comment behind the opening brace does not hide
         // it and a comment ending with a brace character behind another token does not imitate it. Continuation lines
-        // of documentation that starts behind the opening token resolve to the same documentation trivia
-        if (IsFirstBehindOpeningToken(documentationTrivia))
+        // of documentation that starts behind the opening brace resolve to the same documentation trivia
+        if (IsFirstBehindOpeningBrace(documentationTrivia))
         {
             return;
         }
@@ -265,20 +272,26 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
     /// <param name="root">Syntax root</param>
     /// <param name="sourceText">Source text</param>
     /// <param name="nonFormattableLineIndices">Indices of the lines the formatter does not format</param>
-    private void AnalyzeDocumentationBehindCode(SyntaxTreeAnalysisContext context, SyntaxNode root, SourceText sourceText, HashSet<int> nonFormattableLineIndices)
+    private void AnalyzeDocumentationBehindCode(SyntaxTreeAnalysisContext context,
+                                                SyntaxNode root,
+                                                SourceText sourceText,
+                                                HashSet<int> nonFormattableLineIndices)
     {
-        foreach (var documentationTrivia in DocumentationAnalysisUtilities.GetDocumentationCommentsBehindCode(root, sourceText, context.CancellationToken))
+        foreach (var documentationTrivia in DocumentationAnalysisUtilities.GetDocumentationCommentsBehindCode(root,
+                                                                                                              sourceText,
+                                                                                                              context.CancellationToken))
         {
             var documentationStart = documentationTrivia.FullSpan.Start;
 
             if (nonFormattableLineIndices.Contains(sourceText.Lines.GetLineFromPosition(documentationStart).LineNumber)
-                || IsFirstBehindOpeningToken(documentationTrivia)
+                || IsFirstBehindOpeningBrace(documentationTrivia)
                 || IsPrecededByCommentOrDirective(documentationTrivia))
             {
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(documentationStart, documentationStart + 3))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(documentationStart, documentationStart + 3))));
         }
     }
 

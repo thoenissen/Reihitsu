@@ -103,5 +103,42 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyFormatterTests : Form
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter deletes the whitespace next to a <c>::</c>, so that its output raises no diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6016-001")]
+    [Requirement("FMT-SPACE-036")]
+    public async Task VerifyFormatterFixesSpacedAliasQualifier()
+    {
+        const string testData = """
+                                using X = global {|RH6016:::|}System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        _ = global {|RH6016:::|} System.String.Empty;
+                                        _ = X{|RH6016:::|} Path.PathSeparator;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using X = global::System.IO;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         _ = global::System.String.Empty;
+                                         _ = X::Path.PathSeparator;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 }

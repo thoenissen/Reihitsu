@@ -370,7 +370,7 @@ public class ReihitsuFormatterLayoutOnlyModeKeptLineBreaksTests : FormatterTests
                                                                            parts,
                                                                            keepsLinesAboveParts: false,
                                                                            keepsLineBreaksInParts: keepsLineBreaksInParts,
-                                                                           TestContext.CancellationToken);
+                                                                           cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

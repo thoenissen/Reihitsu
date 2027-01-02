@@ -37,7 +37,9 @@ public class RH5522InterfaceAttributeListsMustFollowShapeRulesFormatterTests : F
                                  [First]
                                  [Second]
                                  internal interface IExample;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

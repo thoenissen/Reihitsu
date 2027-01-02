@@ -38,7 +38,12 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, 1, 27, 1, 32, MessageFormat));
+                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                 1,
+                                                 27,
+                                                 1,
+                                                 32,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -67,7 +72,12 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, 1, 27, 1, 32, MessageFormat));
+                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                 1,
+                                                 27,
+                                                 1,
+                                                 32,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -96,7 +106,12 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, 1, 27, 1, 32, MessageFormat));
+                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                 1,
+                                                 27,
+                                                 1,
+                                                 32,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -233,13 +248,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of an extension block behind the last line of a multi-line comment that the field in
-    /// front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that an extension block behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedExtensionBlockBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyExtensionBlockBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 static class E
@@ -253,17 +268,17 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of a method behind the last line of a multi-line comment that the field in front
-    /// owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that a method behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedMethodBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyMethodBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class Container
@@ -276,17 +291,17 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of a nested class with a member behind the last line of a multi-line comment that the
-    /// field in front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that a nested class behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyClassBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class Container
@@ -300,7 +315,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
@@ -420,6 +435,50 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
 
                                          goto L;
                                      }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves the reported constraint clauses of record structs onto lines of their own, on which the
+    /// analyzer reports nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    [Requirement("FMT-BREAK-023")]
+    [Requirement("FMT-INDENT-017")]
+    public async Task VerifyFormatterFixesRecordStructViolations()
+    {
+        const string input = """
+                             record struct R<T> {|RH5110:where|} T : class;
+
+                             record struct S<T>(T Value)
+                             {|RH5110:where|} T : struct
+                             {
+                                 public bool Has => true;
+                             }
+
+                             record struct E<T> {|RH5110:where|} T : class {
+                                 public bool Has => true;
+                             }
+                             """;
+        const string fixedData = """
+                                 record struct R<T>
+                                     where T : class;
+
+                                 record struct S<T>(T Value)
+                                     where T : struct
+                                 {
+                                     public bool Has => true;
+                                 }
+
+                                 record struct E<T>
+                                     where T : class
+                                 {
+                                     public bool Has => true;
                                  }
                                  """;
 

@@ -44,7 +44,9 @@ public class RuleDocumentationConventionTests
     /// <summary>
     /// Regex for prose that mentions the formatter or its command-line tool
     /// </summary>
-    private static readonly Regex _formatterMentionRegex = new(@"\bformatter\b|reihitsu-format", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _formatterMentionRegex = new(@"\bformatter\b|reihitsu-format",
+                                                               RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
+                                                               Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 
@@ -134,7 +136,8 @@ public class RuleDocumentationConventionTests
     [TestMethod]
     public void GeneralNotesDocumentExists()
     {
-        Assert.IsTrue(File.Exists(Path.Combine(GetRuleDocumentationDirectory(), GeneralNotesFileName)), $"documentation/rules/{GeneralNotesFileName} is missing.");
+        Assert.IsTrue(File.Exists(Path.Combine(GetRuleDocumentationDirectory(), GeneralNotesFileName)),
+                      $"documentation/rules/{GeneralNotesFileName} is missing.");
     }
 
     /// <summary>
@@ -149,7 +152,8 @@ public class RuleDocumentationConventionTests
                                              .Select(Path.GetFileName)
                                              .ToArray();
 
-        Assert.IsEmpty(failures, $"The following rule documents do not end with the general-notes footer block '{FooterBlock.Replace("\n", "\\n", StringComparison.Ordinal)}':{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+        Assert.IsEmpty(failures,
+                       $"The following rule documents do not end with the general-notes footer block '{FooterBlock.Replace("\n", "\\n", StringComparison.Ordinal)}':{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     /// <summary>
@@ -162,7 +166,8 @@ public class RuleDocumentationConventionTests
                                                                                     .Select(line => $"{Path.GetFileName(path)}:{line.LineNumber}: {line.Text}"))
                                              .ToArray();
 
-        Assert.IsEmpty(failures, $"Rule documents describe the analyzer and its code fix only; the following lines mention the formatter:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+        Assert.IsEmpty(failures,
+                       $"Rule documents describe the analyzer and its code fix only; the following lines mention the formatter:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     #endregion // Tests

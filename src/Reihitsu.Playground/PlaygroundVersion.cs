@@ -14,7 +14,8 @@ public static class PlaygroundVersion
     /// <summary>
     /// The informational version of the Reihitsu formatter assembly, or an empty string if it could not be determined
     /// </summary>
-    public static string FormatterVersion { get; } = typeof(ReihitsuFormatter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
+    public static string FormatterVersion { get; } = typeof(ReihitsuFormatter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                                                         ?? string.Empty;
 
     #endregion // Properties
 }

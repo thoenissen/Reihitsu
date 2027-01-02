@@ -114,5 +114,70 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyFormatterTests : Format
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter clears the diagnostic of a wrapped list pattern whose elements stand in other columns, whose commas stand on a
+    /// later line than their elements, or whose closing bracket stands behind a comment in another column, and that its output is stable
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5306-001")]
+    [Requirement("RH5306-002")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterFixesElementsCommasAndCommentsOutOfPlace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] v)
+                                 {
+                                     var a = v is {|RH5306:[
+                                                    1,
+                                                         2
+                                                    ]|};
+                                     var b = v is {|RH5306:[
+                                                      1
+                                                      , 2
+                                                  ]|};
+                                     var c = v is {|RH5306:[
+                                                      1,
+                                                      2
+                                                      ,
+                                                  ]|};
+                                     var d = v is {|RH5306:[
+                                                      // one
+                                                      1, 2
+                                                    /* end */ ]|};
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int[] v)
+                                     {
+                                         var a = v is [
+                                                          1,
+                                                          2
+                                                      ];
+                                         var b = v is [
+                                                          1,
+                                                          2
+                                                      ];
+                                         var c = v is [
+                                                          1,
+                                                          2,
+                                                      ];
+                                         var d = v is [
+                                                          // one
+                                                          1,
+                                                          2
+                                                      /* end */ ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

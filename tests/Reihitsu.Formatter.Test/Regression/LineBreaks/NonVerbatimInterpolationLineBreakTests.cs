@@ -280,7 +280,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; }return 2; })} b\";",
                      "bool b");
     }
 
@@ -314,7 +314,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionInInterpolationGetsBlockBodyOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { int G() => 1; return G(); })} b\";",
-                     "var s = $\"a {F(() => { int G() {return 1; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { int G() { return 1; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -326,7 +326,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionConstraintInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { int G<T>() where T : class => 1; return G<string>(); })} b\";",
-                     "var s = $\"a {F(() => { int G<T>() where T : class {return 1; } return G<string>(); })} b\";");
+                     "var s = $\"a {F(() => { int G<T>() where T : class { return 1; } return G<string>(); })} b\";");
     }
 
     /// <summary>
@@ -338,7 +338,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void LocalFunctionAttributeInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { [A] int G() => 1; return G(); })} b\";",
-                     "var s = $\"a {F(() => { [A] int G() {return 1; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { [A] int G() { return 1; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -352,14 +352,122 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an embedded <c>using</c> statement in the interpolation keeps its unbraced body and its line under
-    /// C# 10
+    /// Verifies that the unbraced body of a <c>using</c> statement in the interpolation gets its braces on its line under C# 10
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
-    public void UsingStatementInInterpolationKeepsItsLineInCSharp10()
+    public void UsingStatementInInterpolationGetsBracesOnItsLineInCSharp10()
     {
-        AssertKept("var s = $\"a {F(() => { using (var m = new MemoryStream()) return 1; })} b\";");
+        AssertResult("var s = $\"a {F(() => { using (var m = new MemoryStream()) return 1; })} b\";",
+                     "var s = $\"a {F(() => { using (var m = new MemoryStream()) { return 1; } })} b\";");
+    }
+
+    /// <summary>
+    /// Verifies the FMT-BREAK-044 example of a loop: under C# 10, the body in the interpolation that holds a documentation
+    /// comment stays unbraced, and the bodies in those that hold none, or an ordinary comment, get their braces on the line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void SpecExampleBracesALoopBodyOnlyInAnInterpolationWithoutDocumentationCommentInCSharp10()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 string M(bool b)
+                                 {
+                                     var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+                                     var t = $"a {F(() => { while (b) return 1; return 2; })} b";
+                                     var u = $"a {F(() => { while (b) /* d */ return 1; return 2; })} b";
+
+                                     return y + t + u;
+                                 }
+
+                                 int F(System.Func<int> f)
+                                 {
+                                     return f();
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    string M(bool b)
+                                    {
+                                        var y = $"a {F(() => { while (b) /** d */ return 1; return 2; })} b";
+                                        var t = $"a {F(() => { while (b) { return 1; }return 2; })} b";
+                                        var u = $"a {F(() => { while (b) /* d */ { return 1; }return 2; })} b";
+
+                                        return y + t + u;
+                                    }
+
+                                    int F(System.Func<int> f)
+                                    {
+                                        return f();
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, At(LanguageVersion.CSharp10));
+    }
+
+    /// <summary>
+    /// Verifies that the bodies of nested loops in the interpolation get their braces on the line under C# 10
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void NestedLoopBodiesInInterpolationGetBracesOnTheirLineInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { while (b) while (c) return 1; return 2; })} b\";",
+                     "var s = $\"a {F(() => { while (b) { while (c) { return 1; } }return 2; })} b\";",
+                     "bool b, bool c");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a <c>do</c> in the interpolation gets its braces on the line, with the <c>while</c> behind them,
+    /// under C# 10
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void DoBodyInInterpolationGetsBracesOnItsLineInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { do b = false; while (b); return 2; })} b\";",
+                     "var s = $\"a {F(() => { do { b = false; }while (b); return 2; })} b\";",
+                     "bool b");
+    }
+
+    /// <summary>
+    /// Verifies that the bodies of nested loops stay unbraced under C# 10 when a documentation comment stands behind them in the
+    /// interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void LoopBodyFollowedByDocumentationCommentInInterpolationStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { while (b) while (c) return 1; /** d */ return 2; })} b\";", parameters: "bool b, bool c");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a <c>do</c> stays unbraced under C# 10 when a documentation comment stands in front of its
+    /// <c>while</c> in the interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void DoBodyInInterpolationWithDocumentationCommentStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { do b = false; /** d */ while (b); return 2; })} b\";", parameters: "bool b");
+    }
+
+    /// <summary>
+    /// Verifies that the body of a loop stays unbraced under C# 10 when a documentation comment stands elsewhere in the
+    /// interpolation, outside the lambda
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void LoopBodyInInterpolationWithDocumentationCommentElsewhereStaysUnbracedInCSharp10()
+    {
+        AssertKept("var s = $\"a {F(() => { while (b) return 1; return 2; }) /** d */} b\";", parameters: "bool b");
     }
 
     /// <summary>
@@ -602,7 +710,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void DocumentationCommentInFrontOfLocalFunctionInInterpolationKeepsItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { var a = 1; /** d */ int G() => a; return G(); })} b\";",
-                     "var s = $\"a {F(() => { var a = 1; /** d */ int G() {return a; } return G(); })} b\";");
+                     "var s = $\"a {F(() => { var a = 1; /** d */ int G() { return a; } return G(); })} b\";");
     }
 
     /// <summary>
@@ -730,6 +838,82 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment in the interpolation: under C# 10, those in front of the comment stay
+    /// as written and the token pair decides those behind it, while under C# 11 they are laid out as next to an ordinary comment. A
+    /// comment that touches code gets one space there in both
+    /// </summary>
+    /// <param name="arguments">The argument list in the interpolation</param>
+    /// <param name="inCSharp10">The argument list as laid out under C# 10</param>
+    /// <param name="inCSharp11">The argument list as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("(1,    /** d */ 2)", "(1,    /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Behind a comma")]
+    [DataRow("(1, /** d */    2)", "(1, /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Several spaces behind the comment")]
+    [DataRow("(1    /** d */ , 2)", "(1    /** d */, 2)", "(1 /** d */, 2)", DisplayName = "In front of a comma")]
+    [DataRow("(/** d */ 2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "Behind an opening parenthesis")]
+    [DataRow("(    /** d */2, 1)", "(    /** d */ 2, 1)", "( /** d */ 2, 1)", DisplayName = "Several spaces behind an opening parenthesis")]
+    [DataRow("(1,    /** c */    /** d */ 2)", "(1,    /** c */    /** d */ 2)", "(1, /** c */ /** d */ 2)", DisplayName = "Two comments")]
+    [DataRow("(1/** d */, 2)", "(1 /** d */, 2)", "(1 /** d */, 2)", DisplayName = "No space in front of the comment")]
+    [DataRow("(/** d */2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "No space behind the comment")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-045")]
+    [Requirement("FMT-SPACE-046")]
+    public void SpacesNextToDocumentationCommentInInterpolationDependOnTheLanguageVersion(string arguments, string inCSharp10, string inCSharp11)
+    {
+        var statement = $"var s = $\"a {{K{arguments}}} b\";";
+
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp10}}} b\";");
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp11}}} b\";", languageVersion: LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment behind a comma of the interpolation that takes no space next to
+    /// code: under C# 10, those in front of the comment stay as written and a comment that touches the code behind it gets one space
+    /// there, while under C# 11 the comma is spaced as in front of an ordinary comment
+    /// </summary>
+    /// <param name="interpolation">The interpolation</param>
+    /// <param name="inCSharp10">The interpolation as laid out under C# 10</param>
+    /// <param name="inCSharp11">The interpolation as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("{a,  /** d */5}", "{a,  /** d */ 5}", "{a, /** d */ 5}", DisplayName = "Alignment clause, comment touches the width")]
+    [DataRow("{typeof(int[,    /** d */])}", "{typeof(int[,    /** d */])}", "{typeof(int[, /** d */])}", DisplayName = "Array rank")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-008")]
+    public void SpacesNextToDocumentationCommentBehindACompactCommaInInterpolationDependOnTheLanguageVersion(string interpolation,
+                                                                                                             string inCSharp10,
+                                                                                                             string inCSharp11)
+    {
+        var statement = $"var s = $\"x {interpolation} y\";";
+
+        AssertResult(statement, $"var s = $\"x {inCSharp10} y\";", "int a");
+        AssertResult(statement, $"var s = $\"x {inCSharp11} y\";", "int a", LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment behind a label's colon in the interpolation gets one space on each side under
+    /// C# 10 as well, instead of keeping the spaces in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-042")]
+    public void DocumentationCommentBehindALabelsColonInInterpolationGetsOneSpaceOnEachSideInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { goto L; L:    /** d */    ; return 1; })} b\";",
+                     "var s = $\"a {F(() => { goto L; L: /** d */ ; return 1; })} b\";");
+    }
+
+    /// <summary>
+    /// Verifies that the spaces on both sides of a delimited documentation comment stay as written under C# 10 where no spacing rule
+    /// decides the token pair, next to the braces of the interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void SpacesNextToDocumentationCommentAtTheBracesOfTheInterpolationStayInCSharp10()
+    {
+        AssertKept("var s = $\"a {    /** d */    x    /** e */    } b\";", parameters: "int x");
+    }
+
+    /// <summary>
     /// Verifies that a delimited documentation comment in front of a binary operator in the interpolation stays on its line
     /// under C# 10
     /// </summary>
@@ -749,7 +933,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfBodyBehindOrdinaryCommentInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) /* c */ return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) /* c */ {return 1; }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) /* c */ { return 1; }return 2; })} b\";",
                      "bool b");
     }
 
@@ -773,7 +957,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfBodyFollowedByOrdinaryCommentInInterpolationGetsBracesOnItsLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; /* c */ return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; /* c */ }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; /* c */ }return 2; })} b\";",
                      "bool b");
     }
 
@@ -920,7 +1104,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInNonVerbatimStringNestedInVerbatimInterpolationGetsBracesWhenOnlyTheVerbatimInterpolationHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var s = $@\"a {$\"x {F(() => { if (b) return 1; return 2; })}\" /** d */} b\";",
-                     "var s = $@\"a {$\"x {F(() => { if (b) {return 1; }return 2; })}\" /** d */} b\";",
+                     "var s = $@\"a {$\"x {F(() => { if (b) { return 1; }return 2; })}\" /** d */} b\";",
                      "bool b");
     }
 
@@ -933,7 +1117,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void NestedIfBodiesInInterpolationGetBracesOnTheirLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (a) if (b) return 1; return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (a) {if (b) {return 1; } }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (a) { if (b) { return 1; } }return 2; })} b\";",
                      "bool a, bool b");
     }
 
@@ -946,7 +1130,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void NestedIfBodiesFollowedByOrdinaryCommentInInterpolationGetBracesOnTheirLineInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (a) if (b) return 1; /* c */ return 2; })} b\";",
-                     "var s = $\"a {F(() => { if (a) {if (b) {return 1; /* c */ } }return 2; })} b\";",
+                     "var s = $\"a {F(() => { if (a) { if (b) { return 1; /* c */ } }return 2; })} b\";",
                      "bool a, bool b");
     }
 
@@ -959,7 +1143,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesWhenAnotherInterpolationOfTheStringHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var s = $\"a {F(() => { if (b) return 1; return 2; })} {/** d */ 1} b\";",
-                     "var s = $\"a {F(() => { if (b) {return 1; }return 2; })} {/** d */ 1} b\";",
+                     "var s = $\"a {F(() => { if (b) { return 1; }return 2; })} {/** d */ 1} b\";",
                      "bool b");
     }
 
@@ -972,17 +1156,18 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     public void IfStatementInInterpolationGetsBracesWhenAnotherStringHoldsDocumentationCommentInCSharp10()
     {
         AssertResult("var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) return 1; return 2; })} b\";",
-                     "var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) {return 1; }return 2; })} b\";",
+                     "var t = $\"x {/** d */ 1}\";\nvar s = $\"a {F(() => { if (b) { return 1; }return 2; })} b\";",
                      "bool b");
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment in front of a statement that follows another statement in an
-    /// interpolation of a non-verbatim interpolated string starts a new line under C# 11
+    /// Verifies that a delimited documentation comment between two statements in an interpolation of a non-verbatim
+    /// interpolated string stays behind the first, and the second starts a new line under C# 11
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void DocumentationCommentInFrontOfStatementInInterpolationIsBrokenInCSharp11()
+    public void StatementBehindDocumentationCommentInInterpolationIsBrokenInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -998,9 +1183,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           var a = 1;
+                                                           var a = 1; /** d */
 
-                                                           /** d */ return a;
+                                                           return a;
                                                        })} b";
 
                                         return s;
@@ -1008,16 +1193,19 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { var a = 1; /** d */ return a; })} b\";", string.Empty), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { var a = 1; /** d */ return a; })} b\";", string.Empty),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
-    /// Verifies that an <c>if</c> body led by a delimited documentation comment in an interpolation of a non-verbatim
-    /// interpolated string gets its braces on lines of their own under C# 11
+    /// Verifies that an <c>if</c> body behind a delimited documentation comment in an interpolation of a non-verbatim
+    /// interpolated string gets its braces on lines of their own under C# 11, while the comment stays behind the header
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void IfBodyLedByDocumentationCommentInInterpolationIsBracedInCSharp11()
+    public void IfBodyBehindDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -1033,9 +1221,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           if (b)
+                                                           if (b) /** d */
                                                            {
-                                                               /** d */ return 1;
+                                                               return 1;
                                                            }
 
                                                            return 2;
@@ -1046,14 +1234,17 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { if (b) /** d */ return 1; return 2; })} b\";", "bool b"), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { if (b) /** d */ return 1; return 2; })} b\";", "bool b"),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
-    /// Verifies that nested <c>if</c> bodies followed by a statement led by a delimited documentation comment in an
-    /// interpolation of a non-verbatim interpolated string get their braces on lines of their own under C# 11
+    /// Verifies that nested <c>if</c> bodies in an interpolation of a non-verbatim interpolated string get their braces on
+    /// lines of their own under C# 11, and a delimited documentation comment behind the inner body stays behind it
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
     public void NestedIfBodyFollowedByDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
@@ -1075,11 +1266,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                                            {
                                                                if (b)
                                                                {
-                                                                   return 1;
+                                                                   return 1; /** d */
                                                                }
                                                            }
 
-                                                           /** d */ return 2;
+                                                           return 2;
                                                        })} b";
 
                                         return s;
@@ -1087,7 +1278,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { if (a) if (b) return 1; /** d */ return 2; })} b\";", "bool a, bool b"), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { if (a) if (b) return 1; /** d */ return 2; })} b\";", "bool a, bool b"),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
@@ -1141,16 +1334,18 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
             using (var workspace = new AdhocWorkspace())
             {
                 var document = CreateDocument(workspace, NormalizeLineEndings(SpecInput, endOfLine), LanguageVersion.CSharp10);
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine), resultText, $"FormatDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),
+                                resultText,
+                                $"FormatDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, as a code fix calls it, keeps the interpolation
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, as a code fix calls it, keeps the interpolation
     /// on one line in a C# 10 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1168,10 +1363,14 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine), resultText, $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),
+                                resultText,
+                                $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -1249,7 +1448,10 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     /// <param name="expectedStatements">The expected statements, one per line, indented relative to the method body</param>
     /// <param name="parameters">The parameter list of <c>M</c></param>
     /// <param name="languageVersion">The language version</param>
-    private static void AssertResult(string statements, string expectedStatements, string parameters = "", LanguageVersion languageVersion = LanguageVersion.CSharp10)
+    private static void AssertResult(string statements,
+                                     string expectedStatements,
+                                     string parameters = "",
+                                     LanguageVersion languageVersion = LanguageVersion.CSharp10)
     {
         AssertRuleResult(Build(statements, parameters), Build(expectedStatements, parameters), At(languageVersion));
     }

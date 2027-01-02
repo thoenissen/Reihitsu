@@ -121,7 +121,10 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzer : Diagnost
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnUsingScope, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration, SyntaxKind.FileScopedNamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(OnUsingScope,
+                                         SyntaxKind.CompilationUnit,
+                                         SyntaxKind.NamespaceDeclaration,
+                                         SyntaxKind.FileScopedNamespaceDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer

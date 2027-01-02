@@ -82,6 +82,7 @@ public class BlankLineBeforeStatementTests : FormatterTestsBase
                              class ItemRecord
                              {
                                  public ulong? RoleId { get; set; }
+
                                  public ulong Id { get; set; }
                              }
                              """;

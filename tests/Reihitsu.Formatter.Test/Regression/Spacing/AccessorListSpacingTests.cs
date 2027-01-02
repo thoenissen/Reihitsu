@@ -176,7 +176,7 @@ public class AccessorListSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the rule: the braces of an array initializer are not an accessor list, so the gap behind
-    /// <c>{</c> keeps the author's spacing
+    /// <c>{</c> is the initializer rule's, which puts one space there
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-022")]
@@ -192,7 +192,7 @@ public class AccessorListSpacingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int[] R = new[] {1, 2 };
+                                    int[] R = new[] { 1, 2 };
                                 }
                                 """;
 

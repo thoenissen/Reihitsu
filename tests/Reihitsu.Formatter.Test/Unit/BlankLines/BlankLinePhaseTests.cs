@@ -599,7 +599,7 @@ public class BlankLinePhaseTests
                              {
                                  /** <summary>Does something.</summary> */
 
-                             #if DEBUG
+                             #if !DEBUG
                                  void M()
                                  {
                                  }
@@ -610,7 +610,7 @@ public class BlankLinePhaseTests
                                 class C
                                 {
                                     /** <summary>Does something.</summary> */
-                                #if DEBUG
+                                #if !DEBUG
                                     void M()
                                     {
                                     }
@@ -624,6 +624,35 @@ public class BlankLinePhaseTests
         // Assert
         Assert.AreEqual(expected, actual);
         Assert.AreEqual(expected, ApplyRewriter(actual));
+    }
+
+    /// <summary>
+    /// Verifies that the blank line after a comment that documents nothing stays, because the declaration below it is
+    /// disabled text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-010")]
+    public void KeepsBlankLineBelowDocumentationCommentAboveDisabledDeclaration()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /** <summary>Does something.</summary> */
+
+                             #if DEBUG
+                                 void M()
+                                 {
+                                 }
+                             #endif
+                             }
+                             """;
+
+        // Act
+        var actual = ApplyRewriter(input);
+
+        // Assert
+        Assert.AreEqual(input, actual);
     }
 
     /// <summary>

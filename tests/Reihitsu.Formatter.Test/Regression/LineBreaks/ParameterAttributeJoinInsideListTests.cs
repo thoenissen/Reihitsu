@@ -1049,10 +1049,11 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the attribute list keeps the line break in the gap and one
-    /// parameter per line
+    /// Verifies that a delimited documentation comment behind the attribute list stays there and keeps the line break in the
+    /// gap and one parameter per line
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-062")]
     public void DelimitedDocumentationCommentInTheGapKeepsOneParameterPerLine()
     {
@@ -1064,9 +1065,7 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
                             }
                             """);
         var expected = InClass("""
-                               void M([A]
-
-                                      /** c */
+                               void M([A] /** c */
                                       int a,
                                       int b)
                                {

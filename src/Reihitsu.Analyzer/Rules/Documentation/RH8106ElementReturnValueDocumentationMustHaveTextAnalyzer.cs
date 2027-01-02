@@ -43,20 +43,18 @@ public class RH8106ElementReturnValueDocumentationMustHaveTextAnalyzer : Diagnos
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not MemberDeclarationSyntax declaration)
-        {
-            return;
-        }
-
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (documentationComment == null)
+        // The returns elements of a void member have to be removed, not filled in, so RH8107 alone judges them
+        if (context.Node is not MemberDeclarationSyntax declaration
+            || DocumentationAnalysisUtilities.IsVoidReturnType(declaration))
         {
             return;
         }
 
         // Each top-level returns element is judged on its own, whatever its position among the others
-        foreach (var returnsNode in DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "returns").Where(DocumentationAnalysisUtilities.IsEmpty))
+        foreach (var returnsNode in DocumentationText.GetElementsWithoutText(declaration,
+                                                                             "returns",
+                                                                             context.SemanticModel,
+                                                                             context.CancellationToken))
         {
             context.ReportDiagnostic(CreateDiagnostic(returnsNode.GetLocation()));
         }

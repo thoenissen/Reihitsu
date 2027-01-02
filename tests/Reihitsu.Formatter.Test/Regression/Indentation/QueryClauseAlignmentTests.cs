@@ -150,7 +150,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>into</c> that starts its line aligns with the <c>from</c> of the query that holds the continuation,
+    /// Verifies that an <c>into</c> that a comment keeps on its own line aligns with the <c>from</c> of the query that holds the continuation,
     /// and so do the clauses behind it
     /// </summary>
     [TestMethod]
@@ -166,7 +166,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                  void M(int[] arr)
                                  {
                                      var q = from x in arr
-                                     select x
+                                     select x // c
                                      into z
                                      where z > 0
                                      select z;
@@ -181,7 +181,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                     void M(int[] arr)
                                     {
                                         var q = from x in arr
-                                                select x
+                                                select x // c
                                                 into z
                                                 where z > 0
                                                 select z;
@@ -194,12 +194,13 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a later ordering of an <c>orderby</c> clause and a line a comment keeps inside the key of a <c>group</c>
-    /// clause are continuation lines of their clause, one level deeper than the clause's line
+    /// Verifies that a line a comment keeps inside the key of a <c>group</c> clause is a continuation line of its clause, one level
+    /// deeper than the clause's line, while a later ordering of an <c>orderby</c> clause aligns under the first
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-035")]
     [Requirement("FMT-INDENT-034")]
+    [Requirement("FMT-INDENT-041")]
     public void LinesInsideAClauseAreContinuationLinesOfTheClause()
     {
         // Arrange
@@ -211,7 +212,7 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                  void M(int[] arr)
                                  {
                                      var q = from x in arr
-                                     orderby x,
+                                     orderby x, // c
                                      -x
                                      group x by ( // c
                                      x) into g
@@ -227,8 +228,8 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                     void M(int[] arr)
                                     {
                                         var q = from x in arr
-                                                orderby x,
-                                                    -x
+                                                orderby x, // c
+                                                        -x
                                                 group x by ( // c
                                                     x) into g
                                                 select g;

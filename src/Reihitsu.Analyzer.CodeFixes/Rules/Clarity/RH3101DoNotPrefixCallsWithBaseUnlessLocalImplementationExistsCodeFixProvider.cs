@@ -36,7 +36,8 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsCodeFi
         return node switch
                {
                    MemberAccessExpressionSyntax memberAccessExpression => memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression),
-                   ElementAccessExpressionSyntax elementAccessExpression => elementAccessExpression.WithExpression(SyntaxFactory.ThisExpression().WithTriviaFrom(elementAccessExpression.Expression)),
+                   ElementAccessExpressionSyntax elementAccessExpression => elementAccessExpression.WithExpression(SyntaxFactory.ThisExpression()
+                                                                                                                                .WithTriviaFrom(elementAccessExpression.Expression)),
                    _ => node
                };
     }
@@ -55,7 +56,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsCodeFi
     private static bool CanRewrite(SyntaxNode root, SemanticModel semanticModel, ExpressionSyntax node, CancellationToken cancellationToken)
     {
         if (node is MemberAccessExpressionSyntax memberAccessExpression
-            && SyntaxNodeUtilities.SpanContainsCommentOrDirective(memberAccessExpression, TextSpan.FromBounds(memberAccessExpression.Expression.Span.End, memberAccessExpression.Name.SpanStart)))
+            && SyntaxNodeUtilities.SpanContainsCommentOrDirective(memberAccessExpression,
+                                                                  TextSpan.FromBounds(memberAccessExpression.Expression.Span.End,
+                                                                                      memberAccessExpression.Name.SpanStart)))
         {
             return false;
         }
@@ -122,8 +125,12 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsCodeFi
     /// <returns>Matching node</returns>
     private static ExpressionSyntax TryGetNode(SyntaxNode root, Diagnostic diagnostic)
     {
-        return root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<ExpressionSyntax>().FirstOrDefault(node => node is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax }
-                                                                                                                                                      or ElementAccessExpressionSyntax { Expression: BaseExpressionSyntax });
+        return root.FindToken(diagnostic.Location.SourceSpan.Start)
+                   .Parent
+                   ?.AncestorsAndSelf()
+                   .OfType<ExpressionSyntax>()
+                   .FirstOrDefault(node => node is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax }
+                                                or ElementAccessExpressionSyntax { Expression: BaseExpressionSyntax });
     }
 
     #endregion // Methods

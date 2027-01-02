@@ -56,8 +56,8 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = a    /** c */.B()
-                                                             .C();
+                                        var x = a /** c */.B()
+                                                          .C();
                                     }
                                 }
                                 """;
@@ -93,10 +93,10 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var s = x    /** d */.Foo("""
-                                                                  a
-                                                                  """.Trim()
-                                                                     .ToUpper());
+                                        var s = x /** d */.Foo("""
+                                                               a
+                                                               """.Trim()
+                                                                  .ToUpper());
                                     }
                                 }
                                 """";
@@ -127,9 +127,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Call(a,
-
-                                             /** c */ b);
+                                        Call(a, /** c */ b);
                                     }
                                 }
                                 """;
@@ -160,12 +158,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = new[]
-                                                {
-                                                    a,
-
-                                                    /** c */ b
-                                                };
+                                        var x = new[] { a, /** c */ b };
                                     }
                                 }
                                 """;
@@ -213,7 +206,7 @@ public class TabReplacementTests : FormatterTestsBase
     public void FormatNodeAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -222,7 +215,9 @@ public class TabReplacementTests : FormatterTestsBase
 
             var actual = ReihitsuFormatter.FormatNode(root, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -236,7 +231,7 @@ public class TabReplacementTests : FormatterTestsBase
     public async Task FormatNodeInDocumentAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -252,12 +247,74 @@ public class TabReplacementTests : FormatterTestsBase
                     Assert.Fail("Expected a method declaration in the test document.");
                 }
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                actual,
+                                $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
+    }
+
+    /// <summary>
+    /// Verifies that each tab in front of a later line of a <c>///</c> comment that starts behind code and documents nothing becomes
+    /// four spaces, that the other whitespace of the line and everything else stay as written, and that the result is what the same
+    /// code with four spaces per tab gives, in every place such a comment can stand
+    /// </summary>
+    /// <param name="source">The formatted source text apart from the tabs, with <c>→</c> for each tab in front of a marker</param>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        a++; /// one\n→/// two\tthree\n        a--;\n    }\n}", DisplayName = "Behind a statement")]
+    [DataRow("class C\n{\n    int _a; /// one\n→/// two\n\n    // x\n    /// <summary>\n    /// S\n    /// </summary>\n    int _b;\n}", DisplayName = "Behind a member, detached from the next")]
+    [DataRow("class C\n{\n    int _a; /// one\n→/// two\n}", DisplayName = "Behind the last member")]
+    [DataRow("class C\n{\n    void M(int a, /// one\n→/// two\n           int b)\n    {\n    }\n}", DisplayName = "Behind the comma of a parameter")]
+    [DataRow("class C\n{\n    void M(string s)\n    {\n        s.Trim() /// one\n→/// two\n         .ToUpper();\n    }\n}", DisplayName = "Behind a chain link")]
+    [DataRow("class C\n{\n    void M(int a)\n    { /// one\n → →/// two\n        a++;\n    }\n}", DisplayName = "Behind the brace of a method, tabs and spaces mixed")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        /* x */ /// one\n→/// two\n        a++;\n    }\n}", DisplayName = "Behind a delimited comment")]
+    [DataRow("class C\n{\n    int _a;\n} /// one\n→/// two", DisplayName = "Behind the last brace of the file")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        a++; /// <param name=\"x\n→/// \">y</param>\n        a--;\n    }\n}", DisplayName = "Inside an attribute value")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        var s = $@\"{a /// one\n→/// two\n            }\";\n    }\n}", DisplayName = "In a hole of a verbatim interpolated string")]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-PIPE-004")]
+    public void TabInFrontOfALaterLineOfACommentBehindCodeThatDocumentsNothingBecomesFourSpaces(string source)
+    {
+        var expected = source.Replace("→", "    ");
+
+        AssertRuleResult(expected);
+        AssertRuleResult(source.Replace("→", "\t"), expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: tabs in front of a later line of a comment that documents a declaration are replaced, and the line
+    /// takes the column of the declaration
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-001")]
+    public void TabsInFrontOfALaterLineOfACommentThatDocumentsADeclarationTakeTheColumnOfTheDeclaration()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                              →→/// Doc.
+                                  /// </summary>
+                                  int _a;
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Doc.
+                                    /// </summary>
+                                    int _a;
+                                }
+                                """;
+
+        AssertRuleResult(source.Replace("→", "\t"), expected);
     }
 
     #endregion // Whitespace of the code
@@ -279,44 +336,152 @@ public class TabReplacementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spec example: the four spaces that replace the tab between <c>#region</c> and its description do not reach
-    /// the output; the line is written with one space, whether or not the description is capitalized
+    /// the output; the line is written with one space, and the description keeps its casing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-REGION-007")]
+    [Requirement("FMT-REGION-008")]
     public void TabBetweenRegionKeywordAndDescriptionBecomesOneSpace()
     {
         const string input = "class C\n{\n    #region\tBar\n\n    int y;\n\n    #endregion\n\n    #region\tfoo\n\n    int x;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region Foo\n\n    int x;\n\n    #endregion // Foo\n}";
+        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region foo\n\n    int x;\n\n    #endregion // foo\n}";
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies the spec example: a tab inside a region description is kept in the <c>#region</c> line and in the description
+    /// Verifies that a tab inside a region description becomes four spaces in the <c>#region</c> line and in the description
     /// the <c>#endregion</c> comment repeats, while the tab in front of the description becomes one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-002")]
     [Requirement("FMT-REGION-007")]
-    public void TabInsideRegionDescriptionIsKeptInBothDirectives()
+    [Requirement("FMT-REGION-008")]
+    public void TabInsideRegionDescriptionBecomesFourSpacesInBothDirectives()
     {
         const string input = "class C\n{\n    #region\tBaz\tqux\n\n    int z;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Baz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n}";
+        const string expected = "class C\n{\n    #region Baz    qux\n\n    int z;\n\n    #endregion // Baz    qux\n}";
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a tab inside a region description and inside the message of a <c>#warning</c> directive is kept
+    /// Verifies that every tab inside a region description becomes four spaces, while a tab inside the message of a
+    /// <c>#warning</c> directive is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
-    public void TabsInsideRegionDescriptionAndWarningMessageAreKept()
+    public void TabsInsideRegionDescriptionAreReplacedAndTabInsideWarningMessageIsKept()
     {
         const string input = "class C\n{\n    #region Fields\tAnd\tMore\n\n    int x;\n\n    #endregion // Fields\tAnd\tMore\n\n#warning keep\tthis\n    int y;\n}";
+        const string expected = "class C\n{\n    #region Fields    And    More\n\n    int x;\n\n    #endregion // Fields    And    More\n\n#warning keep\tthis\n    int y;\n}";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the four spaces the preparation phase writes for a tab at the end of a region's text do not reach
+    /// the output, whose region lines end at their text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-004")]
+    [Requirement("FMT-REGION-007")]
+    public void TabAtTheEndOfRegionTextIsRemoved()
+    {
+        const string input = "class C\n{\n    #region Na\t\n\n    int x;\n\n    #endregion // Na\t\n\n    #region\t\n\n    int y;\n\n    #endregion // La\t\n}";
+        const string expected = "class C\n{\n    #region Na\n\n    int x;\n\n    #endregion // Na\n\n    #region\n\n    int y;\n\n    #endregion // La\n}";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in a region's text becomes four spaces whatever the text looks like: slashes, a quote, or a block comment
+    /// in it, several tabs in a row, a label that is a bare word, nested regions, and a region around the type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-002")]
+    [Requirement("FMT-REGION-004")]
+    [Requirement("FMT-REGION-008")]
+    public void TabsInEveryFormOfRegionTextBecomeFourSpacesEach()
+    {
+        const string input = """
+                             #region→File→Top→// c→d
+
+                             class C
+                             {
+                                 #region "a→→b"
+
+                                 int _a;
+
+                                 #endregion→//→Old→name→
+
+                                 #region→
+
+                                 int _b;
+
+                                 #endregion→La→bel /* x→y */→
+
+                                 #region
+
+                                 int _c;
+
+                                 #endregion //→La→bel
+
+                                 #region Out→er
+
+                                 #region In→ner
+
+                                 int _d;
+
+                                 #endregion
+
+                                 #endregion
+                             }
+
+                             #endregion
+                             """;
+        const string expected = """
+                                #region File    Top    // c    d
+
+                                class C
+                                {
+                                    #region "a        b"
+
+                                    int _a;
+
+                                    #endregion // "a        b"
+
+                                    #region
+
+                                    int _b;
+
+                                    #endregion La    bel /* x    y */
+
+                                    #region
+
+                                    int _c;
+
+                                    #endregion //    La    bel
+
+                                    #region Out    er
+
+                                    #region In    ner
+
+                                    int _d;
+
+                                    #endregion // In    ner
+
+                                    #endregion // Out    er
+                                }
+
+                                #endregion // File    Top    // c    d
+                                """;
+
+        AssertRuleResult(input.Replace("→", "\t"), expected);
     }
 
     #endregion // Directives
@@ -387,6 +552,31 @@ public class TabReplacementTests : FormatterTestsBase
                                 """";
 
         AssertRuleResult(source.Replace("→", "\t"), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later line of a <c>/* */</c> and of a <c>/** */</c> comment behind code is text of the
+    /// comment and is kept
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-003")]
+    public void TabInFrontOfALaterLineOfADelimitedCommentBehindCodeIsKept()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; /* one
+                              →two */
+                                      a--; /** three
+                              →four */
+                                      a++;
+                                  }
+                              }
+                              """;
+
+        AssertRuleResult(source.Replace("→", "\t"));
     }
 
     #endregion // Text that keeps its tabs

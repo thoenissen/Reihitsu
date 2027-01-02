@@ -40,7 +40,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
     {
         await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -52,7 +54,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     {
         var cancellationToken = TestContext.CancellationToken;
         var syntaxTree = CSharpSyntaxTree.ParseText(source, cancellationToken: cancellationToken);
-        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken)
+        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: cancellationToken)
                                                   .Output
                                                   .GetTextAsync(cancellationToken);
         var expected = expectedText.ToString();
@@ -540,32 +542,49 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a for-statement variable fix uses the owner context for raw-string alignment
+    /// Verifies that a for-statement variable fix uses the owner context for raw-string alignment. It lays out the variable alone, so the
+    /// empty parts of the header stay on its last line, where formatting the document gives each a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-004")]
-    public async Task CodeFixMatchesFormatterForForStatementVariable()
+    public async Task VerifyForStatementVariableFixAlignsARawString()
     {
-        const string source = """"
-                              namespace TestNamespace
-                              {
-                                  class TestClass
-                                  {
-                                      public void TestMethod()
-                                      {
-                                          for (var value =
-                                              """
-                                              test
-                                              """;;)
-                                          {
-                                          }
-                                      }
-                                  }
-                              }
-                              """";
+        const string testData = """"
+                                namespace TestNamespace
+                                {
+                                    class TestClass
+                                    {
+                                        public void TestMethod()
+                                        {
+                                            for (var {|#0:value =
+                                                """
+                                                test
+                                                """|};;)
+                                            {
+                                            }
+                                        }
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 namespace TestNamespace
+                                 {
+                                     class TestClass
+                                     {
+                                         public void TestMethod()
+                                         {
+                                             for (var value = """
+                                                              test
+                                                              """;;)
+                                             {
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """";
 
-        await AssertCodeFixMatchesFormatterAsync(source);
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1866,7 +1885,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -3050,6 +3071,130 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the statement, joins the line break in front of the brace of a one-line array
+    /// initializer inside an argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsTheBraceOfAOneLineArrayInitializerInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    object M()
+                                    {
+                                        var {|RH5111:value
+                                            = Use(new[]
+                                                      { 1 })|};
+
+                                        return value;
+                                    }
+
+                                    object Use(params object[] values)
+                                    {
+                                        return values;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     object M()
+                                     {
+                                         var value = Use(new[] { 1 });
+
+                                         return value;
+                                     }
+
+                                     object Use(params object[] values)
+                                     {
+                                         return values;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the value of an assignment withholds the fix, which would join its line with the line of
+    /// the <c>=</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineTheFixJoinsWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      {|RH5111:a =
+                                          1|}; // one
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where only a comment that spans several lines separates the changed member from another member,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the type, with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH5111:public int Q { get; } =\n        1;|} /** c\n        d */ int _a;")]
+    [DataRow("{|RH5111:public int Q { get; }\n        = System.Math.Max(1,\n                          2);|} /* c\n        d */ int _a;")]
+    [DataRow("int _a; /* c\n        d */ {|RH5111:[System.Obsolete]\n    public int Q { get; } =\n        1;|}")]
+    [Requirement("RH5111-005")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task NoFixIsOfferedWhereOnlyACommentOnSeveralLinesSeparatesTheMemberFromAnotherOne(string members)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    {members}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered for a variable declarator of a field, which keeps the members on their lines, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
+    public async Task FixIsOfferedForAFieldInFrontOfACommentOnSeveralLinesAndAnotherField(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int {|RH5111:_q =
+                                      1|}; /** c
+                                      d */ int _a;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _q = 1; /** c
+                                           d */ int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

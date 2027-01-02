@@ -35,7 +35,7 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                                                    """;
 
     /// <summary>
-    /// The input of the FMT-PIPE-026 example: a comment behind the condition of an <c>if</c> that is a loop body
+    /// The FMT-PIPE-026 example: a comment behind the condition of an <c>if</c> that is a loop body
     /// </summary>
     private const string CommentBehindIfInLoopBody = """
                                                      class C
@@ -43,13 +43,32 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                                                          void M(bool a, bool b)
                                                          {
                                                              while (b)
+                                                             {
                                                                  if (a) // why
                                                                  {
                                                                      A();
                                                                  }
+                                                             }
                                                          }
                                                      }
                                                      """;
+
+    /// <summary>
+    /// A comment behind the condition of an <c>if</c> that is the unbraced body of a loop, which gets its braces
+    /// </summary>
+    private const string CommentBehindIfInUnbracedLoopBody = """
+                                                             class C
+                                                             {
+                                                                 void M(bool a, bool b)
+                                                                 {
+                                                                     while (b)
+                                                                         if (a) // why
+                                                                         {
+                                                                             A();
+                                                                         }
+                                                                 }
+                                                             }
+                                                             """;
 
     /// <summary>
     /// Statements next to an empty statement that a blank-line requirement separates, in a block and in a switch section
@@ -133,98 +152,87 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                                                      """;
 
     /// <summary>
-    /// A chain link behind the closing line of a comment that spans several lines
+    /// A chain link behind a comment that shares its line with the link in front
     /// </summary>
-    private const string ChainLinkBehindMultiLineComment = """
+    private const string ChainLinkBehindComment = """
+                                                  class C
+                                                  {
+                                                      void M(dynamic a)
+                                                      {
+                                                          A();
+                                                          var r = a.B()
+                                                                   .C() /* c */ .D();
+                                                      }
+                                                  }
+                                                  """;
+
+    /// <summary>
+    /// Statements behind a comment that trails the statement in front, in blocks and in switch sections, with
+    /// and without a blank-line requirement between them and the statement in front
+    /// </summary>
+    private const string StatementsBehindTrailingComment = """
                                                            class C
                                                            {
-                                                               void M(dynamic a)
+                                                               int M1(int a)
                                                                {
-                                                                   A();
-                                                                   var r = a.B()
-                                                                            .C()
-                                                                            /* c
-                                                                             */ .D();
+                                                                   a++; /* x */ return a;
+                                                               }
+
+                                                               int M2(int a)
+                                                               {
+                                                                   a++;
+                                                                   ; /* x */ return a;
+                                                               }
+
+                                                               void M3(int a)
+                                                               {
+                                                                   if (a > 0) { A(); } /* q */ B();
+                                                               }
+
+                                                               void M4(int a)
+                                                               {
+                                                                   while (a > 0) { A(); /* x */ break; }
+                                                               }
+
+                                                               void M5(int a)
+                                                               {
+                                                                   int b = a; /* x */ Foo(b);
+                                                               }
+
+                                                               int M6(int x)
+                                                               {
+                                                                   switch (x)
+                                                                   {
+                                                                       case 1: ; /* a */ return 1;
+                                                                       default:
+                                                                           return 0;
+                                                                   }
+                                                               }
+
+                                                               int M7(int x)
+                                                               {
+                                                                   switch (x)
+                                                                   {
+                                                                       case 1: A(); /* x */ return 1;
+                                                                       default:
+                                                                           return 0;
+                                                                   }
+                                                               }
+
+                                                               void M8()
+                                                               {
+                                                                   A(); /* x */ B();
+                                                               }
+
+                                                               void M9(int x)
+                                                               {
+                                                                   switch (x)
+                                                                   {
+                                                                       case 1: A(); /* x */ break;
+                                                                   }
                                                                }
                                                            }
                                                            """;
-
-    /// <summary>
-    /// Statements behind the closing line of a comment that spans several lines, in blocks and in switch sections, with
-    /// and without a blank-line requirement between them and the statement in front
-    /// </summary>
-    private const string StatementsBehindMultiLineCommentTail = """
-                                                                class C
-                                                                {
-                                                                    int M1(int a)
-                                                                    {
-                                                                        a++; /* x
-                                                                        */ return a;
-                                                                    }
-
-                                                                    int M2(int a)
-                                                                    {
-                                                                        a++;
-                                                                        ; /* x
-                                                                        */ return a;
-                                                                    }
-
-                                                                    void M3(int a)
-                                                                    {
-                                                                        if (a > 0) { A(); } /* q
-                                                                        */ B();
-                                                                    }
-
-                                                                    void M4(int a)
-                                                                    {
-                                                                        while (a > 0) { A(); /* x
-                                                                        */ break; }
-                                                                    }
-
-                                                                    void M5(int a)
-                                                                    {
-                                                                        int b = a; /* x
-                                                                        */ Foo(b);
-                                                                    }
-
-                                                                    int M6(int x)
-                                                                    {
-                                                                        switch (x)
-                                                                        {
-                                                                            case 1: ; /* a
-                                                                            */ return 1;
-                                                                            default:
-                                                                                return 0;
-                                                                        }
-                                                                    }
-
-                                                                    int M7(int x)
-                                                                    {
-                                                                        switch (x)
-                                                                        {
-                                                                            case 1: A(); /* x
-                                                                            */ return 1;
-                                                                            default:
-                                                                                return 0;
-                                                                        }
-                                                                    }
-
-                                                                    void M8()
-                                                                    {
-                                                                        A(); /* x
-                                                                        */ B();
-                                                                    }
-
-                                                                    void M9(int x)
-                                                                    {
-                                                                        switch (x)
-                                                                        {
-                                                                            case 1: A(); /* x
-                                                                            */ break;
-                                                                        }
-                                                                    }
-                                                                }
-                                                                """;
 
     #endregion // Constants
 
@@ -259,8 +267,8 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-026 example and the reported input: the comment behind the condition stays behind it, and
-    /// the input is kept unchanged in one run
+    /// Verifies the FMT-PIPE-026 example: the comment behind the condition stays behind it, and the input is kept unchanged
+    /// in one run
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-026")]
@@ -279,8 +287,8 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     [DataRow(nameof(EmptyStatementPairs))]
     [DataRow(nameof(SameLineStatementsAndSections))]
     [DataRow(nameof(BracedSectionWithComments))]
-    [DataRow(nameof(ChainLinkBehindMultiLineComment))]
-    [DataRow(nameof(StatementsBehindMultiLineCommentTail))]
+    [DataRow(nameof(ChainLinkBehindComment))]
+    [DataRow(nameof(StatementsBehindTrailingComment))]
     public void BlankLinePhaseKeepsWhichTokensShareALine(string fixture)
     {
         foreach (var endOfLine in _lineEndings)
@@ -301,9 +309,7 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the blank-line phase adds and removes only blank lines: its output, with blank lines removed and
-    /// whitespace at the end of each line trimmed, equals its input treated the same way. A line break the phase wrote
-    /// behind the closing line of a comment that spans several lines, where that comment's last line already holds a
-    /// token, shows here although the token's physical line does not change
+    /// whitespace at the end of each line trimmed, equals its input treated the same way.
     /// </summary>
     /// <param name="fixture">The name of the fixture to format</param>
     [TestMethod]
@@ -312,8 +318,8 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     [DataRow(nameof(EmptyStatementPairs))]
     [DataRow(nameof(SameLineStatementsAndSections))]
     [DataRow(nameof(BracedSectionWithComments))]
-    [DataRow(nameof(ChainLinkBehindMultiLineComment))]
-    [DataRow(nameof(StatementsBehindMultiLineCommentTail))]
+    [DataRow(nameof(ChainLinkBehindComment))]
+    [DataRow(nameof(StatementsBehindTrailingComment))]
     public void BlankLinePhaseChangesOnlyBlankLines(string fixture)
     {
         foreach (var endOfLine in _lineEndings)
@@ -349,8 +355,8 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     [DataRow(nameof(EmptyStatementPairs))]
     [DataRow(nameof(SameLineStatementsAndSections))]
     [DataRow(nameof(BracedSectionWithComments))]
-    [DataRow(nameof(ChainLinkBehindMultiLineComment))]
-    [DataRow(nameof(StatementsBehindMultiLineCommentTail))]
+    [DataRow(nameof(ChainLinkBehindComment))]
+    [DataRow(nameof(StatementsBehindTrailingComment))]
     public void PhasesAfterBlankLinePhaseKeepLineBreaksAndBlankLines(string fixture)
     {
         foreach (var endOfLine in _lineEndings)
@@ -380,10 +386,11 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-PIPE-026")]
     [DataRow(nameof(CommentBehindIfInLoopBody))]
+    [DataRow(nameof(CommentBehindIfInUnbracedLoopBody))]
     [DataRow(nameof(BracedSectionWithComments))]
-    [DataRow(nameof(ChainLinkBehindMultiLineComment))]
+    [DataRow(nameof(ChainLinkBehindComment))]
     [DataRow(nameof(SameLineStatementsAndSections))]
-    [DataRow(nameof(StatementsBehindMultiLineCommentTail))]
+    [DataRow(nameof(StatementsBehindTrailingComment))]
     public void PhasesAfterLineBreakPhaseKeepWhetherCommentsStartTheirLine(string fixture)
     {
         foreach (var endOfLine in _lineEndings)
@@ -421,11 +428,12 @@ public class PhaseLineBreakOwnershipTests : FormatterTestsBase
                {
                    nameof(SwitchSectionsOnOneLine) => SwitchSectionsOnOneLine,
                    nameof(CommentBehindIfInLoopBody) => CommentBehindIfInLoopBody,
+                   nameof(CommentBehindIfInUnbracedLoopBody) => CommentBehindIfInUnbracedLoopBody,
                    nameof(EmptyStatementPairs) => EmptyStatementPairs,
                    nameof(SameLineStatementsAndSections) => SameLineStatementsAndSections,
                    nameof(BracedSectionWithComments) => BracedSectionWithComments,
-                   nameof(ChainLinkBehindMultiLineComment) => ChainLinkBehindMultiLineComment,
-                   nameof(StatementsBehindMultiLineCommentTail) => StatementsBehindMultiLineCommentTail,
+                   nameof(ChainLinkBehindComment) => ChainLinkBehindComment,
+                   nameof(StatementsBehindTrailingComment) => StatementsBehindTrailingComment,
                    _ => throw new ArgumentOutOfRangeException(nameof(fixture), fixture, null)
                };
     }

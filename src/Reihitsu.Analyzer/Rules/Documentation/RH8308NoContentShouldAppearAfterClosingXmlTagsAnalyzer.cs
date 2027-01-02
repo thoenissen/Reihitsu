@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
@@ -125,6 +126,12 @@ public class RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer : Diagnostic
             return;
         }
 
+        // A comment that documents nothing is an ordinary comment, whose text the formatter leaves as written (FMT-DOC-003)
+        if (DocumentingCommentUtilities.IsDocumentationOfNothing(documentationComment.ParentTrivia))
+        {
+            return;
+        }
+
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
         XmlNodeSyntax previousElement = null;
 
@@ -161,7 +168,8 @@ public class RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer : Diagnostic
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia,
+                                                                         SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     #endregion // DiagnosticAnalyzer

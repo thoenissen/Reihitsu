@@ -43,7 +43,9 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesFormatterTests :
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

@@ -76,68 +76,84 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies the specification example: a block body behind a cast aligns under the parameter list inside the added
-    /// pair, and a comment behind the operand stays behind the closing parenthesis
+    /// Verifies the specification example: a block body behind a cast and one in a left operand align under the parameter list
+    /// inside the added pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
-    public async Task SpecExampleBlockBehindACastAndACommentBehindTheOperand()
+    public async Task SpecExampleBlockBehindACastAndInALeftOperand()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    void M(Action q)
-                                    {
-                                        var a = (Action<int>){|RH3004:delegate|} (int x) { Console.WriteLine(x); };
-                                        var b = {|RH3004:delegate|} () { } /* c */ + q;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M(Func<int> p, Action q)
+                                  {
+                                      var a = (Func<int, int>){|RH3004:delegate|} (int x) { return x + 1; };
+                                      var b = (Func<int, int>)static {|RH3004:delegate|} (int x) { return x; };
+                                      var c = {|RH3004:delegate|} () { return 1; } + p;
+                                      var d = p + {|RH3004:delegate|} () { return 1; };
+                                      var e = {|RH3004:delegate|} () { } + q;
+                                      var f = q + {|RH3004:delegate|} () { Console.WriteLine(1); } + q;
+                                      var g = q ?? {|RH3004:delegate|} () { };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   class C
+                                   {
+                                       void M(Func<int> p, Action q)
+                                       {
+                                           var a = (Func<int, int>)((int x) => x + 1);
+                                           var b = (Func<int, int>)(static (int x) => x);
+                                           var c = (() => 1) + p;
+                                           var d = p + (() => 1);
+                                           var e = (() =>
+                                                    {
+                                                    }) + q;
+                                           var f = q + (() =>
+                                                        {
+                                                            Console.WriteLine(1);
+                                                        }) + q;
+                                           var g = q ?? (() =>
+                                                         {
+                                                         });
+                                       }
+                                   }
+                                   """;
 
-                                 class C
-                                 {
-                                     void M(Action q)
-                                     {
-                                         var a = (Action<int>)((int x) =>
-                                                               {
-                                                                   Console.WriteLine(x);
-                                                               });
-                                         var b = (() =>
-                                                  {
-                                                  }) /* c */ + q;
-                                     }
-                                 }
-                                 """;
+        await Verify(source, fixedSource);
 
-        await Verify(testCode, fixedCode);
-
-        AssertFormattingChangesNothing(fixedCode);
+        AssertFormattingChangesNothing(fixedSource);
     }
 
     /// <summary>
-    /// Verifies the specification example of a block body behind a cast and a comment behind the operand in a document
-    /// whose line breaks are CRLF, and that the fix keeps those line breaks
+    /// Verifies the specification example of a block body behind a cast and one in a left operand in a document whose line
+    /// breaks are CRLF, and that the fix keeps those line breaks
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
-    public async Task SpecExampleBlockBehindACastAndACommentBehindTheOperandWithCarriageReturnLineFeed()
+    public async Task SpecExampleBlockBehindACastAndInALeftOperandWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 using System;
 
                                 class C
                                 {
-                                    void M(Action q)
+                                    void M(Func<int> p, Action q)
                                     {
-                                        var a = (Action<int>){|RH3004:delegate|} (int x) { Console.WriteLine(x); };
-                                        var b = {|RH3004:delegate|} () { } /* c */ + q;
+                                        var a = (Func<int, int>){|RH3004:delegate|} (int x) { return x + 1; };
+                                        var b = (Func<int, int>)static {|RH3004:delegate|} (int x) { return x; };
+                                        var c = {|RH3004:delegate|} () { return 1; } + p;
+                                        var d = p + {|RH3004:delegate|} () { return 1; };
+                                        var e = {|RH3004:delegate|} () { } + q;
+                                        var f = q + {|RH3004:delegate|} () { Console.WriteLine(1); } + q;
+                                        var g = q ?? {|RH3004:delegate|} () { };
                                     }
                                 }
                                 """;
@@ -147,15 +163,22 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
 
                                  class C
                                  {
-                                     void M(Action q)
+                                     void M(Func<int> p, Action q)
                                      {
-                                         var a = (Action<int>)((int x) =>
-                                                               {
-                                                                   Console.WriteLine(x);
-                                                               });
-                                         var b = (() =>
+                                         var a = (Func<int, int>)((int x) => x + 1);
+                                         var b = (Func<int, int>)(static (int x) => x);
+                                         var c = (() => 1) + p;
+                                         var d = p + (() => 1);
+                                         var e = (() =>
                                                   {
-                                                  }) /* c */ + q;
+                                                  }) + q;
+                                         var f = q + (() =>
+                                                      {
+                                                          Console.WriteLine(1);
+                                                      }) + q;
+                                         var g = q ?? (() =>
+                                                       {
+                                                       });
                                      }
                                  }
                                  """;
@@ -310,9 +333,9 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies each member of the specification example on its own: an anonymous method whose lambda would bind the
-    /// user-defined operator that takes an expression tree, or would make the code around it fail to compile, is reported and
-    /// no code fix is offered, whichever expression stands between it and the operator
+    /// Verifies members of the specification example, each on its own: an anonymous method that is the operand of a
+    /// user-defined operator, also behind parentheses, <c>!</c>, <c>checked</c>, or <c>unchecked</c>, is reported and
+    /// no code fix is offered, because the lambda would bind the operator that takes an expression tree
     /// </summary>
     /// <param name="statement">The statement that holds the anonymous method</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -324,46 +347,29 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     [DataRow("var f = {|RH3004:delegate|} () { return 1; }! - d;")]
     [DataRow("var g = d + checked({|RH3004:delegate|} () { return 1; });")]
     [DataRow("var h = d + unchecked({|RH3004:delegate|} () { return 1; });")]
+    [DataRow("d += {|RH3004:delegate|} () { return 1; };")]
+    public async Task OperandOfAUserDefinedOperatorThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
+    {
+        await VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(statement);
+    }
+
+    /// <summary>
+    /// Verifies members of the specification example, each on its own: an anonymous method inside a collection
+    /// expression, a tuple, a switch expression, or a conditional expression that is the operand of a user-defined
+    /// operator is reported and no code fix is offered, because the lambda would bind the operator that takes an
+    /// expression tree, or would make the code around it fail to compile
+    /// </summary>
+    /// <param name="statement">The statement that holds the anonymous method</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
     [DataRow("var i = d + [{|RH3004:delegate|} () { return 1; }];")]
     [DataRow("var j = d + ({|RH3004:delegate|} () { return 1; }, 1);")]
     [DataRow("var k = d + (x switch { _ => {|RH3004:delegate|} () { return 1; } });")]
     [DataRow("var l = d + (b ? {|RH3004:delegate|} () { return 1; } : null);")]
-    [DataRow("d += {|RH3004:delegate|} () { return 1; };")]
-    public async Task EachOperandOfAUserDefinedOperatorThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
+    public async Task AnonymousMethodInsideAnOperandThatTheLambdaWouldRebindIsReportedWithoutACodeFix(string statement)
     {
-        var testCode = $$"""
-                         using System;
-                         using System.Linq.Expressions;
-
-                         class D
-                         {
-                             public static D operator +(D d, Delegate f) => d;
-
-                             public static D operator +(D d, Expression<Func<int>> f) => d;
-
-                             public static D operator -(Delegate f, D d) => d;
-
-                             public static D operator -(Expression<Func<int>> f, D d) => d;
-
-                             public static D operator +(D d, Delegate[] f) => d;
-
-                             public static D operator +(D d, Expression<Func<int>>[] f) => d;
-
-                             public static D operator +(D d, (Delegate, int) f) => d;
-
-                             public static D operator +(D d, (Expression<Func<int>>, int) f) => d;
-                         }
-
-                         class C
-                         {
-                             void M(D d, bool b, int x)
-                             {
-                                 {{statement}}
-                             }
-                         }
-                         """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(statement);
     }
 
     /// <summary>
@@ -1511,133 +1517,136 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies an end-of-line comment behind a left operand whose operator stands on the next line stays behind the
-    /// closing parenthesis
+    /// Verifies an end-of-line comment behind a left operand whose operator stands on the next line stays behind the closing
+    /// parenthesis, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     public async Task EndOfLineCommentBehindALeftOperandStaysBehindTheClosingParenthesis()
     {
-        const string testCode = """
-                                using System;
+        const string source = """"
+                              using System;
 
-                                class C
-                                {
-                                    void M(Action q)
-                                    {
-                                        var h = {|RH3004:delegate|} () { } // c
-                                                + q;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-        const string fixedCode = """
-                                 using System;
+                                  string M(Func<int> q) => $"""
+                                      {N({|RH3004:delegate|} () { return 1; } // c
+                                          + q)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
 
-                                 class C
-                                 {
-                                     void M(Action q)
-                                     {
-                                         var h = (() =>
-                                                  {
-                                                  }) // c
-                                                 + q;
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
 
-        await Verify(testCode, fixedCode);
+                                       string M(Func<int> q) => $"""
+                                           {N((() => 1) // c
+                                               + q)}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies a <c>/** */</c> comment behind a left operand with a block body, and a <c>#pragma</c> and an <c>#if</c> group
-    /// with disabled text in front of the operator on the next line, stay behind the closing parenthesis
+    /// Verifies a <c>/** */</c> comment on a line of its own below a left operand with a block body, and a <c>#pragma</c> and
+    /// an <c>#if</c> group with disabled text in front of the operator on the next line, stay behind the closing parenthesis
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     public async Task TriviaBehindALeftOperandStaysBehindTheClosingParenthesis()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    void M(Action g, Func<int> h)
-                                    {
-                                        Action a = {|RH3004:delegate|} () { } /** c */ + g;
-                                        Func<int> b = {|RH3004:delegate|} () { return 1; }
-                                #pragma warning disable CS0219
-                                                      + h;
-                                        Func<int> c = {|RH3004:delegate|} () { return 1; }
-                                #if NEVER
-                                                      + h
-                                #endif
-                                                      + h;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M(Action g, Func<int> h)
+                                  {
+                                      Action a = {|RH3004:delegate|} () { }
+                                                 /** c */
+                                                 + g;
+                                      Func<int> b = {|RH3004:delegate|} () { return 1; }
+                              #pragma warning disable CS0219
+                                                    + h;
+                                      Func<int> c = {|RH3004:delegate|} () { return 1; }
+                              #if NEVER
+                                                    + h
+                              #endif
+                                                    + h;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   class C
+                                   {
+                                       void M(Action g, Func<int> h)
+                                       {
+                                           Action a = (() =>
+                                                       {
+                                                       })
+                                                      /** c */
+                                                      + g;
+                                           Func<int> b = (() => 1)
+                                   #pragma warning disable CS0219
+                                                         + h;
+                                           Func<int> c = (() => 1)
+                                   #if NEVER
+                                                         + h
+                                   #endif
+                                                         + h;
+                                       }
+                                   }
+                                   """;
 
-                                 class C
-                                 {
-                                     void M(Action g, Func<int> h)
-                                     {
-                                         Action a = (() =>
-                                                     {
-                                                     }) /** c */ + g;
-                                         Func<int> b = (() => 1)
-                                 #pragma warning disable CS0219
-                                                       + h;
-                                         Func<int> c = (() => 1)
-                                 #if NEVER
-                                                       + h
-                                 #endif
-                                                       + h;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
     /// Verifies a <c>/* */</c> comment between a binary operator and its right operand on one line stays in front of the
-    /// opening parenthesis
+    /// opening parenthesis, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     public async Task DelimitedCommentInFrontOfARightOperandStaysInFrontOfTheOpeningParenthesis()
     {
-        const string testCode = """
-                                using System;
+        const string source = """"
+                              using System;
 
-                                class C
-                                {
-                                    void M(Func<int> h)
-                                    {
-                                        Func<int> f = h + /* c */ {|RH3004:delegate|} () { return 1; };
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-        const string fixedCode = """
-                                 using System;
+                                  string M(Func<int> h) => $"""
+                                      {N(h + /* c */ {|RH3004:delegate|} () { return 1; })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
 
-                                 class C
-                                 {
-                                     void M(Func<int> h)
-                                     {
-                                         Func<int> f = h + /* c */ (() => 1);
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
 
-        await Verify(testCode, fixedCode);
+                                       string M(Func<int> h) => $"""
+                                           {N(h + /* c */ (() => 1))}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1739,43 +1748,42 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies a comment between an anonymous method with a block body and the null-forgiving <c>!</c> stays behind the
-    /// closing parenthesis
+    /// Verifies a comment between an anonymous method and the null-forgiving <c>!</c> stays behind the closing parenthesis, in
+    /// an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     public async Task CommentInFrontOfTheNullForgivingOperatorStaysBehindTheClosingParenthesis()
     {
-        const string testCode = """
-                                #nullable enable
-                                using System;
+        const string source = """"
+                              #nullable enable
+                              using System;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Action a = {|RH3004:delegate|} () { } /* c */!;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-        const string fixedCode = """
-                                 #nullable enable
-                                 using System;
+                                  string M() => $"""
+                                      {N({|RH3004:delegate|} () { return 1; } /* c */!)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   #nullable enable
+                                   using System;
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Action a = (() =>
-                                                     {
-                                                     }) /* c */!;
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
 
-        await Verify(testCode, fixedCode);
+                                       string M() => $"""
+                                           {N((() => 1) /* c */!)}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2004,61 +2012,67 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment behind the closing brace of an operand whose block only returns a
-    /// value stands behind the closing parenthesis and the block becomes an expression body, for a left binary operand and
-    /// a cast operand, while a comment in front of the closing brace stays in the block and keeps a block body
+    /// Verifies the specification example: an operand whose block only returns a value becomes an expression body inside the
+    /// added pair, for a left binary operand and a cast operand, while a comment in front of the closing brace stays in the
+    /// block and keeps a block body
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     [Requirement("RH3004-003")]
-    public async Task SpecExampleCommentBehindTheClosingBraceOfAnOperandThatOnlyReturnsAValue()
+    public async Task SpecExampleCommentInFrontOfTheClosingBraceOfAnOperandThatOnlyReturnsAValue()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    void M(Func<int> p)
-                                    {
-                                        var a = {|RH3004:delegate|} () { return 1; } /* c */ + p;
-                                        var b = (Func<int>){|RH3004:delegate|} () { return 2; } /* d */;
-                                        var c = {|RH3004:delegate|} () { return 3; /* e */ } + p;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  void M(Func<int> p)
+                                  {
+                                      var a = {|RH3004:delegate|} () { return 1; } + p;
+                                      var b = (Func<int>){|RH3004:delegate|} () { return 2; };
+                                      var c = {|RH3004:delegate|} ()
+                                              {
+                                                  return 3;
 
-        const string fixedCode = """
-                                 using System;
+                                                  /* e */
+                                              } + p;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-                                 class C
-                                 {
-                                     void M(Func<int> p)
-                                     {
-                                         var a = (() => 1) /* c */ + p;
-                                         var b = (Func<int>)(() => 2) /* d */;
-                                         var c = (() =>
-                                                  {
-                                                      return 3; /* e */
-                                                  }) + p;
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       void M(Func<int> p)
+                                       {
+                                           var a = (() => 1) + p;
+                                           var b = (Func<int>)(() => 2);
+                                           var c = (() =>
+                                                    {
+                                                        return 3;
 
-        await Verify(testCode, fixedCode);
+                                                        /* e */
+                                                    }) + p;
+                                       }
+                                   }
+                                   """;
 
-        AssertFormattingChangesNothing(fixedCode);
+        await Verify(source, fixedSource);
+
+        AssertFormattingChangesNothing(fixedSource);
     }
 
     /// <summary>
-    /// Verifies the specification example of a comment behind or in front of the closing brace of an operand whose block
-    /// only returns a value in a document whose line breaks are CRLF, and that the fix keeps those line breaks
+    /// Verifies the specification example of a comment in front of the closing brace of an operand whose block only returns a
+    /// value in a document whose line breaks are CRLF, and that the fix keeps those line breaks
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     [Requirement("RH3004-003")]
-    public async Task SpecExampleCommentBehindTheClosingBraceOfAnOperandThatOnlyReturnsAValueWithCarriageReturnLineFeed()
+    public async Task SpecExampleCommentInFrontOfTheClosingBraceOfAnOperandThatOnlyReturnsAValueWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 using System;
@@ -2067,9 +2081,13 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                 {
                                     void M(Func<int> p)
                                     {
-                                        var a = {|RH3004:delegate|} () { return 1; } /* c */ + p;
-                                        var b = (Func<int>){|RH3004:delegate|} () { return 2; } /* d */;
-                                        var c = {|RH3004:delegate|} () { return 3; /* e */ } + p;
+                                        var a = {|RH3004:delegate|} () { return 1; } + p;
+                                        var b = (Func<int>){|RH3004:delegate|} () { return 2; };
+                                        var c = {|RH3004:delegate|} ()
+                                                {
+                                                    return 3;
+                                                    /* e */
+                                                } + p;
                                     }
                                 }
                                 """;
@@ -2081,11 +2099,12 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                  {
                                      void M(Func<int> p)
                                      {
-                                         var a = (() => 1) /* c */ + p;
-                                         var b = (Func<int>)(() => 2) /* d */;
+                                         var a = (() => 1) + p;
+                                         var b = (Func<int>)(() => 2);
                                          var c = (() =>
                                                   {
-                                                      return 3; /* e */
+                                                      return 3;
+                                                      /* e */
                                                   }) + p;
                                      }
                                  }
@@ -2095,43 +2114,41 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
-    /// Verifies a comment behind the closing brace of a right binary operand and of an operand of the null-forgiving
-    /// <c>!</c>, whose blocks only return a value, stands behind the closing parenthesis and the blocks become expression
-    /// bodies
+    /// Verifies a comment behind the closing brace of a right binary operand whose block only returns a value stands behind the
+    /// closing parenthesis and the block becomes an expression body, in an interpolated string that spans lines, where RH5104
+    /// does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-012")]
     [Requirement("RH3004-003")]
-    public async Task CommentBehindTheClosingBraceOfARightOperandAndANullForgivingOperandThatOnlyReturnAValue()
+    public async Task CommentBehindTheClosingBraceOfARightOperandThatOnlyReturnsAValue()
     {
-        const string testCode = """
-                                #nullable enable
+        const string testCode = """"
                                 using System;
 
                                 class C
                                 {
-                                    void M(Func<int> p, string? s)
-                                    {
-                                        var a = p + {|RH3004:delegate|} () { return 1; } /* c */;
-                                        Func<string> f = {|RH3004:delegate|} () { return {|CS8603:s|}; } /* d */!;
-                                    }
-                                }
-                                """;
+                                    static int N(Func<int> f) => f();
 
-        const string fixedCode = """
-                                 #nullable enable
+                                    string M(Func<int> p) => $"""
+                                        {N(p + {|RH3004:delegate|} () { return 1; } /* c */)}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
                                  using System;
 
                                  class C
                                  {
-                                     void M(Func<int> p, string? s)
-                                     {
-                                         var a = p + (() => 1) /* c */;
-                                         Func<string> f = (() => {|CS8603:s|}) /* d */!;
-                                     }
+                                     static int N(Func<int> f) => f();
+
+                                     string M(Func<int> p) => $"""
+                                         {N(p + (() => 1) /* c */)}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2143,46 +2160,54 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                      });
     }
 
+    #endregion // Tests
+
+    #region Methods
+
     /// <summary>
-    /// Verifies an end-of-line comment behind the closing brace of a left operand whose block only returns a value, with
-    /// the operator on the next line, stands behind the closing parenthesis and the block becomes an expression body
+    /// Verifies that an anonymous method in a statement next to the operators of a class that also take an expression
+    /// tree is reported and no code fix is offered
     /// </summary>
+    /// <param name="statement">The statement that holds the anonymous method</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-012")]
-    [Requirement("RH3004-003")]
-    public async Task EndOfLineCommentBehindTheClosingBraceOfALeftOperandThatOnlyReturnsAValue()
+    private static async Task VerifyNoCodeFixIsOfferedNextToAUserDefinedOperator(string statement)
     {
-        const string testCode = """
-                                using System;
+        var testCode = $$"""
+                         using System;
+                         using System.Linq.Expressions;
 
-                                class C
-                                {
-                                    void M(Func<int> p)
-                                    {
-                                        var a = {|RH3004:delegate|} () { return 1; } // c
-                                                + p;
-                                    }
-                                }
-                                """;
+                         class D
+                         {
+                             public static D operator +(D d, Delegate f) => d;
 
-        const string fixedCode = """
-                                 using System;
+                             public static D operator +(D d, Expression<Func<int>> f) => d;
 
-                                 class C
-                                 {
-                                     void M(Func<int> p)
-                                     {
-                                         var a = (() => 1) // c
-                                                 + p;
-                                     }
-                                 }
-                                 """;
+                             public static D operator -(Delegate f, D d) => d;
 
-        await Verify(testCode, fixedCode);
+                             public static D operator -(Expression<Func<int>> f, D d) => d;
+
+                             public static D operator +(D d, Delegate[] f) => d;
+
+                             public static D operator +(D d, Expression<Func<int>>[] f) => d;
+
+                             public static D operator +(D d, (Delegate, int) f) => d;
+
+                             public static D operator +(D d, (Expression<Func<int>>, int) f) => d;
+                         }
+
+                         class C
+                         {
+                             void M(D d, bool b, int x)
+                             {
+                                 {{statement}}
+                             }
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
-    #endregion // Tests
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

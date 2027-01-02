@@ -202,12 +202,13 @@ public class StructuralTransformSeparatorFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the final output of the third example of FMT-STRUCT-026: the gaps in front of carried trailing comments stay
-    /// as written
+    /// Verifies the final output of the third example of FMT-STRUCT-026: the whitespace in front of carried trailing comments
+    /// stays as written, and a comment that touches the code gets its missing space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-026")]
     [Requirement("FMT-PIPE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void GapsInFrontOfCarriedTrailingCommentsStayAsWritten()
     {
         const string input = """
@@ -236,7 +237,7 @@ public class StructuralTransformSeparatorFinalOutputTests : FormatterTestsBase
 
                                         if (a)
                                         {
-                                            Foo();// y
+                                            Foo(); // y
                                         }
 
                                         if (a)

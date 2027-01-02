@@ -60,7 +60,8 @@ public class DeclarationModifierUtilitiesTests
                                                                                             }
                                                                                             """);
 
-        var updatedDeclaration = (FieldDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(fieldDeclaration, SyntaxKind.PublicKeyword);
+        var updatedDeclaration = (FieldDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(fieldDeclaration,
+                                                                                                               SyntaxKind.PublicKeyword);
         var updatedModifiers = updatedDeclaration.Modifiers;
 
         Assert.AreEqual(2, updatedModifiers.Count);
@@ -88,7 +89,8 @@ public class DeclarationModifierUtilitiesTests
                                                                                               }
                                                                                               """);
 
-        var updatedDeclaration = (MethodDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(methodDeclaration, SyntaxKind.PrivateKeyword);
+        var updatedDeclaration = (MethodDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(methodDeclaration,
+                                                                                                                SyntaxKind.PrivateKeyword);
 
         Assert.AreEqual(SyntaxKind.PrivateKeyword, updatedDeclaration.Modifiers[0].Kind());
         Assert.Contains("/// <summary>", updatedDeclaration.Modifiers[0].LeadingTrivia.ToFullString());
@@ -114,7 +116,8 @@ public class DeclarationModifierUtilitiesTests
                                                                                               }
                                                                                               """);
 
-        var updatedDeclaration = (MethodDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(methodDeclaration, SyntaxKind.PrivateKeyword);
+        var updatedDeclaration = (MethodDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(methodDeclaration,
+                                                                                                                SyntaxKind.PrivateKeyword);
 
         Assert.AreEqual(SyntaxKind.PrivateKeyword, updatedDeclaration.Modifiers[0].Kind());
         Assert.AreEqual(SyntaxKind.StaticKeyword, updatedDeclaration.Modifiers[1].Kind());
@@ -137,9 +140,11 @@ public class DeclarationModifierUtilitiesTests
                                                                                           }
                                                                                           """);
 
-        var updatedDeclaration = (ClassDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(classDeclaration, SyntaxKind.InternalKeyword);
+        var updatedDeclaration = (ClassDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifier(classDeclaration,
+                                                                                                               SyntaxKind.InternalKeyword);
 
-        Assert.AreSequenceEqual([SyntaxKind.InternalKeyword, SyntaxKind.FileKeyword], updatedDeclaration.Modifiers.Select(obj => obj.Kind()).ToArray());
+        Assert.AreSequenceEqual([SyntaxKind.InternalKeyword, SyntaxKind.FileKeyword],
+                                updatedDeclaration.Modifiers.Select(obj => obj.Kind()).ToArray());
     }
 
     /// <summary>
@@ -165,8 +170,10 @@ public class DeclarationModifierUtilitiesTests
     [TestMethod]
     public void GetAccessibilityModifierKindsMapsCompoundAccessibilitiesInCanonicalOrder()
     {
-        Assert.AreSequenceEqual([SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword], DeclarationModifierUtilities.GetAccessibilityModifierKinds(Accessibility.ProtectedOrInternal).ToArray());
-        Assert.AreSequenceEqual([SyntaxKind.PrivateKeyword, SyntaxKind.ProtectedKeyword], DeclarationModifierUtilities.GetAccessibilityModifierKinds(Accessibility.ProtectedAndInternal).ToArray());
+        Assert.AreSequenceEqual([SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword],
+                                DeclarationModifierUtilities.GetAccessibilityModifierKinds(Accessibility.ProtectedOrInternal).ToArray());
+        Assert.AreSequenceEqual([SyntaxKind.PrivateKeyword, SyntaxKind.ProtectedKeyword],
+                                DeclarationModifierUtilities.GetAccessibilityModifierKinds(Accessibility.ProtectedAndInternal).ToArray());
     }
 
     /// <summary>
@@ -195,9 +202,13 @@ public class DeclarationModifierUtilitiesTests
                                                                                           """);
 
         var updatedDeclaration = (ClassDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifiers(classDeclaration,
-                                                                                                                [SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword]);
+                                                                                                                [
+                                                                                                                    SyntaxKind.ProtectedKeyword,
+                                                                                                                    SyntaxKind.InternalKeyword
+                                                                                                                ]);
 
-        Assert.AreSequenceEqual([SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword, SyntaxKind.PartialKeyword], updatedDeclaration.Modifiers.Select(obj => obj.Kind()).ToArray());
+        Assert.AreSequenceEqual([SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword, SyntaxKind.PartialKeyword],
+                                updatedDeclaration.Modifiers.Select(obj => obj.Kind()).ToArray());
         Assert.AreEqual(" ", updatedDeclaration.Modifiers[0].TrailingTrivia.ToFullString());
         Assert.AreEqual(" ", updatedDeclaration.Modifiers[1].TrailingTrivia.ToFullString());
     }
@@ -219,7 +230,10 @@ public class DeclarationModifierUtilitiesTests
                                                                                           """);
 
         var updatedDeclaration = (ClassDeclarationSyntax)DeclarationModifierUtilities.AddAccessibilityModifiers(classDeclaration,
-                                                                                                                [SyntaxKind.ProtectedKeyword, SyntaxKind.InternalKeyword]);
+                                                                                                                [
+                                                                                                                    SyntaxKind.ProtectedKeyword,
+                                                                                                                    SyntaxKind.InternalKeyword
+                                                                                                                ]);
 
         Assert.AreEqual(SyntaxKind.ProtectedKeyword, updatedDeclaration.Modifiers[0].Kind());
         Assert.Contains("/// <summary>", updatedDeclaration.Modifiers[0].LeadingTrivia.ToFullString());

@@ -55,7 +55,14 @@ internal sealed class DocumentPathReportingFakeAnalyzer : DiagnosticAnalyzer
     #region DiagnosticAnalyzer
 
     /// <inheritdoc/>
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [new DiagnosticDescriptor(FakeDiagnostic.Id, "Title", "Message", "Testing", DiagnosticSeverity.Warning, isEnabledByDefault: true)];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [
+                                                                                     new DiagnosticDescriptor(FakeDiagnostic.Id,
+                                                                                                              "Title",
+                                                                                                              "Message",
+                                                                                                              "Testing",
+                                                                                                              DiagnosticSeverity.Warning,
+                                                                                                              isEnabledByDefault: true)
+                                                                                 ];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)

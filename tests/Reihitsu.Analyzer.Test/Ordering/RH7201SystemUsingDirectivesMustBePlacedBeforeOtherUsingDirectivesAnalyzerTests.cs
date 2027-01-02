@@ -62,7 +62,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -108,7 +110,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -146,7 +150,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -181,7 +187,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -255,7 +263,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  using Microsoft.Win32;
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -291,7 +301,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -408,6 +420,34 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                 """;
 
         await VerifyNoCodeFixIsOffered(testCode, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a block with a directive that the parser keeps with skipped text behind one of its directives is reported, without a code fix
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7201-001")]
+    [Requirement("RH7201-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockWithADirectiveNextToSkippedTextIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testCode = """
+                                using Microsoft.Win32;
+                                #pragma foo
+                                )
+                                using {|RH7201:System|};
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine));
     }
 
     /// <summary>
@@ -599,7 +639,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -899,6 +941,39 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
     }
 
     /// <summary>
+    /// Verifies that no code fix is offered for a block that holds another line break than the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the document</param>
+    /// <param name="markedEndOfLine">Line break behind the first directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7201-004")]
+    [Requirement("SHARED-USING-012")]
+    [Requirement("SHARED-FIX-008")]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    public async Task BlockWithAnotherLineEndingIsReportedWithoutCodeFix(string endOfLine, string markedEndOfLine)
+    {
+        const string testCode = """
+                                using Alpha;¶
+                                using {|RH7201:System.Linq|};
+
+                                namespace Alpha
+                                {
+                                    public class Helper
+                                    {
+                                    }
+                                }
+
+                                public class TestClass
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
     /// Verifies that the fix keeps the indentation of a namespace with a body when a header without a blank line stands above
     /// the first directive and that directive moves away from the top
     /// </summary>
@@ -988,6 +1063,119 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which runs the sorting of the formatter alone, moves the documentation comments behind the
+    /// directives with them, the one behind the last directive in front of a namespace included
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-PIPE-030")]
+    public async Task FixMovesTrailingDocumentationCommentsWithTheirDirectives()
+    {
+        const string testData = """
+                                using Microsoft.Win32; /// m
+                                using {|RH7201:System.Text|}; /** t */
+
+                                namespace N
+                                {
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Text; /** t */
+
+                                 using Microsoft.Win32; /// m
+
+                                 namespace N
+                                 {
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind a directive that becomes the last one in front of a type withholds the fix,
+    /// which would place the comment on a line of its own: a comment that RH5104 reports stands on a line that the fix would
+    /// change, so the diagnostic is reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentTheFixWouldPlaceAboveItsDirectiveWithholdsTheFix()
+    {
+        const string source = """
+                              using Microsoft.Win32; ///<summary>m</summary>
+                              using {|RH7201:System.Text|};
+
+                              class C
+                              {
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix moves each directive together with the comment behind it, as a whole line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsBehindDirectivesTheFixOnlyMovesDoNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              using Microsoft.Win32; // registry
+                              using {|RH7201:System.Text|}; // text
+
+                              class C
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Text; // text
+
+                                   using Microsoft.Win32; // registry
+
+                                   class C
+                                   {
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes a line break behind a comment that spans several lines and ends the file where it puts a directive
+    /// of another group behind the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7201-004")]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-UNSUP-005")]
+    public async Task FixStartsTheLineBelowACommentOverSeveralLinesWithTheDirectiveItPutsThere()
+    {
+        const string testCode = "using Microsoft.CodeAnalysis;\nusing {|RH7201:System|}; /* core\n                 types */";
+        const string fixedCode = "using System; /* core\n                 types */\n\nusing Microsoft.CodeAnalysis;";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testCode, endOfLine),
+                         ConvertEndOfLine(fixedCode, endOfLine),
+                         test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -1058,7 +1246,9 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
         // Verifies that the code fix converges across compilation-unit and block-namespace using scopes in one Fix All iteration
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId,
+                                              MessageFormat,
+                                              2),
                                   static config => config.NumberOfFixAllIterations = 1);
     }
 

@@ -68,7 +68,10 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
     /// <param name="closeBracket">The closing bracket token</param>
     /// <param name="arguments">The bracketed arguments representing the indexer key</param>
     /// <param name="model">The layout model to write to</param>
-    private static void AlignDictionaryKey(SyntaxToken openBracket, SyntaxToken closeBracket, SeparatedSyntaxList<ArgumentSyntax> arguments, LayoutModel model)
+    private static void AlignDictionaryKey(SyntaxToken openBracket,
+                                           SyntaxToken closeBracket,
+                                           SeparatedSyntaxList<ArgumentSyntax> arguments,
+                                           LayoutModel model)
     {
         if (arguments.Count == 0)
         {
@@ -123,6 +126,58 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
         return openToken;
     }
 
+    /// <summary>
+    /// Aligns the elements of a list between brackets: the key of a dictionary initializer, the arguments and the parameters of
+    /// an indexer, the calling conventions of a function pointer, and the attributes of an attribute list
+    /// </summary>
+    /// <param name="node">The node; one that is no such list is left alone</param>
+    /// <param name="model">The layout model</param>
+    private static void AlignBracketedList(SyntaxNode node, LayoutModel model)
+    {
+        switch (node)
+        {
+            case BracketedArgumentListSyntax { Parent: ImplicitElementAccessSyntax } dictionaryKey:
+                {
+                    AlignDictionaryKey(dictionaryKey.OpenBracketToken, dictionaryKey.CloseBracketToken, dictionaryKey.Arguments, model);
+                }
+                break;
+
+            case BracketedArgumentListSyntax bracketedArgumentList:
+                {
+                    AlignToOpenToken(bracketedArgumentList.OpenBracketToken,
+                                     bracketedArgumentList.CloseBracketToken,
+                                     bracketedArgumentList.Arguments,
+                                     model);
+                }
+                break;
+
+            case BracketedParameterListSyntax bracketedParameterList:
+                {
+                    AlignToOpenToken(bracketedParameterList.OpenBracketToken,
+                                     bracketedParameterList.CloseBracketToken,
+                                     bracketedParameterList.Parameters,
+                                     model);
+                }
+                break;
+
+            case FunctionPointerUnmanagedCallingConventionListSyntax callingConventionList:
+                {
+                    AlignToOpenToken(callingConventionList.OpenBracketToken,
+                                     callingConventionList.CloseBracketToken,
+                                     callingConventionList.CallingConventions,
+                                     model);
+                }
+                break;
+
+            case AttributeListSyntax attributeList:
+                {
+                    ListElementAligner.AlignToFirstElement(attributeList.Attributes, attributeList.CloseBracketToken, "AttributeList", model);
+                    ListElementAligner.AlignContinuations(attributeList.Attributes, model);
+                }
+                break;
+        }
+    }
+
     #endregion // Methods
 
     #region ILayoutContributor
@@ -138,33 +193,18 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
                 }
                 break;
 
-            case BracketedArgumentListSyntax { Parent: ImplicitElementAccessSyntax } dictionaryKey:
-                {
-                    AlignDictionaryKey(dictionaryKey.OpenBracketToken, dictionaryKey.CloseBracketToken, dictionaryKey.Arguments, model);
-                }
-                break;
-
-            case BracketedArgumentListSyntax bracketedArgumentList:
-                {
-                    AlignToOpenToken(bracketedArgumentList.OpenBracketToken, bracketedArgumentList.CloseBracketToken, bracketedArgumentList.Arguments, model);
-                }
-                break;
-
             case ParameterListSyntax parameterList:
                 {
                     AlignToOpenToken(parameterList.OpenParenToken, parameterList.CloseParenToken, parameterList.Parameters, model);
                 }
                 break;
 
-            case BracketedParameterListSyntax bracketedParameterList:
-                {
-                    AlignToOpenToken(bracketedParameterList.OpenBracketToken, bracketedParameterList.CloseBracketToken, bracketedParameterList.Parameters, model);
-                }
-                break;
-
             case AttributeArgumentListSyntax attributeArgumentList:
                 {
-                    AlignToOpenToken(attributeArgumentList.OpenParenToken, attributeArgumentList.CloseParenToken, attributeArgumentList.Arguments, model);
+                    AlignToOpenToken(attributeArgumentList.OpenParenToken,
+                                     attributeArgumentList.CloseParenToken,
+                                     attributeArgumentList.Arguments,
+                                     model);
                 }
                 break;
 
@@ -180,16 +220,9 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
                 }
                 break;
 
-            case FunctionPointerUnmanagedCallingConventionListSyntax callingConventionList:
+            default:
                 {
-                    AlignToOpenToken(callingConventionList.OpenBracketToken, callingConventionList.CloseBracketToken, callingConventionList.CallingConventions, model);
-                }
-                break;
-
-            case AttributeListSyntax attributeList:
-                {
-                    ListElementAligner.AlignToFirstElement(attributeList.Attributes, attributeList.CloseBracketToken, "AttributeList", model);
-                    ListElementAligner.AlignContinuations(attributeList.Attributes, model);
+                    AlignBracketedList(node, model);
                 }
                 break;
         }

@@ -379,7 +379,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 {
                                     void M(int?[] xs)
                                     {
-                                        var q = from int? i in xs join int? j in xs on i equals j select i;
+                                        var q = from int? i in xs
+                                                join int? j in xs on i equals j
+                                                select i;
                                     }
                                 }
                                 """;
@@ -414,7 +416,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     private int? _f;
+
                                     private static readonly int[] _g = null;
+
                                     private List<int> _h;
                                     private (int, int) _i;
                                     private int _j;
@@ -503,6 +507,7 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     private event Action? E;
+
                                     public event Action<int> F, G;
                                     public event Action H;
                                 }
@@ -772,7 +777,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 unsafe struct C
                                 {
                                     private int? _f;
+
                                     private event Action? E;
+
                                     private fixed int _buf[4];
 
                                     void M(int[] xs)
@@ -1000,8 +1007,10 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 {
                                     void M(int?[] xs)
                                     {
-                                        N(from int? y in xs select y);
-                                        N(from int? z in xs select z);
+                                        N(from int? y in xs
+                                          select y);
+                                        N(from int? z in xs
+                                          select z);
                                     }
                                 }
                                 """;
@@ -1011,11 +1020,13 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the type carries in front of the name keeps its place, and the name follows it after one space
+    /// Verifies that a comment that touches the type in front of the name gets one space there, and the name follows it after
+    /// one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-021")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheTypeKeepsItsPlace()
     {
         // Arrange
@@ -1030,7 +1041,7 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void M(int?/* a */ b)
+                                    void M(int? /* a */ b)
                                     {
                                     }
                                 }

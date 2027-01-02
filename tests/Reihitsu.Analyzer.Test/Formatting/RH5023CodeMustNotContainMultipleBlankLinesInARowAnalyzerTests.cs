@@ -574,6 +574,75 @@ public class RH5023CodeMustNotContainMultipleBlankLinesInARowAnalyzerTests : Bat
         await Verify("class C\n{\n}\n#if X\n#endif\n\n");
     }
 
+    /// <summary>
+    /// Verifies the specification example: a comment that spans lines and holds an empty line does not withhold the fix that
+    /// removes a blank line elsewhere
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatHoldsAnEmptyLineDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; /* x
+
+                                  y */ int _b;
+
+                              {|RH5023:
+                              |}    int _c; // c
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; /* x
+
+                                       y */ int _b;
+
+                                       int _c; // c
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix removes the blank line between two lines that hold comments behind their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineBelowTheRemovedBlankLineDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; // a
+
+                              {|RH5023:
+                              |}    int _c; // c
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; // a
+
+                                       int _c; // c
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

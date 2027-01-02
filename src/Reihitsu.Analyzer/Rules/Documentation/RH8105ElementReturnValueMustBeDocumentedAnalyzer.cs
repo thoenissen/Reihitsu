@@ -50,17 +50,15 @@ public class RH8105ElementReturnValueMustBeDocumentedAnalyzer : DiagnosticAnalyz
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (documentationComment == null)
+        if (DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
         {
             return;
         }
 
         var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation)
-            || XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation, "returns"))
+        if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation)
+            || XmlDocumentationExpander.HasTag(expandedDocumentation, "returns"))
         {
             return;
         }

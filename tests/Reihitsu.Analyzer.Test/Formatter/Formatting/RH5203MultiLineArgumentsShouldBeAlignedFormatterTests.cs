@@ -111,7 +111,7 @@ public class RH5203MultiLineArgumentsShouldBeAlignedFormatterTests : FormatterTe
                                                           {
                                                               return 1;
                                                           };
-                                      Func<int, int> d = delegate (int a)
+                                      Func<int, int> d = delegate(int a)
                                                          {
                                                              return a;
                                                          };

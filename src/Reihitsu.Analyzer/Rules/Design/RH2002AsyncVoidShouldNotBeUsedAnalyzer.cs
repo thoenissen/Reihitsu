@@ -145,7 +145,10 @@ public class RH2002AsyncVoidShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBase
 
         context.RegisterSymbolAction(OnMethodSymbol, SymbolKind.Method);
         context.RegisterSyntaxNodeAction(OnLocalFunction, SyntaxKind.LocalFunctionStatement);
-        context.RegisterSyntaxNodeAction(OnAnonymousFunction, SyntaxKind.SimpleLambdaExpression, SyntaxKind.ParenthesizedLambdaExpression, SyntaxKind.AnonymousMethodExpression);
+        context.RegisterSyntaxNodeAction(OnAnonymousFunction,
+                                         SyntaxKind.SimpleLambdaExpression,
+                                         SyntaxKind.ParenthesizedLambdaExpression,
+                                         SyntaxKind.AnonymousMethodExpression);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -44,6 +44,7 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     extension(int value)
                                     {
                                         public int Twice => value * 2;
+
                                         public int Thrice => value * 3;
                                     }
                                 }
@@ -353,7 +354,9 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     extension(int value)
                                     {
                                         public int A => value;
+
                                         public int B => value * 2;
+
                                         public int C => value * 3;
                                     }
                                 }
@@ -415,6 +418,7 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     {
                                         public long D => value;
                                     }
+
                                     extension(short value)
                                     {
                                         public int D => value;
@@ -722,10 +726,11 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>where</c> clause behind a <c>/** */</c> comment on an extension block's header line starts its own line
-    /// with the comment, as for a class
+    /// Verifies that a <c>where</c> clause behind a <c>/** */</c> comment on an extension block's header line starts its own
+    /// line, as for a class, while the comment stays on the header line
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-023")]
     public void ConstraintClauseBehindADelimitedDocumentationCommentStartsItsOwnLine()
     {
@@ -738,9 +743,8 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
         const string expected = """
                                 static class E
                                 {
-                                    extension<T>(T value)
-
-                                        /** e */ where T : class
+                                    extension<T>(T value) /** e */
+                                        where T : class
                                     {
                                         public T Get => value;
                                     }

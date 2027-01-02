@@ -243,6 +243,7 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
     [TestMethod]
     [Requirement("RH5601-001")]
     [Requirement("RH5601-004")]
+    [Requirement("SHARED-FIX-015")]
     public async Task VerifyTabsBetweenTokensAndBeforeTrailingCommentAreDetectedAndFixed()
     {
         const string testData = "internal class TestClass\n{\n    int{|#0:\t|}x;{|#1:\t|}// note\n}";
@@ -298,7 +299,8 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
 
     /// <summary>
     /// Verifies a tab in the text of each kind of literal and comment, the format clause of a hole included, is content
-    /// and is not reported, while a tab in a hole's expression or alignment clause is code and is reported
+    /// and is not reported, while a tab in a hole's expression or alignment clause, and one in front of the <c>///</c> of a
+    /// later line, is code and is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -308,7 +310,8 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
         const string source = """"
                               class C
                               {
-                                  /// <summary>a→b</summary>
+                                  /// <summary>a→b
+                              {|#0:→|}/// </summary>
                                   void M()
                                   {
                                       var a = "a→b";
@@ -317,7 +320,7 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                       var d = """a→b""";
                                       var e = '→';
                                       var f = $"a→{1}→b{2:→D3}";
-                                      var g = $"{1{|#0:→|}+ 2}{1,{|#1:→|}5}";
+                                      var g = $"{1{|#1:→|}+ 2}{1,{|#2:→|}5}";
                                       // a→b
                                       /* a→b */
                                   }
@@ -329,12 +332,12 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
 
         var testData = source.Replace("→", "\t");
 
-        await Verify(testData, Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData, Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
-    /// Verifies a tab in the text of each kind of literal and comment is not reported while a tab in a hole's code is,
-    /// when the document uses CRLF line endings
+    /// Verifies a tab in the text of each kind of literal and comment is not reported while a tab in a hole's code and one in
+    /// front of the <c>///</c> of a later line is, when the document uses CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -344,7 +347,8 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
         const string source = """"
                               class C
                               {
-                                  /// <summary>a→b</summary>
+                                  /// <summary>a→b
+                              {|#0:→|}/// </summary>
                                   void M()
                                   {
                                       var a = "a→b";
@@ -353,7 +357,7 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                       var d = """a→b""";
                                       var e = '→';
                                       var f = $"a→{1}→b{2:→D3}";
-                                      var g = $"{1{|#0:→|}+ 2}{1,{|#1:→|}5}";
+                                      var g = $"{1{|#1:→|}+ 2}{1,{|#2:→|}5}";
                                       // a→b
                                       /* a→b */
                                   }
@@ -365,7 +369,7 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
 
         var testData = source.Replace("→", "\t");
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
@@ -597,7 +601,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -625,7 +631,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -649,7 +657,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -679,7 +689,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -708,7 +720,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -768,7 +782,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -795,7 +811,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)), NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)),
+                     NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -827,7 +845,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -853,7 +873,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -936,7 +958,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -961,7 +985,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)), NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(testData)),
+                     NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers(fixedData)),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -986,7 +1012,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1011,7 +1039,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1036,7 +1066,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1061,7 +1093,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1092,7 +1126,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1117,7 +1153,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1147,7 +1185,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """";
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1174,7 +1214,9 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1200,7 +1242,265 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                                  }
                                  """;
 
-        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ExpandWhitespaceMarkers(testData),
+                     ExpandWhitespaceMarkers(fixedData),
+                     Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a comment that shares a line with code does not withhold the fix of a tab in the indentation or inside
+    /// that line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheTabDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              {|RH5601:→|}int _a; // a
+                                  int{|RH5601:→|}_b; /* b */
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; // a
+                                       int    _b; /* b */
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the tabs in front of every line of a <c>///</c> comment are reported, on lines of its own and behind code,
+    /// whether the comment documents a declaration or nothing, and whether the compiler parses documentation comments or not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-001")]
+    [Requirement("SHARED-DIAG-003")]
+    public async Task SpecExampleATabInFrontOfEveryLineOfADocumentationCommentIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                {|RH5601:→|}/// <summary>
+                                {|RH5601:→|}/// Doc.
+                                {|RH5601:→|}/// </summary>
+                                    void M()
+                                    {
+                                    }
+
+                                    int _a; /// <summary>A→B</summary>
+                                {|RH5601:→|}/// <remarks>C</remarks>
+                                    int _b;
+
+                                    int _c; /// one
+                                {|RH5601:→|}/// two
+
+                                    // x
+                                    /// <summary>D</summary>
+                                    int _d;
+
+                                    void N(int a)
+                                    {
+                                        /// note
+                                  {|RH5601:→|}  /// more
+                                        a++; /// one
+                                {|RH5601:→|}/// two
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line is reported whatever the text of the comment and the other whitespace
+    /// in front of the line are, in every documentation mode
+    /// </summary>
+    /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n    /// <param name=\"x\n{|RH5601:→|}/// \">a</param>\n    void M(int x)\n    {\n    }\n}", DisplayName = "In an attribute value")]
+    [DataRow("class C\n{\n    /// <code>\n{|RH5601:→|}/// a\n    /// </code>\n    int _x;\n}", DisplayName = "In a code element")]
+    [DataRow("class C\n{\n    /// <![CDATA[a\n{|RH5601:→|}/// b]]>\n    int _x;\n}", DisplayName = "In a CDATA section")]
+    [DataRow("class C\n{\n    /// <!-- a\n{|RH5601:→|}/// b -->\n    int _x;\n}", DisplayName = "In an XML comment")]
+    [DataRow("class C\n{\n    /// <summary>\n{|RH5601:→|}/// a\n    int _x;\n}", DisplayName = "In an element without an end tag")]
+    [DataRow("class C\n{\n    /// a\n {|RH5601:→|}  /// b\n    int _x;\n}", DisplayName = "Between spaces")]
+    [DataRow("class C\n{\n    /// a\n{|RH5601:→|}{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Two tabs")]
+    [DataRow("class C\n{\n{|RH5601:→|}///→a\n{|RH5601:→|}///→b→c\n    int _x;\n}", DisplayName = "Tabs in the text behind the marker")]
+    [DataRow("class C\n{\n    /// a\n{|RH5601:→|}///\n    int _x;\n}", DisplayName = "Line without text")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-003")]
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedWhateverTheTextIs(string testData)
+    {
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line is reported where the comment stands in front of a token that starts
+    /// no documented member, in every documentation mode
+    /// </summary>
+    /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M(int a, int b)\n    {\n        M(1,\n          /// a\n{|RH5601:→|}/// b\n          2);\n    }\n}", DisplayName = "In front of an argument")]
+    [DataRow("class C\n{\n    int _x;\n    /// a\n{|RH5601:→|}/// b\n}", DisplayName = "In front of a closing brace")]
+    [DataRow("/// a\n{|RH5601:→|}/// b\nnamespace N;", DisplayName = "In front of a namespace")]
+    [DataRow("class C;\n/// a\n{|RH5601:→|}/// b", DisplayName = "At the end of the file")]
+    [DataRow("class C\n{\n    string _s = $@\"{\n        /// a\n{|RH5601:→|}/// b\n        1}\";\n}", DisplayName = "In a hole of an interpolated string")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-003")]
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedWhereTheCommentDocumentsNoMember(string testData)
+    {
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line is reported where the comment stands behind an attribute list, a
+    /// brace, a comma, a directive, or another comment, in every documentation mode
+    /// </summary>
+    /// <param name="testData">The source text with <c>→</c> for each tab and markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n    [System.Obsolete]\n    /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind an attribute list")]
+    [DataRow("class C\n{\n#pragma warning disable CS0169\n    /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind a directive")]
+    [DataRow("class C\n{\n{|RH5601:→|}/// a\n{|RH5601:→|}/// b\n    // x\n{|RH5601:→|}/// c\n{|RH5601:→|}/// d\n    int _x;\n}", DisplayName = "Two comments, the first detached")]
+    [DataRow("enum E\n{\n    A, /// a\n{|RH5601:→|}/// b\n    B\n}", DisplayName = "Behind an enum member")]
+    [DataRow("class C\n{\n    /* a */ /// b\n{|RH5601:→|}/// c\n    int _x;\n}", DisplayName = "Behind a delimited comment")]
+    [DataRow("class C\n{ /// a\n{|RH5601:→|}/// b\n    int _x;\n}", DisplayName = "Behind the opening brace of a type")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-003")]
+    public async Task ATabInFrontOfALaterDocumentationLineIsReportedBehindOtherCodeOrTrivia(string testData)
+    {
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that no tab in the text of a literal, of a comment, or of disabled text is reported, the start of a later line of a
+    /// <c>/* */</c> and of a <c>/** */</c> comment included, in every documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-002")]
+    public async Task SpecExampleTabsInLiteralsCommentsAndDisabledTextAreNotReported()
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    string s = "a→b";
+                                    char t = '→';
+                                    string u = $"{1}→";
+                                    string v = """
+                                        a→b
+                                        """;
+                                    string w = """
+                                →→a
+                                →→""";
+                                    string x = $"""
+                                →→a
+                                →→""";
+                                    string y = """→
+                                        a
+                                        """;
+                                    string z = $"""→
+                                        a
+                                        """;
+                                    // a→b
+                                    /* a→b */
+                                    /* a
+                                →b */
+                                    /** <summary>
+                                → * a
+                                → </summary> */
+                                    int q;
+                                    /// a→b
+                                    void M()
+                                    {
+                                    }
+                                #if NEVER
+                                →int y;
+                                #endif
+                                }
+                                """";
+
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later line that only looks like a line of a <c>///</c> comment, because it lies in disabled
+    /// text, in a string, or in a comment that spans lines, is not reported, in every documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-002")]
+    public async Task ATabInFrontOfTextThatLooksLikeALaterDocumentationLineIsNotReported()
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    string _s = @"/// a
+                                →/// b";
+                                    string _r = """
+                                        /// a
+                                        →/// b
+                                        """;
+                                    /* /// a
+                                →/// b */
+                                #if NEVER
+                                    /// a
+                                →/// b
+                                #endif
+                                }
+                                """";
+
+        await VerifyInEveryDocumentationMode(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes four spaces for each reported tab, those in front of the later lines of a <c>///</c> comment
+    /// included, one after the other and with Fix All, under LF and CRLF and in every documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-004")]
+    public async Task SpecExampleTheFixWritesFourSpacesForEachTabInFrontOfALaterDocumentationLine()
+    {
+        const string source = """
+                              class C
+                              {
+                              {|RH5601:→|}int{|RH5601:→|}x;{|RH5601:→|}// note
+                              {|RH5601:→|}{|RH5601:→|}int y;
+                                  /// <summary>
+                              {|RH5601:→|}/// Doc.
+                               {|RH5601:→|}/// </summary>
+                                  int z; /// one
+                              {|RH5601:→|}/// two
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int    x;    // note
+                                           int y;
+                                       /// <summary>
+                                       /// Doc.
+                                        /// </summary>
+                                       int z; /// one
+                                       /// two
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(ExpandWhitespaceMarkers(source), fixedSource);
     }
 
     #endregion // Tests

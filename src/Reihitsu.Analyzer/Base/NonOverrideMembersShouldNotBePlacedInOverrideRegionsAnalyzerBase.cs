@@ -47,7 +47,9 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
     /// <param name="regions">Regions of the member's type declaration with their nesting depth</param>
     /// <param name="regionName">Name of the innermost enclosing region</param>
     /// <returns><see langword="true"/> if the member lies in a top-level region and its innermost region has a name</returns>
-    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions, out string regionName)
+    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration,
+                                                   IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
+                                                   out string regionName)
     {
         regionName = string.Empty;
 
@@ -60,30 +62,6 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
         regionName = RegionDirectiveUtilities.GetRegionDescription(regionDirective);
 
         return string.IsNullOrEmpty(regionName) == false;
-    }
-
-    /// <summary>
-    /// Gets the names of the override regions of a type (SHARED-REGGROUP-006): the names of the types that introduced a
-    /// member that any declaration of the type overrides, whatever the member's kind
-    /// </summary>
-    /// <param name="typeSymbol">Type symbol</param>
-    /// <returns>The region names</returns>
-    private static HashSet<string> GetOverrideRegionNames(INamedTypeSymbol typeSymbol)
-    {
-        var overrideRegionNames = new HashSet<string>(StringComparer.Ordinal);
-
-        foreach (var member in typeSymbol.GetMembers())
-        {
-            if (member.IsImplicitlyDeclared
-                || member is IMethodSymbol { MethodKind: not MethodKind.Ordinary })
-            {
-                continue;
-            }
-
-            overrideRegionNames.UnionWith(OverrideMemberUtilities.GetOverrideRegionNames(member));
-        }
-
-        return overrideRegionNames;
     }
 
     /// <summary>
@@ -108,7 +86,10 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
     /// <param name="overrideRegionNames">Names of the override regions of the type</param>
     /// <param name="context">Context</param>
     /// <returns><see langword="true"/> when the member is reported on this declaration</returns>
-    private static bool IsReportedPart(MemberDeclarationSyntax memberDeclaration, ISymbol symbol, HashSet<string> overrideRegionNames, SyntaxNodeAnalysisContext context)
+    private static bool IsReportedPart(MemberDeclarationSyntax memberDeclaration,
+                                       ISymbol symbol,
+                                       HashSet<string> overrideRegionNames,
+                                       SyntaxNodeAnalysisContext context)
     {
         return memberDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword) == false
                || PartialMemberUtilities.GetReportedPart(memberDeclaration,
@@ -137,7 +118,7 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
             return;
         }
 
-        var overrideRegionNames = GetOverrideRegionNames(typeSymbol);
+        var overrideRegionNames = OverrideMemberUtilities.GetOverrideRegionNames(typeSymbol.GetMembers());
 
         if (overrideRegionNames.Count == 0)
         {
@@ -153,7 +134,9 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
             }
 
             // Each declarator of a field-like event is judged on its own (SHARED-REGGROUP-005)
-            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration, context.SemanticModel, context.CancellationToken))
+            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration,
+                                                                                         context.SemanticModel,
+                                                                                         context.CancellationToken))
             {
                 if (IsRelevantNonOverrideMember(memberDeclaration, symbol) == false
                     || IsReportedPart(memberDeclaration, symbol, overrideRegionNames, context) == false)

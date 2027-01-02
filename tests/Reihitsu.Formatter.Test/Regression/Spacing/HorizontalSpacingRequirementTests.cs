@@ -14,7 +14,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the whitespace in front of a comment that ends the line is kept
+    /// Verifies the specification example: the whitespace in front of a comment that ends the line is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
@@ -27,7 +27,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                  void M(int a)
                                  {
                                      M(a);    // trailing
-                                     M(a);// tight
+                                     M(a); // near
                                  }
                              }
                              """;
@@ -497,7 +497,9 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         var b = arr is [1 or (2), _];
                                         var c = (o) is "s";
                                         var d = o is (1) and (2);
-                                        var e = from x in arr let y = x select y;
+                                        var e = from x in arr
+                                                let y = x
+                                                select y;
                                     }
                                 }
                                 """;
@@ -520,7 +522,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     [DataRow("var c = (o)is\"s\";", "var c = (o) is \"s\";", DisplayName = "Is between a parenthesized expression and a literal")]
     [DataRow("var d = o is (1)and(2);", "var d = o is (1) and (2);", DisplayName = "And between parenthesized patterns")]
     [DataRow("var d = o is (1)or(2);", "var d = o is (1) or (2);", DisplayName = "Or between parenthesized patterns")]
-    [DataRow("var e = from x in arr let y=x select y;", "var e = from x in arr let y = x select y;", DisplayName = "Equals of a let clause")]
+    [DataRow("var e = from x in arr let y=x select y;", "var e = from x in arr\n                let y = x\n                select y;", DisplayName = "Equals of a let clause")]
     [DataRow("var f = o is (1) or (2);", "var f = o is (1) or (2);", DisplayName = "Spaced already")]
     public void OneSpaceAroundEachPatternOperatorAndTheEqualsOfALetClause(string statement, string spaced)
     {
@@ -763,11 +765,12 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the rule's decision applies after a comment the left token carries, while the
-    /// whitespace in front of that comment is only collapsed
+    /// Verifies the specification example: the rule's decision applies after a comment the left token carries, while the
+    /// whitespace in front of that comment is only collapsed, and inserted only where the comment touches the code
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentOfTheLeftTokenKeepsItsPlace()
     {
         // Arrange
@@ -790,10 +793,10 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     void M(int a)
                                     {
                                         var x = a /* one */ + 1;
-                                        var y = a/* two */ + 1;
+                                        var y = a /* two */ + 1;
 
                                         M(a /* three */);
-                                        M( /* four */a);
+                                        M( /* four */ a);
                                     }
                                 }
                                 """;
@@ -803,8 +806,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of the requirement: the whitespace in front of a delimited documentation comment the right token
-    /// carries stays as written, and the gap behind it follows the rule for the pair — removed, collapsed, or inserted
+    /// Verifies the example of the requirement: a run of whitespace in front of a delimited documentation comment the right
+    /// token carries becomes one space, and the gap behind it follows the rule for the pair — removed, collapsed, or inserted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
@@ -816,12 +819,11 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                              class C
                              {
-                                 int P => 1 /** x */;
-                                 int Q => 1 /** y */ ;
-
                                  [Obsolete /** why */ ]
                                  int M(bool c, int b)
                                  {
+                                     var g = Math.Max(b /** x */, b);
+                                     var h = Math.Max(b /** y */ , b);
                                      var d = b /** sum */+b;
                                      var e = b /** sum */   + b;
                                      var f = b  /** sum */+ b;
@@ -835,15 +837,14 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    int P => 1 /** x */;
-                                    int Q => 1 /** y */;
-
                                     [Obsolete /** why */]
                                     int M(bool c, int b)
                                     {
+                                        var g = Math.Max(b /** x */, b);
+                                        var h = Math.Max(b /** y */, b);
                                         var d = b /** sum */ + b;
                                         var e = b /** sum */ + b;
-                                        var f = b  /** sum */ + b;
+                                        var f = b /** sum */ + b;
 
                                         return c ? b /** yes */ : b;
                                     }
@@ -891,12 +892,13 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the change-doc example: a block comment the <c>fixed</c> keyword carries stays on it, and one space
-    /// is put between the comment and the parenthesis
+    /// Verifies that a block comment the <c>fixed</c> keyword carries stays behind it, and one space is put between the
+    /// keyword and the comment, and between the comment and the parenthesis
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-012")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void OneSpaceAfterFixedKeywordBehindBlockComment()
     {
         // Arrange
@@ -916,7 +918,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                 {
                                     unsafe void M(int[] items, int[] others)
                                     {
-                                        fixed/* c */ (int* p = items)
+                                        fixed /* c */ (int* p = items)
                                         {
                                         }
                                     }
@@ -928,9 +930,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that each of two nested <c>fixed</c> statements gets one space between the keyword and its parenthesis.
-    /// The inner statement is written at the column FMT-INDENT-004 gives an unbraced embedded statement, so only the
-    /// spacing changes
+    /// Verifies that each of two nested <c>fixed</c> statements gets one space between the keyword and its parenthesis, also
+    /// where the inner one is an unbraced body that gets braces
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-012")]
@@ -955,9 +956,11 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     unsafe void M(int[] items, int[] others)
                                     {
                                         fixed (int* p = items)
+                                        {
                                             fixed (int* q = others)
                                             {
                                             }
+                                        }
                                     }
                                 }
                                 """;
@@ -1318,8 +1321,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of the requirement: every <c>when</c> gets one space in front of it, and the space behind it stays as
-    /// written
+    /// Verifies the example of the requirement: every <c>when</c> gets one space in front of it, and the space behind it is
+    /// FMT-SPACE-041's one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-020")]
@@ -1368,7 +1371,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                             case (1, 2) when b:
                                                 break;
 
-                                            case int i when(i > 0):
+                                            case int i when (i > 0):
                                                 break;
                                         }
 
@@ -1453,7 +1456,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         {
                                         }
 
-                                        var r = from int? i in new int?[0] select i;
+                                        var r = from int? i in new int?[0]
+                                                select i;
                                     }
                                 }
                                 """;
@@ -1464,7 +1468,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the example of the requirement: a one-line accessor list gets one space behind its <c>{</c> and between its
-    /// accessors, while an initializer's braces keep their spacing
+    /// accessors, while an initializer's braces get their spaces from other rules
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-022")]
@@ -1492,7 +1496,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                     int Q { [Obsolete] get; private set; }
 
-                                    int[] R = new[] {1, 2 };
+                                    int[] R = new[] { 1, 2 };
                                 }
                                 """;
 
@@ -1596,7 +1600,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         {
                                         }
 
-                                        var q = from z in (xs) select z;
+                                        var q = from z in (xs)
+                                                select z;
                                     }
 
                                     static unsafe void F(int* p)
@@ -1614,8 +1619,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second example of the requirement: a lambda's return type behind its modifiers, a function pointer's
-    /// parameter, ref expressions, and a deconstruction get one space; a local's <c>ref</c> type and a local function's modifier
-    /// keep their gap
+    /// parameter, ref expressions, a deconstruction, and a local's <c>ref</c> type get one space, and a local function's
+    /// modifier gets the space from FMT-SPACE-038
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
@@ -1657,6 +1662,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     static ref int M(bool b, ref int x, ref int y)
                                     {
                                         var (u, w) = s_t;
+
                                         N(ref (int, int) () => ref s_t, static (int, int) () => (1, 2));
 
                                         delegate*<ref (int, int), void> f = null;
@@ -1667,14 +1673,105 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                     static void L()
                                     {
-                                        ref(int, int) r = ref s_t;
+                                        ref (int, int) r = ref s_t;
 
-                                        static(int, int) K()
+                                        static (int, int) K()
                                         {
                                             return default;
                                         }
                                     }
                                 }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the third example of the requirement: the <c>ref</c> and the <c>readonly</c> of a declaration's <c>ref</c> type get
+    /// one space in front of a tuple type in a field, a property, an indexer, a method, a local, a <c>scoped</c> local, a
+    /// <c>foreach</c> variable, a local function, and a delegate, also where the tuple type is built into an array type and where
+    /// the line-break phase joins a line break behind <c>ref</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypeOfADeclarationGetsOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             ref struct S
+                             {
+                                 static (int, int) s_t;
+                                 static (int, int)[] s_a = new (int, int)[1];
+
+                                 ref(int, int) _f;
+                                 ref readonly(int, int) _g;
+                                 ref(int, int)[] _h;
+
+                                 ref(int, int) P => ref s_t;
+
+                                 ref readonly(int, int) this[int i] => ref s_t;
+
+                                 ref readonly(int, int) M()
+                                 {
+                                     ref(int, int) r = ref s_t;
+                                     scoped ref(int, int) q = ref r;
+                                     ref
+                                         (int, int) w = ref s_t;
+
+                                     foreach (ref(int, int) e in new Span<(int, int)>(s_a))
+                                     {
+                                     }
+
+                                     static ref(int, int) L()
+                                     {
+                                         return ref s_t;
+                                     }
+
+                                     return ref r;
+                                 }
+                             }
+
+                             delegate ref(int, int) D();
+                             """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)[] s_a = new (int, int)[1];
+
+                                    ref (int, int) _f;
+                                    ref readonly (int, int) _g;
+                                    ref (int, int)[] _h;
+
+                                    ref (int, int) P => ref s_t;
+
+                                    ref readonly (int, int) this[int i] => ref s_t;
+
+                                    ref readonly (int, int) M()
+                                    {
+                                        ref (int, int) r = ref s_t;
+                                        scoped ref (int, int) q = ref r;
+                                        ref (int, int) w = ref s_t;
+
+                                        foreach (ref (int, int) e in new Span<(int, int)>(s_a))
+                                        {
+                                        }
+
+                                        static ref (int, int) L()
+                                        {
+                                            return ref s_t;
+                                        }
+
+                                        return ref r;
+                                    }
+                                }
+
+                                delegate ref (int, int) D();
                                 """;
 
         // Act & Assert

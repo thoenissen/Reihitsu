@@ -76,7 +76,10 @@ public class RH2007DebugFailMustProvideMessageTextAnalyzer : DiagnosticAnalyzerB
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the invocation should be reported</returns>
-    private static bool ShouldReport(InvocationExpressionSyntax invocationExpression, IMethodSymbol methodSymbol, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool ShouldReport(InvocationExpressionSyntax invocationExpression,
+                                     IMethodSymbol methodSymbol,
+                                     SemanticModel semanticModel,
+                                     CancellationToken cancellationToken)
     {
         var messageParameter = methodSymbol.Parameters.FirstOrDefault(parameter => parameter.Name == "message");
 

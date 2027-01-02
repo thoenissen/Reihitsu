@@ -473,9 +473,8 @@ public class ContinuationJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the gaps of the list one at a time: each statement written with a line break in its gap is joined, and then takes
-    /// the layout the same statement written on one line gets, such as the initializer behind <c>with</c> on its own line and the
-    /// block of an anonymous method on lines of its own
+    /// Verifies the gaps behind <c>return</c>, <c>throw</c>, <c>await</c>, and <c>const</c> one at a time: each statement written with a line break
+    /// in its gap is joined
     /// </summary>
     /// <param name="statement">The statement with the line break in the gap</param>
     /// <param name="joined">The joined statement</param>
@@ -485,14 +484,64 @@ public class ContinuationJoinTests : FormatterTestsBase
     [DataRow("        var v = o ?? throw\n            new Exception();", "        var v = o ?? throw new Exception();", DisplayName = "Throw expression")]
     [DataRow("        var q = await\n            t;", "        var q = await t;", DisplayName = "Await expression")]
     [DataRow("        await\n            using var e = d;", "        await using var e = d;", DisplayName = "Await using declaration")]
+    [DataRow("        const\n            int k = 1;", "        const int k = 1;", DisplayName = "Modifier of a local declaration")]
+    [DataRow("        Use(await\n            t, 1);", "        Use(await t, 1);", DisplayName = "Await inside a list element")]
+    public void GapBehindAReturnThrowAwaitOrConstIsJoined(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies the gap behind the <c>new</c> of an object, an array, and an implicitly typed array creation and behind the <c>stackalloc</c> of
+    /// an array and an implicitly typed array creation: each statement written with a line break in its gap is joined, the one with a blank
+    /// line in the gap of a <c>stackalloc</c> as well
+    /// </summary>
+    /// <param name="statement">The statement with the line break in the gap</param>
+    /// <param name="joined">The joined statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("        var n = new\n            List<int>();", "        var n = new List<int>();", DisplayName = "Object creation")]
     [DataRow("        var m = new\n            int[1];", "        var m = new int[1];", DisplayName = "Array creation")]
     [DataRow("        var k = new\n            [] { 1 };", "        var k = new[] { 1 };", DisplayName = "Implicitly typed array creation")]
+    [DataRow("        Span<int> s = stackalloc\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation")]
+    [DataRow("        Span<int> s = stackalloc\n            [] { 1 };", "        Span<int> s = stackalloc [] { 1 };", DisplayName = "Implicitly typed stackalloc array creation")]
+    [DataRow("        Span<int> s = stackalloc\n\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation behind a blank line")]
+    [DataRow("        Use(stackalloc\n            int[3], 1);", "        Use(stackalloc int[3], 1);", DisplayName = "Stackalloc inside a list element")]
+    public void GapOfACreationIsJoined(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies the gaps behind <c>is</c>, <c>not</c>, and a cast and the gap in front of <c>with</c> one at a time: each statement written
+    /// with a line break in its gap is joined, and then takes the layout the same statement written on one line gets, such as the initializer
+    /// behind <c>with</c> on its own line
+    /// </summary>
+    /// <param name="statement">The statement with the line break in the gap</param>
+    /// <param name="joined">The joined statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("        var p = o is\n            1;", "        var p = o is 1;", DisplayName = "Is pattern with a constant pattern")]
     [DataRow("        var p = o is\n            string;", "        var p = o is string;", DisplayName = "Type test")]
     [DataRow("        var p = o is\n            string v;", "        var p = o is string v;", DisplayName = "Is pattern with a declaration pattern")]
     [DataRow("        var p = o is not\n            null;", "        var p = o is not null;", DisplayName = "Negated pattern")]
     [DataRow("        var c = (long)\n            x;", "        var c = (long)x;", DisplayName = "Cast")]
+    [DataRow("        var w = r\n            with { };", "        var w = r with\n                  {\n                  };", DisplayName = "With expression")]
+    [DataRow("        Use(o is\n            not null);", "        Use(o is not null);", DisplayName = "Is pattern inside a list element")]
+    public void GapOfAPatternACastOrAWithIsJoined(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies the gaps behind the arrow and the modifier of a lambda and behind the modifier of an anonymous method one at a time: each
+    /// statement written with a line break in its gap is joined, and then takes the layout the same statement written on one line gets, such as
+    /// the block of an anonymous method on lines of its own
+    /// </summary>
+    /// <param name="statement">The statement with the line break in the gap</param>
+    /// <param name="joined">The joined statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     [DataRow("        Func<int> u = () =>\n            1;", "        Func<int> u = () => 1;", DisplayName = "Parenthesized lambda with an expression body")]
     [DataRow("        Func<int, int> f = y =>\n            y + 1;", "        Func<int, int> f = y => y + 1;", DisplayName = "Simple lambda with an expression body")]
     [DataRow("        Func<int, int> f = static\n            y => y;", "        Func<int, int> f = static y => y;", DisplayName = "Modifier of a lambda")]
@@ -501,15 +550,7 @@ public class ContinuationJoinTests : FormatterTestsBase
     [DataRow("        Func<int, Task<int>> f = async\n            (int x) => x;", "        Func<int, Task<int>> f = async (int x) => x;", DisplayName = "Async modifier of a parenthesized lambda")]
     [DataRow("        Func<int, int> f = o is null ? null : static\n        (int x) => x;", "        Func<int, int> f = o is null ? null : static (int x) => x;", DisplayName = "Modifier of a parenthesized lambda in a conditional branch")]
     [DataRow("        Func<int> g = static\n            delegate { return 1; };", "        Func<int> g = static delegate\n                             {\n                                 return 1;\n                             };", DisplayName = "Modifier of an anonymous method")]
-    [DataRow("        const\n            int k = 1;", "        const int k = 1;", DisplayName = "Modifier of a local declaration")]
-    [DataRow("        var w = r\n            with { };", "        var w = r with\n                  {\n                  };", DisplayName = "With expression")]
-    [DataRow("        Use(await\n            t, 1);", "        Use(await t, 1);", DisplayName = "Await inside a list element")]
-    [DataRow("        Use(o is\n            not null);", "        Use(o is not null);", DisplayName = "Is pattern inside a list element")]
-    [DataRow("        Span<int> s = stackalloc\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation")]
-    [DataRow("        Span<int> s = stackalloc\n            [] { 1 };", "        Span<int> s = stackalloc [] { 1 };", DisplayName = "Implicitly typed stackalloc array creation")]
-    [DataRow("        Span<int> s = stackalloc\n\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation behind a blank line")]
-    [DataRow("        Use(stackalloc\n            int[3], 1);", "        Use(stackalloc int[3], 1);", DisplayName = "Stackalloc inside a list element")]
-    public void EachGapIsJoined(string statement, string joined)
+    public void GapOfALambdaOrAnAnonymousMethodIsJoined(string statement, string joined)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
     }
@@ -549,7 +590,8 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         var joined = arm.StartsWith("                    1") ? "                    1 => 2," : "                    int i when i > 0 => 2,";
 
-        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"), WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
+        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"),
+                         WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
     }
 
     /// <summary>
@@ -697,7 +739,9 @@ public class ContinuationJoinTests : FormatterTestsBase
         {
             var output = FormatWithPipeline(input, endOfLine);
 
-            Assert.Contains("private set;", output, $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.Contains("private set;",
+                            output,
+                            $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSecondPassIsStable(input);
@@ -705,8 +749,8 @@ public class ContinuationJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a gap next to the same tokens but outside the list keeps its line break, under LF and CRLF —
-    /// behind a switch arm's <c>=&gt;</c>, behind the <c>(</c> of a <c>for</c> header, behind the <c>=&gt;</c> of a lambda with a
-    /// block body, behind <c>with</c>, and behind the <c>new</c> of an anonymous object
+    /// behind a switch arm's <c>=&gt;</c>, behind the <c>=&gt;</c> of a lambda with a block body, behind <c>with</c>, and behind the
+    /// <c>new</c> of an anonymous object
     /// </summary>
     /// <param name="statement">The statement with the line break</param>
     /// <param name="front">The text in front of the line break that must stay at the end of its line</param>
@@ -714,7 +758,6 @@ public class ContinuationJoinTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-041")]
     [DataRow("        var w = x switch\n                {\n                    1 =>\n                        2,\n                    _ => 0,\n                };", "1 =>", "2,", DisplayName = "Behind the arrow of a switch arm")]
-    [DataRow("        for (\n            var i = 0; i < 3; i++)\n        {\n        }", "for (", "var i = 0;", DisplayName = "Behind the opening parenthesis of a for header")]
     [DataRow("        Action b = () =>\n        {\n        };", "() =>", "{", DisplayName = "Behind the arrow of a lambda with a block body")]
     [DataRow("        var v = r with\n                {\n                };", "r with", "{", DisplayName = "Behind with")]
     [DataRow("        var n = new\n                {\n                    A = 1\n                };", "new", "{", DisplayName = "Behind the new of an anonymous object")]
@@ -733,13 +776,16 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var statement = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual("return x;", result.Output.ToString().Trim(), $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("return x;",
+                            result.Output.ToString().Trim(),
+                            $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

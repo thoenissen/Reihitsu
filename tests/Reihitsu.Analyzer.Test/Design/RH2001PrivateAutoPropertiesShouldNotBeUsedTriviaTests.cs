@@ -429,7 +429,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [Requirement("RH2001-007")]
     public async Task VerifyFixIsOfferedForASemicolonOnItsOwnLineWithoutCommentOrDirectiveCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineSource), NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineFixedSource));
+        await Verify(NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineSource),
+                     NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineFixedSource));
     }
 
     /// <summary>
@@ -674,7 +675,11 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string testData = """
                                 class C
                                 {
-                                    private int {|RH2001:Value|} { get; set; } = 2 /* two */ + Offset(/* three */ 3);
+                                    private int {|RH2001:Value|} { get; set; } = 2
+                                                                      // two
+                                                                      + Offset(
+                                                                          // three
+                                                                          3);
 
                                     private static int Offset(int value)
                                     {
@@ -686,7 +691,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string resultData = """
                                   class C
                                   {
-                                      private int _value = 2 /* two */ + Offset(/* three */3);
+                                      private int _value = 2
+
+                                                           // two
+                                                           + Offset(
+                                                                    // three
+                                                                    3);
 
                                       private static int Offset(int value)
                                       {
@@ -819,8 +829,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a <c>?.</c> in the initializer's value, which stands inside no link operator, does not
-    /// withhold the fix
+    /// Verifies that a comment on a line of its own in front of a <c>?.</c> in the initializer's value, which stands inside no
+    /// link operator, does not withhold the fix
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -835,7 +845,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                 {
                                     private static string Source = "";
 
-                                    private int? {|RH2001:Value|} { get; set; } = Source /* three */ ?.Length;
+                                    private int? {|RH2001:Value|} { get; set; } = Source
+                                                                         /* three */
+                                                                         ?.Length;
                                 }
                                 """;
 
@@ -844,7 +856,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                   {
                                       private static string Source = "";
 
-                                      private int? _value = Source /* three */?.Length;
+                                      private int? _value = Source
+
+                                                            /* three */
+                                                            ?.Length;
                                   }
                                   """;
 
@@ -894,7 +909,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                     /// <summary>
                                     /// The name.
                                     /// </summary>
-                                    static private string {|RH2001:Name|} { get; } = "v"; // name
+                                    static private string {|RH2001:Name|} { get; } = "v";
 
                                     static private int {|RH2001:Count|} { get; set; }
 
@@ -913,7 +928,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                       /// <summary>
                                       /// The name.
                                       /// </summary>
-                                      private static readonly string _name = "v"; // name
+                                      private static readonly string _name = "v";
 
                                       static private int _count;
 
@@ -925,8 +940,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the specification example of a comment in front of the first modifier on its line: it stays once in
-    /// front of the reordered modifiers
+    /// Verifies the specification example of a comment in front of the first modifier on its line: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -934,23 +949,17 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH2001-004")]
-    public async Task VerifyFixKeepsACommentInFrontOfTheFirstModifierOnceInFrontOfTheReorderedModifiers(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheFirstModifierOnItsLine(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    /* lead */ static private int {|RH2001:Value|} { get; }
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  /* lead */ static private int {|RH2001:Value|} { get; }
+                              }
+                              """;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      /* lead */ private static readonly int _value;
-                                  }
-                                  """;
-
-        await Verify(WithEndOfLine(testData, endOfLine), WithEndOfLine(resultData, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1011,31 +1020,25 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a comment behind the property stays behind the field when the fix reorders the modifiers
+    /// Verifies that a comment behind the property withholds the fix: a comment that RH5104 reports stands on a line that the
+    /// fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH2001-004")]
-    public async Task VerifyFixKeepsATrailingCommentWhenItReordersTheModifiers(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForACommentBehindTheProperty(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    static private int {|RH2001:Value|} { get; } // t
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  static private int {|RH2001:Value|} { get; } // t
+                              }
+                              """;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      private static readonly int _value; // t
-                                  }
-                                  """;
-
-        await Verify(WithEndOfLine(testData, endOfLine), WithEndOfLine(resultData, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -3020,10 +3023,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the lines behind the converted property, in the leading trivia of the member behind it, stay as written,
-    /// with the document's line ending: a non-conditional directive and a comment line keep their column, a misindented
-    /// comment line and a misindented member keep their whitespace, and a whitespace-only line keeps its whitespace, under
-    /// LF and CRLF
+    /// Verifies that a non-conditional directive behind the converted property, in the leading trivia of the member
+    /// behind it, keeps its column, also below a blank line or a comment line, under LF and CRLF
     /// </summary>
     /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -3037,26 +3038,53 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [DataRow("    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
     [DataRow("    // c\n    #nullable enable\n", "\n", DisplayName = "Comment line and indented #nullable, LF")]
     [DataRow("    // c\n    #nullable enable\n", "\r\n", DisplayName = "Comment line and indented #nullable, CRLF")]
+    [DataRow("    #region R\n    #endregion\n", "\n", DisplayName = "Region at depth, LF")]
+    [DataRow("    #region R\n    #endregion\n", "\r\n", DisplayName = "Region at depth, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsTheDirectivesBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment line behind the converted property, in the leading trivia of the member behind it, keeps
+    /// its column, also when it is misindented, under LF and CRLF
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("          // c\n", "\n", DisplayName = "Misindented comment line, LF")]
     [DataRow("          // c\n", "\r\n", DisplayName = "Misindented comment line, CRLF")]
+    [DataRow("    // c\n", "\n", DisplayName = "Comment line at depth, LF")]
+    [DataRow("    // c\n", "\r\n", DisplayName = "Comment line at depth, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsTheCommentLineBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    {
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace behind the converted property, in the leading trivia of the member behind it, stays
+    /// as written, that of a misindented member, a whitespace-only line, and blank lines, under LF and CRLF
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("      ", "\n", DisplayName = "Misindented member, LF")]
     [DataRow("      ", "\r\n", DisplayName = "Misindented member, CRLF")]
     [DataRow("        \n\n", "\n", DisplayName = "Whitespace-only line and blank line, LF")]
     [DataRow("        \n\n", "\r\n", DisplayName = "Whitespace-only line and blank line, CRLF")]
-    [DataRow("    #region R\n    #endregion\n", "\n", DisplayName = "Region at depth, LF")]
-    [DataRow("    #region R\n    #endregion\n", "\r\n", DisplayName = "Region at depth, CRLF")]
-    [DataRow("    // c\n", "\n", DisplayName = "Comment line at depth, LF")]
-    [DataRow("    // c\n", "\r\n", DisplayName = "Comment line at depth, CRLF")]
     [DataRow("\n\n\n", "\n", DisplayName = "Three blank lines, LF")]
     [DataRow("\n\n\n", "\r\n", DisplayName = "Three blank lines, CRLF")]
     [Requirement("SHARED-FIX-006")]
     [Requirement("SHARED-FIX-008")]
-    public async Task VerifyFixKeepsTheLinesBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    public async Task VerifyFixKeepsTheWhitespaceBehindThePropertyAsWritten(string linesBehind, string endOfLine)
     {
-        var testData = $"class C\n{{\n    private int {{|RH2001:A|}} {{ get; }}\n{linesBehind}    private int _b;\n\n    int Read() => A + _b;\n}}";
-        var fixedData = $"class C\n{{\n    private readonly int _a;\n{linesBehind}    private int _b;\n\n    int Read() => _a + _b;\n}}";
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyFixKeepsTheLinesBehindTheProperty(linesBehind, endOfLine);
     }
 
     /// <summary>
@@ -3222,6 +3250,21 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         return text.Replace("\r\n", "\n").Replace("\n", endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the lines behind the converted property, in the leading trivia of the member behind it, stay as
+    /// written, with the document's line ending
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixKeepsTheLinesBehindTheProperty(string linesBehind, string endOfLine)
+    {
+        var testData = $"class C\n{{\n    private int {{|RH2001:A|}} {{ get; }}\n{linesBehind}    private int _b;\n\n    int Read() => A + _b;\n}}";
+        var fixedData = $"class C\n{{\n    private readonly int _a;\n{linesBehind}    private int _b;\n\n    int Read() => _a + _b;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Methods
 
     #region BatchCodeFixTestsBase
@@ -3263,7 +3306,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                   }
                                   """;
 
-        return new FixAllScenario(testData, resultData, Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

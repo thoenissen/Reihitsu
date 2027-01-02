@@ -45,7 +45,9 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -112,7 +114,9 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -209,6 +213,34 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
                                 """;
 
         await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a block with a directive that the parser keeps with skipped text behind one of its directives is reported, without a code fix
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7204-001")]
+    [Requirement("RH7204-004")]
+    [Requirement("SHARED-USING-009")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task BlockWithADirectiveNextToSkippedTextIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testCode = """
+                                using B = System.Text;
+                                #pragma foo
+                                )
+                                using {|RH7204:A|} = System.IO;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine));
     }
 
     /// <summary>
@@ -580,6 +612,32 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
     }
 
     /// <summary>
+    /// Verifies that no code fix is offered for a block that holds another line break than the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the document</param>
+    /// <param name="markedEndOfLine">Line break behind the first directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7204-004")]
+    [Requirement("SHARED-USING-012")]
+    [Requirement("SHARED-FIX-008")]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    public async Task BlockWithAnotherLineEndingIsReportedWithoutCodeFix(string endOfLine, string markedEndOfLine)
+    {
+        const string testCode = """
+                                using StringList = System.Collections.Generic.List<string>;¶
+                                using {|RH7204:IntList|} = System.Collections.Generic.List<int>;
+
+                                public class TestClass
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
     /// Verifies that the fix keeps the indentation of a namespace with a body when a header without a blank line stands above
     /// the first directive and that directive moves away from the top
     /// </summary>
@@ -685,7 +743,9 @@ public class RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAna
         // their text changes cover the identical span and the surviving one already clears both
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId, MessageFormat, 2));
+                                  Diagnostics(RH7204UsingAliasDirectivesMustBeOrderedAlphabeticallyByAliasNameAnalyzer.DiagnosticId,
+                                              MessageFormat,
+                                              2));
     }
 
     #endregion // BatchCodeFixTestsBase

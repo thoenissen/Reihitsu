@@ -59,6 +59,7 @@ public class RH5115IndexAccessMustStayOnExpressionLineFormatterTests : Formatter
                                                     class C
                                                     {
                                                         private static readonly int[] Values = [1, 2];
+
                                                         private int _first = Values[0];
                                                         private int[] _items = [1];
 
@@ -172,7 +173,8 @@ public class RH5115IndexAccessMustStayOnExpressionLineFormatterTests : Formatter
                                                                             1 => arr[0],
                                                                             _ => 0
                                                                         };
-                                                                var b = from v in arr[0..1] select v;
+                                                                var b = from v in arr[0..1]
+                                                                        select v;
                                                                 Func<int> g = () => arr[0];
                                                                 var h = $"{arr[0]:D2}";
                                                                 var i = $"""

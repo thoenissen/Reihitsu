@@ -26,10 +26,9 @@ public sealed class LaneClassifierTests
     #region Methods
 
     /// <summary>
-    /// Verifies the category of each kind of path when the diff is not proven text-only; of the resource files, only
-    /// the two that hold the diagnostic and code-fix texts are wording, and every other one keeps the category of
-    /// where it lives; next to the agent instructions under <c>sdd/</c>, the rest of <c>sdd/</c> stays text or change
-    /// doc, also a file named like one of them in another folder or with a name that only starts like one
+    /// Verifies the category of paths under <c>sdd/</c> when the diff is not proven text-only: next to the agent instructions,
+    /// the rest of <c>sdd/</c> stays text or change doc, also a file named like one of them in another folder or with a name
+    /// that only starts like one
     /// </summary>
     /// <param name="path">Changed path</param>
     /// <param name="expected">Expected category</param>
@@ -44,6 +43,18 @@ public sealed class LaneClassifierTests
     [DataRow("sdd/policy-draft.md", PathCategory.Text)]
     [DataRow("sdd/formatter-architecture.txt", PathCategory.Text)]
     [DataRow("sdd/changes/2026-11/policy.md", PathCategory.ChangeDoc)]
+    public void ClassifyPathAssignsTheCategoryOfPathsUnderSdd(string path, PathCategory expected)
+    {
+        AssertCategoryWithoutTextOnlyProof(path, expected);
+    }
+
+    /// <summary>
+    /// Verifies that documentation outside <c>sdd/</c> is text when the diff is not proven text-only, also a file named like
+    /// one of the agent instructions under <c>sdd/</c>
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
     [DataRow("policy.md", PathCategory.Text)]
     [DataRow("documentation/asking-the-maintainer.md", PathCategory.Text)]
     [DataRow("squad/notes/README.md", PathCategory.Text)]
@@ -52,12 +63,35 @@ public sealed class LaneClassifierTests
     [DataRow(".github/ISSUE_TEMPLATE/formatter_bug_report.yml", PathCategory.Text)]
     [DataRow(".github/PULL_REQUEST_TEMPLATE.md", PathCategory.Text)]
     [DataRow("src/Reihitsu.Analyzer.Package/README.MD", PathCategory.Text)]
+    public void ClassifyPathAssignsTheCategoryOfDocumentationOutsideSdd(string path, PathCategory expected)
+    {
+        AssertCategoryWithoutTextOnlyProof(path, expected);
+    }
+
+    /// <summary>
+    /// Verifies that workflows, scripts, and agent instructions are tooling when the diff is not proven text-only
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
     [DataRow(".github/workflows/build.yml", PathCategory.Tooling)]
     [DataRow("scripts/README.md", PathCategory.Tooling)]
     [DataRow(".claude/agents/auditor.md", PathCategory.Tooling)]
     [DataRow("squad/lead.md", PathCategory.Tooling)]
     [DataRow("AGENTS.md", PathCategory.Tooling)]
     [DataRow("CLAUDE.md", PathCategory.Tooling)]
+    public void ClassifyPathAssignsTheCategoryOfWorkflowsScriptsAndAgentInstructions(string path, PathCategory expected)
+    {
+        AssertCategoryWithoutTextOnlyProof(path, expected);
+    }
+
+    /// <summary>
+    /// Verifies the category of build and configuration files when the diff is not proven text-only: a <c>reihitsu.json</c> is
+    /// tooling only in the repository root
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
     [DataRow("Directory.Build.props", PathCategory.Tooling)]
     [DataRow("Release.ruleset", PathCategory.Tooling)]
     [DataRow(".editorconfig", PathCategory.Tooling)]
@@ -66,11 +100,36 @@ public sealed class LaneClassifierTests
     [DataRow("samples/reihitsu.json", PathCategory.Unknown)]
     [DataRow("tests/Reihitsu.Cli.Test/Fixtures/reihitsu.json", PathCategory.Test)]
     [DataRow("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj", PathCategory.Tooling)]
+    public void ClassifyPathAssignsTheCategoryOfBuildAndConfigurationFiles(string path, PathCategory expected)
+    {
+        AssertCategoryWithoutTextOnlyProof(path, expected);
+    }
+
+    /// <summary>
+    /// Verifies the category of source files by where they live, and that no rule classifies an unknown kind of file, when the
+    /// diff is not proven text-only
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
     [DataRow("src/Reihitsu.Tooling/LaneClassifier.cs", PathCategory.Tooling)]
     [DataRow("tests/Reihitsu.Tooling.Test/Unit/LaneClassifierTests.cs", PathCategory.Test)]
     [DataRow("tests/Reihitsu.Formatter.Test/Unit/SampleTests.cs", PathCategory.Test)]
     [DataRow("tests/Reihitsu.ArchitectureTests/SampleTests.cs", PathCategory.Test)]
     [DataRow("src/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs", PathCategory.Production)]
+    [DataRow("notes.txt", PathCategory.Unknown)]
+    public void ClassifyPathAssignsTheCategoryOfSourceFilesAndUnknownFiles(string path, PathCategory expected)
+    {
+        AssertCategoryWithoutTextOnlyProof(path, expected);
+    }
+
+    /// <summary>
+    /// Verifies the category of resource files when the diff is not proven text-only: only the two that hold the diagnostic
+    /// and code-fix texts are wording, and every other one keeps the category of where it lives
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
     [DataRow("src/Reihitsu.Analyzer/AnalyzerResources.resx", PathCategory.Wording)]
     [DataRow("src/Reihitsu.Cli/CliResources.resx", PathCategory.Production)]
     [DataRow("src/Reihitsu.Formatter/FormatterResources.resx", PathCategory.Production)]
@@ -80,14 +139,9 @@ public sealed class LaneClassifierTests
     [DataRow("src/Reihitsu.Analyzer/AnalyzerResources.de.resx", PathCategory.Production)]
     [DataRow("tests/Reihitsu.Analyzer.Test/AnalyzerResources.resx", PathCategory.Test)]
     [DataRow("src/Reihitsu.Tooling/ToolingResources.resx", PathCategory.Tooling)]
-    [DataRow("notes.txt", PathCategory.Unknown)]
-    public void ClassifyPathAssignsTheCategoryOfEachKindOfPath(string path, PathCategory expected)
+    public void ClassifyPathAssignsTheCategoryOfResourceFiles(string path, PathCategory expected)
     {
-        // Act
-        var category = LaneClassifier.ClassifyPath(path, false);
-
-        // Assert
-        Assert.AreEqual(expected, category);
+        AssertCategoryWithoutTextOnlyProof(path, expected);
     }
 
     /// <summary>
@@ -243,8 +297,8 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
-    /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules: production
-    /// decides first, tooling next, then wording with or without test paths, then change doc, test, and text
+    /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules without production and
+    /// wording paths: tooling decides first, then change doc, test, and text
     /// </summary>
     /// <param name="categories">Categories of the changed paths</param>
     /// <param name="expected">Expected lane</param>
@@ -252,13 +306,40 @@ public sealed class LaneClassifierTests
     [DataRow(new PathCategory[0], Lane.Docs)]
     [DataRow(new[] { PathCategory.Text }, Lane.Docs)]
     [DataRow(new[] { PathCategory.Text, PathCategory.Test }, Lane.Tests)]
-    [DataRow(new[] { PathCategory.Test, PathCategory.Production }, Lane.BugFix)]
-    [DataRow(new[] { PathCategory.Production, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
-    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Text, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Tooling, PathCategory.Test }, Lane.Tooling)]
     [DataRow(new[] { PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.Tooling)]
     [DataRow(new[] { PathCategory.Tooling, PathCategory.Text, PathCategory.ChangeDoc }, Lane.Tooling)]
+    public void TryGetRequiredLaneReturnsTheNarrowestAdmittingLaneWithoutProductionAndWording(PathCategory[] categories, Lane expected)
+    {
+        AssertRequiredLane(categories, expected);
+    }
+
+    /// <summary>
+    /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules with production and
+    /// without wording paths: production decides, with or without tooling next to it, and a change doc widens the lane
+    /// </summary>
+    /// <param name="categories">Categories of the changed paths</param>
+    /// <param name="expected">Expected lane</param>
+    [TestMethod]
+    [DataRow(new[] { PathCategory.Test, PathCategory.Production }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.Text }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.Test }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
+    public void TryGetRequiredLaneReturnsTheNarrowestAdmittingLaneWithProduction(PathCategory[] categories, Lane expected)
+    {
+        AssertRequiredLane(categories, expected);
+    }
+
+    /// <summary>
+    /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules with wording and without
+    /// production paths: tooling decides first, then wording with or without test paths
+    /// </summary>
+    /// <param name="categories">Categories of the changed paths</param>
+    /// <param name="expected">Expected lane</param>
+    [TestMethod]
     [DataRow(new[] { PathCategory.Wording }, Lane.Wording)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Text }, Lane.Wording)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.ChangeDoc }, Lane.Wording)]
@@ -268,18 +349,27 @@ public sealed class LaneClassifierTests
     [DataRow(new[] { PathCategory.Wording, PathCategory.Test, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Tooling, PathCategory.Test, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
+    public void TryGetRequiredLaneReturnsTheNarrowestAdmittingLaneWithWording(PathCategory[] categories, Lane expected)
+    {
+        AssertRequiredLane(categories, expected);
+    }
+
+    /// <summary>
+    /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules with wording and
+    /// production paths: production decides, with or without tooling next to it, and a change doc widens the lane
+    /// </summary>
+    /// <param name="categories">Categories of the changed paths</param>
+    /// <param name="expected">Expected lane</param>
+    [TestMethod]
+    [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Tooling }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Tooling, PathCategory.Text, PathCategory.Test }, Lane.BugFix)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Production }, Lane.BugFix)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Test }, Lane.BugFix)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
-    public void TryGetRequiredLaneReturnsTheNarrowestAdmittingLane(PathCategory[] categories, Lane expected)
+    public void TryGetRequiredLaneReturnsTheNarrowestAdmittingLaneWithWordingAndProduction(PathCategory[] categories, Lane expected)
     {
-        // Act
-        var found = LaneClassifier.TryGetRequiredLane(categories, out var lane, out _);
-
-        // Assert
-        Assert.IsTrue(found);
-        Assert.AreEqual(expected, lane);
+        AssertRequiredLane(categories, expected);
     }
 
     /// <summary>
@@ -300,21 +390,6 @@ public sealed class LaneClassifierTests
         Assert.IsFalse(found);
         Assert.Contains("wording", reason);
         Assert.Contains("tooling", reason);
-        Assert.Contains("without a change doc", reason);
-    }
-
-    /// <summary>
-    /// Verifies that production next to wording and tooling without a change doc leaves no lane under the production
-    /// rule, which decides before the wording rule
-    /// </summary>
-    [TestMethod]
-    public void TryGetRequiredLaneFindsNoLaneForProductionWordingAndToolingWithoutChangeDoc()
-    {
-        // Act
-        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Wording, PathCategory.Production, PathCategory.Tooling], out _, out var reason);
-
-        // Assert
-        Assert.IsFalse(found);
         Assert.Contains("without a change doc", reason);
     }
 
@@ -348,23 +423,23 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
-    /// Verifies that production and tooling paths without a change doc leave no lane, because the bug-fix lane does not
-    /// admit tooling and the behavior-change lane requires a change doc
+    /// Verifies that an unclassified path next to production and tooling paths leaves no lane, because the unknown-path
+    /// rule decides before the production rule
     /// </summary>
     [TestMethod]
-    public void TryGetRequiredLaneFindsNoLaneForProductionAndToolingWithoutChangeDoc()
+    public void TryGetRequiredLaneFindsNoLaneForAnUnknownPathNextToProductionAndTooling()
     {
         // Act
-        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Production, PathCategory.Tooling], out _, out var reason);
+        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Production, PathCategory.Tooling, PathCategory.Unknown], out _, out var reason);
 
         // Assert
         Assert.IsFalse(found);
-        Assert.Contains("without a change doc", reason);
+        Assert.Contains("no lane rule classifies", reason);
     }
 
     /// <summary>
-    /// Verifies which claimed lanes cover which required lanes along the two widening orders; wording sits between
-    /// docs and tests on the bug-fix order, so tooling does not cover it and it covers only docs and itself
+    /// Verifies which required lanes a claim of docs or tests covers along the two widening orders, docs, wording, tests, bug
+    /// fix, behavior change and docs, tests, tooling, bug fix, behavior change
     /// </summary>
     /// <param name="claimed">Claimed lane</param>
     /// <param name="required">Required lane</param>
@@ -372,34 +447,76 @@ public sealed class LaneClassifierTests
     [TestMethod]
     [DataRow(Lane.Docs, Lane.Docs, true)]
     [DataRow(Lane.Docs, Lane.Tests, false)]
+    [DataRow(Lane.Docs, Lane.Tooling, false)]
     [DataRow(Lane.Tests, Lane.Docs, true)]
-    [DataRow(Lane.BugFix, Lane.Tests, true)]
     [DataRow(Lane.Tests, Lane.BugFix, false)]
-    [DataRow(Lane.Tooling, Lane.Tests, true)]
-    [DataRow(Lane.BugFix, Lane.Tooling, false)]
-    [DataRow(Lane.Tooling, Lane.BugFix, false)]
-    [DataRow(Lane.BugFix, Lane.BehaviorChange, false)]
-    [DataRow(Lane.Tooling, Lane.BehaviorChange, false)]
-    [DataRow(Lane.BehaviorChange, Lane.Tooling, true)]
-    [DataRow(Lane.BehaviorChange, Lane.BugFix, true)]
-    [DataRow(Lane.Wording, Lane.Wording, true)]
+    [DataRow(Lane.Tests, Lane.BehaviorChange, false)]
+    [DataRow(Lane.Tests, Lane.Tooling, false)]
     [DataRow(Lane.Docs, Lane.Wording, false)]
     [DataRow(Lane.Tests, Lane.Wording, true)]
+    public void CoversFollowsTheWideningOrdersForClaimedDocsAndTests(Lane claimed, Lane required, bool expected)
+    {
+        AssertCovers(claimed, required, expected);
+    }
+
+    /// <summary>
+    /// Verifies which required lanes a claim of bug fix or behavior change covers along the two widening orders, docs,
+    /// wording, tests, bug fix, behavior change and docs, tests, tooling, bug fix, behavior change; so bug fix covers tooling
+    /// </summary>
+    /// <param name="claimed">Claimed lane</param>
+    /// <param name="required">Required lane</param>
+    /// <param name="expected">Whether the claim covers the requirement</param>
+    [TestMethod]
+    [DataRow(Lane.BugFix, Lane.Docs, true)]
+    [DataRow(Lane.BehaviorChange, Lane.Docs, true)]
+    [DataRow(Lane.BugFix, Lane.Tests, true)]
+    [DataRow(Lane.BehaviorChange, Lane.Tests, true)]
+    [DataRow(Lane.BugFix, Lane.Tooling, true)]
+    [DataRow(Lane.BugFix, Lane.BehaviorChange, false)]
+    [DataRow(Lane.BehaviorChange, Lane.Tooling, true)]
+    [DataRow(Lane.BehaviorChange, Lane.BugFix, true)]
     [DataRow(Lane.BugFix, Lane.Wording, true)]
     [DataRow(Lane.BehaviorChange, Lane.Wording, true)]
+    public void CoversFollowsTheWideningOrdersForClaimedBugFixAndBehaviorChange(Lane claimed, Lane required, bool expected)
+    {
+        AssertCovers(claimed, required, expected);
+    }
+
+    /// <summary>
+    /// Verifies which required lanes a claim of tooling covers along the two widening orders, docs, wording, tests, bug fix,
+    /// behavior change and docs, tests, tooling, bug fix, behavior change; so tooling covers neither bug fix nor wording
+    /// </summary>
+    /// <param name="claimed">Claimed lane</param>
+    /// <param name="required">Required lane</param>
+    /// <param name="expected">Whether the claim covers the requirement</param>
+    [TestMethod]
+    [DataRow(Lane.Tooling, Lane.Docs, true)]
+    [DataRow(Lane.Tooling, Lane.Tests, true)]
+    [DataRow(Lane.Tooling, Lane.BugFix, false)]
+    [DataRow(Lane.Tooling, Lane.BehaviorChange, false)]
     [DataRow(Lane.Tooling, Lane.Wording, false)]
+    public void CoversFollowsTheWideningOrdersForClaimedTooling(Lane claimed, Lane required, bool expected)
+    {
+        AssertCovers(claimed, required, expected);
+    }
+
+    /// <summary>
+    /// Verifies which required lanes a claim of wording covers along the two widening orders, docs, wording, tests, bug fix,
+    /// behavior change and docs, tests, tooling, bug fix, behavior change; so wording covers only docs and itself
+    /// </summary>
+    /// <param name="claimed">Claimed lane</param>
+    /// <param name="required">Required lane</param>
+    /// <param name="expected">Whether the claim covers the requirement</param>
+    [TestMethod]
+    [DataRow(Lane.Wording, Lane.Wording, true)]
     [DataRow(Lane.Wording, Lane.Docs, true)]
     [DataRow(Lane.Wording, Lane.Tests, false)]
     [DataRow(Lane.Wording, Lane.BugFix, false)]
     [DataRow(Lane.Wording, Lane.BehaviorChange, false)]
     [DataRow(Lane.Wording, Lane.Tooling, false)]
-    public void CoversFollowsTheWideningOrders(Lane claimed, Lane required, bool expected)
+    public void CoversFollowsTheWideningOrdersForClaimedWording(Lane claimed, Lane required, bool expected)
     {
-        // Act
-        var covers = LaneClassifier.Covers(claimed, required);
-
-        // Assert
-        Assert.AreEqual(expected, covers);
+        AssertCovers(claimed, required, expected);
     }
 
     /// <summary>
@@ -437,6 +554,50 @@ public sealed class LaneClassifierTests
         // Assert
         Assert.IsTrue(parsed);
         Assert.AreEqual(lane, result);
+    }
+
+    /// <summary>
+    /// Asserts the category of a path when the diff is not proven text-only
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="expected">Expected category</param>
+    private static void AssertCategoryWithoutTextOnlyProof(string path, PathCategory expected)
+    {
+        // Act
+        var category = LaneClassifier.ClassifyPath(path, false);
+
+        // Assert
+        Assert.AreEqual(expected, category);
+    }
+
+    /// <summary>
+    /// Asserts the narrowest lane a combination of categories needs
+    /// </summary>
+    /// <param name="categories">Categories of the changed paths</param>
+    /// <param name="expected">Expected lane</param>
+    private static void AssertRequiredLane(PathCategory[] categories, Lane expected)
+    {
+        // Act
+        var found = LaneClassifier.TryGetRequiredLane(categories, out var lane, out _);
+
+        // Assert
+        Assert.IsTrue(found);
+        Assert.AreEqual(expected, lane);
+    }
+
+    /// <summary>
+    /// Asserts whether a claimed lane covers a required lane
+    /// </summary>
+    /// <param name="claimed">Claimed lane</param>
+    /// <param name="required">Required lane</param>
+    /// <param name="expected">Whether the claim covers the requirement</param>
+    private static void AssertCovers(Lane claimed, Lane required, bool expected)
+    {
+        // Act
+        var covers = LaneClassifier.Covers(claimed, required);
+
+        // Assert
+        Assert.AreEqual(expected, covers);
     }
 
     #endregion // Methods

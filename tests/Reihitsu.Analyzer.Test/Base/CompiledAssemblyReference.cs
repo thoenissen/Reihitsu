@@ -39,7 +39,10 @@ internal static class CompiledAssemblyReference
 
             if (result.Success == false)
             {
-                throw new InvalidOperationException("The referenced assembly does not compile: " + string.Join(Environment.NewLine, result.Diagnostics.Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)));
+                throw new InvalidOperationException("The referenced assembly does not compile: "
+                                                    + string.Join(Environment.NewLine,
+                                                                  result.Diagnostics.Where(static diagnostic => diagnostic.Severity
+                                                                                                                == DiagnosticSeverity.Error)));
             }
 
             return MetadataReference.CreateFromImage(stream.ToArray());

@@ -39,19 +39,25 @@ internal static class AnalyzerMetadataDiscovery
     /// Regex for rule rows in the analyzer package README
     /// </summary>
     /// <returns>The package rule row regex</returns>
-    private static readonly Regex _packageRuleRowRegex = new(@"^\| \[(RH\d{4}[A-Z]?)\]\([^)]+\)\| (?<description>.*?)\| (?<analyzer>[✔❌])\| (?<codeFix>[✔❌])\| (?<formatter>[✔❌])\|$", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _packageRuleRowRegex = new(@"^\| \[(RH\d{4}[A-Z]?)\]\([^)]+\)\| (?<description>.*?)\| (?<analyzer>[✔❌])\| (?<codeFix>[✔❌])\| (?<formatter>[✔❌])\|$",
+                                                             RegexOptions.CultureInvariant,
+                                                             Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Regex for rule document title headings
     /// </summary>
     /// <returns>The rule documentation title regex</returns>
-    private static readonly Regex _ruleDocumentationTitleRegex = new(@"^# (?<diagnosticId>RH\d{4}[A-Z]?) [—-] (?<title>.+?)\s*$", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _ruleDocumentationTitleRegex = new(@"^# (?<diagnosticId>RH\d{4}[A-Z]?) [—-] (?<title>.+?)\s*$",
+                                                                     RegexOptions.CultureInvariant,
+                                                                     Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Regex for diagnostic IDs encoded in formatter test class names
     /// </summary>
     /// <returns>The formatter test class diagnostic ID regex</returns>
-    private static readonly Regex _formatterTestClassDiagnosticIdRegex = new(@"^(RH\d{4}(?:[A-Z](?=[A-Z]))?)", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _formatterTestClassDiagnosticIdRegex = new(@"^(RH\d{4}(?:[A-Z](?=[A-Z]))?)",
+                                                                             RegexOptions.CultureInvariant,
+                                                                             Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Regex that detects numbered message-format placeholders such as <c>{0}</c>
@@ -92,8 +98,10 @@ internal static class AnalyzerMetadataDiscovery
                                                                                               && typeof(CodeFixProvider).IsAssignableFrom(type)
                                                                                               && type.GetCustomAttribute<ExportCodeFixProviderAttribute>() is not null)
                                                                                .SelectMany(CreateCodeFixProviderMetadata)
-                                                                               .OrderBy(codeFixProvider => codeFixProvider.DiagnosticId, StringComparer.Ordinal)
-                                                                               .ThenBy(codeFixProvider => codeFixProvider.CodeFixProviderType.Name, StringComparer.Ordinal)
+                                                                               .OrderBy(codeFixProvider => codeFixProvider.DiagnosticId,
+                                                                                        StringComparer.Ordinal)
+                                                                               .ThenBy(codeFixProvider => codeFixProvider.CodeFixProviderType.Name,
+                                                                                       StringComparer.Ordinal)
                                                                                .ToArray();
     }
 
@@ -140,7 +148,8 @@ internal static class AnalyzerMetadataDiscovery
                                                 .GetTypes()
                                                 .Where(type => type.IsAbstract is false
                                                                && type.IsClass
-                                                               && type.Namespace?.StartsWith("Reihitsu.Analyzer.Test.Formatter", StringComparison.Ordinal) is true
+                                                               && type.Namespace?.StartsWith("Reihitsu.Analyzer.Test.Formatter",
+                                                                                             StringComparison.Ordinal) is true
                                                                && type.Name.EndsWith("FormatterTests", StringComparison.Ordinal)
                                                                && type.GetCustomAttribute<TestClassAttribute>() is not null)
                                                 .Select(ParseDiagnosticIdFromFormatterTestClass)
@@ -195,7 +204,11 @@ internal static class AnalyzerMetadataDiscovery
                                    .Replace(@"\<", "<", StringComparison.Ordinal)
                                    .Replace(@"\>", ">", StringComparison.Ordinal);
 
-        normalizedValue = Regex.Replace(normalizedValue, @"<(?<name>[A-Za-z][A-Za-z0-9]*)\s*/>", "<${name}>", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+        normalizedValue = Regex.Replace(normalizedValue,
+                                        @"<(?<name>[A-Za-z][A-Za-z0-9]*)\s*/>",
+                                        "<${name}>",
+                                        RegexOptions.CultureInvariant,
+                                        Regex.InfiniteMatchTimeout);
 
         return _whitespaceCollapseRegex.Replace(normalizedValue, " ")
                                        .Trim()

@@ -39,7 +39,8 @@ public class RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzer : 
     #region TypesOrganizedWithRegionsAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool ShouldReport(MemberDeclarationSyntax[] relevantMembers, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
+    protected override bool ShouldReport(MemberDeclarationSyntax[] relevantMembers,
+                                         IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
     {
         if (relevantMembers.Select(GetMemberKind).Distinct().Count() <= 1)
         {

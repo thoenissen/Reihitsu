@@ -6,7 +6,7 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// <summary>
 /// Puts one space behind a modifier or prefix keyword in front of its operand (FMT-SPACE-024): a lambda modifier, a
 /// modifier of an argument, a parameter, or a function pointer's parameter, the <c>ref</c> and <c>readonly</c> of a
-/// lambda's return type, the <c>ref</c> of a ref expression, <c>await</c>, <c>stackalloc</c>, <c>var</c> in front of a
+/// <c>ref</c> type, the <c>ref</c> of a ref expression, <c>await</c>, <c>stackalloc</c>, <c>var</c> in front of a
 /// parenthesized designation, the pattern <c>not</c>, and the <c>in</c> of <c>foreach</c>, <c>from</c>, and
 /// <c>join</c>. A keyword followed by its own parenthesis, such as <c>typeof</c>, and a modifier of a member or a local
 /// declaration are not decided by this rule
@@ -28,7 +28,7 @@ internal sealed class PrefixKeywordSpacingRule : ISpacingRule
                    ArgumentSyntax argument => token == argument.RefKindKeyword,
                    ParameterSyntax parameter => parameter.Modifiers.Contains(token),
                    FunctionPointerParameterSyntax functionPointerParameter => functionPointerParameter.Modifiers.Contains(token),
-                   RefTypeSyntax refType => IsRefOfALambdaReturnType(token, refType),
+                   RefTypeSyntax refType => IsKeywordOfARefType(token, refType),
                    RefExpressionSyntax refExpression => token == refExpression.RefKeyword,
                    AwaitExpressionSyntax awaitExpression => token == awaitExpression.AwaitKeyword,
                    StackAllocArrayCreationExpressionSyntax stackAlloc => token == stackAlloc.StackAllocKeyword,
@@ -44,20 +44,14 @@ internal sealed class PrefixKeywordSpacingRule : ISpacingRule
     }
 
     /// <summary>
-    /// Determines whether the token is the <c>ref</c> or the <c>readonly</c> of a lambda's return type. The <c>ref</c> type
-    /// of any other declaration keeps the author's spacing
+    /// Determines whether the token is the <c>ref</c> or the <c>readonly</c> of a <c>ref</c> type, wherever the type
+    /// stands: a lambda's return type or a declaration's type, such as a local's, a field's, or a method's return type
     /// </summary>
     /// <param name="token">The token to inspect</param>
     /// <param name="refType">The ref type the token belongs to</param>
-    /// <returns><see langword="true"/> if the token modifies a lambda's return type; otherwise, <see langword="false"/></returns>
-    private static bool IsRefOfALambdaReturnType(SyntaxToken token, RefTypeSyntax refType)
+    /// <returns><see langword="true"/> if the token is the <c>ref</c> or the <c>readonly</c> of the ref type; otherwise, <see langword="false"/></returns>
+    private static bool IsKeywordOfARefType(SyntaxToken token, RefTypeSyntax refType)
     {
-        if (refType.Parent is not ParenthesizedLambdaExpressionSyntax lambda
-            || lambda.ReturnType != refType)
-        {
-            return false;
-        }
-
         return token == refType.RefKeyword
                || token == refType.ReadOnlyKeyword;
     }

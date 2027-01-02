@@ -38,7 +38,8 @@ public class LineBreakTriviaUtilitiesTests
         var result = LineBreakTriviaUtilities.PrependEndOfLine(token, "\n");
 
         // Assert
-        Assert.IsTrue(result.LeadingTrivia.Count > 0 && result.LeadingTrivia[0].IsKind(SyntaxKind.EndOfLineTrivia), "An end-of-line trivia should be prepended.");
+        Assert.IsTrue(result.LeadingTrivia.Count > 0 && result.LeadingTrivia[0].IsKind(SyntaxKind.EndOfLineTrivia),
+                      "An end-of-line trivia should be prepended.");
         Assert.AreEqual("\n", result.LeadingTrivia[0].ToString(), "The prepended end-of-line should use the requested sequence.");
     }
 
@@ -110,7 +111,9 @@ public class LineBreakTriviaUtilitiesTests
         var result = LineBreakTriviaUtilities.CollapseTokenToSameLine(method, tokenAfterAttribute);
 
         // Assert
-        Assert.AreSame(method, result, "The collapse must be refused and return the same node so the directive keeps its own line and callers terminate.");
+        Assert.AreSame(method,
+                       result,
+                       "The collapse must be refused and return the same node so the directive keeps its own line and callers terminate.");
     }
 
     /// <summary>
@@ -260,7 +263,9 @@ public class LineBreakTriviaUtilitiesTests
 
         // Assert
         Assert.AreEqual(comma.TrailingTrivia, result, "The helper should keep the trailing trivia as it is.");
-        Assert.AreEqual("    /* one\n       two */ ", token.LeadingTrivia.ToFullString(), "The fixture's comment should stand in the leading trivia of the token.");
+        Assert.AreEqual("    /* one\n       two */ ",
+                        token.LeadingTrivia.ToFullString(),
+                        "The fixture's comment should stand in the leading trivia of the token.");
     }
 
     /// <summary>
@@ -316,6 +321,65 @@ public class LineBreakTriviaUtilitiesTests
 
         // Assert
         Assert.AreEqual("int x = 1;", result.ToFullString(), "The joined gap should hold one space.");
+    }
+
+    /// <summary>
+    /// Verifies that a join writes one space between two <c>..</c> tokens, whose dots, written without whitespace, the parser
+    /// composes across the gap, so the text would not parse back as the same two tokens
+    /// </summary>
+    /// <param name="endOfLine">The line break in the joined gap</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void JoinGapsWritesSpaceBetweenTwoRangeOperators(string endOfLine)
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression($"a[1 ..{endOfLine}    ..2]");
+        var outerRange = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+        var innerRange = (RangeExpressionSyntax)outerRange.RightOperand;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(outerRange.OperatorToken, innerRange.OperatorToken)]);
+
+        // Assert
+        Assert.AreEqual("a[1 .. ..2]", result.ToFullString(), "The joined gap between the two '..' should hold one space.");
+    }
+
+    /// <summary>
+    /// Verifies that a join writes one space between a <c>..</c> and a real literal written without its integer part
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    public void JoinGapsWritesSpaceBetweenRangeOperatorAndRealLiteralWithoutIntegerPart()
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression("a[1 ..\n    .5]");
+        var range = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(range.OperatorToken, range.RightOperand.GetFirstToken())]);
+
+        // Assert
+        Assert.AreEqual("a[1 .. .5]", result.ToFullString(), "The joined gap between '..' and '.5' should hold one space.");
+    }
+
+    /// <summary>
+    /// Verifies that a join writes no space between a <c>..</c> and a token that does not start with a dot
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    public void JoinGapsWritesNoSpaceBetweenRangeOperatorAndIntegerLiteral()
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression("a[1 ..\n    2]");
+        var range = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(range.OperatorToken, range.RightOperand.GetFirstToken())]);
+
+        // Assert
+        Assert.AreEqual("a[1 ..2]", result.ToFullString(), "The joined gap between '..' and '2' should hold no whitespace.");
     }
 
     /// <summary>

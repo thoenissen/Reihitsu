@@ -22,8 +22,8 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// them, moves with the literal's opening quotes (the raw string's own alignment is replaced by that move,
 /// <see cref="GetKeptColumnReader"/>); outside every raw string literal, a line that starts in a hole of another
 /// interpolated string keeps its column. A line of a comment moves with the token in front of which it stands; a comment
-/// line in column 0, the line of a directive other than <c>#region</c> and <c>#endregion</c>, and a line of disabled text
-/// keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
+/// line in column 0, the line of a directive other than <c>#region</c> and <c>#endregion</c>, the line of an inactive
+/// <c>#region</c> or <c>#endregion</c> that stays as written (FMT-PIPE-044), and a line of disabled text keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
 /// string literal. A line that keeps its column keeps the whitespace in front of it as written and does not move with a raw
 /// string literal around it (<see cref="LayoutModel.SetKeepingWhitespace"/>), and a line inside another string literal or a
 /// comment that spans lines starts no line the phase places, so it keeps its column as well. The lines above a part that
@@ -47,8 +47,9 @@ internal static class KeptPartLayout
     /// Places the later lines of every part, and the lines above every part that keeps them. When
     /// <paramref name="recordsFailures"/> is set, a part one of whose moving lines, by the part's shift or with a token a join
     /// moved, would start left of the column of the line on which the target starts is recorded as a part that cannot keep its
-    /// code (FMT-PIPE-035), and a part one of whose moving lines above it would start there is recorded as a part whose lines
-    /// above cannot stay with it (FMT-PIPE-037)
+    /// code (FMT-PIPE-035), as is the target's embedded statement when its later lines are not written from it (RH5120-009),
+    /// and a part one of whose moving lines above it would start there is recorded as a part whose lines above cannot stay
+    /// with it (FMT-PIPE-037)
     /// </summary>
     /// <param name="root">The root of the indentation phase</param>
     /// <param name="model">The layout model</param>
@@ -64,14 +65,13 @@ internal static class KeptPartLayout
         }
 
         var tokens = keptParts.GetTokens(root);
-        var lineStarts = LineStartIndex.For(root.SyntaxTree);
-        var text = root.SyntaxTree.GetText();
+        var placement = new KeptPartPlacement(root, model, context, recordsFailures);
 
         for (var partIndex = 0; partIndex < tokens.Length; partIndex++)
         {
             if (tokens[partIndex] is { Length: > 0 } partTokens)
             {
-                PlacePart(root, text, lineStarts, model, context, keptParts, partIndex, partTokens, recordsFailures);
+                PlacePart(placement, partIndex, partTokens);
             }
         }
     }
@@ -94,71 +94,89 @@ internal static class KeptPartLayout
     }
 
     /// <summary>
-    /// Places the later lines of one part, and the lines above it where it keeps them, which move by the part's shift
+    /// Places the later lines of one part, and the lines above it where it keeps them, which move by the part's shift, and
+    /// records, where failures are recorded, whether the part cannot keep its code
     /// </summary>
-    /// <param name="root">The root of the indentation phase</param>
-    /// <param name="text">The text of the root</param>
-    /// <param name="lineStarts">The line starts of the root</param>
-    /// <param name="model">The layout model</param>
-    /// <param name="context">The formatting context</param>
-    /// <param name="keptParts">The parts</param>
+    /// <param name="placement">The shared inputs of the placement</param>
     /// <param name="partIndex">The index of the part</param>
     /// <param name="partTokens">The tokens of the part</param>
-    /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
-    private static void PlacePart(SyntaxNode root,
-                                  SourceText text,
-                                  LineStartIndex lineStarts,
-                                  LayoutModel model,
-                                  FormattingContext context,
-                                  KeptParts keptParts,
+    private static void PlacePart(KeptPartPlacement placement,
                                   int partIndex,
-                                  SyntaxToken[] partTokens,
-                                  bool recordsFailures)
+                                  SyntaxToken[] partTokens)
     {
-        var partEnd = partTokens[partTokens.Length - 1].Span.End;
-        var partSpan = TextSpan.FromBounds(partTokens[0].SpanStart, partEnd);
+        var partShift = GetDelta(placement.Model, placement.KeptParts, partIndex, partTokens, 0);
 
-        if (keptParts.KeepsLinesAbove(partIndex))
+        placement.StartPart(partShift);
+
+        if (placement.KeptParts.KeepsLinesAbove(partIndex))
         {
-            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, partTokens[0], GetDelta(model, keptParts, partIndex, partTokens, 0), false, partEnd, recordsFailures, true);
+            PlaceCommentLines(placement,
+                              partIndex,
+                              partTokens[0],
+                              partShift,
+                              false,
+                              partTokens[partTokens.Length - 1].Span.End,
+                              true);
         }
 
         for (var tokenIndex = 1; tokenIndex < partTokens.Length; tokenIndex++)
         {
-            var token = partTokens[tokenIndex];
-
             // A token whose line break a join removed follows the line in front of it, which places it
-            if (keptParts.StartsLine(partIndex, tokenIndex) == false
-                || LayoutComputer.IsFirstOnLine(token) == false)
+            if (placement.KeptParts.StartsLine(partIndex, tokenIndex) == false
+                || LayoutComputer.IsFirstOnLine(partTokens[tokenIndex]) == false)
             {
                 continue;
             }
 
-            var lineNumber = LayoutComputer.GetLine(token);
-            var interpolatedString = GetEnclosingInterpolatedString(token, partSpan);
-            var keepsColumn = interpolatedString != null
-                              && IsRawString(interpolatedString) == false;
-            var anchor = GetLineAnchor(model, lineNumber, interpolatedString);
-            var delta = GetDelta(model, keptParts, partIndex, partTokens, GetAnchorIndex(partTokens, tokenIndex, anchor));
-
-            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, token, delta, keepsColumn, partEnd, recordsFailures, false);
-
-            if (lineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn))
-            {
-                if (keepsColumn)
-                {
-                    model.SetKeepingWhitespace(lineNumber, new TokenLayout(writtenColumn, Source, anchor));
-                }
-                else
-                {
-                    PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, anchor, recordsFailures, false);
-                }
-            }
+            PlacePartLine(placement, partIndex, partTokens, tokenIndex);
         }
 
-        if (recordsFailures)
+        if (placement.RecordsFailures)
         {
-            RecordRawStringLinesLeftOfTarget(root, text, model, context, keptParts, partIndex, partTokens);
+            RecordRawStringLines(placement, partIndex, partTokens);
+
+            if (partTokens[0] == placement.EmbeddedStatementStart
+                && IsWrittenFromOwner(placement, placement.KeptParts.GetOriginalColumn(partIndex, 0)))
+            {
+                placement.KeptParts.MarkFailed(partIndex);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Places the line a later token of a part starts, and the lines the trivia in front of the token starts. A line in a hole
+    /// of an interpolated string that is no raw string literal keeps its column; every other line moves with its anchor
+    /// </summary>
+    /// <param name="placement">The shared inputs of the placement</param>
+    /// <param name="partIndex">The index of the part</param>
+    /// <param name="partTokens">The tokens of the part</param>
+    /// <param name="tokenIndex">The index of the token that starts the line</param>
+    private static void PlacePartLine(KeptPartPlacement placement,
+                                      int partIndex,
+                                      SyntaxToken[] partTokens,
+                                      int tokenIndex)
+    {
+        var token = partTokens[tokenIndex];
+        var partEnd = partTokens[partTokens.Length - 1].Span.End;
+        var lineNumber = LayoutComputer.GetLine(token);
+        var interpolatedString = GetEnclosingInterpolatedString(token, TextSpan.FromBounds(partTokens[0].SpanStart, partEnd));
+        var keepsColumn = interpolatedString != null
+                          && IsRawString(interpolatedString) == false;
+        var anchor = GetLineAnchor(placement.Model, lineNumber, interpolatedString);
+        var delta = GetDelta(placement.Model, placement.KeptParts, partIndex, partTokens, GetAnchorIndex(partTokens, tokenIndex, anchor));
+
+        PlaceCommentLines(placement, partIndex, token, delta, keepsColumn, partEnd, false);
+
+        if (placement.LineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn))
+        {
+            if (keepsColumn)
+            {
+                placement.Model.SetKeepingWhitespace(lineNumber, new TokenLayout(writtenColumn, Source, anchor));
+            }
+            else
+            {
+                PlaceLine(placement, partIndex, lineNumber, writtenColumn, delta, anchor, false);
+            }
         }
     }
 
@@ -226,25 +244,19 @@ internal static class KeptPartLayout
     /// <summary>
     /// Records a part as one that cannot keep its code when a line of a multi-line raw string literal inside it, which moves
     /// with the literal's opening quotes, would start left of the column of the line on which the target starts
-    /// (FMT-PIPE-035). A line the move does not write, an empty one or one inside nested text, does not count
-    /// (<see cref="RawStringLineUtilities.MovesLine"/>); a line a token starts is counted where it is placed
+    /// (FMT-PIPE-035). The column is read without the floor at 0 the written line gets, so a line the move would cut off at
+    /// column 0 counts as well where the target's line starts there. A line the move does not write, an empty one or one inside nested text, does not count
+    /// (<see cref="RawStringLineUtilities.MovesLine"/>); a line a token starts is counted where it is placed. Every line that
+    /// counts is counted as a later line of the part as well (<see cref="KeptPartPlacement.CountLaterLine"/>)
     /// </summary>
-    /// <param name="root">The root of the indentation phase</param>
-    /// <param name="text">The text of the root</param>
-    /// <param name="model">The layout model</param>
-    /// <param name="context">The formatting context</param>
-    /// <param name="keptParts">The parts</param>
+    /// <param name="placement">The shared inputs of the placement</param>
     /// <param name="partIndex">The index of the part</param>
     /// <param name="partTokens">The tokens of the part</param>
-    private static void RecordRawStringLinesLeftOfTarget(SyntaxNode root,
-                                                         SourceText text,
-                                                         LayoutModel model,
-                                                         FormattingContext context,
-                                                         KeptParts keptParts,
-                                                         int partIndex,
-                                                         SyntaxToken[] partTokens)
+    private static void RecordRawStringLines(KeptPartPlacement placement,
+                                             int partIndex,
+                                             SyntaxToken[] partTokens)
     {
-        if (context.RootLineStartColumn is not { } rootLineStartColumn)
+        if (placement.RootLineStartColumn is not { } rootLineStartColumn)
         {
             return;
         }
@@ -258,22 +270,66 @@ internal static class KeptPartLayout
                 continue;
             }
 
-            var closingLineNumber = text.Lines.GetLineFromPosition(literal.Span.End).LineNumber;
+            var closingLineNumber = placement.Text.Lines.GetLineFromPosition(literal.Span.End).LineNumber;
 
-            for (var lineNumber = text.Lines.GetLineFromPosition(literal.SpanStart).LineNumber + 1; lineNumber <= closingLineNumber; lineNumber++)
+            for (var lineNumber = placement.Text.Lines.GetLineFromPosition(literal.SpanStart).LineNumber + 1;
+                 lineNumber <= closingLineNumber;
+                 lineNumber++)
             {
-                var line = text.Lines[lineNumber];
+                var line = placement.Text.Lines[lineNumber];
 
-                if (RawStringLineUtilities.MovesLine(root, line)
-                    && model.TryGetLayout(lineNumber, out _) == false
-                    && model.GetColumnAfterRawStringShift(lineNumber, RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString())) < rootLineStartColumn)
+                if (RawStringLineUtilities.MovesLine(placement.Root, line) == false
+                    || placement.Model.TryGetLayout(lineNumber, out _))
                 {
-                    keptParts.MarkFailed(partIndex);
+                    continue;
+                }
+
+                var writtenColumn = RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString());
+                var delta = placement.Model.GetRawStringShift(lineNumber);
+
+                placement.CountLaterLine(writtenColumn, delta);
+
+                if (writtenColumn + delta < rootLineStartColumn)
+                {
+                    placement.KeptParts.MarkFailed(partIndex);
 
                     return;
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Determines whether the later lines of the target's embedded statement are not written from the statement itself
+    /// (RH5120-009), with the columns as written: one of them starts left of the statement's first token, or the leftmost one
+    /// starts exactly one or two levels right of the target's first token or of the line on which the target starts, and not
+    /// a whole number of levels right of the statement's first token
+    /// </summary>
+    /// <param name="placement">The shared inputs of the placement, which hold the leftmost later line of the statement</param>
+    /// <param name="statementColumn">The column the statement's first token is written in</param>
+    /// <returns><see langword="true"/> if the statement does not keep its code; otherwise, <see langword="false"/></returns>
+    private static bool IsWrittenFromOwner(KeptPartPlacement placement, int statementColumn)
+    {
+        if (placement.LeftmostLaterLineColumn is not { } leftmostColumn)
+        {
+            return false;
+        }
+
+        return leftmostColumn < statementColumn
+               || ((leftmostColumn - statementColumn) % FormattingContext.IndentSize != 0
+                   && (IsOneOrTwoLevelsRightOf(leftmostColumn, placement.RootFirstTokenColumn)
+                       || IsOneOrTwoLevelsRightOf(leftmostColumn, placement.RootLineStartColumn)));
+    }
+
+    /// <summary>
+    /// Determines whether a column lies exactly one or two indentation levels right of another
+    /// </summary>
+    /// <param name="column">The column</param>
+    /// <param name="startColumn">The other column, or <see langword="null"/> when there is none</param>
+    /// <returns><see langword="true"/> if the column lies one or two levels right of the other one; otherwise, <see langword="false"/></returns>
+    private static bool IsOneOrTwoLevelsRightOf(int column, int? startColumn)
+    {
+        return column - startColumn is FormattingContext.IndentSize or 2 * FormattingContext.IndentSize;
     }
 
     /// <summary>
@@ -338,31 +394,19 @@ internal static class KeptPartLayout
     /// of the part's first token, above the part's first line, where the part keeps the lines above it (FMT-PIPE-037). A line
     /// that keeps its column keeps the whitespace in front of it as written, also in front of a directive
     /// </summary>
-    /// <param name="root">The root of the indentation phase</param>
-    /// <param name="text">The text of the root</param>
-    /// <param name="lineStarts">The line starts of the root</param>
-    /// <param name="model">The layout model</param>
-    /// <param name="context">The formatting context</param>
-    /// <param name="keptParts">The parts</param>
+    /// <param name="placement">The shared inputs of the placement</param>
     /// <param name="partIndex">The index of the part</param>
     /// <param name="token">The token in front of which the trivia stands</param>
     /// <param name="delta">The number of columns the token's line moves by</param>
     /// <param name="keepsColumn">Whether the token's line keeps its column, as a line that starts in a hole of an interpolated string outside every raw string literal of the part does, and so does every line in front of the token</param>
     /// <param name="partEnd">The end of the part</param>
-    /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
     /// <param name="isAbovePart">Whether the lines stand above the part, in front of its first token</param>
-    private static void PlaceCommentLines(SyntaxNode root,
-                                          SourceText text,
-                                          LineStartIndex lineStarts,
-                                          LayoutModel model,
-                                          FormattingContext context,
-                                          KeptParts keptParts,
+    private static void PlaceCommentLines(KeptPartPlacement placement,
                                           int partIndex,
                                           SyntaxToken token,
                                           int delta,
                                           bool keepsColumn,
                                           int partEnd,
-                                          bool recordsFailures,
                                           bool isAbovePart)
     {
         var tokenLine = LayoutComputer.GetLine(token);
@@ -371,55 +415,71 @@ internal static class KeptPartLayout
         {
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                 || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-                || lineStarts.IsLineStart(trivia.FullSpan.Start, out var lineNumber) == false
+                || placement.LineStarts.IsLineStart(trivia.FullSpan.Start, out var lineNumber) == false
                 || lineNumber == tokenLine
-                || lineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn) == false)
+                || placement.LineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn) == false)
             {
                 continue;
             }
 
             if (keepsColumn
                 || trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                || SyntaxIndentationUtilities.KeepsItsColumn(root, text, text.Lines[lineNumber], partEnd))
+                || SyntaxIndentationUtilities.KeepsItsColumn(placement.Root,
+                                                             placement.Text,
+                                                             placement.Text.Lines[lineNumber],
+                                                             partEnd,
+                                                             placement.KeepsInactiveDirectives))
             {
-                model.SetKeepingWhitespace(lineNumber, new TokenLayout(writtenColumn, Source, token));
+                placement.Model.SetKeepingWhitespace(lineNumber, new TokenLayout(writtenColumn, Source, token));
             }
             else
             {
-                PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, token, recordsFailures, isAbovePart);
+                PlaceLine(placement, partIndex, lineNumber, writtenColumn, delta, token, isAbovePart);
             }
         }
     }
 
     /// <summary>
-    /// Places one moving line of a part or above it. A line that would start left of the column of the line on which the
-    /// target starts is recorded, when <paramref name="recordsFailures"/> is set, as a part that cannot keep its code, or, for
+    /// Places one moving line of a part or above it, and counts a line of the part as a later line
+    /// (<see cref="KeptPartPlacement.CountLaterLine"/>). A line that would start left of the column of the line on which the
+    /// target starts is recorded, when <see cref="KeptPartPlacement.RecordsFailures"/> is set, as a part that cannot keep its code, or, for
     /// a line above the part, as a part whose lines above cannot stay with it
     /// </summary>
-    /// <param name="model">The layout model</param>
-    /// <param name="context">The formatting context</param>
-    /// <param name="keptParts">The parts</param>
+    /// <param name="placement">The shared inputs of the placement</param>
     /// <param name="partIndex">The index of the part</param>
     /// <param name="lineNumber">The line</param>
-    /// <param name="column">The column of the line</param>
+    /// <param name="writtenColumn">The column the line is written in</param>
+    /// <param name="delta">The number of columns the line moves</param>
     /// <param name="anchor">The anchor of the line, which the layout keeps for the next sweep</param>
-    /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
     /// <param name="isAbovePart">Whether the line stands above the part</param>
-    private static void PlaceLine(LayoutModel model, FormattingContext context, KeptParts keptParts, int partIndex, int lineNumber, int column, SyntaxToken anchor, bool recordsFailures, bool isAbovePart)
+    private static void PlaceLine(KeptPartPlacement placement,
+                                  int partIndex,
+                                  int lineNumber,
+                                  int writtenColumn,
+                                  int delta,
+                                  SyntaxToken anchor,
+                                  bool isAbovePart)
     {
-        model.Set(lineNumber, new TokenLayout(column, Source, anchor));
+        var column = writtenColumn + delta;
 
-        if (recordsFailures
-            && context.RootLineStartColumn is { } rootLineStartColumn
+        if (isAbovePart == false)
+        {
+            placement.CountLaterLine(writtenColumn, delta);
+        }
+
+        placement.Model.Set(lineNumber, new TokenLayout(column, Source, anchor));
+
+        if (placement.RecordsFailures
+            && placement.RootLineStartColumn is { } rootLineStartColumn
             && column < rootLineStartColumn)
         {
             if (isAbovePart)
             {
-                keptParts.MarkLinesAboveFailed(partIndex);
+                placement.KeptParts.MarkLinesAboveFailed(partIndex);
             }
             else
             {
-                keptParts.MarkFailed(partIndex);
+                placement.KeptParts.MarkFailed(partIndex);
             }
         }
     }

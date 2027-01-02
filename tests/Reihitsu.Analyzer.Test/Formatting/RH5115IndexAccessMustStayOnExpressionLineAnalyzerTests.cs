@@ -1361,7 +1361,8 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
                                     void M(int[] arr)
                                     {
                                         var v = arr
-                                            {|RH5115:[|}0] + Foo /* c */ (1);
+                                            {|RH5115:[|}0]
+                                            + Foo /* c */ (1);
                                     }
 
                                     int Foo(int v)
@@ -1375,7 +1376,8 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
                                  {
                                      void M(int[] arr)
                                      {
-                                         var v = arr[0] + Foo /* c */ (1);
+                                         var v = arr[0]
+                                             + Foo /* c */ (1);
                                      }
 
                                      int Foo(int v)
@@ -1518,14 +1520,16 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
         const string testData = """
                                 class C
                                 {
-                                    char P /* p */ { get; } = "ab"
+                                    char P /* p */ { get; } =
+                                        "ab"
                                         {|RH5115:[|}0];
                                 }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     char P /* p */ { get; } = "ab"[0];
+                                     char P /* p */ { get; } =
+                                         "ab"[0];
                                  }
                                  """;
 

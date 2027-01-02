@@ -299,7 +299,9 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzerTests : Analyzer
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -321,7 +323,9 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzerTests : Analyzer
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Diagnostic cases
@@ -627,12 +631,13 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzerTests : Analyzer
     #region Malformed XML cases
 
     /// <summary>
-    /// Verifies that an enum member with an unescaped ampersand in its XML documentation does not crash the analyzer.
-    /// Malformed XML must be handled gracefully and degrade to a no-expanded-documentation result
+    /// Verifies that an enum member with an unescaped ampersand in its XML documentation is reported,
+    /// because the compiler discards documentation whose XML is not well-formed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForEnumMemberWithMalformedAmpersandInDocumentation()
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyDiagnosticForEnumMemberWithMalformedAmpersandInDocumentation()
     {
         const string source = """
                               namespace TestNamespace;
@@ -640,12 +645,13 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzerTests : Analyzer
                               internal enum Status
                               {
                                   /// <summary>A & B</summary>
-                                  Active,
+                                  {|#0:Active|},
                               }
                               """;
 
         await Verify(source,
-                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

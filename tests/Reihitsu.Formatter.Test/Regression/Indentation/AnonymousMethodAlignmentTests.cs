@@ -63,7 +63,7 @@ public class AnonymousMethodAlignmentTests : FormatterTestsBase
                                                             {
                                                                 return 1;
                                                             };
-                                        Func<int, int> d = delegate (int a)
+                                        Func<int, int> d = delegate(int a)
                                                            {
                                                                return a;
                                                            };
@@ -180,10 +180,10 @@ public class AnonymousMethodAlignmentTests : FormatterTestsBase
                                                  Console.WriteLine();
                                              };
 
-                                        var q = new List<int>().Select(delegate (int b)
+                                        var q = new List<int>().Select(delegate(int b)
                                                                        {
                                                                            return b;
-                                                                       }).Where(delegate (int b)
+                                                                       }).Where(delegate(int b)
                                                                                 {
                                                                                     return b > 0;
                                                                                 });
@@ -449,8 +449,8 @@ public class AnonymousMethodAlignmentTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Func<int, int, int> e = delegate (int a,
-                                                                          int b)
+                                        Func<int, int, int> e = delegate(int a,
+                                                                         int b)
                                                                 {
                                                                     return a;
                                                                 };
@@ -584,7 +584,7 @@ public class AnonymousMethodAlignmentTests : FormatterTestsBase
                                                          {
                                                              return 1;
                                                          };
-                                     Func<int, int> d = delegate (int a)
+                                     Func<int, int> d = delegate(int a)
                                                         {
                                                             return a;
                                                         };

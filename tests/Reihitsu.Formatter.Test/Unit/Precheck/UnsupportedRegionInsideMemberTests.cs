@@ -446,12 +446,9 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a region directive refuses the input at every position inside a member: in a body, a nested block, a local
-    /// function, a lambda, a switch section and in front of a switch label, between an if block and its else, in a method chain,
-    /// in an initializer, an object initializer, a collection expression, a switch expression, a pattern, an argument list, an
-    /// accessor list, an accessor body, an event's accessor list, a parameter list, an attribute's arguments, between two attribute
-    /// lists, between a parameter list and the body, between an expression body and its semicolon, in an enum member, and in a
-    /// constructor, an indexer, an operator, and a delegate
+    /// Verifies that a region directive refuses the input between the statements of a body: in a method body, a nested block,
+    /// a local function and around one, a lambda, a switch section and in front of a switch label, and between an if block
+    /// and its else
     /// </summary>
     /// <param name="members">The members of the class <c>C</c></param>
     /// <param name="reported">The text that is reported</param>
@@ -465,6 +462,19 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    void M(int a)\n    {\n        switch (a)\n        {\n            case 1:\n                #region R\n                break;\n                #endregion\n        }\n    }", "#region R", DisplayName = "Switch section")]
     [DataRow("    void M(int a)\n    {\n        switch (a)\n        {\n            #region R\n            case 1:\n                break;\n            #endregion\n        }\n    }", "#region R", DisplayName = "In front of a switch label")]
     [DataRow("    void M(bool a)\n    {\n        if (a)\n        {\n        }\n        #region R\n        else\n        {\n        }\n        #endregion\n    }", "#region R", DisplayName = "Between an if block and its else")]
+    public void RegionBetweenTheStatementsOfABodyIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input inside an expression: in a method chain, a collection expression,
+    /// an initializer, an anonymous object, a switch expression, a pattern, and an argument list
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    void M(string a)\n    {\n        var x = a\n            #region R\n            .Trim();\n            #endregion\n    }", "#region R", DisplayName = "Method chain")]
     [DataRow("    int[] F = [\n        #region R\n        1,\n        #endregion\n        2\n    ];", "#region R", DisplayName = "Collection expression of a field")]
     [DataRow("    int[] P { get; } = [\n        #region R\n        1,\n        #endregion\n        2\n    ];", "#region R", DisplayName = "Collection expression of a property")]
@@ -475,10 +485,37 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    bool M(object o)\n    {\n        return o is [\n            #region R\n            1,\n            #endregion\n            2\n        ];\n    }", "#region R", DisplayName = "List pattern")]
     [DataRow("    bool M(object o)\n    {\n        return o is (\n            #region R\n            1 or 2\n            #endregion\n        );\n    }", "#region R", DisplayName = "Parenthesized pattern")]
     [DataRow("    void M(int a, int b)\n    {\n        M(\n            #region R\n            1,\n            #endregion\n            2);\n    }", "#region R", DisplayName = "Argument list")]
+    public void RegionInsideAnExpressionIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input in the accessor list of a property, an indexer, and an event, and
+    /// in an accessor body
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    int P\n    {\n        #region R\n        get;\n        #endregion\n        set;\n    }", "#region R", DisplayName = "Property accessor list")]
     [DataRow("    int P\n    {\n        get\n        {\n            #region R\n            return 1;\n            #endregion\n        }\n    }", "#region R", DisplayName = "Accessor body")]
     [DataRow("    int this[int i]\n    {\n        #region R\n        get => i;\n        #endregion\n    }", "#region R", DisplayName = "Indexer accessor list")]
     [DataRow("    event System.Action E\n    {\n        #region R\n        add\n        {\n        }\n        #endregion\n        remove\n        {\n        }\n    }", "#region R", DisplayName = "Event accessor list")]
+    public void RegionInsideAnAccessorListIsUnsupported(string members, string reported)
+    {
+        AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive refuses the input in a parameter list, also of a delegate, in an attribute's
+    /// arguments, between two attribute lists, between a parameter list and the body, between an expression body and its
+    /// semicolon, and in the body of a constructor and an operator
+    /// </summary>
+    /// <param name="members">The members of the class <c>C</c></param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
     [DataRow("    void M(int a,\n           #region R\n           int b)\n           #endregion\n    {\n    }", "#region R", DisplayName = "Parameter list")]
     [DataRow("    [System.Obsolete(\n        #region R\n        \"a\")]\n        #endregion\n    void M()\n    {\n    }", "#region R", DisplayName = "Attribute arguments")]
     [DataRow("    [System.Obsolete]\n    #region R\n    [System.CLSCompliant(false)]\n    #endregion\n    void M()\n    {\n    }", "#region R", DisplayName = "Between two attribute lists")]
@@ -487,7 +524,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("    C()\n    {\n        #region R\n        #endregion\n    }", "#region R", DisplayName = "Constructor body")]
     [DataRow("    public static C operator +(C a, C b)\n    {\n        #region R\n        return a;\n        #endregion\n    }", "#region R", DisplayName = "Operator body")]
     [DataRow("    delegate void D(int a,\n                    #region R\n                    int b);\n    #endregion", "#region R", DisplayName = "Delegate parameter list")]
-    public void RegionInsideAMemberIsUnsupported(string members, string reported)
+    public void RegionInsideAMembersHeadOrBodyIsUnsupported(string members, string reported)
     {
         AssertUnsupportedFor(RegionInsideMemberReason, WrapInClass(members), reported);
     }
@@ -565,10 +602,9 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every position between members is supported: around an assembly and a module attribute list, an extern alias,
-    /// a using directive inside a block-scoped namespace, the types of a file-scoped namespace up to the end of the file, the
-    /// members of an enum up to its closing brace, the types of a namespace up to its closing brace, a delegate, an event field, an
-    /// attributed member, the members of an interface and of a struct, and a nested type at depth two and its members
+    /// Verifies that a region is supported around an assembly and a module attribute list, an extern alias, a using directive
+    /// inside a block-scoped namespace, the types of a file-scoped namespace and a type up to the end of the file, and the
+    /// types of a namespace up to its closing brace
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
@@ -578,16 +614,28 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     [DataRow("#region Aliases\nextern alias A;\n#endregion\n\nclass C\n{\n}", DisplayName = "Extern alias")]
     [DataRow("namespace N\n{\n    #region Usings\n    using System;\n    #endregion\n\n    class C\n    {\n    }\n}", DisplayName = "Using directive inside a namespace")]
     [DataRow("namespace N;\n\n#region Types\nclass C\n{\n}\n#endregion", DisplayName = "File-scoped namespace up to the end of the file")]
-    [DataRow("enum E\n{\n    #region Values\n    A,\n    B\n    #endregion\n}", DisplayName = "Members of an enum up to its closing brace")]
     [DataRow("namespace N\n{\n    #region Types\n    class C\n    {\n    }\n    #endregion\n}", DisplayName = "Types of a namespace up to its closing brace")]
+    [DataRow("#region Types\nclass C\n{\n}\n#endregion", DisplayName = "Type up to the end of the file")]
+    public void RegionAroundATopLevelDeclarationIsSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
+    /// Verifies that a region is supported around the members of an enum up to its closing brace, a delegate, an event field,
+    /// an attributed member, the members of an interface and of a struct, and a nested type at depth two and its members
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-023")]
+    [DataRow("enum E\n{\n    #region Values\n    A,\n    B\n    #endregion\n}", DisplayName = "Members of an enum up to its closing brace")]
     [DataRow("class C\n{\n    #region Delegates\n    delegate void D(int a);\n    #endregion\n}", DisplayName = "Delegate")]
     [DataRow("class C\n{\n    #region Events\n    event System.Action E;\n    #endregion\n}", DisplayName = "Event field")]
     [DataRow("class C\n{\n    #region Methods\n    [System.Obsolete]\n    void M()\n    {\n    }\n    #endregion\n}", DisplayName = "Attributed member")]
     [DataRow("interface I\n{\n    #region Methods\n    void M();\n    #endregion\n}", DisplayName = "Members of an interface")]
     [DataRow("struct S\n{\n    #region Fields\n    int _a;\n    #endregion\n}", DisplayName = "Members of a struct")]
     [DataRow("class A\n{\n    class B\n    {\n        #region Types\n        class D\n        {\n            #region Fields\n            int _a;\n            #endregion\n        }\n        #endregion\n    }\n}", DisplayName = "Nested type at depth two and its members")]
-    [DataRow("#region Types\nclass C\n{\n}\n#endregion", DisplayName = "Type up to the end of the file")]
-    public void RegionBetweenMembersIsSupported(string input)
+    public void RegionAroundTheMembersOfATypeIsSupported(string input)
     {
         AssertSupported(input);
     }
@@ -723,16 +771,20 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings(WrapInClass("    void M(int a)\n    {\n        #region R\n        a++;\n        #endregion\n        if (a > 0)\n        {\n            #region S\n            a--;\n            #endregion\n        }\n    }"), endOfLine);
+            var text = NormalizeLineEndings(WrapInClass("    void M(int a)\n    {\n        #region R\n        a++;\n        #endregion\n        if (a > 0)\n        {\n            #region S\n            a--;\n            #endregion\n        }\n    }"),
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var statement = root.DescendantNodes().OfType<ExpressionStatementSyntax>().First();
             var ifStatement = root.DescendantNodes().OfType<IfStatementSyntax>().Single();
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
-            Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(statement), $"The statement holds the region directive in front of its first token under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(statement),
+                          $"The statement holds the region directive in front of its first token under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(statement.Expression));
             Assert.IsNull(ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken).Unsupported);
-            Assert.AreEqual(RegionInsideMemberReason, ReihitsuFormatter.FindUnsupportedSyntax(ifStatement)?.Reason, "The if statement holds a region directive behind its first token.");
+            Assert.AreEqual(RegionInsideMemberReason,
+                            ReihitsuFormatter.FindUnsupportedSyntax(ifStatement)?.Reason,
+                            "The if statement holds a region directive behind its first token.");
             Assert.AreEqual(RegionInsideMemberReason, ReihitsuFormatter.FindUnsupportedSyntax(method)?.Reason);
             Assert.AreEqual(RegionInsideMemberReason, ReihitsuFormatter.FindUnsupportedSyntax(root)?.Reason);
             AssertLocationIsShape(ReihitsuFormatter.FindUnsupportedSyntax(method).Location, text, "#region R", 0, DescribeLineEnding(endOfLine));
@@ -742,7 +794,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a method below a region directive between members gets the same answer through every entry point: the
     /// document, the method passed to <see cref="ReihitsuFormatter.FormatNode"/>, and the method as the target of
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> are not refused
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> are not refused
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -771,15 +823,17 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
-                Assert.IsNull((await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Unsupported);
                 Assert.IsNull(ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 method,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with a method that holds a region in its body as
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> with a method that holds a region in its body as
     /// target returns the document unchanged and reports the directive in the document's syntax tree
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -811,7 +865,9 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var document = CreateDocument(workspace, text);
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(), TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                               root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(),
+                                                                               cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(RegionInsideMemberReason, result.Unsupported?.Reason);
@@ -823,7 +879,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a type declared in a file with top-level statements is decided by its own members: the file is refused, while
     /// the class as a node-level input is not, through <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>,
-    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -841,13 +897,16 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
-                Assert.AreEqual(RegionInsideMemberReason, (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Unsupported?.Reason);
+                Assert.AreEqual(RegionInsideMemberReason,
+                                (await ReihitsuFormatter.FormatDocumentAsync(document,
+                                                                             cancellationToken: TestContext.CancellationToken)).Unsupported?.Reason);
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(type));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(type, cancellationToken: TestContext.CancellationToken).Unsupported);
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, cancellationToken: TestContext.CancellationToken);
 
-                Assert.IsNull(result.Unsupported, $"The class holds its regions between its own members under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.IsNull(result.Unsupported,
+                              $"The class holds its regions between its own members under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -885,7 +944,10 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
                 var parameter = method.ParameterList.Parameters[1];
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, parameter, method, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                          parameter,
+                                                                                          method,
+                                                                                          cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(RegionInsideMemberReason, result.Unsupported?.Reason);
@@ -925,9 +987,13 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var enumDeclaration = root.DescendantNodes().OfType<EnumDeclarationSyntax>().Single();
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, enumDeclaration.Members[1], enumDeclaration, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                          enumDeclaration.Members[1],
+                                                                                          enumDeclaration,
+                                                                                          cancellationToken: TestContext.CancellationToken);
 
-                Assert.IsNull(result.Unsupported, $"The region stands in front of an enum member's first token under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.IsNull(result.Unsupported,
+                              $"The region stands in front of an enum member's first token under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -974,12 +1040,15 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
@@ -1019,7 +1088,12 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(line, character), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(line, character),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 

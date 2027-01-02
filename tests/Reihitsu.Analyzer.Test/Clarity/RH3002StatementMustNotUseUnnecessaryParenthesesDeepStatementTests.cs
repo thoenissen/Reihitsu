@@ -96,8 +96,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
             var cancellationToken = cancellationTokenSource.Token;
             var analysis = Task.Run(async () =>
                                     {
-                                        var compilation = CSharpCompilation.Create("Test", [CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)]);
-                                        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()], (AnalyzerOptions)null);
+                                        var compilation = CSharpCompilation.Create("Test",
+                                                                                   [
+                                                                                       CSharpSyntaxTree.ParseText(code,
+                                                                                                                  cancellationToken: cancellationToken)
+                                                                                   ]);
+                                        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation,
+                                                                                                    [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()],
+                                                                                                    (AnalyzerOptions)null);
                                         var diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken)
                                                                                         .ConfigureAwait(false);
 
@@ -114,7 +120,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
             }
 
             Assert.AreSame(analysis, completed, "The analysis did not finish within the bound.");
-            Assert.AreEqual(string.Join(" | ", expectedPairs.Select(static pair => $"{RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId} {pair}")),
+            Assert.AreEqual(string.Join(" | ",
+                                        expectedPairs.Select(static pair => $"{RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId} {pair}")),
                             string.Join(" | ", await analysis.ConfigureAwait(false)));
         }
     }
@@ -200,7 +207,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairDirectlyInsideAPairAtTheStartOfAnElementIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([((with(5))).ToString(), ((..a)), ((a))])", length), "(with(5))", "(..a)", "((a))", "(a)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([((with(5))).ToString(), ((..a)), ((a))])", length),
+                                       "(with(5))",
+                                       "(..a)",
+                                       "((a))",
+                                       "(a)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -217,7 +228,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairThatIsAnElementIsReportedAtAnyDepthWhenItsContentStartsWithNeitherARangeNorAWithInvocation(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(a), (a + b), (a..b), (with)])", length), "(a)", "(a + b)", "(a..b)", "(with)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([(a), (a + b), (a..b), (with)])", length),
+                                       "(a)",
+                                       "(a + b)",
+                                       "(a..b)",
+                                       "(with)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -234,7 +249,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-002")]
     public async Task PairAsTheReceiverOrOperandAtTheStartOfAnElementIsReportedAtAnyDepthWhenItsContentDoesNotStartWithAWithInvocation(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(a).ToString(), (a) + b, (with).ToString()])", length), "(a)", "(a)", "(with)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([(a).ToString(), (a) + b, (with).ToString()])", length),
+                                       "(a)",
+                                       "(a)",
+                                       "(with)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -253,7 +271,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-002")]
     public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(\\u0077ith(5)), (\\u0077ith(5)).ToString(), (\\u0077ith(5)) + 1, ((\\u0077ith(5)).ToString()), ((\\u0077ith(5)) + 1)])", length),
+        await AssertReportedPairsAsync(Statement("F([(\\u0077ith(5)), (\\u0077ith(5)).ToString(), (\\u0077ith(5)) + 1, ((\\u0077ith(5)).ToString()), ((\\u0077ith(5)) + 1)])",
+                                                 length),
                                        "(\\u0077ith(5))",
                                        "(\\u0077ith(5))",
                                        "(\\u0077ith(5))",
@@ -298,7 +317,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-002")]
     public async Task PairAroundAReceiverOrAnOperandAroundAWithInvocationAtTheStartOfAnElementIsNotReportedAtAnyDepthWhileTheInnerPairIs(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([((with(5)).ToString()), ((with(5)) + 1)])", length), "(with(5))", "(with(5))").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([((with(5)).ToString()), ((with(5)) + 1)])", length),
+                                       "(with(5))",
+                                       "(with(5))").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -315,7 +336,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-013")]
     public async Task PairAroundContentStartingWithAKeptPairAtTheStartOfAnElementIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([((..a) + b), ((..a).ToString()).Length, ((with(5) + 1).ToString()).Length, ((..a).ToString()) + \"x\"])", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([((..a) + b), ((..a).ToString()).Length, ((with(5) + 1).ToString()).Length, ((..a).ToString()) + \"x\"])",
+                                                 length)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -350,7 +372,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-002")]
     public async Task PairThatDoesNotStartAnElementIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([F((a)), 1 + (b), 1 + (with(5)), F((..a))])", length), "(a)", "(b)", "(with(5))", "(..a)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([F((a)), 1 + (b), 1 + (with(5)), F((..a))])", length),
+                                       "(a)",
+                                       "(b)",
+                                       "(with(5))",
+                                       "(..a)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -366,7 +392,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-014")]
     public async Task PairInFrontOfIntoAroundAQueryIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select q) into g select g) + F(from p in xs group p by (from q in ys select q) into g select g) + F(from p in xs join q in ys on p equals (from r in ys select r) into g select g)", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select q) into g select g) + F(from p in xs group p by (from q in ys select q) into g select g) + F(from p in xs join q in ys on p equals (from r in ys select r) into g select g)",
+                                                 length)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -383,7 +410,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-014")]
     public async Task PairInFrontOfIntoAroundContentEndingInAQueryAlongTheRightEdgeIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (e ?? from q in ys select q) into g select g) + F(from p in xs select (c ? xs : from q in ys select q) into g select g) + F(from p in xs select (e = from q in ys select q) into g select g) + F(from p in xs select (f = y => from q in ys select q) into g select g) + F(from p in xs select (c ? xs : y => from q in ys select q) into g select g)", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (e ?? from q in ys select q) into g select g) + F(from p in xs select (c ? xs : from q in ys select q) into g select g) + F(from p in xs select (e = from q in ys select q) into g select g) + F(from p in xs select (f = y => from q in ys select q) into g select g) + F(from p in xs select (c ? xs : y => from q in ys select q) into g select g)",
+                                                 length)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -399,7 +427,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-014")]
     public async Task PairInFrontOfIntoAroundContentEndingInAQueryBehindAPrefixOperatorOrARangeIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (-from q in ys select q) into g select g) + F(from p in xs select (!from q in ys select q) into g select g) + F(from p in xs select (+from q in ys select q) into g select g) + F(from p in xs select (~from q in ys select q) into g select g) + F(from p in xs select (^from q in ys select q) into g select g) + F(from p in xs group p by (-from q in ys select q) into g select g) + F(from p in xs join q in ys on p equals (-from r in ys select r) into g select g) + F(from p in xs select (a..from q in ys select q) into g select g)", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (-from q in ys select q) into g select g) + F(from p in xs select (!from q in ys select q) into g select g) + F(from p in xs select (+from q in ys select q) into g select g) + F(from p in xs select (~from q in ys select q) into g select g) + F(from p in xs select (^from q in ys select q) into g select g) + F(from p in xs group p by (-from q in ys select q) into g select g) + F(from p in xs join q in ys on p equals (-from r in ys select r) into g select g) + F(from p in xs select (a..from q in ys select q) into g select g)",
+                                                 length)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -416,7 +445,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-014")]
     public async Task PairInFrontOfIntoAroundContentEndingInAPairAroundAQueryIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (a + (from q in ys select q)) into g select g) + F(from p in xs select (e ?? (from q in ys select q)) into g select g) + F(from p in xs select (a..(from q in ys select q)) into g select g) + F(from p in xs select (c ? xs : (from q in ys select q)) into g select g) + F(from p in xs select (-(from q in ys select q)) into g select g) + F(from p in xs select (a + (b + (from q in ys select q))) into g select g)", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (a + (from q in ys select q)) into g select g) + F(from p in xs select (e ?? (from q in ys select q)) into g select g) + F(from p in xs select (a..(from q in ys select q)) into g select g) + F(from p in xs select (c ? xs : (from q in ys select q)) into g select g) + F(from p in xs select (-(from q in ys select q)) into g select g) + F(from p in xs select (a + (b + (from q in ys select q))) into g select g)",
+                                                 length)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -433,7 +463,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairAroundAQueryAsTheRightSideOfAnAssignmentInsideAKeptPairInFrontOfIntoIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (e = (from q in ys select q)) into g select g)", length), "(from q in ys select q)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (e = (from q in ys select q)) into g select g)", length),
+                                       "(from q in ys select q)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -449,7 +480,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairDirectlyInsideAPairInFrontOfIntoAroundAQueryIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select q)) into g select g)", length), "(from q in ys select q)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select q)) into g select g)", length),
+                                       "(from q in ys select q)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -465,7 +497,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairInFrontOfIntoAroundAQueryEndingWithAPairIsNotReportedAtAnyDepthWhileTheQuerysTrailingPairIs(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select (q + 1)) into g select g)", length), "(q + 1)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select (q + 1)) into g select g)", length),
+                                       "(q + 1)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -482,7 +515,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairInFrontOfIntoAroundAPairAroundAQueryEndingWithAPairIsNotReportedAtAnyDepthWhileTheInnerPairsAre(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select (q + 1))) into g select g)", length), "(from q in ys select (q + 1))", "(q + 1)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select (q + 1))) into g select g)", length),
+                                       "(from q in ys select (q + 1))",
+                                       "(q + 1)").ConfigureAwait(false);
     }
 
     /// <summary>
@@ -501,7 +536,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-001")]
     public async Task PairInFrontOfIntoIsReportedAtAnyDepthWhenNoQueryEndsAtTheLastTokenOfItsContent(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (p + 1) into g select g) + F(from p in xs group p by (p % 2) into g select g) + F(from p in xs join q in ys on p equals (q) into g select g) + F(from p in xs select (c ? from q in ys select q : xs) into g select g) + F(from p in xs select (xs.Concat(from q in ys select q)) into g select g) + F(from p in xs select (a + F(from q in ys select q)) into g select g) + F(from p in xs select (-F(from q in ys select q)) into g select g) + F(from p in xs select (a..F(from q in ys select q)) into g select g) + F(from p in xs select (a + (F(from q in ys select q))) into g select g) + F(from p in xs select (f = y => { return from q in ys select q; }) into g select g)", length),
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (p + 1) into g select g) + F(from p in xs group p by (p % 2) into g select g) + F(from p in xs join q in ys on p equals (q) into g select g) + F(from p in xs select (c ? from q in ys select q : xs) into g select g) + F(from p in xs select (xs.Concat(from q in ys select q)) into g select g) + F(from p in xs select (a + F(from q in ys select q)) into g select g) + F(from p in xs select (-F(from q in ys select q)) into g select g) + F(from p in xs select (a..F(from q in ys select q)) into g select g) + F(from p in xs select (a + (F(from q in ys select q))) into g select g) + F(from p in xs select (f = y => { return from q in ys select q; }) into g select g)",
+                                                 length),
                                        "(p + 1)",
                                        "(p % 2)",
                                        "(q)",
@@ -530,7 +566,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [Requirement("RH3002-002")]
     public async Task PairAroundPrimaryContentAsAnOperandInFrontOfIntoIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select a + (p) into g select g) + F(from p in xs group p by b + (p) into g select g) + F(from p in xs join q in ys on p equals b + (q) into g select g) + F(from p in xs select -(p) into g select g) + F(from p in xs select a * ((p)) into g select g) + F(from p in xs select a..(p) into g select g)", length),
+        await AssertReportedPairsAsync(Statement("F(from p in xs select a + (p) into g select g) + F(from p in xs group p by b + (p) into g select g) + F(from p in xs join q in ys on p equals b + (q) into g select g) + F(from p in xs select -(p) into g select g) + F(from p in xs select a * ((p)) into g select g) + F(from p in xs select a..(p) into g select g)",
+                                                 length),
                                        "(p)",
                                        "(p)",
                                        "(q)",

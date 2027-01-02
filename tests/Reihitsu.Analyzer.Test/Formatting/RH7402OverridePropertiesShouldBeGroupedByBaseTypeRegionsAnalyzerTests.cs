@@ -44,7 +44,8 @@ public class RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
+        await Verify(testData,
+                     Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
     }
 
     /// <summary>
@@ -94,7 +95,8 @@ public class RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
+        await Verify(testData,
+                     Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("BaseProcessor")));
     }
 
     /// <summary>
@@ -311,6 +313,81 @@ public class RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzerTes
         await Verify(userPart,
                      test => test.TestState.Sources.Add(("/0/C.g.cs", generatedPart)),
                      Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("B")));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that opens between the first token of the declaration and its opening
+    /// brace is one of the type, and a region in front of the first token is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInTheHeaderIsARegionOfTheTypeAndOneInFrontOfTheTypeIsNot()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                [System.Serializable]
+                                #region Event
+                                class A : Event
+                                {
+                                    public override string Name => "";
+
+                                    #endregion
+                                }
+
+                                #region Event
+                                [System.Serializable]
+                                class B : Event
+                                {
+                                    public override string {|RH7402:Name|} => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends between its members holds the
+    /// override, and one that ends behind the type does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task OverrideInARegionThatStartsInTheHeaderIsReportedOnlyWhenTheRegionEndsBehindTheType()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class A : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    public string Path => "";
+
+                                    #endregion
+                                }
+
+                                class B : Event
+                                #region Event
+                                {
+                                    public override string {|RH7402:Name|} => "";
+
+                                    public string Path => "";
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

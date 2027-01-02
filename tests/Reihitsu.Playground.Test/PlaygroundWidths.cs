@@ -92,7 +92,7 @@ internal static class PlaygroundWidths
     {
         var contain = PlaygroundStyles.GetComputed(document, element, "contain").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-        return contain.Any(value => value is "size" or "inline-size" or "strict")
+        return Array.Exists(contain, value => value is "size" or "inline-size" or "strict")
                || IsFixedLength(PlaygroundStyles.GetComputed(document, element, "width"))
                || IsFixedLength(PlaygroundStyles.GetComputed(document, element, "max-width"));
     }

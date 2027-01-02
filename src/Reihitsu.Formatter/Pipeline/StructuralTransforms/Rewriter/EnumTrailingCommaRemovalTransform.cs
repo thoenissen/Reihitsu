@@ -60,7 +60,11 @@ internal sealed class EnumTrailingCommaRemovalTransform : KeptPartSkippingRewrit
 
         var lastMember = node.Members[node.Members.Count - 1];
 
-        TrailingCommaRemovalUtilities.PreserveSeparatorTrivia(lastMember, lastSeparator, node.CloseBraceToken, out var updatedLastMember, out var updatedCloseBraceToken);
+        TrailingCommaRemovalUtilities.PreserveSeparatorTrivia(lastMember,
+                                                              lastSeparator,
+                                                              node.CloseBraceToken,
+                                                              out var updatedLastMember,
+                                                              out var updatedCloseBraceToken);
 
         var updatedMembers = node.Members.Replace(lastMember, updatedLastMember);
         var updatedMembersAndSeparators = updatedMembers.GetWithSeparators().RemoveAt(updatedMembers.GetWithSeparators().Count - 1);

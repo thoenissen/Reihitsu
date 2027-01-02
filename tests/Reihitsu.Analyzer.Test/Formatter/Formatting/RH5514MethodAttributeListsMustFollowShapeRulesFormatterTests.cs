@@ -45,7 +45,9 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesFormatterTests : Form
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -84,7 +86,9 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesFormatterTests : Form
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

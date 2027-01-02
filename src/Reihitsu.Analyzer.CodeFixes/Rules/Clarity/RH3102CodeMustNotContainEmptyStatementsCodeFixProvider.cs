@@ -91,11 +91,18 @@ public class RH3102CodeMustNotContainEmptyStatementsCodeFixProvider : ReihitsuCo
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var emptyStatement = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<EmptyStatementSyntax>().FirstOrDefault();
+                var emptyStatement = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                         .Parent
+                                         ?.AncestorsAndSelf()
+                                         .OfType<EmptyStatementSyntax>()
+                                         .FirstOrDefault();
 
+                // Where documentation comments are parsed, a /// or /** */ comment behind the empty statement belongs to the
+                // token behind it, on whose line it does not stand (RH3102-004)
                 if (emptyStatement != null
                     && emptyStatement.Parent is BlockSyntax or SwitchSectionSyntax
-                    && SyntaxNodeUtilities.ContainsCommentOrDirective(emptyStatement) == false)
+                    && SyntaxNodeUtilities.ContainsCommentOrDirective(emptyStatement) == false
+                    && CommentLineUtilities.HoldsDocumentationCommentOfPreviousLine(emptyStatement.SemicolonToken.GetNextToken()) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3102Title,
                                                               token => ApplyCodeFixAsync(context.Document, emptyStatement, token),

@@ -47,6 +47,7 @@ public class RH5035CommentsMustNotBePlacedInsideParameterListAnalyzer : CommentR
 
                     return true;
                 }
+
             case BracketedParameterListSyntax bracketedParameterList:
                 {
                     openToken = bracketedParameterList.OpenBracketToken;
@@ -54,6 +55,7 @@ public class RH5035CommentsMustNotBePlacedInsideParameterListAnalyzer : CommentR
 
                     return true;
                 }
+
             case FunctionPointerParameterListSyntax functionPointerParameterList:
                 {
                     openToken = functionPointerParameterList.LessThanToken;
@@ -61,6 +63,7 @@ public class RH5035CommentsMustNotBePlacedInsideParameterListAnalyzer : CommentR
 
                     return true;
                 }
+
             default:
                 {
                     openToken = default;

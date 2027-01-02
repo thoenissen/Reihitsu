@@ -3,6 +3,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -337,7 +338,9 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "class C\n{\n#if DEBUG\n    void M()\n    {\n    }\n#endif\n}\n";
 
-        Assert.IsTrue(ContainsUnbalancedConditionalDirectives(source, source.IndexOf("#if", StringComparison.Ordinal), source.IndexOf("#endif", StringComparison.Ordinal)));
+        Assert.IsTrue(ContainsUnbalancedConditionalDirectives(source,
+                                                              source.IndexOf("#if", StringComparison.Ordinal),
+                                                              source.IndexOf("#endif", StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -404,7 +407,9 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "class C\n{\n#region Methods\n    void M()\n    {\n    }\n#endregion\n}\n";
 
-        Assert.IsTrue(ContainsUnbalancedRegionDirectives(source, source.IndexOf("#region", StringComparison.Ordinal), source.IndexOf("#endregion", StringComparison.Ordinal)));
+        Assert.IsTrue(ContainsUnbalancedRegionDirectives(source,
+                                                         source.IndexOf("#region", StringComparison.Ordinal),
+                                                         source.IndexOf("#endregion", StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -580,7 +585,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n2,\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -591,7 +596,7 @@ public class SyntaxTriviaUtilitiesTests
     public void ContainsConditionalCompilationBoundaryReturnsTrueForBareEndIf()
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n2,\n#else\n3,\n#endif\n};\n";
-        var start = source.LastIndexOf(",", StringComparison.Ordinal) + 1;
+        var start = source.LastIndexOf(',') + 1;
 
         Assert.IsTrue(ContainsConditionalCompilationBoundary(source, start, source.Length));
     }
@@ -604,7 +609,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if true\n2,\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -615,7 +620,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -626,7 +631,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#region Values\n#endregion\n};\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -637,7 +642,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#pragma warning disable CS0169\n};\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -648,7 +653,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n2 };\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -853,227 +858,43 @@ public class SyntaxTriviaUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that a comment sitting alone on the line directly above the token counts as directly above
+    /// Verifies which trivia carry the line break that ends their line inside their own text: a single-line documentation
+    /// comment and a directive do under every line terminator, including a lone carriage return, but not at the end of a
+    /// file without a final line break; a single-line comment and a multi-line documentation comment never do
     /// </summary>
+    /// <param name="source">The source holding the trivia</param>
+    /// <param name="kind">The kind of the trivia to check</param>
+    /// <param name="expected">Whether the trivia ends with a line break</param>
     [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForCommentOnPrecedingLine()
+    [DataRow("/// summary\nint target;\n", SyntaxKind.SingleLineDocumentationCommentTrivia, true)]
+    [DataRow("/// summary\r\nint target;\r\n", SyntaxKind.SingleLineDocumentationCommentTrivia, true)]
+    [DataRow("/// summary\rint target;\r", SyntaxKind.SingleLineDocumentationCommentTrivia, true)]
+    [DataRow("/// summary", SyntaxKind.SingleLineDocumentationCommentTrivia, false)]
+    [DataRow("#pragma warning disable CS0168\nint target;\n", SyntaxKind.PragmaWarningDirectiveTrivia, true)]
+    [DataRow("#pragma warning disable CS0168", SyntaxKind.PragmaWarningDirectiveTrivia, false)]
+    [DataRow("// note\nint target;\n", SyntaxKind.SingleLineCommentTrivia, false)]
+    [DataRow("/** summary */\nint target;\n", SyntaxKind.MultiLineDocumentationCommentTrivia, false)]
+    public void EndsWithLineBreakRecognizesTriviaThatCarryTheirLineBreak(string source, SyntaxKind kind, bool expected)
     {
-        const string source = "// note\nint target;\n";
-        var token = GetTokenAt(source, "int target");
+        var trivia = GetFirstTrivia(source, kind);
 
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
+        Assert.AreEqual(expected, SyntaxTriviaUtilities.EndsWithLineBreak(trivia));
     }
 
     /// <summary>
-    /// Verifies that a comment beside the token stays "not directly above" even when the unrelated source
-    /// line above it happens to start with "*", the coincidence the former text-based heuristic mistook for
-    /// a block-comment continuation
+    /// Verifies that an empty single-line documentation comment trivia — one with no content and therefore no text at
+    /// all — does not end with a line break rather than throwing when its text is inspected for a trailing terminator
     /// </summary>
     [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForCommentBesideTokenWithAsteriskPrefixedLineAbove()
-    {
-        const string source = "int a = x\n         * y;\n/* hmm */ int target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a comment beside the token stays "not directly above" even when the unrelated source
-    /// line above it happens to end with "*/", the coincidence the former text-based heuristic mistook for
-    /// a block-comment continuation
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForCommentBesideTokenWithCommentClosingLineAbove()
-    {
-        const string source = "int a = 1; /* tail */\n/* c */ int target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that blank lines before the comment do not affect the result — only the gap between the
-    /// comment and the token is counted
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueWhenBlankLinesPrecedeTheComment()
-    {
-        const string source = "\n\n// note\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a blank line between the comment and the token breaks the adjacency
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseWhenABlankLineSeparatesTheCommentFromTheToken()
-    {
-        const string source = "// note\n\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a single-line documentation comment ("///") directly above the token counts as directly
-    /// above, even though its structured trivia swallows its own trailing line break and leaves no separate
-    /// end-of-line trivia behind
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForDocumentationCommentDirectlyAbove()
-    {
-        const string source = "/// summary\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a blank line after a single-line documentation comment still breaks the adjacency
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseWhenABlankLineSeparatesTheDocumentationCommentFromTheToken()
-    {
-        const string source = "/// summary\n\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a single-line documentation comment with no trailing line break at all — because it is
-    /// the last thing in the file — is not counted as directly above, even though it is the same trivia kind
-    /// as the terminated case that returns <see langword="true"/>
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForUnterminatedDocumentationCommentAtEndOfFile()
-    {
-        var endOfFileToken = ((Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax)GetRoot("/// summary")).EndOfFileToken;
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(endOfFileToken));
-    }
-
-    /// <summary>
-    /// Verifies that a single-line documentation comment terminated by a lone carriage return still swallows
-    /// its own line break, the same as the line-feed-terminated case — a lone "\r" is a C# line terminator
-    /// even though it is not the "\n" a naive check might look for
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForDocumentationCommentWithCarriageReturnTerminator()
-    {
-        const string source = "/// summary\rint target;\r";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a blank line after a single-line documentation comment still breaks the adjacency when
-    /// the comment is terminated by a lone carriage return rather than "\n"
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseWhenABlankLineWithCarriageReturnTerminatorSeparatesTheDocumentationCommentFromTheToken()
-    {
-        const string source = "/// summary\r\rint target;\r";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that an empty single-line documentation comment trivia — one with no content and therefore
-    /// no text at all — is treated as not ending its own line rather than throwing when its full text is
-    /// inspected for a trailing terminator
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForEmptyDocumentationCommentTrivia()
+    public void EndsWithLineBreakReturnsFalseForEmptyDocumentationCommentTrivia()
     {
         var emptyDocumentationComment = SyntaxFactory.Trivia(SyntaxFactory.DocumentationCommentTrivia(SyntaxKind.SingleLineDocumentationCommentTrivia));
-        var token = SyntaxFactory.Identifier("target").WithLeadingTrivia(emptyDocumentationComment);
 
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
+        Assert.IsFalse(SyntaxTriviaUtilities.EndsWithLineBreak(emptyDocumentationComment));
     }
 
     /// <summary>
-    /// Verifies that a preprocessor directive between the comment and the token breaks the adjacency — a
-    /// comment genuinely precedes the directive here, so this falsifies an implementation that skips over
-    /// directives as if they were whitespace instead of stopping the scan
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForDirectiveDirectlyAbove()
-    {
-        const string source = "// note\n#pragma warning disable CS0168\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a token with no owning syntax tree is still answered from its leading trivia alone
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForCommentAboveAParentlessToken()
-    {
-        var token = SyntaxFactory.Identifier("target")
-                                 .WithLeadingTrivia(SyntaxFactory.Comment("// note"), SyntaxFactory.EndOfLine("\n"));
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a parentless token with the comment beside it, rather than above it, is not counted
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForCommentBesideAParentlessToken()
-    {
-        var token = SyntaxFactory.Identifier("target").WithLeadingTrivia(SyntaxFactory.Comment("/* note */"));
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that the result is unaffected by the line-ending style
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForCommentOnPrecedingLineWithCarriageReturnLineFeed()
-    {
-        const string source = "// note\r\nint target;\r\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a multi-line documentation comment ("/** */") directly above the token counts as
-    /// directly above; unlike the single-line form it does not swallow its own trailing line break
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsTrueForMultiLineDocumentationCommentDirectlyAbove()
-    {
-        const string source = "/** summary */\nint target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsTrue(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that a block comment starting on the line above but ending on the token's own line is not
-    /// counted as directly above — it sits beside the token, not above it
-    /// </summary>
-    [TestMethod]
-    public void HasCommentDirectlyAboveReturnsFalseForBlockCommentEndingOnTheTokenLine()
-    {
-        const string source = "int a = 1;\n/* note\n   more */ int target;\n";
-        var token = GetTokenAt(source, "int target");
-
-        Assert.IsFalse(SyntaxTriviaUtilities.HasCommentDirectlyAbove(token));
-    }
-
-    /// <summary>
-    /// Verifies that exactly the <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> directives are conditional directives
+    /// Verifies that the <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> directives are conditional directives
     /// </summary>
     /// <param name="directive">The text of the directive</param>
     /// <param name="isConditional">Whether the directive is a conditional directive</param>
@@ -1082,6 +903,18 @@ public class SyntaxTriviaUtilitiesTests
     [DataRow("#elif B", true)]
     [DataRow("#else", true)]
     [DataRow("#endif", true)]
+    public void IsConditionalDirectiveReturnsTrueForConditionalDirectives(string directive, bool isConditional)
+    {
+        AssertIsConditionalDirective(directive, isConditional);
+    }
+
+    /// <summary>
+    /// Verifies that every directive other than <c>#if</c>, <c>#elif</c>, <c>#else</c>, and <c>#endif</c> is no conditional
+    /// directive
+    /// </summary>
+    /// <param name="directive">The text of the directive</param>
+    /// <param name="isConditional">Whether the directive is a conditional directive</param>
+    [TestMethod]
     [DataRow("#define A", false)]
     [DataRow("#undef B", false)]
     [DataRow("#region R", false)]
@@ -1091,17 +924,152 @@ public class SyntaxTriviaUtilitiesTests
     [DataRow("#line default", false)]
     [DataRow("#warning W", false)]
     [DataRow("#error E", false)]
-    public void IsConditionalDirectiveRecognizesExactlyTheConditionalDirectives(string directive, bool isConditional)
+    public void IsConditionalDirectiveReturnsFalseForOtherDirectives(string directive, bool isConditional)
+    {
+        AssertIsConditionalDirective(directive, isConditional);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#if</c> between the token and the token before it is found, whether or not its branch is compiled, and also behind the <c>#endif</c> of an earlier group
+    /// </summary>
+    /// <param name="source">Source that calls <c>N</c> once</param>
+    [TestMethod]
+    [DataRow("M();\n#if X\nM();\n#endif\nN();\n")]
+    [DataRow("M();\n#if !X\nN();\n#endif\n")]
+    [DataRow("#if !X\nM();\n#endif\n#if Y\nM();\n#endif\nN();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void StartsConditionalGroupReturnsTrueForAnIfDirectiveInFrontOfTheToken(string source)
+    {
+        var token = GetRoot(source).DescendantTokens()
+                                   .Single(currentToken => currentToken.IsKind(SyntaxKind.IdentifierToken) && currentToken.Text == "N");
+
+        Assert.IsTrue(SyntaxTriviaUtilities.StartsConditionalGroup(token));
+    }
+
+    /// <summary>
+    /// Verifies that no <c>#if</c> is found where only a later directive of a group that starts in front of the token before it, an <c>#if</c> nested in such a later branch, a directive that is not conditional, or an <c>#if</c> in front of the token before it stands there
+    /// </summary>
+    /// <param name="source">Source that calls <c>N</c> once</param>
+    [TestMethod]
+    [DataRow("M();\nN();\n")]
+    [DataRow("#if !X\nM();\n#elif Y\nM();\n#else\nM();\n#endif\nN();\n")]
+    [DataRow("#if !X\nM();\n#else\n#if Y\nM();\n#endif\n#endif\nN();\n")]
+    [DataRow("M();\n#pragma warning disable CS0618\nN();\n")]
+    [DataRow("#if !X\nM();\n#endif\nN();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void StartsConditionalGroupReturnsFalseWithoutAnIfDirectiveInFrontOfTheToken(string source)
+    {
+        var token = GetRoot(source).DescendantTokens()
+                                   .Single(currentToken => currentToken.IsKind(SyntaxKind.IdentifierToken) && currentToken.Text == "N");
+
+        Assert.IsFalse(SyntaxTriviaUtilities.StartsConditionalGroup(token));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive in the header, in front of the body, inside the body, and directly behind a body that ends in an <c>if</c> without <c>else</c> or in a <c>try</c> could change another build
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a\n#if X\n&& b\n#endif\n) M();\n")]
+    [DataRow("if (a)\n#if X\nN();\n#endif\nM();\n")]
+    [DataRow("if (a) M(\n#if X\n1\n#endif\n);\n")]
+    [DataRow("if (a) if (b) M();\n#if X\nelse N();\n#endif\n")]
+    [DataRow("if (a) while (b) if (c) { }\n#if X\nelse N();\n#endif\nM();\n")]
+    [DataRow("if (a) try { } catch { }\n#if X\nfinally { }\n#endif\nM();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReturnsTrueNextToAConditionalDirective(string source)
+    {
+        Assert.IsTrue(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement, isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that a directive in front of the owner, a directive that is not conditional, an <c>#if</c> behind a body that ends in neither an <c>if</c> without <c>else</c> nor a <c>try</c>, and a later directive of a group that starts in front of the body could not change another build
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();\nN();\n")]
+    [DataRow("#if X\nN();\n#endif\nif (a) if (b) M();\n")]
+    [DataRow("if (a\n#pragma warning disable CS0618\n) M();\n")]
+    [DataRow("if (a) M();\n#if X\nN();\n#endif\n")]
+    [DataRow("if (a) if (b) M(); else N();\n#if X\nN();\n#endif\n")]
+    [DataRow("if (a) while (b) { if (c) M(); }\n#if X\nN();\n#endif\n")]
+    [DataRow("#if !X\nif (a) if (b) M();\n#else\nN();\n#endif\n")]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReturnsFalseWhereNoConditionalDirectiveReachesTheBody(string source)
+    {
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement,
+                                                                           isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that the header of an <c>else</c> is the <c>else</c> alone, so a conditional directive in the condition counts for the body of the <c>if</c> only
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    [Requirement("SHARED-BRACE-004")]
+    public void CouldBracesChangeAnotherBuildReadsNoDirectiveInTheConditionForTheBodyOfTheElse()
+    {
+        var ifStatement = GetFirstIfStatement("if (a\n#if X\n&& b\n#endif\n) M(); else N();\n");
+
+        Assert.IsTrue(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Statement, isRootFollowedByIfDirective: false));
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Else.Statement, isRootFollowedByIfDirective: false));
+    }
+
+    /// <summary>
+    /// Verifies that, where no token follows the body in its tree, the caller states whether an <c>#if</c> stands behind it, and that this counts only for a body that ends in an <c>if</c> without <c>else</c> or in a <c>try</c>
+    /// </summary>
+    /// <param name="statement">Statement that is the root of its tree and whose body ends it</param>
+    /// <param name="isRootFollowedByIfDirective">Whether an <c>#if</c> stands directly behind the root</param>
+    /// <param name="expected">Whether the braces could change another build</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();", true, true)]
+    [DataRow("if (a) if (b) M();", false, false)]
+    [DataRow("if (a) try { } finally { }", true, true)]
+    [DataRow("if (a) try { } finally { }", false, false)]
+    [DataRow("if (a) M();", true, false)]
+    [Requirement("FMT-STRUCT-003")]
+    public void CouldBracesChangeAnotherBuildReadsTheDirectiveBehindTheRootForABodyThatEndsTheRoot(string statement,
+                                                                                                   bool isRootFollowedByIfDirective,
+                                                                                                   bool expected)
+    {
+        var ifStatement = (IfStatementSyntax)SyntaxFactory.ParseStatement(statement);
+
+        Assert.AreEqual(expected, SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(ifStatement.Statement, isRootFollowedByIfDirective));
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#if</c> behind the root does not count for a body that a further token follows in its tree, the end of the file included
+    /// </summary>
+    /// <param name="source">Source whose first <c>if</c> owns the body</param>
+    [TestMethod]
+    [DataRow("if (a) if (b) M();\nN();\n")]
+    [DataRow("if (a) if (b) M();\n")]
+    [Requirement("FMT-STRUCT-003")]
+    public void CouldBracesChangeAnotherBuildIgnoresTheDirectiveBehindTheRootWhereATokenFollowsTheBody(string source)
+    {
+        Assert.IsFalse(SyntaxTriviaUtilities.CouldBracesChangeAnotherBuild(GetFirstIfStatement(source).Statement, isRootFollowedByIfDirective: true));
+    }
+
+    #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Asserts whether a directive is a conditional directive
+    /// </summary>
+    /// <param name="directive">The text of the directive</param>
+    /// <param name="isConditional">Whether the directive is a conditional directive</param>
+    private static void AssertIsConditionalDirective(string directive, bool isConditional)
     {
         var trivia = GetRoot(AllDirectiveKindsSource).DescendantTrivia()
                                                      .Single(candidate => candidate.IsDirective && candidate.ToFullString().TrimEnd() == directive);
 
         Assert.AreEqual(isConditional, SyntaxTriviaUtilities.IsConditionalDirective(trivia));
     }
-
-    #endregion // Tests
-
-    #region Methods
 
     /// <summary>
     /// Parses the source and checks the requested span for unbalanced conditional directives
@@ -1179,6 +1147,16 @@ public class SyntaxTriviaUtilitiesTests
     }
 
     /// <summary>
+    /// Parses the source and returns its first <c>if</c> statement
+    /// </summary>
+    /// <param name="source">Source text</param>
+    /// <returns>The first <c>if</c> statement, in the order of the text</returns>
+    private static IfStatementSyntax GetFirstIfStatement(string source)
+    {
+        return GetRoot(source).DescendantNodes().OfType<IfStatementSyntax>().First();
+    }
+
+    /// <summary>
     /// Parses the source and returns its syntax root
     /// </summary>
     /// <param name="source">Source text</param>
@@ -1186,20 +1164,6 @@ public class SyntaxTriviaUtilitiesTests
     private static SyntaxNode GetRoot(string source)
     {
         return CSharpSyntaxTree.ParseText(source).GetRoot();
-    }
-
-    /// <summary>
-    /// Parses the source and returns the first token starting at or after the position of the given marker text
-    /// </summary>
-    /// <param name="source">Source text</param>
-    /// <param name="marker">Text whose start position locates the token</param>
-    /// <returns>The token beginning at or immediately after the marker</returns>
-    private static SyntaxToken GetTokenAt(string source, string marker)
-    {
-        var root = GetRoot(source);
-        var index = source.IndexOf(marker, StringComparison.Ordinal);
-
-        return root.DescendantTokens().First(token => token.Span.Start >= index);
     }
 
     #endregion // Methods

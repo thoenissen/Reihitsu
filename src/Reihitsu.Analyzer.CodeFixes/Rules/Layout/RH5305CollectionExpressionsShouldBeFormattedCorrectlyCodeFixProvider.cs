@@ -35,7 +35,12 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           formatTarget,
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -90,7 +95,6 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -99,11 +103,13 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, formatTarget, GetParts, keepsLinesAboveParts: true) == false
+                    && MisplacedCommentUtilities.StandsBehindMisplacedComment(formatTarget.GetFirstToken()) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5305Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, formatTarget, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     formatTarget,
+                                                                                                     cancellationToken),
                                                               nameof(RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

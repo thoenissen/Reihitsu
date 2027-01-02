@@ -130,6 +130,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-DOC-003")]
     public void SpecExampleFirstDocumentationCommentBehindOpeningParenthesisGetsNoBlankLine()
     {
         // Arrange
@@ -149,9 +150,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                              """;
         const string expected = """
                                 public record R(
-                                                /// <summary>
-                                                /// first
-                                                /// </summary>
+                                                /// <summary>first</summary>
                                                 int A,
                                                 int B);
 
@@ -274,12 +273,12 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment written behind the opening parenthesis is moved onto a line of its
-    /// own as before and gets no blank line above it
+    /// Verifies that a delimited documentation comment written behind the opening parenthesis of a parameter list stays
+    /// there, gets no blank line, and wraps no parameter
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BLANK-011")]
-    public void DelimitedDocumentationCommentWrittenBehindOpeningParenthesisIsMovedWithoutBlankLine()
+    [Requirement("FMT-DOC-003")]
+    public void DelimitedDocumentationCommentWrittenBehindOpeningParenthesisStaysThere()
     {
         // Arrange
         const string input = """
@@ -290,19 +289,9 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(
-                                           /** first */ int a,
-                                           int b)
-                                    {
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

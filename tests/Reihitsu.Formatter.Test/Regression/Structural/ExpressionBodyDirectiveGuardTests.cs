@@ -17,9 +17,9 @@ public class ExpressionBodyDirectiveGuardTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a directive between the arrow and the expression of each kind of member the formatter converts, and of an
-    /// indexer, refuses the input as unsupported in every build, instead of keeping the expression body: the input is returned
-    /// unchanged, and the directive is reported
+    /// Verifies that a conditional directive between the arrow and the expression of each kind of member the formatter converts, and of an
+    /// indexer, refuses the input as unsupported in every build, instead of keeping the expression body: the input is returned unchanged, and
+    /// the directive is reported
     /// </summary>
     /// <param name="members">The members of the class</param>
     /// <param name="directive">The directive that is reported</param>
@@ -32,17 +32,26 @@ public class ExpressionBodyDirectiveGuardTests : FormatterTestsBase
     [DataRow("    public static implicit operator int(C value) =>\n#if DEBUG\n        1;\n#else\n    0;\n#endif", "#if DEBUG", DisplayName = "Conversion operator")]
     [DataRow("    private int _value;\n\n    ~C() =>\n#if DEBUG\n        _value = 1;\n#else\n    _value = 0;\n#endif", "#if DEBUG", DisplayName = "Finalizer")]
     [DataRow("    public void M()\n    {\n        int Inner() =>\n#if DEBUG\n            1;\n#else\n        0;\n#endif\n\n        Inner();\n    }", "#if DEBUG", DisplayName = "Local function")]
+    public void ConditionalDirectiveBetweenTheArrowAndTheExpressionIsUnsupported(string members, string directive)
+    {
+        AssertDirectiveBehindTheArrowIsUnsupported(members, directive);
+    }
+
+    /// <summary>
+    /// Verifies that a directive of another kind between the arrow and the expression refuses the input as unsupported in every build, instead
+    /// of keeping the expression body: the input is returned unchanged, and the directive is reported
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="directive">The directive that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-012")]
     [DataRow("    public int M() =>\n#pragma warning disable CS0618\n    1;\n#pragma warning restore CS0618", "#pragma warning disable CS0618", DisplayName = "Pragma directive")]
     [DataRow("    public string M() =>\n#nullable disable\n    null;\n#nullable restore", "#nullable disable", DisplayName = "Nullable directive")]
     [DataRow("    public int M() =>\n#line 200\n    1;\n#line default", "#line 200", DisplayName = "Line directive")]
     [DataRow("    public int M() =>\n\n    #region Body\n\n    1;\n\n    #endregion // Body", "#region Body", DisplayName = "Region directive")]
-    public void DirectiveBetweenTheArrowAndTheExpressionIsUnsupported(string members, string directive)
+    public void OtherDirectiveBetweenTheArrowAndTheExpressionIsUnsupported(string members, string directive)
     {
-        var input = $"class C\n{{\n{members}\n}}";
-
-        // Act & Assert
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, input, directive);
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, input, directive, parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
+        AssertDirectiveBehindTheArrowIsUnsupported(members, directive);
     }
 
     /// <summary>
@@ -250,6 +259,23 @@ public class ExpressionBodyDirectiveGuardTests : FormatterTestsBase
 
         // Act & Assert
         AssertUnsupportedFor(ExpressionBodyArrowLeadingCommentReason, input, "#region Body");
+    }
+
+    /// <summary>
+    /// Asserts that a class with a directive between an arrow and its expression is refused in a build without and in one with the symbol
+    /// <c>DEBUG</c>
+    /// </summary>
+    /// <param name="members">The members of the class</param>
+    /// <param name="directive">The directive that is reported</param>
+    private void AssertDirectiveBehindTheArrowIsUnsupported(string members, string directive)
+    {
+        var input = $"class C\n{{\n{members}\n}}";
+
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, input, directive);
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             input,
+                             directive,
+                             parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
     }
 
     #endregion // Methods

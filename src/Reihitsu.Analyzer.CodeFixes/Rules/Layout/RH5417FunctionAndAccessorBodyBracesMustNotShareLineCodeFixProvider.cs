@@ -47,7 +47,13 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           member,
-                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: true, token),
+                                                                          static (separatedDocument,
+                                                                                  separatedMember,
+                                                                                  token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument,
+                                                                                                                                                  separatedMember,
+                                                                                                                                                  GetParts,
+                                                                                                                                                  keepsLinesAboveParts: true,
+                                                                                                                                                  token),
                                                                           cancellationToken);
     }
 
@@ -143,7 +149,6 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -153,8 +158,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         foreach (var diagnostic in context.Diagnostics)
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
-                || ReihitsuFormatter.FindUnsupportedSyntax(member) != null
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, member, GetParts, keepsLinesAboveParts: true))
+                || BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member)
+                || ReihitsuFormatter.FindUnsupportedSyntax(member) != null)
             {
                 continue;
             }

@@ -62,23 +62,25 @@ public class RegionDirectiveUtilitiesTests
     public void DescriptionHelpersReturnTrimmedDescriptions()
     {
         var regionDirective = (RegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "Outer").GetStructure();
-        var endRegionDirective = (EndRegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource, SyntaxKind.EndRegionDirectiveTrivia, "Outer").GetStructure();
+        var endRegionDirective = (EndRegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource,
+                                                                                    SyntaxKind.EndRegionDirectiveTrivia,
+                                                                                    "Outer").GetStructure();
 
         Assert.AreEqual("Outer", RegionDirectiveUtilities.GetRegionDescription(regionDirective));
         Assert.AreEqual("Outer", RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective));
     }
 
     /// <summary>
-    /// Verifies that only method-body regions are treated as element-body directives
+    /// Verifies that a region between the members of a type is not inside an element and that a region in a method body is
     /// </summary>
     [TestMethod]
-    public void IsWithinElementBodyDistinguishesTypeAndMethodBodyRegions()
+    public void IsInsideElementOrTopLevelStatementDistinguishesTypeAndMethodBodyRegions()
     {
         var typeRegion = GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "Outer");
         var bodyRegion = GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "InBody");
 
-        Assert.IsFalse(RegionDirectiveUtilities.IsWithinElementBody(typeRegion));
-        Assert.IsTrue(RegionDirectiveUtilities.IsWithinElementBody(bodyRegion));
+        Assert.IsFalse(RegionDirectiveUtilities.IsInsideElementOrTopLevelStatement(typeRegion));
+        Assert.IsTrue(RegionDirectiveUtilities.IsInsideElementOrTopLevelStatement(bodyRegion));
     }
 
     /// <summary>
@@ -220,6 +222,7 @@ public class RegionDirectiveUtilitiesTests
     /// Verifies that a matched inner pair is not promoted to a top-level pair when its outer opening is unmatched
     /// </summary>
     [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
     public void GetTopLevelRegionsDoesNotPromoteInnerPairWithinUnmatchedOuterRegion()
     {
         var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit("""
@@ -346,7 +349,8 @@ public class RegionDirectiveUtilitiesTests
 
         var pairs = RegionDirectiveUtilities.GetRegionPairs(syntaxRoot,
                                                             directive => directive.GetStructure() is not RegionDirectiveTriviaSyntax regionDirective
-                                                                         || RegionDirectiveUtilities.GetRegionDescription(regionDirective) != "Excluded");
+                                                                         || RegionDirectiveUtilities.GetRegionDescription(regionDirective)
+                                                                            != "Excluded");
 
         Assert.HasCount(1, pairs);
         Assert.AreEqual("Outer", GetDescription(pairs[0].Region));
@@ -382,7 +386,8 @@ public class RegionDirectiveUtilitiesTests
             var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit(normalizedSource);
             var endRegion = syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
                                       .Single(trivia => trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia));
-            var replacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)endRegion.GetStructure(), "Name");
+            var replacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)endRegion.GetStructure(),
+                                                                                      "Name");
             var rewritten = syntaxRoot.ReplaceTrivia(endRegion, replacement).ToFullString();
 
             Assert.AreEqual(normalizedExpected, rewritten);
@@ -390,10 +395,41 @@ public class RegionDirectiveUtilitiesTests
             var rewrittenRoot = CoreSyntaxTestHelper.ParseCompilationUnit(rewritten);
             var rewrittenEndRegion = rewrittenRoot.DescendantTrivia(descendIntoTrivia: true)
                                                   .Single(trivia => trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia));
-            var secondReplacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)rewrittenEndRegion.GetStructure(), "Name");
+            var secondReplacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)rewrittenEndRegion.GetStructure(),
+                                                                                            "Name");
 
             Assert.AreEqual(rewritten, rewrittenRoot.ReplaceTrivia(rewrittenEndRegion, secondReplacement).ToFullString());
         }
+    }
+
+    /// <summary>
+    /// Verifies that the description of a region directive is the trimmed text behind the keyword, also when it starts with
+    /// slashes or is a block comment
+    /// </summary>
+    /// <param name="text">Text behind the <c>region</c> keyword</param>
+    /// <param name="expected">Expected description</param>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [DataRow(" // Fields", "// Fields", DisplayName = "Slashes in front of the text")]
+    [DataRow("//Fields  ", "//Fields", DisplayName = "Slashes directly behind the keyword")]
+    [DataRow(" /// Fields", "/// Fields", DisplayName = "Three slashes")]
+    [DataRow(" //", "//", DisplayName = "Slashes alone")]
+    [DataRow(" Fields // more", "Fields // more", DisplayName = "Slashes behind the first word")]
+    [DataRow(" /* Fields */", "/* Fields */", DisplayName = "Block comment")]
+    [DataRow("   ", "", DisplayName = "Whitespace only")]
+    public void GetRegionDescriptionReturnsTheTrimmedTextBehindTheKeyword(string text, string expected)
+    {
+        Assert.AreEqual(expected, GetFirstRegionDescription(text));
+    }
+
+    /// <summary>
+    /// Verifies that a character the compiler reads as whitespace, but trimming a string does not remove, is no part of the
+    /// description when it stands in front of the text
+    /// </summary>
+    [TestMethod]
+    public void GetRegionDescriptionLeavesOutAByteOrderMarkInFrontOfTheText()
+    {
+        Assert.AreEqual("Name", GetFirstRegionDescription(" \uFEFFName"));
     }
 
     #endregion // Tests
@@ -465,9 +501,25 @@ public class RegionDirectiveUtilitiesTests
         return directiveTrivia.GetStructure() switch
                {
                    RegionDirectiveTriviaSyntax regionDirective => RegionDirectiveUtilities.GetRegionDescription(regionDirective) == description,
-                   EndRegionDirectiveTriviaSyntax endRegionDirective => RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective) == description,
+                   EndRegionDirectiveTriviaSyntax endRegionDirective => RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective)
+                                                                        == description,
                    _ => false,
                };
+    }
+
+    /// <summary>
+    /// Gets the description of a region directive with the given text behind its keyword
+    /// </summary>
+    /// <param name="text">Text behind the <c>region</c> keyword</param>
+    /// <returns>The description</returns>
+    private static string GetFirstRegionDescription(string text)
+    {
+        var directive = CoreSyntaxTestHelper.ParseCompilationUnit($"#region{text}\n#endregion\n")
+                                            .DescendantNodes(descendIntoTrivia: true)
+                                            .OfType<RegionDirectiveTriviaSyntax>()
+                                            .Single();
+
+        return RegionDirectiveUtilities.GetRegionDescription(directive);
     }
 
     #endregion // Methods

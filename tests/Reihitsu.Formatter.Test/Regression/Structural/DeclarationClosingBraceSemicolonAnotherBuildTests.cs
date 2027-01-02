@@ -79,9 +79,9 @@ public class DeclarationClosingBraceSemicolonAnotherBuildTests : FormatterTestsB
     /// <param name="input">The declarations with the kept semicolon, already laid out</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    [DataRow("class P\n{\n    int _p;\n}\n#if !X\nclass E\n{\n    int _x;\n}\n#else\n#endif\n;", DisplayName = "else in the gap, its if in front, empty branch")]
-    [DataRow("class P\n{\n    int _p;\n}\n#if !X\nclass E\n{\n    int _x;\n}\n#elif Y\n#endif\n;", DisplayName = "elif in the gap, its if in front, empty branch")]
-    [DataRow("class P\n{\n    int _p;\n}\n#if !X\nclass E\n{\n    int _x;\n}\n#endif\n;", DisplayName = "endif in the gap, its if of one branch in front")]
+    [DataRow("class P\n{\n    int _p;\n}\n\n#if !X\nclass E\n{\n    int _x;\n}\n#else\n#endif\n;", DisplayName = "else in the gap, its if in front, empty branch")]
+    [DataRow("class P\n{\n    int _p;\n}\n\n#if !X\nclass E\n{\n    int _x;\n}\n#elif Y\n#endif\n;", DisplayName = "elif in the gap, its if in front, empty branch")]
+    [DataRow("class P\n{\n    int _p;\n}\n\n#if !X\nclass E\n{\n    int _x;\n}\n#endif\n;", DisplayName = "endif in the gap, its if of one branch in front")]
     [DataRow("class D\n{\n    int _x;\n}\n#if X\n#else\n;\n#endif", DisplayName = "if of a group with an else behind an empty first branch")]
     [DataRow("class D\n{\n    int _x;\n}\n#if !X\n;\n#elif Y\n;\n#endif", DisplayName = "if of a group with an elif")]
     public void ConditionThatKeepsTheSemicolonLeavesTheInputUnchanged(string input)
@@ -142,9 +142,11 @@ public class DeclarationClosingBraceSemicolonAnotherBuildTests : FormatterTestsB
                                 {
                                     int _x;
                                 }
+
                                 #if X
                                 #else
                                 #endif
+
                                 class D
                                 {
                                     int _y;
@@ -172,6 +174,7 @@ public class DeclarationClosingBraceSemicolonAnotherBuildTests : FormatterTestsB
                                  int _y;
                              #endif
                              ;
+
                              class D
                              {
                                  int _y;
@@ -272,6 +275,7 @@ public class DeclarationClosingBraceSemicolonAnotherBuildTests : FormatterTestsB
                                 class E { }
                                 #endif
                                 ;
+
                                 class D
                                 {
                                     int _y;

@@ -42,12 +42,69 @@ public class HighlightingTests
     /// <summary>
     /// The segments of the first example of PLAY-010
     /// </summary>
-    private static readonly string[] _exampleSegments = ["keyword public", "keyword class", "identifier Sample", "normal {", "keyword public", "keyword int", "identifier Add", "normal (", "keyword int", "identifier a", "normal ,", "keyword int", "identifier b", "normal ){", "keyword return", "identifier a", "normal +", "identifier b", "normal ;}}"];
+    private static readonly string[] _exampleSegments = [
+                                                            "keyword public",
+                                                            "keyword class",
+                                                            "identifier Sample",
+                                                            "normal {",
+                                                            "keyword public",
+                                                            "keyword int",
+                                                            "identifier Add",
+                                                            "normal (",
+                                                            "keyword int",
+                                                            "identifier a",
+                                                            "normal ,",
+                                                            "keyword int",
+                                                            "identifier b",
+                                                            "normal ){",
+                                                            "keyword return",
+                                                            "identifier a",
+                                                            "normal +",
+                                                            "identifier b",
+                                                            "normal ;}}"
+                                                        ];
 
     /// <summary>
     /// The segments of the second example of PLAY-010
     /// </summary>
-    private static readonly string[] _directiveExampleSegments = ["directive #region", "directive Methods", "directive #if", "directive DEBUG", "disabled inactive", "disabled text", "directive #endif", "comment //", "comment comment", "keyword class", "identifier C", "normal {", "keyword string", "identifier s", "normal =", "string $\"a", "normal {", "identifier n", "normal }", "string b\"", "normal ;", "keyword char", "identifier c", "normal =", "string 'x'", "normal ;", "keyword const", "keyword int", "identifier n", "normal =", "number 42", "normal ;", "normal }", "directive #endregion", "comment //", "comment Methods"];
+    private static readonly string[] _directiveExampleSegments = [
+                                                                     "directive #region",
+                                                                     "directive Methods",
+                                                                     "directive #if",
+                                                                     "directive DEBUG",
+                                                                     "disabled inactive",
+                                                                     "disabled text",
+                                                                     "directive #endif",
+                                                                     "comment //",
+                                                                     "comment comment",
+                                                                     "keyword class",
+                                                                     "identifier C",
+                                                                     "normal {",
+                                                                     "keyword string",
+                                                                     "identifier s",
+                                                                     "normal =",
+                                                                     "string $\"a",
+                                                                     "normal {",
+                                                                     "identifier n",
+                                                                     "normal }",
+                                                                     "string b\"",
+                                                                     "normal ;",
+                                                                     "keyword char",
+                                                                     "identifier c",
+                                                                     "normal =",
+                                                                     "string 'x'",
+                                                                     "normal ;",
+                                                                     "keyword const",
+                                                                     "keyword int",
+                                                                     "identifier n",
+                                                                     "normal =",
+                                                                     "number 42",
+                                                                     "normal ;",
+                                                                     "normal }",
+                                                                     "directive #endregion",
+                                                                     "comment //",
+                                                                     "comment Methods"
+                                                                 ];
 
     #endregion // Fields
 
@@ -85,7 +142,31 @@ public class HighlightingTests
             var output = PlaygroundMarkup.GetOutput(page);
 
             Assert.AreEqual("public class Sample\n{\n    public int Add(int a, int b)\n    {\n        return a + b;\n    }\n}", output.TextContent);
-            Assert.AreSequenceEqual(new[] { "keyword public", "keyword class", "identifier Sample", "normal {", "keyword public", "keyword int", "identifier Add", "normal (", "keyword int", "identifier a", "normal ,", "keyword int", "identifier b", "normal )", "normal {", "keyword return", "identifier a", "normal +", "identifier b", "normal ;", "normal }", "normal }" },
+            Assert.AreSequenceEqual(new[]
+                                    {
+                                        "keyword public",
+                                        "keyword class",
+                                        "identifier Sample",
+                                        "normal {",
+                                        "keyword public",
+                                        "keyword int",
+                                        "identifier Add",
+                                        "normal (",
+                                        "keyword int",
+                                        "identifier a",
+                                        "normal ,",
+                                        "keyword int",
+                                        "identifier b",
+                                        "normal )",
+                                        "normal {",
+                                        "keyword return",
+                                        "identifier a",
+                                        "normal +",
+                                        "identifier b",
+                                        "normal ;",
+                                        "normal }",
+                                        "normal }"
+                                    },
                                     PlaygroundMarkup.GetSegments(output));
         }
     }
@@ -148,8 +229,36 @@ public class HighlightingTests
             var firstLineLength = DocumentationExampleSource.IndexOf('\n', System.StringComparison.Ordinal);
 
             Assert.AreEqual(DocumentationExampleSource, copy.TextContent);
-            Assert.AreSequenceEqual(new[] { "comment" }, PlaygroundMarkup.GetCategoriesOfRange(copy, 0, firstLineLength), "The whole documentation comment, int and see included, must be a comment.");
-            Assert.AreSequenceEqual(new[] { "keyword partial", "keyword class", "identifier C", "normal {", "keyword int", "identifier P", "normal {", "keyword set", "normal {", "identifier var", "identifier x", "normal =", "identifier nameof", "normal (", "identifier value", "normal );", "identifier dynamic", "identifier d", "normal =", "identifier x", "normal ;", "normal }", "normal }", "normal }" },
+            Assert.AreSequenceEqual(new[] { "comment" },
+                                    PlaygroundMarkup.GetCategoriesOfRange(copy, 0, firstLineLength),
+                                    "The whole documentation comment, int and see included, must be a comment.");
+            Assert.AreSequenceEqual(new[]
+                                    {
+                                        "keyword partial",
+                                        "keyword class",
+                                        "identifier C",
+                                        "normal {",
+                                        "keyword int",
+                                        "identifier P",
+                                        "normal {",
+                                        "keyword set",
+                                        "normal {",
+                                        "identifier var",
+                                        "identifier x",
+                                        "normal =",
+                                        "identifier nameof",
+                                        "normal (",
+                                        "identifier value",
+                                        "normal );",
+                                        "identifier dynamic",
+                                        "identifier d",
+                                        "normal =",
+                                        "identifier x",
+                                        "normal ;",
+                                        "normal }",
+                                        "normal }",
+                                        "normal }"
+                                    },
                                     PlaygroundMarkup.GetSegments(copy).Skip(GetSegmentCount(DocumentationExampleSource[..firstLineLength])).ToList());
         }
     }
@@ -373,7 +482,8 @@ public class HighlightingTests
 
         foreach (var reference in references)
         {
-            Assert.IsFalse(reference.Contains("//", System.StringComparison.Ordinal) || reference.Contains(':', System.StringComparison.Ordinal), $"'{reference}' must be a path on the page's own origin.");
+            Assert.IsFalse(reference.Contains("//", System.StringComparison.Ordinal) || reference.Contains(':', System.StringComparison.Ordinal),
+                           $"'{reference}' must be a path on the page's own origin.");
         }
     }
 
@@ -430,11 +540,17 @@ public class HighlightingTests
             colours[category] = categoryColours[0];
         }
 
-        Assert.HasCount(PlaygroundMarkup.Categories.Length, colours.Values.Distinct(), $"Each category must have its own colour ({scheme} scheme): {string.Join(", ", colours)}.");
+        Assert.HasCount(PlaygroundMarkup.Categories.Length,
+                        colours.Values.Distinct(),
+                        $"Each category must have its own colour ({scheme} scheme): {string.Join(", ", colours)}.");
 
-        foreach (var text in pane.GetDescendants().OfType<IText>().Where(text => text.Data.Trim().Length > 0 && text.ParentElement.Closest("[class*='hl-']") == null))
+        foreach (var text in pane.GetDescendants()
+                                 .OfType<IText>()
+                                 .Where(text => text.Data.Trim().Length > 0 && text.ParentElement.Closest("[class*='hl-']") == null))
         {
-            Assert.AreEqual(normal, PlaygroundStyles.GetComputed(document, text.ParentElement, "color"), $"'{text.Data}' must keep the normal text colour ({scheme} scheme).");
+            Assert.AreEqual(normal,
+                            PlaygroundStyles.GetComputed(document, text.ParentElement, "color"),
+                            $"'{text.Data}' must keep the normal text colour ({scheme} scheme).");
         }
     }
 
@@ -454,7 +570,9 @@ public class HighlightingTests
             var copy = PlaygroundMarkup.GetInputCopy(page);
 
             Assert.AreEqual(input, copy.TextContent);
-            Assert.AreSequenceEqual(expected, PlaygroundMarkup.GetSegments(copy), "Actual: " + string.Join(" | ", PlaygroundMarkup.GetSegments(copy)));
+            Assert.AreSequenceEqual(expected,
+                                    PlaygroundMarkup.GetSegments(copy),
+                                    "Actual: " + string.Join(" | ", PlaygroundMarkup.GetSegments(copy)));
         }
     }
 

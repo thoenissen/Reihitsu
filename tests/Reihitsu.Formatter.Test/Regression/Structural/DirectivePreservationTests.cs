@@ -160,7 +160,9 @@ public class DirectivePreservationTests : FormatterTestsBase
 
         var text = NormalizeLineEndings(input, "\n");
         var tree = CSharpSyntaxTree.ParseText(text, _parseOptions, cancellationToken: TestContext.CancellationToken);
-        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken), new FormattingContext("\n"), TestContext.CancellationToken);
+        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
 
         Assert.AreEqual(text, result.Output.ToFullString(), "The refused input must be returned unchanged.");
         Assert.IsNotNull(result.Unsupported, "The input must be refused as unsupported.");
@@ -279,53 +281,6 @@ public class DirectivePreservationTests : FormatterTestsBase
                              """;
 
         AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies the specification example: an <c>if</c> body that holds a conditional group lying wholly inside it is braced,
-    /// and the braces enclose the group
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-003")]
-    public void ControlFlowBraceInsertionBracesABodyThatHoldsAConditionalGroupWhollyInsideIt()
-    {
-        const string input = """
-                             class C
-                             {
-                                 void M(bool a, int b)
-                                 {
-                                     if (a)
-                                         M(a,
-                             #if !X
-                                           b
-                             #else
-                                           0
-                             #endif
-                                           );
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a, int b)
-                                    {
-                                        if (a)
-                                        {
-                                            M(a,
-                                #if !X
-                                              b
-                                #else
-                                              0
-                                #endif
-                                              );
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
     }
 
     #endregion // Tests

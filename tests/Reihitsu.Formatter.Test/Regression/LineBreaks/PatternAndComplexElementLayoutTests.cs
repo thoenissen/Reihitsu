@@ -219,10 +219,11 @@ public class PatternAndComplexElementLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a wrapped complex element initializer led by a documentation-style comment on its line keeps the comment in
-    /// front of its opening brace and gets one element per line, indented from the brace
+    /// Verifies that a wrapped complex element initializer led by a <c>/** */</c> comment behind the outer opening brace
+    /// starts its own line, gets one element per line, and leaves the comment behind the outer brace
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-022")]
     public void WrappedComplexElementBehindAnInlineCommentGetsOneElementPerLine()
     {
@@ -232,11 +233,11 @@ public class PatternAndComplexElementLayoutTests : FormatterTestsBase
                             """;
         const string expectedBody = """
                                             var h = new Dictionary<int, int>
-                                                    {
-                                                        /** d */ {
-                                                                     1,
-                                                                     2
-                                                                 }
+                                                    { /** d */
+                                                        {
+                                                            1,
+                                                            2
+                                                        }
                                                     };
                                     """;
 

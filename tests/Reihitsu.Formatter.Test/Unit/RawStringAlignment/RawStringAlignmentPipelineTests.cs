@@ -439,7 +439,9 @@ public class RawStringAlignmentPipelineTests : FormatterTestsBase
 
             var actual = ReihitsuFormatter.FormatNode(root, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

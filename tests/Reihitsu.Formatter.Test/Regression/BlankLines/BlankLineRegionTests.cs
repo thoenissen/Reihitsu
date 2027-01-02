@@ -568,12 +568,13 @@ public class BlankLineRegionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line is inserted before a <c>#region</c> directive when the opening brace it directly
-    /// follows carries a trailing comment. Core's policy only exempts a line ending with an opening brace when
-    /// nothing but whitespace follows the brace on that line, so a trailing comment disqualifies it
+    /// Verifies that no blank line is inserted before a <c>#region</c> directive when the opening brace it directly
+    /// follows carries a trailing comment, because the comment belongs to the brace's line
     /// </summary>
     [TestMethod]
-    public void BlankLineInsertedBeforeRegionAfterOpenBraceWithTrailingComment()
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void NoBlankLineInsertedBeforeRegionAfterOpenBraceWithTrailingComment()
     {
         // Arrange
         const string input = """
@@ -589,7 +590,6 @@ public class BlankLineRegionTests : FormatterTestsBase
         const string expected = """
                                 public class C
                                 { // comment
-
                                     #region R
 
                                     private int _b;

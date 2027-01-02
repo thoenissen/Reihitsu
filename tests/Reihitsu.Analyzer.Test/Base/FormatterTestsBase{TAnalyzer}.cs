@@ -58,10 +58,17 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     /// <param name="onConfigure">Additional configuration of every analyzer run</param>
     /// <param name="expected">The expected diagnostics before formatting</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyFormatter(string source, string fixedSource, Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure, params DiagnosticResult[] expected)
+    protected static async Task VerifyFormatter(string source,
+                                                string fixedSource,
+                                                Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure,
+                                                params DiagnosticResult[] expected)
     {
         await VerifyFormatter(source, fixedSource, Environment.NewLine, onConfigure, expected);
-        await VerifyFormatter(AlternateLineEndings(source), AlternateLineEndings(fixedSource), AlternateLineEndings(Environment.NewLine), onConfigure, expected);
+        await VerifyFormatter(AlternateLineEndings(source),
+                              AlternateLineEndings(fixedSource),
+                              AlternateLineEndings(Environment.NewLine),
+                              onConfigure,
+                              expected);
     }
 
     /// <summary>
@@ -77,6 +84,16 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     }
 
     /// <summary>
+    /// Removes analyzer-test markup from the provided source text
+    /// </summary>
+    /// <param name="source">Source text that may contain markup</param>
+    /// <returns>The source text without markup</returns>
+    protected static string StripMarkup(string source)
+    {
+        return MarkupRegex().Replace(source, match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value);
+    }
+
+    /// <summary>
     /// Creates an expected diagnostic with an explicit span
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID</param>
@@ -86,7 +103,12 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     /// <param name="endColumn">End column (1-based)</param>
     /// <param name="message">Expected diagnostic message</param>
     /// <returns>The expected diagnostic result</returns>
-    protected static DiagnosticResult ExpectedDiagnostic(string diagnosticId, int startLine, int startColumn, int endLine, int endColumn, string message)
+    protected static DiagnosticResult ExpectedDiagnostic(string diagnosticId,
+                                                         int startLine,
+                                                         int startColumn,
+                                                         int endLine,
+                                                         int endColumn,
+                                                         string message)
     {
         return Diagnostic(diagnosticId).WithSpan(startLine, startColumn, endLine, endColumn)
                                        .WithMessage(message);
@@ -115,7 +137,11 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     /// <param name="onConfigure">Additional configuration of every analyzer run, or <see langword="null"/> for none</param>
     /// <param name="expected">Expected diagnostics</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyFormatter(string source, string fixedSource, string endOfLine, Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure, DiagnosticResult[] expected)
+    private static async Task VerifyFormatter(string source,
+                                              string fixedSource,
+                                              string endOfLine,
+                                              Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure,
+                                              DiagnosticResult[] expected)
     {
         fixedSource ??= source;
         onConfigure ??= _ =>
@@ -165,16 +191,6 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     private static Regex MarkupRegex()
     {
         return new Regex(@"\{\|[^:|]+:(.*?)\|\}|\[\|(.*?)\|\]", RegexOptions.Singleline, Regex.InfiniteMatchTimeout);
-    }
-
-    /// <summary>
-    /// Removes analyzer-test markup from the provided source text
-    /// </summary>
-    /// <param name="source">Source text that may contain markup</param>
-    /// <returns>The source text without markup</returns>
-    private static string StripMarkup(string source)
-    {
-        return MarkupRegex().Replace(source, match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value);
     }
 
     /// <summary>

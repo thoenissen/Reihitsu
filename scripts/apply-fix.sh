@@ -2,13 +2,14 @@
 # Runs the code-fix surface of one diagnostic ID over a directory of fixtures, or lists its
 # diagnostics without applying a fix.
 #
-#   scripts/apply-fix.sh <diagnostic-id> <fixture-directory> [--max-iterations N] [--lang-version <version>] [--no-install]
-#   scripts/apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>] [--no-install]
+#   scripts/apply-fix.sh <diagnostic-id> <fixture-directory> [--max-iterations N] [--lang-version <version>] [--config <file>] [--no-install]
+#   scripts/apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>] [--config <file>] [--no-install]
 #
 # Every C# file below the directory is analyzed and fixed under LF and under CRLF, and each
 # arm reports a status token plus the unified diff the fix produced. With --diagnostics-only,
 # each arm instead lists every diagnostic of the ID with its span and message, also for a rule
-# without a code fix, and applies no fix. The fixtures are only read. Paths are resolved
+# without a code fix, and applies no fix. --config names the Reihitsu configuration file the
+# rule reads; without it, no fixture has one. The fixtures are only read. Paths are resolved
 # against the caller's working directory, not the repository root, so the fixture directory
 # can live anywhere — a read-only workflow keeps it outside the repository and removes it
 # afterwards.
@@ -51,9 +52,11 @@ fi
 
 runner_app="$(reihitsu_repo_root)/scripts/apply-fix/apply-fix.cs"
 
+reihitsu_build_app "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
+
 runner_exit_code=0
 
-dotnet run "$runner_app" --verbosity quiet -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
+dotnet run "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
 
 case "$runner_exit_code" in
     0) exit 0 ;;

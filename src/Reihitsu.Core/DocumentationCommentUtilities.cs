@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -11,7 +12,10 @@ using Microsoft.CodeAnalysis.Text;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Provides shared helpers for working with XML documentation comment lines
+/// Provides shared helpers for working with XML documentation comments: which of them keep their text as written,
+/// the text of their lines, which of their elements are in an XML namespace, a summary, inline, or laid out by the
+/// formatter, and where the content of an element stands.
+/// Which of the comments document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
 {
@@ -34,7 +38,44 @@ public static class DocumentationCommentUtilities
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// The names of the elements that mark words of a sentence
+    /// </summary>
+    private static readonly HashSet<string> _inlineElementNames = [
+                                                                      "a",
+                                                                      "b",
+                                                                      "c",
+                                                                      "em",
+                                                                      "i",
+                                                                      "paramref",
+                                                                      "see",
+                                                                      "strong",
+                                                                      "tt",
+                                                                      "typeparamref",
+                                                                      "u"
+                                                                  ];
+
+    #endregion // Fields
+
     #region Methods
+
+    /// <summary>
+    /// Gets the exterior marker of each line of a <c>///</c> comment, in order. The marker of a later line carries the whitespace
+    /// in front of its <c>///</c>, which is whitespace of the code and no text of the comment; that of the first line is a
+    /// trivia of its own in front of the comment. The parser files a marker in front of or behind a token of the comment
+    /// </summary>
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns>The exterior markers; none when the trivia is no <c>///</c> documentation comment</returns>
+    public static IEnumerable<SyntaxTrivia> GetExteriorMarkers(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+               && trivia.GetStructure() is { } structure
+                   ? structure.DescendantTrivia()
+                              .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia))
+                   : [];
+    }
 
     /// <summary>
     /// Determines whether every continuation <c>///</c> marker uses the requested indentation column
@@ -44,7 +85,7 @@ public static class DocumentationCommentUtilities
     /// <returns><see langword="true"/> when every continuation marker is aligned</returns>
     public static bool AreContinuationExteriorMarkersAligned(SyntaxTrivia documentationTrivia, int column)
     {
-        foreach (var exteriorTrivia in GetContinuationExteriorMarkers(documentationTrivia))
+        foreach (var exteriorTrivia in GetContinuationExteriorMarkers(documentationTrivia.GetStructure()))
         {
             var text = exteriorTrivia.ToFullString();
             var marker = text.TrimStart(' ', '\t');
@@ -71,7 +112,8 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Normalizes the separator after every <c>///</c> exterior in documentation comment text
+    /// Normalizes the separator after every <c>///</c> exterior in documentation comment text and removes the whitespace of a
+    /// line that holds nothing else behind the exterior
     /// </summary>
     /// <param name="commentText">Full text of a single-line documentation comment trivia</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -79,7 +121,7 @@ public static class DocumentationCommentUtilities
     /// <exception cref="ArgumentNullException"><paramref name="commentText"/> is <see langword="null"/></exception>
     /// <remarks>
     /// The separator policy itself belongs to <see cref="NormalizeExteriorSuffix"/>; this method only decides
-    /// which span of each line is the suffix
+    /// which span of each line is the suffix, and that a line without content has no separator at all
     /// </remarks>
     public static string NormalizeDocumentationLinePrefixes(string commentText, CancellationToken cancellationToken = default)
     {
@@ -87,7 +129,12 @@ public static class DocumentationCommentUtilities
                                          (builder, exterior, suffix) =>
                                          {
                                              builder.Append(exterior);
-                                             builder.Append(NormalizeExteriorSuffix(suffix));
+
+                                             // A line without content has nothing to separate, so it is a bare exterior (FMT-DOC-006)
+                                             if (string.IsNullOrWhiteSpace(suffix) == false)
+                                             {
+                                                 builder.Append(NormalizeExteriorSuffix(suffix));
+                                             }
                                          },
                                          cancellationToken);
     }
@@ -264,6 +311,156 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Gets the name in the start tag of an XML element, or the name of an element that consists of one tag
+    /// </summary>
+    /// <param name="node">XML node</param>
+    /// <returns>The name, or <see langword="null"/> when the node is no element</returns>
+    public static XmlNameSyntax GetElementName(XmlNodeSyntax node)
+    {
+        return node switch
+               {
+                   XmlElementSyntax element => element.StartTag.Name,
+                   XmlEmptyElementSyntax emptyElement => emptyElement.Name,
+                   _ => null
+               };
+    }
+
+    /// <summary>
+    /// Determines whether an XML element lies in a default XML namespace, from what is known about the element around it. A
+    /// caller that visits elements from the outside to the inside hands the result down, so that no element reads its ancestors
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isParentInDefaultNamespace">Whether the element around it lies in a default XML namespace</param>
+    /// <returns><see langword="true"/> when the innermost default namespace declaration is not empty</returns>
+    public static bool IsInDefaultNamespace(XmlNodeSyntax element, bool isParentInDefaultNamespace)
+    {
+        return DeclaresDefaultNamespace(element) ?? isParentInDefaultNamespace;
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is in an XML namespace and therefore no documentation element (SHARED-DOC-023): its
+    /// name has a prefix, or it lies in a default XML namespace
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isInDefaultNamespace">Whether the element lies in a default XML namespace (see <see cref="IsInDefaultNamespace(XmlNodeSyntax, bool)"/>)</param>
+    /// <returns><see langword="true"/> when the element is in an XML namespace</returns>
+    public static bool IsInXmlNamespace(XmlNodeSyntax element, bool isInDefaultNamespace)
+    {
+        return isInDefaultNamespace || GetElementName(element)?.Prefix != null;
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is a summary (FMT-DOC-008): its name is exactly <c>summary</c>, and it is in no XML
+    /// namespace. RH8305 and the formatter share this decision
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <returns><see langword="true"/> when the element is a summary</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static bool IsSummaryElement(XmlNodeSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        // The name comes first, so that only an element of this name reads its ancestors
+        return GetElementName(element)?.LocalName.ValueText == "summary"
+               && IsInXmlNamespace(element, IsInDefaultNamespace(element)) == false;
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is an inline element, which marks words of a sentence and therefore keeps its line
+    /// breaks (FMT-DOC-017). The name, compared exactly, and the XML namespace decide, not the position of the element
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <returns><see langword="true"/> when the node is an inline element</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static bool IsInlineElement(XmlNodeSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        return IsInlineElement(element, IsInXmlNamespace(element, IsInDefaultNamespace(element)));
+    }
+
+    /// <summary>
+    /// Determines whether an XML element is an inline element, as <see cref="IsInlineElement(XmlNodeSyntax)"/> does, for a
+    /// caller that already knows whether the element is in an XML namespace
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <param name="isInXmlNamespace">Whether the element is in an XML namespace (see <see cref="IsInXmlNamespace"/>)</param>
+    /// <returns><see langword="true"/> when the node is an inline element</returns>
+    public static bool IsInlineElement(XmlNodeSyntax element, bool isInXmlNamespace)
+    {
+        return isInXmlNamespace == false
+               && GetElementName(element) is { } name
+               && _inlineElementNames.Contains(name.LocalName.ValueText);
+    }
+
+    /// <summary>
+    /// Gets the span from the first to the last content of an XML element. Its content is every character of its text that is
+    /// not white space and every other XML node, such as a nested element, an XML comment, or a CDATA section
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <returns>The span of the content, or <see langword="null"/> when the element holds only white space</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static TextSpan? GetContentSpan(XmlElementSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        var contentSpans = element.Content
+                                  .SelectMany(node => node is XmlTextSyntax text
+                                                          ? text.TextTokens.Select(GetSpanWithoutWhiteSpace)
+                                                          : [node.Span])
+                                  .Where(span => span.IsEmpty == false)
+                                  .ToList();
+
+        return contentSpans.Count == 0
+                   ? null
+                   : TextSpan.FromBounds(contentSpans[0].Start, contentSpans[contentSpans.Count - 1].End);
+    }
+
+    /// <summary>
+    /// Gets the elements of a documentation comment whose lines the formatter decides, in document order: the elements with an
+    /// end tag and those that consist of one tag, but neither the inline elements nor the elements inside a
+    /// <c>&lt;code&gt;</c> element. The elements are visited from the outside to the inside, and whether they lie in a default XML
+    /// namespace is handed down, so that no element reads its ancestors. The pending elements are kept in a stack instead of
+    /// the call stack, because their nesting depth is not limited. Layout rules and the formatter share this
+    /// decision; whether the formatter leaves the comment as a whole as written is decided by <see cref="IsLeftAsWritten"/>
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns>The elements whose lines the formatter decides</returns>
+    public static IEnumerable<XmlNodeSyntax> GetLaidOutElements(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)>();
+
+        PushElements(pendingElements, documentationComment.Content, false);
+
+        while (pendingElements.Count > 0)
+        {
+            var (node, isParentInDefaultNamespace) = pendingElements.Pop();
+            var isInDefaultNamespace = IsInDefaultNamespace(node, isParentInDefaultNamespace);
+            var isInXmlNamespace = IsInXmlNamespace(node, isInDefaultNamespace);
+
+            if (IsInlineElement(node, isInXmlNamespace) == false)
+            {
+                yield return node;
+            }
+
+            if (node is XmlElementSyntax element
+                && (isInXmlNamespace || HasCodeName(element) == false))
+            {
+                PushElements(pendingElements, element.Content, isInDefaultNamespace);
+            }
+        }
+    }
+
+    /// <summary>
     /// Determines whether a documentation comment holds an XML element, at the top level or nested inside another
     /// element, that has no end tag of its own (see <see cref="HasOwnEndTag"/>)
     /// </summary>
@@ -304,57 +501,102 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether a documentation comment in the leading trivia of a token documents the code that follows it.
-    /// That holds only when the token opens the syntax node it belongs to; a comment in front of a <c>;</c>, a closing
-    /// <c>)</c> or <c>}</c>, a binary operator or the <c>.</c> of a member access documents nothing
-    /// </summary>
-    /// <param name="owningToken">Token whose leading trivia holds the documentation comment</param>
-    /// <returns><see langword="true"/> when the token is the first token of its parent node</returns>
-    /// <remarks>
-    /// Roslyn files a documentation comment as the leading trivia of the next token whatever that token is, so the
-    /// owning token decides whether the comment documents anything. When it opens the node it belongs to - the
-    /// <c>public</c> of a property, the identifier of a declarator - the comment documents that node. When it does
-    /// not, the comment is stranded, and the compiler reports CS1587
-    /// </remarks>
-    public static bool DocumentsFollowingCode(SyntaxToken owningToken)
-    {
-        return owningToken.Parent != null
-               && owningToken.Parent.GetFirstToken() == owningToken;
-    }
-
-    /// <summary>
-    /// Determines whether a documentation comment is stranded behind code: it starts behind other source text on its
-    /// line and the token that follows it does not open the node it belongs to, so the compiler does not read it as
-    /// documentation and the formatter neither moves it nor lays it out
-    /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
-    /// <param name="sourceText">Source text the trivia belongs to</param>
-    /// <returns><see langword="true"/> when the documentation comment is stranded behind code</returns>
-    public static bool IsStrandedBehindCode(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
-    {
-        return IsWrittenBehindSource(documentationCommentTrivia, sourceText)
-               && DocumentsFollowingCode(documentationCommentTrivia.Token) == false;
-    }
-
-    /// <summary>
     /// Determines whether the formatter leaves the text of a single-line documentation comment as written: the comment
-    /// holds an element without an end tag of its own, or it is stranded behind code (see
-    /// <see cref="IsStrandedBehindCode"/>). Layout rules and the formatter share this decision, so a rule does not ask
-    /// for a layout the formatter has decided against
+    /// documents nothing (<see cref="DocumentingCommentUtilities.IsDocumentationOfNothing"/>), so it is an ordinary comment, on a
+    /// line of its own as behind code (FMT-DOC-003), or it holds an element without an end tag of its own (FMT-DOC-013).
+    /// Layout rules and the formatter share this decision, so a rule does not ask for a layout the formatter has decided against
     /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
-    /// <param name="sourceText">Source text the trivia belongs to</param>
+    /// <param name="documentationCommentTrivia">Documentation comment trivia of a tree whose documentation comments are parsed</param>
     /// <returns><see langword="true"/> when the trivia is a single-line documentation comment whose text is left as written</returns>
-    public static bool IsLeftAsWritten(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
+    public static bool IsLeftAsWritten(SyntaxTrivia documentationCommentTrivia)
     {
         if (documentationCommentTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
         {
             return false;
         }
 
-        return IsStrandedBehindCode(documentationCommentTrivia, sourceText)
+        return DocumentingCommentUtilities.IsDocumentationOfNothing(documentationCommentTrivia)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
+    }
+
+    /// <summary>
+    /// Adds the elements of an XML content to the pending elements, the first one on top. Text and other nodes that are no
+    /// element are left out
+    /// </summary>
+    /// <param name="pendingElements">Pending elements</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInDefaultNamespace">Whether the content lies in a default XML namespace</param>
+    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)> pendingElements,
+                                     SyntaxList<XmlNodeSyntax> content,
+                                     bool isInDefaultNamespace)
+    {
+        foreach (var node in content.Reverse().Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
+        {
+            pendingElements.Push((node, isInDefaultNamespace));
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the name of the specified element is <c>code</c> in any casing, so that its content is a sample when
+    /// the element is in no XML namespace (FMT-DOC-018)
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if the local name of the element is <c>code</c></returns>
+    private static bool HasCodeName(XmlElementSyntax element)
+    {
+        return string.Equals(element.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Determines whether an XML element lies in a default XML namespace, from the declarations on it and on the elements around it
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <returns><see langword="true"/> when the innermost default namespace declaration is not empty</returns>
+    private static bool IsInDefaultNamespace(XmlNodeSyntax element)
+    {
+        return element.AncestorsAndSelf(ascendOutOfTrivia: false)
+                      .OfType<XmlNodeSyntax>()
+                      .Select(DeclaresDefaultNamespace)
+                      .FirstOrDefault(static declaration => declaration != null) ?? false;
+    }
+
+    /// <summary>
+    /// Reads the default namespace declaration in the start tag of an XML element, or in the tag of an element that consists of
+    /// one tag
+    /// </summary>
+    /// <param name="node">XML node</param>
+    /// <returns>Whether the declared namespace is not empty, or <see langword="null"/> when the node declares none</returns>
+    private static bool? DeclaresDefaultNamespace(XmlNodeSyntax node)
+    {
+        var attributes = node switch
+                         {
+                             XmlElementSyntax element => element.StartTag.Attributes,
+                             XmlEmptyElementSyntax emptyElement => emptyElement.Attributes,
+                             _ => default
+                         };
+
+        foreach (var attribute in attributes)
+        {
+            if (attribute is XmlTextAttributeSyntax { Name: { Prefix: null, LocalName.Text: "xmlns" } } declaration)
+            {
+                return declaration.TextTokens.Any(static token => token.Span.IsEmpty == false);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the span of a text token without the white space at its start and end
+    /// </summary>
+    /// <param name="token">XML text token</param>
+    /// <returns>The span, empty when the token holds only white space</returns>
+    private static TextSpan GetSpanWithoutWhiteSpace(SyntaxToken token)
+    {
+        var text = token.Text.TrimStart();
+
+        return new TextSpan(token.Span.End - text.Length, text.TrimEnd().Length);
     }
 
     /// <summary>
@@ -370,7 +612,9 @@ public static class DocumentationCommentUtilities
     /// Line-leading indentation, content after the exterior, the line terminators themselves and every line that
     /// carries no exterior are copied verbatim, which keeps the rewrite confined to the exteriors
     /// </remarks>
-    private static string RewriteDocumentationLines(string commentText, Action<StringBuilder, string, string> rewriteExterior, CancellationToken cancellationToken)
+    private static string RewriteDocumentationLines(string commentText,
+                                                    Action<StringBuilder, string, string> rewriteExterior,
+                                                    CancellationToken cancellationToken)
     {
         if (commentText == null)
         {
@@ -482,12 +726,11 @@ public static class DocumentationCommentUtilities
     /// <summary>
     /// Gets every continuation exterior marker after the first documentation line
     /// </summary>
-    /// <param name="documentationTrivia">Documentation comment trivia</param>
-    /// <returns>The continuation exterior markers</returns>
-    private static SyntaxTrivia[] GetContinuationExteriorMarkers(SyntaxTrivia documentationTrivia)
+    /// <param name="structure">Structure of a documentation comment</param>
+    /// <returns>The continuation exterior markers of the given structure</returns>
+    private static SyntaxTrivia[] GetContinuationExteriorMarkers(SyntaxNode structure)
     {
-        if (documentationTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
-            || documentationTrivia.GetStructure() is not DocumentationCommentTriviaSyntax structure)
+        if (structure.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
         {
             return [];
         }
@@ -512,7 +755,8 @@ public static class DocumentationCommentUtilities
             return documentationTrivia;
         }
 
-        var continuationExteriorMarkers = GetContinuationExteriorMarkers(documentationTrivia);
+        // A trivia without a token gives a new structure on every call, so the markers come from the one that is rewritten
+        var continuationExteriorMarkers = GetContinuationExteriorMarkers(structure);
 
         if (continuationExteriorMarkers.Length == 0)
         {

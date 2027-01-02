@@ -57,7 +57,7 @@ public class RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzer : Diagnost
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia, sourceText) == false)
+            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia) == false)
             {
                 continue;
             }

@@ -138,8 +138,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying the example of SHARED-GETONLY-005: the fix writes the formatter's arrow clause and carries a comment
-    /// behind the closing brace behind the new semicolon
+    /// Verifying the example of SHARED-GETONLY-005: the fix writes the formatter's arrow clause for the getters it converts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -165,7 +164,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
 
                                   public int D {|RH3209:{ get { throw new InvalidOperationException(); } }|}
 
-                                  public int E {|RH3209:{ get => _value; }|} // a
+                                  public int E {|RH3209:{ get => _value; }|}
                               }
                               """;
 
@@ -182,7 +181,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
 
                                        public int D => throw new InvalidOperationException();
 
-                                       public int E => _value; // a
+                                       public int E => _value;
                                    }
                                    """;
 
@@ -219,8 +218,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that the fix keeps the documentation comment, the attribute, and a comment between the attribute and
-    /// the modifiers of the property as written
+    /// Verifying that the fix keeps the documentation comment, the attribute, and a comment between the attribute and the
+    /// modifiers of the property as written and the comment stands on a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -237,7 +236,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                   /// <summary>
                                   /// The value
                                   /// </summary>
-                                  [Obsolete] /* c */ public int A {|RH3209:{ get => _value; }|}
+                                  [Obsolete]
+                                  /* c */
+                                  public int A {|RH3209:{ get => _value; }|}
                               }
                               """;
 
@@ -251,7 +252,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                        /// <summary>
                                        /// The value
                                        /// </summary>
-                                       [Obsolete] /* c */ public int A => _value;
+                                       [Obsolete]
+                                       /* c */
+                                       public int A => _value;
                                    }
                                    """;
 
@@ -386,14 +389,15 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying the second example of SHARED-GETONLY-003: a comment behind only the getter's semicolon or behind only
-    /// the closing brace is carried behind the new semicolon
+    /// Verifies the second example of SHARED-GETONLY-003: a comment behind only the getter's semicolon or behind only the
+    /// closing brace: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-GETONLY-003")]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task CommentBehindOnlyOneOfSemicolonAndBraceFollowsTheNewSemicolon()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBehindTheSemicolonOrTheBraceWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -409,28 +413,17 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _value;
-
-                                       public int A => _value; // a
-
-                                       public int B => _value; // b
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifying that a comment behind the statement's semicolon in a getter block follows the new semicolon
+    /// Verifying that a comment behind the statement's semicolon in a getter block withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-GETONLY-003")]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task CommentBehindTheReturnStatementFollowsTheNewSemicolon()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBehindTheReturnStatementWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -447,26 +440,34 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _value;
-
-                                       public int A => _value; // a
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifying that a delimited comment that trails the getter's expression on its line stays behind the expression,
-    /// as the formatter keeps it there
+    /// Verifying that a comment that spans several lines behind the statement's semicolon in a getter block withholds the fix also where
+    /// a documentation comment stands behind a closing brace the fix would remove
+    /// </summary>
+    /// <param name="accessorTail">The text from the closing brace of the getter block to the member behind the property</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("} /** d */\n    }|}\n    int _a;", DisplayName = "Behind the brace of the getter block")]
+    [DataRow("} /** d */ }|}\n    int _a;", DisplayName = "Between the two braces")]
+    [DataRow("} }|} /** d */\n    int _a;", DisplayName = "Behind the brace of the accessor list")]
+    public async Task CommentOverSeveralLinesWithADocumentationCommentBehindABraceWithholdsTheFix(string accessorTail)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    int P\n    {{|RH3209:{{\n        get {{ return 1; /* a\n            b */\n        {accessorTail}\n}}");
+    }
+
+    /// <summary>
+    /// Verifying that a delimited comment that trails the getter's expression on its line, in front of the semicolon of the
+    /// getter's expression body, is reported, and no fix is offered, as the formatter refuses the shape
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task DelimitedCommentTrailingTheExpressionStaysBehindIt()
+    [Requirement("SHARED-GETONLY-003")]
+    [Requirement("SHARED-GETONLY-006")]
+    public async Task DelimitedCommentInFrontOfTheGettersSemicolonOnTheExpressionsLineWithholdsFix()
     {
         const string source = """
                               class C
@@ -477,16 +478,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _value;
-
-                                       public int A => _value /* c */;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -540,38 +532,6 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                        private int _value;
 
                                        public int A => _value;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
-    }
-
-    /// <summary>
-    /// Verifying the fix under CRLF line endings, with a trailing comment carried behind the new semicolon
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task FixKeepsCarriageReturnLineFeedLineEndingsWithTrailingComment()
-    {
-        const string source = """
-                              class C
-                              {
-                                  private int _value;
-
-                                  public int B
-                                  {|RH3209:{
-                                      get => _value; // b
-                                  }|}
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _value;
-
-                                       public int B => _value; // b
                                    }
                                    """;
 
@@ -924,7 +884,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp6)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp6)));
     }
 
     /// <summary>
@@ -953,7 +917,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp7)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp7)));
     }
 
     /// <summary>
@@ -983,7 +951,10 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp5)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp5)));
     }
 
     /// <summary>
@@ -1973,106 +1944,6 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that a member behind the closing brace of a multi-line accessor list whose getter's semicolon carries a
-    /// single-line comment starts on the next line in the column of the converted member, and the comment follows the new
-    /// semicolon, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-005")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task FixPutsAMemberBehindTheClosingBraceOnTheNextLineWhenTheSemicolonCarriesAComment(string endOfLine)
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int A
-                                  {|RH3209:{
-                                      get => 1; // a
-                                  }|} public int B => 2;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A => 1; // a
-                                       public int B => 2;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying that a delimited comment behind the closing brace of the accessor list no longer withholds the fix: the
-    /// member is separated from the member behind it on the same line, and the comment stays behind the converted member,
-    /// under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberBehindItOnTheSameLineStaysBehindTheConvertedMember(string endOfLine)
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int A {|RH3209:{ get => 1; }|} /* c */ public int B => 2;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A => 1; /* c */
-                                       public int B => 2;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying that a delimited comment between a member in front and the converted member on the same line no longer
-    /// withholds the fix: the comment stays behind the member in front, and the converted member starts the next line,
-    /// under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberInFrontOfItOnTheSameLineStaysBehindTheMemberInFront(string endOfLine)
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int B => 2; /* c */ public int A {|RH3209:{ get => 1; }|}
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int B => 2; /* c */
-                                       public int A => 1;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
     /// Verifying that the fix leaves the members on the line of a member of a type written on one line, in front of it and
     /// behind it, under LF and CRLF
     /// </summary>
@@ -2167,48 +2038,17 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that a delimited comment between a member of a type written on one line and a member behind it no longer
-    /// withholds the fix: the line does not begin with a member, so the members and the comment stay on the type's line,
-    /// under LF and CRLF
+    /// Verifying the specification example of a member of a type written on one line with a delimited comment between it and
+    /// the member in front of it: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic
+    /// is reported and no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberBehindItInATypeWrittenOnOneLineKeepsThemOnTheLine(string endOfLine)
-    {
-        const string source = """
-                              namespace N
-                              {
-                                  class C { private int _value; public int A {|RH3209:{ get => _value; }|} /* c */ private int _x; }
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   namespace N
-                                   {
-                                       class C { private int _value; public int A => _value; /* c */ private int _x; }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying the specification example: a member of a type written on one line, with a delimited comment between it and
-    /// the member in front of it, is converted and stays on the type's line behind the comment, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task VerifySpecificationExampleOfAMemberOfATypeWrittenOnOneLineBehindAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfAMemberOfATypeWrittenOnOneLineBehindACommentWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               namespace N
@@ -2217,14 +2057,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   namespace N
-                                   {
-                                       class C { private int _value; /* c */ public int A => _value; }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2243,7 +2076,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
         const string source = """
                               class C
                               {
-                                  public int A {|RH3209:{ get => 1; }|} /* c */
+                                  public int A {|RH3209:{ get => 1; }|}
+                                  /* c */
                                   public int B => 2;
                               }
                               """;
@@ -2251,7 +2085,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
         const string fixedSource = """
                                    class C
                                    {
-                                       public int A => 1; /* c */
+                                       public int A => 1;
+                                       /* c */
                                        public int B => 2;
                                    }
                                    """;
@@ -2274,7 +2109,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode,
+                                                                                                              string endOfLine)
     {
         const string source = """
                               class C
@@ -2291,7 +2127,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -2322,7 +2162,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -2340,7 +2182,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItGoesOntoTheNextLineWithTheMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItGoesOntoTheNextLineWithTheMember(DocumentationMode documentationMode,
+                                                                                                                string endOfLine)
     {
         const string source = """
                               class C
@@ -2357,7 +2200,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -2388,22 +2235,23 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
-    /// Verifying the specification example: a delimited comment in the gap to a sibling on the same line, behind the
-    /// converted member and in front of it, stays behind the code in front of it, one fix at a time and with Fix All, under
-    /// LF and CRLF
+    /// Verifying the specification example of a delimited comment in the gap to a sibling on the same line, behind the
+    /// converted member and in front of it: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task VerifySpecificationExampleOfACommentInTheGapToASibling(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentInTheGapToASiblingWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -2414,18 +2262,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A => 1; /* c */
-                                       public int B => 2;
-
-                                       public int D => 3; /* c */
-                                       public int E => 4;
-                                   }
-                                   """;
-
-        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2473,6 +2310,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheMemberAndAMemberBehindItWithholdsFix(string endOfLine)
     {
@@ -2496,6 +2334,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheMemberAndAMemberInFrontOfItWithholdsFix(string endOfLine)
     {
@@ -2511,17 +2350,17 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that a delimited comment with a line break inside it, behind the converted member whose sibling stands on
-    /// the next line, does not withhold the fix, and the comment follows the new semicolon, under LF and CRLF
+    /// Verifying that a delimited comment with a line break inside it, which starts behind the converted member, withholds the
+    /// fix, under LF and CRLF: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is
+    /// reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-GETONLY-005")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task MultiLineCommentBehindTheMemberWithTheSiblingOnTheNextLineKeepsTheFix(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task MultiLineCommentBehindTheMemberWithTheSiblingOnTheNextLineWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -2532,16 +2371,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A => 1; /* a
-                                              b */
-                                       public int B => 2;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2588,18 +2418,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("PQR", "\n")]
-    [DataRow("PQR", "\r\n")]
-    [DataRow("PRQ", "\n")]
-    [DataRow("PRQ", "\r\n")]
-    [DataRow("QPR", "\n")]
-    [DataRow("QPR", "\r\n")]
-    [DataRow("QRP", "\n")]
-    [DataRow("QRP", "\r\n")]
-    [DataRow("RPQ", "\n")]
-    [DataRow("RPQ", "\r\n")]
-    [DataRow("RQP", "\n")]
-    [DataRow("RQP", "\r\n")]
+    [DynamicData(nameof(ChainedFixRows.OrdersAndLineEndings), typeof(ChainedFixRows), "PQR")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
@@ -2607,9 +2426,13 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     {
         var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(ChainedProperties, endOfLine),
                                                         RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzer.DiagnosticId,
-                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => FindAccessorList(root, name.ToString()).GetLocation())).ToArray());
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => FindAccessorList(root,
+                                                                                                                                   name.ToString()).GetLocation()))
+                                                             .ToArray());
 
-        Assert.AreEqual(ConvertEndOfLine(ChainedPropertiesFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+        Assert.AreEqual(ConvertEndOfLine(ChainedPropertiesFixed, endOfLine),
+                        actual,
+                        $"The fixes applied in the order {order} must give the result of Fix All.");
 
         await Verify(actual);
     }
@@ -2668,6 +2491,48 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that the fix is withheld when a documentation comment that spans lines separates the member from the member behind it,
+    /// which it documents, so that RH5104 does not report it, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task MultiLineDocumentationOfAMemberBehindTheMemberWithholdsFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int P {|RH3209:{ get { return 1; } }|} /** <summary>
+                                        q</summary> */ int _q;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifying that the fix is withheld when a documentation comment that spans lines separates the member, which it documents, from
+    /// the member in front of it, so that RH5104 does not report it, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-020")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task MultiLineDocumentationOfTheMemberBehindAMemberWithholdsFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _q; /** <summary>
+                                        p</summary> */ public int P {|RH3209:{ get { return 1; } }|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
     }
 
     #endregion // Tests

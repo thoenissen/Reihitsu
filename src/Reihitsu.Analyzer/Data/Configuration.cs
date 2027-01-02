@@ -18,6 +18,11 @@ internal class Configuration
     public ConfigurationCategoryDesign Design { get; set; }
 
     /// <summary>
+    /// Category: Formatting
+    /// </summary>
+    public ConfigurationCategoryFormatting Formatting { get; set; }
+
+    /// <summary>
     /// Category: Naming
     /// </summary>
     public ConfigurationCategoryNaming Naming { get; set; }

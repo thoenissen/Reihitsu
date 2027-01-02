@@ -210,7 +210,11 @@ public class TrailingCommaCommentOwnerTests : FormatterTestsBase
     {
         var description = $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output.ToFullString()}";
 
-        Assert.Contains(comment, closeBrace.LeadingTrivia.Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)).Select(trivia => trivia.ToString()).ToList(), description);
+        Assert.Contains(comment,
+                        closeBrace.LeadingTrivia.Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
+                                                .Select(trivia => trivia.ToString())
+                                                .ToList(),
+                        description);
         Assert.IsNull(PhaseTreeRoundTrip.FindDifference(output, CSharpParseOptions.Default), description);
     }
 

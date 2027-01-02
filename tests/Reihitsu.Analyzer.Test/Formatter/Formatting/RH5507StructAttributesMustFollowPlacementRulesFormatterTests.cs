@@ -35,7 +35,9 @@ public class RH5507StructAttributesMustFollowPlacementRulesFormatterTests : Form
         const string fixedData = """
                                  [First]
                                  internal struct Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

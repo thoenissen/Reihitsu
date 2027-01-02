@@ -51,7 +51,10 @@ public class RH4104LocalFunctionNameCasingAnalyzer : CasingAnalyzerBase
     }
 
     /// <inheritdoc/>
-    private protected override bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected override bool IsDictatedName(SyntaxNode node,
+                                                   Location location,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         return node is LocalFunctionStatementSyntax declaration
                && HasNativeEntryPointFromName(declaration.AttributeLists, semanticModel, cancellationToken);

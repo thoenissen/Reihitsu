@@ -93,26 +93,6 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a closing brace behind the last line of a multi-line comment does not start
-    /// its line, so it is not placed
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-BLANK-008")]
-    public void ClosingBraceBehindLastLineOfMultiLineCommentIsNotPlaced()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int A; /* a
-                                 b */ }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies the specification example: a documentation comment written behind code in front of a chain link stays
     /// behind code, and the links behind it are aligned
     /// </summary>
@@ -367,13 +347,13 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an over-indented terminator of an expression-bodied property on the line behind a documentation comment
-    /// written behind the expression takes the continuation column of its member; a comment in front of a statement's
-    /// terminator makes the input unsupported
+    /// Verifies that an over-indented terminator of an expression-bodied property behind a documentation comment written behind
+    /// the expression is refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the
+    /// input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentIsRefused()
     {
         // Arrange
         const string input = """
@@ -383,16 +363,9 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                          ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
@@ -666,7 +639,10 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
         // Act & Assert
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            AssertUnsupportedFor(LambdaParameterListCommentReason, input, "/// x", parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+            AssertUnsupportedFor(LambdaParameterListCommentReason,
+                                 input,
+                                 "/// x",
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
         }
     }
 
@@ -996,11 +972,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a member terminator separated from a documentation comment written behind code by a conditional
-    /// directive takes the continuation column of its member
+    /// directive is refused, because the comment stands in front of the <c>;</c> of a declaration, and that the input is
+    /// returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentAndDirectiveTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDirectiveIsRefused()
     {
         // Arrange
         const string input = """
@@ -1012,27 +989,18 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                #if DEBUG
-                                #endif
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
-    /// Verifies that a member terminator separated from a documentation comment written behind code by disabled text takes
-    /// the continuation column of its member
+    /// Verifies that a member terminator separated from a documentation comment written behind code by disabled text is
+    /// refused, because the comment stands in front of the <c>;</c> of a declaration, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentAndDisabledTextTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDisabledTextIsRefused()
     {
         // Arrange
         const string input = """
@@ -1045,28 +1013,19 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                #if NEVER
-                                    + 2
-                                #endif
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
-    /// Verifies that an own-line comment and a member terminator behind a documentation comment written behind code both
-    /// take the continuation column of their member
+    /// Verifies that an own-line comment and a member terminator behind a documentation comment written behind code are
+    /// refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void OwnLineCommentAndMemberTerminatorBehindStrayDocumentationCommentTakeContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void OwnLineCommentAndMemberTerminatorBehindStrayDocumentationCommentAreRefused()
     {
         // Arrange
         const string input = """
@@ -1077,25 +1036,19 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                          ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                        // own
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
-    /// Verifies that a documentation comment written behind the closing brace of an <c>if</c> block in front of
-    /// <c>else</c> is still moved onto its own line in front of <c>else</c>
+    /// Verifies that a documentation comment written behind the closing brace of an <c>if</c> block in front of <c>else</c>
+    /// stays there, and the line behind it gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
-    public void StrayDocumentationCommentBeforeElseIsStillRelocated()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void StrayDocumentationCommentBeforeElseStaysBehindTheCode()
     {
         // Arrange
         const string input = """
@@ -1112,33 +1065,19 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(bool a)
-                                    {
-                                        if (a)
-                                        {
-                                        }
-
-                                        /// x
-                                        else
-                                        {
-                                        }
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment written behind the closing brace of a <c>try</c> block in front of
-    /// <c>catch</c> is still moved onto its own line in front of <c>catch</c>
+    /// Verifies that a documentation comment written behind the closing brace of a <c>try</c> block in front of <c>catch</c>
+    /// stays there, and the line behind it gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
-    public void StrayDocumentationCommentBeforeCatchIsStillRelocated()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void StrayDocumentationCommentBeforeCatchStaysBehindTheCode()
     {
         // Arrange
         const string input = """
@@ -1155,33 +1094,19 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        try
-                                        {
-                                        }
-
-                                        /// x
-                                        catch
-                                        {
-                                        }
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment written behind a comma in front of the next argument is still moved onto
-    /// its own line in front of that argument
+    /// Verifies that a documentation comment written behind a comma in front of the next argument stays there, and the line
+    /// behind it gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
-    public void StrayDocumentationCommentBeforeArgumentIsStillRelocated()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void StrayDocumentationCommentBeforeArgumentStaysBehindTheCode()
     {
         // Arrange
         const string input = """
@@ -1194,29 +1119,19 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int N(int a, int b)
-                                    {
-                                        return N(1,
-
-                                                 /// x
-                                                 2);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a documentation comment written behind the last statement of a switch section in front of the
-    /// next switch label is still moved onto its own line in front of that label
+    /// Verifies that a documentation comment written behind the last statement of a switch section in front of the next
+    /// switch label stays there, and the line behind it gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
-    public void StrayDocumentationCommentBeforeSwitchLabelIsStillRelocated()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void StrayDocumentationCommentBeforeSwitchLabelStaysBehindTheCode()
     {
         // Arrange
         const string input = """
@@ -1242,9 +1157,8 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                         switch (a)
                                         {
                                             case 1:
-                                                break;
+                                                break; /// x
 
-                                            /// x
                                             case 2:
                                                 break;
                                         }
@@ -1257,11 +1171,13 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a documentation comment written behind a statement in front of a misindented statement is still
-    /// moved onto its own line, and the statement takes the column of its block
+    /// Verifies that a documentation comment written behind a statement in front of a misindented statement stays there, and
+    /// the line behind it gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
-    public void StrayDocumentationCommentBeforeStatementIsStillRelocated()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void StrayDocumentationCommentBeforeStatementStaysBehindTheCode()
     {
         // Arrange
         const string input = """
@@ -1279,9 +1195,8 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = 1;
+                                        var x = 1; /// stray
 
-                                        /// stray
                                         return;
                                     }
                                 }

@@ -13,10 +13,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     #region Methods
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement is separated from the following block statement in one pass
+    /// Verifies that a delimited documentation comment behind a statement stays on that statement's line when a block
+    /// statement follows
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindStatementBeforeBlockStatement()
     {
         const string input = """
                              public class TestClass
@@ -30,29 +32,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M()
-                                    {
-                                        var a = 0;
 
-                                        /** Doc */
-                                        {
-                                            a = 2;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a single-line documentation comment behind a statement is separated from the following block statement in one pass
+    /// Verifies that a single-line documentation comment behind a statement stays on that statement's line when a block
+    /// statement follows
     /// </summary>
     [TestMethod]
-    public void SeparatesSingleLineDocumentationBeforeBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsSingleLineDocumentationBehindStatementBeforeBlockStatement()
     {
         const string input = """
                              public class TestClass
@@ -66,29 +56,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M()
-                                    {
-                                        var a = 0;
 
-                                        /// Doc
-                                        {
-                                            a = 2;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement is separated from a following block statement inside a braced switch section in one pass
+    /// Verifies that a delimited documentation comment behind a statement stays on that statement's line when a block
+    /// statement follows inside a braced switch section
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeBlockStatementInSwitchSectionInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindStatementBeforeBlockStatementInSwitchSection()
     {
         const string input = """
                              public class TestClass
@@ -110,30 +88,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M(int v)
-                                    {
-                                        switch (v)
-                                        {
-                                            case 1:
-                                                {
-                                                    M(2);
 
-                                                    /** Doc */
-                                                    {
-                                                        M(3);
-                                                    }
-                                                }
-
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -175,10 +131,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement is separated from a following if statement in one pass
+    /// Verifies that a delimited documentation comment behind a statement stays on that statement's line, and the blank line
+    /// in front of the following if statement goes behind it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeIfStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindStatementBeforeIfStatement()
     {
         const string input = """
                              public class TestClass
@@ -198,9 +156,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                 {
                                     public void M(bool b)
                                     {
-                                        var a = 0;
+                                        var a = 0; /** Doc */
 
-                                        /** Doc */
                                         if (b)
                                         {
                                             a = 2;
@@ -213,10 +170,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind an if header is separated from the contained block in one pass
+    /// Verifies that a delimited documentation comment behind an if header stays behind the header and is not separated from
+    /// the contained block
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeContainedBlockInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindIfHeaderBeforeContainedBlock()
     {
         const string input = """
                              public class TestClass
@@ -232,31 +191,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M(bool b)
-                                    {
-                                        var a = 0;
 
-                                        if (b)
-
-                                        /** Doc */
-                                        {
-                                            a = 2;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a method signature is separated from the method body in one pass
+    /// Verifies that a delimited documentation comment behind a method signature stays behind the signature and is not
+    /// separated from the method body
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeMethodBodyInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindMethodSignatureBeforeBody()
     {
         const string input = """
                              public class TestClass
@@ -267,26 +212,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M()
 
-                                    /** Doc */
-                                    {
-                                        M();
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a multi-line delimited documentation comment behind a statement is separated from the following block statement in one pass
+    /// Verifies that a multi-line delimited documentation comment behind a statement starts on that statement's line when a
+    /// block statement follows
     /// </summary>
     [TestMethod]
-    public void SeparatesMultiLineDelimitedDocumentationBeforeBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsMultiLineDelimitedDocumentationBehindStatementBeforeBlockStatement()
     {
         const string input = """
                              public class TestClass
@@ -302,31 +238,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M(bool b)
-                                    {
-                                        var a = 0;
 
-                                        /** Doc
-                                         * More
-                                         */
-                                        {
-                                            a = 2;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment glued to the opening brace of a block statement behind a statement gets the blank line above it in one pass while the brace stays on the comment's line
+    /// Verifies that a delimited documentation comment between a statement and the opening brace of a block statement on one
+    /// line stays behind the statement, while the brace starts its own line
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationGluedToBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindStatementAndMovesTheBraceBehindIt()
     {
         const string input = """
                              public class TestClass
@@ -344,9 +266,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                 {
                                     public void M(bool b)
                                     {
-                                        var a = 0;
-
-                                        /** Doc */ {
+                                        var a = 0; /** Doc */
+                                        {
                                             a = 2;
                                         }
                                     }
@@ -404,10 +325,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a property name is separated from the accessor list in one pass
+    /// Verifies that a delimited documentation comment behind a property name stays behind the name and is not separated from
+    /// the accessor list
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeAccessorListInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindPropertyNameBeforeAccessorList()
     {
         const string input = """
                              public class TestClass
@@ -418,26 +341,17 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public int P
 
-                                    /** Doc */
-                                    {
-                                        get => 1;
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind an object creation is separated from its initializer in one pass
+    /// Verifies that a delimited documentation comment behind an object creation stays behind it and is not separated from
+    /// the initializer
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationBeforeObjectInitializerInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationBehindObjectCreationBeforeInitializer()
     {
         const string input = """
                              public class TestClass
@@ -453,24 +367,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public int A { get; set; }
 
-                                    public void M()
-                                    {
-                                        var c = new TestClass
-
-                                                /** Doc */
-                                                {
-                                                    A = 1
-                                                };
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -686,10 +584,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment and a block comment behind a statement and glued to a block statement get the blank line above them in one pass
+    /// Verifies that a delimited documentation comment and a block comment between a statement and the opening brace of a
+    /// block statement on one line stay behind the statement, while the brace starts its own line
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationAndGluedCommentBeforeBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationAndBlockCommentBehindStatementAndMovesTheBraceBehindThem()
     {
         const string input = """
                              public class TestClass
@@ -707,9 +607,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                 {
                                     public void M()
                                     {
-                                        var a = 0;
-
-                                        /** Doc */ /* c */ {
+                                        var a = 0; /** Doc */ /* c */
+                                        {
                                             a = 2;
                                         }
                                     }
@@ -741,10 +640,12 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment and a line comment behind a statement get the blank line above them in one pass while the block statement stays below them
+    /// Verifies that a delimited documentation comment and a line comment behind a statement stay on that statement's line
+    /// when a block statement follows
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationAndLineCommentBeforeBlockStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    public void KeepsDelimitedDocumentationAndLineCommentBehindStatementBeforeBlockStatement()
     {
         const string input = """
                              public class TestClass
@@ -758,22 +659,8 @@ public class DelimitedDocumentationBeforeBlockStatementTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                public class TestClass
-                                {
-                                    public void M()
-                                    {
-                                        var a = 0;
 
-                                        /** Doc */ // c
-                                        {
-                                            a = 2;
-                                        }
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

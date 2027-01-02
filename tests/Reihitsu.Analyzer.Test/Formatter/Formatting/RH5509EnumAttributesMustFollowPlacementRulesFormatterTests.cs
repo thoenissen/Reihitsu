@@ -38,7 +38,9 @@ public class RH5509EnumAttributesMustFollowPlacementRulesFormatterTests : Format
                                  {
                                      Value
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

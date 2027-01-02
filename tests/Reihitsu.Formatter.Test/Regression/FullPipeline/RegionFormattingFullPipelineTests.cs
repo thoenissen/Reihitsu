@@ -50,11 +50,11 @@ public class RegionFormattingFullPipelineTests : FormatterTestsBase
     private const string ResultData = """
                                       internal class RegionFormattingTestData
                                       {
-                                          #region Fields
+                                          #region fields
 
                                           private int _value;
 
-                                          #endregion // Fields
+                                          #endregion // fields
 
                                           #region Constructor
 
@@ -65,14 +65,14 @@ public class RegionFormattingFullPipelineTests : FormatterTestsBase
 
                                           #endregion // Constructor
 
-                                          #region Methods
+                                          #region methods
 
                                           public int GetValue()
                                           {
                                               return _value;
                                           }
 
-                                          #endregion // Methods
+                                          #endregion // methods
                                       }
                                       """;
 
@@ -116,8 +116,8 @@ public class RegionFormattingFullPipelineTests : FormatterTestsBase
                                     public int V
                                     {
                                 #if false
-                                #region Lower
-                                #endregion // Lower
+                                #region lower
+                                #endregion // lower
                                 #endif
                                         get;
                                         set;

@@ -236,6 +236,7 @@ public class UsingDirectiveRequirementTests : FormatterTestsBase
                                 using System;
                                 using System.Linq;
                                 using System.Text;
+
                                 class C
                                 {
                                     int x;

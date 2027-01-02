@@ -362,7 +362,7 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line block comment between the accessor list and the initializer is not
+    /// Verifies that a multi-line block comment between the accessor list and the initializer with a line break behind it is not
     /// crossed, so the declaration keeps its existing layout
     /// </summary>
     [TestMethod]
@@ -373,7 +373,8 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
                              internal class TestClass
                              {
                                  public int Value { get; set; } /* note
-                                    more */ = 2;
+                                    more */
+                                     = 2;
                              }
                              """;
 

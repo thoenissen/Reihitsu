@@ -206,7 +206,9 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
                                   }
                                   """;
 
-        await Verify(testData, resultData.ReplaceLineEndings(System.Environment.NewLine), Diagnostics(RH2004AccessModifierMustBeDeclaredAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     resultData.ReplaceLineEndings(System.Environment.NewLine),
+                     Diagnostics(RH2004AccessModifierMustBeDeclaredAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>

@@ -21,7 +21,9 @@ public class RH5013ThrowStatementsShouldBePrecededByABlankLineCodeFixProvider : 
     /// Constructor
     /// </summary>
     public RH5013ThrowStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5013ThrowStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5013Title, new RH5013ThrowStatementsShouldBePrecededByABlankLineAnalyzer())
+        : base(RH5013ThrowStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5013Title,
+               new RH5013ThrowStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

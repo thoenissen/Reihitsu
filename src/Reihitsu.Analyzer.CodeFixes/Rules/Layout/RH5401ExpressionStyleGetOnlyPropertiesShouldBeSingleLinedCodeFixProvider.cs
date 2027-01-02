@@ -32,7 +32,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
     /// <param name="propertyDeclaration">Property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    PropertyDeclarationSyntax propertyDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, propertyDeclaration, cancellationToken);
     }
@@ -50,7 +52,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
     /// <returns><see langword="true"/> when formatting puts the property's own code on one line and keeps the blank lines behind its attribute lists; otherwise, <see langword="false"/></returns>
     private static bool FormatsOnOneLineKeepingBlankLines(PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
     {
-        return ReihitsuFormatter.FormatNode(propertyDeclaration, cancellationToken: cancellationToken).Output is PropertyDeclarationSyntax formatted
+        return ReihitsuFormatter.FormatNode(propertyDeclaration,
+                                            cancellationToken: cancellationToken,
+                                            maximumLineLength: CodeFixLineLength.NoLimit).Output is PropertyDeclarationSyntax formatted
                && AttributeListCodeFixUtilities.StandsOnOneLineKeepingBlankLines(propertyDeclaration, formatted);
     }
 
@@ -86,12 +90,14 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            // Only offer the action when no attribute list holds a blank line, a directive, disabled text, or an own-line
-            // comment between its brackets, and when formatting puts the property's own code on one line and keeps the
-            // blank lines behind its attribute lists; otherwise the fix would leave the diagnostic unresolved or change
-            // blank lines it does not own
+            // Only offer the action when no multi-line comment joins the property to another member (SHARED-FIX-020), when no
+            // attribute list holds a blank line, a directive, disabled text, or an own-line comment between its brackets, and
+            // when formatting puts the property's own code on one line and keeps the blank lines behind its attribute lists;
+            // otherwise the fix would leave the other member on the property's line, leave the diagnostic unresolved, or
+            // change blank lines it does not own
             if (root.FindNode(diagnostic.Location.SourceSpan) is PropertyDeclarationSyntax propertyDeclaration
                 && ReihitsuFormatter.FindUnsupportedSyntax(propertyDeclaration) == null
+                && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(propertyDeclaration) == false
                 && AttributeListCodeFixUtilities.AnyHoldsBlankLineDirectiveDisabledTextOrOwnLineCommentBetweenBrackets(propertyDeclaration) == false
                 && FormatsOnOneLineKeepingBlankLines(propertyDeclaration, context.CancellationToken))
             {

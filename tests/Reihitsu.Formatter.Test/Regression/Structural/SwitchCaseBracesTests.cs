@@ -67,6 +67,7 @@ public class SwitchCaseBracesTests : FormatterTestsBase
 
                                                         continue;
                                                     }
+
                                                 case bool:
                                                 case double:
                                                     {
@@ -190,6 +191,7 @@ public class SwitchCaseBracesTests : FormatterTestsBase
 
                                                     return a;
                                                 }
+
                                             case 2:
                                                 {
                                                     var b = 2;
@@ -461,6 +463,7 @@ public class SwitchCaseBracesTests : FormatterTestsBase
                                                                _ => "b"
                                                            };
                                                 }
+
                                             default:
                                                 {
                                                     return "c";

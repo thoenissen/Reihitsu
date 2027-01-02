@@ -1,6 +1,6 @@
 # Agent definitions
 
-One thin wrapper per squad role. The role's job lives in `squad/roles/<role>.md`, which is agent-neutral; these files hold only what is specific to Claude Code: model tier, effort level, and tool allow-list. The lead is the session agent itself, started with `/squad <issue> [<issue> ...]`, so it has no wrapper.
+One thin wrapper per squad role, and a second one for the auditor's reduced audit. The role's job lives in `squad/roles/<role>.md`, which is agent-neutral; these files hold only what is specific to Claude Code: model tier, effort level, and tool allow-list. The lead is the session agent itself, started with `/squad <issue> [<issue> ...]`, so it has no wrapper.
 
 The lead spawns a role by its `subagent_type` and passes no model argument, so re-tuning a role is a one-line change here.
 
@@ -13,6 +13,7 @@ The lead spawns a role by its `subagent_type` and passes no model argument, so r
 | `cleaner` | `sonnet` | `low` | base, `Edit` | Formats files and resolves warnings by form-only changes; little judgment |
 | `spec-checker` | `sonnet` | `medium` | base | Compares written text with the diff against a fixed checklist |
 | `auditor` | `opus` | `high` | base | The last independent check, against the specs and every failure class |
+| `auditor-light` | `opus` | `medium` | base | The auditor for a reduced audit (`squad/roles/auditor.md`, *Reduced audit*): a diff of the shape that section names reaches few failure classes, so the same model at less depth is enough; the lead spawns it instead of `auditor` when it asks for a reduced audit |
 | `validator` | `haiku` | `low` | base | Runs three scripts and reports; keeps thousands of output lines out of the lead's context |
 | `issue-manager` | `sonnet` | `medium` | base | Searches for duplicates and writes self-contained issues from the run's candidates; keeps the search results out of the lead's context, which is the most expensive one |
 
@@ -30,7 +31,7 @@ Every role restricts its tools with a `tools:` allow-list and gets only the tool
 The lead and the slash commands run in the main session, which has no wrapper and so no allow-list: no setting the repository controls gives the main session one. Instead, the committed project settings, [`../settings.json`](../settings.json), deny the cloud session's tools that no workflow of this repository uses. A denied tool is removed from the context of every session in this repository and of every subagent it spawns, so its definition is no longer sent with each request; the `Artifact` tools alone are about 12,500 tokens.
 
 - **Denied**: the artifact tools (`Artifact*`), `DesignSync`, the document tools (`mcp__Claude_Docs__*`), the desktop session tools (`mcp__ccd_*`), the plugin and skill suggestion tools `SearchPlugins`, `ShowOnboardingRolePicker`, `SuggestPluginInstall`, and `SuggestSkills`, and every `mcp__claude-code-remote__*` tool except those kept below. Deny rules take no exceptions, so the `claude-code-remote` tools are listed one by one.
-- **Kept from `claude-code-remote`**: `subscribe_pr_activity` and `unsubscribe_pr_activity`, which the lead uses for the published pull request (`squad/lead.md`, section 9); `read_documentation`, which the cloud harness points agents to; and the environment tools `get_environment`, `update_environment`, `create_environment`, `switch_environment`, and `request_credential`, which the cloud harness points agents to when a host or a credential is blocked.
+- **Kept from `claude-code-remote`**: `subscribe_pr_activity` and `unsubscribe_pr_activity`, which the lead uses for the published pull request (`squad/lead.md`, section 9); `create_session`, with which `/coordinator` starts the squad runs the maintainer approved ([`coordinator.md`](../commands/coordinator.md), section 4); `send_message`, with which a run asks the coordinator for its numbers and the coordinator answers (`squad/lead.md`, *Numbers from the coordinator*); `read_documentation`, which the cloud harness points agents to; and the environment tools `get_environment`, `update_environment`, `create_environment`, `switch_environment`, and `request_credential`, which the cloud harness points agents to when a host or a credential is blocked.
 - **Everything else is kept**: the base tools, `Agent`, `SendMessage`, `ToolSearch`, `AskUserQuestion`, `Skill`, and every tool the list does not name, including tools the session gains later. The list follows the tool names of the cloud session and is updated by hand when they change; a renamed tool slips through until it is added.
 
 The rules apply only where Claude Code reads the project settings — a single-repository cloud session or a local session in this repository; they also remove these tools from the maintainer's own sessions here.

@@ -41,7 +41,9 @@ public class RH5519EventAttributesMustFollowPlacementRulesFormatterTests : Forma
                                      [First]
                                      internal event System.Action Changed;
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

@@ -279,7 +279,8 @@ public class RH4009NamespaceNotAllowedAnalyzerTests : AnalyzerTestsBase<RH4009Na
                                 }
                                 """;
 
-        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"], "allowedNamespaceDeclarations": ["C"] } }""");
+        await VerifyWithConfiguration(testCode,
+                                      """{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"], "allowedNamespaceDeclarations": ["C"] } }""");
     }
 
     /// <summary>
@@ -301,7 +302,8 @@ public class RH4009NamespaceNotAllowedAnalyzerTests : AnalyzerTestsBase<RH4009Na
                                 }
                                 """;
 
-        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "allowedNamespaceDeclarations": ["B"] } }""");
+        await VerifyWithConfiguration(testCode,
+                                      """{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "allowedNamespaceDeclarations": ["B"] } }""");
     }
 
     /// <summary>

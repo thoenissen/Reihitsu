@@ -68,7 +68,9 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the fix is withheld</returns>
-    private static bool IsImplicitImplementationWithConditionalInterfaces(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool IsImplicitImplementationWithConditionalInterfaces(MemberDeclarationSyntax declaration,
+                                                                          SemanticModel semanticModel,
+                                                                          CancellationToken cancellationToken)
     {
         if (declaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
             || DeclarationModifierUtilities.IsExplicitInterfaceImplementation(declaration))
@@ -97,8 +99,9 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     }
 
     /// <summary>
-    /// Replacing the first <see cref="SyntaxKind.SingleLineDocumentationCommentTrivia"/> or
-    /// <see cref="SyntaxKind.MultiLineDocumentationCommentTrivia"/> with a &amp;lt;inheritdoc/&amp;gt; trivia
+    /// Replacing the first documentation comment that documents the member, a
+    /// <see cref="SyntaxKind.SingleLineDocumentationCommentTrivia"/> or
+    /// <see cref="SyntaxKind.MultiLineDocumentationCommentTrivia"/>, with a &amp;lt;inheritdoc/&amp;gt; trivia
     /// </summary>
     /// <param name="triviaList">List of trivia elements</param>
     /// <param name="endOfLine">End-of-line sequence to use for the trailing line break</param>
@@ -110,9 +113,9 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     /// </remarks>
     private static IEnumerable<SyntaxTrivia> ReplaceDocumentation(SyntaxTriviaList triviaList, string endOfLine)
     {
-        // Only the flagged (first) documentation comment is replaced. Replacing every documentation comment would
+        // Only the flagged comment, the first one that documents the member, is replaced. Replacing every one would
         // emit multiple <inheritdoc/> lines when a member carries more than one documentation comment
-        var commentIndex = FindFirstDocumentationComment(triviaList);
+        var commentIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(triviaList, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
         if (commentIndex < 0)
         {
@@ -139,25 +142,6 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
         result.AddRange(triviaList.Skip(restIndex));
 
         return result;
-    }
-
-    /// <summary>
-    /// Finds the first <see cref="SyntaxKind.SingleLineDocumentationCommentTrivia"/> or
-    /// <see cref="SyntaxKind.MultiLineDocumentationCommentTrivia"/> in a trivia list
-    /// </summary>
-    /// <param name="triviaList">List of trivia elements</param>
-    /// <returns>The index of the documentation comment, or <c>-1</c> when the list holds none</returns>
-    private static int FindFirstDocumentationComment(SyntaxTriviaList triviaList)
-    {
-        for (var index = 0; index < triviaList.Count; index++)
-        {
-            if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(triviaList[index]))
-            {
-                return index;
-            }
-        }
-
-        return -1;
     }
 
     /// <summary>
@@ -202,14 +186,17 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     /// <param name="memberDeclaration">The <see cref="MemberDeclarationSyntax"/> to fix</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe while waiting for the task to complete</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          MemberDeclarationSyntax memberDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
             var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-            var updatedMemberDeclaration = memberDeclaration.WithLeadingTrivia(SyntaxFactory.TriviaList(ReplaceDocumentation(memberDeclaration.GetLeadingTrivia(), endOfLine)));
+            var updatedMemberDeclaration = memberDeclaration.WithLeadingTrivia(SyntaxFactory.TriviaList(ReplaceDocumentation(memberDeclaration.GetLeadingTrivia(),
+                                                                                                                             endOfLine)));
 
             var newRoot = root.ReplaceNode(memberDeclaration, updatedMemberDeclaration);
 

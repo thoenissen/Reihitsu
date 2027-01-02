@@ -1999,6 +1999,137 @@ public class RH4106PrivateFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH410
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix keeps the line break inside an excluded <c>#if</c> branch that differs from the line ending of
+    /// the document
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="otherEndOfLine">Line break of the marked lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
+    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLineBreakInsideAnExcludedBranchInADocumentWithAnotherLineEnding(string endOfLine, string otherEndOfLine)
+    {
+        const string testCode = """
+                                public class C
+                                {
+                                    private int {|RH4106:Value|};
+
+                                    public int M()
+                                    {
+                                #if NEVER
+                                        return 0;¶
+                                #else
+                                        return Value;
+                                #endif
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 public class C
+                                 {
+                                     private int _value;
+
+                                     public int M()
+                                     {
+                                 #if NEVER
+                                         return 0;¶
+                                 #else
+                                         return _value;
+                                 #endif
+                                     }
+                                 }
+                                 """;
+
+        await VerifyExactCodeFix(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine),
+                                 WriteMarkedEndOfLines(fixedCode, endOfLine, otherEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which changes only the names, keeps the line breaks behind directive lines that differ from the
+    /// line ending of the document
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="otherEndOfLine">Line break of the marked lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
+    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLineBreaksOfDirectivesOutsideTheChangedNames(string endOfLine, string otherEndOfLine)
+    {
+        const string testCode = """
+                                public class C
+                                {
+                                    private int {|RH4106:Value|};
+
+                                    public int M()
+                                    {
+                                #if NEVER¶
+                                        return 0;
+                                #else¶
+                                        return Value;
+                                #endif¶
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 public class C
+                                 {
+                                     private int _value;
+
+                                     public int M()
+                                     {
+                                 #if NEVER¶
+                                         return 0;
+                                 #else¶
+                                         return _value;
+                                 #endif¶
+                                     }
+                                 }
+                                 """;
+
+        await VerifyExactCodeFix(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine),
+                                 WriteMarkedEndOfLines(fixedCode, endOfLine, otherEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where the new name alone would refer to the parameter there, so the renamer qualifies the
+    /// reference and lays out the directive lines above it, which can be text of a string in another build
+    /// </summary>
+    /// <param name="lines">Lines inside the string of the uncompiled branch</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("··#pragma warning disable X", "\n", DisplayName = "Pragma, LF")]
+    [DataRow("··#pragma warning disable X", "\r\n", DisplayName = "Pragma, CRLF")]
+    [DataRow("→#region→A···\n#endregion", "\n", DisplayName = "Region with tabs, LF")]
+    [DataRow("→#region→A···\n#endregion", "\r\n", DisplayName = "Region with tabs, CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedWhenAQualifiedReferenceStandsBelowADirectiveLineNextToAnOpeningOfAString(string lines, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           private int {|RH4106:Value|};
+
+                           void Use(int _value)
+                           {
+                       #if NEVER
+                           var s = @"
+                       {{lines}}
+                       ";
+                       #endif
+                               Value = 1;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -2075,10 +2206,16 @@ public class RH4106PrivateFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH410
                                       // duplicate-target group and corrects neither
                                       config.BatchFixedCode = batchFixedCode;
 
-                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
+                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1,
+                                                                                                                                                       DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                         .WithMessage(MessageFormat));
 
-                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(0, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
-                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
+                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(0,
+                                                                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                              .WithMessage(MessageFormat));
+                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1,
+                                                                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                              .WithMessage(MessageFormat));
 
                                       // The two skipped candidates keep the batch loop running for a second, no-op pass
                                       config.NumberOfFixAllIterations = -2;

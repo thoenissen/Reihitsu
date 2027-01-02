@@ -104,7 +104,9 @@ internal sealed class DirectivePairSplitScan
 
             case PragmaWarningDirectiveTriviaSyntax pragmaWarningDirective:
                 {
-                    return SplitsSettingPair(SyntaxKind.PragmaWarningDirectiveTrivia, pragmaWarningDirective.ErrorCodes.Select(GetWarningCode).ToList(), position);
+                    return SplitsSettingPair(SyntaxKind.PragmaWarningDirectiveTrivia,
+                                             pragmaWarningDirective.ErrorCodes.Select(GetWarningCode).ToList(),
+                                             position);
                 }
 
             case NullableDirectiveTriviaSyntax nullableDirective:

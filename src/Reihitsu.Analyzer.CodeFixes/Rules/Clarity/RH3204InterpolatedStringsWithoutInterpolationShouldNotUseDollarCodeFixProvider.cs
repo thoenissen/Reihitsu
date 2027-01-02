@@ -31,7 +31,9 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarCode
     /// <param name="diagnosticSpan">Diagnostic span</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> RemoveInterpolationMarkersAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    private static async Task<Document> RemoveInterpolationMarkersAsync(Document document,
+                                                                        TextSpan diagnosticSpan,
+                                                                        CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -78,7 +80,9 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarCode
         foreach (var diagnostic in context.Diagnostics)
         {
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3204Title,
-                                                      token => RemoveInterpolationMarkersAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => RemoveInterpolationMarkersAsync(context.Document,
+                                                                                               diagnostic.Location.SourceSpan,
+                                                                                               token),
                                                       nameof(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarCodeFixProvider)),
                                     diagnostic);
         }

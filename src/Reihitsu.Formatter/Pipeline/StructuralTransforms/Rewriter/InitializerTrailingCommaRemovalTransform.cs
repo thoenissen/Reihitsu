@@ -63,7 +63,11 @@ internal sealed class InitializerTrailingCommaRemovalTransform : KeptPartSkippin
 
         var lastExpression = node.Expressions[node.Expressions.Count - 1];
 
-        TrailingCommaRemovalUtilities.PreserveSeparatorTrivia(lastExpression, lastSeparator, node.CloseBraceToken, out var updatedLastExpression, out var updatedCloseBraceToken);
+        TrailingCommaRemovalUtilities.PreserveSeparatorTrivia(lastExpression,
+                                                              lastSeparator,
+                                                              node.CloseBraceToken,
+                                                              out var updatedLastExpression,
+                                                              out var updatedCloseBraceToken);
 
         var updatedExpressions = node.Expressions.Replace(lastExpression, updatedLastExpression);
         var updatedExpressionsAndSeparators = updatedExpressions.GetWithSeparators().RemoveAt(updatedExpressions.GetWithSeparators().Count - 1);

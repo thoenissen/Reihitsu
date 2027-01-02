@@ -246,10 +246,23 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
     [DataRow("        while (x > 0)\n        {\n            break\n                ;\n        }", "        while (x > 0)\n        {\n            break;\n        }", DisplayName = "Break")]
     [DataRow("        while (x > 0)\n        {\n            continue\n                ;\n        }", "        while (x > 0)\n        {\n            continue;\n        }", DisplayName = "Continue")]
     [DataRow("        do\n        {\n        }\n        while (x > 0)\n            ;", "        do\n        {\n        }\n        while (x > 0);", DisplayName = "Do statement")]
+    public void SemicolonOfEveryStatementJoins(string statement, string joined)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>;</c> of a statement joins the line of the token in front of it across a blank line and behind the closing brace of
+    /// a lambda's block and of an initializer
+    /// </summary>
+    /// <param name="statement">The statement with the line break in front of its <c>;</c></param>
+    /// <param name="joined">The joined statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-051")]
     [DataRow("        x = 1\n\n            ;", "        x = 1;", DisplayName = "Across a blank line")]
     [DataRow("        Action f = () =>\n        {\n        }\n        ;", "        Action f = () =>\n                   {\n                   };", DisplayName = "Behind the closing brace of a lambda's block")]
     [DataRow("        var l = new List<int>\n                {\n                    1\n                }\n                ;", "        var l = new List<int>\n                {\n                    1\n                };", DisplayName = "Behind the closing brace of an initializer")]
-    public void SemicolonOfEveryStatementJoins(string statement, string joined)
+    public void SemicolonBehindABlankLineOrAClosingBraceJoins(string statement, string joined)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
     }
@@ -386,31 +399,42 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: the <c>;</c> of an embedded empty statement is the whole statement and keeps its line
+    /// Verifies the other side: the <c>;</c> of an embedded empty statement is the whole statement and keeps its line, inside the
+    /// braces the body gets
     /// </summary>
-    /// <param name="statement">The statement whose embedded statement is empty</param>
-    /// <param name="front">The text at the end of the line in front of the <c>;</c></param>
+    /// <param name="header">The header of the statement whose embedded statement is empty</param>
     [TestMethod]
     [Requirement("FMT-BREAK-051")]
-    [DataRow("        while (x > 0)\n            ;", "while (x > 0)", DisplayName = "While")]
-    [DataRow("        for (;;)\n            ;", "for (;;)", DisplayName = "For")]
-    [DataRow("        foreach (var y in a)\n            ;", "foreach (var y in a)", DisplayName = "Foreach")]
-    [DataRow("        lock (o)\n            ;", "lock (o)", DisplayName = "Lock")]
-    [DataRow("    L:\n        ;", "L:", DisplayName = "Label")]
-    public void SemicolonOfAnEmbeddedEmptyStatementKeepsItsLine(string statement, string front)
+    [DataRow("while (x > 0)", DisplayName = "While")]
+    [DataRow("for (;;)", DisplayName = "For")]
+    [DataRow("foreach (var y in a)", DisplayName = "Foreach")]
+    [DataRow("lock (o)", DisplayName = "Lock")]
+    public void SemicolonOfAnEmbeddedEmptyStatementKeepsItsLine(string header)
     {
-        AssertLineBreakIsKept(WrapInMethod(statement), front, ";");
+        AssertRuleResult(WrapInMethod($"        {header}\n            ;"), WrapInMethod($"        {header}\n        {{\n            ;\n        }}"));
+    }
+
+    /// <summary>
+    /// Verifies the other side: the <c>;</c> of an empty statement behind a label is the whole statement and keeps its line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-051")]
+    public void SemicolonOfALabeledEmptyStatementKeepsItsLine()
+    {
+        AssertLineBreakIsKept(WrapInMethod("    L:\n        ;"), "L:", ";");
     }
 
     /// <summary>
     /// Verifies the other side: a <c>;</c> of a <c>for</c> header separates its parts and ends no statement, so the line break
-    /// in front of it is not joined by this requirement
+    /// in front of it is joined with every other one of the header, one behind it included
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-051")]
     public void SemicolonOfAForHeaderIsNotAStatementsSemicolon()
     {
-        AssertLineBreakIsKept(WrapInMethod("        for (var i = 0\n            ; i < 3; i++)\n        {\n        }"), "for (var i = 0", "; i < 3; i++)");
+        AssertRuleResult(WrapInMethod("        for (var i = 0\n            ;\n            i < 3; i++)\n        {\n        }"),
+                         WrapInMethod("        for (var i = 0; i < 3; i++)\n        {\n        }"));
     }
 
     /// <summary>

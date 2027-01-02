@@ -398,69 +398,81 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a declaration moved off a line that starts with a comment takes the column one level below the line
-    /// of the section's label, not one level below the comment-led line it leaves
+    /// Verifies that a declaration moved off a line that starts with a comment takes the column one level below the line of the
+    /// section's label, not one level below the comment-led line it leaves, in an interpolated string that spans lines, where
+    /// RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyDiagnosticKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
-        const string testCode = """
-                                internal class RH5029
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 0:
-                                                    /* note */ Method(1); {|#0:var|} y = 1;
-                                                    break;
-                                            }
-                                        }
-                                    };
+        const string source = """"
+                              internal class RH5029
+                              {
+                                  private readonly Config _config = new Config
+                                  {
+                                      Handler = value => $"""
+                                          {N(() =>
+                                          {
+                                              switch (value)
+                                              {
+                                                  case 0:
+                                                      /* note */ Method(1); {|RH5029:var|} y = 1;
+                                                      break;
+                                              }
 
-                                    private static void Method(int value)
-                                    {
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
+                                              return 0;
+                                          })}
+                                          """
+                                  };
 
-        const string fixedCode = """
-                                 internal class RH5029
-                                 {
-                                     private readonly Config _config = new Config
-                                     {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
-                                             {
-                                                 case 0:
-                                                     /* note */ Method(1);
+                                  private static int N(System.Func<int> f) => f();
 
-                                                     var y = 1;
-                                                     break;
-                                             }
-                                         }
-                                     };
+                                  private static void Method(int value)
+                                  {
+                                  }
+                              }
+                              internal sealed class Config
+                              {
+                                  public System.Func<int, string> Handler { get; set; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class RH5029
+                                   {
+                                       private readonly Config _config = new Config
+                                       {
+                                           Handler = value => $"""
+                                               {N(() =>
+                                               {
+                                                   switch (value)
+                                                   {
+                                                       case 0:
+                                                           /* note */ Method(1);
 
-                                     private static void Method(int value)
-                                     {
-                                     }
-                                 }
-                                 internal sealed class Config
-                                 {
-                                     public System.Action<int> Handler { get; set; }
-                                 }
-                                 """;
+                                                           var y = 1;
+                                                           break;
+                                                   }
 
-        await Verify(testCode, fixedCode, Diagnostics(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+                                                   return 0;
+                                               })}
+                                               """
+                                       };
+
+                                       private static int N(System.Func<int> f) => f();
+
+                                       private static void Method(int value)
+                                       {
+                                       }
+                                   }
+                                   internal sealed class Config
+                                   {
+                                       public System.Func<int, string> Handler { get; set; }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -704,67 +716,79 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the
-    /// moved declaration takes the column one level below that line, whose first character is the comment's
+    /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the moved declaration
+    /// takes the column one level below that line, whose first character is the comment's, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyMovedStatementTakesColumnBelowLabelLineThatStartsWithAComment()
     {
-        const string testCode = """
-                                internal class RH5029
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                /* note */ case 0: Method(1); {|#0:var|} y = 1;
-                                                    break;
-                                            }
-                                        }
-                                    };
+        const string source = """"
+                              internal class RH5029
+                              {
+                                  private readonly Config _config = new Config
+                                  {
+                                      Handler = value => $"""
+                                          {N(() =>
+                                          {
+                                              switch (value)
+                                              {
+                                                  /* note */ case 0: Method(1); {|RH5029:var|} y = 1;
+                                                      break;
+                                              }
 
-                                    private static void Method(int value)
-                                    {
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
+                                              return 0;
+                                          })}
+                                          """
+                                  };
 
-        const string fixedCode = """
-                                 internal class RH5029
-                                 {
-                                     private readonly Config _config = new Config
-                                     {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
-                                             {
-                                                 /* note */ case 0: Method(1);
+                                  private static int N(System.Func<int> f) => f();
 
-                                                     var y = 1;
-                                                     break;
-                                             }
-                                         }
-                                     };
+                                  private static void Method(int value)
+                                  {
+                                  }
+                              }
+                              internal sealed class Config
+                              {
+                                  public System.Func<int, string> Handler { get; set; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class RH5029
+                                   {
+                                       private readonly Config _config = new Config
+                                       {
+                                           Handler = value => $"""
+                                               {N(() =>
+                                               {
+                                                   switch (value)
+                                                   {
+                                                       /* note */ case 0: Method(1);
 
-                                     private static void Method(int value)
-                                     {
-                                     }
-                                 }
-                                 internal sealed class Config
-                                 {
-                                     public System.Action<int> Handler { get; set; }
-                                 }
-                                 """;
+                                                           var y = 1;
+                                                           break;
+                                                   }
 
-        await Verify(testCode, fixedCode, Diagnostics(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+                                                   return 0;
+                                               })}
+                                               """
+                                       };
+
+                                       private static int N(System.Func<int> f) => f();
+
+                                       private static void Method(int value)
+                                       {
+                                       }
+                                   }
+                                   internal sealed class Config
+                                   {
+                                       public System.Func<int, string> Handler { get; set; }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -829,21 +853,6 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                      public System.Action<int> Handler { get; set; }
                                  }
                                  """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that a declaration moved off a tab-indented label line keeps that line's tabs and adds four spaces, rather
-    /// than one more tab
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-STMT-007")]
-    public async Task VerifyMovedStatementKeepsTabsOfLabelLineAndAddsFourSpaces()
-    {
-        const string testCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1); {|#0:var|} y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
-        const string fixedCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1);\n\n\t\t\t\t    var y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
 
         await Verify(testCode, fixedCode, Diagnostics(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
@@ -2254,9 +2263,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it, which starts on the last line of a multi-line comment, is moved one level below the line of its block's opening
-    /// brace
+    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of it,
+    /// which starts on the last line of a multi-line comment, is moved one level below the line of its block's opening brace,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2264,17 +2273,23 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH5029
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            Method(0); /* x
-                                                    y */ Method(1); {|RH5029:var|} y = 1;
-                                        }
+                                        Handler = value => $"""
+                                            {N(() =>
+                                            {
+                                                Method(0); /* x
+                                                        y */ Method(1); {|RH5029:var|} y = 1;
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static void Method(int value)
                                     {
@@ -2286,23 +2301,29 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  internal class RH5029
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             Method(0); /* x
-                                                     y */ Method(1);
+                                         Handler = value => $"""
+                                             {N(() =>
+                                             {
+                                                 Method(0); /* x
+                                                         y */ Method(1);
 
-                                             var y = 1;
-                                         }
+                                                 var y = 1;
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static void Method(int value)
                                      {
@@ -2314,9 +2335,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -2458,9 +2479,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it, which starts on the last line of a multi-line comment behind the case label, is moved one level below the line
-    /// on which the label starts
+    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of it,
+    /// which starts on the last line of a multi-line comment behind the case label, is moved one level below the line on which
+    /// the label starts, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2468,20 +2489,26 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInSwitchSectionInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH5029
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
+                                        Handler = value => $"""
+                                            {N(() =>
                                             {
-                                                case 1: /* x
-                                                        y */ Method(1); {|RH5029:var|} y = 1; return;
-                                            }
-                                        }
+                                                switch (value)
+                                                {
+                                                    case 1: /* x
+                                                            y */ Method(1); {|RH5029:var|} y = 1; return 0;
+                                                }
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static void Method(int value)
                                     {
@@ -2493,26 +2520,32 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  internal class RH5029
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
+                                         Handler = value => $"""
+                                             {N(() =>
                                              {
-                                                 case 1: /* x
-                                                         y */ Method(1);
+                                                 switch (value)
+                                                 {
+                                                     case 1: /* x
+                                                             y */ Method(1);
 
-                                                     var y = 1; return;
-                                             }
-                                         }
+                                                         var y = 1; return 0;
+                                                 }
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static void Method(int value)
                                      {
@@ -2524,9 +2557,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -2680,9 +2713,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it, which starts on the last line of a multi-line comment that starts its own line above, is moved one level below
-    /// the line of its block's opening brace
+    /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of it,
+    /// which starts on the last line of a multi-line comment that starts its own line above, is moved one level below the line
+    /// of its block's opening brace, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2690,18 +2723,24 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentStartingItsOwnLineInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH5029
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            Method(0);
-                                            /* x
-                                                    y */ Method(1); {|RH5029:var|} y = 1;
-                                        }
+                                        Handler = value => $"""
+                                            {N(() =>
+                                            {
+                                                Method(0);
+                                                /* x
+                                                        y */ Method(1); {|RH5029:var|} y = 1;
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static void Method(int value)
                                     {
@@ -2709,24 +2748,30 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  internal class RH5029
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             Method(0);
-                                             /* x
-                                                     y */ Method(1);
+                                         Handler = value => $"""
+                                             {N(() =>
+                                             {
+                                                 Method(0);
+                                                 /* x
+                                                         y */ Method(1);
 
-                                             var y = 1;
-                                         }
+                                                 var y = 1;
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static void Method(int value)
                                      {
@@ -2734,9 +2779,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -2814,9 +2859,10 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label is moved one level below the line on which the label starts, also when the only other
-    /// statement of its section stands behind the last line of a multi-line comment that starts on an earlier line
+    /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line of a
+    /// multi-line case label is moved one level below the line on which the label starts, also when the only other statement of
+    /// its section stands behind the last line of a multi-line comment that starts on an earlier line, in an interpolated
+    /// string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2824,21 +2870,27 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenOnlySectionStatementBelowLabelContinuationStandsBehindTailOfMultiLineComment()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH5029
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
+                                        Handler = value => $"""
+                                            {N(() =>
                                             {
-                                                case 1 when
-                                                    value > 0: Method(1); {|RH5029:var|} y = 1; /* c
-                                                    d */ break;
-                                            }
-                                        }
+                                                switch (value)
+                                                {
+                                                    case 1 when
+                                                        value > 0: Method(1); {|RH5029:var|} y = 1; /* c
+                                                        d */ break;
+                                                }
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static void Method(int value)
                                     {
@@ -2846,27 +2898,33 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  internal class RH5029
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
+                                         Handler = value => $"""
+                                             {N(() =>
                                              {
-                                                 case 1 when
-                                                     value > 0: Method(1);
+                                                 switch (value)
+                                                 {
+                                                     case 1 when
+                                                         value > 0: Method(1);
 
-                                                     var y = 1; /* c
-                                                     d */ break;
-                                             }
-                                         }
+                                                         var y = 1; /* c
+                                                         d */ break;
+                                                 }
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static void Method(int value)
                                      {
@@ -2874,9 +2932,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }

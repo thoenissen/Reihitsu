@@ -22,7 +22,8 @@ public enum Lane
     Tests,
 
     /// <summary>
-    /// Production change that brings the code back to its spec, without a change doc
+    /// Production change without a change doc, with or without tooling paths: it brings the code back to its spec, or
+    /// changes no intended behavior, such as a refactoring that keeps every output
     /// </summary>
     BugFix,
 

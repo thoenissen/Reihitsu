@@ -34,7 +34,8 @@ public sealed class SquadNoteReferenceTests
         var findings = ScanForNoteReferences(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, $"Files outside {TemporaryDocuments.NotesFolder} name a note, which is temporary:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
+        Assert.IsEmpty(findings,
+                       $"Files outside {TemporaryDocuments.NotesFolder} name a note, which is temporary:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
     }
 
     /// <summary>
@@ -69,8 +70,10 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("squad", "lead.md"), $"Write `{TemporaryDocuments.NotesFolder}<yyyy-mm-dd>-<slug>.md` in the form [{TemporaryDocuments.NotesFolderName}/README.md]({TemporaryDocuments.NotesFolderName}/README.md).\n");
-            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-run.md"), $"Follows {TemporaryDocuments.NotesFolderName}/2025-12-31-run.md.\n");
+            fixture.WriteFile(Path.Combine("squad", "lead.md"),
+                              $"Write `{TemporaryDocuments.NotesFolder}<yyyy-mm-dd>-<slug>.md` in the form [{TemporaryDocuments.NotesFolderName}/README.md]({TemporaryDocuments.NotesFolderName}/README.md).\n");
+            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-run.md"),
+                              $"Follows {TemporaryDocuments.NotesFolderName}/2025-12-31-run.md.\n");
             fixture.WriteFile(TemporaryDocuments.NotesReadme, $"# Notes\n\nSee `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
             fixture.WriteFile(Path.Combine(".git", "description.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
             fixture.WriteFile(Path.Combine("src", "Sample", "obj", "Sample.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
@@ -94,7 +97,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "01-test-implementer.md"), $"The run's note will be `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "01-test-implementer.md"),
+                              $"The run's note will be `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -115,7 +119,8 @@ public sealed class SquadNoteReferenceTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile(Path.Combine("sdd", "work", "overview.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"), $"// ../../../../squad/{TemporaryDocuments.NotesFolderName}/2026-01-01-run.md\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"),
+                              $"// ../../../../squad/{TemporaryDocuments.NotesFolderName}/2026-01-01-run.md\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -135,7 +140,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"),
+                              $"`{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`\n");
             fixture.WriteFile(Path.Combine("sdd", "README.md"), $"See `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
             fixture.WriteFile("AGENTS.md", $"See `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
 
@@ -231,7 +237,9 @@ public sealed class SquadNoteReferenceTests
     /// <returns>One <c>path:line: reference</c> entry per reference, with the path relative to <paramref name="root"/></returns>
     private static List<string> ScanForNoteReferences(string root)
     {
-        return SquadFolderReferences.Find(root, TemporaryDocuments.NotesFolderName, name => TemporaryDocuments.IsTemporary(TemporaryDocuments.NotesFolder + name));
+        return SquadFolderReferences.Find(root,
+                                          TemporaryDocuments.NotesFolderName,
+                                          name => TemporaryDocuments.IsTemporary(TemporaryDocuments.NotesFolder + name));
     }
 
     #endregion // Methods

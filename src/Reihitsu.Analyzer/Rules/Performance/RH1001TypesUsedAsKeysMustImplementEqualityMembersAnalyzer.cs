@@ -121,13 +121,17 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <param name="typeReference">Collection type reference</param>
     /// <param name="collectionType">Bound collection type</param>
     /// <returns><see langword="true"/> if all associated creations supply custom comparers</returns>
-    private static bool AreInitializerCreationsUsingExplicitEqualityComparers(SemanticModel semanticModel, TypeSyntax typeReference, INamedTypeSymbol collectionType)
+    private static bool AreInitializerCreationsUsingExplicitEqualityComparers(SemanticModel semanticModel,
+                                                                              TypeSyntax typeReference,
+                                                                              INamedTypeSymbol collectionType)
     {
         if (typeReference.FirstAncestorOrSelf<VariableDeclarationSyntax>() is { } variableDeclaration
             && variableDeclaration.Type.Span.Contains(typeReference.Span)
             && variableDeclaration.Variables.Count > 0)
         {
-            return variableDeclaration.Variables.All(variable => HasExplicitEqualityComparerInitializer(semanticModel, variable.Initializer?.Value, collectionType));
+            return variableDeclaration.Variables.All(variable => HasExplicitEqualityComparerInitializer(semanticModel,
+                                                                                                        variable.Initializer?.Value,
+                                                                                                        collectionType));
         }
 
         if (typeReference.FirstAncestorOrSelf<PropertyDeclarationSyntax>() is { } propertyDeclaration
@@ -156,7 +160,9 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <param name="initializer">Initializer expression</param>
     /// <param name="expectedType">Expected collection type</param>
     /// <returns><see langword="true"/> if every creation the initializer can produce receives a custom comparer</returns>
-    private static bool HasExplicitEqualityComparerInitializer(SemanticModel semanticModel, ExpressionSyntax initializer, INamedTypeSymbol expectedType)
+    private static bool HasExplicitEqualityComparerInitializer(SemanticModel semanticModel,
+                                                               ExpressionSyntax initializer,
+                                                               INamedTypeSymbol expectedType)
     {
         if (initializer == null)
         {
@@ -186,12 +192,20 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
                         branches = [conditional.WhenTrue, conditional.WhenFalse];
                     }
 
-                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(branches, static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
+                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(branches,
+                                                                             static branch => branch,
+                                                                             branch => HasExplicitEqualityComparerInitializer(semanticModel,
+                                                                                                                              branch,
+                                                                                                                              expectedType));
                 }
 
             case SwitchExpressionSyntax switchExpression:
                 {
-                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(switchExpression.Arms.Select(static arm => arm.Expression), static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
+                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(switchExpression.Arms.Select(static arm => arm.Expression),
+                                                                             static branch => branch,
+                                                                             branch => HasExplicitEqualityComparerInitializer(semanticModel,
+                                                                                                                              branch,
+                                                                                                                              expectedType));
                 }
 
             case ObjectCreationExpressionSyntax { ArgumentList: not null } or ImplicitObjectCreationExpressionSyntax or CollectionExpressionSyntax:
@@ -224,7 +238,9 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
                     return semanticModel.GetTypeInfo(objectCreation).Type is INamedTypeSymbol createdType
                            && SymbolEqualityComparer.Default.Equals(createdType, expectedType)
                            && semanticModel.GetSymbolInfo(objectCreation).Symbol is IMethodSymbol constructor
-                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, objectCreation.ArgumentList, constructor.Parameters);
+                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel,
+                                                                                                    objectCreation.ArgumentList,
+                                                                                                    constructor.Parameters);
                 }
 
             case CollectionExpressionSyntax collectionExpression:
@@ -232,9 +248,12 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
                     var withElement = collectionExpression.Elements.OfType<WithElementSyntax>().FirstOrDefault();
 
                     return withElement != null
-                           && GetCollectionExpressionOperation(semanticModel, collectionExpression) is { ConstructMethod: { } constructMethod } collectionOperation
+                           && GetCollectionExpressionOperation(semanticModel,
+                                                               collectionExpression) is { ConstructMethod: { } constructMethod } collectionOperation
                            && SymbolEqualityComparer.Default.Equals(collectionOperation.Type, expectedType)
-                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, withElement.ArgumentList, constructMethod.Parameters);
+                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel,
+                                                                                                    withElement.ArgumentList,
+                                                                                                    constructMethod.Parameters);
                 }
 
             default:
@@ -251,7 +270,8 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="collectionExpression">Collection expression</param>
     /// <returns>The collection expression operation, or <see langword="null"/> if it cannot be bound</returns>
-    private static ICollectionExpressionOperation GetCollectionExpressionOperation(SemanticModel semanticModel, CollectionExpressionSyntax collectionExpression)
+    private static ICollectionExpressionOperation GetCollectionExpressionOperation(SemanticModel semanticModel,
+                                                                                   CollectionExpressionSyntax collectionExpression)
     {
         var operation = semanticModel.GetOperation(collectionExpression);
 
@@ -339,7 +359,9 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <param name="objectCreation">Object creation</param>
     /// <param name="collectionType">Created collection type</param>
     /// <returns>Diagnostic location</returns>
-    private static Location GetObjectCreationDiagnosticLocation(SemanticModel semanticModel, ObjectCreationExpressionSyntax objectCreation, INamedTypeSymbol collectionType)
+    private static Location GetObjectCreationDiagnosticLocation(SemanticModel semanticModel,
+                                                                ObjectCreationExpressionSyntax objectCreation,
+                                                                INamedTypeSymbol collectionType)
     {
         foreach (var node in objectCreation.Type.DescendantNodesAndSelf())
         {

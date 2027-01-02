@@ -275,6 +275,7 @@ public class RecursivePatternAlignmentTests : FormatterTestsBase
                                                 {
                                                     return "a";
                                                 }
+
                                             default:
                                                 {
                                                     return "b";
@@ -636,6 +637,7 @@ public class RecursivePatternAlignmentTests : FormatterTestsBase
                                                 {
                                                     return shape.ToString();
                                                 }
+
                                             default:
                                                 {
                                                     return "b";

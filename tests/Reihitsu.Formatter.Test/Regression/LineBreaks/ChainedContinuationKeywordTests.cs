@@ -265,12 +265,12 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement is left
-    /// completely unchanged, including its glued <c>while</c> keyword — splitting only <c>while</c>
-    /// would half-format a statement the formatter otherwise leaves alone
+    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement gets braces around the body and its glued
+    /// <c>while</c> keyword on a line of its own in the column of the <c>do</c>
     /// </summary>
     [TestMethod]
-    public void UnbracedDoWhileBodyStaysUnchanged()
+    [Requirement("FMT-STRUCT-001")]
+    public void UnbracedDoWhileBodyIsBracedAndWhileStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -282,9 +282,22 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool x)
+                                    {
+                                        do
+                                        {
+                                            Foo();
+                                        }
+                                        while (x);
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -576,6 +589,53 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected: null, parseOptions: new CSharpParseOptions(preprocessorSymbols: _preprocessorSymbols));
+    }
+
+    /// <summary>
+    /// Verifies that an <c>else</c> behind a body that a conditional group keeps without braces starts its own line, while the
+    /// body keeps its line breaks
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-004")]
+    public void ElseBehindABodyThatStaysWithoutBracesStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a) M(a,
+                             #if !X
+                                              b); else b++;
+                             #else
+                                              0); else b--;
+                             #endif
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                        if (a) M(a,
+                                #if !X
+                                                 b);
+                                        else
+                                        {
+                                            b++;
+                                        }
+                                #else
+                                                 0); else b--;
+                                #endif
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

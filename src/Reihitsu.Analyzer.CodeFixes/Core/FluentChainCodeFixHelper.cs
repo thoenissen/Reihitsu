@@ -36,6 +36,32 @@ internal static class FluentChainCodeFixHelper
     }
 
     /// <summary>
+    /// Gets the outermost node of the chain with at least one link that is laid out with an attached part: the chain the part
+    /// belongs to (SHARED-CHAIN-001), or, for the argument list of an object creation, the chain that starts with this object
+    /// creation (RH5124-005)
+    /// </summary>
+    /// <param name="firstToken">The part's first token</param>
+    /// <returns>The outermost chain node, or <see langword="null"/> when there is no such chain with a link</returns>
+    public static SyntaxNode FindChainNodeWithLinks(SyntaxToken firstToken)
+    {
+        var partNode = firstToken.Parent is BaseArgumentListSyntax argumentList
+                           ? argumentList.Parent
+                           : firstToken.Parent;
+
+        if (partNode is not BaseObjectCreationExpressionSyntax
+            && (partNode == null || FluentChain.IsChainNode(partNode) == false))
+        {
+            return null;
+        }
+
+        var chainNode = FluentChain.GetOutermostChainNode(partNode);
+
+        return FluentChain.Create(chainNode) != null
+                   ? chainNode
+                   : null;
+    }
+
+    /// <summary>
     /// Determines whether the formatter refuses as unsupported what <see cref="FormatChainAsync"/> formats for a chain: the
     /// context, or the chain when it has none (SHARED-FIX-010)
     /// </summary>
@@ -61,8 +87,17 @@ internal static class FluentChainCodeFixHelper
     {
         var contextNode = GetContextNode(chainNode);
         var result = contextNode == null
-                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, chainNode, cancellationToken).ConfigureAwait(false)
-                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, chainNode, contextNode, cancellationToken).ConfigureAwait(false);
+                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                             chainNode,
+                                                                             CodeFixLineLength.NoLimit,
+                                                                             cancellationToken: cancellationToken)
+                                                  .ConfigureAwait(false)
+                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                        chainNode,
+                                                                                        contextNode,
+                                                                                        CodeFixLineLength.NoLimit,
+                                                                                        cancellationToken: cancellationToken)
+                                                  .ConfigureAwait(false);
 
         return result.Output;
     }

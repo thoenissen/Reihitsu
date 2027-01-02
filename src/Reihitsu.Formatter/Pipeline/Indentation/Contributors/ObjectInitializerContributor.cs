@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
@@ -48,7 +49,11 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
     /// <param name="initializer">The initializer expression</param>
     /// <param name="model">The layout model</param>
     /// <param name="alignOpenBrace"><see langword="true"/> to also align the open brace to <paramref name="anchorColumn"/>; otherwise, <see langword="false"/></param>
-    private static void AlignInitializerToColumn(int anchorColumn, SyntaxToken anchorToken, InitializerExpressionSyntax initializer, LayoutModel model, bool alignOpenBrace)
+    private static void AlignInitializerToColumn(int anchorColumn,
+                                                 SyntaxToken anchorToken,
+                                                 InitializerExpressionSyntax initializer,
+                                                 LayoutModel model,
+                                                 bool alignOpenBrace)
     {
         if (alignOpenBrace)
         {
@@ -65,18 +70,6 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
 
             LayoutComputer.SetIfFirstOnLine(firstToken, memberColumn, ObjectInitializerSource, model, anchorToken);
         }
-    }
-
-    /// <summary>
-    /// Determines whether an initializer is a row of a multi-dimensional array: an array initializer whose parent is an array
-    /// initializer (FMT-INDENT-023)
-    /// </summary>
-    /// <param name="initializer">The initializer</param>
-    /// <returns><see langword="true"/> if the initializer is a row</returns>
-    private static bool IsRow(InitializerExpressionSyntax initializer)
-    {
-        return initializer.IsKind(SyntaxKind.ArrayInitializerExpression)
-               && initializer.Parent.IsKind(SyntaxKind.ArrayInitializerExpression);
     }
 
     #endregion // Methods
@@ -133,7 +126,7 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
             case InitializerExpressionSyntax initializer when initializer.Parent is AssignmentExpressionSyntax
                                                               || initializer.Parent is EqualsValueClauseSyntax
                                                               || initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression)
-                                                              || IsRow(initializer):
+                                                              || ArrayInitializerUtilities.IsRow(initializer):
                 {
                     // An initializer assigned inside an object initializer, whose opening brace stands on the line of the
                     // = (FMT-BREAK-016), a declaration's array initializer, a complex element initializer, and a row of a

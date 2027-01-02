@@ -458,7 +458,9 @@ public class CheckedOperatorSpacingTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     public void DirectiveBehindCheckedIsUnsupported()
     {
-        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapOperator("static C operator checked\n#if DEBUG\n#endif\n        --(C a)"), "#if DEBUG");
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason,
+                             WrapOperator("static C operator checked\n#if DEBUG\n#endif\n        --(C a)"),
+                             "#if DEBUG");
     }
 
     /// <summary>
@@ -518,17 +520,27 @@ public class CheckedOperatorSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C\n{\n    public static C operator checked+(C a, C b)\n    {\n        return a;\n    }\n\n    public static explicit operator checked(int, int)(C c)\n    {\n        return default;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C\n{\n    public static C operator checked+(C a, C b)\n    {\n        return a;\n    }\n\n    public static explicit operator checked(int, int)(C c)\n    {\n        return default;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var root = tree.GetRoot(TestContext.CancellationToken);
             var operatorDeclaration = root.DescendantNodes().OfType<OperatorDeclarationSyntax>().Single();
             var conversionDeclaration = root.DescendantNodes().OfType<ConversionOperatorDeclarationSyntax>().Single();
 
-            var operatorResult = ReihitsuFormatter.FormatNode(operatorDeclaration, cancellationToken: TestContext.CancellationToken).Output.ToString();
-            var conversionResult = ReihitsuFormatter.FormatNode(conversionDeclaration, cancellationToken: TestContext.CancellationToken).Output.ToString();
+            var operatorResult = ReihitsuFormatter.FormatNode(operatorDeclaration, cancellationToken: TestContext.CancellationToken)
+                                                  .Output
+                                                  .ToString();
+            var conversionResult = ReihitsuFormatter.FormatNode(conversionDeclaration, cancellationToken: TestContext.CancellationToken)
+                                                    .Output
+                                                    .ToString();
 
-            Assert.AreEqual(NormalizeLineEndings("public static C operator checked +(C a, C b)\n    {\n        return a;\n    }", endOfLine), operatorResult, $"Under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(NormalizeLineEndings("public static explicit operator checked (int, int)(C c)\n    {\n        return default;\n    }", endOfLine), conversionResult, $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings("public static C operator checked +(C a, C b)\n    {\n        return a;\n    }", endOfLine),
+                            operatorResult,
+                            $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings("public static explicit operator checked (int, int)(C c)\n    {\n        return default;\n    }",
+                                                 endOfLine),
+                            conversionResult,
+                            $"Under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

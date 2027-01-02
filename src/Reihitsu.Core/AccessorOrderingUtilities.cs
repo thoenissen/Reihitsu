@@ -24,7 +24,11 @@ public static class AccessorOrderingUtilities
     /// <param name="accessorToMove">Accessor to move</param>
     /// <param name="targetAccessor">Target accessor</param>
     /// <returns><see langword="true"/> if an out-of-order accessor was found</returns>
-    public static bool TryGetAccessorMove(AccessorListSyntax accessorList, SyntaxKind accessorKindToMove, IReadOnlyCollection<SyntaxKind> accessorKindsThatMustFollow, out AccessorDeclarationSyntax accessorToMove, out AccessorDeclarationSyntax targetAccessor)
+    public static bool TryGetAccessorMove(AccessorListSyntax accessorList,
+                                          SyntaxKind accessorKindToMove,
+                                          IReadOnlyCollection<SyntaxKind> accessorKindsThatMustFollow,
+                                          out AccessorDeclarationSyntax accessorToMove,
+                                          out AccessorDeclarationSyntax targetAccessor)
     {
         accessorToMove = null;
         targetAccessor = null;
@@ -67,11 +71,15 @@ public static class AccessorOrderingUtilities
     /// <param name="targetAccessor">Target accessor</param>
     /// <param name="change">The text change that performs the move</param>
     /// <returns><see langword="true"/> if the move can be performed</returns>
-    public static bool TryCreateMove(AccessorListSyntax accessorList, AccessorDeclarationSyntax accessorToMove, AccessorDeclarationSyntax targetAccessor, out TextChange change)
+    public static bool TryCreateMove(AccessorListSyntax accessorList,
+                                     AccessorDeclarationSyntax accessorToMove,
+                                     AccessorDeclarationSyntax targetAccessor,
+                                     out TextChange change)
     {
         var lines = accessorList.SyntaxTree.GetText().Lines;
 
-        if (lines.GetLineFromPosition(accessorList.OpenBraceToken.SpanStart).LineNumber != lines.GetLineFromPosition(accessorList.CloseBraceToken.SpanStart).LineNumber)
+        if (lines.GetLineFromPosition(accessorList.OpenBraceToken.SpanStart).LineNumber
+            != lines.GetLineFromPosition(accessorList.CloseBraceToken.SpanStart).LineNumber)
         {
             return OrderingMoveSafety.TryCreateWholeLineMove(accessorList.Accessors, accessorToMove, targetAccessor, out change);
         }
@@ -96,7 +104,9 @@ public static class AccessorOrderingUtilities
     /// <param name="accessorToMove">Accessor to move</param>
     /// <param name="targetAccessor">Target accessor</param>
     /// <returns><see langword="true"/> if the move would relocate a preprocessor directive</returns>
-    public static bool MoveRangeContainsDirectives(AccessorListSyntax accessorList, AccessorDeclarationSyntax accessorToMove, AccessorDeclarationSyntax targetAccessor)
+    public static bool MoveRangeContainsDirectives(AccessorListSyntax accessorList,
+                                                   AccessorDeclarationSyntax accessorToMove,
+                                                   AccessorDeclarationSyntax targetAccessor)
     {
         return OrderingMoveSafety.MoveRangeContainsDirectives(accessorList, accessorList.Accessors, accessorToMove, targetAccessor);
     }

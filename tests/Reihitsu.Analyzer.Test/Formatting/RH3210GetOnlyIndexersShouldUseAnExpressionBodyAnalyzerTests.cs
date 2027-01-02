@@ -218,13 +218,13 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifying that a comment behind only the closing brace of the accessor list follows the new semicolon
+    /// Verifying that a comment behind the closing brace of the accessor list withholds the fix: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-GETONLY-003")]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task CommentBehindTheClosingBraceFollowsTheNewSemicolon()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBehindTheClosingBraceWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -236,14 +236,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int this[int index] => index; // a
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -261,7 +254,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                   {|RH3210:{
                                       get
                                       {
-                                          return index; // a
+                                          return index;
                                       }
                                   }|}
                               }
@@ -270,7 +263,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
         const string fixedSource = """
                                    class C
                                    {
-                                       public int this[int index] => index; // a
+                                       public int this[int index] => index;
                                    }
                                    """;
 
@@ -367,7 +360,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp6)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp6)));
     }
 
     /// <summary>
@@ -385,7 +382,10 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp5)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp5)));
     }
 
     /// <summary>
@@ -655,6 +655,26 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifying that a delimited comment that trails the getter's expression on its line, in front of the semicolon of the
+    /// getter's expression body, is reported, and no fix is offered, as the formatter refuses the shape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-GETONLY-003")]
+    [Requirement("SHARED-GETONLY-006")]
+    public async Task DelimitedCommentInFrontOfTheGettersSemicolonOnTheExpressionsLineWithholdsFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int this[int index] {|RH3210:{ get => index /* c */; }|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifying that a delimited comment behind the returned expression of an indexer's getter block, on the expression's
     /// line in front of the <c>return</c> statement's semicolon, is reported, and no fix is offered
     /// </summary>
@@ -738,48 +758,17 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifying that a delimited comment between the indexer and a member behind it on the same line no longer withholds the
-    /// fix: the members are separated, and the comment stays behind the converted indexer, under LF and CRLF
+    /// Verifying that a delimited comment between a member in front and the indexer on the same line withholds the fix, under
+    /// LF and CRLF: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and
+    /// no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheIndexerAndAMemberBehindItOnTheSameLineStaysBehindTheConvertedIndexer(string endOfLine)
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int this[int i] {|RH3210:{ get => i; }|} /* c */ public int B => 2;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int this[int i] => i; /* c */
-                                       public int B => 2;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying that a delimited comment between a member in front and the indexer on the same line no longer withholds the
-    /// fix: the comment stays behind the member in front, and the converted indexer starts the next line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheIndexerAndAMemberInFrontOfItOnTheSameLineStaysBehindTheMemberInFront(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTheIndexerAndAMemberInFrontOfItWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -788,46 +777,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int D => 3; /* c */
-                                       public int this[int i] => i;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying that a delimited comment between an indexer of a type written on one line and the member in front of it
-    /// does not withhold the fix: the line does not begin with a member, so the members and the comment stay on the type's
-    /// line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenAnIndexerOfATypeWrittenOnOneLineAndAMemberInFrontKeepsThemOnTheLine(string endOfLine)
-    {
-        const string source = """
-                              namespace N
-                              {
-                                  class C { private int _x; /* c */ public int this[int i] {|RH3210:{ get => i; }|} }
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   namespace N
-                                   {
-                                       class C { private int _x; /* c */ public int this[int i] => i; }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -845,7 +795,8 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode,
+                                                                                                               string endOfLine)
     {
         const string source = """
                               class C
@@ -862,7 +813,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -893,7 +848,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -910,7 +867,8 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItGoesOntoTheNextLineWithTheIndexer(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItGoesOntoTheNextLineWithTheIndexer(DocumentationMode documentationMode,
+                                                                                                                  string endOfLine)
     {
         const string source = """
                               class C
@@ -927,7 +885,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -958,7 +920,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -970,6 +934,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheIndexerAndAMemberBehindItWithholdsFix(string endOfLine)
     {
@@ -993,6 +958,7 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-020")]
     [Requirement("SHARED-GETONLY-008")]
     public async Task MultiLineCommentBetweenTheIndexerAndAMemberInFrontOfItWithholdsFix(string endOfLine)
     {

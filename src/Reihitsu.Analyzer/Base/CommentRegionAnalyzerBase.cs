@@ -7,10 +7,10 @@ namespace Reihitsu.Analyzer.Base;
 
 /// <summary>
 /// Base class for analyzers that report comments placed inside a delimited region such as a parameter list, an
-/// argument list, or a statement header. The innermost region containing the comment decides; a gap inside a
-/// construct nested in the region that lays out its own lines (a block, an initializer, a switch expression, …) does
-/// not belong to the region, and a comment directly before a binary operator or before a later call of a fluent chain
-/// stays valid
+/// argument list, or a statement header. The innermost region containing the comment decides; a gap between
+/// the delimiters of a construct nested in the region that lays out its own lines (a block, an initializer, a switch
+/// expression, …) does not belong to the region, and a comment directly before a binary operator or before a link of a
+/// member-access chain that another link of the chain precedes stays valid
 /// </summary>
 public abstract class CommentRegionAnalyzerBase : CommentPositionAnalyzerBase
 {

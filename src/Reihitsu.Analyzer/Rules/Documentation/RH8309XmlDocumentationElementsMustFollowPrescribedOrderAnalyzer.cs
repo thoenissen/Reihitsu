@@ -1,5 +1,6 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -39,30 +40,20 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
     #region Methods
 
     /// <summary>
-    /// Analyzes a documentation comment
+    /// Gets the first top-level element in the documentation comments of a declaration that stands after an element coming
+    /// later in the prescribed order, in the same comment or in an earlier one (RH8309-003)
     /// </summary>
-    /// <param name="context">Context</param>
-    private void OnDocumentationCommentTrivia(SyntaxNodeAnalysisContext context)
+    /// <param name="documentationComments">Documentation comments of the declaration in source order</param>
+    /// <returns>The element, or <see langword="null"/> if the elements follow the order</returns>
+    private static XmlNodeSyntax GetFirstElementOutOfOrder(ImmutableArray<DocumentationCommentTriviaSyntax> documentationComments)
     {
-        if (context.Node is not DocumentationCommentTriviaSyntax documentationComment)
-        {
-            return;
-        }
-
         var highestRank = -1;
 
-        foreach (var node in documentationComment.Content)
+        foreach (var node in documentationComments.SelectMany(static comment => comment.Content))
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
+            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(node);
 
-            if (node is not (XmlElementSyntax or XmlEmptyElementSyntax))
-            {
-                continue;
-            }
-
-            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node));
-
-            // Unknown or custom elements are tolerated and do not constrain the order
+            // Text and unknown or custom elements are tolerated and do not constrain the order
             if (rank == XmlDocumentationElementOrderingUtilities.UnknownElementRank)
             {
                 continue;
@@ -70,12 +61,30 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
 
             if (rank < highestRank)
             {
-                context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
-
-                return;
+                return node;
             }
 
             highestRank = rank;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Analyzes the documentation comments that document a declaration. The tree is analyzed as a whole, so that the
+    /// comments that document a declaration are looked up once for all comments in front of it
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
+    {
+        var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
+
+        foreach (var documentationComments in DocumentingCommentUtilities.GetDocumentingCommentsOfDeclarations(syntaxRoot, context.CancellationToken))
+        {
+            if (GetFirstElementOutOfOrder(documentationComments) is { } element)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(element.GetLocation()));
+            }
         }
     }
 
@@ -88,7 +97,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterSyntaxTreeActionWithDocumentationModeCheck(OnSyntaxTree);
     }
 
     #endregion // DiagnosticAnalyzer

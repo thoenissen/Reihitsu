@@ -611,13 +611,13 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the fix lays out the object creation with its braces in the column of new and every member on its
-    /// own line one level deeper, and that a comment behind a member stays behind it
+    /// Verifies that the fix lays out the object creation with its braces in the column of new and every member on its own line
+    /// one level deeper
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5301-004")]
-    public async Task VerifyFixLaysOutObjectCreationAndKeepsTrailingComment()
+    public async Task VerifyFixLaysOutObjectCreation()
     {
         const string testCode = """
                                 class C
@@ -627,7 +627,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
 
                                     void M()
                                     {
-                                        var a = {|RH5301:new C { P = 1, // one
+                                        var a = {|RH5301:new C { P = 1,
                                             Q = 2 }|};
                                     }
                                 }
@@ -642,7 +642,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                      {
                                          var a = new C
                                                  {
-                                                     P = 1, // one
+                                                     P = 1,
                                                      Q = 2
                                                  };
                                      }
@@ -653,13 +653,13 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the fix lays out the object creation with its braces in the column of new and every member on its
-    /// own line one level deeper, and that a comment behind a member stays behind it, with CRLF line endings
+    /// Verifies that the fix lays out the object creation with its braces in the column of new and every member on its own line
+    /// one level deeper, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5301-004")]
-    public async Task VerifyFixLaysOutObjectCreationAndKeepsTrailingCommentWithCarriageReturnLineFeed()
+    public async Task VerifyFixLaysOutObjectCreationWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 class C
@@ -669,7 +669,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
 
                                     void M()
                                     {
-                                        var a = {|RH5301:new C { P = 1, // one
+                                        var a = {|RH5301:new C { P = 1,
                                             Q = 2 }|};
                                     }
                                 }
@@ -684,7 +684,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                      {
                                          var a = new C
                                                  {
-                                                     P = 1, // one
+                                                     P = 1,
                                                      Q = 2
                                                  };
                                      }
@@ -931,18 +931,20 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies that the fix lays out an object creation whose member holds a complex element behind the last line of a
-    /// multi-line comment as the formatter lays out the whole document
+    /// Verifies that an object creation whose member holds a complex element behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5301-004")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyCreationWithComplexElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("RH5301-001")]
+    public async Task VerifyCreationWithComplexElementBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -968,7 +970,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -1796,7 +1799,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
     /// <summary>
     /// Verifies that the fix lays out an object creation whose initializer that sets members holds a documentation comment in
     /// front of its closing brace: the opening brace stays on the line of its equals sign, the comment stays at the end of the
-    /// member's line, and the closing brace starts the next line under the opening brace
+    /// member's line, and the closing brace starts the next line under the opening brace, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">The line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1808,7 +1812,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
     [Requirement("FMT-BREAK-021")]
     public async Task VerifyFixKeepsADocumentationCommentInFrontOfTheClosingBraceOfAMemberSettingInitializerOnTheMemberLine(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class D
                                 {
                                     public int X { get; set; }
@@ -1818,16 +1822,15 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
 
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        var b = {|RH5301:new D
+                                    string M() => $"""
+                                        {{|RH5301:new D
                                         {
                                         Inner = { X = 1 /** d */ }
-                                        }|};
-                                    }
+                                        }|}}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class D
                                  {
                                      public int X { get; set; }
@@ -1837,19 +1840,98 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
 
                                  class C
                                  {
+                                     string M() => $"""
+                                         {new D
+                                          {
+                                              Inner = {
+                                                          X = 1 /** d */
+                                                      }
+                                          }}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix removes the blank line below the initializer's opening brace when an ordinary comment follows a
+    /// documentation comment behind the brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BLANK-007")]
+    public async Task VerifyFixRemovesBlankLineBelowOrdinaryCommentThatFollowsDocumentationCommentBehindBrace()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int X { get; set; }
+
+                                    int Y { get; set; }
+
+                                    void M()
+                                    {
+                                        var c = {|RH5301:new C
+                                           { /** a */ // b
+
+                                              X = 1,
+                                              Y = 2
+                                           }|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int X { get; set; }
+
+                                     int Y { get; set; }
+
                                      void M()
                                      {
-                                         var b = new D
-                                                 {
-                                                     Inner = {
-                                                                 X = 1 /** d */
-                                                             }
+                                         var c = new C
+                                                 { /** a */ // b
+                                                     X = 1,
+                                                     Y = 2
                                                  };
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that an initializer whose closing brace stands behind the closing line of a comment that spans several lines is reported, and the formatter refuses the
+    /// code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5301-001")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task InitializerWithItsClosingBraceBehindTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int P { get; set; }
+
+                                  object M()
+                                  {
+                                      return {|RH5301:new C
+                                             {
+                                                 P = 1
+                                          /* one
+                                          two */ }|};
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     #endregion // Tests
@@ -1911,9 +1993,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                  }
                                  """;
 
-        // The outer object creation's fix reformats the whole "new Container { ... }" expression, whose span
-        // fully contains the nested "new Inner { ... }" flagged by the second diagnostic, so the batch fixer
-        // discards the overlapping inner change while the outer rewrite already re-aligns the nested initializer
+        // The fix of the outer object creation lays out the nested one as well, so one application corrects both
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));

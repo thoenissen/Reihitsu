@@ -3,6 +3,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -12,7 +13,7 @@ using Reihitsu.Formatter.Pipeline.Core.Utilities;
 namespace Reihitsu.Formatter.Pipeline.SwitchCaseBraces.Rewriter;
 
 /// <summary>
-/// Rewrites switch statements to add or remove braces from case sections
+/// Rewrites switch statements to add braces to their case sections when any section is multi-line
 /// </summary>
 internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 {
@@ -139,7 +140,8 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
         foreach (var (section, labeledStatement) in node.Sections.SelectMany(section => GetExecutableScopeDescendants(section).OfType<LabeledStatementSyntax>()
                                                                                                                               .Where(labeledStatement => labeledStatement.Ancestors()
                                                                                                                                                                          .OfType<SwitchSectionSyntax>()
-                                                                                                                                                                         .FirstOrDefault() == section)
+                                                                                                                                                                         .FirstOrDefault()
+                                                                                                                                                         == section)
                                                                                                                               .Select(labeledStatement => (section, labeledStatement))))
         {
             labelSections[labeledStatement.Identifier.ValueText] = section;
@@ -198,7 +200,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             foreach (var simpleName in section.DescendantNodes().OfType<SimpleNameSyntax>())
             {
                 if (declaringSections.TryGetValue(simpleName.Identifier.ValueText, out var sections)
-                    && sections.Any(declaringSection => declaringSection != section)
+                    && sections.Exists(declaringSection => declaringSection != section)
                     && IsBoundInsideSection(simpleName, section) == false)
                 {
                     return true;
@@ -272,12 +274,17 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
                                                               && forEachStatement.Identifier.ValueText == name,
                    ForEachVariableStatementSyntax forEachVariableStatement => child == forEachVariableStatement.Statement
                                                                               && IsDesignatedIn(forEachVariableStatement.Variable, name),
-                   ForStatementSyntax forStatement => (child == forStatement.Statement || child == forStatement.Condition || forStatement.Incrementors.Contains(child))
-                                                      && forStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText == name) == true,
+                   ForStatementSyntax forStatement => (child == forStatement.Statement
+                                                       || child == forStatement.Condition
+                                                       || forStatement.Incrementors.Contains(child))
+                                                      && forStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                             == name) == true,
                    UsingStatementSyntax usingStatement => child == usingStatement.Statement
-                                                          && usingStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText == name) == true,
+                                                          && usingStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                   == name) == true,
                    FixedStatementSyntax fixedStatement => child == fixedStatement.Statement
-                                                          && fixedStatement.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name),
+                                                          && fixedStatement.Declaration.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                  == name),
                    CatchClauseSyntax catchClause => (child == catchClause.Block || child == catchClause.Filter)
                                                     && catchClause.Declaration?.Identifier.ValueText == name,
                    WhileStatementSyntax whileStatement => (child == whileStatement.Condition || child == whileStatement.Statement)
@@ -387,7 +394,9 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     /// <returns>The designated names</returns>
     private static IEnumerable<string> GetDesignatedNames(SyntaxNode node)
     {
-        return node.DescendantNodesAndSelf(static descendant => descendant is not AnonymousFunctionExpressionSyntax and not SwitchExpressionArmSyntax and not QueryBodySyntax)
+        return node.DescendantNodesAndSelf(static descendant => descendant is not AnonymousFunctionExpressionSyntax
+                                                                           and not SwitchExpressionArmSyntax
+                                                                           and not QueryBodySyntax)
                    .OfType<SingleVariableDesignationSyntax>()
                    .Select(static designation => designation.Identifier.ValueText);
     }
@@ -467,75 +476,8 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Removes braces from a switch section, extracting the block's statements.
-    /// If the section does not have braces, it is returned as-is.
-    /// When the braces carry comment trivia that cannot be re-attached without loss, the
-    /// braces are kept so the comments are not silently deleted
-    /// </summary>
-    /// <param name="section">The switch section</param>
-    /// <returns>The section with braces removed</returns>
-    private static SwitchSectionSyntax RemoveBraces(SwitchSectionSyntax section)
-    {
-        var statements = section.Statements;
-
-        if (statements.Count == 0 || (statements[0] is BlockSyntax) == false)
-        {
-            return section;
-        }
-
-        var block = (BlockSyntax)statements[0];
-
-        // Removing the braces discards the brace tokens, so any comments or directives attached to them
-        // would be lost. Keep the braces in that case rather than deleting them.
-        if (BraceTokensCarryCommentsOrDirectives(block))
-        {
-            return section;
-        }
-
-        var extractedStatements = new List<StatementSyntax>();
-
-        foreach (var statement in block.Statements)
-        {
-            extractedStatements.Add(statement);
-        }
-
-        // Add remaining statements after the block (e.g., break after braces)
-        for (var statementIndex = 1; statementIndex < statements.Count; statementIndex++)
-        {
-            extractedStatements.Add(statements[statementIndex]);
-        }
-
-        return section.WithStatements(SyntaxFactory.List(extractedStatements));
-    }
-
-    /// <summary>
-    /// Determines whether the open or close brace tokens of a block carry comment trivia,
-    /// a preprocessor directive, or disabled text
-    /// </summary>
-    /// <param name="block">The block to inspect</param>
-    /// <returns><see langword="true"/> if any brace token carries a comment or directive; otherwise, <see langword="false"/></returns>
-    private static bool BraceTokensCarryCommentsOrDirectives(BlockSyntax block)
-    {
-        return BraceTriviaCarriesCommentOrDirective(block.OpenBraceToken.LeadingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.OpenBraceToken.TrailingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.CloseBraceToken.LeadingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.CloseBraceToken.TrailingTrivia);
-    }
-
-    /// <summary>
-    /// Determines whether a trivia list carries comment trivia, a preprocessor directive, or disabled text
-    /// </summary>
-    /// <param name="triviaList">The trivia list to inspect</param>
-    /// <returns><see langword="true"/> if the list carries a comment or directive; otherwise, <see langword="false"/></returns>
-    private static bool BraceTriviaCarriesCommentOrDirective(SyntaxTriviaList triviaList)
-    {
-        return triviaList.Any(static trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-                                               || SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(trivia));
-    }
-
-    /// <summary>
     /// Determines whether a switch section carries a preprocessor directive or disabled text in the
-    /// section-level trivia of its labels or statements — the trivia that brace insertion carries across
+    /// section-level leading trivia of its labels or statements — trivia that brace insertion carries across
     /// the new braces. What the carry keeps and drops is owned by <c>BlockWrapTriviaUtilities</c>; a directive
     /// is blocked because the carry would either discard it or move it onto a line it does not own
     /// </summary>
@@ -545,8 +487,32 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     {
         return section.Labels.Cast<SyntaxNode>()
                              .Concat(section.Statements)
-                             .Any(static node => node.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia)
-                                                 || node.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia));
+                             .Any(static node => node.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether a conditional directive stands between the braces of a switch
+    /// </summary>
+    /// <param name="node">The switch statement to check</param>
+    /// <returns><see langword="true"/> if such a directive stands there; otherwise, <see langword="false"/></returns>
+    private static bool HasConditionalDirectiveBetweenBraces(SwitchStatementSyntax node)
+    {
+        return node.ContainsDirectives
+               && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(node,
+                                                                               TextSpan.FromBounds(node.OpenBraceToken.Span.End,
+                                                                                                   node.CloseBraceToken.SpanStart));
+    }
+
+    /// <summary>
+    /// Determines whether a switch section declares a local directly or owns a labeled statement directly. C# scopes both
+    /// to the whole switch block, so a block around the section would hide them from the rest of the switch
+    /// </summary>
+    /// <param name="section">The switch section to inspect</param>
+    /// <returns><see langword="true"/> if the section declares such a name; otherwise, <see langword="false"/></returns>
+    private static bool DeclaresLocalOrLabel(SwitchSectionSyntax section)
+    {
+        return section.Statements.Any(static statement => statement is LabeledStatementSyntax)
+               || GetDirectlyDeclaredLocalNames(section).Any();
     }
 
     /// <summary>
@@ -620,14 +586,18 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             if (statementIndex == 0)
             {
                 stmt = stmt.WithLeadingTrivia(SyntaxFactory.TriviaList(eolTrivia)
-                                                           .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(stmt.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: true)));
+                                                           .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(stmt.GetLeadingTrivia(),
+                                                                                                                      keepBlankLinesAboveFirstComment: true)));
             }
 
             // The last statement's line ends behind its trailing trivia as written, so the close brace starts the next line
             if (statementIndex == statementsForBlock - 1)
             {
                 var lastToken = stmt.GetLastToken();
-                stmt = stmt.ReplaceToken(lastToken, lastToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastToken.TrailingTrivia, eolTrivia, endsLine: true)));
+                stmt = stmt.ReplaceToken(lastToken,
+                                         lastToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastToken.TrailingTrivia,
+                                                                                                                        eolTrivia,
+                                                                                                                        endsLine: true)));
             }
 
             blockStatements.Add(stmt);
@@ -637,14 +607,41 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
+    /// Determines whether a directive keeps a switch section unbraced (FMT-SWITCH-010). A directive or disabled text in the
+    /// trivia that is carried across the new braces would be dropped or moved. A conditional directive marks a place where
+    /// another build has other code, so the section also stays unbraced where the braces could change that build: with such
+    /// a directive inside the section, in front of an <c>#if</c> when the section ends in a statement that code there can
+    /// continue, and with one anywhere in the switch when the section declares a local or a label. What a conditional group
+    /// contains is not read
+    /// </summary>
+    /// <param name="section">The switch section, as part of its switch statement; it has at least one statement</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
+    /// <returns><see langword="true"/> if a directive keeps the section unbraced; otherwise, <see langword="false"/></returns>
+    private bool CanDirectiveBreakBraces(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
+    {
+        if (SectionCarriesDirectives(section))
+        {
+            return true;
+        }
+
+        // The other conditions read conditional directives between the braces of the switch only
+        return hasConditionalDirectiveInSwitch
+               && ((section.ContainsDirectives
+                    && SyntaxTriviaUtilities.ContainsConditionalCompilationBoundary(section, section.Span))
+                   || SyntaxTriviaUtilities.CanBeContinuedBehindIfDirective(section.Statements.Last(), _context.IsRootFollowedByIfDirective)
+                   || DeclaresLocalOrLabel(section));
+    }
+
+    /// <summary>
     /// Adds braces around the non-terminal statements of a switch section.
-    /// If braces already exist, the section is returned as-is. The section's last line is ended by the section itself,
-    /// unless the token behind it already starts its line through line breaks in its leading trivia
+    /// If braces already exist, or a directive keeps the section unbraced, the section is returned as-is. The section's last
+    /// line is ended by the section itself, unless the token behind it already starts its line through line breaks in its leading trivia
     /// (<see cref="IsLastLineEndedByFollowingToken"/>); the gap behind the section then keeps exactly those line breaks
     /// </summary>
     /// <param name="section">The switch section</param>
-    /// <returns>The section with braces added</returns>
-    private SwitchSectionSyntax AddBraces(SwitchSectionSyntax section)
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
+    /// <returns>The section with braces added, or the section as written</returns>
+    private SwitchSectionSyntax AddBraces(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
     {
         var statements = section.Statements;
 
@@ -654,11 +651,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             return section;
         }
 
-        // Adding braces carries the comment trivia of the label, first statement, last statement, and trailing
-        // break across the new braces; BlockWrapTriviaUtilities owns what that carry keeps and drops. A
-        // preprocessor directive or disabled text in that trivia would either be discarded or end up on a line
-        // it does not own, silently changing conditional compilation, so leave a directive-bearing section unbraced.
-        if (SectionCarriesDirectives(section))
+        if (CanDirectiveBreakBraces(section, hasConditionalDirectiveInSwitch))
         {
             return section;
         }
@@ -670,7 +663,10 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
         // of and between them as written (for example "case 1:    // note"); the open brace starts the next line
         var labels = section.Labels;
         var lastLabel = labels.Last();
-        section = section.WithLabels(labels.Replace(lastLabel, lastLabel.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastLabel.GetTrailingTrivia(), eolTrivia, endsLine: true))));
+        section = section.WithLabels(labels.Replace(lastLabel,
+                                                    lastLabel.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastLabel.GetTrailingTrivia(),
+                                                                                                                                   eolTrivia,
+                                                                                                                                   endsLine: true))));
 
         // Separate trailing break from the statements that go into the block
         StatementSyntax trailingBreak = null;
@@ -713,10 +709,14 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             // The close brace's line ends in front of the break's comments, which keep their layout and the blank
             // lines in front of them; the blank-line phase, which runs after this phase, decides those
             trailingBreak = trailingBreak.WithLeadingTrivia(SyntaxFactory.TriviaList(eolTrivia)
-                                                                         .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(trailingBreak.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: true)));
+                                                                         .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(trailingBreak.GetLeadingTrivia(),
+                                                                                                                                    keepBlankLinesAboveFirstComment: true)));
 
             var lastBreakToken = trailingBreak.GetLastToken();
-            trailingBreak = trailingBreak.ReplaceToken(lastBreakToken, lastBreakToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastBreakToken.TrailingTrivia, eolTrivia, endsLine: isLastLineEndedByFollowingToken == false)));
+            trailingBreak = trailingBreak.ReplaceToken(lastBreakToken,
+                                                       lastBreakToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastBreakToken.TrailingTrivia,
+                                                                                                                                           eolTrivia,
+                                                                                                                                           endsLine: isLastLineEndedByFollowingToken == false)));
 
             sectionStatements.Add(trailingBreak);
         }
@@ -725,42 +725,40 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Builds the rewritten sections for a switch statement, adding or removing braces as appropriate
+    /// Builds the rewritten sections for a switch statement that has a multi-line section, adding braces
+    /// to every section that has a body
     /// </summary>
     /// <param name="sections">The original switch sections</param>
-    /// <param name="anyMultiLine">Whether any section with a body, other than a <c>break</c>-only section, is multi-line</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
     /// <returns>The rewritten sections</returns>
-    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections, bool anyMultiLine)
+    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections, bool hasConditionalDirectiveInSwitch)
     {
         var newSections = new List<SwitchSectionSyntax>(sections.Count);
 
         foreach (var section in sections)
         {
-            newSections.Add(BuildSection(section, anyMultiLine));
+            newSections.Add(BuildSection(section, hasConditionalDirectiveInSwitch));
         }
 
         return newSections;
     }
 
     /// <summary>
-    /// Builds the rewritten form of a single switch section
+    /// Builds the rewritten form of a single switch section of a switch that has a multi-line section:
+    /// a fall-through or <c>break</c>-only section stays as written, every other section is braced by <c>AddBraces</c>,
+    /// which keeps an existing block and a section whose braces a directive could break as written
     /// </summary>
     /// <param name="section">The original switch section</param>
-    /// <param name="anyMultiLine">Whether any section with a body, other than a <c>break</c>-only section, is multi-line</param>
+    /// <param name="hasConditionalDirectiveInSwitch">Whether a conditional directive stands between the braces of the switch</param>
     /// <returns>The rewritten section</returns>
-    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section, bool anyMultiLine)
+    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section, bool hasConditionalDirectiveInSwitch)
     {
         if (IsFallThroughSection(section))
         {
             return section;
         }
 
-        if (anyMultiLine == false)
-        {
-            return RemoveBraces(section);
-        }
-
-        return IsEmptySection(section) ? section : AddBraces(section);
+        return IsEmptySection(section) ? section : AddBraces(section, hasConditionalDirectiveInSwitch);
     }
 
     #endregion // Methods
@@ -793,18 +791,21 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             return node;
         }
 
-        var anyMultiLine = HasAnyMultiLineSection(sections);
-
-        // A goto into another section, or a local shared between sections, ties the sections
-        // together: braces would hide the target or the local, so the whole switch stays as written
-        if (anyMultiLine
-            && (HasCrossSectionGotoTarget(node)
-                || HasCrossSectionLocalUse(node)))
+        // Without a multi-line section the switch needs no braces, and existing braces are not removed
+        if (HasAnyMultiLineSection(sections) == false)
         {
             return node;
         }
 
-        var newSections = BuildSections(sections, anyMultiLine);
+        // A goto into another section, or a local shared between sections, ties the sections
+        // together: braces would hide the target or the local, so the whole switch stays as written
+        if (HasCrossSectionGotoTarget(node)
+            || HasCrossSectionLocalUse(node))
+        {
+            return node;
+        }
+
+        var newSections = BuildSections(sections, HasConditionalDirectiveBetweenBraces(node));
 
         return node.WithSections(SyntaxFactory.List(newSections));
     }

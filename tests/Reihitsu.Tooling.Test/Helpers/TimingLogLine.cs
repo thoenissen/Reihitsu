@@ -18,7 +18,19 @@ internal sealed class TimingLogLine
     /// <summary>
     /// The keys of every line, in the order they appear
     /// </summary>
-    internal static readonly string[] Keys = ["start", "seconds", "script", "project", "configuration", "scope", "result", "passed", "failed", "skipped", "role"];
+    internal static readonly string[] Keys = [
+                                                 "start",
+                                                 "seconds",
+                                                 "script",
+                                                 "project",
+                                                 "configuration",
+                                                 "scope",
+                                                 "result",
+                                                 "passed",
+                                                 "failed",
+                                                 "skipped",
+                                                 "role"
+                                             ];
 
     #endregion // Fields
 
@@ -115,7 +127,11 @@ internal sealed class TimingLogLine
     {
         Assert.AreSequenceEqual(Keys, FieldKeys, $"The keys of the line are not the fixed ones: {string.Join(", ", FieldKeys)}");
 
-        Assert.IsTrue(DateTimeOffset.TryParseExact(Values["start"], "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var start),
+        Assert.IsTrue(DateTimeOffset.TryParseExact(Values["start"],
+                                                   "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                                                   CultureInfo.InvariantCulture,
+                                                   DateTimeStyles.AssumeUniversal,
+                                                   out var start),
                       $"The start '{Values["start"]}' is not a UTC time of the form yyyy-MM-ddTHH:mm:ssZ.");
 
         var windowStart = before.AddTicks(-(before.Ticks % TimeSpan.TicksPerSecond));

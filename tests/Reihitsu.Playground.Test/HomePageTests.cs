@@ -1,5 +1,4 @@
 ﻿using System.Linq;
-using System.Text.RegularExpressions;
 
 using AngleSharp.Dom;
 
@@ -79,7 +78,7 @@ public class HomePageTests
             var paragraph = page.Find("p");
 
             Assert.AreEqual("Paste C# source below and format it with the Reihitsu formatter. Formatting runs entirely in your browser; nothing is uploaded anywhere.",
-                            NormalizeWhitespace(paragraph.TextContent));
+                            PlaygroundMarkup.NormalizeWhitespace(paragraph.TextContent));
             Assert.IsLessThan(page.Markup.IndexOf("playground-grid", System.StringComparison.Ordinal),
                               page.Markup.IndexOf("nothing is uploaded anywhere", System.StringComparison.Ordinal),
                               "The statement must appear above the editors.");
@@ -138,13 +137,16 @@ public class HomePageTests
             Assert.IsNotNull(output, "The output must be in the second column.");
             Assert.AreNotEqual("TEXTAREA", output.TagName, "The output must be a code view, not a text area.");
             Assert.AreNotEqual("INPUT", output.TagName, "The output must be a code view, not an input.");
-            Assert.IsEmpty(output.QuerySelectorAll("textarea, input, [contenteditable]:not([contenteditable='false'])"), "The output must not be editable.");
+            Assert.IsEmpty(output.QuerySelectorAll("textarea, input, [contenteditable]:not([contenteditable='false'])"),
+                           "The output must not be editable.");
             Assert.IsTrue(output.GetAttribute("contenteditable") is null or "false", "The output must not be editable.");
 
             var button = page.Find("button");
 
             Assert.AreEqual("Format", button.TextContent);
-            Assert.AreEqual("playground-grid", button.PreviousElementSibling?.ClassName, "The button must follow the editors.");
+            Assert.AreEqual("playground-grid",
+                            PlaygroundMarkup.GetFormatRow(button).PreviousElementSibling?.ClassName,
+                            "The button must follow the editors.");
         }
     }
 
@@ -178,7 +180,9 @@ public class HomePageTests
 
                 foreach (var element in output.GetDescendants().OfType<IElement>().Prepend(output))
                 {
-                    Assert.AreNotEqual("none", PlaygroundStyles.GetComputed(document, element, "user-select"), "The output's text must be selectable.");
+                    Assert.AreNotEqual("none",
+                                       PlaygroundStyles.GetComputed(document, element, "user-select"),
+                                       "The output's text must be selectable.");
                 }
             }
         }
@@ -197,8 +201,12 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            Assert.AreEqual("Input", GetAccessibleName(page, page.Find("#playground-input")), "The input must be named by its label.");
-            Assert.AreEqual("Formatted output", GetAccessibleName(page, page.Find("#playground-output")), "The output must be named by its label.");
+            Assert.AreEqual("Input",
+                            PlaygroundMarkup.GetAccessibleName(page, page.Find("#playground-input")),
+                            "The input must be named by its label.");
+            Assert.AreEqual("Formatted output",
+                            PlaygroundMarkup.GetAccessibleName(page, page.Find("#playground-output")),
+                            "The output must be named by its label.");
         }
     }
 
@@ -263,7 +271,7 @@ public class HomePageTests
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
             Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 1, column 28 — CS1002: ; expected" }, PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 
@@ -311,8 +319,9 @@ public class HomePageTests
             var message = page.Find(".playground-message");
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." }, PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." },
+                                    PlaygroundMarkup.GetMessageLines(page));
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 
@@ -359,7 +368,7 @@ public class HomePageTests
 
             Assert.AreEqual(HiddenCodeSource, PlaygroundMarkup.GetOutputText(page));
             Assert.AreSequenceEqual(new[] { HiddenCodeMessage }, PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 
@@ -451,7 +460,9 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page), "Input marked as generated must show the generated-input message, not the hidden-code message.");
+            Assert.AreSequenceEqual(new[] { GeneratedMessage },
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Input marked as generated must show the generated-input message, not the hidden-code message.");
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
@@ -495,7 +506,9 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 15, column 10 — CS1513: } expected" }, PlaygroundMarkup.GetMessageLines(page), "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 15, column 10 — CS1513: } expected" },
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
         }
     }
 
@@ -590,73 +603,6 @@ public class HomePageTests
             Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page));
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
-    }
-
-    /// <summary>
-    /// Gets the accessible name of an element from the attributes and labels a name is computed from: the text of the elements
-    /// <c>aria-labelledby</c> names, else <c>aria-label</c>, else the text of a <c>label</c> whose <c>for</c> names the element
-    /// when the element is labelable. The two ARIA attributes count only when the element's role may be named: ARIA 1.2
-    /// prohibits naming the roles in <see cref="IsNamingProhibited"/>, and assistive technology may ignore such a name
-    /// </summary>
-    /// <param name="page">The rendered page</param>
-    /// <param name="element">The element</param>
-    /// <returns>The accessible name, or an empty string when it has none</returns>
-    private static string GetAccessibleName(IRenderedComponent<Home> page, IElement element)
-    {
-        if (IsNamingProhibited(element) == false)
-        {
-            var labelledBy = element.GetAttribute("aria-labelledby");
-
-            if (string.IsNullOrWhiteSpace(labelledBy) == false)
-            {
-                return string.Join(" ",
-                                   labelledBy.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-                                             .Select(id => NormalizeWhitespace(page.Find($"[id='{id}']").TextContent)));
-            }
-
-            var label = element.GetAttribute("aria-label");
-
-            if (string.IsNullOrWhiteSpace(label) == false)
-            {
-                return NormalizeWhitespace(label);
-            }
-        }
-
-        var labelable = element.LocalName is "button" or "input" or "meter" or "output" or "progress" or "select" or "textarea";
-
-        if (labelable && string.IsNullOrEmpty(element.Id) == false)
-        {
-            var labels = page.FindAll($"label[for='{element.Id}']");
-
-            return string.Join(" ", labels.Select(item => NormalizeWhitespace(item.TextContent)));
-        }
-
-        return string.Empty;
-    }
-
-    /// <summary>
-    /// Determines whether ARIA 1.2 prohibits naming the element's role by <c>aria-label</c> or <c>aria-labelledby</c>. The role
-    /// is the first token of an explicit <c>role</c>; without one, HTML-AAM maps <c>div</c>, <c>pre</c>, and <c>span</c> to
-    /// <c>generic</c>
-    /// </summary>
-    /// <param name="element">The element</param>
-    /// <returns><see langword="true"/> when a name from <c>aria-label</c> or <c>aria-labelledby</c> is prohibited</returns>
-    private static bool IsNamingProhibited(IElement element)
-    {
-        var explicitRole = element.GetAttribute("role")?.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        var role = explicitRole ?? (element.LocalName is "div" or "pre" or "span" ? "generic" : null);
-
-        return role is "caption" or "code" or "deletion" or "emphasis" or "generic" or "insertion" or "none" or "paragraph" or "presentation" or "strong" or "subscript" or "superscript";
-    }
-
-    /// <summary>
-    /// Collapses every run of whitespace to one space, so text split across markup lines compares as rendered
-    /// </summary>
-    /// <param name="text">The text to normalize</param>
-    /// <returns>The normalized text</returns>
-    private static string NormalizeWhitespace(string text)
-    {
-        return Regex.Replace(text, @"\s+", " ", RegexOptions.None, Regex.InfiniteMatchTimeout).Trim();
     }
 
     #endregion // Methods

@@ -622,128 +622,145 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies a same-line block comment is preserved when the code fix creates the required blank-line gap
+    /// Verifies a same-line block comment is preserved when the code fix creates the required blank-line gap, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task VerifySameLineBlockCommentIsPreservedInsideBracedSwitchSection()
     {
-        const string testCode = """
-                                internal class RH5010
-                                {
-                                    public void StopSwitch(int choice)
-                                    {
-                                        switch (choice)
-                                        {
-                                            case 1:
-                                                {
-                                                    if (choice > 0)
-                                                    {
-                                                        Consume();
-                                                    } /* Keep this comment. */ {|#0:break|};
-                                                }
-                                        }
-                                    }
+        const string source = """"
+                              internal class RH5010
+                              {
+                                  private static int N(System.Func<int> f) => f();
 
-                                    private void Consume()
-                                    {
-                                    }
-                                }
-                                """;
+                                  public string StopSwitch(int choice) => $"""
+                                      {N(() =>
+                                      {
+                                          switch (choice)
+                                          {
+                                              case 1:
+                                                  {
+                                                      if (choice > 0)
+                                                      {
+                                                          Consume();
+                                                      } /* Keep this comment. */ {|RH5010:break|};
+                                                  }
+                                          }
 
-        const string fixedCode = """
-                                 internal class RH5010
-                                 {
-                                     public void StopSwitch(int choice)
-                                     {
-                                         switch (choice)
-                                         {
-                                             case 1:
-                                                 {
-                                                     if (choice > 0)
-                                                     {
-                                                         Consume();
-                                                     } /* Keep this comment. */
+                                          return 0;
+                                      })}
+                                      """;
 
-                                                     break;
-                                                 }
-                                         }
-                                     }
+                                  private static void Consume()
+                                  {
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class RH5010
+                                   {
+                                       private static int N(System.Func<int> f) => f();
 
-                                     private void Consume()
-                                     {
-                                     }
-                                 }
-                                 """;
+                                       public string StopSwitch(int choice) => $"""
+                                           {N(() =>
+                                           {
+                                               switch (choice)
+                                               {
+                                                   case 1:
+                                                       {
+                                                           if (choice > 0)
+                                                           {
+                                                               Consume();
+                                                           } /* Keep this comment. */
 
-        await Verify(testCode,
-                     fixedCode,
-                     static config => config.NumberOfIncrementalIterations = 1,
-                     Diagnostics(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+                                                           break;
+                                                       }
+                                               }
+
+                                               return 0;
+                                           })}
+                                           """;
+
+                                       private static void Consume()
+                                       {
+                                       }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies an embedded line break in a same-line block comment does not substitute for the line terminator and
-    /// blank line required after the comment
+    /// Verifies an embedded line break in a same-line block comment does not substitute for the line terminator and blank line
+    /// required after the comment, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task VerifyMultilineBlockCommentConvergesInsideBracedSwitchSection()
     {
-        const string testCode = """
-                                internal class RH5010
-                                {
-                                    public void StopSwitch(int choice)
-                                    {
-                                        switch (choice)
-                                        {
-                                            case 1:
-                                                {
-                                                    if (choice > 0)
-                                                    {
-                                                        Consume();
-                                                    } /* Keep
-                                comment. */ {|#0:break|};
-                                                }
-                                        }
-                                    }
+        const string source = """"
+                              internal class RH5010
+                              {
+                                  private static int N(System.Func<int> f) => f();
 
-                                    private void Consume()
-                                    {
-                                    }
-                                }
-                                """;
+                                  public string StopSwitch(int choice) => $"""
+                                      {N(() =>
+                                      {
+                                          switch (choice)
+                                          {
+                                              case 1:
+                                                  {
+                                                      if (choice > 0)
+                                                      {
+                                                          Consume();
+                                                      } /* Keep
+                              comment. */ {|RH5010:break|};
+                                                  }
+                                          }
 
-        const string fixedCode = """
-                                 internal class RH5010
-                                 {
-                                     public void StopSwitch(int choice)
-                                     {
-                                         switch (choice)
-                                         {
-                                             case 1:
-                                                 {
-                                                     if (choice > 0)
-                                                     {
-                                                         Consume();
-                                                     } /* Keep
-                                 comment. */
+                                          return 0;
+                                      })}
+                                      """;
 
-                                                     break;
-                                                 }
-                                         }
-                                     }
+                                  private static void Consume()
+                                  {
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class RH5010
+                                   {
+                                       private static int N(System.Func<int> f) => f();
 
-                                     private void Consume()
-                                     {
-                                     }
-                                 }
-                                 """;
+                                       public string StopSwitch(int choice) => $"""
+                                           {N(() =>
+                                           {
+                                               switch (choice)
+                                               {
+                                                   case 1:
+                                                       {
+                                                           if (choice > 0)
+                                                           {
+                                                               Consume();
+                                                           } /* Keep
+                                   comment. */
 
-        await Verify(testCode,
-                     fixedCode,
-                     static config => config.NumberOfIncrementalIterations = 1,
-                     Diagnostics(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+                                                           break;
+                                                       }
+                                               }
+
+                                               return 0;
+                                           })}
+                                           """;
+
+                                       private static void Consume()
+                                       {
+                                       }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

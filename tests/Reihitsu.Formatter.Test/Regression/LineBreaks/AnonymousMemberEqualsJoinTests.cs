@@ -63,7 +63,8 @@ public class AnonymousMemberEqualsJoinTests : FormatterTestsBase
     [DataRow("        var o = new { X\n                          =\n                          1 };", DisplayName = "In front of and behind the equals")]
     public void EveryWrapOfTheMemberIsJoined(string statement)
     {
-        AssertRuleResult(WrapInMethod(statement), WrapInMethod("        var o = new\n                {\n                    X = 1\n                };"));
+        AssertRuleResult(WrapInMethod(statement),
+                         WrapInMethod("        var o = new\n                {\n                    X = 1\n                };"));
     }
 
     /// <summary>
@@ -77,7 +78,8 @@ public class AnonymousMemberEqualsJoinTests : FormatterTestsBase
     [DataRow("        var o = new { X =\n\n                          1 };", DisplayName = "Blank line behind the equals")]
     public void BlankLinesInTheGapGoWithTheJoin(string statement)
     {
-        AssertRuleResult(WrapInMethod(statement), WrapInMethod("        var o = new\n                {\n                    X = 1\n                };"));
+        AssertRuleResult(WrapInMethod(statement),
+                         WrapInMethod("        var o = new\n                {\n                    X = 1\n                };"));
     }
 
     /// <summary>

@@ -39,17 +39,17 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer : Diagnos
     #region Methods
 
     /// <summary>
-    /// Gets the start position of the closing generic bracket for type argument and type parameter lists
+    /// Gets the closing generic bracket for type argument and type parameter lists
     /// </summary>
     /// <param name="node">Node to inspect</param>
-    /// <returns>The span start of the <c>&gt;</c> token, or <c>-1</c> if the node is not a generic list</returns>
-    private static int GetGreaterThanTokenStart(SyntaxNode node)
+    /// <returns>The <c>&gt;</c> token, or <see langword="default"/> if the node is not a generic list</returns>
+    private static SyntaxToken GetGreaterThanToken(SyntaxNode node)
     {
         return node switch
                {
-                   TypeArgumentListSyntax typeArgumentList => typeArgumentList.GreaterThanToken.SpanStart,
-                   TypeParameterListSyntax typeParameterList => typeParameterList.GreaterThanToken.SpanStart,
-                   _ => -1
+                   TypeArgumentListSyntax typeArgumentList => typeArgumentList.GreaterThanToken,
+                   TypeParameterListSyntax typeParameterList => typeParameterList.GreaterThanToken,
+                   _ => default
                };
     }
 
@@ -67,16 +67,16 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer : Diagnos
             return;
         }
 
-        var tokenStart = GetGreaterThanTokenStart(context.Node);
+        var token = GetGreaterThanToken(context.Node);
 
-        if (tokenStart < 0)
+        if (token == default)
         {
             return;
         }
 
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
 
-        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, tokenStart) is { } whitespaceSpan)
+        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, token) is { } whitespaceSpan)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, whitespaceSpan)));
         }

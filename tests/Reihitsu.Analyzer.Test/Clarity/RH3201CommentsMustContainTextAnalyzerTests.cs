@@ -473,7 +473,7 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3201-002")]
+    [Requirement("RH3201-001")]
     public async Task EmptyLineNextToADocumentationCommentIsReported()
     {
         const string testCode = """
@@ -533,42 +533,30 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Characterizes that an empty comment next to a line that holds only a <c>/* */</c> comment is reported and
-    /// removed, as is an empty <c>/* */</c> line between two <c>//</c> lines
+    /// Verifies an empty comment next to a line that holds only a <c>/* */</c> comment is not reported, and neither is an empty
+    /// <c>/* */</c> line between two <c>//</c> lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task EmptyCommentsNextToBlockCommentLinesAreReportedAndRemoved()
+    [Requirement("RH3201-002")]
+    public async Task EmptyCommentsNextToBlockCommentLinesAreNotReported()
     {
         const string testCode = """
                                 class C
                                 {
                                     /* First. */
-                                    {|RH3201://|}
+                                    //
                                     // Second.
                                     int _a;
 
                                     // First.
-                                    {|RH3201:/* */|}
+                                    /* */
                                     // Second.
                                     int _b;
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /* First. */
-                                     // Second.
-                                     int _a;
-
-                                     // First.
-                                     // Second.
-                                     int _b;
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -832,21 +820,6 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Verifies the fix of a comment between a tab and an identifier removes the comment alone and keeps the tab
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-007")]
-    public async Task FixOfCommentDirectlyInFrontOfAnIdentifierKeepsTheTabInFrontOfIt()
-    {
-        const string testCode = "class C\n{\n    int M(int a)\n    {\n        return\t{|RH3201:/**/|}a;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    int M(int a)\n    {\n        return\ta;\n    }\n}";
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
     /// Verifies the fix of a comment between a space and an operator removes the comment alone and keeps the space,
     /// so <c>+</c> and <c>+</c> do not join into <c>++</c>
     /// </summary>
@@ -979,12 +952,12 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Characterizes that an empty <c>//</c> line above a <c>///</c> comment inside a method body is reported and
-    /// removed
+    /// Verifies an empty <c>//</c> line above a <c>///</c> comment in a method body, which documents nothing, is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task EmptyLineAboveTripleSlashCommentInMethodBodyIsReportedAndRemoved()
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineAboveTripleSlashCommentInMethodBodyIsNotReported()
     {
         const string testCode = """
                                 class C
@@ -992,46 +965,46 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
                                     void M()
                                     {
                                         // First.
-                                        {|RH3201://|}
+                                        //
                                         /// Second.
                                         M();
                                     }
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         // First.
-                                         /// Second.
-                                         M();
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(testCode);
     }
 
     /// <summary>
-    /// Characterizes that an empty <c>//</c> comment after code between two comment lines is not reported
+    /// Verifies an empty <c>//</c> comment after code between two comment lines is reported and removed, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task TrailingEmptyCommentBetweenCommentLinesIsNotReported()
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-005")]
+    public async Task TrailingEmptyCommentBetweenCommentLinesIsReportedAndRemoved()
     {
         const string testCode = """
                                 class C
                                 {
                                     // First.
-                                    int _a; //
+                                    int _a; {|RH3201://|}
                                     // Second.
                                     int _b;
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     int _a;
+                                     // Second.
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1264,50 +1237,17 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Verifies the fix of an empty comment at the start of an indented line, with a tab between it and the code,
-    /// removes the tab with the comment and keeps the indentation of the line, under LF and CRLF
+    /// Verifies the fix of an empty comment in a document indented with tabs is withheld, because RH5601 reports the
+    /// tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentFollowedByATabAtTheStartOfALineKeepsTheIndentation()
-    {
-        const string testCode = "class C\n{\n    void M(int x)\n    {\n        {|RH3201:/**/|}\tx++;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n        x++;\n    }\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies the fix of an empty comment at the start of a line indented with tabs keeps the tabs, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentAtTheStartOfALineIndentedWithTabsKeepsTheTabs()
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixOfCommentAtTheStartOfALineIndentedWithTabsIsWithheld()
     {
         const string testCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\t{|RH3201:/**/|}x++;\n\t}\n}";
 
-        const string fixedCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\tx++;\n\t}\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies the fix of an empty comment at the start of a line indented with spaces and a tab keeps the spaces and
-    /// the tab, and removes the space behind the comment, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentAtTheStartOfALineIndentedWithSpacesAndATabKeepsTheIndentation()
-    {
-        const string testCode = "class C\n{\n    void M(int x)\n    {\n    \t{|RH3201:/**/|} x++;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n    \tx++;\n    }\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>
@@ -1786,6 +1726,737 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
                                  """;
 
         await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for an empty comment behind code, also behind another comment on
+    /// its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheEmptyCommentDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; {|RH3201://|}
+                                      a++; /* c */ {|RH3201://|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++;
+                                           a++; /* c */
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment of nothing but stars and its delimiters, such as <c>/***/</c>, has the text <c>*</c> and is not reported on a
+    /// line of its own, behind code, in front of code, and in front of a declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentOfNothingButStarsIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /***/
+                                    int _a; /***/
+
+                                    /****/
+                                    void M(int a)
+                                    {
+                                        /***/
+                                        a++; /***/
+
+                                        /***/ a--;
+                                        a /***/ ++;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH3201-001: empty <c>///</c> and <c>/** */</c> comments that document nothing are reported on lines of their
+    /// own and behind code, while one whose lines hold a <c>*</c> and one that documents a field are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-004")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleDocumentationCommentsThatDocumentNothingAreReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; {|RH3201:///|}
+                                        a--;
+
+                                        {|RH3201:///|}
+                                        a++;
+
+                                        {|RH3201:/** */|}
+                                        a--;
+                                        {|RH3201:/** */|} a--;
+
+                                        /**
+                                         *
+                                         */
+                                        a++;
+                                    }
+
+                                    /** */
+                                    int _a;
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH3201-002: an empty comment between comment lines, <c>///</c> and <c>/** */</c> ones that document nothing
+    /// included, is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-002")]
+    public async Task SpecExampleEmptyCommentNextToDocumentationCommentsThatDocumentNothingIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        // First.
+                                        //
+                                        /// Second.
+                                        M();
+
+                                        /// First.
+                                        //
+                                        /// Second.
+                                        M();
+
+                                        /** First. */
+                                        /* */
+                                        // Second.
+                                        M();
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH3201-002: an empty line of <c>///</c> or <c>/** */</c> comments that document nothing is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-002")]
+    public async Task SpecExampleEmptyLineOfDocumentationCommentsThatDocumentNothingIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        /// First.
+                                        ///
+                                        /// Second.
+                                        M();
+
+                                        // First.
+                                        /** */
+                                        // Second.
+                                        M();
+
+                                        // First.
+                                        /* */ /** */
+                                        // Second.
+                                        M();
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH3201-005: the fix removes empty <c>///</c> and <c>/** */</c> comments that document nothing, and the line break
+    /// behind a <c>///</c> comment that follows code stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    public async Task SpecExampleFixRemovesDocumentationCommentsThatDocumentNothing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; {|RH3201:///|}
+                                        a--;
+
+                                        {|RH3201:///|}
+                                        a++;
+
+                                        {|RH3201:/** */|}
+                                        a--;
+                                    }
+
+                                    /** */
+                                    int _a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                         a--;
+
+                                         a++;
+
+                                         a--;
+                                     }
+
+                                     /** */
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that an empty comment that documents a declaration is not reported, also when it is written behind the member in front
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task EmptyDocumentationOfADeclarationIsNotReported()
+    {
+        const string testCode = """
+                                /// 
+                                class C
+                                {
+                                    ///
+                                    int _a; ///
+                                    int _b; /** */
+                                    int _c;
+
+                                    /**
+                                    */
+                                    enum E
+                                    {
+                                        ///
+                                        First,
+                                        /** */ Second
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that empty comments behind an attribute list, in front of a parameter, and in front of an accessor document nothing and are
+    /// removed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-005")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task EmptyDocumentationCommentsBehindAnAttributeListAndInListsAreReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    [System.Obsolete]
+                                    {|RH3201:/** */|}
+                                    void N(int a,
+                                           {|RH3201:///|}
+                                           int b)
+                                    {
+                                    }
+
+                                    int P
+                                    {
+                                        {|RH3201:///|}
+                                        get;
+                                        set;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [System.Obsolete]
+                                     void N(int a,
+                                            int b)
+                                     {
+                                     }
+
+                                     int P
+                                     {
+                                         get;
+                                         set;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the first and the last line of a <c>///</c> comment are reported when they are empty, and that the empty line between two
+    /// lines with text stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("RH3201-005")]
+    public async Task EmptyLinesAtTheEdgesOfATripleSlashCommentAreReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        {|RH3201:///|}
+                                        /// one
+                                        ///
+                                        /// two
+                                        {|RH3201:///|}
+                                        a--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         /// one
+                                         ///
+                                         /// two
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that each line of a <c>///</c> comment that holds no text at all is reported and removed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-004")]
+    [Requirement("RH3201-005")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task EveryLineOfATripleSlashCommentWithoutTextIsReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        {|RH3201:///|}
+                                        {|RH3201:///|}
+                                        a--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the empty later lines of a <c>///</c> comment behind code are reported, because the line above holds a comment that
+    /// follows code, and that the lines with text stay
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("RH3201-005")]
+    public async Task EmptyLaterLinesOfATripleSlashCommentBehindCodeAreReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// one
+                                             {|RH3201:///|}
+                                             /// two
+                                        a--; /// three
+                                             {|RH3201:///|}
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; /// one
+                                              /// two
+                                         a--; /// three
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that empty comments directly above and below region directives are removed with their line, and the directives stay
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-005")]
+    public async Task EmptyDocumentationCommentsNextToRegionDirectivesAreReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        #region R
+                                        {|RH3201:///|}
+                                        a++;
+                                        {|RH3201:/** */|}
+                                        #endregion // R
+                                        a--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         #region R
+                                         a++;
+                                         #endregion // R
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that two empty comments behind code on one line, and two on neighbouring lines, are all removed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task TwoEmptyDocumentationCommentsOnOneLineAreReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; {|RH3201:/** */|} {|RH3201:///|}
+                                        a--; {|RH3201:/** */|} {|RH3201:/** */|}
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                         a--;
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that an empty <c>/** */</c> comment between two tokens is removed: with whitespace behind it, between two tokens that it
+    /// touches, and directly in front of a token
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    [Requirement("RH3201-007")]
+    [Requirement("RH3201-008")]
+    public async Task EmptyDelimitedDocumentationCommentBetweenTokensIsReportedAndFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int N(int a, int b)
+                                    {
+                                        a = N(1, {|RH3201:/** */|} 2);
+                                        a = a{|RH3201:/** */|} / 2;
+                                        a = 1{|RH3201:/** */|}+a;
+                                        {|RH3201:/** */|}a++;
+
+                                        return {|RH3201:/** */|}a;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int N(int a, int b)
+                                     {
+                                         a = N(1, 2);
+                                         a = a / 2;
+                                         a = 1+a;
+                                         a++;
+
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for an empty <c>/** */</c> comment that is the only separator of two tokens, whether or not
+    /// documentation comments are parsed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-006")]
+    public async Task EmptyDelimitedDocumentationCommentThatKeepsTwoTokensApartWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int N(int a)
+                                    {
+                                        int{|RH3201:/** */|}b = a;
+
+                                        return{|RH3201:/** */|}b;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyNoCodeFixIsOffered(testCode, DocumentationMode.None);
+    }
+
+    /// <summary>
+    /// Verifies that an empty comment at the end of the file is reported and removed with its line, with and without a line break behind
+    /// it
+    /// </summary>
+    /// <param name="comment">The comment that ends the file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH3201:///|}", DisplayName = "Triple-slash comment")]
+    [DataRow("{|RH3201:///|}\n", DisplayName = "Triple-slash comment with a line break behind it")]
+    [DataRow("{|RH3201:/** */|}", DisplayName = "Delimited comment")]
+    [DataRow("{|RH3201:/** */|}\n", DisplayName = "Delimited comment with a line break behind it")]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-005")]
+    public async Task EmptyDocumentationCommentAtTheEndOfTheFileIsReportedAndFixed(string comment)
+    {
+        await VerifyCodeFixInEveryDocumentationMode($"class C\n{{\n}}\n\n{comment}", "class C\n{\n}\n\n");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: an empty comment behind a directive in the uncompiled code of a file with an <c>@"</c> there is
+    /// reported, and no fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #pragma warning disable X {|RH3201://|}
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for an empty comment behind a directive that is text of a string in the build that compiles
+    /// the branch, also where a tab, which is not reported there, stands on the line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedOnADirectiveLineInsideAStringOfAnotherBuild(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #pragma→warning disable X {|RH3201://|}
+                              #nullable enable {|RH3201://|}
+                              ";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the opening of a string withholds the fix in the uncompiled branch only: the fix, also as Fix All, corrects
+    /// the directive in compiled code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixAllCorrectsTheCompiledDirectiveAndKeepsTheOneNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #pragma warning disable X {|RH3201://|}
+                              #endif
+                                  int _a;
+                              #pragma warning disable CS0169 {|RH3201://|}
+                                  int _b;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #pragma warning disable X {|RH3201://|}
+                                   #endif
+                                       int _a;
+                                   #pragma warning disable CS0169
+                                       int _b;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+    }
+
+    /// <summary>
+    /// Verifies the other side: a regular string is no opening, so the directive in the uncompiled branch is corrected as well
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixIsOfferedOnADirectiveLineOfAnUncompiledBranchNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "C";
+                              #pragma warning disable X {|RH3201://|}
+                              #endif
+                                  int _a;
+                              #pragma warning disable CS0169 {|RH3201://|}
+                                  int _b;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "C";
+                                   #pragma warning disable X
+                                   #endif
+                                       int _a;
+                                   #pragma warning disable CS0169
+                                       int _b;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     /// <summary>

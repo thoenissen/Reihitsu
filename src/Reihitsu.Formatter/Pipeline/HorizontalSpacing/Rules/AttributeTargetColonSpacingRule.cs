@@ -1,6 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -10,32 +10,17 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// </summary>
 internal sealed class AttributeTargetColonSpacingRule : ISpacingRule
 {
-    #region Methods
-
-    /// <summary>
-    /// Determines whether the token is the colon of an attribute target specifier
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token ends an attribute target; otherwise, <see langword="false"/></returns>
-    private static bool IsAttributeTargetColon(SyntaxToken token)
-    {
-        return token.IsKind(SyntaxKind.ColonToken)
-               && token.Parent is AttributeTargetSpecifierSyntax;
-    }
-
-    #endregion // Methods
-
     #region ISpacingRule
 
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if (IsAttributeTargetColon(right))
+        if (TightTokenUtilities.IsAttributeTargetColon(right))
         {
             return 0;
         }
 
-        if (IsAttributeTargetColon(left))
+        if (TightTokenUtilities.IsAttributeTargetColon(left))
         {
             return 1;
         }
