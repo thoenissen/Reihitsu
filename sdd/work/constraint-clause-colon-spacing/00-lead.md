@@ -15,6 +15,7 @@ All on the recommended option, 2027-01-02:
 - **2A** — each side is judged on its own. A comment or directive on one side leaves the other side reported and fixed; `where T :/* c */ class` is not reported; `where T:/* c */ class` and `where T:class // note` are reported without a fix until the comment stands on a line of its own.
 - **3A** — title and message "Generic type constraint colons must be spaced correctly", fix title "Fix generic type constraint colon spacing", and the page text as drafted.
 - **4A** — a colon that is not written is not reported (`where T{}`); a written colon with a missing constraint is (`where T:{}`), and the fix gives `where T : {}`.
+- **5A** (2027-01-02) — for RH6028 and RH6021, the side behind the colon does not count when no code follows it in the file: `where T :` and `class D :` at the end of the file are not reported; `where T:` and `class D:` are reported for the left side, and the fixes write `where T :` and `class D :`. With the answer the maintainer said that code with syntax errors is of no interest: this run adds nothing for incomplete code beyond answers 4A and 5A, and no finding or follow-up is raised for it.
 
 ## Decisions taken
 
@@ -23,10 +24,12 @@ All on the recommended option, 2027-01-02:
 | 1 | Spec author | Does the fix delegate to the formatter, as the issue proposes, or write only the gaps? | It writes only the two gaps | RH6021 does the same; formatting the clause would also move it and join wraps, which RH5110 and the formatter own | The fix result is shown to the maintainer as an output question; this row settles the mechanism only | a504310 |
 | 2 | Skeptic | Do RH6021 and the new rule copy or share the gap check and the fix? | They share one owner; the implementer picks the form | A line-for-line copy would become an architecture finding (FC-015) | RH6021's reports and fix results stay, pinned by its tests | 894ddc2 |
 | 3 | Skeptic | RH6028-005 reads as if a comment on the colon's own line kept the fix | The spec author adds an example that is reported without a fix, or the amendment the answer to question 2 needs | SHARED-FIX-017 already decides it; the wording was unclear | The behavior itself is part of output question 2 | e997d18 |
+| 4 | Auditor | Is the RH6002 candidate (missing comma) filed? | No, dropped | Its input has a syntax error, which the maintainer said is of no interest (answer 5A) | Nothing changes; the maintainer was told in the chat | |
+| 5 | Auditor | How far does the repair of finding 1 go? | One cheap check for RH6021 and RH6028 alone; RH6005, which reads the same Core helper, stays unchanged | Answer 5A names the two rules as the complete list | Decided by answer 5A | |
 
 ## Follow-up candidates
 
-- RH6002: the fix moves code where the parser filled in a missing comma (`M(a 2)` becomes `M(a2 )`) — 02-skeptic.md — `issue`: it damages user code.
+- RH6002: the fix moves code where the parser filled in a missing comma (`M(a 2)` becomes `M(a2 )`) — 02-skeptic.md — dropped (decision 4).
 
 ## State
 
@@ -37,6 +40,6 @@ All on the recommended option, 2027-01-02:
 - Spec checker done (07): consistent, no findings.
 - `origin/main` bbc7731 merged (31e8c1c), Release build green.
 - First audit done (08, audited 31e8c1c): one medium finding, no architecture finding.
-- Waiting for the maintainer on output question 5: the colon is the last token of the file without a line break behind it (`where T :`), for RH6028 and its neighbour RH6021.
+- Output question 5 answered (5A): the colon is the last token of the file without a line break behind it (`where T :`), for RH6028 and its neighbour RH6021.
 - Open worklist (repair round 1 of 3): finding 1, by the answer to question 5: spec author (sentence and example), test implementer, implementer (shared helper), then cleaner, spec checker, auditor on the repair only, validator.
 - For `Review notes`: in a wrapped clause aligned to its first constraint, the fix moves that constraint only (follows from answer 1A).
