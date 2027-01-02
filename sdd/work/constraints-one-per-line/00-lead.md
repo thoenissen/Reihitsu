@@ -55,6 +55,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Skeptic done (47260fb, verdict output question).
 - Batch 2 answered.
 - Numbers from the coordinator: RH5128, RH5129, and RH5130 are final; no open run holds a lower one, so no merge to wait for. Report an unused one back.
-- Running: a fresh spec author amends the draft (batch 2, decisions 1 and 2, `Status: Accepted`).
-- Next: the test implementer.
+- Draft amended (e32991d, `03-spec-author.md`), change doc Accepted, lane check confirmed.
+- Waiting: output question 6 of `03-spec-author.md`, asked in the chat as 6A / 6B (recommended 6A). It corrects question 5, which wrongly said that an indented directive keeps its column under both options. It blocks a test, so no role runs until it is answered.
+- Next: with 6A, continue the second spec author (one bullet of RH5129-005, one sentence of the change doc); then the test implementer.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
