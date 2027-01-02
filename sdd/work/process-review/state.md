@@ -1,8 +1,6 @@
 # Process review state
 
-Last finished review: 2026-12-19 (base `origin/main` 55c8d14; notes up to and including 2026-12-19, PR #2337).
-
-Open review: 2027-01-02 (base `origin/main` 3d24ba7e; 164 new notes, 218 register entries).
+Last finished review: 2027-01-02 (base `origin/main` 3d24ba7e; 164 notes up to and including PR #2591).
 
 ## Prices
 
@@ -33,6 +31,7 @@ Baselines are behavior runs since 2026-12-27 unless stated.
 
 ## Status
 
+- Status 2027-01-02: review closed (`reviews/2027-01-02.md`): issues #2593–#2598, notes PR #2599; register unchanged until the maintainer evaluates it after the milestone. The maintainer asked for sessions on the new issues at once.
 - Status 2027-01-02: issues #2593–#2598 filed, notes PR #2599 opened, model comparison written to `reviews/2027-01-02.md`; question 11 (register) still open.
 - Status 2027-01-02: answers 1–10 and 12 recorded in the review file; 11 (register) open and asked again.
 - Status 2027-01-02: figures, digests, findings, and proposals P1–P9 written to `reviews/2027-01-02.md`; twelve questions posted to the maintainer.
@@ -45,4 +44,4 @@ Baselines are behavior runs since 2026-12-27 unless stated.
 
 ## Next
 
-Apply the maintainer's answer to question 11 (register) of `reviews/2027-01-02.md`, asked again on 2027-01-02. Then close the review: set the header to 2027-01-02 and base `origin/main` 3d24ba7e, remove the `Open review` line, and set `Next` to `/process-review` once new notes have merged. The comparison base for model effects is the switch of 2026-12-21.
+`/process-review` once new notes have merged; check the open expectations of every issue above that has merged by then. The comparison base for model effects is the switch of 2026-12-21.
