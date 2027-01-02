@@ -23,7 +23,7 @@ None. The one comment on each issue carries the agent footer and places the issu
 
 ## Maintainer answers
 
-- Question 1 (K2, name outside the type, `#if` only in another file): asked, open. A = fix stays offered, known gap in the spec; B = withheld whenever the solution holds an `#if`.
+- Question 1 (K2, name outside the type, `#if` only in another file): asked, open. A = fix stays offered, known gap in the spec; B = withheld whenever the solution holds an `#if`. The maintainer picked neither and stated a rule: fixes are always judged by the defines as they currently stand, as a general rule. It needs confirmation (`sdd/asking-the-maintainer.md`, *A new rule is confirmed*): it contradicts SHARED-FIX-003 and the goals of both issues. Asked back; open.
 
 ## Decisions taken
 
@@ -40,4 +40,4 @@ None.
 
 ## State
 
-Skeptic done (`01-skeptic.md`). Waiting for the maintainer's answer to question 1. Next: spec author, with the answer.
+Skeptic done (`01-skeptic.md`). Waiting for the maintainer to confirm the stated rule and its reach. Decisions 2 to 4 are on hold until then. No role runs meanwhile.
