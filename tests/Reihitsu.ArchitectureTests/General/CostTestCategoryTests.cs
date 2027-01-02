@@ -67,6 +67,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8310TextAfterOpeningNestedXmlTagMustBeOnSameLineAsClosingTagAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.AttributeArgumentListLayoutCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.EmbeddedStatementRuleCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.ParameterListLayoutCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalysisCostTests",

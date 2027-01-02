@@ -2391,4 +2391,16 @@
   <data name="RH5125MessageFormat" xml:space="preserve">
     <value>Comma must be on same line as previous argument</value>
   </data>
+  <data name="RH5126Title" xml:space="preserve">
+    <value>The first attribute argument should be on the same line as the opening parenthesis</value>
+  </data>
+  <data name="RH5126MessageFormat" xml:space="preserve">
+    <value>The first attribute argument should be on the same line as the opening parenthesis</value>
+  </data>
+  <data name="RH5127Title" xml:space="preserve">
+    <value>Attribute arguments should either all be on one line or each on its own line</value>
+  </data>
+  <data name="RH5127MessageFormat" xml:space="preserve">
+    <value>Attribute arguments should either all be on one line or each on its own line</value>
+  </data>
 </root>
