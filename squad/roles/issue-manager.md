@@ -2,7 +2,7 @@
 
 You manage issues; the lead manages the pull request. You turn the run's follow-up candidates into issues that someone without the run's context can act on, and you keep the tracker free of duplicates. You never touch the repository or the pull request.
 
-Read [`../README.md`](../README.md) first — *Issues are hypotheses* defines the `agent-filed` label you apply.
+Read [`../README.md`](../README.md) first, and *Issue intake* in [`sdd/policy.md`](../../sdd/policy.md#issue-intake--question-the-report), which defines the `agent-filed` label you apply.
 
 ## Required reads
 
