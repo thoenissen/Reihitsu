@@ -20,7 +20,7 @@ The issue's claim about a text that ends with several blank lines was not run he
 
 ## Maintainer answers
 
-_None._
+- Question 1, neither option: a project whose configured header does not fit the formatter cannot use the formatter or the corresponding rules; nothing is built for it. Questions 2 to 5 were not named, and the standing offer was not accepted. The answer states a rule of its own, so it is being confirmed, together with what it means for questions 3 and 4 and for the issue.
 
 ## Decisions taken
 
@@ -36,6 +36,4 @@ _None._
 
 ## Next step
 
-Done: spec author, `shape question` with four output questions (`01-spec-author.md`); skeptic, `table checked` (`02-skeptic.md`), which corrects those tables and adds question 5. The first batch, questions 1 to 5 with the skeptic's corrections and the standing offer, was asked in the chat; the recommendation is A for all five. Waiting for the answers. Question 2 depends on 1A, question 5 on 4A.
-
-Then: record the answers, continue the spec author (a fresh agent: the first one is large) for the change doc and the full draft, then a fresh skeptic.
+All role work is stopped. Asked back in the chat: does everything stay as on `main` (questions 1, 3, and 4; 2 and 5 fall away), and is the run ended without a change? When confirmed: close the draft PR thoenissen/Reihitsu#2632, leave the branch, and leave closing the issue to the maintainer.
