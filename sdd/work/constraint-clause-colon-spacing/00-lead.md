@@ -30,4 +30,5 @@ All on the recommended option, 2027-01-02:
 
 ## State
 
-- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Skeptic done (02, verdict output question). Maintainer answered output questions 1-4 (1 gaps, with option D; 2 comment or directive on one side; 3 texts and page; 4 colon not written). After the answers: spec author amends the spec and the change doc (also decision 3), then the test implementer.
+- Done: claim, lane, spec author (01), skeptic (02), output questions answered, rule ID final, spec amended and change doc accepted (03).
+- Next: test implementer (04), implementer (05), cleaner (06), spec checker (07), auditor (08), validator (09).
