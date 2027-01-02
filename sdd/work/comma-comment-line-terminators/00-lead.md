@@ -28,6 +28,7 @@ None.
 | 2 | Skeptic | U+2029, which the issue does not name | Part of the run | Same class, same decision | The unchanged requirement demands the refusal | 60b4020 |
 | 3 | Skeptic | Architecture finding: the precheck holds a private copy of the line-terminator check | The precheck uses the shared owner | Removing the copy is the repair; it stays in the component the run changes | Output follows the unchanged requirement | 60b4020 |
 | 4 | Skeptic | Shapes refused today with another shape's reason (multi-line comment, `#region`, omitted type argument, tuple type in a declaration) | They give FMT-UNSUP-009's reason | The precedence the spec states | Unchanged requirements give the reason | 60b4020 |
+| 5 | Auditor | Hint: the RH3202 test has no lone-`\r` row | No row added | The formatter test pins `\r` at the same check; adding it would repeat the audit | The behavior holds as run by the auditor | – |
 
 ## Follow-up candidates
 
@@ -41,5 +42,5 @@ From `01-skeptic.md`; each is a private copy of the line-terminator check, damag
 
 ## State
 
-- Audited SHA: none
-- Last step finished: spec checker (`05-spec-checker.md`, consistent). Next: auditor, full audit (`06-auditor.md`).
+- Audited SHA: ecfab77bf60a8354deaa1e566c45061c9a375d82 (pass, no findings)
+- Last step finished: auditor (`06-auditor.md`, pass). Next: validator (`07-validator.md`), then publish.
