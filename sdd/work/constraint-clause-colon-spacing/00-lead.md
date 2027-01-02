@@ -15,6 +15,7 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Does the fix delegate to the formatter, as the issue proposes, or write only the gaps? | It writes only the two gaps | RH6021 does the same; formatting the clause would also move it and join wraps, which RH5110 and the formatter own | The fix result is shown to the maintainer as an output question; this row settles the mechanism only | a504310 |
 
 ## Follow-up candidates
 
@@ -22,4 +23,4 @@ _None yet._
 
 ## State
 
-- Done: claim, lane. Next: spec author.
+- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Next: skeptic (02), then the output questions in one batch, then the rule ID from `@parent`, then the test implementer.
