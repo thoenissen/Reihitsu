@@ -35,7 +35,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 Open issues (3): #2589, #2578, #2254. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583), #1159 (PR #2587, RH5126/RH5127), #2340 (PR #2591), #1638 (PR #2590, RH6028), #1637 (PR #2592, RH5128 to RH5130).
 
 Runs in progress:
-- #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; no pull request yet
+- #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; draft PR #2602
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
@@ -48,6 +48,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bt): triage — 24 new issues from the evaluation of the deferred register, #2603 to #2626 (#2593, #2595 to #2598 stay with the maintainer). Asked: 1A 19 issues into 1.12.0: #2603 to #2617, #2623 to #2626 (`#2624 #2625` as one run, the others singletons; #2605 after #2589; all before #2254), and the 5 cleanups #2618 to #2622 into vNext / 1B change rows — recommended 1A. (OQ): #2608, #2623.
 
 Status 2027-01-02 (bs): answered yes. Starting #2589; `Runs in progress` shows whether it has started.
 
@@ -191,4 +193,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When #2589 has merged: `/coordinator batch` asks about #2578; then #2254, alone, last; then `/coordinator finish`.
+Apply the maintainer's answer to (bt): milestones, comments, `Plan`; then `/coordinator batch` (a planning agent derives the file sets of the new runs against `main` and the branch of #2589). Then #2578; #2254 alone, last; then `/coordinator finish`.
