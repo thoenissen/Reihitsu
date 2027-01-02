@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-None.
+1. Output question: a file with a `#!` line in a branch the build does not compile, which Roslyn 5.12 reports as a syntax error (CS9378, CS9314) and 5.13 does not. Answer: **A** — the file is skipped like any other file with a syntax error (CLI skips it, fixes that format through the formatter are not offered, rules that stay silent in such files report nothing). The maintainer expects it to be formatted again with the next Roslyn update, so no special case is built.
 
 ## Decisions taken
 
@@ -27,6 +27,8 @@ None.
 | 3 | Scope | Which source are the binaries built from? | The source of 1.11.0 (tag `v1.11.0`, whose current binaries carry `1.11.0+f6e47bf3`), with only the Roslyn version changed | A rebuild from `main` would also bring every rule merged since 1.11.0 into the self-hosting build, which belongs to the version bump | Binaries are internal to the build | |
 | 4 | Lane | Is a change doc needed? | No | No intended behavior changes; the upgrade to 5.13 had none either | No requirement changes | |
 | 5 | Validator | Nine Analyzer tests fail because the compiler adds CS9378 and CS9314 for each `#!` line; who repairs them? | Repair round 1, routed to the test implementer: the fixtures' compiler diagnostics only, no expected RH diagnostic or fixed source | The mismatch is in the compiler's own diagnostics under Roslyn 5.12 | Overruled by evidence (06-test-implementer.md): holds for seven tests (57399deb), not for the two RH5404 cases; see the open output question | 57399deb |
+| 6 | Repair 1 | How do the specs carry answer 1? | A clarification without a change doc: the specs state that such a line is a syntax error under the Roslyn version in use and what follows; the examples of FMT-CLEAN-011 and FMT-TAB-002 stay and name the condition they hold under | The rule for files with a syntax error is unchanged, and the examples hold again with the next update | Answer 1 decides the output | |
+| 7 | Repair 1 | What becomes of the RH5404 test and of the two `DirectiveLineEndWhitespaceTests` that call the phase directly? | RH5404: the `#!` line moves into a test that asserts the reported diagnostic without a fix; the rest of the test keeps its asserted output. The two phase tests stay | The withheld fix is pinned, so the next update shows itself as a failing test; the phase tests pin the phase, whose output is unchanged | Answer 1 decides the output | |
 
 ## Follow-up candidates
 
@@ -34,6 +36,5 @@ None.
 
 ## State
 
-Waiting for the maintainer (escalation 1), asked in the chat. Question: a file with a `#!` line in a branch the build does not compile holds CS9378 and CS9314 as syntax errors under Roslyn 5.12, none under 5.13. Run by the lead: the CLI on this branch skips the file (`Skipped 1 file(s) with syntax errors.`, exit 0), on `main` it formats it; a plain `dotnet build` with SDK 11.0.101 fails on the file with both errors. RH5404 still reports, its fix is not offered. Options: A accept (recommended), B let formatter and fixes ignore the two errors, C keep Roslyn 5.13 and the toolset for 1.12.0.
-After the answer, under A: fix the RH5404 test, decide the spec examples with an inactive `#!` (FMT-CLEAN-011, FMT-TAB-002) and the two DirectiveLineEndWhitespaceTests, then cleaner -> spec checker -> auditor (repair only) -> validator -> publish (section 8).
-Audited SHA 5fd79bbd (pass); repair round 1 open. PR body: shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI; the repaired tests depend on the Roslyn version.
+Repair round 1 open, answer 1 received. Order: spec author (decision 6) -> test implementer (decision 7) -> cleaner -> spec checker -> auditor (repair only, since audited SHA 5fd79bbd) -> validator -> publish (section 8).
+PR body: answer 1 with its before/after; shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI; the repaired tests depend on the Roslyn version.
