@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BODY |
 | Status | Active |
 | Code owners | `ExpressionBodyAnalyzerBase<TNode>`, `ExpressionBodyToBlockCodeFixProviderBase<TNode>`, `ExpressionBodyCodeFixUtilities`, `ExpressionBodyRewriteUtilities` |
-| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-COMMENT-001, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, SHARED-FIX-017 |
+| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-COMMENT-001, SHARED-DIAG-008, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-017 |
 
 This spec covers what the rules share that report an expression-bodied member so that it gets a block body — RH3202 (methods), RH3203 (constructors), RH3205 (operators), RH3206 (conversion operators), RH3207 (finalizers), and RH3208 (local functions): which members are left alone because the formatter cannot convert them, where the diagnostic is, and what the code fix produces. Each rule's spec states which kind of member it reports. "The member" below is the declaration the rule reports, a local function included.
 
@@ -19,9 +19,9 @@ This spec covers what the rules share that report an expression-bodied member so
 
 ### SHARED-BODY-001 — A member the formatter cannot convert is not reported
 
-The rule MUST NOT report a member whose expression body the formatter keeps under FMT-STRUCT-007, nor a member with a directive or disabled text between `=>` and its expression, which the formatter refuses as a whole (FMT-UNSUP-012), nor a member with a `#region` or `#endregion` in the leading trivia of `=>`, which the formatter refuses as a whole as well (FMT-UNSUP-013). A member with a comment between `=>` and its expression, or between the token in front of `=>` and `=>`, is reported; its fix is withheld while the formatter refuses the member (FMT-UNSUP-012, FMT-UNSUP-013, SHARED-FIX-010). So is a member with a comment between its expression and the `;`, which the formatter refuses as a whole (FMT-UNSUP-017); a directive or disabled text there does not keep the member from being reported, and a balanced conditional group that closes in front of the `;` travels into the created statement (FMT-STRUCT-007). A conditional directive in front of `=>` — `#if`, `#elif`, `#else`, or `#endif` in the trailing trivia of the token in front of `=>` or in the leading trivia of `=>` — does not by itself keep the member from being reported: a member whose conditional group closes directly in front of `=>`, such as a group around its signature or around a constraint clause, and a member whose group chooses the `=>` and closes behind the `;` are reported, and their fix is withheld because the formatter refuses the member (FMT-UNSUP-013, SHARED-FIX-010). Such a member is not reported only when a directive of its group lies in the span from `=>` through the `;`, under FMT-STRUCT-007.
+The rule MUST NOT report a member whose expression body the formatter keeps under FMT-STRUCT-007 because a `#region` or `#endregion` lies between `=>` and the `;`, nor a member with a directive or disabled text between `=>` and its expression, which the formatter refuses as a whole (FMT-UNSUP-012), nor a member with a `#region` or `#endregion` in the leading trivia of `=>`, which the formatter refuses as a whole as well (FMT-UNSUP-013). A member with a comment between `=>` and its expression, or between the token in front of `=>` and `=>`, is reported; its fix is withheld while the formatter refuses the member (FMT-UNSUP-012, FMT-UNSUP-013, SHARED-FIX-010). So is a member with a comment between its expression and the `;`, which the formatter refuses as a whole (FMT-UNSUP-017); a directive other than `#region` and `#endregion`, or disabled text, there does not keep the member from being reported. That holds for a conditional directive as well, whether its whole group stands between `=>` and the `;` or only a part of it, as when `#endif` stands behind the `;`, although the formatter keeps the expression body in the second case (FMT-STRUCT-007, SHARED-DIAG-008); SHARED-FIX-009 withholds the fix. A conditional directive in front of `=>` — `#if`, `#elif`, `#else`, or `#endif` in the trailing trivia of the token in front of `=>` or in the leading trivia of `=>` — does not by itself keep the member from being reported: a member whose conditional group closes directly in front of `=>`, such as a group around its signature or around a constraint clause, and a member whose group chooses the `=>` and closes behind the `;` are reported, and their fix is withheld because the formatter refuses the member (FMT-UNSUP-013, SHARED-FIX-010).
 
-Why: A diagnostic whose fix the formatter then refuses would never converge: the fix would run and leave the code as it was. The analyzer and the code fix take the decision from one predicate, the one by which the formatter keeps the members of FMT-STRUCT-007, so they stay in step. The formatter decides a directive or disabled text between `=>` and the expression through FMT-UNSUP-012, before any conversion; the analyzer keeps deciding that place by the same predicate, so it does not report a member the formatter refuses. A directive between `=>` and the expression stands where the created `return` cannot share its line, so no fix could convert the member, and the rule leaves it alone as it leaves the members of FMT-STRUCT-007. A region directive in the leading trivia of `=>` cannot keep both endpoints in place while the span is rebuilt, and the analyzer decides it by the same predicate, although the formatter refuses such a member through FMT-UNSUP-013 before any conversion. A comment between `=>` and the expression, in front of `=>`, or in front of the `;` can be moved above the member by the author, after which the fix converts it. A conditional group that closes in front of `=>` or chooses it splits nothing the conversion rebuilds, because the rebuilt span starts at `=>`; the analyzer decides by that span, and the author who writes the whole member in each branch of the group gets the fix.
+Why: A diagnostic whose fix the formatter then refuses would never converge: the fix would run and leave the code as it was. A conditional group that the conversion would split is the exception: a `#pragma` in the same place leaves the member reported, so the only reason to stay silent would be that the directive is conditional, and that is never one (SHARED-DIAG-008). The formatter decides a directive or disabled text between `=>` and the expression through FMT-UNSUP-012, before any conversion. A directive between `=>` and the expression stands where the created `return` cannot share its line, so no fix could convert the member, and the rule leaves it alone for a directive of every kind. A region directive in the leading trivia of `=>` cannot keep both endpoints in place while the span is rebuilt, and the formatter refuses such a member through FMT-UNSUP-013 before any conversion. A comment between `=>` and the expression, in front of `=>`, or in front of the `;` can be moved above the member by the author, after which the fix converts it.
 
 Example — RH3202, a conditional group around the signature that closes in front of `=>`, parsed without `NET8_0`:
 
@@ -37,7 +37,7 @@ class C
 }
 ```
 
-is reported, and no code fix is offered: `#endif` stands in the leading trivia of `=>`, where the formatter refuses the member (FMT-UNSUP-013). The same holds for a group around a constraint clause (`T M<T>()⏎#if NET7_0_OR_GREATER⏎where T : INumber<T>⏎#endif⏎=> default;`) and for a group that chooses the `=>` (`int M()⏎#if DEBUG⏎=> 1;⏎#else⏎=> 0;⏎#endif`). The other side — the same group written around the whole member — is reported in the active branch, and the fix converts that branch's member, as the formatter does:
+is reported, and no code fix is offered: `#endif` stands in the leading trivia of `=>`, where the formatter refuses the member (FMT-UNSUP-013). The same holds for a group around a constraint clause (`T M<T>()⏎#if NET7_0_OR_GREATER⏎where T : INumber<T>⏎#endif⏎=> default;`) and for a group that chooses the `=>` (`int M()⏎#if DEBUG⏎=> 1;⏎#else⏎=> 0;⏎#endif`). The same group written around the whole member is reported in the active branch, and no code fix is offered either, because the directives stand next to the member (SHARED-FIX-009):
 
 ```csharp
 class C
@@ -46,20 +46,6 @@ class C
     public int M(int a) => 1;
 #else
     public int M(long a) {|RH3202:=> 1|};
-#endif
-}
-```
-
-```csharp
-class C
-{
-#if NET8_0
-    public int M(int a) => 1;
-#else
-    public int M(long a)
-    {
-        return 1;
-    }
 #endif
 }
 ```
@@ -105,7 +91,23 @@ class C
 
 is reported, and no code fix is offered: the formatter refuses the member (FMT-UNSUP-017).
 
-A balanced group between the expression and the semicolon does not block the conversion:
+Example — RH3202, a conditional group that only partly lies between `=>` and the `;`, parsed without `X`:
+
+```csharp
+class C
+{
+    int F() {|RH3202:=> 1
+#if X
+        + 1;
+#else
+        + 2|};
+#endif
+}
+```
+
+is reported, and no code fix is offered (SHARED-FIX-009); the formatter keeps the expression body (FMT-STRUCT-007). Parsed with `X`, `=> 1`, the `#if` line, and `+ 1` are reported.
+
+A member with a balanced group between the expression and the semicolon is reported, and no code fix is offered (SHARED-FIX-009), although the formatter converts it (FMT-STRUCT-007):
 
 ```csharp
 class C
@@ -117,22 +119,6 @@ class C
         + 1
 #endif
         ;
-}
-```
-
-```csharp
-class C
-{
-    private int _value;
-
-    public C(int value)
-    {
-        _value = value
-#if DEBUG
-        + 1
-#endif
-            ;
-    }
 }
 ```
 
@@ -314,7 +300,7 @@ no code fix is offered.
 
 The code fix MUST NOT be offered for a reported member when the block body's braces — the opening brace in place of `=>` and the closing brace in place of the `;` — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the span from the expression's first token through the `;` — between two of its tokens — and its partner stands outside that span. The diagnostic is still reported, and the formatter still converts the member (FMT-STRUCT-007).
 
-A pair that lies wholly inside the span, a pair that lies wholly outside it — such as a `#pragma warning disable` above the member and its `restore` below it — and a directive inside the span that has no partner, such as a `#pragma warning disable` that no later directive ends, keep the fix. Whether a directive outside the span is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` below the member ends the effect of a `#pragma warning disable CS0618` inside the span and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix. A conditional or region directive in the span is decided by SHARED-BODY-001; a directive in front of the expression's first token by FMT-UNSUP-012 and FMT-UNSUP-013.
+A pair that lies wholly inside the span, a pair that lies wholly outside it — such as a `#pragma warning disable` above the member and its `restore` below it — and a directive inside the span that has no partner, such as a `#pragma warning disable` that no later directive ends, keep the fix. Whether a directive outside the span is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` below the member ends the effect of a `#pragma warning disable CS0618` inside the span and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix. A region directive in the span is decided by SHARED-BODY-001, a conditional one by SHARED-FIX-009; a directive in front of the expression's first token by FMT-UNSUP-012 and FMT-UNSUP-013.
 
 Why: The block body's braces are new, and the `;` of the expression body is replaced by the closing brace, so a directive pair with one directive inside the span and the other outside it would have one new brace between the two, which SHARED-FIX-003 forbids. The formatter may convert such a member, because the directives that can stand there change no code the build produces (FMT-STRUCT-007); the fix is held to SHARED-FIX-003. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing.
 

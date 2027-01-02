@@ -1643,7 +1643,7 @@ Status: Retired — the formatter places a list with a comment, a directive, or 
 
 ### SHARED-ATTR-029 — A comment or directive inside the list does not withhold the placement fix
 
-The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010) and, for a list that SHARED-ATTR-031 reports, the gap in front of the `[` (SHARED-ATTR-032). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix, unless it stands on a line the fix changes (SHARED-FIX-017). The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
+The code fix of a placement rule MUST be offered for an attribute list that holds a comment or a directive that is not conditional between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010) and, for a list that SHARED-ATTR-031 reports, the gap in front of the `[` (SHARED-ATTR-032). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix, unless it stands on a line the fix changes (SHARED-FIX-017). The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
 
 Why: The formatter places such a list like every other list (FMT-BREAK-069), so the fix writes what the formatter writes, and the gap it rewrites holds none of the trivia between the brackets: the comment stays between the same two tokens (SHARED-FIX-003). The maintainer decided that the fix is offered. The list-shape fixes rewrite the inside of the list and stay withheld for such a list (SHARED-ATTR-019, SHARED-ATTR-020).
 
@@ -1658,9 +1658,8 @@ class C
     }
 
     {|RH5513:[A
-#if DEBUG
+#pragma warning disable CS0618
     , B
-#endif
     ]|} void O()
     {
     }
@@ -1677,9 +1676,8 @@ class C
     }
 
     [A
-#if DEBUG
+#pragma warning disable CS0618
     , B
-#endif
     ]
     void O()
     {

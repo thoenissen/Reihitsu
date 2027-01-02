@@ -7,7 +7,7 @@
 | Code owners | `OrderingMoveSafety`, `OrderingDeclarationUtilities`, `AccessorOrderingUtilities`, `TypeMemberOrderingCodeFixProviderBase` |
 | Uses | RH7102-006, RH7309-005, SHARED-DOC-004, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-009, SHARED-TYPEREGION-006, SHARED-COMMENT-001 |
 
-This spec covers how the code fixes of the ordering rules move one declaration in front of an earlier sibling, and when such a move is refused. It applies to the member reordering fixes (RH7102 constants before fields, RH7103 static before instance, RH7109 readonly before non-readonly) and to the accessor reordering fixes (RH7107 property accessors, RH7108 event accessors). SHARED-ORDER-007, SHARED-ORDER-008, and SHARED-ORDER-011 also apply to the RH7309 fix, which reorders region blocks. It also states the region scope that every rule ordering the members of a type shares (SHARED-ORDER-004), RH7110 included, which offers no fix. Apart from that scope, which declaration a rule reports and where it should go is each rule's own spec; this spec owns the move and its guards.
+This spec covers how the code fixes of the ordering rules move one declaration in front of an earlier sibling, and when such a move is refused. It applies to the member reordering fixes (RH7102 constants before fields, RH7103 static before instance, RH7109 readonly before non-readonly) and to the accessor reordering fixes (RH7107 property accessors, RH7108 event accessors). SHARED-ORDER-007 and SHARED-ORDER-011 also apply to the RH7309 fix, which reorders region blocks. It also states the region scope that every rule ordering the members of a type shares (SHARED-ORDER-004), RH7110 included, which offers no fix. Apart from that scope, which declaration a rule reports and where it should go is each rule's own spec; this spec owns the move and its guards.
 
 ## Non-goals
 
@@ -22,7 +22,7 @@ This spec covers how the code fixes of the ordering rules move one declaration i
 
 A fix MUST move a declaration only within the list it belongs to — the members of one type declaration, or the accessors of one accessor list — and only in front of a sibling that precedes it. Members of another part of a `partial` type, of a nested type, or of another accessor list MUST NOT be involved.
 
-Why: Each list is one scope, and the move changes nothing but the position inside it. Moving forward only keeps every move describable as "the moved node, then the crossed nodes", which is what the guards in SHARED-ORDER-003 to SHARED-ORDER-006 inspect.
+Why: Each list is one scope, and the move changes nothing but the position inside it. Moving forward only keeps every move describable as "the moved node, then the crossed nodes", which is what the guards in SHARED-ORDER-004 to SHARED-ORDER-006 inspect.
 
 Example:
 
@@ -108,33 +108,11 @@ public class TestClass
 
 ### SHARED-ORDER-003 — A conditional directive is not torn from its partner
 
-A fix MUST NOT offer a move when the moved declaration's full span, or the full span of the crossed declarations (from the target's first trivia to the moved declaration's first trivia), contains an `#if` or `#endif` whose partner lies outside that span, or an `#elif` or `#else` outside any `#if` of that span. The whole span is inspected, including directives after an attribute list or between modifiers.
-
-Why: Moving such a directive separates it from its partner, so the moved or the crossed code ends up compiled under different conditions or the file no longer compiles (CS1027, CS1028). A directive after an attribute list attaches to a later token, so checking only the first token's leading trivia would miss it.
-
-Example:
-
-```csharp
-public class TestClass
-{
-    public void Run()
-    {
-    }
-
-    [System.Obsolete]
-#if DEBUG
-    public static void Create()
-    {
-    }
-#endif
-}
-```
-
-is reported by RH7103 when `DEBUG` is defined, and no code fix is offered.
+Status: Retired — a fix that moves a member is checked against the whole type, and one that moves an accessor against the whole member, so SHARED-FIX-009 withholds it for every conditional directive there. SHARED-ORDER-004 states which code the moved and the crossed span are.
 
 ### SHARED-ORDER-004 — A region boundary is not crossed
 
-A rule that checks the order of the members of a type declaration MUST check each top-level region of the declaration (SHARED-TYPEREGION-006) on its own, and a rule that checks the order of the members of an extension block MUST check each top-level region of the block on its own: it MUST compare a member only with members that lie in the same top-level region, or, for a member that lies outside every top-level region, only with members that lie outside every top-level region too. A member that lies in a region nested in a top-level region belongs to that top-level region and MUST be compared with the other members of it. A fix MUST NOT offer a move when the moved span or the crossed span (SHARED-ORDER-003) contains a `#region` or `#endregion` whose partner lies outside that span.
+A rule that checks the order of the members of a type declaration MUST check each top-level region of the declaration (SHARED-TYPEREGION-006) on its own, and a rule that checks the order of the members of an extension block MUST check each top-level region of the block on its own: it MUST compare a member only with members that lie in the same top-level region, or, for a member that lies outside every top-level region, only with members that lie outside every top-level region too. A member that lies in a region nested in a top-level region belongs to that top-level region and MUST be compared with the other members of it. The *moved span* is the full span of the moved declaration, and the *crossed span* that of the declarations it crosses, from the target's first trivia to the moved declaration's first trivia, including directives after an attribute list or between modifiers. A fix MUST NOT offer a move when the moved span or the crossed span contains a `#region` or `#endregion` whose partner lies outside that span.
 
 The top-level regions of an extension block MUST be the ones SHARED-TYPEREGION-006 states for a type declaration, with the block in place of the type, and a member MUST count as lying in one of them as SHARED-TYPEREGION-006 states for a type's member. A region whose directives lie between the members of an extension block belongs to the block, not to the type that contains it, and is not one of that type's top-level regions (SHARED-TYPEREGION-006).
 
@@ -292,70 +270,73 @@ public class C
 
 is reported by RH7103, and no code fix is offered.
 
-### SHARED-ORDER-006 — Balanced directive pairs travel intact
+### SHARED-ORDER-006 — Balanced region pairs travel intact
 
-A move MUST stay available when every conditional and region directive in the moved span and in the crossed span has its partner in the same span, every directive of any other kind in either span is one that SHARED-ORDER-011 keeps, and, for a member reordering fix, SHARED-ORDER-007 and SHARED-ORDER-008 do not refuse it. Any other directive that is neither a conditional nor a region directive refuses the move wherever it stands in either span: in a declaration's leading trivia under SHARED-ORDER-005, and anywhere else in the spans under this requirement. For a member reordering fix, SHARED-ORDER-008 refuses every conditional directive in either span, so the balanced pairs that keep a member move are region pairs and the pairs of SHARED-ORDER-011; for an accessor reordering fix, a balanced conditional pair keeps the move as well.
+A move MUST stay available when every region directive in the moved span and in the crossed span (SHARED-ORDER-004) has its partner in the same span, every other directive in either span is one that SHARED-ORDER-011 keeps, and, for a member reordering fix, SHARED-ORDER-007 does not refuse it. Any other directive that is neither a conditional nor a region directive refuses the move wherever it stands in either span: in a declaration's leading trivia under SHARED-ORDER-005, and anywhere else in the spans under this requirement. A conditional directive withholds the fix as SHARED-FIX-009 states, in the spans and elsewhere in the type or, for an accessor, in the member.
 
-Why: A complete pair inside one half moves or stays as one unit, so the code it governs is the same before and after the move. Refusing it would give away safe ground — for example every accessor whose body contains an `#if DEBUG` block. A member move gives that ground up for conditional pairs, because telling a harmless conditional group around members from one that changes a member in another build needs the excluded code read (SHARED-ORDER-008); an accessor carries no initializer and no field, so a conditional pair inside one does not need that reading.
+Why: A complete region pair inside one half moves or stays as one unit, so it holds the same code before and after the move. Refusing it would give away safe ground.
 
-Example — a balanced conditional pair in a crossed accessor's body, for RH7107:
+Example — a balanced region pair in a crossed accessor's body, for RH7107:
 
 ```csharp
-class C
+public class C
 {
+    private int _a;
+
     public int A
     {
         set
         {
-#if DEBUG
-            System.Console.WriteLine(value);
-#endif
+            #region Set
+            _a = value;
+            #endregion
         }
 
         {|RH7107:get|}
         {
-            return 0;
+            return _a;
         }
     }
 }
 ```
 
 ```csharp
-class C
+public class C
 {
+    private int _a;
+
     public int A
     {
         get
         {
-            return 0;
+            return _a;
         }
 
         set
         {
-#if DEBUG
-            System.Console.WriteLine(value);
-#endif
+            #region Set
+            _a = value;
+            #endregion
         }
     }
 }
 ```
 
-The same group in a crossed method's body refuses a member move (SHARED-ORDER-008, first example).
+With `#if DEBUG` and `#endif` in place of the region directives, no code fix is offered (SHARED-FIX-009).
 
 ### SHARED-ORDER-011 — A warning or nullable pair that ends its own effect inside one declaration travels intact
 
 A `#pragma warning` or `#nullable` directive in the moved span or in the crossed span MUST NOT refuse a move when all of these hold:
 
 - **Inside one declaration.** The directive stands in the leading trivia of a token of one declaration of the list the move reorders — a member, or an accessor (SHARED-ORDER-001) — that lies wholly in the moved or the crossed span, and that token is not the declaration's first token. For RH7309, the declarations are the members of the type that lie wholly in one of its region blocks or in the code between two consecutive blocks — every span that RH7309-005 inspects, whether or not the reorder changes its place. A directive in the leading trivia of a declaration's first token is SHARED-ORDER-005's and still refuses the move. A member of a nested type is part of the nested type's declaration.
-- **Pairs.** The directives of the declaration of the directive's kind — `#pragma warning` or `#nullable` — read in the order of the text, active ones and those in an excluded branch alike, form consecutive pairs, each an opening directive followed directly, among the declaration's directives of that kind, by its closing directive:
+- **Pairs.** The directives of the declaration of the directive's kind — `#pragma warning` or `#nullable` — read in the order of the text, form consecutive pairs, each an opening directive followed directly, among the declaration's directives of that kind, by its closing directive:
   - for `#pragma warning`, a `#pragma warning disable` followed by a `#pragma warning restore` that names the same diagnostic IDs in the same order, each written as in the `disable`, or that names none where the `disable` names none;
   - for `#nullable`, a `#nullable enable` or `#nullable disable` followed by a `#nullable restore` with the same target — `warnings`, `annotations`, or none.
-- **One branch.** Every `#if`, `#elif`, `#else`, and `#endif` that lies between the two directives of a pair belongs to a conditional group that lies wholly between them.
-- **Nothing open in front.** The directives of the pair's kind that stand in the document in front of the moved and the crossed span — in front of the target's first trivia, for RH7309 in front of the type's first region block — active ones and those in an excluded branch alike, form consecutive pairs as *Pairs* states, each of which keeps *One branch*. They need not stand inside one declaration: a closed pair in front, such as one inside an earlier member's body or around an earlier type, leaves the project's setting behind it. A directive of the kind in front that is not part of such a pair — a lone one, such as a file-level `#pragma warning disable CS1591`, whatever IDs it names, or one of a pair that a conditional branch splits — refuses the move.
+- **Nothing open in front.** The directives of the pair's kind that stand in the document in front of the moved and the crossed span — in front of the target's first trivia, for RH7309 in front of the type's first region block — form consecutive pairs as *Pairs* states. They need not stand inside one declaration: a closed pair in front, such as one inside an earlier member's body or around an earlier type, leaves the project's setting behind it. A directive of the kind in front that is not part of such a pair — a lone one, such as a file-level `#pragma warning disable CS1591`, whatever IDs it names — refuses the move. A directive in excluded code is not read (SHARED-FIX-009).
 
-Every other `#pragma warning` or `#nullable` directive in either span still refuses the move (SHARED-ORDER-006): one in a declaration's leading trivia, a lone one, one whose closing directive names other IDs or another target, a `#nullable enable` or `#nullable disable` closed by the opposite setting instead of `#nullable restore`, two opening directives in a row, a pair split across a conditional branch, and a pair with a directive of its kind in front of the spans that is not part of a closed pair there. Every directive that is neither a conditional, a region, a `#pragma warning`, nor a `#nullable` directive, such as `#line`, `#error`, `#warning`, or `#pragma checksum`, refuses the move wherever it stands in either span.
+Every other `#pragma warning` or `#nullable` directive in either span still refuses the move (SHARED-ORDER-006): one in a declaration's leading trivia, a lone one, one whose closing directive names other IDs or another target, a `#nullable enable` or `#nullable disable` closed by the opposite setting instead of `#nullable restore`, two opening directives in a row, and a pair with a directive of its kind in front of the spans that is not part of a closed pair there. Every directive that is neither a conditional, a region, a `#pragma warning`, nor a `#nullable` directive, such as `#line`, `#error`, `#warning`, or `#pragma checksum`, refuses the move wherever it stands in either span.
 
-Why: `#pragma warning restore` and `#nullable restore` do not return to the setting in effect in front of the pair; they return to the project's setting. A pair therefore ends its own effect only where nothing of its kind is in effect in front of it, and moving code across a pair that does not changes which code the earlier directive governs (SHARED-FIX-003, *Comments and directives in place*): a member moved from behind the pair to in front of it falls under an earlier `#pragma warning disable` that the pair's `restore` ended for it. With every directive of the kind in front of the spans closed by its pair, the project's setting is in effect where the spans begin, so every declaration of the spans starts and ends at that setting, so a pair that opens and closes inside one declaration governs only that declaration's code and moves or stays with it, as a balanced conditional pair does (SHARED-ORDER-006). A pair split across a conditional branch, or an opening directive that only some builds close, leaves its effect behind in a build that compiles one directive without the other (SHARED-FIX-003, *Build configurations*); a directive in an excluded branch counts like an active one, which needs no evaluation of its condition (SHARED-FIX-009). Each condition is a check of where a directive stands and what it names, read from the syntax tree; comparing IDs as written refuses a pair spelled two ways, such as `168` and `CS0168`, which can only withhold the fix.
+Why: `#pragma warning restore` and `#nullable restore` do not return to the setting in effect in front of the pair; they return to the project's setting. A pair therefore ends its own effect only where nothing of its kind is in effect in front of it, and moving code across a pair that does not changes which code the earlier directive governs (SHARED-FIX-003, *Comments and directives in place*): a member moved from behind the pair to in front of it falls under an earlier `#pragma warning disable` that the pair's `restore` ended for it. With every directive of the kind in front of the spans closed by its pair, the project's setting is in effect where the spans begin, so every declaration of the spans starts and ends at that setting, so a pair that opens and closes inside one declaration governs only that declaration's code and moves or stays with it, as a balanced region pair does (SHARED-ORDER-006). Each condition is a check of where a directive stands and what it names, read from the syntax tree; comparing IDs as written refuses a pair spelled two ways, such as `168` and `CS0168`, which can only withhold the fix.
 
 Example — a pair inside a crossed member's body, for RH7103:
 
@@ -443,7 +424,7 @@ public class C
 }
 ```
 
-is reported, and no code fix is offered: a `#pragma warning` directive in front of the spans that no `restore` closes refuses the move, whichever IDs it names. With `#pragma warning disable CS0168` in that place, the move would be wrong: `Create` stands behind the `restore` and is not governed by that `disable`, and moved in front of `Run`, it would be. The same holds when the directive in front stands in an excluded branch.
+is reported, and no code fix is offered: a `#pragma warning` directive in front of the spans that no `restore` closes refuses the move, whichever IDs it names. With `#pragma warning disable CS0168` in that place, the move would be wrong: `Create` stands behind the `restore` and is not governed by that `disable`, and moved in front of `Run`, it would be.
 
 Example — a closed pair in front of the spans, for RH7103:
 
@@ -501,91 +482,21 @@ public class C
 }
 ```
 
-Example — a pair split across a conditional branch, for RH7107. Without `DEBUG` defined,
-
-```csharp
-class C
-{
-    public int A
-    {
-        set
-        {
-#pragma warning disable CS0168
-            int unused;
-#if DEBUG
-#pragma warning restore CS0168
-#endif
-        }
-
-        {|RH7107:get|}
-        {
-            return 0;
-        }
-    }
-}
-```
-
-is reported, and no code fix is offered: a build without `DEBUG` leaves `CS0168` disabled up to `get`, and the move would take `get` out of it. The member reordering fixes refuse the same pair in a member's body already for its conditional directives (SHARED-ORDER-008), so for them *One branch* decides only through a pair in front of the spans. A conditional group that lies wholly between the two directives keeps the move, for RH7107:
-
-```csharp
-class C
-{
-    public int A
-    {
-        set
-        {
-#pragma warning disable CS0168
-#if DEBUG
-            int unused;
-#endif
-#pragma warning restore CS0168
-        }
-
-        {|RH7107:get|}
-        {
-            return 0;
-        }
-    }
-}
-```
-
-```csharp
-class C
-{
-    public int A
-    {
-        get
-        {
-            return 0;
-        }
-
-        set
-        {
-#pragma warning disable CS0168
-#if DEBUG
-            int unused;
-#endif
-#pragma warning restore CS0168
-        }
-    }
-}
-```
-
 A pair whose directives stand in the leading trivia of two members, as in RH7102-006's example, is SHARED-ORDER-005's and refuses the move.
 
 ### SHARED-ORDER-007 — Initializer execution order is kept
 
 A member reordering fix — RH7102, RH7103, or RH7109 — MUST NOT offer a move when the moved declaration has a runtime initializer and a member of the same context that the move crosses — both static or both instance — also has one. A `const` field has no runtime initializer.
 
-A member reordering fix MUST NOT offer a move either when it would reorder the instance fields of a type whose field order sets its layout (SHARED-FIX-003, *Run time*), or of a type that SHARED-ORDER-008 counts as one whose field order sets its layout because of a conditional directive in a declaration of the type, in front of one, or in the reordered body in front of the last instance field of the moved and the crossed span. A move of a method, of a static member, or of a constant reorders no instance field.
+A member reordering fix MUST NOT offer a move either when it would reorder the instance fields of a type whose field order sets its layout (SHARED-FIX-003, *Run time*). A move of a method, of a static member, or of a constant reorders no instance field.
 
-The fix counts the members as the analyzed build compiles them. A conditional directive in the moved or the crossed span refuses the move (SHARED-ORDER-008), so no member of excluded code moves or is crossed, and the fix reads no excluded code to count initializers or fields.
+The fix counts the members as the analyzed build compiles them. A conditional directive anywhere in the type withholds the fix (SHARED-FIX-009), so no member of excluded code is there to count.
 
 An instance property counts as having a backing field, which counts as an instance field of the layout (SHARED-FIX-003, *Run time*), unless it is abstract or extern, or every accessor of its accessor list has a body or an expression body — or it has an expression body in place of an accessor list — and none of its tokens is the `field` keyword. One accessor without a body is enough: `get => 0; set;` counts just as `get; set;` does. The count reads the accessors of the declaration and nothing else, also for a partial property: the defining declaration of a partial property, whose accessors have no body, counts, and so does an implementing declaration with an accessor without a body or with `field`, although the compiler declares at most one backing field for both. An implementing declaration whose accessors all have a body or an expression body that does not use `field`, such as `get => 0; set { }`, does not count, and neither does an expression-bodied property that does not use `field`.
 
 Every member reordering fix applies both guards. RH7102 moves only constants, which have no runtime initializer and take no place in the layout, so neither guard refuses its move. RH7309 counts initializers and instance fields the same way over the region blocks whose order its fix changes.
 
-Why: Initializers run in declaration order within their context, the static ones in the static constructor and the instance ones in each instance constructor. Swapping two of them can change observable values silently. Static and instance initializers run at different times, so crossing a member of the other context is safe. Excluded code is compiled by another build, and counting its members would need it read as members; with every conditional directive in the spans refused, no build moves or crosses a member that the analyzed build does not see, so the active code is all there is to count. Whether the compiler declares a backing field for a property depends on how its declarations, accessors, and the `field` keyword combine; one condition on the shape of the accessors that counts too many backing fields rather than too few can only refuse a move that reorders layout fields, and it keeps the guard to one condition.
+Why: Initializers run in declaration order within their context, the static ones in the static constructor and the instance ones in each instance constructor. Swapping two of them can change observable values silently. Static and instance initializers run at different times, so crossing a member of the other context is safe. Whether the compiler declares a backing field for a property depends on how its declarations, accessors, and the `field` keyword combine; one condition on the shape of the accessors that counts too many backing fields rather than too few can only refuse a move that reorders layout fields, and it keeps the guard to one condition.
 
 Example:
 
@@ -687,342 +598,7 @@ public class C
 
 ### SHARED-ORDER-008 — A conditional directive in the moved or the crossed span refuses a member move
 
-A member reordering fix — RH7102, RH7103, RH7109, or RH7309 — MUST NOT offer a move when the moved span or the crossed span (SHARED-ORDER-003) contains an `#if`, `#elif`, `#else`, or `#endif` directive, whatever its group holds and wherever in the span it stands: in a declaration's leading trivia, among its attribute lists or modifiers, in an accessor list, in an initializer, or in a body, also in the body of a nested type. For RH7309, the moved span and the crossed span are every region block and every piece of code between two consecutive blocks that a region block is moved across — that holds a block in front of it before the reorder and behind it afterwards, or the other way round. That condition decides, not whether the block itself changes its place: a block whose place the fix changes always has another block moved across it, and a block that keeps its place among the blocks lies in the spans when blocks are moved across it. In blocks `A B C` reordered to `C B A`, `B` keeps its place, but `A` and `C` are moved across it, so a conditional directive in `B` refuses the fix; in blocks `A B C D` reordered to `B A D C`, no block is moved across the code between `B` and `C`, so a conditional directive there does not, while one in the code between `A` and `B` does (RH7309-005, examples). A conditional directive in neither span refuses only a move that reorders instance fields, and only where the next paragraph states: in front of the last instance field of the spans. One behind every member of the spans that counts as an instance field never refuses the move.
-
-A member reordering fix MUST treat a type as one whose field order sets its layout (SHARED-ORDER-007), and so MUST NOT offer a move that would reorder the type's instance fields, when a conditional directive stands in one of these places:
-
-- **In a declaration of the type, in front of its body.** In the leading trivia of a token of a declaration of the type that follows its first token, up to and including the opening brace, or, for a declaration that ends in `;` instead of a body, up to and including that `;` — among or behind its attribute lists, between its modifiers, or at its keyword, name, type parameter list, base list, or constraint clauses.
-- **In front of a declaration of the type.** In the leading trivia of the first token of a declaration of the type, unless the directive belongs to a group that wraps the whole declaration: a group of an `#if` and its `#endif` with no `#elif` and no `#else`, whose `#if` stands in the leading trivia of the declaration's first token and whose `#endif` stands in the leading trivia of the token that follows the declaration's last token.
-- **In the reordered body, in front of the moved fields.** In the body of the declaration whose members the fix reorders, between its opening brace and the last member of the moved and the crossed span that counts as an instance field of the layout (SHARED-ORDER-007), outside both spans. Whether a directive stands in front of that member decides, not whether it stands in front of the first position of the spans. For a member move, the spans are one stretch from the target's first trivia (SHARED-ORDER-003) to the end of the moved declaration, so this place is the body in front of the crossed span. For RH7309, the spans can be several stretches with code between them that no block is moved across (first paragraph), and a directive in that code counts as well when a member of the spans behind it counts as an instance field: in blocks `A B C D` reordered to `B A D C`, a conditional directive between `B` and `C` counts when `C` or `D` holds an instance field, and does not when only `A` or `B` holds one. A group whose directives all stand there and a group with a directive there and its other directives behind it, so that members of the spans lie in one of its branches, count alike.
-
-A declaration of the type is the declaration whose members the fix reorders, and, for a `partial` type, every other declaration of it that the analyzed build compiles, in the same document or in another, also one that ends in `;` instead of a body, such as `public partial class C;`; each is read on its own by the first two items. A move that reorders no instance field of such a type, such as a move of a method or of a static member, stays available as it is for any other type. A struct's field order sets its layout already (SHARED-FIX-003), so only moves that reorder the instance fields of a class or a record gain a refusal from this paragraph.
-
-The fix decides all of this from where each conditional directive stands — the token whose leading trivia holds it — and, for the exception of the second item, which directives its group has; it reads no excluded branch, evaluates no condition, and combines no branches (SHARED-FIX-009). A conditional directive that none of these places holds is not read: one behind the last member of the spans that counts as an instance field, one in the body of another declaration of a `partial` type, one in a declaration of a type that encloses the reordered one, and one elsewhere in the document, such as a group around another type that does not reach the leading trivia of a declaration of the reordered type. A declaration of a `partial` type that only excluded code writes is therefore not read, and the move stays available, although a build that compiles that declaration can give the type a layout (SHARED-FIX-003, *Build configurations*). This is a decided gap, not an oversight: the analyzers analyze the build whose conditional compilation symbols the project defines as they stand, which is the common case, and this gap leaves such a move to be judged in that build; finding such a declaration would mean reading every excluded branch of every document, and the one refusal that needs no such reading, counting every `partial` type as one whose field order sets its layout, would withhold the move of instance fields on every partial type with fields, which is common code.
-
-Why: A conditional directive in the spans can make a moved or a crossed member, or the type around them, another one in another build: a `static` or an initializer from one branch, a brace that one branch opens or closes, a backing field that one branch's accessor declares, or members that one branch adds between the moved and the crossed code. Telling a harmless group from such a one means reading each excluded branch as members, attribute lists, accessors, or statements — a parser-like reading of excluded text that a guard does not grow for, and that SHARED-FIX-009 allows only where it can only withhold. Refusing every conditional directive in the spans is one check of where a directive stands, and it can only withhold a fix; the cost is that a member whose body holds an `#if DEBUG` block, or that crosses one, is moved by hand, and a reported diagnostic without a fix is a supported end state. The declaration of the type in front of its body decides whether its field order sets its layout (SHARED-FIX-003, *Run time*), and the fix reads that from the analyzed build's symbol: a conditional `[StructLayout(LayoutKind.Sequential)]`, or a conditional `struct` in place of `class`, gives another build a layout that the analyzed build does not show. A group in front of the declaration can hold such an attribute list or modifier, or another declaration of a `partial` type with one, and a group in the body in front of an instance field of the spans can close the type's body and open a struct whose fields that member and the members behind it become, or give a member in front of it a modifier; whether a branch does needs the branch read, so the type counts as one whose field order sets its layout. A group whose only branch is the whole declaration needs no reading: a build compiles the declaration as written or not at all. The members of the spans and their initializers keep their order relative to each other in every build, so a move that reorders no instance field stays available. A group behind the last instance field of the spans can change neither which type the instance fields of the spans belong to nor their order, and every instance field behind it keeps its order against every other, so whatever another build makes of the code behind it, no field order of any type changes. For a member move, the first position of the spans would serve as the anchor as well; for RH7309, it would let through a group between two stretches of the spans that stands in front of fields of the second. The attributes of every declaration of a `partial` type count for its layout, so a conditional directive in or in front of any of them counts as one in the reordered declaration does.
-
-Example — a group of whole statements in a crossed method's body, for RH7103:
-
-```csharp
-public class C
-{
-    public void Run()
-    {
-#if DEBUG
-        System.Console.WriteLine();
-#endif
-    }
-
-    public static void {|RH7103:Create|}()
-    {
-    }
-}
-```
-
-is reported, and no code fix is offered. The same holds for a group of whole members in front of `Create` and behind `Run`, which lies in the moved declaration's leading trivia:
-
-```csharp
-public class C
-{
-    public void Run()
-    {
-    }
-
-#if DEBUG
-    public void Trace()
-    {
-    }
-#endif
-    public static void {|RH7103:Create|}()
-    {
-    }
-}
-```
-
-and for `#if false` in place of `#if DEBUG`, for a group of whole attribute lists in front of `Create`, such as `#if DEBUG` / `[System.Obsolete]` / `#endif`, for a group of whole accessors in a crossed property, such as `set { }` inside `#if DEBUG` … `#endif` behind `get;`, and for a group of whole members in the body of a crossed nested type.
-
-Example — a group behind the spans keeps the move, for RH7103:
-
-```csharp
-public class C
-{
-    public void Run()
-    {
-    }
-
-    public static void {|RH7103:Create|}()
-    {
-    }
-
-#if DEBUG
-    public void Trace()
-    {
-    }
-#endif
-}
-```
-
-```csharp
-public class C
-{
-    public static void Create()
-    {
-    }
-
-    public void Run()
-    {
-    }
-
-#if DEBUG
-    public void Trace()
-    {
-    }
-#endif
-}
-```
-
-Example — a member that an `#if` splits, for RH7109: the example of SHARED-FIX-009, where an `#if` inside the initializer of the crossed `_b` refuses the move.
-
-Example — a conditional attribute list on the reordered type, for RH7109. Without `INTEROP` defined,
-
-```csharp
-using System.Runtime.InteropServices;
-
-#if INTEROP
-[StructLayout(LayoutKind.Sequential)]
-#endif
-public class C
-{
-    private int _a;
-    private readonly int {|RH7109:_c|};
-}
-```
-
-is reported, and no code fix is offered: in a build with `INTEROP`, the field order of `C` sets its layout, and moving `_c` in front of `_a` would change it. The same holds for an attribute that sets no layout, for RH7109. Without `DEBUG` defined,
-
-```csharp
-#if DEBUG
-[System.Serializable]
-#endif
-public class C
-{
-    private int _a;
-    private readonly int {|RH7109:_c|};
-}
-```
-
-is reported, and no code fix is offered: the fix does not work out whether the attribute in the excluded branch sets a layout.
-
-Example — a conditional attribute list on the reordered type keeps a move that reorders no instance field, for RH7103. Without `DEBUG` defined,
-
-```csharp
-#if DEBUG
-[System.Serializable]
-#endif
-public class C
-{
-    public void Run()
-    {
-    }
-
-    public static void {|RH7103:Create|}()
-    {
-    }
-}
-```
-
-```csharp
-#if DEBUG
-[System.Serializable]
-#endif
-public class C
-{
-    public static void Create()
-    {
-    }
-
-    public void Run()
-    {
-    }
-}
-```
-
-The same holds for a conditional entry of the base list, such as `, System.IAsyncDisposable` inside `#if NET` … `#endif` behind `public sealed class C : System.IDisposable`: the fix moves a static method in front of an instance method.
-
-Example — a whole type in an excluded branch in front of the reordered type, for RH7109. Without `DEBUG` defined,
-
-```csharp
-#if DEBUG
-public class Trace
-{
-}
-#endif
-public class C
-{
-    private int _a;
-    private readonly int {|RH7109:_b|};
-}
-```
-
-is reported, and no code fix is offered: the `#endif` stands in the leading trivia of `public`, the first token of `C`'s declaration, and the fix does not read whether the branch holds a type of another name, an attribute list of `C`, or another declaration of `C`. The same holds for a group whose excluded branch holds another declaration of a `partial` type `C` with an attribute list, such as `[StructLayout(LayoutKind.Sequential)]` / `public partial class C { }`.
-
-Example — a group that wraps the whole reordered declaration keeps a move that reorders instance fields, for RH7109. Without `DEBUG` defined,
-
-```csharp
-namespace N
-{
-#if !DEBUG
-    public class C
-    {
-        private int _a;
-        private readonly int {|RH7109:_b|};
-    }
-#endif
-}
-```
-
-```csharp
-namespace N
-{
-#if !DEBUG
-    public class C
-    {
-        private readonly int _b;
-        private int _a;
-    }
-#endif
-}
-```
-
-With an `#else` branch, such as `#else` / `public class C { }` in front of the `#endif`, the same input is reported, and no code fix is offered.
-
-Example — a conditional attribute list on another declaration of a `partial` type, for RH7109. Without `NET` defined,
-
-```csharp
-using System.Runtime.InteropServices;
-
-#if NET
-[StructLayout(LayoutKind.Sequential)]
-#endif
-public partial class C
-{
-}
-
-public partial class C
-{
-    private int _a;
-    private readonly int {|RH7109:_c|};
-
-    public C(int c)
-    {
-        _c = c;
-    }
-}
-```
-
-is reported, and no code fix is offered: in a build with `NET`, the field order of `C` sets its layout, although the declaration whose members the fix reorders holds no directive. The same holds when `NET` is defined, where the `#endif` stands in the leading trivia of `public`, behind the declaration's first token, and for a struct whose other declaration carries `[StructLayout(LayoutKind.Auto)]` inside `#if !X` … `#endif`: the analyzed build sees automatic layout, and a build with `X` lays the struct out in field order. Without a conditional directive in any declaration of `C`, the fix moves `_c` in front of `_a`:
-
-```csharp
-public partial class C
-{
-}
-
-public partial class C
-{
-    private int _a;
-    private readonly int {|RH7109:_c|};
-}
-```
-
-```csharp
-public partial class C
-{
-}
-
-public partial class C
-{
-    private readonly int _c;
-    private int _a;
-}
-```
-
-Example — a conditional attribute list on another declaration of a `partial` type that ends in `;` instead of a body, for RH7109. Without `NET` defined,
-
-```csharp
-using System.Runtime.InteropServices;
-
-#if NET
-[StructLayout(LayoutKind.Sequential)]
-#endif
-public partial class C;
-
-public partial class C
-{
-    private int _a;
-    private readonly int {|RH7109:_c|};
-}
-```
-
-is reported, and no code fix is offered: the declaration `public partial class C;` is read like one with a body, and in a build with `NET` the field order of `C` sets its layout. The same holds for a `partial` struct, record, or record struct declared with `;`, and for a conditional directive behind the declaration's first token, such as in its base list or in front of its `;`. Without a conditional directive in any declaration of `C`, the fix moves `_c` in front of `_a`, as the example above shows for a declaration with a body.
-
-Example — a group in the body in front of the spans, for RH7109:
-
-```csharp
-public class C
-{
-#if DEBUG
-    private int _trace;
-#endif
-    public void Run()
-    {
-    }
-
-    private int _a;
-    private readonly int {|RH7109:_b|};
-}
-```
-
-is reported, and no code fix is offered, whether or not `DEBUG` is defined. A group in the body in front of the spans keeps a move that reorders no instance field, for RH7103:
-
-```csharp
-public class C
-{
-#if DEBUG
-    private int _trace;
-#endif
-    private int _count;
-
-    public void Run()
-    {
-    }
-
-    public static void {|RH7103:Create|}()
-    {
-    }
-}
-```
-
-```csharp
-public class C
-{
-#if DEBUG
-    private int _trace;
-#endif
-    private int _count;
-
-    public static void Create()
-    {
-    }
-
-    public void Run()
-    {
-    }
-}
-```
-
-Without `_count`, the `#endif` would stand in the leading trivia of `Run`, the target, where the crossed span starts (SHARED-ORDER-003): the group would lie in the crossed span, and no code fix is offered.
-
-Example — a group in code between two stretches of the spans, for RH7309: RH7309-005, the example of a conditional pair in the code between blocks that no block is moved across. The pair keeps the fix while the blocks behind it hold no instance field, and withholds it when the two blocks behind it hold instance fields that the reorder puts into the other order.
+Status: Retired — a fix that moves a member is checked against the whole type, and one that moves an accessor against the whole member, so SHARED-FIX-009 withholds it for every conditional directive there. It reads no excluded code, counts no member of it, and asks nothing about the layout that another build gives the type.
 
 ### SHARED-ORDER-009 — A move moves whole lines
 

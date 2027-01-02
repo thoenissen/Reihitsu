@@ -879,9 +879,7 @@ class C
     void M(int a)
     { /* b */ /// c
 {|RH5022:
-|}#if NEVER
-        a--;
-#endif
+|}#pragma warning disable CS0168
     }
 
     int _a;
@@ -889,9 +887,7 @@ class C
     /* b */
     /// c
 
-#if NEVER
-    int _x;
-#endif
+#pragma warning disable CS0168
     int _c;
 }
 ```
@@ -901,18 +897,14 @@ class C
 {
     void M(int a)
     { /* b */ /// c
-#if NEVER
-        a--;
-#endif
+#pragma warning disable CS0168
     }
 
     int _a;
 
     /* b */
     /// c
-#if NEVER
-    int _x;
-#endif
+#pragma warning disable CS0168
     int _c;
 }
 ```

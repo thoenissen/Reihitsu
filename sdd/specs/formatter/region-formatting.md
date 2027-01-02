@@ -5,7 +5,7 @@
 | ID prefix | FMT-REGION |
 | Status | Active |
 | Code owners | `RegionFormattingPhase`, `RegionNamingRewriter`, `RegionDirectiveUtilities` |
-| Uses | FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-044, FMT-TAB-002, FMT-UNSUP-023, RH7301-006 |
+| Uses | FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-044, FMT-TAB-002, FMT-UNSUP-023, SHARED-FIX-009 |
 
 This spec covers the region phase: the `#region` descriptions, which are kept as written apart from their tabs (FMT-TAB-002), the form of a `#region` line with a description, the `// Description` comment on the matching `#endregion`, the space in front of the text of an `#endregion` whose `#region` has no description, the start of every region directive line, where `#` and the keyword stand together, and the end of every region directive line, which ends at its text. The phase changes only the text of region directives; it never adds, removes, or moves one. Its requirements apply when a whole document or syntax tree is formatted, to every region directive but one that FMT-PIPE-044 keeps as written: one in a branch the build does not compile, in a file whose disabled text holds the opening of a string that can span lines.
 
@@ -274,7 +274,7 @@ class C
 
 The formatter MUST apply FMT-REGION-002 to region directives inside a conditional-compilation branch the current build does not compile, and this phase MUST NOT change the disabled text around them. The directives that FMT-PIPE-044 keeps as written are excepted: no requirement of this spec applies to them.
 
-Why: RH7301 reports an `#endregion` that does not repeat its region's description in inactive branches as well. If the formatter skipped them, it would leave a diagnostic behind that it could fix with the same text-only rewrite it applies to active code. Where the line can be text of a string in another build, that rewrite is not text-only but changes the string's value, so the formatter leaves the line, and RH7301 reports it without a fix (RH7301-006).
+Why: RH7301 reports an `#endregion` that does not repeat its region's description in inactive branches as well. If the formatter skipped them, it would leave a diagnostic behind that it could fix with the same text-only rewrite it applies to active code. Where the line can be text of a string in another build, that rewrite is not text-only but changes the string's value, so the formatter leaves the line, and RH7301 reports it without a fix (SHARED-FIX-009).
 
 Example:
 
