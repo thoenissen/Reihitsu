@@ -1,0 +1,36 @@
+# Run roslyn-512-toolset
+
+- Issue: thoenissen/Reihitsu#2340 (`agent-filed`). Its comment of 2027-01-02 carries the agent footer, so it counts as agent text; it replaces the issue's approach and is adopted as the run's goal (decision 1).
+- Branch: `claude/issue-2340-roslyn-512-toolset`. Pull request: #2591 (draft claim).
+- Intake check (text goal, read on `main` at b919c8af): does not hold yet. `Directory.Build.props` references `Microsoft.Net.Compilers.Toolset` and sets `RoslynVersion` 5.13.0. `scripts/prepare.sh` installed SDK 11.0.101.
+- Lane: **tooling**. The paths the goal names (`Directory.Build.props`, `binaries/**`, `scripts/**`, `.github/**`) are all tooling in the lane-check table.
+- Roles: implementer, cleaner (a build file changes), spec checker, auditor, validator. Skipped: spec author and skeptic (not in the lane); test implementer (decision 2).
+
+## Goal of the run
+
+1. The repository builds on Roslyn 5.12.0, the version SDK 11.0.101 ships, in every place that names a Roslyn version.
+2. The `Microsoft.Net.Compilers.Toolset` reference and its comment are gone, and so is the `DOTNET_ROLL_FORWARD` setting that goes with it, with its comments, in `scripts/lib/dotnet-env.sh`, `SonarCloud.yml`, `deploy-pages.yml`, and `release.yml`.
+3. The four assemblies under `binaries/` reference Roslyn 5.12 and load in the SDK's compiler without `CS9057`; they otherwise stay the 1.11.0 analyzer (decision 3).
+4. `scripts/build.sh --no-incremental` passes on SDK 11.0.101, with the analyzers loaded.
+5. No documentation names a leftover toolset requirement. Existing notes and change docs are records and stay.
+
+## Maintainer answers
+
+None.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Intake | Wait for an SDK with Roslyn 5.13 (issue text) or go back to 5.12 (comment)? | Go back to 5.12 | The later comment replaces the issue's approach, and the run was started on it | Build configuration; no requirement names 5.13, and output changes would show in the unchanged tests | |
+| 2 | Lane | Is a test implementer needed? | No | `RoslynPackageVersionTests` pins that every Roslyn package item uses the one version; the build pins the rest (`squad/coverage-first.md`) | No output changes | |
+| 3 | Scope | Which source are the binaries built from? | The source of 1.11.0 (tag `v1.11.0`, whose current binaries carry `1.11.0+f6e47bf3`), with only the Roslyn version changed | A rebuild from `main` would also bring every rule merged since 1.11.0 into the self-hosting build, which belongs to the version bump | Binaries are internal to the build | |
+| 4 | Lane | Is a change doc needed? | No | No intended behavior changes; the upgrade to 5.13 had none either | No requirement changes | |
+
+## Follow-up candidates
+
+None.
+
+## State
+
+Next: implementer.
