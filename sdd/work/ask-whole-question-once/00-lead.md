@@ -29,6 +29,7 @@ _None._
 | 5 | Implementer | Does the standing offer also cover escalations 4, 6, 9, and 11? | Yes, as the issue lists only 2, 3, 5, 7, and 10 as still asked; the offer's text names what it covers | The maintainer has to know what an acceptance gives away | Process only | ae7885c87 |
 | 6 | Implementer | Unclear answers and rules the maintainer states, under an accepted offer | Still asked back | They are about the maintainer's own words | Process only | da8abe80f |
 | 7 | Implementer | Decisions posted as issue comments, by the coordinator or in a follow-up | Proposals for the run that takes the issue | Point 5 says so without exception | Process only | da8abe80f |
+| 8 | Spec checker | May the standing offer close an issue? | No. An issue is closed only by the maintainer; under an accepted offer the lead applies its recommendation to the run (test kept, `Refs`), leaves the issue open, and names the recommended close in the pull request | The playbook lets no session close an issue on its own, and a close is hard to notice | Process only | |
 
 ## Follow-up candidates
 
@@ -36,4 +37,4 @@ _None._
 
 ## Progress
 
-Implementer done at da8abe80f, decision 5 carried out at ae7885c87. Next: spec checker, then auditor (full), validator.
+Implementer done (ae7885c87). Spec checker at 78889c7: 5 findings, all same requirement or introduced by the change. Repair round 1: implementer takes findings 1 to 5 of `02-spec-checker.md` and decision 8. Next: spec checker, auditor (full), validator.
