@@ -29,7 +29,7 @@ None in this session's chat. The issue's text about a maintainer's choice is a p
 
 ## Maintainer answers
 
-Open, asked in the first batch — **1**: part by part (A, recommended) or once per type (B).
+Question 1, first batch — part by part (A, recommended) or once per type (B): the maintainer chose **A, part by part**, and named no row that departs from it. So column *After, A* holds for every row below. The standing offer was not accepted: later output questions are asked.
 
 Rows of the question as posted, with their source (plain numbers: `01-spec-author.md`; N: `02-skeptic.md`): 1=1, 2=2, 3=3, 4=4, 5=5, 6=6 and 7, 7=8, 8=9, 9=N1, 10=N2, 11=N3, 12=N4, 13=N10, 14=10, 15=11, 16=12, 17=13, 18=14, 19=15, 20=16, 21=17, 22=18, 23=N5, 24=N6, 25=N7, 26=19 and N8, 27=N9. Row 20 of `01-spec-author.md` (union) was left out: SHARED-DOC-019 decides it. The standing offer was made with the question.
 
@@ -48,6 +48,6 @@ Rows of the question as posted, with their source (plain numbers: `01-spec-autho
 ## State
 
 - Last step finished: spec author's shape question, skeptic's table check.
-- Next: wait for the maintainer's answer to question 1, then the spec author's full draft.
+- Next: the spec author's full draft under answer 1A, then the skeptic's full pass.
 - Audited SHA: none.
 - Open worklist: none.
