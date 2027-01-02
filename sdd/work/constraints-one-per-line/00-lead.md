@@ -9,7 +9,16 @@
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose every recommended option.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | One rule or one per mistake | 1A: a rule each for constraints that share a line (`lines`) and for a comma that starts a line (`comma`) |
+| 2 | First constraint below the colon | 2A: reported, by a rule of its own (`first`) |
+| 3 | Constraint behind the last line of a constraint that spans lines | 3A: reported |
+| 4 | Line break behind `where` or in front of the colon | 4A: not reported |
+| 5 | Code inside a constraint when the fix runs | 5A: stays as written; a line break inside a constraint that the formatter removes is removed |
+| 6 | Comment or directive between the constraints | 6A: the fix is offered where the line of the comment or directive stays unchanged; withheld where the fix would split it |
 
 ## Decisions taken
 
@@ -23,5 +32,5 @@ None yet.
 ## State
 
 - Done: claim, intake check, shape questions (`01-spec-author.md`).
-- Waiting: output questions 1 to 6 of `01-spec-author.md`, asked of the maintainer in the chat under the same numbers and labels; recommended are 1A, 2A, 3A, 4A, 5A, 6A. No role runs until the maintainer answers.
-- Next: record the answers, then the spec author writes the full draft.
+- Batch 1 answered.
+- Next: the spec author writes the full draft (three rules, provisional RH5128 to RH5130), then the skeptic.
