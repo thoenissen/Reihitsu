@@ -35,15 +35,19 @@ Runs in progress:
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
-Start-now set (1 runs; certain files disjoint; no new `FMT-*` or `SHARED-*` prefix expected):
-3. `#1637 #1638`
+Start-now set (1 run; proposed split of `#1637 #1638`, which share a construct but no mechanism and no certain file):
+1. #1638
 
-Certain files: 1 `line-breaks-lists-expressions.md` FMT-BREAK-012, `sdd/README.md` P11; 2 the RH2005 fix and spec; 3 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, `RH6021.md`. Possible overlap of 1 and 3: `ConstructPartsCodeFixUtilities`, `WrappedListAnalysisCostTests.cs`, and the RH51## range (lower ID merges first).
+Certain files: #1638 `RH6021.md` (non-goal on the constraint-clause colon), a new RH60## rule; it shares only registries with #1159. #1637 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, a new RH51## rule. The branch of #1159 changes `ConstructPartsCodeFixUtilities` and `WrappedListAnalysisCostTests.cs`, which #1637 may change too.
 
 After-merge list:
+- after #1159 → `/squad #1637`
+- after #1638 and #1637, if the maintainer moves it into 1.12.0 → `/squad #2589` (alone: `shared/code-fixes.md`, `RH5110.md`, and the specs of many fixes)
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bi): the maintainer wants to use the doubled allowance until 2027-01-03 16:00 local and asked what else can start. Asked: start #1638 now, split from #1637 (yes or no), and move #2589 from vNext into 1.12.0 (yes or no) — recommended yes to both.
 
 Status 2027-01-02 (bh): (bf) is settled: #2585, #2586 closed, #2589 in vNext, both found on GitHub.
 
@@ -165,4 +169,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
+Apply the maintainer's answer to (bi). When #1159 has merged: `/coordinator batch` asks about #1637. #2254 is last, alone, after every other run.
