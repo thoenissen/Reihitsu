@@ -31,6 +31,7 @@ Baselines are behavior runs since 2026-12-27 unless stated.
 
 ## Status
 
+- Status 2027-01-02: #2594 merged (PR #2601). #2593 is open (draft PR #2600); #2595 and #2597 wait for it.
 - Status 2027-01-02: notes PR #2599 merged. Squad sessions started: #2593 https://claude.ai/code/session_01DjPkKv348EuXUyRBNPSREU, #2594 https://claude.ai/code/session_01DjPkKwsnpzDJvd6gjuTbvf. Not started: #2595, #2596, #2597, #2598 (shared files, order under *Next*).
 - Status 2027-01-02: review closed (`reviews/2027-01-02.md`): issues #2593–#2598, notes PR #2599; register unchanged until the maintainer evaluates it after the milestone. The maintainer asked for sessions on the new issues at once.
 - Status 2027-01-02: issues #2593–#2598 filed, notes PR #2599 opened, model comparison written to `reviews/2027-01-02.md`; question 11 (register) still open.
