@@ -1,374 +1,164 @@
 Role: spec author
-Commit: 5f87b79
-Verdict: shape question
+Commit: ee7a2ab
+Verdict: change doc written
 
-No spec, change doc, or rule page is written yet: the answers below decide how many specs there are and what each one covers. The prompt and `00-lead.md` carry no intended fix. The issue's "one rule" is treated as a proposal (question 1).
+The full draft, on the maintainer's six answers (`00-lead.md`, batch 1). It replaces the shape questions this file held before (commit 00b202b). RH5128 to RH5130 are provisional numbers. The prompt carried no intended fix and no suspected cause. Four output questions are open for the second batch; the draft is written on the recommended option of each, and the change doc stays `Draft`.
+
+Files:
+
+- `sdd/changes/2027-01/constraint-lines.md`
+- `sdd/specs/analyzer/RH5128.md`, `RH5129.md`, `RH5130.md`
+- `documentation/rules/RH5128.md`, `RH5129.md`, `RH5130.md`
+- rows or wording in `sdd/specs/README.md`, `sdd/specs/requirement-ids.txt`, `src/Reihitsu.Analyzer.Package/README.MD`, the `Why` of FMT-BREAK-037, and the non-goals of RH5107, RH5110, and RH5125
+
+Not written, because they belong to the implementer: the resource entries of the new rules (the texts are in the change doc, *Texts*), `.editorconfig`, and the rule pages' entries in `Reihitsu.sln`.
 
 ## Changed requirements
 
-_None yet._
+- RH5128-001 to RH5128-005 — first constraint below the colon: what is reported, comment or directive behind the colon, location, fix, syntax error — added
+- RH5129-001 to RH5129-006 — constraints sharing a line: what is reported, comments and directives, location, fix, withheld fix, syntax error — added
+- RH5130-001 to RH5130-005 — comma below its constraint: what is reported, comment or directive in front of the comma, location, fix, syntax error — added
+- FMT-BREAK-037 — only its `Why`, which named the layout a formatter-only decision; no output change — clarified
 
 ## Examples for the tests
 
-_None yet._
+Every example of RH5128-001, -002, -004, -005; RH5129-001, -002, -004, -005, -006; and RH5130-001, -002, -004, -005. RH5128-003, RH5129-003, and RH5130-003 refer to the examples of their -001. The change doc holds further combined examples.
 
 ## Examples checked
 
-Every input below was written as its own file outside the repository and run on `main`.
+The rules do not exist on `main`. To check the examples against a build, a throwaway prototype of the three rules was written in a clone outside the repository, on the existing formatter without any change to it. It is not part of the branch and is no proposal for the implementation.
 
-- `scripts/compile-fixture.sh`: every clause input quoted here compiles.
-- `scripts/format.sh`: every formatter output quoted here is the real one. It is also what a fix under the recommended options writes, except for the code inside a constraint (question 5).
-- `scripts/apply-fix.sh --diagnostics-only` for RH5101, RH5102, RH5105, RH5107, RH5108, RH5109, RH5110, RH5125, RH5126, RH5127, and RH5203 on the clause inputs: no diagnostic. "Before: not reported" is therefore observed for all of them. RH5104 reports the comments that share a line with code.
-- `scripts/apply-fix.sh RH5110` on the same clauses with the `where` in the wrong column: the outputs and the withheld fixes quoted in questions 5 and 6.
-- Corpus (this repository's `src/` and `thoenissen/Scruffy` at 0a4f3f05): a text search of the `where` lines finds clauses with several constraints on one line, and no wrapped one.
+- Every `csharp` example of the three specs and the change doc (36 examples; an input and its result count as one) was extracted from the written files, with its `{|RH####:…|}` marks as the expected diagnostics.
+- `scripts/compile-fixture.sh`: every input and result compiles, except the four syntax-error examples (RH5128-005, RH5129-006, RH5130-005, and the one of the change doc), which do not parse by intent (`int _broken = ;`, CS1525).
+- `scripts/apply-fix.sh --diagnostics-only` per rule on the prototype: reported spans equal the marks in every example, and "is not reported" examples give none.
+- `scripts/apply-fix.sh` per rule on the prototype, LF and CRLF: every result equals the example's second block (LF compared), and every "no code fix is offered" example gives no fix. The examples of the change doc that mix the rules were checked by applying the three fixes one after the other.
+- Rule pages: each *Violation* compiles, and its own rule's fix gives the *Correction*.
+- `scripts/test.sh --project architecture` on the branch: 372 passed, 3 failed. All three are about the missing implementation: `EveryCodeOwnerNamesAnExistingType`, `AnalyzerSpecHeaderMatchesItsRule`, and `EveryRequirementOfAnEnforcedSpecIsCovered`.
 
 ## Output questions
 
-The blocks leave out the surrounding `class C { … }` and the method's `{ }`. Marked spans are `{|name:…|}`. The rule numbers are not assigned yet, so each new rule is named by a working title:
+Blocks leave out the surrounding `class C { … }` and the method's `{ }`. Each rule is named by its provisional number.
 
-- `lines` — "Constraints should either all be on one line or each on its own line"
-- `comma` — "Comma must be on same line as previous constraint"
-- `first` — "The first constraint should be on the same line as the colon"
-
-### 1 · New rule · Constraints of a wrapped `where` clause — one rule or one per mistake
-
-The issue proposes one rule for two mistakes: constraints that share a line in a wrapped clause, and a comma that starts a line. The neighbours have a rule per mistake:
-
-| Mistake | Parameters | Arguments of a call | Arguments of an attribute | Constraints |
-|---|---|---|---|---|
-| Elements share a line in a wrapped list | RH5109 | RH5102 | RH5127 | the issue |
-| A comma starts a line | RH5107 | RH5125 | RH5125 | the issue |
-| The first element is below the opening token | RH5108 | RH5101 | RH5126 | question 2 |
+### 1 · RH5130 · Comma must be on same line as previous constraint — comment or directive in front of the comma
 
 Input:
 ```csharp
 void M<T>()
-    where T : class, IComparable<T>,
-        IEquatable<T>, new()
-
-void N<T>()
-    where T : class
+    where T : class // c
               , new()
 
-void O<T>()
-    where T : class
-              , IDisposable, new()
-```
-
-Before (`main`): not reported.
-
-After, A (recommended) — two rules; the last clause gets both diagnostics:
-```csharp
-void M<T>()
-    where T : {|lines:class, IComparable<T>,
-        IEquatable<T>, new()|}
-
 void N<T>()
     where T : class
-              {|comma:,|} new()
-
-void O<T>()
-    where T : {|lines:class
-              {|comma:,|} IDisposable, new()|}
+#pragma warning disable CS0168
+              , new()
 ```
 
-After, B — one rule, one diagnostic per clause:
+Before (`main`): not reported. The formatter leaves the file unchanged and reports it: `unsupported syntax: a comment or directive between a list element and the comma behind it. The file was left unchanged.`
+
+After, A (recommended) — reported, no code fix offered:
 ```csharp
 void M<T>()
-    where T : {|lines:class, IComparable<T>,
-        IEquatable<T>, new()|}
+    where T : class // c
+              {|RH5130:,|} new()
 
 void N<T>()
-    where T : {|lines:class
-              , new()|}
-
-void O<T>()
-    where T : {|lines:class
-              , IDisposable, new()|}
+    where T : class
+#pragma warning disable CS0168
+              {|RH5130:,|} new()
 ```
 
-Under both options, every fix lays out the whole clause, so the code after the fix is the same:
-```csharp
-void M<T>()
-    where T : class,
-              IComparable<T>,
-              IEquatable<T>,
-              new()
+After, B — not reported, as the issue proposes.
 
-void N<T>()
-    where T : class,
-              new()
+The neighbours are the same under both options: `class /* c */, new()` is not reported, and a comma with only a line break in front of it is reported and fixed.
 
-void O<T>()
-    where T : class,
-              IDisposable,
-              new()
-```
+Why A: RH5125 reports the same comma of an argument list, and the diagnostic tells the author which comma makes the formatter refuse the file. RH5107 stays silent for parameters.
 
-Why A: parameters, calls, and attributes already have one rule per mistake, so a project can turn each off alone, and in `N` every constraint does have its own line.
-
-### 2 · New rule · First constraint below the colon
-
-The issue does not mention this case. The formatter moves such a constraint.
+### 2 · RH5129 · Constraints should either all be on one line or each on its own line — constraints on one line below a comment or a directive
 
 Input:
 ```csharp
 void M<T>()
-    where T :
-        IDisposable
+    where T : // c
+              class, new()
 
 void N<T>()
-    where T :
-        class,
-        new()
-
-void O<T>()
-    where T :
-        class, new()
-
-void P<T>()
-    where T :
-        class, IDisposable,
-        new()
-```
-
-Before (`main`): not reported.
-
-After, A (recommended) — reported by a rule of its own (`first`); with answer 1B, the one rule reports it instead. `P` breaks both rules:
-```csharp
-void M<T>()
-    where T :
-        {|first:IDisposable|}
-
-void N<T>()
-    where T :
-        {|first:class|},
-        new()
-
-void O<T>()
-    where T :
-        {|first:class|}, new()
-
-void P<T>()
-    where T :
-        {|lines:{|first:class|}, IDisposable,
-        new()|}
-```
-and the fix writes what the formatter writes:
-```csharp
-void M<T>()
-    where T : IDisposable
-
-void N<T>()
-    where T : class,
-              new()
-
-void O<T>()
-    where T : class,
-              new()
-
-void P<T>()
-    where T : class,
-              IDisposable,
-              new()
-```
-
-After, B — not reported: `M`, `N`, and `O` stay without a diagnostic. `P` is reported only for the constraints that share a line, and its fix writes the same code as under A.
-
-In `O`, the fix gives each constraint its own line, because the formatter counts the line break behind the colon as a wrap. For an attribute, `[A(⏎1, 2)]` becomes `[A(1, 2)]`.
-
-A first constraint that a comment or a directive keeps below the colon (`where T : // c⏎ class`) is not reported under either option, as RH5126 does it: the formatter keeps it there.
-
-Why A: parameters, calls, and attributes each have this rule, and without it a layout the formatter never writes stays silent.
-
-### 3 · New rule `lines` · Constraint behind the last line of a constraint that spans lines
-
-Input:
-```csharp
-void M<T>()
-    where T : IEquatable<(int, // c
-                          string)>, new()
-
-void N<T>()
-    where T : IEquatable<
-                  T>, new()
-```
-
-Before (`main`): not reported.
-
-After, A (recommended) — reported whenever two neighbouring constraints share a line, also the last line of the one in front:
-```csharp
-void M<T>()
-    where T : {|lines:IEquatable<(int, // c
-                          string)>, new()|}
-
-void N<T>()
-    where T : {|lines:IEquatable<
-                  T>, new()|}
-```
-and the fix writes (in `N`, the only line break is one the formatter joins, so the clause ends on one line):
-```csharp
-void M<T>()
-    where T : IEquatable<(int, // c
-                          string)>,
-              new()
-
-void N<T>()
-    where T : IEquatable<T>, new()
-```
-
-After, B — reported only when two constraints start on one line: neither clause is reported.
-
-The neighbours on each side are the same under A and B. This one is reported:
-```csharp
-void O<T>()
-    where T : {|lines:class, IEquatable<
-                         T>|}
-```
-and this one is not, because it holds only one constraint:
-```csharp
-void P<T>()
-    where T : IEquatable<
-                  T>
-```
-
-Why A: it is the answer given for attributes (RH5127, `}, 3)`), and `string)>, new()` is neither one line nor one constraint per line.
-
-### 4 · New rules · Line break in front of the colon or behind `where`
-
-Input:
-```csharp
-void M<T>()
-    where T
+    where T // c
         : class, new()
+```
+
+Before (`main`): not reported. The formatter puts `new()` on its own line in both.
+
+After, A (recommended) — not reported.
+
+After, B — reported on `class, new()`, and the fix writes:
+```csharp
+void M<T>()
+    where T : // c
+              class,
+              new()
 
 void N<T>()
-    where
-        T : class, new()
-
-void O<T>()
-    where T
-        : class, IDisposable,
+    where T // c
+        : class,
           new()
 ```
 
-Before (`main`): not reported. The formatter joins all three.
+The neighbour is the same under both options: `where T : // c⏎ class, IDisposable,⏎ new()` is reported and fixed, because its constraints themselves are only partly wrapped.
 
-After, A (recommended) — these line breaks are not reported. `O` is reported for its constraints only:
-```csharp
-void O<T>()
-    where T
-        : {|lines:class, IDisposable,
-          new()|}
-```
-and its fix lays out the whole clause:
-```csharp
-void O<T>()
-    where T : class,
-              IDisposable,
-              new()
-```
+Why A: all constraints stand on one line, as the title asks; RH5127, RH5102, and RH5109 treat their lists the same way.
 
-After, B — a further rule reports them as well: the colon in `M` and `O`, and the `T` in `N`. The fix writes `where T : class, new()` for `M` and `N`.
-
-The line break behind the colon is question 2. The list of line breaks is complete: behind `where`, in front of the colon, behind the colon, between constraints, and inside a constraint (question 3).
-
-Why A: no constraint and no comma is out of place, so none of the titles describes it. It would be a rule of its own, which the issue does not ask for and no corpus file needs.
-
-### 5 · New rules · What the fix does with the code inside a constraint
+### 3 · RH5128, RH5129, and RH5130 · A file with a syntax error
 
 Input:
 ```csharp
+int _broken = ;
+
 void M<T>()
-    where T : class, IEquatable< (int,int) >,
-              new( )
+    where T :
+        class, IDisposable
+        , new()
 ```
 
-Before (`main`): not reported, no fix. When the `where` is misplaced too, the RH5110 fix writes the output of option B for this clause.
+Before (`main`): only the compiler error.
 
-After, A (recommended) — the code inside a constraint stays as written:
+After, A (recommended) — only the compiler error; the three rules report once the error is gone.
+
+After, B — the three rules report here as well, without a code fix:
 ```csharp
 void M<T>()
-    where T : class,
-              IEquatable< (int,int) >,
-              new( )
+    where T :
+        {|RH5129:{|RH5128:class|}, IDisposable
+        {|RH5130:,|} new()|}
 ```
 
-After, B — the whole clause is formatted, as the RH5110 fix does it:
-```csharp
-void M<T>()
-    where T : class,
-              IEquatable<(int, int)>,
-              new()
-```
+Why A: an error can make the parser end a list at the wrong place; RH5125, RH5126, and RH5127 stay silent there, while RH5101 and RH5102 report.
 
-Under both options, a line break inside a constraint that the formatter removes is removed (`N` in question 3).
+### 4 · RH5128, RH5129, and RH5130 · Texts
 
-Why A: the diagnostic is not about the code inside a constraint; the fixes for parameters, calls, and attributes keep it for that reason.
+| Text | Before (`main`) | After, A (recommended) | After, B |
+|---|---|---|---|
+| RH5128 title and message | none | `The first constraint should be on the same line as the colon` | as A |
+| RH5128 code fix | none | `Move the first constraint to the same line` | `Normalize constraint layout` |
+| RH5129 title and message | none | `Constraints should either all be on one line or each on its own line` | as A |
+| RH5129 code fix | none | `Place each constraint on its own line` | `Normalize constraint layout` |
+| RH5130 title and message | none | `Comma must be on same line as previous constraint` | as A |
+| RH5130 code fix | none | `Move comma` | `Normalize constraint layout` |
 
-### 6 · New rules · Comment or directive between the constraints
+The table is complete.
 
-Input:
-```csharp
-void M<T>()
-    where T : class, IDisposable,
-              // c
-              new()
-
-void N<T>()
-    where T : class, IDisposable,
-#pragma warning disable CS0168
-              new()
-
-void O<T>()
-    where T : // c
-              class, IDisposable,
-              new()
-
-void P<T>()
-    where T : class, IDisposable, // c
-              new()
-```
-
-Before (`main`): not reported, no fix. The neighbours differ: the RH5110 fix is offered for `M`, `N`, and `O` when the `where` is misplaced too, and the fixes for parameters and attributes are withheld for a comment or a directive at these places of their lists.
-
-After, under both options: all four clauses are reported, and `P` gets no fix, because the fix would split the line on which the comment stands, which no fix does.
-
-After, A (recommended) — the fix is offered for `M`, `N`, and `O`, whose comment or directive keeps its line and stays in front of the same constraint:
-```csharp
-void M<T>()
-    where T : class,
-              IDisposable,
-
-              // c
-              new()
-
-void N<T>()
-    where T : class,
-              IDisposable,
-#pragma warning disable CS0168
-              new()
-
-void O<T>()
-    where T : // c
-              class,
-              IDisposable,
-              new()
-```
-
-After, B — no fix is offered for `M`, `N`, and `O` either; the diagnostics stay.
-
-Why A: nothing the user wrote moves away from its constraint, and the RH5110 fix already writes this layout for the same clause.
+Why A: the wording is that of the rules for arguments (RH5125 to RH5127) with the word exchanged. B says instead that every fix lays out the whole clause.
 
 ## Internal choices
 
-_None that a draft depends on yet._ Notes for the lead:
-
-- Questions 1 to 4 decide the number of specs and what each one reports. Questions 5 and 6 decide the two fix requirements, what the fix writes and when it is withheld, which every new spec shares. They are in this batch because existing specs point both ways (RH5110-003 against RH5109, RH5126, and RH5127).
-- Questions 3 and 5 follow recorded maintainer answers on attribute arguments (`sdd/changes/2027-01/attribute-argument-lines.md`, *An argument behind the last line of a multi-line argument is reported* and *The code inside an argument stays as written*). Those answers name other rules, and RH5110 does the opposite of question 5 on this same construct, so both are asked.
-- A comma that a comment holds on a later line (`class // c⏎ , new()`) is a shape the formatter refuses (FMT-UNSUP-009), so no fix can be offered (SHARED-FIX-010). The issue proposes not to report it; RH5125-002 reports the same comma of an argument list without a fix. Whether it is reported, the location of the `lines` diagnostic, the texts, and files with a syntax error go into the change doc of the full draft, for the second batch.
-- Not offered as an option: widening RH5110, which its non-goals exclude, or widening RH5107 or RH5125, whose titles name parameters and arguments. A constraint list is a different construct (P11).
+- RH5129 states the layout (RH5129-004) and the withheld fix (RH5129-005) for all three rules; RH5128-004 and RH5130-004 refer to it. Alternative: a new `shared/` spec. RH5126 and RH5127 are written the same way.
+- The construct of the fix is the `where` clause, not the declaration, so the `where` keyword and the other clauses keep their place. Alternative: lay out the whole declaration, as RH5110 does, which would change code no diagnostic of these rules is about.
+- Listed in the change doc and decided by the answers, in my reading; the lead checks that:
+  - A conditional directive does not withhold the fix (answer 6): its line and the excluded code stay, and only whitespace changes.
+  - `where T :⏎ // c⏎ class, IDisposable,⏎ new()` gets a blank line between the colon's line and the comment (answer 6). Whole-document formatting writes the same.
+  - A constraint that has no room when moved as one piece is formatted (answer 5). This is the existing FMT-PIPE-035 behavior of the fixes for parameters and arguments; it needs a comment or a directive inside the constraint, so it is rare.
+- `class, /* c⏎ d */ new()` is not reported, because SHARED-COMMENT-012 puts `new()` on the line on which the comment starts.
 
 ## Follow-up candidates
 
-- **A wrapped type parameter list is reported by no rule** (new-rule candidate, P11; outside the issue). Input `class B<T,⏎        U, V>`; the formatter joins it to `class B<T, U, V>`, and RH5107, RH5108, and RH5109 stay silent. It damages no user code. No corpus hit (text search of `src/` and Scruffy). By the follow-up filter it belongs in the deferred register, not in an issue.
+- **A wrapped type parameter list is reported by no rule** (new-rule candidate, P11; outside the issue). Input `class B<T,⏎        U, V>`; the formatter joins it to `class B<T, U, V>`, and RH5107, RH5108, and RH5109 stay silent. It damages no user code; no corpus hit. By the follow-up filter: deferred register.
+- **The column of a wrapped constraint is reported by no rule** (new-rule candidate, P11; a non-goal of the three specs). `where T : class,⏎    new()` keeps its column without a diagnostic; the formatter aligns `new()` under `class`. RH5203 reports the same mistake in a call, and the deferred register already holds it for attribute arguments (`wrapped-attribute-argument-column-unreported.md`). It damages no user code; no corpus hit. By the follow-up filter: deferred register.

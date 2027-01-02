@@ -210,6 +210,9 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5125](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5125.md)| Comma must be on same line as previous argument.| ✔| ✔| ✔|
 | [RH5126](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5126.md)| The first attribute argument should be on the same line as the opening parenthesis.| ✔| ✔| ✔|
 | [RH5127](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5127.md)| Attribute arguments should either all be on one line or each on its own line.| ✔| ✔| ✔|
+| [RH5128](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5128.md)| The first constraint should be on the same line as the colon.| ✔| ✔| ✔|
+| [RH5129](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5129.md)| Constraints should either all be on one line or each on its own line.| ✔| ✔| ✔|
+| [RH5130](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5130.md)| Comma must be on same line as previous constraint.| ✔| ✔| ✔|
 | [RH5201](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5201.md)| Member-access chains should be aligned.| ✔| ✔| ✔|
 | [RH5202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5202.md)| Raw string literals should be formatted correctly.| ✔| ✔| ✔|
 | [RH5203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5203.md)| Multi-line arguments should be aligned.| ✔| ✔| ✔|
