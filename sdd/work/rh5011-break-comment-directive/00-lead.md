@@ -22,6 +22,7 @@ The issue states a maintainer decision of 2027-01-02; by `sdd/policy.md`, *Issue
 | 1 | First batch | Which comments between a `break` and the directive below it leave the `break` unreported? | Option A | A comment behind the `break` is part of its line, so the directive is still the next thing below it; formatted code is no longer reported | standing offer | spec draft |
 | 2 | Skeptic, full pass | RH5011-001 names only a statement or a switch section as the code behind the `break`, while the code also reports a `break` in front of a declaration behind top-level statements; RH5011-002 and its class example rely on that | RH5011-001 names that third kind of following code, and RH5011-007's "a statement or a switch label" follows | The spec then states what the code does and what RH5011-002 refers to | No diagnostic, fix, or output changes; the code already behaves so on `main` | spec amendment |
 | 3 | Skeptic, full pass | Accept the change doc | Accepted, with the amendment of row 2 | The skeptic's verdict is `proceed`; the one visible change is decided in row 1 | Row 1 decides the visible change | spec amendment |
+| 4 | Spec amendment | RH5011-006 does not name a declaration on the line of the `break` (`break; class C`), which is reported without a fix today | Leave it unspecified in this run | The case is outside the issue, rare, and only a withheld fix | Nothing changes; the output stays as on `main` | none |
 
 ## Follow-up candidates
 
@@ -33,4 +34,5 @@ None yet.
 - Done: the first batch; the standing offer is accepted and question 1 is decided as A.
 - Done: spec author full draft (`03-spec-author.md`), change doc `Draft`.
 - Done: skeptic full pass (`04-skeptic.md`, proceed). Change doc accepted by the lead.
-- Next: spec amendment of row 2 with `Status: Accepted` (`05-spec-author.md`); then the test implementer (`06-test-implementer.md`). No numbers needed from the coordinator, no open output question.
+- Done: spec amendment (`05-spec-author.md`), change doc `Status: Accepted`.
+- Next: test implementer (`06-test-implementer.md`), then implementer, cleaner, spec checker, auditor, validator.
