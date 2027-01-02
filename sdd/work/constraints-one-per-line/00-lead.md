@@ -65,6 +65,8 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Tests written (2903888, `04-test-implementer.md`).
 - Implemented (d3012d1, `05-implementer.md`), focused tests green.
 - Cleaner: clean (4a0af2f).
-- Running: the spec checker (`07-spec-checker.md`).
-- Next: then section 6 (merge `main`, build) and the auditor.
+- Spec checker: consistent, no findings (09ae12b).
+- `main` merged at eb62861 (RH6028 from #2590, Roslyn 5.12 from #2591) without a conflict; Release build without warnings; architecture project and the focused tests of RH5110, RH5127 to RH5130, and RH6028 green; lane check confirmed. No output question is open.
+- Running: the auditor, full audit (`08-auditor.md`).
+- Next: the validator, then publishing (section 8).
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
