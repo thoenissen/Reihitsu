@@ -1,0 +1,37 @@
+Role: lead
+Commit: c5c7e88
+Verdict: in progress
+
+## Run
+
+- Issue: thoenissen/Reihitsu#2593 (`agent-filed`: its goals are proposals)
+- Slug: `two-lane-default-tests`; branch: `claude/issue-2593-two-lane-default-tests`; PR: #2600 (draft)
+- Lane: tooling — the issue changes `scripts/`, `squad/roles/validator.md`, and tests of the scripts; no production path, no resource text.
+- Roles run: test implementer (`scripts/test.sh` has tests), implementer, cleaner (when a C# or build file changed), spec checker, auditor, validator. Skipped by the lane: spec author, skeptic.
+- Intake check, read on `main` (c5c7e88): `scripts/test.sh` runs its projects in one serial loop; `squad/roles/validator.md` says to run in the background and wait and names no time limit; it runs only the `RH2008`/`RH2111` rows, and only when a test file gains lines. No goal holds yet.
+
+## Contract the change keeps
+
+The issue asks for two lanes with "one summary, one exit code, readable output per project, and correct timing-log lines". What `scripts/README.md` states today (*Scripts that run at the same time*, *Failing projects*, *Hang timeout*, *Test-host memory*, *Test artifacts directory*, *The timing log*) stays true unless a row under *Decisions taken* says otherwise.
+
+## Maintainer answers
+
+_None._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | start | Which selections run in two lanes | Only the default run (`all`); every named selection stays serial, `cost` in particular | The issue names the default set; the cost tests need an idle machine | Repository script | – |
+| 2 | start | Which failing project decides the exit code when lanes finish in any order | The first failing project in the order of the `all)` list, whatever finished first; the summary names them in that order too | Keeps the stated contract and makes the result deterministic | Repository script | – |
+| 3 | start | What "readable output per project" means | The output of one project is never interleaved with that of another; each project's output follows its `==> <project>` line | Smallest testable reading | Repository script | – |
+| 4 | start | A project that does not compile | It is reported as failed like today and the other projects still run | The stated contract of *Failing projects* | Repository script | – |
+| 5 | start | The role files forbid the default run to the implementer, but the issue asks for a measurement | The implementer runs the default run for the measurements the issue asks for (duration, peak memory, time-sensitive tests on 4 cores and 15 GB) and the self-hosting rows of every analyzer | The documents state the measured numbers, so they must exist before the audit | Internal process | – |
+
+## Follow-up candidates
+
+_None._
+
+## Next step
+
+Test implementer.
