@@ -7,12 +7,15 @@
 
 ## State
 
-- Last step finished: spec author, shape questions (`01-spec-author.md`). Next: the maintainer answers shape questions 1 and 2 (asked in the chat); then the spec author writes the full draft, which also drafts the output questions on files with a syntax error and on a comment inside an argument.
+- Last step finished: shape questions answered. Next: the spec author writes the full draft, including the output questions on files with a syntax error and on a comment inside an argument; then the skeptic.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
 
-Open: 1 (one rule or two; recommended 1A, two rules), 2 (an argument behind the last line of a multi-line argument; recommended 2A, reported).
+The maintainer chose the recommended option for both shape questions of `01-spec-author.md`:
+
+- 1A: two rules, as shown there: one for the first argument, reported on that argument, and one for the arguments' lines, reported on the whole list. A list that breaks both gets both diagnostics. The fix writes the same code from either.
+- 2A: a multi-line list is reported whenever two neighbouring arguments share a line, also the last line of the argument in front. A list whose only flaw is a comma that starts a line stays RH5125's.
 
 ## Decisions taken
 
