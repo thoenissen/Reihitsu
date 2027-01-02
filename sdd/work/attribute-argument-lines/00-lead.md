@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: the coordinator confirmed RH5126 and RH5127; no other run holds a lower ID, no merge to wait for. Tell the coordinator if one is not used. Next: the test implementer (`05-test-implementer.md`), then the implementer.
+- Last step finished: tests written (`05-test-implementer.md`); its runs are missing in `timing.log`, the prefix was left out (for the run's note). Next: the implementer (`06-implementer.md`), then the cleaner.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
