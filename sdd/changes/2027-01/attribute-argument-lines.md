@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | the new specs RH5126 and RH5127; FMT-BREAK-012 and FMT-BREAK-061 (their `Why` names the new rules, no output change) |
 
@@ -188,6 +188,11 @@ class C
     void M4()
     {
     }
+
+    [A(/* c */ 1, 2)]
+    void M5()
+    {
+    }
 }
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
@@ -197,7 +202,7 @@ class A(params object[] values) : Attribute
 }
 ```
 
-RH5126 reports none of these lists, and RH5127 only the last one, which has a line break between its arguments. RH5038 reports the comments.
+RH5126 reports none of these lists, and RH5127 only the fourth one, which has a line break between its arguments; it offers no fix there. RH5038 reports the comments.
 
 ### RH5126 and RH5127 — a file with a syntax error
 
@@ -268,6 +273,13 @@ class C
     void M5()
     {
     }
+
+    [A{|RH5127:(
+        {|RH5126:int
+            .MaxValue|}, 1+2)|}]
+    void M6()
+    {
+    }
 }
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
@@ -315,6 +327,11 @@ class C
     void M5()
     {
     }
+
+    [A(int.MaxValue, 1+2)]
+    void M6()
+    {
+    }
 }
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
@@ -324,7 +341,7 @@ class A(params object[] values) : Attribute
 }
 ```
 
-Both fixes give the same result for the third list. The code inside an argument stays as written, apart from a line break that formatting joins, as in the last list. An argument that would land left of its line when moved as one piece is formatted instead, as behind the fixes of RH5102, RH5118, and RH5125. Input:
+Both fixes give the same result for the third list. The code inside an argument stays as written, apart from a line break that formatting removes, as in the last two lists: `1+2` keeps its spacing there. An argument that would land left of its line when moved as one piece is formatted instead, as behind the fixes of RH5102, RH5118, and RH5125. Input:
 
 ```csharp
 using System;
@@ -373,11 +390,11 @@ class A(params object[] values) : Attribute
 }
 ```
 
-In the header of a `for` statement and in a tuple, where an attribute can stand on a lambda, the list stands on one line, as behind the RH5118 and RH5125 fixes.
+In the header of a `for` statement and in a tuple, where an attribute can stand on a lambda, the fix joins the line breaks between the arguments, so the list stands on one line, as behind the RH5118 and RH5125 fixes; when an argument has to keep a line break, such as a raw string literal over several lines, each argument gets its own line there as well.
 
 ### RH5126 and RH5127 — a comment in the list
 
-A comment or a directive between the arguments withholds the fix. Each of these is reported, before and after:
+A comment or a directive between the arguments withholds the fix. So does a comment inside an argument when the fix would join or split the line on which it stands. Each of these is reported, and no code fix is offered:
 
 ```csharp
 using System;
@@ -397,6 +414,19 @@ class C
     void M2()
     {
     }
+
+    [A(
+        {|RH5126:new[] { 1, // one
+                2 }|})]
+    void M3()
+    {
+    }
+
+    [A{|RH5127:(new[] { 1,
+               2 /* two */ }, 3)|}]
+    void M4()
+    {
+    }
 }
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
@@ -406,7 +436,7 @@ class A(params object[] values) : Attribute
 }
 ```
 
-One inside an argument does not. Input:
+Every other comment inside an argument, and a directive there, does not withhold it; code that a false `#if` excludes keeps its columns. Input:
 
 ```csharp
 using System;
@@ -429,6 +459,20 @@ class C
            2
        }, 3)|}]
     void M2()
+    {
+    }
+
+    [A{|RH5127:(
+        {|RH5126:new[]
+        {
+            1,
+#if X
+            2,
+#endif
+#pragma warning disable CS0168
+            3
+        }|}, 4)|}]
+    void M3()
     {
     }
 }
@@ -465,6 +509,20 @@ class C
     void M2()
     {
     }
+
+    [A(new[]
+       {
+           1,
+#if X
+            2,
+#endif
+#pragma warning disable CS0168
+           3
+       },
+       4)]
+    void M3()
+    {
+    }
 }
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
@@ -495,7 +553,27 @@ The maintainer decided that the first argument and the lines of the arguments ge
 
 The maintainer decided that RH5127 reports a multi-line list whenever two neighbouring arguments share a line, also the last line of the one in front: in `}, 3)`, the `3` is neither on one line with the whole list nor on a line of its own, and the formatter moves it. RH5102 reports two arguments that start on one line only, so a call with that layout stays unreported. A list whose only flaw is a comma that starts a line stays RH5125's.
 
-It follows from that answer that `[A(int⏎.MaxValue, 1)]` is reported, whose line break the fix joins: `1` shares a line with the end of the argument in front of it, and the formatter changes the list.
+It follows from that answer that `[A(int⏎.MaxValue, 1)]` is reported, whose line break the fix joins: `1` shares a line with the end of the argument in front of it, and the formatter changes the list. It also follows that `[A(1,⏎/* c⏎d */ 2)]` is not reported: `2` belongs to the line on which the comment starts, which is not the line of `1`.
+
+### A file with a syntax error is not analyzed
+
+The maintainer decided that neither rule reports anything in a file with a syntax error. An error can make the parser end a list at the wrong place, and the rules that already cover an attribute's argument list, RH5118, RH5124, and RH5125, stay silent there as well.
+
+### A comment or a directive inside an argument does not withhold the fix
+
+The maintainer decided that the fix is offered when a comment or a directive stands inside an argument, because it moves with the argument and stays next to the same code, as behind the RH5118 and RH5125 fixes. The fix is withheld when one stands between the arguments, and when the fix would join or split the line on which a comment inside an argument stands; the diagnostic stays in both cases.
+
+### Behind a comment or a directive, only the arguments' own lines are judged
+
+The maintainer decided that RH5127 reports a list whose first argument stands below a comment or a directive only when the arguments themselves break the rule, as in `[A( // c⏎1, 2,⏎3)]`, and then without a fix. `[A( // c⏎1, 2)]` is not reported although the formatter gives each of its arguments a line: they all stand on one line, as the title asks, and RH5102 decides the same list of a call that way. RH5126 stays silent behind a comment or a directive, because the formatter keeps the first argument there. `[A(/* c */ 1, 2)]` is reported by neither rule.
+
+### The code inside an argument stays as written
+
+The maintainer decided that the fixes do not format the code of an argument, as the fixes of RH5101, RH5102, RH5118, RH5124, and RH5125 do not: the diagnostic is not about that code. Two things change it all the same: a line break that the formatter removes is removed, and an argument that has no room when moved as one piece is formatted.
+
+### The texts
+
+The maintainer decided that the code-fix titles are those of RH5101 and RH5102, and that each message repeats its rule's title. The diagnostic next to the code fix already names the attribute.
 
 ### One change for both rules
 
@@ -507,3 +585,8 @@ The rules share their cause, their fix, and most boundaries, so one change doc c
 - **One rule for both mistakes, reported on the whole list** — rejected by the maintainer: a project could not turn one half off alone, and attributes would differ from calls and parameters.
 - **Report two arguments only when they start on the same line, as RH5102 does** — rejected by the maintainer: `}, 3)` would stay unreported although it is no layout the rule's title allows.
 - **Report the column of a wrapped attribute argument as well** — not part of this change: it is another mistake, which RH5203 reports for a call in a rule of its own.
+- **Report both rules without a fix in a file with a syntax error, as RH5101 and RH5102 do** — rejected by the maintainer: the other rules for an attribute's argument list stay silent there.
+- **Withhold the fix for every comment or directive in the list, as RH5101 and RH5102 do** — rejected by the maintainer: one inside an argument stays next to its code.
+- **Report `[A( // c⏎1, 2)]` because the formatter puts each argument on its own line** — rejected by the maintainer: all arguments stand on one line.
+- **Format every argument** — rejected by the maintainer: the diagnostic is not about the code inside an argument.
+- **Name the attribute in the code-fix titles** — rejected by the maintainer: the diagnostic already names it.
