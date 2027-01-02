@@ -36,5 +36,5 @@ None.
 
 ## State
 
-Repair round 1 open, answer 1 received. Order: spec author (decision 6) -> test implementer (decision 7) -> cleaner -> spec checker -> auditor (repair only, since audited SHA 5fd79bbd) -> validator -> publish (section 8).
+Repair round 1: spec author (bb0ff538) and test implementer (41760b2a) done, main bbc7731b merged. Next: cleaner -> spec checker -> auditor (repair only, since audited SHA 5fd79bbd) -> validator -> publish (section 8).
 PR body: answer 1 with its before/after; shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI; the repaired tests depend on the Roslyn version.
