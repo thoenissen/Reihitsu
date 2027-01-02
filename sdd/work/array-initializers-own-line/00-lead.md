@@ -18,6 +18,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Table check | Is "spans several lines" judged on the lines as written or on those the other requirements leave? | On the lines the other requirements leave (`01`, *Internal choices*) | Same reading as FMT-BREAK-046 and FMT-BREAK-013 | Shown to the maintainer as batch 1, question 1, row 15 | – |
 
 ## Follow-up candidates
 
@@ -25,4 +26,12 @@ None yet.
 
 ## State
 
-Next step: spec author (expected to hand over shape questions first: mixed arrays, other multi-line elements).
+Batch 1 asked in the chat (from `01-spec-author.md`, corrected and extended by `02-skeptic.md`), waiting for the maintainer:
+
+1. Which array elements get lines of their own: 1A every element that spans several lines (recommended), 1B only creations with an initializer, anonymous objects, `with`.
+2. The other elements of such an array: 2A each on its own line (recommended), 2B keep the author's line breaks.
+3. Only with 1A: RH5310 on the `}` of an array creation in front of the next element: 3A not reported (recommended), 3B reported.
+
+The batch ends with the standing offer; not accepted yet. To ask with the draft: the new wording of the sentence "You decide how the elements are distributed ..." in `documentation/rules/RH5310.md`.
+
+Next step once answered: record the answer above, continue or re-spawn the spec author for the full draft (`lead.md`, section 4), then a fresh skeptic.
