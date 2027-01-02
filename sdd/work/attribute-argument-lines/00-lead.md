@@ -7,8 +7,8 @@
 
 ## State
 
-- Last step finished: repair round 1, text only (`09-spec-author.md`). Next: the spec checker on the repair (`10-spec-checker.md`), then the full audit (`11-auditor.md`), then the validator.
-- Audited SHA: none. Open worklist: findings 1 to 3 of `08-spec-checker.md`.
+- Last step finished: spec check of repair round 1, one new text finding (`10-spec-checker.md`). Repair round 2 of 3 in progress: the spec author (`11-spec-author.md`), continued; then the spec checker (`12-spec-checker.md`) and the full audit (`13-auditor.md`), then the validator.
+- Audited SHA: none. Open worklist: finding 1 of `10-spec-checker.md`.
 
 ## Maintainer answers
 
@@ -38,6 +38,7 @@ The maintainer asked whether an issue for a shared requirement on files with a s
 | 5 | Skeptic | `[A(1,⏎/* c⏎d */ 2)]` is not reported | Kept as drafted | The arguments share no line, as answer 2A states the rule; RH5102 is silent on the same call | Follows answer 2A | |
 | 6 | Skeptic | Order of amendment and output questions | The questions are asked first, and answers and amendments are written in one pass | The amendments change no output the questions show | Process | |
 | 7 | Spec checker | Does the cleaner run again in repair round 1 | No, unless the repair touches a C# or build file | A Markdown-only repair leaves it nothing to format or build | Process | |
+| 8 | Spec checker | Does the audit wait for the spec check of repair round 2 | No, both run at the same time | The repair is one sentence in three places, and both roles only read; a finding of either is collected into one worklist | Process | |
 
 ## Follow-up candidates
 
