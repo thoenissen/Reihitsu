@@ -93,7 +93,7 @@ Checked and complete, no row needed:
 - Accessors (`int P { get { if (_x > 0) { _x--; } return _x; } set { … } }`): as row 1; RH5417 fixes the whole property.
 - RH5103, RH5117, RH5120, RH5122, RH5123, and RH5404 report the same surrounding code before and after the RH5403 fix, and offer or withhold their fix alike.
 - A comment in the body of the method, in the `else` branch, or behind the line (`void F(bool a, int c) { if (a) { c--; } c++; /* x */ }`, `{ … } // x`, `if (a) while (b) { c--; } else /* x */ c++;`, `while (a) { if (b) { c--; } c++; /* x */ }`, `if (a) /* x` ⏎ `y */ while (b) { c--; }`): the RH5403 fix is withheld today, so the sentence below the table holds.
-- A block in an interpolation that cannot hold a line break is not reported by any of the three rules (read).
+- A block in an interpolation that cannot hold a line break is not reported by RH5403 (RH5403-004), so there is no fix to decide.
 
 Rows to drop: none. The code fix and Fix All reach every row.
 
