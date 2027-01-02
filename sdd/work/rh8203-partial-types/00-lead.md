@@ -51,7 +51,7 @@ Rows of the question as posted, with their source (plain numbers: `01-spec-autho
 
 ## State
 
-- Last step finished: spec draft (`03-spec-author.md`), skeptic's full pass (`04-skeptic.md`: proceed).
-- Next: spec author writes the amendment of decision 5 and sets `Status: Accepted`; then the test implementer.
+- Last step finished: amendment and `Status: Accepted` (`05-spec-author.md`).
+- Next: test implementer (`06-test-implementer.md`).
 - Audited SHA: none.
 - Open worklist: none.
