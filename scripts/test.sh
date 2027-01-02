@@ -387,7 +387,8 @@ print_output()
 #
 #   print_file <file>
 #
-# Exit status: 0, or 1 when a write failed.
+# Exit status: 0, or not 0 when a write failed: 1, or 141 when SIGPIPE, at its
+# default, ends the background shell that prints.
 print_file()
 {
     local line
