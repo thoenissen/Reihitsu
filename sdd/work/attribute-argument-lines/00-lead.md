@@ -7,8 +7,8 @@
 
 ## State
 
-- Last step finished: cleaner, clean (`07-cleaner.md`). Next: the spec checker (`08-spec-checker.md`), then the full audit (`09-auditor.md`), then the validator.
-- Audited SHA: none. Open worklist: none.
+- Last step finished: spec checker, three text findings (`08-spec-checker.md`). Repair round 1 of 3 in progress: the spec author (`09-spec-author.md`) repairs all three, the spec checker checks the repair (`10-spec-checker.md`); then the full audit (`11-auditor.md`), then the validator.
+- Audited SHA: none. Open worklist: findings 1 to 3 of `08-spec-checker.md`.
 
 ## Maintainer answers
 
@@ -37,6 +37,7 @@ The maintainer asked whether an issue for a shared requirement on files with a s
 | 4 | Skeptic | RH5127-002: interpolated strings | Named with the string literals | RH5127-001 already decides it | Clarification of wording | |
 | 5 | Skeptic | `[A(1,⏎/* c⏎d */ 2)]` is not reported | Kept as drafted | The arguments share no line, as answer 2A states the rule; RH5102 is silent on the same call | Follows answer 2A | |
 | 6 | Skeptic | Order of amendment and output questions | The questions are asked first, and answers and amendments are written in one pass | The amendments change no output the questions show | Process | |
+| 7 | Spec checker | Does the cleaner run again in repair round 1 | No, unless the repair touches a C# or build file | A Markdown-only repair leaves it nothing to format or build | Process | |
 
 ## Follow-up candidates
 
