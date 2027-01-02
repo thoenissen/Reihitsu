@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: spec amendment, change doc accepted (`04-spec-author.md`). Next: the coordinator confirms RH5126 and RH5127 (asked; 15-minute timer, then escalation 11); then the test implementer (`05-test-implementer.md`).
+- Last step finished: the coordinator confirmed RH5126 and RH5127; no other run holds a lower ID, no merge to wait for. Tell the coordinator if one is not used. Next: the test implementer (`05-test-implementer.md`), then the implementer.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
