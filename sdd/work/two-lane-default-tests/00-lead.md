@@ -63,4 +63,4 @@ _None._ (The candidate of `05-spec-checker.md` is decision 12.)
 
 ## Next step
 
-Repair round 2 (12 and 13 done): spec checker (14), auditor on the repair (15), validator (16).
+Audit passed at fd740ac (the audited SHA). Validator (16), then publishing: note, deletion of this folder, trigger commit, PR text. No follow-up candidate, so no issue manager; no output question and no open escalation.
