@@ -70,6 +70,17 @@ The maintainer was told that row 1.4 also withholds harmless fixes, that row 1.6
 
 This replaces the earlier maintainer answers behind RH3108-003, RH5601-005, RH5602-005, and the exemption of region names around an excluded branch. Whole-document formatting does not change.
 
+**Batch 2** — every question answered as recommended; the standing offer was not accepted. Row numbers and inputs are those of 04-skeptic.md:
+
+1. A change between two declarations (04, question 1): only the gap between them is checked. RH8107 is the exception: its fix depends on the return type, so it is checked against the member it documents (rows 2 and 7: no fix).
+2. `#if` at the usings directly above a type without a namespace (04, question 2): no fix for its private names. With a `namespace` line or another `using` directive behind the `#endif`, the fix is offered.
+3. `partial` types (04, question 3, option A): the type is all its compiled declarations in every file; for a change of a name or an accessibility (RH7104 included), a conditional directive in any file of the project withholds the fix. Row 8 (`[StructLayout]` only on an excluded declaration) stays fixed, a known and accepted gap.
+4. Parameters (04, question 5, option B): a parameter of a method, a primary constructor, or a delegate is checked wherever its member can be called. This replaces "the member" of the confirmed rule. A local variable, a type parameter of a method, and a parameter of a lambda or a local function are checked in the member.
+5. Tab in a member with a conditional directive (04, question 7, option A): a tab that the RH5601 fix may not replace because of a conditional directive blocks no other fix; every other tab keeps blocking.
+6. `documentation/rules/general-notes.md` (04, question 8, option A): the text shown there.
+
+Shown in the same message as decided from earlier answers, with a request to object, and not objected to: decisions 3, 4, and 5 below.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -88,6 +99,4 @@ None yet.
 
 ## State
 
-- Last step finished: the skeptic (04-skeptic.md, 018b4324). Batch 2 is asked in the chat; the run waits for the maintainer.
-- Batch 2, numbers in the chat, option letters as in 04-skeptic.md: 1 gap between declarations (04: 1, with row 7 and RH8107 checked against its member); 2 `#if` directly above the type (04: 2); 3 `partial` types (04: 3); 4 parameters (04: 5); 5 tab in a method with an `#if` (04: 7); 6 text of general-notes.md (04: 8). Recommended: 1A, 2A, 3A, 4B, 5A, 6A.
-- Next: one amendment by a fresh spec author with the answers, decisions 3 to 7, and C1 to C5; then the test implementer.
+- Last step finished: batch 2 is answered. Running: the amendment by a fresh spec author (05-spec-author.md), which also accepts the change doc. Next: the test implementer.
