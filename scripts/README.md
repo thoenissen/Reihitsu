@@ -206,6 +206,7 @@ The default run, and only it, runs its tests in two lanes at the same time: `Rei
 - **Output.** The output of a project never mixes with that of another: `test.sh` collects it in a file in the temporary directory and prints it behind the project's `==> <project>` line when the project ends, what the project wrote to standard error on standard error, so the projects appear in the order they finish. Until the first project ends, the run prints only one line that says so.
 - **A project that does not compile** is reported as failed, its tests do not run, and the other projects still run.
 - **Stopping the run.** `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` while the lanes run ends both lanes with the processes they started, kills what has not ended after about 5 seconds, removes the temporary files, and ends the script with 130, 143, or 129. A process that a test moved into a session of its own is not reached, and a script started with `SIGINT` ignored, as a background job of another script is, cannot react to that signal. Nothing can react to `SIGKILL`: the lanes then go on, so end the run with `SIGTERM`.
+- **A closed output.** When the reader of standard output closes it early, as `scripts/test.sh | head -1` does, the run ends the next time it prints the output of a project, in the same way as a stopped run, and exits with 141, even when every test passed; until then it goes on unnoticed. A closed standard error does not end the run while the lanes run.
 
 On a machine with 4 cores and 15 GB, `scripts/test.sh --no-build` took 14:03 minutes and every test passed, the time-sensitive ones of the tooling and CLI tests included; the first lane took 688 seconds, the second 842. [Test-host memory](#test-host-memory) states what it needed.
 
@@ -217,7 +218,7 @@ The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Co
 
 ### The tooling tests in CI
 
-`Reihitsu.Tooling.Test` belongs to the default run, but the SonarCloud workflow leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage.
+`Reihitsu.Tooling.Test` belongs to the default run, but the test loop with which the SonarCloud workflow collects coverage leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage. A pull request from a fork has no access to the SonarCloud token, so there that workflow collects no coverage and runs the default run instead, the tooling tests included.
 
 ### The analyzer rows
 
@@ -231,13 +232,13 @@ scripts/test.sh --no-build --project selfhosting --filter "Name~AnalyzerReportsN
 
 ## Failing projects
 
-`test.sh` runs every selected project, even after one fails, so one run shows every failing project. At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing one, both in the order in which the selection lists its projects in `test.sh`, whichever project of the default run ends first; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
+`test.sh` runs every selected project, even after one fails, so one run shows every failing project; only a run that is stopped, or whose output is closed, ends before that ([The two lanes](#the-two-lanes) states how the default run does). At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing one, both in the order in which the selection lists its projects in `test.sh`, whichever project of the default run ends first; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
 
 ## Hang timeout
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself where it collects coverage, passes the same two arguments to it there. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 

@@ -32,7 +32,9 @@
 #
 # Every selected project runs, even after one fails; at the end the script
 # names every failing project on standard error and exits with the exit code of
-# the first failing one, both in the order of the selection.
+# the first failing one, both in the order of the selection. The exception is a
+# default run that is stopped or whose standard output is closed; scripts/README.md,
+# "The two lanes".
 #
 # With REIHITSU_TIMING_LOG set, every test project run appends one line to that
 # log; scripts/README.md, "The timing log", states the format.
@@ -259,13 +261,17 @@ run_logged()
 # in the second, the tooling tests first. Every build ends before the first test
 # starts, so no build replaces a file the tests of the other lane use.
 #
-# The output of a project is collected in a file and printed when the project
-# ends, so the output of two projects never mixes. Sets statuses.
+# The output of a project is collected in a file, and this shell, never a lane,
+# prints it when the project ends. So the output of two projects never mixes, a
+# closed standard output ends both lanes, and a terminal that stops background
+# output (stty tostop) stops no lane. Sets statuses.
 run_two_lanes()
 {
     local index
     local project_name
     local start
+    local status
+    local lanes_run
     local first_lane=()
     local second_lane=()
 
@@ -275,11 +281,12 @@ run_two_lanes()
 
     for index in "${!projects[@]}"; do
         project_name="$(basename "${projects[$index]}" .csproj)"
+        echo "==> ${projects[$index]}" > "$run_directory/$index.out"
 
         if [[ "$build_project" == "true" ]]; then
             start="$(reihitsu_timing_now)"
             statuses[index]=0
-            build_test_project "$repository_root/${projects[$index]}" > "$run_directory/$index.out" 2> "$run_directory/$index.err" || statuses[index]=$?
+            build_test_project "$repository_root/${projects[$index]}" >> "$run_directory/$index.out" 2> "$run_directory/$index.err" || statuses[index]=$?
 
             if [[ "${statuses[$index]}" -ne 0 ]]; then
                 print_output "$index"
@@ -292,12 +299,18 @@ run_two_lanes()
             fi
         fi
 
+        # A project counts as failed until its lane records its exit code, so one that
+        # a lane never reached, because the lane ended early, does not pass.
+        statuses[index]=1
+
         case "$project_name" in
             Reihitsu.Analyzer.Test) first_lane+=("$index") ;;
             Reihitsu.Tooling.Test) second_lane=("$index" "${second_lane[@]+"${second_lane[@]}"}") ;;
             *) second_lane+=("$index") ;;
         esac
     done
+
+    : > "$run_directory/finished"
 
     trap 'stop_lanes 129' HUP
     trap 'stop_lanes 130' INT
@@ -309,17 +322,30 @@ run_two_lanes()
     run_lane "${first_lane[@]+"${first_lane[@]}"}" < /dev/null &
     run_lane "${second_lane[@]+"${second_lane[@]}"}" < /dev/null &
     set +m
-    wait
 
-    for index in "${first_lane[@]+"${first_lane[@]}"}" "${second_lane[@]+"${second_lane[@]}"}"; do
-        # A lane that ended early has left no exit code for its remaining projects.
-        statuses[index]="$(cat "$run_directory/$index.status" 2> /dev/null || true)"
-        statuses[index]="${statuses[$index]:-1}"
-    done
+    # The lanes record the projects in the order they finish. Whether a lane runs is
+    # asked before the records are read, so the last record is never missed.
+    lanes_run="true"
+
+    while [[ "$lanes_run" == "true" ]]; do
+        if [[ -z "$(jobs -pr)" ]]; then
+            lanes_run="false"
+        fi
+
+        while read -r index status <&3; do
+            statuses[index]="$status"
+            print_output "$index"
+        done
+
+        if [[ "$lanes_run" == "true" ]]; then
+            sleep 0.2 || true
+        fi
+    done 3< "$run_directory/finished"
 }
 
-# Runs the tests of the given projects one after another, and prints the output
-# of each and leaves its exit code in the run directory when it ends.
+# Runs the tests of the given projects one after another. It collects the output
+# of each in the run directory and, when the project ends, records its index and
+# its exit code there.
 #
 #   run_lane [<index in projects>...]
 run_lane()
@@ -331,55 +357,55 @@ run_lane()
         status=0
         run_logged "$(basename "${projects[$index]}" .csproj)" run_tests "$repository_root/${projects[$index]}" \
             >> "$run_directory/$index.out" 2>> "$run_directory/$index.err" || status=$?
-        echo "$status" > "$run_directory/$index.status"
-
-        # Creating a directory succeeds for one lane only, so the lanes print in turns.
-        until mkdir "$run_directory/printing" 2> /dev/null; do
-            sleep 0.1
-        done
-
-        print_output "$index"
-        rmdir "$run_directory/printing"
+        echo "$index $status" >> "$run_directory/finished"
     done
 }
 
-# Prints the collected output of one project behind its heading, each stream on
-# the stream it came from. A reader that closed the stream does not end the run.
+# Prints the collected output of one project, its heading first, each stream on the
+# stream it came from. When standard output cannot be written, because its reader
+# closed it, the run ends with the exit code of SIGPIPE, whether or not the caller
+# ignores that signal. A closed standard error does not end the run.
+#
+# Each stream is printed in the background and waited for, because Bash runs a trap
+# during wait but not during a foreground command: a reader that reads nothing
+# would otherwise keep a signal from ending the run.
 #
 #   print_output <index in projects>
 print_output()
 {
-    echo "==> ${projects[$1]}" || true
-    cat "$run_directory/$1.out" || true
-    cat "$run_directory/$1.err" >&2 || true
+    cat "$run_directory/$1.out" &
+    wait "$!" || stop_lanes 141
+    cat "$run_directory/$1.err" >&2 &
+    wait "$!" || true
 }
 
-# Ends both lanes with every process they started, and the script. What has not
-# ended a few seconds after SIGTERM is killed.
+# Ends both lanes with every process they started, a print that still runs, and the
+# script. What has not ended a few seconds after SIGTERM is killed.
 #
 #   stop_lanes <exit code>
 stop_lanes()
 {
-    local group
+    local job
     local attempt
-    local groups=()
+    local targets=()
 
     trap '' HUP INT TERM
 
-    for group in $(jobs -pr); do
-        groups+=("-$group")
+    # A lane is a process group, a print a single process of the script's own group.
+    for job in $(jobs -pr); do
+        targets+=("$job" "-$job")
     done
 
-    if [[ "${#groups[@]}" -gt 0 ]]; then
-        kill -TERM -- "${groups[@]}" 2> /dev/null || true
+    if [[ "${#targets[@]}" -gt 0 ]]; then
+        kill -TERM -- "${targets[@]}" 2> /dev/null || true
 
-        # kill -0 succeeds while one of the groups still has a process.
+        # kill -0 succeeds while one of the processes or groups exists.
         for ((attempt = 0; attempt < 50; attempt++)); do
-            kill -0 -- "${groups[@]}" 2> /dev/null || break
+            kill -0 -- "${targets[@]}" 2> /dev/null || break
             sleep 0.1
         done
 
-        kill -KILL -- "${groups[@]}" 2> /dev/null || true
+        kill -KILL -- "${targets[@]}" 2> /dev/null || true
     fi
 
     exit "$1"
@@ -466,8 +492,8 @@ fi
 
 # Every selected project runs, even after one fails, so a run reports every
 # failing project at once; the script exits at the end with the exit code of
-# the first failing project in the order of the selection. The exit codes stand
-# under the indexes of the projects.
+# the first failing project in the order of the selection, unless stop_lanes ended
+# it before. The exit codes stand under the indexes of the projects.
 statuses=()
 
 if [[ "$two_lanes" == "true" ]]; then
