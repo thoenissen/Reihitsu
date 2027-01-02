@@ -9,7 +9,12 @@
 
 ## Maintainer answers
 
-_None yet._
+All on the recommended option, 2027-01-02:
+
+- **1A** — every side without exactly one space is reported, missing or too wide; the fix changes only the spaces, never the line breaks or the position of the clause.
+- **2A** — each side is judged on its own. A comment or directive on one side leaves the other side reported and fixed; `where T :/* c */ class` is not reported; `where T:/* c */ class` and `where T:class // note` are reported without a fix until the comment stands on a line of its own.
+- **3A** — title and message "Generic type constraint colons must be spaced correctly", fix title "Fix generic type constraint colon spacing", and the page text as drafted.
+- **4A** — a colon that is not written is not reported (`where T{}`); a written colon with a missing constraint is (`where T:{}`), and the fix gives `where T : {}`.
 
 ## Decisions taken
 
@@ -25,4 +30,4 @@ _None yet._
 
 ## State
 
-- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Skeptic done (02, verdict output question). Waiting for the maintainer on output questions 1-4 (1 gaps, with option D; 2 comment or directive on one side; 3 texts and page; 4 colon not written). After the answers: spec author amends the spec and the change doc (also decision 3), then the rule ID from `@parent`, then the test implementer.
+- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Skeptic done (02, verdict output question). Maintainer answered output questions 1-4 (1 gaps, with option D; 2 comment or directive on one side; 3 texts and page; 4 colon not written). After the answers: spec author amends the spec and the change doc (also decision 3), then the rule ID from `@parent`, then the test implementer.
