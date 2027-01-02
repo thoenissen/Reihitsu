@@ -33,4 +33,4 @@ None.
 
 ## State
 
-Next: implementer.
+Implementer (a616343e) and cleaner (06130ae4) done. Next: spec checker, then auditor, validator, publish.
