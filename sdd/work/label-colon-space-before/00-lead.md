@@ -7,6 +7,8 @@
 - Done: spec author's shape question (`01-spec-author.md`), skeptic's table check (`02-skeptic.md`)
 - Done: first batch answered
 - Next step: full draft by the spec author (`03-spec-author.md`), then a fresh skeptic for the full check (`04-skeptic.md`), then the number for the new FMT-SPACE requirement from the coordinator
+- Numbers: the coordinator assigned FMT-SPACE-047; no open run holds another FMT-SPACE number. Tell the coordinator when the run does not use it
+- Running: the skeptic's full check (`04-skeptic.md`); then accept the change doc and spawn the test implementer
 
 ## Intake check
 
