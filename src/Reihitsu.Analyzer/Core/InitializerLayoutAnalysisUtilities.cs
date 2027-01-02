@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -16,7 +14,7 @@ internal static class InitializerLayoutAnalysisUtilities
     #region Methods
 
     /// <summary>
-    /// Finds the first brace or expression that does not match recursive complex-element layout. The opening brace's
+    /// Finds the first brace or expression that does not match the layout of a wrapped complex element. The opening brace's
     /// line is checked at the expected column; the closing brace and the expressions are measured from the column the
     /// opening brace stands in, which is behind a comment that ends on the brace's line in front of it, and otherwise
     /// the expected column itself (SHARED-INIT-002)
@@ -50,39 +48,16 @@ internal static class InitializerLayoutAnalysisUtilities
             return complexElement.GetLocation();
         }
 
-        var expressionLines = new HashSet<int>();
-
-        foreach (var expression in complexElement.Expressions)
-        {
-            var firstToken = expression.GetFirstToken();
-            var expressionPosition = firstToken.GetLocation().GetLineSpan().StartLinePosition;
-
-            if (expressionPosition.Line <= openBracePosition.Line
-                || expressionPosition.Line >= closeBracePosition.Line
-                || expressionLines.Add(expressionPosition.Line) == false
-                || IsAlignedAt(firstToken, openBraceColumn + SyntaxIndentationUtilities.IndentSize) == false)
-            {
-                return expression.GetLocation();
-            }
-
-            if (expression is InitializerExpressionSyntax nestedComplexElement
-                && nestedComplexElement.IsKind(SyntaxKind.ComplexElementInitializerExpression))
-            {
-                var nestedMisalignment = FindFirstComplexElementMisalignment(nestedComplexElement,
-                                                                             openBraceColumn + SyntaxIndentationUtilities.IndentSize);
-
-                if (nestedMisalignment != null)
-                {
-                    return nestedMisalignment;
-                }
-            }
-        }
-
-        return null;
+        return complexElement.Expressions
+                             .FirstOrDefault(expression => IsAlignedAt(expression.GetFirstToken(),
+                                                                       openBraceColumn + SyntaxIndentationUtilities.IndentSize) == false)
+                             ?.GetLocation();
     }
 
     /// <summary>
-    /// Determines whether a token's line starts at the expected column (SHARED-INIT-001). Every comment in the token's
+    /// Determines whether a token is the first code on its line and that line starts at the expected column
+    /// (SHARED-INIT-001). A token behind a token that ends on its line never is, whatever column it stands in; a comment is
+    /// no code, also when only its end stands in front of the token. Every comment in the token's
     /// leading trivia that starts an earlier line - only whitespace in front of it on that line - starts at the expected
     /// column, one level deeper in front of a closing brace, with the further lines of a <c>///</c> comment aligned to
     /// it; a further comment behind it on that line, or behind the tail of a comment from a line above, is not checked,
@@ -93,10 +68,16 @@ internal static class InitializerLayoutAnalysisUtilities
     /// </summary>
     /// <param name="token">Token whose line anchor should be checked</param>
     /// <param name="expectedColumn">Required line-anchor column</param>
-    /// <returns><see langword="true"/> when the line anchor matches the expected column</returns>
+    /// <returns><see langword="true"/> when no code stands in front of the token on its line and the line anchor matches the expected column</returns>
     public static bool IsAlignedAt(SyntaxToken token, int expectedColumn)
     {
         var tokenLine = SyntaxTokenPositionUtilities.GetLine(token);
+
+        if (IsBehindOtherCode(token, tokenLine))
+        {
+            return false;
+        }
+
         var earlierLineColumn = token.IsKind(SyntaxKind.CloseBraceToken)
                                     ? expectedColumn + SyntaxIndentationUtilities.IndentSize
                                     : expectedColumn;
@@ -134,6 +115,21 @@ internal static class InitializerLayoutAnalysisUtilities
         }
 
         return SyntaxTokenPositionUtilities.GetColumn(token) == expectedColumn;
+    }
+
+    /// <summary>
+    /// Determines whether another token ends on a token's line in front of it, also when that token started on an earlier
+    /// line, such as a verbatim string
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="tokenLine">Line the token starts on</param>
+    /// <returns><see langword="true"/> when other code stands in front of the token on its line</returns>
+    private static bool IsBehindOtherCode(SyntaxToken token, int tokenLine)
+    {
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+
+        return previousToken.IsKind(SyntaxKind.None) == false
+               && previousToken.GetLocation().GetLineSpan().EndLinePosition.Line == tokenLine;
     }
 
     #endregion // Methods

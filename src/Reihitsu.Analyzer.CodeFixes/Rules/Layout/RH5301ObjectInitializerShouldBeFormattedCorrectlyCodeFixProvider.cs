@@ -28,33 +28,38 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
     /// Applying code fix
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="objectCreationExpression">Object creation expression</param>
+    /// <param name="formatTarget">Node that should be formatted</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document,
-                                                          ExpressionSyntax objectCreationExpression,
+                                                          SyntaxNode formatTarget,
                                                           CancellationToken cancellationToken)
     {
         return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
-                                                                  objectCreationExpression,
+                                                                  formatTarget,
                                                                   CodeFixLineLength.NoLimit,
                                                                   cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
-    /// Try to get the object creation expression that should be formatted
+    /// Gets the node the fix formats: the reported object creation or assignment when a brace of its initializer is
+    /// misplaced, and the object creation or the assignment around it when the analyzer reported a misplaced member (RH5301-004)
     /// </summary>
     /// <param name="root">Root</param>
     /// <param name="diagnostic">Diagnostic</param>
-    /// <returns>The object creation expression</returns>
-    private static ExpressionSyntax TryGetObjectCreationExpression(SyntaxNode root, Diagnostic diagnostic)
+    /// <returns>The object creation or the assignment, or <see langword="null"/> when there is none</returns>
+    private static SyntaxNode TryGetFormatTarget(SyntaxNode root, Diagnostic diagnostic)
     {
-        return root.FindToken(diagnostic.Location.SourceSpan.Start)
-                   .Parent
-                   ?.AncestorsAndSelf()
-                   .OfType<ExpressionSyntax>()
-                   .FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
+        var reportedNode = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                               .Parent
+                               ?.AncestorsAndSelf()
+                               .FirstOrDefault(node => node.Span == diagnostic.Location.SourceSpan
+                                                       && node is BaseObjectCreationExpressionSyntax or AssignmentExpressionSyntax);
+
+        return diagnostic.Properties.ContainsKey(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.MisplacedMemberPropertyKey)
+                   ? reportedNode?.Parent?.Parent
+                   : reportedNode;
     }
 
     #endregion // Methods
@@ -67,7 +72,9 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // The fix of a misplaced member lays out the code around it, which can hold other diagnostics, so the fixes are applied
+        // one after another, each on the code the fixes in front of it left (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(new RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer());
     }
 
     #endregion // CodeFixProvider
@@ -86,15 +93,14 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var objectCreationExpression = TryGetObjectCreationExpression(root, diagnostic);
+                var formatTarget = TryGetFormatTarget(root, diagnostic);
 
-                if (objectCreationExpression is ObjectCreationExpressionSyntax { Initializer: not null }
-                                             or ImplicitObjectCreationExpressionSyntax { Initializer: not null }
-                    && ReihitsuFormatter.FindUnsupportedSyntax(objectCreationExpression) == null)
+                if (formatTarget != null
+                    && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5301Title,
                                                               cancellationToken => ApplyCodeFixAsync(context.Document,
-                                                                                                     objectCreationExpression,
+                                                                                                     formatTarget,
                                                                                                      cancellationToken),
                                                               nameof(RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);

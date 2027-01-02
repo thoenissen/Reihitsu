@@ -104,6 +104,17 @@ public class DiagnosticAnalyzerBase : DiagnosticAnalyzer
     /// <summary>
     /// Create diagnostic
     /// </summary>
+    /// <param name="location">Location</param>
+    /// <param name="properties">Properties the code fix reads from the diagnostic</param>
+    /// <returns>Created <see cref="Diagnostic"/> object</returns>
+    protected Diagnostic CreateDiagnostic(Location location, ImmutableDictionary<string, string> properties)
+    {
+        return Diagnostic.Create(_rule, location, properties);
+    }
+
+    /// <summary>
+    /// Create diagnostic
+    /// </summary>
     /// <param name="locations">Locations</param>
     /// <returns>Created <see cref="Diagnostic"/> object</returns>
     protected Diagnostic CreateDiagnostic(ImmutableArray<Location> locations)

@@ -1993,9 +1993,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                  }
                                  """;
 
-        // The outer object creation's fix reformats the whole "new Container { ... }" expression, whose span
-        // fully contains the nested "new Inner { ... }" flagged by the second diagnostic, so the batch fixer
-        // discards the overlapping inner change while the outer rewrite already re-aligns the nested initializer
+        // The fix of the outer object creation lays out the nested one as well, so one application corrects both
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
