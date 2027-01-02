@@ -24,6 +24,9 @@ Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose ever
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Basis of the draft's readings (`Internal choices` of `01-spec-author.md`) | Keep all outputs; correct the recorded basis: blank line above a comment behind the colon from RH5110-003; a constraint without room from SHARED-FIX-013 and FMT-PIPE-035; the directive reading also from SHARED-DIAG-008 and SHARED-FIX-009 | `02-skeptic.md`, *Internal choices* | Unchanged requirements or answers decide each output | open |
+| 2 | Skeptic | RH5129-005 and RH5129-002 state boundaries as lists that read as complete | State the cause; mark the bullets as examples (RH5129-002 only if question 2 is answered A) | `02-skeptic.md`, *Internal choices* | Wording only | open |
+| 3 | Skeptic | Where the shared layout is stated | RH5129-004 and RH5129-005, referred to by the other two | One statement cannot drift | Spec ownership | 1a5af3a |
 
 ## Follow-up candidates
 
@@ -35,5 +38,6 @@ Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose ever
 - Done: claim, intake check, shape questions (`01-spec-author.md`).
 - Batch 1 answered.
 - Full draft written (1a5af3a): provisional RH5128 (first constraint), RH5129 (shared lines), RH5130 (comma).
-- Running: skeptic (`02-skeptic.md`).
-- Next: batch 2 of output questions (the four in `01-spec-author.md`, plus the skeptic's), then the numbers from the coordinator, then the test implementer. The spec author's agent is large (retired): its next follow-up goes to a fresh one.
+- Skeptic done (47260fb, verdict output question).
+- Waiting: batch 2, asked in the chat as questions 1 to 5: comma behind a comment or directive (A/B/C); constraints on one line below a comment; syntax error; texts and severity; column of a comment line above a constraint. Recommended: A in each. No role runs until the maintainer answers.
+- Next: record the answers, get three RH51xx numbers from the coordinator, a fresh spec author amends (answers, decisions 1 and 2, numbers), then the test implementer. The spec author's first agent is retired.
