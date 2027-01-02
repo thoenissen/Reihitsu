@@ -20,6 +20,8 @@ The issue states a maintainer decision of 2027-01-02; by `sdd/policy.md`, *Issue
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | First batch | Which comments between a `break` and the directive below it leave the `break` unreported? | Option A | A comment behind the `break` is part of its line, so the directive is still the next thing below it; formatted code is no longer reported | standing offer | spec draft |
+| 2 | Skeptic, full pass | RH5011-001 names only a statement or a switch section as the code behind the `break`, while the code also reports a `break` in front of a declaration behind top-level statements; RH5011-002 and its class example rely on that | RH5011-001 names that third kind of following code, and RH5011-007's "a statement or a switch label" follows | The spec then states what the code does and what RH5011-002 refers to | No diagnostic, fix, or output changes; the code already behaves so on `main` | spec amendment |
+| 3 | Skeptic, full pass | Accept the change doc | Accepted, with the amendment of row 2 | The skeptic's verdict is `proceed`; the one visible change is decided in row 1 | Row 1 decides the visible change | spec amendment |
 
 ## Follow-up candidates
 
@@ -30,4 +32,5 @@ None yet.
 - Done: claim, intake check, lane, spec author (`01-spec-author.md`, shape question), skeptic's table check (`02-skeptic.md`, table checked with corrections).
 - Done: the first batch; the standing offer is accepted and question 1 is decided as A.
 - Done: spec author full draft (`03-spec-author.md`), change doc `Draft`.
-- Next: skeptic full pass (`04-skeptic.md`); then accept the change doc and have `Status: Accepted` set.
+- Done: skeptic full pass (`04-skeptic.md`, proceed). Change doc accepted by the lead.
+- Next: spec amendment of row 2 with `Status: Accepted` (`05-spec-author.md`); then the test implementer (`06-test-implementer.md`). No numbers needed from the coordinator, no open output question.
