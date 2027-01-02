@@ -218,8 +218,8 @@ public class WrappedListAnalysisCostTests
 
     /// <summary>
     /// Verifies that an attribute argument list whose first argument is an array with arrays nested in each other, on
-    /// one line, and whose last argument spans lines is analyzed in time proportional to the nesting depth. An
-    /// attribute argument list cannot hold another attribute, because the parser reads none inside an attribute
+    /// one line, and whose last argument spans lines is analyzed in time proportional to the nesting depth. Attribute
+    /// argument lists nest in each other only in a file that does not compile
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

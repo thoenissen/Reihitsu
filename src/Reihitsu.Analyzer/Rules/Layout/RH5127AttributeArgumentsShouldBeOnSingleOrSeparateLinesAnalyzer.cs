@@ -102,8 +102,9 @@ public class RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer : D
         }
 
         // The rule withholds itself for a whole file with malformed syntax (RH5127-006), so the verdict covers the entire
-        // tree rather than the analyzed argument list. Attribute argument lists nest in each other only in such a file, so
-        // asking first also keeps the arguments of nested lists from being walked once per level
+        // tree rather than the analyzed argument list. Attribute argument lists nest in each other only in a file that does
+        // not compile; where that file has malformed syntax, asking first also keeps the arguments of nested lists from being
+        // walked once per level
         if (errorVerdicts.ContainsError(argumentList.SyntaxTree, context.CancellationToken))
         {
             return;
