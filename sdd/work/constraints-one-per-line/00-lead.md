@@ -28,7 +28,8 @@ Batch 2 (asked in the chat; built from `01-spec-author.md` and `02-skeptic.md`, 
 | 2 | RH5129: all constraints on one line below a comment or a directive | 2A: not reported |
 | 3 | A file with a syntax error | 3A: none of the three rules reports |
 | 4 | Texts and severity | 4A: the texts of the draft; warnings, enabled by default |
-| 5 | Column of a comment line above a constraint | 5A: aligned with the constraint below it; a directive keeps its column |
+| 5 | Column of a comment line above a constraint | 5A: aligned with the constraint below it |
+| 6 | Column of an indented directive above a constraint (corrects what question 5 said about directives) | 6A: goes to column 0 |
 
 With the second answer the maintainer asked whether a standard can be derived from these questions, because the same ones keep coming back. That is a process request, outside this run's diff.
 
@@ -56,6 +57,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Batch 2 answered.
 - Numbers from the coordinator: RH5128, RH5129, and RH5130 are final; no open run holds a lower one, so no merge to wait for. Report an unused one back.
 - Draft amended (e32991d, `03-spec-author.md`), change doc Accepted, lane check confirmed.
-- Waiting: output question 6 of `03-spec-author.md`, asked in the chat as 6A / 6B (recommended 6A). It corrects question 5, which wrongly said that an indented directive keeps its column under both options. It blocks a test, so no role runs until it is answered.
-- Next: with 6A, continue the second spec author (one bullet of RH5129-005, one sentence of the change doc); then the test implementer.
+- Question 6 answered (6A). No output question is open.
+- Running: the second spec author carries out 6A.
+- Next: the test implementer.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
