@@ -215,7 +215,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab withholds the fix wherever RH5601 reports it on the line of a directive other than a region
+    /// Verifies that a tab withholds the fix wherever RH5601 reports it on the line of a directive other than a region. A shebang
+    /// below the first line carries the two compiler errors it raises also in a branch the build does not compile
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -227,7 +228,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("#line 5→\"a\"\n#line default", DisplayName = "In front of the file name of a line directive")]
     [DataRow("#pragma→foo a", DisplayName = "In front of the text of an unknown pragma")]
     [DataRow("#if NEVER\n#:→package Foo\n#endif", DisplayName = "Directly behind the marker of a file-based program directive")]
-    [DataRow("#if NEVER\n#!→/usr/bin/env dotnet\n#endif", DisplayName = "Directly behind the marker of a shebang")]
+    [DataRow("#if NEVER\n{|CS9378:#|}{|CS9314:!|}→/usr/bin/env dotnet\n#endif", DisplayName = "Directly behind the marker of a shebang")]
     [DataRow("#if !NEVER→\n    int _x;\n#endif", DisplayName = "Behind the condition of an active branch")]
     [Requirement("SHARED-FIX-015")]
     public async Task NoFixIsOfferedForATabRH5601ReportsOnTheLineOfAnotherDirective(string lines)
@@ -447,7 +448,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
 
     /// <summary>
     /// Verifies that a tab in the text of a directive other than a region, or in the comment behind it, does not withhold the fix,
-    /// and stays as written
+    /// and stays as written. A shebang below the first line carries the two compiler errors it raises also in a branch the build does
+    /// not compile
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -461,7 +463,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("#if NEVER\n#error a→b\n#endif", DisplayName = "Message of an error in a branch the build does not compile")]
     [DataRow("#if NEVER\n#:package→Foo\n#endif", DisplayName = "Text of a file-based program directive")]
     [DataRow("#if NEVER\n#:property A=1→2\n#endif", DisplayName = "Value in a file-based program directive")]
-    [DataRow("#if NEVER\n#!/usr/bin/env→dotnet\n#endif", DisplayName = "Text of a shebang")]
+    [DataRow("#if NEVER\n{|CS9378:#|}{|CS9314:!|}/usr/bin/env→dotnet\n#endif", DisplayName = "Text of a shebang")]
     [Requirement("SHARED-FIX-015")]
     public async Task FixIsOfferedForATabInTheTextOfADirective(string lines)
     {

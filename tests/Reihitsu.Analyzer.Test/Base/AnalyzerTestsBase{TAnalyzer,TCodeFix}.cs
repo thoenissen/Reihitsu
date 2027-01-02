@@ -141,7 +141,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// exactly the expected text, line endings included
     /// </summary>
     /// <param name="source">The source text with markup for every expected diagnostic</param>
-    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="fixedSource">The expected fixed source text, with markup only for the compiler errors it still raises</param>
     /// <param name="endOfLine">Line break of both texts</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     protected static async Task VerifyCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine)
@@ -157,7 +157,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// that the fix applied to the source without markup returns exactly the expected text, line endings included
     /// </summary>
     /// <param name="source">The source text with markup for every expected diagnostic</param>
-    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="fixedSource">The expected fixed source text, with markup only for the compiler errors it still raises</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     protected static async Task VerifyExactCodeFix(string source, string fixedSource)
     {
@@ -165,7 +165,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
         TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(plainSource).ConfigureAwait(false));
+        Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(plainSource).ConfigureAwait(false));
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// marks several diagnostics, which a single fix cannot all remove
     /// </summary>
     /// <param name="source">The source text with markup for every expected diagnostic</param>
-    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="fixedSource">The expected fixed source text, with markup only for the compiler errors it still raises</param>
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="onConfigure">Additional configuration of the markup-based verification, such as the number of Fix All iterations it expects</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -191,7 +191,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
         TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var currentSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
 
-        var diagnosticCount = spans.Values.Sum(item => item.Length);
+        // Markup for a compiler error names no diagnostic the fix corrects
+        var diagnosticCount = spans.Where(item => item.Key.StartsWith("CS", StringComparison.Ordinal) == false)
+                                   .Sum(item => item.Value.Length);
 
         Assert.IsGreaterThan(1, diagnosticCount, "The source must mark several diagnostics; use VerifyCodeFixWithEndOfLine for one.");
 
@@ -205,7 +207,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
                            $"Fix {fixIndex + 1} must keep the line ending of the document.");
         }
 
-        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+        Assert.AreEqual(RemoveMarkup(fixedSourceWithEndOfLine), currentSource);
     }
 
     /// <summary>
@@ -215,7 +217,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// fixes are also applied to the raw text, so the line ending of every intermediate result is checked
     /// </summary>
     /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
-    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="fixedSource">The expected fixed source text, with markup only for the compiler errors it still raises</param>
     /// <param name="endOfLine">Line break of both texts</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine)
