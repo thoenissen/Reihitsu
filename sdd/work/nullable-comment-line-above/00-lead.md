@@ -26,4 +26,4 @@ None.
 
 ## Next step
 
-Skeptic done (proceed, 01-skeptic.md). Spec author done (02-spec-author.md, d6a93d2). Test implementer, then implementer.
+Skeptic done (proceed, 01-skeptic.md). Spec author done (02-spec-author.md, d6a93d2). Test implementer done (reproduced, 03-test-implementer.md, 8864b27). Implementer, then cleaner.
