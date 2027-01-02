@@ -1,222 +1,251 @@
-# Digest of the notes' text sections (2026-12-07 to 2026-12-19)
+# Digest of the notes' text sections (2026-12-20 to 2027-01-02)
 
-Source: the 67 notes under `squad/notes/` (every file but `README.md`), their *Questions*, *Cost*, *Time*, *Decisions taken*, and *Suggestions* sections. Usage tables were skipped. Note names below drop the date and `.md`; PR numbers are in brackets. Counts are of notes unless stated. "Done (file)" means the current process files already implement a suggestion; "open" means they do not.
+Source: all 164 notes `squad/notes/2*.md`, every section but `Usage` and `Time`, read in full. Runs are named by pull request. **Windows**: W1 = 12-20..12-22 (62 runs), W2 = 12-23..12-26 (47), W3 = 12-27..01-02 (55); `n (a/b/c)` gives the count per window. The mix differs: W1 is mostly tooling, tests, and docs runs, W2 and W3 mostly behavior changes, so a rise from W1 to W2 is partly mix; W2 against W3 is the fairer comparison. Counts of stops, rounds, and groups were tallied by hand from the prose and are approximate by a few; question rows were counted by script. "One run" marks an anecdote. "Open", "partly", "done" refer to the files on this branch.
+
+## 0. Totals
+| | W1 | W2 | W3 | All |
+|---|---|---|---|---|
+| Runs | 62 | 47 | 55 | 164 |
+| Question rows in the tables (a few rows hold a whole batch) | 115 | 268 | 308 | 691 |
+| Runs that stopped for the maintainer | 18 | 41 | 41 | 100 |
+| Stops | ~50 | ~94 | ~105 | ~249 |
+| Runs with 3 or more stops | 8 | 14 | 15 | 37 |
+| Repair rounds (final and CI rounds included) | ~46 | ~64 | ~69 | ~179 |
+| Runs with a repair round | 30 | 32 | 39 | 101 |
+| First cause of a round: auditor / spec checker | 28 / 14 | 35 / 23 | 30 / 31 | 93 / 68 |
+| First cause of a round: validator / CI / lead's own check | 3 / 1 / 0 | 4 / 2 / 0 | 3 / 4 / 1 | 10 / 7 / 1 |
+| Answers that departed from the recommendation | 16 | 16 | 8 | 40 (~6 %) |
+
+Rounds per run that had one: ~1.5 / 2.0 / 1.8. Rounds started by the spec checker grow in every window; rounds started by the auditor do not.
 
 ## 1. Runtime
+**1.1 The validator's default run was cut off by the time limit of its background shell call and repeated from the start: 15 runs (7/3/5), not stopped.** #2349, #2393, #2396, #2400, #2404, #2413, #2419, #2456, #2499, #2526, #2527, #2538, #2545, #2547, #2583. Cost 9–11 min each; #2419 lost two runs (validator 53 min), #2396 26:44, #2456 34 min, #2527 32, #2545 36. The limit was 10 min in most, the harness default of 30 in #2419, and in #2456 the lead's prompt had named the 10 minutes. Counter-example: #2433 named 2 h in the prompt and passed at the first try. The validator role file says "run it in the background and wait" and names no limit.
 
-Only the notes from 2026-12-17 on have a *Time* section. The earlier ones state durations in *Cost* text only. No note records how long a stop for the maintainer lasted: `usage.sh` leaves waits out of a spawn's duration.
+**1.2 The default run is the longest stage of most runs, and it is growing again.**
+- After #2351 (cost tests out of the default run) the analyzer tests took 341–383 s (#2374, #2388, 12-20/21) against 630 s before (#2354). Whole default run: 11–13 min on 12-20/21, ~15–17 min on 12-21..23, 843 s in #2547 (12-30), ~19 min in #2583 and ~26 min of summed time in #2584 (01-01).
+- `Reihitsu.Tooling.Test` became the second long project: 398 s (#2445), "about as long as the analyzer tests" (#2478), ~11 min next to others (#2510).
+- Validator spawn times named: 22–39 min (#2393 22:30, #2525 25, #2508 28, #2523 30, #2527 and #2535 32, #2557 39, of which ~17 min were gaps between its script calls).
 
-### 1.1 Full test runs dominate wall-clock time (19 notes)
+**1.3 The default run was split by project against the role file ("never split it"): 22 runs (3/9/10), growing.** #2405, #2425, #2445, #2455, #2472, #2478, #2479, #2480, #2498, #2499, #2503, #2505, #2506, #2510, #2517, #2548, #2570, #2579, #2580, #2581, #2584, #2587. No run reports a failure caused by it. Gains stated: 1421 → 828 s (#2405), ~19 → 14 min (#2455), "about a third" less (#2472), to a third (#2505), more than halved (#2503), 26 → 13 min (#2584), 11 min in two lanes (#2517). Advice given: one Release build first; Analyzer in one lane and Tooling first in the other; at most three projects at once on 4 cores and 15 GB. Reason given in several: the maintainer or the session's instructions asked to split slow commands.
 
-- **The validator's full default run takes 15–21 min**, for any diff: core-dead-code-removal [#2212] ~16, host-reference-set-owner [#2214] ~12, rh5114-shared-doc-comment-test [#2200] ~19, change-doc-edit-lane [#2259] ~16 ×2, linear-cost-timing [#2261] ~17, output-question-non-code [#2298] ~16, playground-visible-surface [#2260] ~15, special-cases-scope [#2299] ~20, deferred-register [#2312] ~17, wall-clock-time [#2321] 17:01, attribute-list-line-breaks [#2325] 17:17, attributed-accessor-list [#2323] 18:03, rh7101-fix-type-shapes [#2324] 21:13, test-unused-usings-everywhere [#2328] 17:22, test-unused-usings [#2326] 16:43, attribute-list-interior-comment [#2337] 21:39.
-- **The implementer runs the same full projects again.** Its spawn takes 21–37 min, and its test time is about the same as the validator's:
+**1.4 Serial roles that overlapped without harm: 18 runs (5/5/8).** Spec checker beside the auditor in a repair round: #2402, #2433, #2480, #2490, #2513, #2528, #2579, #2587, #2552. Cleaner beside the spec checker: #2486, #2512, #2517. Validator beside a repair audit: #2461, #2477, #2425, #2423, #2570. Validator beside the spec checker: #2408 (no spec diff). Savings "several minutes per round" (#2402), ~4 min (#2423).
+**The validator started before the audit's verdict was wasted in 6 runs (0/1/5):** #2465, #2506, #2518, #2560, #2562 (five runs, one stopped, three repeated), #2584 (two stopped, ~15 min). Any finding under `src/` or `tests/`, also a comment, discards it. So: overlap spec checker and auditor, and the validator only with the audit *of a repair*.
 
-  | Note [PR] | Implementer spawn | Implementer tests | Validator tests |
-  |---|---|---|---|
-  | attribute-list-line-breaks [#2325] | 22:08 | 948 s | 889 s |
-  | attributed-accessor-list [#2323] | 21:00 | 815 s | 991 s |
-  | test-unused-usings-everywhere [#2328] | 37:36 | 877 s | 968 s |
-  | test-unused-usings [#2326] | 27:12 | 684 s | 987 s |
-  | attribute-list-interior-comment [#2337] | 22:18 | 1184 s | 1215 s |
-  | param-typevar-list-placement [#2329] | ~35 min | ~950 s | ~1280 s |
+**1.5 The architecture project runs in full in nearly every writing role's spawn: 9 runs name it (5/2/2).** #2366, #2374 (6×), #2378 (5×, ~8 min), #2383 (20×), #2384 (~100 s each), #2459 (6×, 695 s), #2474 (10×), #2530, #2532.
 
-  - In param-typevar-list-placement, the test implementer also took ~35 min and ran ~1300 s of tests, with a third full analyzer run.
-  - In host-reference-set-owner [#2214], the implementer's full run took 15 min.
-  - In declaration-head-joins [#2319], the implementer took 44 min, "mostly full test runs hitting the background time limit".
-  - Notes that say "implementer and validator dominate wall-clock time": test-unused-usings, test-unused-usings-everywhere, host-reference-set-owner, attribute-list-interior-comment, param-typevar-list-placement (5).
-- **The full analyzer project alone takes 10.5–14 min:**
-  - test-unused-usings (12-18): ~10.5 min;
-  - wall-clock-time (12-17): 11 m 39 s for 16,492 tests, measured;
-  - attribute-list-interior-comment (12-19): 12–13 min;
-  - param-typevar-list-placement (12-19): 697–820 s, "12–14 min".
-- **Tests and builds are 30–65 % of the summed spawn time.** These are the five notes whose *Time* lists every spawn (spawn durations added up, against test and build seconds from the timing log):
+**1.6 Merges of a moving `main`: ~26 runs with real work (7/13/7), peak in W2.** Heaviest: #2452 (seven merges), #2454 (conflicts after publishing cost ~16 spawns and `main` was red), #2486 (two merges, ~80 min of role time), #2487 (15 conflicting files), #2451, #2453 (spec author 35 min), #2511 (three merges), #2567 and #2572 (three each). Causes: several open runs on documentation comments, tabs, and comment spacing at once; one-line rows every spec change edits (`Uses`, requirement ledger).
+- Requirement-ID collisions: 5 runs (3/1/1): #2308, #2383, #2402, #2458, #2511. None since the coordinator assigns numbers (12-31); answers came "within minutes" (#2562, #2574).
 
-  | Note | Summed spawn time | Tests and builds |
-  |---|---|---|
-  | attribute-list-line-breaks | ~2 h 34 min | ~50 min |
-  | attribute-list-interior-comment | ~2 h 27 min | ~56 min |
-  | attributed-accessor-list | ~2 h 18 min | ≥40 min (spec-checker runs not logged) |
-  | test-unused-usings-everywhere | ~1 h 56 min | ~41 min |
-  | test-unused-usings | ~52 min | ~34 min |
+**1.7 Small diffs that paid a full default run: 13 (12/1/0).** Markdown-only #2348 (17 min), #2349 (33 min): done by #2350. Still paid: one test file or comment-only edit (#2384, #2396, #2404, #2408, #2409, #2424, #2438, #2473), tooling-only diffs (#2354, #2385, #2395: 13 of 16 min in projects that cannot reach the change).
 
-  The roles run one after another, so these sums are close to each run's wall-clock time, excluding the stops.
+**1.8 Environment.**
+- SDK host `builds.dotnet.microsoft.com` blocked: 6 runs, 12-22/23 only (#2440–#2445); each lead fetched the SDK another way. Stopped.
+- Sessions started without the repository, so roles could not be spawned and a second session took over: 9 runs, 12-23/24 only (#2457–#2463, #2466, #2468). Stopped.
+- Usage limits interrupted a role: 9 runs, 12-23/24 only (#2451, #2453, #2454, #2458, #2462, #2463, #2464, #2467, #2468); agents were continued without loss, except one validator run that started again (#2463).
+- One run each: a role wrapped `apply-fix.sh` in its own `flock` and waited for itself ~10 min (#2511); two hung experiment runs ~20 min (#2427); `apply-fix.sh` sweeps ran out of memory (#2486, #2489; fixed by #2547); six Release builds lost to IDE0061 (#2373, fixed by #2387).
 
-### 1.2 What grows over time
+**1.9 Several roles build the same throwaway implementation: 10 runs (2/5/3).** #2549 (four prototypes, three of ~40 min), #2468 (three clones), #2455 (12 min of full tests on the option that was not recommended), #2453, #2480, #2445, #2423, #2431, #2546, #2548. The single skeptic prototype is praised (#2423, #2445, #2453: it found the affected tests, costs, and defects before tests existed); the repetition is the waste.
 
-- **The test suites.** Counted in the repository (not stated by any note), from `c7db012` (2026-12-11, the shallow clone's oldest commit) to HEAD:
-  - `[TestMethod]`/`[DataRow]` attributes in `Reihitsu.Analyzer.Test` grew from 15,921 to 18,655 (+17 % in 8 days);
-  - in `Reihitsu.Formatter.Test`, from 8,959 to 9,878 (+10 %);
-  - the notes show the same trend: the analyzer project took ~10.5 min on 12-18 and 12–14 min on 12-19, and validator test time rose from 889–991 s (12-18) to 1215–1280 s (12-19).
-- **Every behavior run adds a wide test matrix.** Notes name the test implementer as a top spawn in 25+ runs:
-  - 86 cells in chained-members-fix-order;
-  - 52 cases in rh3004-brace-comment;
-  - 27 test files in attribute-list-interior-comment;
-  - ~120 existing tests touched in unsup-type-name-trivia;
-  - 1,162 lines in rh5404-nested-semicolon.
+## 2. Cost
+- **Most expensive spawns named:** the skeptic, the first full audit, and the first test implementer share the top in almost every behavior run (growth 150–320k tokens each); the full spec draft follows. Largest named: test implementer 640k cache write (#2382), ~500k (#2309); auditor ~446k (#2560); skeptic 312k and auditor 323k (#2545).
+- **Production size does not set the cost.** One condition: #2460, #2468, #2472, #2548; two lines: #2537; three lines: #2580; 12 lines: #2525; ~30 lines with 3 rounds: #2467.
+- **The spec author is the most re-spawned role.** 13 times #2546, 11 #2451, #2511, #2566, 10 #2309, #2496, #2506, 9 #2490, #2567, 8 #2382. 1.45M tokens of cache writes in nine spawns (#2567). Cause: one fresh spawn per answer batch, amendment, and wording finding; at least 21 notes give "earlier agent large, cache cold" as the reason.
+- **Answers that arrive one batch at a time multiply it:** each late batch costs a spec author, often a test implementer and an implementer (#2309, #2431, #2490, #2524 with ~14 of 46 spawns on `[GeneratedCode]`, #2546).
+- **Conditions built and then replaced by one refusal:** #2546 (three sets of conditions), #2562 (190 test cases and most code deleted; two rounds and three audits avoidable), #2481 (630 lines removed; twelve audit findings on one line of text), #2581 (condition decided four times), #2571 (requirements 8–13 written and taken out).
+- **Lead reads:** #2406 (docs run of two roles): the lead's required reads cost more than either role. `squad/lead.md` grew from 38.9 kB (previous review) to 44.0 kB.
 
-  The suite therefore grows with every run.
-- **Cost tests are the slowest test classes.** In the wall-clock-time measurement, the three `*CodeFixCostTests` classes take 63, 33, and 22 s of summed time with 1–3 tests each. They are ranks 1, 4, and 14 of 619 classes.
-- **Process reading load.** Counted in the repository:
-  - the process text (squad/ without notes and deferred, sdd/*.md, AGENTS.md, CLAUDE.md) grew from 247.7 kB to 265.7 kB (+7 %) between 12-11 and 12-19;
-  - `squad/lead.md` grew from 36.7 kB to 38.9 kB;
-  - `failure-classes.md` is 30 kB.
-
-  rh7110-operator-rationale [#2257] says that in a two-role docs run "the lead's own reads of the playbook and its parts were the largest cost". No other note measures the lead's reading load.
-- **Spawns per run.** These counts are from *Cost* text; the usage tables are another agent's.
-  - Multi-spawn runs are common throughout. The spec author was spawned 5–8 times in 13 notes:
-    - attribute-join-list-unwrap 7, layout-fix-part-writeback 8, empty-type-trivia-semicolon 8, rh7004-multiline-literal-fix 6;
-    - chained-members-fix-order 5, kept-part-leading-comments 6, fmt-struct-031-conditional 5, unsup-type-name-trivia 7;
-    - fix-scope-p9 5, shared-line-scope 6, attributed-accessor-list 5, attribute-list-interior-comment 4, attribute-list-line-breaks 4.
-  - No note claims that spawn counts rose over time. The heaviest runs are spread over 12-08 to 12-18.
-- **Lead session and context.** Lead spawn durations are 3–39 min:
-  - declaration-head-joins 0:39:09, test-unused-usings-everywhere 0:14:38, attributed-accessor-list 0:12:28, attribute-list-line-breaks 0:11:43, attribute-list-interior-comment 0:10:28, wall-clock-time 0:18:00;
-  - these figures exclude waits for roles.
-
-  No note reports a compaction or a lead context problem. kept-part-leading-comments reports that the lead's scripted edits to `00-lead.md` failed silently twice.
-- **Not growing: flaky validator re-runs.** They stopped after 12-12 (see 1.3).
-
-### 1.3 Re-runs of the full test set (8 notes, 10 extra validator runs of ~16 min each)
-
-`LongExpressionCostTests` failed its wall-clock bound under load, and `scripts/test.sh` then stopped at the first failing project, so later projects had no result:
-
-- rh7103-instance-operators [#2188];
-- rh3201-safe-fix-inputs [#2199];
-- unused-codefix-resources [#2211];
-- node-in-document-writeback [#2224];
-- rh5113-fix-guards [#2222]: 3 validator runs, a VBCSCompiler at 170 % CPU;
-- change-doc-edit-lane [#2259];
-- rh3002-remaining-positions [#2249];
-- work-folder-pointer-check [#2263]: 3 runs.
-
-The causes given were the issue manager or other agents running in parallel, and a lingering compiler server. The timing bound was reworked by linear-cost-timing [#2261] (12-12), and no later note reports a flaky re-run.
-
-The stop-at-first-failure behavior is still present: `scripts/test.sh` exits on the first failing project.
-
-### 1.4 Other runtime sinks
-
-- **Cost-test sizing.**
-  - rh3002-analysis-time [#2190]: sizing passes on head and main of 20–40 min each, two re-sized after an audit.
-  - rh5107-fix-through-formatter [#2255]: the validator, not the implementer, found a quadratic path, because the bound had narrow headroom.
-  - unsup-type-name-trivia [#2278]: a CI-only failure under the coverage job, then a CI repair round.
-- **Merges of `main` (11 notes).**
-  - Before the audit or during the run: rh5419-fix-follows-formatter, default-accessibility-one-owner (2 merges), kept-part-leading-comments (4-file conflict, "the most expensive part after the first audit"), playground-visible-surface, fmt-struct-031-conditional, unsup-type-name-trivia, declaration-head-joins (2 merges, 6 conflicts), attribute-list-interior-comment.
-  - After publishing: rh5107-fix-through-formatter, accessor-list-gap-unsupported, rh5404-nested-semicolon. These relied on CI instead of a second validator run.
-- **Waiting on external events (4 notes).**
-  - NU1903 advisory: rh3002-analysis-time waited for the Dependabot merge; rh3004-operand-parentheses was also blocked by it.
-  - Account or weekly usage limits: rh3004-operand-parentheses, shared-line-scope.
-  - Background time limit: declaration-head-joins.
-- **Foreground shell limit.** param-typevar-list-placement asks the validator to run in the background from the start. Already done: `squad/roles/validator.md` says "When the default run can outlast one foreground shell call, run it in the background". That text has been in the file since at least 12-11.
-- **Markdown-only diffs still run the full default set (15–20 min):** output-question-non-code, playground-visible-surface, special-cases-scope, deferred-register (17 min for a one-line compiled change), change-doc-edit-lane.
-
-## 2. Cost — what the notes blame (roles named "most expensive" or "largest")
-
-| Spawn named | Notes |
-|---|---|
-| Auditor (mostly the first audit) | ~45: almost every behavior run, plus gh-api-route, squad-intake-failure-classes, trivia-free-measurement, work-folder-pointer-check, wall-clock-time (4 spawns, about a third of requests). Small-diff cases: rh5114-shared-doc-comment-test (one-line diff, "costs more than the rest together"); playground-visible-surface (9-line Markdown, ~1.3M cache read at high effort) |
-| Skeptic | ~35: largest in core-dead-code-removal, change-doc-work-pointers, playground-large-input-latency, linear-cost-timing, unused-codefix-resources, elastic-trivia-code-fixes. Often called worth it: attribute-placement-scope, rh5419-fix-follows-formatter, rh5113-fix-guards |
-| Test implementer (first matrix) | ~25: largest in attribute-list-interior-comment, rh7004-multiline-literal-fix, declaration-head-joins, chained-members-fix-order, fix-column-from-formatter, rh7101-fix-type-shapes, unsup-type-name-trivia, fix-scope-p9, rh3004-brace-comment, enum-members-per-line, rh5108-parameter-list-layout. Sizes: ~250–320k context growth; 44M and 26M cache read in two runs |
-| Repeated audits of one class | layout-fix-part-writeback (4 audits at 170–290k), rh3004-operand-parentheses, rh7501-blank-before-break, rh3002-remaining-positions (5 auditor passes, "roughly half the run's tokens"), empty-type-trivia-semicolon, shared-line-scope |
-| Validator (as a cost, not only time) | unused-codefix-resources (the second run was the largest cost after the skeptic and the auditor) |
-| Lead reads | rh7110-operator-rationale |
-| Spec author | split-line-breaks-spec (84k); attribute-list-interior-comment (~220k, 23 min); attribute-list-line-breaks (draft rewritten after a wrong rare-shape decision) |
-
-## 3. Roles and models (tiers per `.claude/agents/README.md`)
-
-- **Validator (small tier, low effort).** No note blames the model. Its 16–21 min are test-run time.
-  - It broke its role rule once: it started the line-count rows during the default run (rh2004-operator-public).
-  - Its timing-log lines were missing in wall-clock-time and rh7101-fix-type-shapes.
-- **Cleaner (medium tier, low effort), 4 notes:**
-  - issue-2180-using-line-breaks [#2246]: given an extra item, it did only that item and skipped formatting and the Release build.
-  - rh7101-fix-type-shapes [#2324]: a partial-class split copied usings and summary wholesale, causing two audit findings in two rounds.
-  - test-unused-usings [#2326]: it did not set `SQUAD_ROLE`.
-  - trivia-free-measurement [#2185]: it satisfied S4036 by PATH lookup, against the rule's intent.
-- **Spec checker (medium tier):** two notes report that it ran concurrently with the cleaner and missed the cleaner's handover (fmt-struct-031-conditional, test-unused-usings-everywhere). No note questions the tier.
-- **Auditor (large tier, high effort):** two notes ask for a lighter audit on tiny or Markdown diffs (rh5114-shared-doc-comment-test, playground-visible-surface).
-- **Implementer (large tier, medium effort):**
-  - it used `git stash` against the rule in 3 notes: rh2004-operator-public, rh3002-analysis-time, rh7004-multiline-literal-fix;
-  - attribute-list-line-breaks: it builds only Debug, so a Release-only RH7103 error reached the next role.
-- **Issue manager:** linear-cost-timing: it filed a candidate the lead had dropped. Running it in parallel with the validator caused timing flakes (rh3201-safe-fix-inputs, node-in-document-writeback).
+## 3. Roles
+- **Spec author (large, medium effort).** Good: shape questions first, examples run. Weak, recurring:
+  - the change doc's lists are incomplete (*Affected requirements*, *Visible output changes*, Fix All, `Decisions`): ~20 runs (2/11/7), see 5.
+  - sentences that promise more than holds ("the fix is offered for every other input", overview sentences, a `Why:`): ~14 runs (6/3/5): #2409, #2411, #2420, #2427, #2428, #2437, #2467, #2489, #2501, #2538, #2567, #2572, #2580 (both rounds), #2587 (both rounds).
+  - a requirement still written as a list although the role file asks for the cause (#2534, #2566, #2545).
+- **Skeptic (large, high effort).** The most often praised role. It narrowed or widened issues rightly (#2374, #2396, #2405, #2574 from two fixes to eleven, #2423, #2460, #2570). Missed, found later: conditional directives (#2509, #2584), syntax errors inside a parent (#2551), typographic quotes (#2532), skipped text (#2539, #2562), the neighbour behind a moved tag (#2490), rename fixes and the layout-only mode (#2528).
+- **Test implementer (large, medium effort).** Wide matrices. Weak:
+  - tests the implementer rightly disputed: 16 runs (7/3/6), e.g. six tests in #2423, three in #2583; cause: expected text taken from a wrong spec example or from assuming what a fix leaves alone. Three W3 runs met the same helper that applies the first fix only (#2580, #2581, #2583).
+  - existing tests with the old output missed by a text search: 12 runs (6/3/3): #2309 (30 tests), #2382 (19), #2445 (72 affected, most missed), #2384, #2423, #2425, #2451, #2465, #2495, #2517 (fixtures built from fragments), #2562, #2574.
+  - more than 10 data rows per test (RH2010): 6 runs, all W3.
+  - conditions without an isolating test, found by the auditor's mutations: 7 runs (0/4/3): #2452, #2464, #2477, #2487, #2528, #2568, #2584.
+- **Implementer (large, medium effort).** Few production findings. Recurring: a private copy of a shared helper (section 5), a quadratic read (section 5), a Release-only error passed on because it builds Debug (#2453, #2480; and the `.editorconfig` case #2373). One run each: reported a project as run although it had not finished (#2431); deleted a branch as unreachable by reading (#2506). `git stash` in the shared tree: #2354, #2388; none after 12-21.
+- **Cleaner (medium, low effort).** Four small slips, one run each: an unchecked claim (#2354), a force-added `timing.log` (#2307), whole test projects run again (#2552, #2401). Skipped after Markdown-only or test-data repairs in over 20 runs without harm.
+- **Spec checker (medium, medium effort).** Finds 68 of ~179 first causes, nearly all text. Missed once and found on its second pass: #2587. Its finding "no new test" for an updated tagged test was wrong (#2535).
+- **Auditor (large, high effort).** Finds the real defects: safety rails (#2442, #2487, #2509, #2511, #2532, #2546, #2584) and cost. Generated sweeps are what finds them (#2431, #2458, #2498, #2528, #2532, #2574). Weak: named two of five places that state one rule (#2465); missed in the first audit what the second found (#2431, #2443).
+- **Reduced audit:** used in #2365 without harm; no note complains.
+- **Validator (small, low effort).** The tier is not blamed for results. Process slips: no time limit (1.1), idle gaps of 17 min (#2557), a handover without `[skip ci]` and a push of its own (#2525).
+- **Issue manager:** `flock` wrap (#2511). **Lead:** merge not finished before the next spawn (#2458, #2496), wrong SHA in prompts (#2350), a visible output decided alone (section 4), a message to the wrong agent (#2562).
 
 ## 4. Stops and questions
+**4.1 Number.** 100 of 164 runs stopped, ~249 stops. 23 runs asked 10 or more questions: #2431 and #2562 (21), #2481 (~23 in six batches), #2309 (19), #2452 and #2487 (18), #2382 (17), #2570 (16), #2511 (15), #2383, #2490, #2524, #2567, #2571 (14), #2423, #2545, #2546, #2566 (13) and others. Most stops: #2431 (10), #2309 (~8), #2546 (7), #2383, #2481, #2490, #2567, #2571 (6). The escalation rule "ask unless an example decides it" (#2349, 12-20) is the base; #2571 says of four of its stops that each "followed the rule" and nothing asked whether the class was worth deciding.
 
-- **Totals.** 39 of 67 notes asked questions, ~138 rows: 102 output questions, 26 escalation 10, 5 other (escalations 4 and 9, a failure on `main`). Roughly 76 stops in total, with up to 6 in one run (layout-fix-part-writeback) and 4 in node-in-document-writeback, rh7004-multiline-literal-fix, rh3002-remaining-positions, and declaration-head-joins.
-- **Answered as recommended: ~123 (89 %).** 13 not as recommended, and 2 deferred or implied (node-in-document-writeback #7, fix-column-from-formatter 7b).
-  - 10 of the 13 are escalation 10. The maintainer declared a shape unsupported that the lead had recommended not to declare:
-    - unsup-type-name-trivia [#2278] 5×;
-    - declaration-head-joins [#2319] 3×.
+**4.2 A later batch held neighbours of an earlier answer: 21 runs (4/8/9), not falling.** #2309, #2376, #2382, #2425, #2431, #2440, #2442, #2464, #2486, #2490, #2495, #2498, #2510, #2524, #2526, #2545, #2546, #2549, #2567, #2571, #2573. Reasons given:
+- an option drew a boundary but not every construct had a row (#2376, #2464 six cells of one `#if` table in three batches, #2567, #2573, #2579);
+- the question's list came from the issue or a title search, not the code (#2440 missed RH6002, #2442 missed RH5104, #2524, #2572);
+- an answer opened a new surface whose failure modes were not listed (#2510: every way `.editorconfig` can fail, three more stops; #2382: reason texts);
+- the number of blank lines or the line behind a moved token was not stated (#2498, #2490).
 
-    Other escalation-10 answers against the recommendation: shared-line-break-owner [#2182] (did not declare), attr-split-one-impl [#2168] (a counter-question).
-  - The other three: rh5108-parameter-list-layout (a new rule C), node-in-document-writeback (a rule instead of an option), rh3002-remaining-positions (escalation 9; the maintainer kept what the lead would cut).
-  - So the lead's escalation-10 recommendation is the weakest predictor.
-- **Ask-backs and re-asks (6 notes):** attr-split-one-impl, rh5419-fix-follows-formatter, removed-break-judgment, rh5108-parameter-list-layout (a wrong "common code" premise), node-in-document-writeback (2 answers given as rules), unsup-type-name-trivia (answers widened in 3 steps, each re-running the spec author and the skeptic).
-- **Questions the lead could have avoided or decided:**
-  - an earlier answer was recorded only in an agent-footer comment, so it was asked again (2): rh2004-operator-public, enum-members-per-line;
-  - neighbours missing from an earlier batch, costing an extra stop (3): layout-fix-part-writeback (questions 6–8), node-in-document-writeback, rh5108-parameter-list-layout;
-  - an escalation 4 that the structural goal did not need (1): attr-split-one-impl.
-- **Questions that should have been asked earlier:**
-  - lead decisions later withdrawn and asked (5): sibling-braces-unicode-eol, fix-column-from-formatter (question 3), unsup-type-name-trivia (decision 9), rh5109-fix-follows-formatter (rule page, caught by the audit), removed-break-judgment (question 3, from the audit);
-  - a rare-shape decision overturned by the skeptic before asking (1): attribute-list-line-breaks.
-- **Rejected after publishing: 1.**
-  - param-typevar-list-placement [#2329]: the lead decided a question of principle as a "rare shape" because no corpus file held it.
-  - The maintainer rejected the PR and asked why it was not asked; four output questions followed.
-  - The whole first pass was thrown away in substance.
-- **"Rare shapes are the lead's" in use.** The lead decided without a stop in fix-scope-p9, shared-line-scope, rh5404-nested-semicolon, and attribute-list-interior-comment. Two of those notes are the misses above.
-- **Maintainer said "no further questions"** in enum-members-per-line and rh3004-brace-comment.
+**4.3 A visible output first filed as an internal choice or decided by the lead: 8 runs (1/4/3).** #2425, #2442 (wrong fact), #2443, #2444, #2481, #2524, #2540, #2545. Each cost a stop of its own; #2540 and #2545 ask for the same check in the same words.
 
-## 5. Repairs and re-spawns
+**4.4 Files with a syntax error: 6 runs, all W3, always answered the same way (not reported, or refused).** #2545 Q13, #2551 Q6–7, #2562 Q13, Q15, and Q21, #2571 Q8–14, #2579 Q7, #2587 Q3. SHARED-JOIN-002 states it for its rules; #2578 asks it for all. Cost in #2571: four stops and at least five spawns.
 
-There were ~66 repair rounds in 44 of 67 notes, and 23 notes had none. Three runs used the maximum of 3: rh7004-multiline-literal-fix, declaration-head-joins, test-unused-usings-everywhere. There were also 18 architecture-finding passes in 10 notes: squad-intake-failure-classes, layout-fix-part-writeback, rh3004-operand-parentheses, rh7501-blank-before-break, empty-type-trivia-semicolon, rh3002-remaining-positions, rh5108-parameter-list-layout, shared-line-scope, wall-clock-time, attributed-accessor-list. A note counts in more than one group below.
+**4.5 Texts, titles, and basics of a new rule asked late: 5 runs (2/0/3):** #2382, #2428, #2555, #2567, #2570; always answered as drafted.
 
-| Cause | Notes |
-|---|---|
-| A class enumerated by shape or category instead of by cause, so each audit finds the next member | 16: layout-fix-part-writeback, rh3004-operand-parentheses, rh7501-blank-before-break, empty-type-trivia-semicolon, rh3002-remaining-positions, rh3005-swapped-operand-layout, shared-line-scope, attributed-accessor-list, attribute-join-list-unwrap, test-unused-usings-everywhere, squad-intake-failure-classes, wall-clock-time, rh3002-analysis-time, rh7004-multiline-literal-fix, kept-part-leading-comments, removed-break-judgment |
-| Documentation-mode or trivia ownership (`///`, `/** */` moving to the next token) | 5: elastic-trivia-code-fixes, rh3004-brace-comment, empty-type-trivia-semicolon, rh7501-blank-before-break, kept-part-leading-comments |
-| Spec or change-doc gaps found by the spec checker (missing `Decisions` entry or change doc, tag, wording) | ~13: attribute-join-list-unwrap, rh7501-blank-before-break, removed-break-judgment, rh7004-multiline-literal-fix, fix-column-from-formatter, rh3002-remaining-positions, declaration-head-joins, shared-line-scope, attribute-list-line-breaks, test-unused-usings-everywhere, output-question-non-code, playground-visible-surface, rh7101-fix-type-shapes |
-| Missed copies or restatements (pointer files, private helper copies, one rule in several places) | 9: playground-visible-surface, special-cases-scope, deferred-register, default-accessibility-one-owner, rh3201-safe-fix-inputs, rh7501-blank-before-break, rh7101-fix-type-shapes, wall-clock-time, squad-intake-failure-classes |
-| Weak or missing tests, stale test summaries | ~10: trivia-free-measurement, apply-fix-diagnostics-mode, issue-2180-using-line-breaks, rh3004-brace-comment, attribute-list-interior-comment, rh5113-fix-guards, removed-break-judgment, rh3005-swapped-operand-layout, fix-column-from-formatter, wall-clock-time |
-| A regression the PR introduced, caught by the audit | 8: attr-split-one-impl, attribute-placement-scope, chained-members-fix-order, shared-line-break-owner (Fix All), rh7004-multiline-literal-fix, kept-part-leading-comments (merge), fix-scope-p9, declaration-head-joins (a guard removed on a wrong reachability claim) |
-| Cost or timing tests | 3: rh3002-analysis-time, rh5107-fix-through-formatter, unsup-type-name-trivia (CI) |
+**4.6 Questions a precedent answers.**
+- Recorded round answers with the agent footer, asked again or looked up: 12 runs (8/1/3): asked again #2376, #2382, #2383, #2402, #2467, #2508, #2517, #2536; treated as no answer #2377; accepted after a lookup in the coordinator's log #2384, #2409, #2425. The recorded answer was confirmed each time except in #2383 and #2536, where the maintainer reshaped it.
+- "As the sister rule": titles, severities, indentation (#2545 Q8–9, #2551 Q4–5, #2587 Q7, #2555 Q7). All as recommended.
+- Good example: the principle recorded in #2546 ("what cannot be formatted safely is not formatted, braces are a service") decided every question of #2556 and #2557, without a stop.
 
-Re-spawns outside repair rounds:
+**4.7 Standing answers ("no further questions, take the recommendation"): 8 runs (0/2/6).** #2443 (after the 8th), #2481 (6th batch), #2506 (after batch 2), #2526 (4th), #2524 (5th), #2532 (none came up), #2535 (with the first answers; five questions then taken by recommendation and listed in the PR), #2566 (4th stop). Related signs of fatigue: #2546 (asked how many more would come), #2562 (asked for an overview instead of 20 single questions), #2571 (asked why broken files are analyzed at all), #2511 (batch 1 had to be rewritten because the problem was not visible in it).
 
-- **Fresh spec author because of context size or a cold cache:** 10 notes. attribute-join-list-unwrap, blank-line-after-directives, rh2004-operator-public, shared-line-break-owner, rh5419-fix-follows-formatter, node-in-document-writeback, chained-members-fix-order, kept-part-leading-comments, attributed-accessor-list, attribute-list-interior-comment.
-- **Disputed tests needing another test-implementer pass:** 10 notes. rh7103-instance-operators, attribute-join-list-unwrap, shared-line-break-owner, rh7004-multiline-literal-fix, enum-members-per-line, accessor-list-gap-unsupported, attribute-list-line-breaks, rh3002-remaining-positions, fmt-struct-031-conditional, param-typevar-list-placement.
-- **Lane widened mid-run, re-running the spec author:** 7 notes. rh3201-safe-fix-inputs, issue-2180-using-line-breaks, rh5107-fix-through-formatter, fix-scope-p9, change-doc-work-pointers, test-unused-usings-everywhere, param-typevar-list-placement.
-- **Validator re-runs:** 8 notes; see 1.3.
+**4.8 Every answer that departed from the recommendation (40).**
 
-## 6. Recurring suggestions (2+ notes) and their status
-
-| # | Suggestion | Notes | Status |
+| PR | Kind | Question | Recommended → answered |
 |---|---|---|---|
-| R1 | Let `scripts/test.sh` run every project and fail at the end | rh7103-instance-operators, unused-codefix-resources, change-doc-edit-lane, rh5113-fix-guards, work-folder-pointer-check (5) | **open**: `scripts/test.sh` still `exit`s on the first failing project |
-| R2 | Avoid load flakes in cost tests: run the validator alone, not beside the issue manager; shut down build servers; retry | rh3201-safe-fix-inputs, node-in-document-writeback, rh5113-fix-guards, rh7103-instance-operators (4) | flake addressed by #2261 (linear-cost-timing), and no later re-run. No ordering or build-server rule is in `squad/` |
-| R3 | A Markdown-only tooling diff runs only the architecture tests, not the full default set | output-question-non-code, playground-visible-surface, special-cases-scope (3) | **open**: `squad/lanes.md` has the tooling lane always run the validator; only the cleaner is skipped |
-| R4 | Lead prompts carry `SQUAD_ROLE` and `REIHITSU_TIMING_LOG` (or the scripts derive them) | wall-clock-time, rh7101-fix-type-shapes, test-unused-usings, attribute-list-interior-comment (4) | **partly done** (`squad/README.md`, *Rules for every role*, tells the roles); `squad/lead.md` does not name them, and later notes still show gaps |
-| R5 | Implementer or process editor sweeps (`rg`) for restatements of every rule it changes | playground-visible-surface, special-cases-scope, deferred-register (3); related: squad-intake-failure-classes, rh7101-fix-type-shapes | **open** for process text. `roles/implementer.md` sweeps only for private copies of a policy (FC-015) |
-| R6 | State a requirement or refusal by its cause, or by the compiler result, or after the formatter's joins, from the first draft | attribute-join-list-unwrap, rh3004-operand-parentheses, removed-break-judgment, rh7501-blank-before-break, rh3005-swapped-operand-layout, rh3002-remaining-positions, attributed-accessor-list, shared-line-scope (8) | not checked line by line; `squad/findings.md` has an architecture-finding rule. The first-draft wording rule for the spec author is the open part |
-| R7 | New failure-class matrix axes: missing-token position, move/join, gap trivia in both tokens and both documentation modes, moved code inside a string, conditional boundary inside the declaration, input without a line break | attribute-placement-scope, layout-fix-part-writeback, elastic-trivia-code-fixes, empty-type-trivia-semicolon, rh7004-multiline-literal-fix, fmt-struct-031-conditional, rh3004-brace-comment, enum-members-per-line (8) | documentation mode is done (`failure-classes.md` FC-040); others not checked |
-| R8 | Check an output question's premise, neighbours, and completeness before sending: measure every rule, build neighbour lists from runs, check the predicted output, run `--diagnostics-only` before saying "common" | layout-fix-part-writeback, rh5419-fix-follows-formatter, node-in-document-writeback, rh5109-fix-follows-formatter, rh5108-parameter-list-layout, unsup-type-name-trivia (6) | open (not found as a rule) |
-| R9 | Rare-shape judgment: search `sdd/changes/` first; exclude cases that contradict a requirement's main statement or that the issue marks as a question; measure before deciding | attribute-list-line-breaks, param-typevar-list-placement, unsup-type-name-trivia, rh5404-nested-semicolon, accessor-list-gap-unsupported (5) | **open**: `squad/maintainer.md` *Rare shapes* relies on the follow-up filter only |
-| R10 | Never use `git stash`; name the worktree route at the "before" run | rh2004-operator-public, rh3002-analysis-time, rh7004-multiline-literal-fix (3) | rule exists (`squad/README.md`, `squad/lead.md`); not repeated in `roles/implementer.md` at the before-run |
-| R11 | Run the cleaner and the spec checker in separate turns | fmt-struct-031-conditional, test-unused-usings-everywhere (2) | `squad/lead.md` says "in order", but nothing forbids one turn |
-| R12 | A maintainer answer recorded with an agent footer forces a re-ask; give coordinator rounds a valid record form | rh2004-operator-public, enum-members-per-line (2) | open; `sdd/policy.md` still treats footer comments as agent text |
-| R13 | Lead prompts (repair or implementer) must not name the fix | empty-type-trivia-semicolon, declaration-head-joins (2); related: attribute-list-interior-comment (spec author) | done in general (`squad/lead.md`: a prompt "never carries your own idea of the fix"); no repair-prompt template |
-| R14 | Claim the wider lane at intake: an issue that names an output question, a wrong `Lane:` line, removals labelled tooling | rh3201-safe-fix-inputs, core-dead-code-removal, work-folder-pointer-check, fix-scope-p9 (4) | open |
-| R15 | `apply-fix.sh` needs a Fix All mode or diagnostic-by-position | shared-line-break-owner, chained-members-fix-order (2) | **open**: `scripts/README.md` lists only single fixes and `--diagnostics-only` |
-| R16 | Stop hooks that ask to commit or push mid-stage | gh-api-route, squad-intake-failure-classes (2) | not in process files |
-| R17 | Search existing tests by construct or input shape, not only by tag or name | attribute-join-list-unwrap, accessor-list-gap-unsupported, sibling-braces-unicode-eol (3) | `squad/coverage-first.md` is 3 lines; not checked further |
-| R18 | Spec author or skeptic runs `format.sh` and quotes the CLI's result before claiming agreement | blank-line-after-directives, rh3004-brace-comment (2) | open |
-| R19 | Cost tests report headroom and match CI's coverage job | rh5107-fix-through-formatter, unsup-type-name-trivia, rh3002-analysis-time (3) | partly: FC-046 text in `failure-classes.md` asks for a wide margin "also on a loaded or instrumented machine" |
-| R20 | The tooling lane may run the spec author for a process change doc | gh-api-route (squad-intake-failure-classes did it) | **open**: `squad/lanes.md` tooling row has no spec author |
+| #2309 S3 | output | Constants, static, instance fields | option → own rule: three groups |
+| #2309 S4 | output | Two field-like events | option → own rule: same modifiers together |
+| #2309 S5 | output | Directive in front of a member | option → C plus a blank line in front of `#if` |
+| #2309 O1 | output | `#pragma` in front of a member | option → C, leave for now (reversed in #2495) |
+| #2378 1, 2 | output | Mixed and discard-only deconstruction a declaration? | A no → B yes, declarations stand out |
+| #2375 4 | output | Space with a comment in the label gap | option → own rule: a space on both sides |
+| #2308 2.1 | output | Warning for an invalid configuration | warning → own rule: stop at once |
+| #2308 3.5 | output | Code fixes with an invalid configuration | option → own rule: fixes never wrap |
+| #2367 1 | output | Withheld-fix sentences on rule pages | A → A without the appended sentence |
+| #2376 3 | output | `=>` behind a multi-line head | A → A, later not for `where` |
+| #2376 4 | output | `=>` behind the last clause | B → own rule: below the clause |
+| #2376 6 | output | The same per head kind | mixed, row by row |
+| #2383 5 | output | Statement behind a label | A → C, braces under the label |
+| #2423 2 | output | Parameter list next to a base list | A → A plus own rule: the base list gets its line |
+| #2423 6 | output | Attribute arguments wrapped? | A → B, never |
+| #2431 2.1 | output | Construct broken in part | A → B, one line or stacked |
+| #2431 2.2, 2.4, 7 | output | `for` headers, tuples, code inside them | options → own rules: header on one line or one part per line; tuples on one line |
+| #2431 8 | output | Chain around a braces line | A → B, stacked too |
+| #2431 10 | output | `for` header with an empty part | → C, every part gets its line |
+| #2431 13 | output | Operator with a number | A → B, like any other |
+| #2440 3 | output | RH6002 next to a comment | option → own rule: comments are a rule of their own |
+| #2442 1 | output | Blank line below a brace with a comment | A → wider: all shown lines |
+| #2451 6 | output | Comment behind a comma | A → C, a space behind every comma |
+| #2452 15 | output | Spaces behind a directive | A → B, one space |
+| #2454 12 | process | Who repairs a red `main` | the causing run → this run |
+| #2465 1.6 | output | Tuple types | option → own rule: never wrapped |
+| #2490 9 | output | Element behind a moved end tag | option → own rule: a line of its own |
+| #2496 6, 9 | output | Counted line breaks; `U+FEFF` | options → own rules: all that can change; no special code |
+| #2536 1 | esc. 5 | Scope of the new brace rule | leave one brace unreported → report it |
+| #2540 1 | esc. 4 | List pattern with a comment | partly → all four shapes, one without a fix |
+| #2549 6 | output | List behind an empty statement | A → B, report and adjust the formatter |
+| #2555 1 | output | Default limit of data rows | 20 → 10, for readability |
+| #2575 1, 2, 6 | output, esc. 5 | Members beside an extension block | options → own rule by purpose; no double report; one exception |
+| #2579 2 | output | Comment in front of `(` of an attribute | exception → no exception |
 
-### Notable single suggestions about runtime
+Besides these, #2375 1 and #2385 1 took the option with an addition; #2546 13 and #2571 14 answered with a principle and are marked "yes" in the notes.
+**Pattern.** (a) About half are a rule of the maintainer's own, in 16 runs: the options described shapes, the maintainer decided by a principle. (b) Most of the rest choose the *uniform* option over the lead's exception: more reported, no special case for a number, comma, attribute, empty statement, or multi-line body. (c) Departures fall from 16 of 115 rows (W1) to 8 of 308 (W3). (d) **Escalation 10 is fixed:** 14 rows, all as recommended (previous review: 10 of 26 against), whether declared (#2382 4×, #2402, #2506, #2562, #2579) or not declared (#2376, #2383, #2487, #2489, #2535, #2545).
 
-- param-typevar-list-placement: run the validator's default set in the background from the start. Already done (`squad/roles/validator.md`).
-- rh5114-shared-doc-comment-test: a lighter audit for proven-equivalent one-line refactors. The full failure-class sweep cost more than the rest of the run.
-- attribute-list-line-breaks: the implementer should end with a Release build, to catch Release-only analyzer errors one stage earlier.
-- declaration-head-joins: a post-audit doc fix should run `scripts/test.sh --project architecture`, because `verify-text-only.sh` cannot see doc–test coupling. Otherwise a repair round follows.
-- rh5113-fix-guards: run `dotnet build-server shutdown` before the validator's run.
-- kept-part-leading-comments: a helper or check for appending decision rows to `00-lead.md`.
-- rh3002-analysis-time: the skeptic should check whether each mechanism of a cost issue can be made linear before tests are written. Five cost cells were written and then removed.
-- wall-clock-time: for numeric tooling output, the test implementer should pin edge cases up front, to save audit rounds.
-- No note proposes dropping the implementer's own full-suite run, even though it duplicates the validator's (see 1.1).
+## 5. Repairs
+**5.1 By cause** (a run counts in several)
+
+| Cause | Runs (W1/W2/W3) | Where it could have been caught |
+|---|---|---|
+| Change doc or spec list incomplete | 20 (2/11/7): #2378, #2425, #2451, #2454, #2458, #2461, #2462, #2465, #2474, #2478, #2488, #2490, #2491, #2509, #2510, #2523, #2537, #2549, #2555, #2573 | spec author; IDs by a script or architecture test over the diff |
+| Quadratic cost, recursion, or a cost test that cannot fail | 18 (0/11/7): #2431, #2440, #2442, #2443, #2444, #2452, #2462, #2464, #2467, #2487, #2495, #2509, #2513, #2524, #2528, #2534, #2566, #2572 | implementer and test implementer (FC-046 is in the catalog); two roles had reported "not measured" in #2495 |
+| A sentence that claims too much | 14 (6/3/5), list in section 3 | spec author, by running the sentence on both sides |
+| A private copy, second owner, or wrong owner (FC-015) | 13 (6/3/4): #2307, #2354, #2382, #2387, #2433, #2434, #2464, #2468, #2479, #2512, #2535, #2571, #2573 | implementer; test implementer for test helpers (#2387, #2433, #2434); the register already named it in #2512 |
+| A class narrowed or modeled first, refused by its cause later | 12 (3/4/5): #2350, #2376, #2402, #2442, #2451, #2481, #2501, #2524, #2546, #2562, #2566, #2581 | lead's decision at the first finding |
+| Existing tests pinned the old output | 12, section 3 | test implementer, by a trial run instead of a text search |
+| Conditions without a test | 7, section 3 | test implementer, by mutating each new condition |
+| Missing requirement tags | 3: #2456, #2517, #2560 (too many) | test implementer |
+
+Shape-by-shape audits still occur but less often: three or more rounds in 20 runs (4/9/7), against "a class by shape" in 16 of 67 notes before. The remaining cases are mostly code that models another build, the compiler, or broken code.
+
+**5.2 Validator-caused failures, one by one (11 runs, and #2566 in the lead's own run)**
+
+| PR | What failed | Could a focused run catch it |
+|---|---|---|
+| #2351 | self-hosting scan after a new project reference (repair round) | self-hosting rows |
+| #2423 | 3 tooling rows, 1 formatter row, after the audit | one full run after the implementer |
+| #2425 | CLI end-to-end test with a tight spread | CLI project |
+| #2451 | RH6021 formatter test in the analyzer project | `*FormatterTests` classes |
+| #2465 | tooling test, six wrapped-tuple cases | Tooling project |
+| #2479 | line-count rows: `[GeneratedRegex]` in a test helper (CS8795) | line-count rows, ~1 min |
+| #2487 | a new cost test at its bound (16.7 against 16) | repeated runs |
+| #2546 | formatter test brought in by a merge of `main` | the merged commits' test classes |
+| #2562 | one intermittent tooling test (#2565), one formatter fixture with a syntax error | formatter project |
+| #2570 | RH2010 on 13 methods (the lead had widened the filter) | RH2010 row |
+| #2591 | nine analyzer cases under another Roslyn version | full run; tooling lane has none before the audit |
+| #2566 | RH2010 on five methods, in the lead's own run | RH2010 row |
+
+Five to six of them (#2423, #2425, #2451, #2465, #2562, perhaps #2546) are regressions in a project or class outside the focused runs. That is the risk P1 of the last review named; such failures were ~0 before. Each came after the audit and cost a round of several roles.
+
+**5.3 CI-caused failures, one by one (8 runs)**
+
+| PR | What failed | Local check |
+|---|---|---|
+| #2391 | `selfhosting`: `BuildConfigurationTests` (shared props) | none in the default run |
+| #2402 | SonarCloud test step, trace output order | already fixed on `main` |
+| #2480 | SonarCloud S2583, false positive | the pinned analyzer lacks the rule |
+| #2487 | SonarCloud S2583, false positive | the same |
+| #2511 | SonarCloud S2259 | the same |
+| #2562, #2573, #2584 | `selfhosting`: RH2010 on test methods | the line-count rows leave RH2010 out |
+
+`main` itself was red once: two green pull requests merged one after the other (#2454).
+
+## 6. Suggestions and their status
+Checked against this branch. Runs that only show the problem are not counted here.
+
+### 6.1 Made by three or more runs
+| # | Suggestion | Runs | Status |
+|---|---|---|---|
+| S1 | Allow (or script) splitting the default run by project over one build | 16 (2/7/7): #2405, #2445, #2455, #2472, #2478, #2480, #2498, #2503, #2505, #2517, #2526, #2548, #2570, #2580, #2581, #2584 | **open**: `roles/validator.md` *Run* still says "never split it"; `scripts/test.sh` runs serially |
+| S2 | Name the time limit of the validator's background run (≥ 30 min), or resume from finished projects | 14 (7/2/5): #2393, #2396, #2400, #2404, #2413, #2419, #2433, #2456, #2499, #2526, #2527, #2538, #2547, #2583 | **open**: `roles/validator.md` *Run* names none |
+| S3 | Ask the whole table at once: every construct, both lines, every failure mode, the count of blank lines | 12: #2309, #2376, #2382, #2464, #2490, #2495, #2498, #2510, #2549, #2567, #2573, #2579 | **partly**: `lead.md` 5 (*Neighbours*), `asking-the-maintainer.md` (*Both sides of a boundary*) exist; no table duty |
+| S4 | Focused architecture run for text-only edits | 7: #2374, #2378, #2383, #2384, #2459, #2474, #2530 | **open**: the role files ask for `--project architecture`; a filter stands only in `roles/spec-checker.md` check 4 |
+| S5 | New failure-class axes | 9: directive needs a line break (#2442), element without a token (#2466), replaced Fix All provider keeps its scopes (#2479), caches blind cost tests (#2462, #2464), run new reports next to `#if` (#2509), `*/` directly behind a tag (#2530), typographic quotes (#2532), skipped text (#2539) | **open**: none found in `failure-classes.md` |
+| S6 | Spec checker and auditor at the same time in repair rounds (also validator beside a repair audit) | 8 (4/2/2): #2402, #2408, #2423, #2433, #2461, #2490, #2528, #2579 | **open**: `lead.md` 7 and `repairs.md` give a serial order |
+| S7 | Run whole formatter, CLI, and tooling tests (or `*FormatterTests`) once when a formatter change reaches widely, before the audit | 7: #2309, #2423, #2425, #2451, #2465, #2517, #2562 | **open**, and against `roles/implementer.md` 7 and `roles/test-implementer.md` ("never a whole project") |
+| S8 | Add RH2010 (or every analyzer row) to the validator's self-hosting rows | 6 (all W3): #2562, #2566, #2570, #2571, #2573, #2584 | **open**: `scripts/README.md` *The line-count rows* filters RH2008 and RH2111, and itself says every row costs about the same. Related: self-hosting rows on `*.csproj` or `scripts/` changes or a new rule (#2351, #2391, #2479, #2555, #2568) |
+| S9 | A recorded maintainer answer on an issue must count (marker, coordinator log, or change doc) | 6: #2383, #2409, #2425, #2508, #2517, #2536 | **open**: `sdd/policy.md` *Issue intake* still calls every footer comment a proposal, and `coordinator.md` writes every comment with the footer |
+| S10 | Mutate every new condition or guard once, and name its test in the handover | 6: #2452, #2477, #2487, #2528, #2568, #2584 | **open** in `roles/test-implementer.md` and `roles/implementer.md` |
+| S11 | Refuse by the widest cheap check first; ask the class or the principle with the first or second question | 6: #2451, #2501, #2546, #2562, #2571, #2581 | **partly**: `findings.md` *Refuse by the cause* covers audit findings in code, not first drafts, spec text, or questions |
+| S12 | Generated sweep or trial change before the tests, kept as a tool | 6: #2431, #2445, #2458, #2488, #2528, #2583 | **open**. Opposite side, one trial shared by the roles: #2468, #2549 |
+| S13 | Verify a question's claims and lists before asking (run the sentence, derive the list from the code) | 6: #2428, #2440, #2442, #2524, #2538, #2572 | **partly**: `lead.md` 5 *Reachable "after" outputs* covers code outputs only |
+| S14 | `apply-fix.sh` and `compile-fixture.sh`: mixed line endings (#2407), file-based programs (#2519), documentation mode (#2574), several rules per call (#2552) | 4 | **open**; memory (#2489) done by #2547 |
+| S15 | Ask of every internal choice "is a diagnostic or fix different under the alternative?" | 4: #2443, #2444, #2540, #2545 | **open**: not in `roles/skeptic.md` |
+| S16 | A way to retire a register entry whose shape is decided or whose component is gone | 4: #2488, #2550, #2552, #2572 | **open**: `deferred/README.md`, *No entry is dropped without the maintainer* |
+| S17 | Markdown-only diffs skip the full run | 2 in W1 (#2348, #2349) | **done**: `validator.md`, build-free case (#2350). Left: tooling-only diffs #2385, #2395; comment-only #2404 |
+| S18 | Run merges of `main` at stated points, and look at open pull requests for the same files | 6: #2452, #2462, #2463, #2486, #2487, #2556 | **partly**: `coordinator.md`, *Runs and the dependency graph* keeps runs on a shared file apart; `lead.md` 6 merges before the audit only, and states no order for a conflict across specs, tests, and code |
+| S19 | Reserve or check requirement IDs early | 3: #2383, #2402, #2511 | **done**: `lead.md`, *Numbers from the coordinator* (#2563) |
+| S20 | SDK fallback when the installer host is blocked | 3: #2441, #2444, #2445 | **open** in `scripts/lib/dotnet-env.sh`; no run since 12-23 needed it |
+| S21 | Prove comment-only or wording edits outside C# as text: XML (#2386), `.claude/` bodies (#2432), dead code (#2441) | 3 | **open** |
+| S22 | Check the change doc's lists by script or test: against the diff (#2487, #2537), against the questions asked (#2570) | 3 | **open**: no architecture test reads *Affected requirements* |
+| S23 | Run an affected fix, or compare with `main`, before a change doc claims an output (also "unchanged" claims) | 6: #2375, #2402, #2478, #2498, #2506, #2550 | **partly**: `roles/spec-author.md` 7 and 8 run examples, not "unchanged" statements |
+| S24 | Timing-log prefix in prompts | 2 in W1: #2348, #2352 | **done**: `lead.md` 4 |
+
+### 6.2 Made by two runs
+- Texts and basics of a new rule asked in the first batch: #2555, #2567. Open. Implementer ends with a Release build: #2453, #2480. Open (`implementer.md` 2 builds Debug).
+- Implementer may write the code-owner cell for a type it added or renamed: #2392, #2461. In the text already (`implementer.md` 5), but see section 7.
+- Skip the lead's Release build before the audit in the build-free case: #2365, #2432. Open (`lead.md` 6, step 3). A lane or step for a measurement: #2351, #2414. Open.
+- On publishing, search open issues that name a changed requirement: #2408, #2473. Open.
+- Name the alternative to `git stash`: #2354, #2388. Partly (`squad/README.md` names a worktree; the role file does not). Finish a merge of `main` before spawning: #2458, #2496. Open.
+- Search existing tests by construct, not by tag: #2384, #2517 (fragments). Partly (`coverage-first.md` names the construct). Skip the cleaner when nothing was reformatted or only test data changed: #2401, #2467. Open. A role removes and stops only what it created, with its own scratch directory: #2524, #2560. Open.
+- The helper `VerifyFixAllKeepsWithheldDiagnosticsWithEndOfLine` should say it applies the first fix only: #2580, #2581. Not checked in the test code. Diff of the repository's own files, or the first build's output, shown to the maintainer early: #2431, #2481. Open.
+- Skeptic keeps drafted labels, or hands over the corrected question: #2471, #2587. Partly (`lead.md` *Stable labels*). Skeptic in the tooling lane when a process rule or the Roslyn version is in question: #2420, #2591. Open.
+
+### 6.3 Single suggestions worth a look
+Overview by behavior with more than about eight answers (#2562); question numbers running through a run (#2549); ask a new rule's purpose first (#2575); state what an option must predict (#2481); cost tests compare one large with many small inputs (#2444) and run ~20 times (#2487); architecture test that every `AnalysisCostVerifier` class has the `Cost` category (#2534); one requirement ID per line in `Uses` (#2508); never wrap a script in `flock` (#2511); exact file lists when work is sliced (#2560); stack-overflow reports retried under a small `ulimit -s` (#2368); a pull request under repair goes back to draft (#2454); validator's calls in one background command (#2557); local SonarAnalyzer 9.32 run for S2583 (#2487); a Code Fix row makes a prose sentence redundant (#2367).
+
+## 7. Topic notes, conflicting rules, misread or long text
+**Topic notes:** none; all 164 notes are runs.
+
+**Rules that conflict or do not fit**
+- "Never split" (`validator.md`) against the instruction to run slow commands in parallel: 22 departures, each recorded as a decision.
+- "No agent-footer comment is an answer" (`policy.md`) against the coordinator, which records answers only that way: 12 runs.
+- "Never a whole project" (`implementer.md`, `test-implementer.md`) against formatter changes that reach every test project: 5–6 validator failures after the audit.
+- A green Release build before every audit (`lead.md` 6) against the build-free case: #2365, #2432.
+- `.claude/**` Markdown counts as behavior, so one wording fix is a full repair round: #2432.
+- The tooling lane has no spec author although its diff may hold spec text (#2438), no skeptic although it may choose between rules (#2420), and no full run before the audit although a toolset change alters output (#2591).
+- "Cleaner runs after every repair" (`cleaner.md`, `repairs.md`) against over 20 recorded skips.
+- `00-lead.md` or the change doc for a case an answered pattern decides: #2523 chose the wrong one and paid a round.
+
+**Misread**
+- Code owners: `implementer.md` 5 tells the implementer to name its new type in the spec, yet #2392, #2440, #2461, and #2571 spent a spec-author spawn on it.
+- Answered pattern: the lead extended a list marked complete (#2425) and answers about other rules (#2458, decided three times).
+- Continue or fresh: the cold-cache number (50k) is exceeded by nearly every spec author, so "fresh" is the normal case and the table rarely continues anyone.
+- `coverage-first.md`: an updated tagged test was reported as missing (#2535).
+
+**Too long:** only #2406 measures it. No note reports a compaction problem. The process text was not otherwise criticized for length.
