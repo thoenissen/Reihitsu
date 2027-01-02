@@ -16,7 +16,9 @@ The issue asks for two lanes with "one summary, one exit code, readable output p
 
 ## Maintainer answers
 
-_None._
+| # | Kind | Question | Answer |
+|---|---|---|---|
+| 1 | Escalation 7 | A fourth repair round, limited to one test and one comment; or publish without the test; or go back to `cat` and drop the guarantee for a close in the middle of an output | The fourth round, with that limit (the recommended option) |
 
 ## Decisions taken
 
@@ -63,10 +65,15 @@ Rounds 1 and 2 are done; their handovers 01 to 16 are in the branch history at f
 
 Decisions of round 3: the cleaner is skipped, because the repair changes no C# and no build file; the spec checker and the auditor run at the same time, as in decision 18; `main` is merged now (fdd8624 or later), because the repair needs a push anyway.
 
-## Open escalation (7, limit of repair rounds)
+## Repair round 4 (audit of 9803a49, `20-auditor.md`; `19-spec-checker.md`), allowed by maintainer answer 1
 
-The audit of round 3 (9803a49, `20-auditor.md`) leaves finding 5 (medium): no test checks that `print_file` copies a project's output unchanged. The script is correct. The spec checker (`19-spec-checker.md`) leaves one comment: the exit status of `print_file` is 141 after a closed pipe with `SIGPIPE` at its default, not 1. Three rounds are used, and narrowing would take out the two lanes' output handling that the issue asks for. Asked of the maintainer: one more round for the test and the comment (recommended), leave out the handling of a close in the middle of an output, or publish without the test.
+Limited to these two items; the script's behavior does not change, and anything further goes back to the maintainer.
+
+| Finding | Owner |
+|---|---|
+| 5 (medium): no test checks that a default run prints a project's output unchanged on both streams | Test implementer |
+| `19-spec-checker.md`, 1: the comment of `print_file` states an exit status that holds only with `SIGPIPE` ignored | Cleaner |
 
 ## Next step
 
-Wait for the answer; no role runs. Then, for the first option: test implementer (21), comment by the cleaner (22), auditor on the repair (23), validator (24), publish again.
+Test implementer (21), cleaner (22), spec checker (23) and auditor (24) on the repair, validator (25), publish again.
