@@ -38,6 +38,7 @@ _None._
 | 14 | implementer, repair 1 | Whether a reader that stays open but reads nothing gets a test | No | The repair handles it and the implementer checked it by hand; the hang of finding 1 is pinned by its own tests | Repository script | 5ff6c35 |
 | 15 | implementer, repair 1 | The comment in `.github/workflows/SonarCloud.yml` that repeats the untrue sentence of decision 12 | Adjacent fix: the cleaner corrects the comment, nothing else in the file | The same fact in a second place, one line | Comment in a workflow | – |
 | 16 | spec checker, repair 1 | The head comment of `.github/workflows/ToolingTests.yml`, which repeats the untrue sentence of decision 12 | Corrected by the cleaner together with the next correction, if one is due; otherwise left | One comment in a file the diff does not touch; not worth a stage of its own | Comment in a workflow | – |
+| 17 | auditor, repair 1 | Finding 4 repeats the class of finding 2 (an exit code no test pins) | Repaired as round 2, no structural change: the tests pin 141 for a closed output, as `scripts/README.md` states; this makes decision 10's "not 0" exact | The cause is one missing assertion, and the auditor shows 141 is the last exit code of `stop_lanes` without a test, so the class is complete | Repository script | – |
 
 ## Follow-up candidates
 
@@ -52,6 +53,13 @@ _None._ (The candidate of `05-spec-checker.md` is decision 12.)
 | 3 (low): loosened assertion in `TestScriptCostSelectionTests.RunAsync` | Test implementer |
 | Decision 12 | Implementer |
 
+## Repair round 2 (audit of 9036209, `11-auditor.md`)
+
+| Finding | Owner |
+|---|---|
+| 4 (medium): exit code 141 of a closed output is untested | Test implementer |
+| Decision 16 | Cleaner |
+
 ## Next step
 
-Repair round 1 (07 to 10 done): auditor on the repair (11), validator (12).
+Repair round 2: test implementer (12), cleaner (13), spec checker (14), auditor on the repair (15), validator (16).
