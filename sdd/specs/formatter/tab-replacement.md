@@ -5,7 +5,7 @@
 | ID prefix | FMT-TAB |
 | Status | Active |
 | Code owners | `TabReplacementPhase` |
-| Uses | FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-019, FMT-PIPE-044, FMT-RAW-007, FMT-RAW-010, FMT-REGION-002, FMT-REGION-004, FMT-REGION-007, FMT-REGION-008, FMT-INDENT-008, RH5601-001, RH5601-002 |
+| Uses | FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-019, FMT-PIPE-044, FMT-RAW-007, FMT-RAW-010, FMT-REGION-002, FMT-REGION-004, FMT-REGION-007, FMT-REGION-008, FMT-INDENT-008, RH5601-001, RH5601-002 |
 
 This spec covers `TabReplacementPhase`, the TabReplacement sub-phase that the preparation phase runs first (FMT-PIPE-001): the replacement of every tab in the whitespace of the code, between the tokens of a directive, and in the text of a `#region` or `#endregion` with four spaces, before any other phase runs, and the text in which tabs are kept.
 
@@ -193,7 +193,7 @@ class C
 }
 ```
 
-Example — the two directives of a file-based program, in a branch the build does not compile; only a tab directly behind `#:` or `#!` is replaced:
+Example — the two directives of a file-based program, in a branch the build does not compile; only a tab directly behind `#:` or `#!` is replaced. The blocks show what the phase writes. The formatter writes it for the whole file only under a Roslyn version that reports no error for a `#!` line in such a branch; under Roslyn 5.12, which reports one, the file stays as written (FMT-PIPE-005). Without the `#!` line, the file is formatted as shown under either:
 
 ```csharp
 class C

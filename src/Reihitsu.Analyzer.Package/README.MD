@@ -312,6 +312,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH6025](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6025.md)| Comments must not touch code.| ✔| ✔| ✔|
 | [RH6026](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6026.md)| Keywords must be preceded by exactly one space.| ✔| ✔| ✔|
 | [RH6027](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6027.md)| Range operators must be spaced correctly.| ✔| ✔| ✔|
+| [RH6028](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6028.md)| Generic type constraint colons must be spaced correctly.| ✔| ✔| ✔|
 || **Organization**||||
 | [RH7001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7001.md)| File may only contain a single namespace.| ✔| ❌| ❌|
 | [RH7002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7002.md)| File may only contain a single top-level type.| ✔| ❌| ❌|

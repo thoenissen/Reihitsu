@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Layout;
@@ -410,7 +411,13 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
                                  }
                                  """;
 
-        await VerifyFormatter(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData));
+        // The compiler accepts #! only as the first text of a file, also in a branch the build does not compile
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData),
+                              ExpandWhitespaceMarkers(fixedData),
+                              static test => test.ExpectedDiagnostics.AddRange([
+                                                                                   DiagnosticResult.CompilerError("CS9378").WithSpan(4, 1, 4, 2),
+                                                                                   DiagnosticResult.CompilerError("CS9314").WithSpan(4, 2, 4, 3)
+                                                                               ]));
     }
 
     /// <summary>
@@ -547,12 +554,13 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
 
     /// <summary>
     /// Verifies for the directives of a file-based program in a branch the build does not compile that the rule reports exactly
-    /// the tabs the preparation phase replaces: those directly behind the marker, and none in the text
+    /// the tabs the preparation phase replaces: those directly behind the marker, and none in the text. A shebang below the first
+    /// line carries the two compiler errors it raises also in such a branch
     /// </summary>
     /// <param name="directives">The directive lines, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("#!»a→b→", DisplayName = "Shebang")]
+    [DataRow("{|CS9378:#|}{|CS9314:!|}»a→b→", DisplayName = "Shebang")]
     [DataRow("#:»package→a@1→", DisplayName = "File-based program directive")]
     [DataRow("#:»»package a", DisplayName = "Several tabs behind the marker of a file-based program directive")]
     [Requirement("RH5601-001")]
@@ -612,7 +620,7 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     /// Verifies, under LF and CRLF, that the rule reports exactly the tabs marked as layout, and that the preparation phase
     /// replaces exactly these with four spaces each
     /// </summary>
-    /// <param name="markedSource">The source text, with <c>»</c> for a tab that is layout and <c>→</c> for one in a text</param>
+    /// <param name="markedSource">The source text, with <c>»</c> for a tab that is layout, <c>→</c> for one in a text, and markup for every expected compiler error</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task VerifyPreparationPhaseReplacesExactlyTheReportedTabs(string markedSource)
     {
@@ -622,8 +630,10 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
 
             await Verify(source.Replace("»", "{|RH5601:\t|}"));
 
-            Assert.AreEqual(source.Replace("»", "    "),
-                            ObservedPipeline.RunTabReplacementPhase(source.Replace('»', '\t'), endOfLine));
+            var plainSource = StripMarkup(source);
+
+            Assert.AreEqual(plainSource.Replace("»", "    "),
+                            ObservedPipeline.RunTabReplacementPhase(plainSource.Replace('»', '\t'), endOfLine));
         }
     }
 

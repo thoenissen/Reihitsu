@@ -84,6 +84,16 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     }
 
     /// <summary>
+    /// Removes analyzer-test markup from the provided source text
+    /// </summary>
+    /// <param name="source">Source text that may contain markup</param>
+    /// <returns>The source text without markup</returns>
+    protected static string StripMarkup(string source)
+    {
+        return MarkupRegex().Replace(source, match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value);
+    }
+
+    /// <summary>
     /// Creates an expected diagnostic with an explicit span
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID</param>
@@ -181,16 +191,6 @@ public abstract class FormatterTestsBase<TAnalyzer> : AnalyzerTestsBase<TAnalyze
     private static Regex MarkupRegex()
     {
         return new Regex(@"\{\|[^:|]+:(.*?)\|\}|\[\|(.*?)\|\]", RegexOptions.Singleline, Regex.InfiniteMatchTimeout);
-    }
-
-    /// <summary>
-    /// Removes analyzer-test markup from the provided source text
-    /// </summary>
-    /// <param name="source">Source text that may contain markup</param>
-    /// <returns>The source text without markup</returns>
-    private static string StripMarkup(string source)
-    {
-        return MarkupRegex().Replace(source, match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value);
     }
 
     /// <summary>

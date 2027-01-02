@@ -1767,8 +1767,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that conditional directives, a shebang in a branch the build does not compile, and a comment on an <c>#endif</c>
-    /// above a member lose the whitespace at the end of their lines, also where it is part of a directive token's own text, and that
+    /// Verifies that conditional directives, a file-based program directive in a branch the build does not compile, and a comment on
+    /// an <c>#endif</c> above a member lose the whitespace at the end of their lines, also where it is part of a directive token's own text, and that
     /// the directive lines above and below the declaration stay as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1787,7 +1787,6 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                 class {|RH5404:C|} { int _a;
                                 #if NEVER···
                                 #:x···
-                                #!y···
                                 #endif // z···
                                 #pragma foo "a···
                                     int _b;
@@ -1801,7 +1800,6 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                      int _a;
                                  #if NEVER
                                  #:x
-                                 #!y
                                  #endif // z
                                  #pragma foo "a
                                      int _b;
@@ -1810,6 +1808,28 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                  """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is not offered, while the diagnostic is still reported, in a file with a shebang in a branch the build
+    /// does not compile. The Roslyn version in use reports such a line as a syntax error; a version that reports none makes this test
+    /// fail, and the fix is then offered again
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-011")]
+    public async Task NoFixIsOfferedInAFileWithAShebangInABranchTheBuildDoesNotCompile()
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _a;
+                                #if NEVER
+                                {|CS9378:#|}{|CS9314:!|}y
+                                #endif
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>

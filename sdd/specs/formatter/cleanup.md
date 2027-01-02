@@ -495,7 +495,7 @@ class C
 }
 ```
 
-Example — the whitespace is removed also where it is part of a token's own text, behind `#:package x` and in the string that is not closed, and at the end of the message text behind `#!`:
+Example — the whitespace is removed also where it is part of a token's own text, behind `#:package x` and in the string that is not closed, and at the end of the message text behind `#!`. The blocks show what the phase writes. The formatter writes it for the whole file only under a Roslyn version that reports no error for a `#!` line in a branch the build does not compile; under Roslyn 5.12, which reports one, the file stays as written (FMT-PIPE-005). Without the `#!` line, the file is formatted as shown under either:
 
 ```csharp
 #if NEVER

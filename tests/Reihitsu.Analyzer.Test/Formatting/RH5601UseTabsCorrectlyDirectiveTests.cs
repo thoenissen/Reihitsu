@@ -109,7 +109,8 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
     }
 
     /// <summary>
-    /// Verifies that no tab in the text of a directive is reported, active and in a branch the build does not compile
+    /// Verifies that no tab in the text of a directive is reported, active and in a branch the build does not compile. A shebang
+    /// below the first line carries the two compiler errors it raises also in such a branch
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -129,7 +130,7 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
                                 #if NEVER // a→b
                                 #error a→b
                                 #line bogus→a
-                                #!/usr/bin/env→dotnet
+                                {|CS9378:#|}{|CS9314:!|}/usr/bin/env→dotnet
                                 #:package→Foo
                                 #:property A=1→2
                                 #endif // a→b
@@ -205,7 +206,8 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
 
     /// <summary>
     /// Verifies that only a tab directly behind <c>#:</c> or <c>#!</c> is reported, and that the fix keeps the tabs in the text of
-    /// these directives, under LF and CRLF
+    /// these directives, under LF and CRLF. A shebang below the first line carries the two compiler errors it raises also in a
+    /// branch the build does not compile
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -221,8 +223,8 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
                               class C
                               {
                               #if NEVER
-                              #!{|RH5601:→|}/usr/bin/env→dotnet
-                              #!/usr/bin/env→dotnet
+                              {|CS9378:#|}{|CS9314:!|}{|RH5601:→|}/usr/bin/env→dotnet
+                              {|CS9378:#|}{|CS9314:!|}/usr/bin/env→dotnet
                               #:{|RH5601:→|}package Foo
                               #:package→Foo
                               #:property A=1→2
@@ -235,8 +237,8 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
                                    class C
                                    {
                                    #if NEVER
-                                   #!    /usr/bin/env→dotnet
-                                   #!/usr/bin/env→dotnet
+                                   {|CS9378:#|}{|CS9314:!|}    /usr/bin/env→dotnet
+                                   {|CS9378:#|}{|CS9314:!|}/usr/bin/env→dotnet
                                    #:    package Foo
                                    #:package→Foo
                                    #:property A=1→2

@@ -78,6 +78,36 @@ public abstract class CommentSafeSpanReplacementCodeFixProviderBase : ReihitsuCo
     }
 
     /// <summary>
+    /// Computes the edit that puts exactly one space on each side of a token that
+    /// <see cref="AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing"/>, which the analyzers read as well, does not
+    /// count as spaced. The other side is neither changed nor guarded, so a line break or a comment there keeps the fix
+    /// (SHARED-SPACING-002, SHARED-GAP-001)
+    /// </summary>
+    /// <param name="token">Reported token</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="guardSpan">Span inspected for comments and directives</param>
+    /// <param name="replacementSpan">Span to replace</param>
+    /// <param name="replacementText">Replacement text</param>
+    /// <returns><see langword="true"/> when a side is not spaced; otherwise <see langword="false"/></returns>
+    protected static bool TryGetAdjacentGapSpacing(SyntaxToken token,
+                                                   SourceText sourceText,
+                                                   out TextSpan guardSpan,
+                                                   out TextSpan replacementSpan,
+                                                   out string replacementText)
+    {
+        var (isLeadingSideSpaced, isTrailingSideSpaced) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
+        var start = isLeadingSideSpaced ? token.SpanStart : AdjacentTokenSpacingUtilities.GetWhitespaceRunInFront(token, sourceText).Start;
+        var end = isTrailingSideSpaced ? token.Span.End : AdjacentTokenSpacingUtilities.GetWhitespaceRunBehind(token, sourceText).End;
+        var leadingText = isLeadingSideSpaced ? string.Empty : " ";
+        var trailingText = isTrailingSideSpaced ? string.Empty : " ";
+
+        guardSpan = replacementSpan = TextSpan.FromBounds(start, end);
+        replacementText = $"{leadingText}{token.Text}{trailingText}";
+
+        return isLeadingSideSpaced == false || isTrailingSideSpaced == false;
+    }
+
+    /// <summary>
     /// Computes the edit for a diagnostic
     /// </summary>
     /// <param name="root">Syntax root</param>
