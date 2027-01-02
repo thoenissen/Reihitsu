@@ -36,4 +36,4 @@ None in this session's chat. The issue's sentence about a maintainer decision is
 
 ## State
 
-Batch 1 answered. Running: fresh spec author for the full draft (03; the first one is large and its cache cold). Next: skeptic on the full draft (04), then the test implementer.
+Batch 1 answered; spec and change doc written (03, `Draft`). Running: skeptic on the full draft (04). Then accept the change doc and spawn the test implementer.
