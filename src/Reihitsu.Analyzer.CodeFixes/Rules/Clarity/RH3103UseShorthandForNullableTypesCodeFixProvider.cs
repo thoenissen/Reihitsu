@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
@@ -76,7 +77,9 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Determine whether the code fix can preserve the complete type argument
+    /// Determine whether the code fix can preserve the complete type argument and every comment, directive, and disabled text
+    /// around it. A directive or disabled text withholds the fix only inside the replaced name: in front of it, it stays as
+    /// written
     /// </summary>
     /// <param name="typeSyntax">Type syntax</param>
     /// <returns><see langword="true"/> if the code fix can be applied safely</returns>
@@ -85,36 +88,58 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
         var genericName = GetGenericName(typeSyntax);
 
         return genericName != null
-               && typeSyntax.DescendantTrivia(descendIntoTrivia: true)
-                            .Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
+               && GetTriviaInsideName(typeSyntax).Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
                && ContainsUnsupportedComment(typeSyntax, genericName) == false;
     }
 
     /// <summary>
-    /// Determine whether comments would be lost or cannot be safely repositioned by the code fix: a comment between the parts
-    /// of the qualified name, a single-line comment, a block comment on a line of its own, or any comment behind the type on
-    /// its line, which <c>T?</c> could place in front of the <c>?</c> or behind it
+    /// Determine whether a comment prevents the code fix: inside the replaced name, a comment between the parts of the
+    /// qualified name, a single-line comment, a documentation comment, or a block comment on a line of its own; behind the
+    /// type on its line, any comment, which <c>T?</c> could place in front of the <c>?</c> or behind it; and in front of the
+    /// name, a documentation comment that documents nothing. Any other comment in front of the name stays as written
     /// </summary>
     /// <param name="typeSyntax">Complete type syntax being replaced</param>
     /// <param name="genericName">Nullable generic name</param>
     /// <returns><see langword="true"/> if a comment prevents the code fix</returns>
     private static bool ContainsUnsupportedComment(TypeSyntax typeSyntax, GenericNameSyntax genericName)
     {
-        if (ContainsCommentBehindType(typeSyntax))
+        if (ContainsCommentBehindType(typeSyntax)
+            || typeSyntax.GetLeadingTrivia().Any(IsParsedDocumentationOfNothing))
         {
             return true;
         }
 
         var typeArgumentListSpan = genericName.TypeArgumentList.FullSpan;
 
+        return GetTriviaInsideName(typeSyntax).Any(trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+                                                             && (trivia.SpanStart < typeArgumentListSpan.Start
+                                                                 || trivia.Span.End > typeArgumentListSpan.End
+                                                                 || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false
+                                                                 || IsOwnLineComment(trivia)));
+    }
+
+    /// <summary>
+    /// Get the trivia between the first and the last token of the replaced name. The trivia in front of the first token and
+    /// behind the last one belongs to these tokens as well, but the fix leaves it where it is
+    /// </summary>
+    /// <param name="typeSyntax">Complete type syntax being replaced</param>
+    /// <returns>The trivia inside the name</returns>
+    private static IEnumerable<SyntaxTrivia> GetTriviaInsideName(TypeSyntax typeSyntax)
+    {
         return typeSyntax.DescendantTrivia(descendIntoTrivia: true)
-                         .Any(trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-                                        && ((trivia.SpanStart >= typeSyntax.SpanStart
-                                             && trivia.Span.End <= typeSyntax.Span.End
-                                             && (trivia.SpanStart < typeArgumentListSpan.Start
-                                                 || trivia.Span.End > typeArgumentListSpan.End))
-                                            || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false
-                                            || IsOwnLineComment(trivia)));
+                         .Where(trivia => typeSyntax.Span.Contains(trivia.Span));
+    }
+
+    /// <summary>
+    /// Determine whether a trivia is a documentation comment to the parser that documents no declaration. Where documentation
+    /// is not parsed, such a comment is an ordinary comment to the parser, and this is <see langword="false"/>
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a parsed documentation comment that documents nothing</returns>
+    private static bool IsParsedDocumentationOfNothing(SyntaxTrivia trivia)
+    {
+        return SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
+               && DocumentingCommentUtilities.IsDocumentationOfNothing(trivia);
     }
 
     /// <summary>
