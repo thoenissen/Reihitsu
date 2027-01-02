@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-036, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-BREAK-073, FMT-BREAK-074, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-004, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-PIPE-045, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-005, FMT-BLANK-007, FMT-BLANK-008, FMT-BLANK-009, FMT-BLANK-011, FMT-BLANK-014, FMT-BLANK-016, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-036, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-BREAK-073, FMT-BREAK-074, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-004, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-PIPE-045, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-SWITCH-010, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-BRACE-002, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for the unbraced bodies of `if`, `else`, `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do`, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -2521,15 +2521,16 @@ class C
 
 ### FMT-STRUCT-026 — The phase writes only the separators its text needs
 
-A structural transform MUST NOT write whitespace, a line break, or indentation next to a token it creates, nor into the trivia it carries over, except a separator without which its output would not parse back to its tree (FMT-PIPE-021) or would hold a shape the formatter refuses (FMT-UNSUP-005). These separators are decided:
+A structural transform MUST NOT write whitespace, a line break, or indentation next to a token it creates, nor into the trivia it carries over, except a separator without which its output would not parse back to its tree (FMT-PIPE-021), would hold a shape the formatter refuses (FMT-UNSUP-005), or would lose a blank line behind a braced body (FMT-STRUCT-033). These separators are decided:
 
 - one space between a token the transform creates and the token after it when the two would otherwise read as one token, such as `return` before `42`, before `a`, or before an identifier that starts with a Unicode escape (`\u0061`); no space where they read as two tokens without it, such as `{` before `return`, `)` before `{`, `return` before `(`, before a string, before a verbatim identifier or string (`@a`, `@"s"`), or before a comment;
 - a line break between a single-line comment and a token the transform creates behind it, such as `// trailing` before an inserted `}`;
 - the line break of FMT-UNSUP-005 between a delimited comment that spans several lines and the token the transform puts behind it, such as an inserted `}`, or the code behind a removed one (FMT-STRUCT-012, FMT-STRUCT-015): the output parses back without it, but it would be code the formatter refuses;
 - a line break between a token the transform creates and a comment behind it that leads the next token, such as an inserted `{` before the comment `// leading` above the braced statement, or an inserted `}` before a comment `// about Bar` that leads the next statement — a comment written on the line of the code in front of the brace is not behind the brace, as stated below;
-- a line break between a token the transform creates and a preprocessor directive behind it, such as an inserted `}` before `#if`.
+- a line break between a token the transform creates and a preprocessor directive behind it, such as an inserted `}` before `#if`;
+- a line break between an inserted `}` and a blank line directly behind the braced body, whatever follows the blank line: the line break that ends the body's line stays on the body, in front of the `}`, so without a line break of its own the `}` would take the one that ends the blank line.
 
-No other line break follows a token the transform creates: none behind an inserted `{` that the braced statement follows without a leading comment, and none behind an inserted `}` that `else`, the `while` of a `do`, a statement without a leading comment, or the enclosing block's `}` follows. The enclosing block's `}` is the `}` that follows in the transform's output, also when the transform inserted it itself, as around a nested unbraced `if` or loop; the comment or directive behind the outer `}` decides the line break behind the outer `}` only.
+No other line break follows a token the transform creates: none behind an inserted `{` that the braced statement follows without a leading comment, and none behind an inserted `}` whose next token follows the body without a blank line, a leading comment, or a directive between the two, whatever token it is, such as `else`, the `while` of a `do`, the first token of the next statement, or the enclosing block's `}`. The enclosing block's `}` is the `}` that follows in the transform's output, also when the transform inserted it itself, as around a nested unbraced `if` or loop; the blank line, comment, or directive behind the outer `}` decides the line break behind the outer `}` only.
 
 The accessor and get-only-member transforms (FMT-STRUCT-009, FMT-STRUCT-014) write no whitespace next to the `=>` they create, as for every token they create; the spacing phase puts one space on each side of it (FMT-SPACE-017), so the final output reads `get => _value;` and `int P => _value;`.
 
@@ -2546,7 +2547,7 @@ The transform MAY drop the line breaks in front of the first comment that leads 
 
 The field split (FMT-STRUCT-021) writes no separator beyond those above: no whitespace, line break, or indentation in front of a field it creates, which the indentation phase indents (FMT-INDENT) and the line-break phase puts on a line of its own (FMT-BREAK). For example, `private int _x, _y;` becomes `private int _x;private int _y;` in the phase's output, not indented.
 
-Why: The phases after this one, the trace, and the documentation phase read the text of this phase's tree, so the text has to be that tree (FMT-PIPE-021). Every other piece of layout is decided again by the phase that owns it — line breaks by FMT-BREAK, spaces by FMT-SPACE, columns by FMT-INDENT — so a transform that writes it makes one decision in two places (FMT-PIPE-001), and the two can disagree. A wrap is not a decision about the comments it carries (FMT-PIPE-013): the gaps the author left around them are what the phases see in code that needs no wrap, and the spacing phase keeps whitespace in front of a comment as it finds it and inserts only the space a comment lacks (FMT-SPACE-046). An elastic marker is whitespace to the spacing phase but no character of the text, so a tree that carries one is spaced differently from its own text wherever no spacing rule decides the gap: the spacing phase collapses the marker as whitespace and keeps a space the text does not hold, the difference FMT-PIPE-021 rules out between a phase's tree and its text. The indentation of a field the split creates, and the line break in front of it, are decided by the indentation and line-break phases, in every entry point, also for the RH7101 fix (FMT-PIPE-029); no comment stands between two of the fields (FMT-UNSUP-004), so none of them depends on where a comment ends.
+Why: The phases after this one, the trace, and the documentation phase read the text of this phase's tree, so the text has to be that tree (FMT-PIPE-021). Every other piece of layout is decided again by the phase that owns it — line breaks by FMT-BREAK, spaces by FMT-SPACE, columns by FMT-INDENT — so a transform that writes it makes one decision in two places (FMT-PIPE-001), and the two can disagree. A wrap is not a decision about the comments it carries (FMT-PIPE-013): the gaps the author left around them are what the phases see in code that needs no wrap, and the spacing phase keeps whitespace in front of a comment as it finds it and inserts only the space a comment lacks (FMT-SPACE-046). The blank line behind a braced body is the author's, and no later phase can tell that it stood there once the `}` has taken its line break, so the transform that inserts the `}` has to keep it. An elastic marker is whitespace to the spacing phase but no character of the text, so a tree that carries one is spaced differently from its own text wherever no spacing rule decides the gap: the spacing phase collapses the marker as whitespace and keeps a space the text does not hold, the difference FMT-PIPE-021 rules out between a phase's tree and its text. The indentation of a field the split creates, and the line break in front of it, are decided by the indentation and line-break phases, in every entry point, also for the RH7101 fix (FMT-PIPE-029); no comment stands between two of the fields (FMT-UNSUP-004), so none of them depends on where a comment ends.
 
 Example — the transform's output for the class of FMT-PIPE-021's first example holds `int Get() {return 42;}` followed by the line break the author wrote behind `;`, with the author's space behind `)` kept for the cleanup phase to remove (FMT-CLEAN-010), the author's line break between `// trailing` and the inserted `}` behind it, and no line break behind either inserted `}` of `M`. The final output is unchanged by this requirement:
 
@@ -2717,6 +2718,29 @@ class C
 ```
 
 The transform's output has no line break between the inner inserted `}` and the outer inserted `}` behind it, and a line break between the outer inserted `}` and `// about Bar`. The same holds when the inner `if` has an unbraced `else` body. With a group `#if DEBUG` instead of the comment, the body of the outer `if` is not braced, because an `#if` stands directly behind a body that ends in an `if` without `else` (FMT-STRUCT-003): the transform inserts only the inner `}`, with a line break between it and `#if DEBUG`.
+
+Example — a blank line behind the body. In
+
+```csharp
+class C
+{
+    void Foo()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a)
+            Foo();
+
+        else
+            Foo();
+        Foo();
+    }
+}
+```
+
+the transform's output has a line break behind the first inserted `}`, so the blank line in front of `else` is still there, and none behind the second, in front of the last `Foo();`. The final output has no blank line in front of `else` (FMT-BLANK-008) and one in front of the last `Foo();` (FMT-BLANK-005).
 
 Example — a created `return` and the expression behind it: `int A() => a;` gives `return a;` in the transform's output, `int B() => \u0061;` gives `return \u0061;`, `int C() => @a;` gives `return@a;`, `int D() => @"s";` gives `return@"s";`, and `int E() => (a);` gives `return(a);`. The final output of each has one space behind `return` (FMT-SPACE-012).
 
@@ -4178,3 +4202,451 @@ Formatting the document would also remove the semicolons behind `A` to `D` and t
 ### FMT-STRUCT-032 — Trivia between the closing brace and the semicolon keeps the semicolon
 
 Status: Retired in the change that added it — the maintainer decided that the semicolon behind a declaration's closing brace is removed whatever lies between the brace and the semicolon (FMT-STRUCT-031), so no comment, directive, or disabled text keeps it. A later change keeps the semicolon where another build configuration can read it differently, a condition FMT-STRUCT-031 states itself (*Another build*).
+
+### FMT-STRUCT-033 — A blank line behind a braced body stays behind the closing brace
+
+When the formatter braces a body (FMT-STRUCT-001), the gap behind the inserted `}` MUST be laid out as the same gap behind a `}` the author wrote there. The gap holds everything the author wrote between the line break that ends the line of the body, with the comments behind the body on that line, and the next token the author wrote, every blank line included. So a blank line MUST NOT be lost, or move to the other side of a directive, because the formatter inserted the `}`.
+
+This holds whatever token stands behind the body: the next statement of a block, a switch section, or a file with top-level statements, a `break`, an `else`, the `while` of a `do`, the next switch section, the enclosing block's `}`, a declaration behind the top-level statements, or the end of the file. Where several inserted `}` follow each other, as around nested unbraced bodies, the gap is the one behind the outermost of them.
+
+Which blank lines of the gap stay, go, or are added is decided by the requirements that decide it behind a `}` the author wrote, such as FMT-BLANK-005 and FMT-BLANK-016 in front of a statement, FMT-BLANK-007 to FMT-BLANK-009 in front of a closing brace or a chained keyword, FMT-BLANK-014 for several blank lines, and FMT-BLANK-026 in front of a switch section or a declaration. A blank line none of them removes stays. At a node-level entry point, a gap behind the target is not formatted (FMT-PIPE-010).
+
+Why: Braces say nothing about the blank lines behind them, and a blank line there is the author's separator. The same code therefore gets the same blank lines whether the author, a code fix such as that of RH5405 (SHARED-BRACE-002), or the formatter writes the braces, and applying the fix and formatting in either order ends in one layout.
+
+Example — in front of a directive between two statements. The first blank line stays above `#if X`, and no second one is written behind `#endif`. Without a blank line above the directive, one is written below it (FMT-BLANK-005). Blank lines on both sides of the directive both stay:
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a) F();
+
+#if X
+        F();
+#endif
+        F();
+
+        if (a) F();
+#pragma warning disable CS0168
+        F();
+
+        if (a) F();
+
+#pragma warning restore CS0168
+
+        F();
+    }
+}
+```
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a)
+        {
+            F();
+        }
+
+#if X
+        F();
+#endif
+        F();
+
+        if (a)
+        {
+            F();
+        }
+#pragma warning disable CS0168
+
+        F();
+
+        if (a)
+        {
+            F();
+        }
+
+#pragma warning restore CS0168
+
+        F();
+    }
+}
+```
+
+Example — in front of a chained keyword and a closing brace, the blank line above the directive stays (FMT-BLANK-009):
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a) F();
+
+#pragma warning disable CS0168
+        else F();
+
+        do F();
+
+#pragma warning restore CS0168
+        while (a);
+
+        if (a) F();
+
+#pragma warning disable CS0168
+    }
+}
+```
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a)
+        {
+            F();
+        }
+
+#pragma warning disable CS0168
+        else
+        {
+            F();
+        }
+
+        do
+        {
+            F();
+        }
+
+#pragma warning restore CS0168
+        while (a);
+
+        if (a)
+        {
+            F();
+        }
+
+#pragma warning disable CS0168
+    }
+}
+```
+
+Without the directives, the blank lines in front of `else`, `while`, and `}` go (FMT-BLANK-007, FMT-BLANK-008):
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a) F();
+
+        else F();
+
+        do F();
+
+        while (a);
+
+        if (a) F();
+
+    }
+}
+```
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a)
+    {
+        if (a)
+        {
+            F();
+        }
+        else
+        {
+            F();
+        }
+
+        do
+        {
+            F();
+        }
+        while (a);
+
+        if (a)
+        {
+            F();
+        }
+    }
+}
+```
+
+Example — in a switch: in front of the last `break` of a section that stays without braces (FMT-SWITCH-010), with and without a directive, and in front of the next section:
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a, int b)
+    {
+        switch (b)
+        {
+            case 1:
+#pragma warning disable CS0168
+                F();
+                if (a) F();
+
+#pragma warning restore CS0168
+                break;
+
+            case 2:
+#pragma warning disable CS0168
+                F();
+                if (a) F();
+
+                break;
+
+            case 3:
+                for (;;) F();
+
+#pragma warning restore CS0168
+            case 4:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a, int b)
+    {
+        switch (b)
+        {
+            case 1:
+#pragma warning disable CS0168
+                F();
+
+                if (a)
+                {
+                    F();
+                }
+
+#pragma warning restore CS0168
+                break;
+
+            case 2:
+#pragma warning disable CS0168
+                F();
+
+                if (a)
+                {
+                    F();
+                }
+
+                break;
+
+            case 3:
+                {
+                    for (;;)
+                    {
+                        F();
+                    }
+                }
+
+#pragma warning restore CS0168
+
+            case 4:
+                break;
+        }
+    }
+}
+```
+
+Example — between top-level statements, where the formatter inserts no blank line behind a closing brace, the author's stays:
+
+```csharp
+if (args.Length == 0) return;
+
+Run();
+if (args.Length == 1) Run();
+
+/* c */ Run();
+if (args.Length == 2) Run();
+
+#pragma warning disable CS0168
+Run();
+if (args.Length == 3) Run();
+
+#pragma warning restore CS0168
+static void Run()
+{
+}
+```
+
+```csharp
+if (args.Length == 0)
+{
+    return;
+}
+
+Run();
+if (args.Length == 1)
+{
+    Run();
+}
+
+/* c */ Run();
+if (args.Length == 2)
+{
+    Run();
+}
+
+#pragma warning disable CS0168
+Run();
+if (args.Length == 3)
+{
+    Run();
+}
+
+#pragma warning restore CS0168
+static void Run()
+{
+}
+```
+
+Example — in front of a type behind the top-level statements. The blank line below the directive is FMT-BLANK-026's:
+
+```csharp
+if (args.Length == 0) return;
+
+#pragma warning restore CS0168
+class T
+{
+    int _x;
+}
+```
+
+```csharp
+if (args.Length == 0)
+{
+    return;
+}
+
+#pragma warning restore CS0168
+
+class T
+{
+    int _x;
+}
+```
+
+Example — at the end of the file (FMT-CLEAN-007):
+
+```csharp
+if (args.Length == 0) return;
+
+#pragma warning restore CS0168
+```
+
+```csharp
+if (args.Length == 0)
+{
+    return;
+}
+
+#pragma warning restore CS0168
+```
+
+Example — nested bodies and an `else if`:
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a, bool b)
+    {
+        while (a) if (b) F();
+
+#pragma warning disable CS0168
+        F();
+
+        if (a) F();
+        else if (b) F();
+
+#pragma warning restore CS0168
+        F();
+    }
+}
+```
+
+```csharp
+class C
+{
+    void F()
+    {
+    }
+
+    void M(bool a, bool b)
+    {
+        while (a)
+        {
+            if (b)
+            {
+                F();
+            }
+        }
+
+#pragma warning disable CS0168
+        F();
+
+        if (a)
+        {
+            F();
+        }
+        else if (b)
+        {
+            F();
+        }
+
+#pragma warning restore CS0168
+        F();
+    }
+}
+```
