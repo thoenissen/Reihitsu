@@ -185,7 +185,7 @@ Notes for the skeptic and the lead, not part of the question:
 
 ## Follow-up candidates
 
-- **The RH3208 fix takes away the RH5417 report in the same way.** `void M() { int F() => 1; F(); }` (run with `scripts/apply-fix.sh RH3208`) gives the result below. The braces of `M` are then on different lines, so RH5417-001 no longer covers them; the RH5417 analyzer was not run on this result. Question: does the RH3208 fix wait there too? Recommendation: as row 1 of the answer above. It damages no user code; no corpus hit (a regex search of this repository's `src/` and of `thoenissen/Scruffy` for one-line blocks inside one-line code, which would not find every spelling).
+- **The RH3208 fix takes away the RH5417 report in the same way.** `void M() { int F() => 1; F(); }` (run with `scripts/apply-fix.sh RH3208`) gives the result below, on which RH5402, RH5403, and RH5417 report nothing (run). Question: does the RH3208 fix wait there too? Recommendation: as row 1 of the answer above. It damages no user code; no corpus hit (a regex search of this repository's `src/` and of `thoenissen/Scruffy` for an expression-bodied local function between two braces on one line).
 
   ```csharp
   void M() { int F()
