@@ -10,10 +10,10 @@
 
 Two new layout rules for the argument list of an attribute, both warnings that are enabled by default and both with a code fix that supports Fix All:
 
-- **RH5126 — The first attribute argument should be on the same line as the opening parenthesis** reports a first argument below the opening parenthesis, as RH5101 does for a call.
-- **RH5127 — Attribute arguments should either all be on one line or each on its own line** reports a list that spans several lines and in which two neighbouring arguments share a line, as RH5102 does for a call, and in addition an argument behind the last line of a multi-line argument.
+- **RH5126 — The first attribute argument should be on the same line as the opening parenthesis** reports a first argument below the opening parenthesis, as RH5101 does for a call, when no comment or directive stands between the two.
+- **RH5127 — Attribute arguments should either all be on one line or each on its own line** reports a list that has a line break between two arguments or inside one and in which two neighbouring arguments share a line, as RH5102 does for a call, and in addition an argument behind the last line of a multi-line argument.
 
-Either fix lays out the whole list as the formatter does and keeps the code of each argument.
+Either fix lays out the whole list as the formatter does and keeps the code of each argument, apart from the two changes named under *The code inside an argument stays as written*.
 
 ## Why
 
