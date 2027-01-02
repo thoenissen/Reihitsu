@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -15,7 +16,7 @@ namespace Reihitsu.Formatter.Test.Unit.Precheck;
 /// with the comma on a later line of the text (FMT-UNSUP-009): every kind of list, every kind of comment in every documentation
 /// mode, directives and disabled text in both builds, a multi-line comment, an omitted element, the excepted places behind the
 /// comma and on the element's line, commas that are no token of the code, the overlap with a variable declaration, every entry
-/// point, and the closure of the formatter's output, each under LF and CRLF line endings
+/// point, and the closure of the formatter's output, each under LF and CRLF line endings, and every other line terminator in the gap
 /// </summary>
 [TestClass]
 public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
@@ -40,6 +41,19 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
                                                                 """;
 
     #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The line terminators of C# besides the line feed and the carriage return, each with its name
+    /// </summary>
+    private static readonly (string Name, string Terminator)[] _rareLineTerminators = [
+                                                                                          ("next line", "\u0085"),
+                                                                                          ("line separator", "\u2028"),
+                                                                                          ("paragraph separator", "\u2029")
+                                                                                      ];
+
+    #endregion // Fields
 
     #region Methods
 
@@ -452,6 +466,53 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that each of the line terminators of C# between the element and the comma puts the comma on a later line: the
+    /// input is refused, and the comment is reported
+    /// </summary>
+    /// <param name="terminator">The line terminator that ends the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("\n", DisplayName = "Line feed")]
+    [DataRow("\r", DisplayName = "Carriage return")]
+    [DataRow("\u0085", DisplayName = "Next line")]
+    [DataRow("\u2028", DisplayName = "Line separator")]
+    [DataRow("\u2029", DisplayName = "Paragraph separator")]
+    public void EveryLineTerminatorInFrontOfTheCommaCounts(string terminator)
+    {
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             $"class C\n{{\n    void M(int a, int b)\n    {{\n        M(a // c{terminator}, b);\n    }}\n}}",
+                             "// c");
+    }
+
+    /// <summary>
+    /// Verifies that a next line, a line separator, and a paragraph separator count wherever they stand in the gap in front of
+    /// the comma and whatever list the comma separates: the input is refused with the reason a line feed gives there
+    /// </summary>
+    /// <param name="input">The source text, whose gap holds no other line terminator</param>
+    /// <param name="shape">The comment or directive that is reported</param>
+    /// <param name="reason">The reason the formatter has to give</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DynamicData(nameof(GapsWithARareLineTerminator))]
+    public void RareLineTerminatorAnywhereInTheGapIsUnsupported(string input, string shape, string reason)
+    {
+        AssertUnsupportedFor(reason, input, shape);
+    }
+
+    /// <summary>
+    /// Verifies that a next line, a line separator, and a paragraph separator outside the gap in front of the comma, or in a gap
+    /// without a comment, do not refuse the input
+    /// </summary>
+    /// <param name="input">The source text</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-009")]
+    [DynamicData(nameof(RareLineTerminatorsOutsideTheShape))]
+    public void RareLineTerminatorOutsideTheShapeIsSupported(string input)
+    {
+        AssertSupported(input);
+    }
+
+    /// <summary>
     /// Verifies that of two comments in front of commas on later lines the first in the text is reported, also when both stand
     /// in one gap
     /// </summary>
@@ -665,6 +726,69 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Gets every place a line terminator can stand in the gap in front of a comma, each with a next line, a line separator, and
+    /// a paragraph separator as the only kind of line terminator in the gap
+    /// </summary>
+    /// <returns>The source text, the reported comment or directive, and the reason</returns>
+    private static IEnumerable<TestDataRow<(string Input, string Shape, string Reason)>> GapsWithARareLineTerminator()
+    {
+        (string Name, string Input, string Shape, string Reason)[] cases = [
+                                                                               ("Documentation comment line", WrapInMethod("        Foo(1<EOL>/// c<EOL>, 2);"), "/// c", ListSeparatorCommentReason),
+                                                                               ("In front of a block comment", WrapInMethod("        Foo(1<EOL>/* c */, 2);"), "/* c */", ListSeparatorCommentReason),
+                                                                               ("In front of a delimited documentation comment", WrapInMethod("        Foo(1<EOL>/** c */, 2);"), "/** c */", ListSeparatorCommentReason),
+                                                                               ("Behind a block comment", WrapInMethod("        Foo(1 /* c */<EOL>, 2);"), "/* c */", ListSeparatorCommentReason),
+                                                                               ("Inside a block comment", WrapInMethod("        Foo(1 /* c<EOL> d */, 2);"), "/* c<EOL> d */", ListSeparatorCommentReason),
+                                                                               ("Inside a delimited documentation comment", WrapInMethod("        Foo(1 /** c<EOL> d */, 2);"), "/** c<EOL> d */", ListSeparatorCommentReason),
+                                                                               ("Around a pragma directive", WrapInMethod("        Foo(1<EOL>#pragma warning disable CS0168<EOL>, 2);"), "#pragma warning disable CS0168", ListSeparatorCommentReason),
+                                                                               ("Around an active conditional directive", WrapInMethod("        Foo(1<EOL>#if true<EOL>, 2<EOL>#endif<EOL>);"), "#if true", ListSeparatorCommentReason),
+                                                                               ("Around disabled text", WrapInMethod("        Foo(1<EOL>#if NEVER<EOL>, 3<EOL>#else<EOL>, 2<EOL>#endif<EOL>);"), "#if NEVER", ListSeparatorCommentReason),
+                                                                               ("Around a region directive", WrapInMethod("        Foo(1<EOL>#region r<EOL>, 2);<EOL>#endregion"), "#region r", ListSeparatorCommentReason),
+                                                                               ("Omitted type argument", WrapInMethod("        var t = typeof(Dictionary<<EOL>// c<EOL>,>);"), "// c", ListSeparatorCommentReason),
+                                                                               ("Tuple type of a declaration", WrapInMethod("        (int A // c<EOL>, int B) t = default;"), "// c", ListSeparatorCommentReason),
+                                                                               ("Comment between two declarators", WrapInMethod("        int a = 1 // c<EOL>, b = 2;"), "// c", VariableDeclarationCommentReason),
+                                                                               ("Array initializer", WrapInMethod("        int[] a = { 1 // c<EOL>, 2 };"), "// c", ListSeparatorCommentReason),
+                                                                               ("Parameter list", WrapInClass("    void M(int a // c<EOL>, int b)\n    {\n    }"), "// c", ListSeparatorCommentReason),
+                                                                               ("Enum members", "enum E\n{\n    A // c<EOL>, B\n}", "// c", ListSeparatorCommentReason),
+                                                                           ];
+
+        foreach (var (name, input, shape, reason) in cases)
+        {
+            foreach (var (terminatorName, terminator) in _rareLineTerminators)
+            {
+                yield return new TestDataRow<(string Input, string Shape, string Reason)>((input.Replace("<EOL>", terminator), shape.Replace("<EOL>", terminator), reason))
+                             {
+                                 DisplayName = $"{name}, {terminatorName}"
+                             };
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the places next to the gap in front of a comma, each with a next line, a line separator, and a paragraph separator
+    /// </summary>
+    /// <returns>The source text</returns>
+    private static IEnumerable<TestDataRow<string>> RareLineTerminatorsOutsideTheShape()
+    {
+        (string Name, string Statement)[] cases = [
+                                                      ("Inside the literal in front of a comment", "        Foo(@\"x<EOL>y\" /* c */, 2);"),
+                                                      ("Behind the statement", "        Foo(1 /* c */, 2);<EOL>"),
+                                                      ("Behind a comment behind the comma", "        Foo(1, // c<EOL>2);"),
+                                                      ("In front of the comma without a comment", "        Foo(1<EOL>, 2);"),
+                                                  ];
+
+        foreach (var (name, statement) in cases)
+        {
+            foreach (var (terminatorName, terminator) in _rareLineTerminators)
+            {
+                yield return new TestDataRow<string>(WrapInMethod(statement.Replace("<EOL>", terminator)))
+                             {
+                                 DisplayName = $"{name}, {terminatorName}"
+                             };
+            }
         }
     }
 

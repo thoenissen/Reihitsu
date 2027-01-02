@@ -2357,6 +2357,36 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that no fix is offered when a directive stands in front of a comma on a later line of the expression body,
+    /// whichever line terminator of C# separates the lines, because the formatter refuses the method (FMT-UNSUP-009)
+    /// </summary>
+    /// <param name="terminator">Line terminator in front of and behind the directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-009")]
+    [DataRow("\n", DisplayName = "Line feed")]
+    [DataRow("\u0085", DisplayName = "Next line")]
+    [DataRow("\u2028", DisplayName = "Line separator")]
+    [DataRow("\u2029", DisplayName = "Paragraph separator")]
+    public async Task NoFixIsOfferedForADirectiveInFrontOfACommaBehindAnyLineTerminator(string terminator)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           int N(int a, int b)
+                           {
+                               return a + b;
+                           }
+
+                           int M(int a, int b) {|RH3202:=> N(a{{terminator}}#pragma warning disable CS0168{{terminator}}, b)|};
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifies the specification example: a <c>#pragma warning</c> directive inside the expression body whose restore stands
     /// behind the member would have the new closing brace between the two, so no fix is offered and the diagnostic stays
     /// </summary>
