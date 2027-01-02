@@ -416,8 +416,8 @@ public static class SyntaxNodeUtilities
     /// on the same line. The elements alone decide whether the list is multi-line: two of them start on different lines,
     /// or one of them spans lines. A line break behind the opening or in front of the closing delimiter of the list does
     /// not count. This is the reading of a partly wrapped list for RH5102 and RH5109 (RH5102-001, RH5109-001).
-    /// RH5127 does not use it, because it also reports an element behind the last line of a multi-line element and does not
-    /// count a line break in the text of a comment (RH5127-001, RH5127-002)
+    /// RH5127 and RH5129 do not use it, because they also report an element behind the last line of a multi-line element and do
+    /// not count a line break in the text of a comment (RH5127-001, RH5127-002, RH5129-001, RH5129-002)
     /// </summary>
     /// <typeparam name="TNode">The element type</typeparam>
     /// <param name="elements">The elements of the list</param>

@@ -237,7 +237,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH5126.md](analyzer/RH5126.md) | RH5126 | `RH5126FirstAttributeArgumentShouldBeOnSameLineAnalyzer`, `RH5126FirstAttributeArgumentShouldBeOnSameLineCodeFixProvider` |
 | [analyzer/RH5127.md](analyzer/RH5127.md) | RH5127 | `RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer`, `RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider` |
 | [analyzer/RH5128.md](analyzer/RH5128.md) | RH5128 | `RH5128FirstConstraintShouldBeOnSameLineAsColonAnalyzer`, `RH5128FirstConstraintShouldBeOnSameLineAsColonCodeFixProvider` |
-| [analyzer/RH5129.md](analyzer/RH5129.md) | RH5129 | `RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer`, `RH5129ConstraintsShouldBeOnSingleOrSeparateLinesCodeFixProvider` |
+| [analyzer/RH5129.md](analyzer/RH5129.md) | RH5129 | `RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer`, `RH5129ConstraintsShouldBeOnSingleOrSeparateLinesCodeFixProvider`, `ConstraintClauseLayoutCodeFixProviderBase` |
 | [analyzer/RH5130.md](analyzer/RH5130.md) | RH5130 | `RH5130CommaMustBeOnSameLineAsPreviousConstraintAnalyzer`, `RH5130CommaMustBeOnSameLineAsPreviousConstraintCodeFixProvider` |
 | [analyzer/RH5201.md](analyzer/RH5201.md) | RH5201 | `RH5201MethodChainsShouldBeAlignedAnalyzer`, `RH5201MethodChainsShouldBeAlignedCodeFixProvider` |
 | [analyzer/RH5202.md](analyzer/RH5202.md) | RH5202 | `RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer`, `RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider` |

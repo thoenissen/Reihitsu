@@ -888,4 +888,13 @@
   <data name="RH5127Title" xml:space="preserve">
     <value>Place each argument on its own line</value>
   </data>
+  <data name="RH5128Title" xml:space="preserve">
+    <value>Move the first constraint to the same line</value>
+  </data>
+  <data name="RH5129Title" xml:space="preserve">
+    <value>Place each constraint on its own line</value>
+  </data>
+  <data name="RH5130Title" xml:space="preserve">
+    <value>Move comma</value>
+  </data>
 </root>
