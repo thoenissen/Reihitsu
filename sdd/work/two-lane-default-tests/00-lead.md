@@ -61,6 +61,8 @@ Rounds 1 and 2 are done; their handovers 01 to 16 are in the branch history at f
 |---|---|
 | The run does not end when its reader closes in the middle of a project's output, on the CI image | Implementer |
 
+Decisions of round 3: the cleaner is skipped, because the repair changes no C# and no build file; the spec checker and the auditor run at the same time, as in decision 18; `main` is merged now (fdd8624 or later), because the repair needs a push anyway.
+
 ## Next step
 
-Round 3: implementer (17), cleaner (18), spec checker (19), auditor on the repair (20), validator (21), publish again.
+Round 3 (17 done): spec checker (19) and auditor (20), validator (21), publish again.
