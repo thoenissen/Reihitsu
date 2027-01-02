@@ -446,7 +446,7 @@ class C
 
 The blank line above the comment is the one the formatter writes there; the RH5110 fix writes it for the same clause (RH5110-003).
 
-A comment line above a constraint is aligned with the constraint, whatever its column was. Input:
+A comment line above a constraint is aligned with the constraint, and a directive goes to column 0, whatever their columns were. Input:
 
 ```csharp
 using System;
@@ -471,6 +471,14 @@ class C
         where T :
         // c
             {|RH5129:class, IDisposable,
+            new()|}
+    {
+    }
+
+    void M4<T>()
+        where T : {|RH5129:class, IDisposable,
+            // c
+            #pragma warning disable CS0168
             new()|}
     {
     }
@@ -508,6 +516,16 @@ class C
                   // c
                   class,
                   IDisposable,
+                  new()
+    {
+    }
+
+    void M4<T>()
+        where T : class,
+                  IDisposable,
+
+                  // c
+#pragma warning disable CS0168
                   new()
     {
     }
@@ -588,7 +606,7 @@ Two cases follow from requirements this change leaves as they are: a line break 
 
 ### A comment or a directive does not withhold the fix by itself
 
-The maintainer decided that the fix is offered where the line of the comment or the directive stays unchanged, and withheld where the fix would split it. A conditional directive does not withhold it either: the fix keeps the directive, its line, and the excluded code (SHARED-DIAG-008), and it changes only whitespace, so it has to work out no other build (SHARED-FIX-009).
+The maintainer decided that the fix is offered where the line of the comment or the directive stays unchanged, and withheld where the fix would split it. A conditional directive does not withhold it either: the fix keeps the directive on its line and the excluded code as it is (SHARED-DIAG-008), and it changes only whitespace, so it has to work out no other build (SHARED-FIX-009).
 
 ### A comma behind a comment or a directive is reported without a fix
 
@@ -696,7 +714,7 @@ The maintainer decided on the texts under *Texts*, which are those of RH5125 to 
 
 ### A comment line above a constraint is aligned with the constraint
 
-The maintainer decided that the fixes align a comment line above a constraint with that constraint, whatever its column was, and that a directive keeps its column. The RH5110 fix and whole-document formatting align the comment in the same way.
+The maintainer decided that the fixes align a comment line above a constraint with that constraint, whatever its column was. The RH5110 fix and whole-document formatting align the comment in the same way.
 
 ```csharp
 using System;
@@ -746,6 +764,42 @@ class C
 }
 ```
 
+### An indented directive above a constraint goes to column 0
+
+The maintainer decided that the fixes put a directive above a constraint in column 0, whatever its column was. That is where whole-document formatting and the RH5110 fix put it, so the next formatting run has nothing left to change.
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : {|RH5129:class, IDisposable,
+            // c
+            #pragma warning disable CS0168
+            new()|}
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : class,
+                  IDisposable,
+
+                  // c
+#pragma warning disable CS0168
+                  new()
+    {
+    }
+}
+```
+
 ### One change for the three rules
 
 The rules share their construct, their fix, and most boundaries, so one change doc covers them, and RH5129 states the layout and the withheld fix for all three.
@@ -765,4 +819,5 @@ The rules share their construct, their fix, and most boundaries, so one change d
 - **Report in a file with a syntax error, without a fix** — rejected by the maintainer.
 - **One title, `Normalize constraint layout`, for the three code fixes** — rejected by the maintainer.
 - **Move a comment line by as many columns as its constraint** — rejected by the maintainer: a comment in another column than its constraint would stay beside it.
+- **Keep the column of an indented directive above a constraint** — rejected by the maintainer: formatting the document moves it to column 0 anyway.
 - **Report the column of a wrapped constraint** — not part of this change: it is another mistake, which RH5203 reports for a call in a rule of its own.
