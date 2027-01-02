@@ -609,9 +609,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     {
         foreach (var trivia in triviaList)
         {
-            var text = trivia.ToFullString();
-
-            hasLineBreak |= text.Contains('\n') || text.Contains('\r');
+            hasLineBreak |= LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
 
             if (firstTrivia == null
                 && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(trivia)))
