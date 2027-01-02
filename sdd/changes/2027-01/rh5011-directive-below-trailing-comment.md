@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
-| Affected requirements | RH5011-002; wording only: RH5011-007, FMT-BLANK-006 |
+| Affected requirements | RH5011-002; wording only: RH5011-001, RH5011-007, FMT-BLANK-006 |
 
 ## What
 
@@ -130,6 +130,10 @@ The maintainer was asked which comments between a `break` and the directive belo
 ### The exemption stays one requirement
 
 RH5011-002 is changed instead of a new requirement added: the directive exempts the `break` for the same reason with and without a comment.
+
+### RH5011-001 names a declaration behind top-level statements
+
+RH5011 already reports a `break` in front of a namespace or a type behind the top-level statements, and RH5011-002 relies on that for a comment that documents such a type. RH5011-001 named only a statement and a switch section as the code that follows; it now names the declaration too, and RH5011-007 follows it. No diagnostic and no code fix changes.
 
 ### The rule page stays as it is
 
