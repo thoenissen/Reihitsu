@@ -16,7 +16,7 @@ The goal does not hold on `main`; the run goes on. Each of the four settings of 
 | `"/* a */\n  // b\n/* c */"` | `// b` without indentation | the same | not reported |
 | `"/* a */\n\n\n/* c */"` | one blank line | the same | not reported |
 
-The issue's claim about a text that ends with several blank lines was not run.
+The issue's claim about a text that ends with several blank lines was not run here; the spec author's runs confirm it (`01-spec-author.md`, row 1.6).
 
 ## Maintainer answers
 
@@ -26,6 +26,9 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic, table check | Does row 1.11 (the formatter moves the header's last comment with a sorted using directive) need a question of its own? | No; the row stays in the table as unchanged | FMT-USING-009 demands the output, and RH8402-003 and RH8402-005 demand the report and the fix | An unchanged requirement decides it | – |
+| 2 | Skeptic, table check | Does the spec state the header's layout by its cause or as the issue's list? | By its cause | The list misses the tab between two comments (row 1.5) | Row 1.5 asks the output | – |
+| 3 | Spec author | One change doc for all answers? | Yes | They share the cause | Only the place of the record differs | – |
 
 ## Follow-up candidates
 
@@ -33,4 +36,6 @@ _None._
 
 ## Next step
 
-Spec author, first pass.
+Done: spec author, `shape question` with four output questions (`01-spec-author.md`); skeptic, `table checked` (`02-skeptic.md`), which corrects those tables and adds question 5. The first batch, questions 1 to 5 with the skeptic's corrections and the standing offer, was asked in the chat; the recommendation is A for all five. Waiting for the answers. Question 2 depends on 1A, question 5 on 4A.
+
+Then: record the answers, continue the spec author (a fresh agent: the first one is large) for the change doc and the full draft, then a fresh skeptic.
