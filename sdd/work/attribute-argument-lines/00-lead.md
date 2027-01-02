@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: output questions 1 to 5 answered. Next: the spec author carries out the answers and decisions 1 to 5 in one amendment (`04-spec-author.md`); then the numbers from the coordinator (rule IDs RH5126, RH5127); then the test implementer.
+- Last step finished: spec amendment, change doc accepted (`04-spec-author.md`). Next: the coordinator confirms RH5126 and RH5127 (asked; 15-minute timer, then escalation 11); then the test implementer (`05-test-implementer.md`).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
