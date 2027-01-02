@@ -373,10 +373,32 @@ run_lane()
 #   print_output <index in projects>
 print_output()
 {
-    cat "$run_directory/$1.out" &
+    print_file "$run_directory/$1.out" &
     wait "$!" || stop_lanes 141
-    cat "$run_directory/$1.err" >&2 &
+    print_file "$run_directory/$1.err" >&2 &
     wait "$!" || true
+}
+
+# Prints a file line by line with Bash alone, and ends at the first failed write.
+# The cat of uutils, which Ubuntu 26.04 installs, enlarges the pipe it writes to
+# up to 1 MiB, so it has written the output of a whole project and succeeded before
+# a reader that closes the pipe in the middle of it can make a write fail. A last
+# line without a line feed is printed as it is; Bash drops NUL characters.
+#
+#   print_file <file>
+#
+# Exit status: 0, or 1 when a write failed.
+print_file()
+{
+    local line
+
+    while IFS= read -r line; do
+        printf '%s\n' "$line" || return 1
+    done < "$1"
+
+    # read fails at the end of the file, and leaves in line what follows the last
+    # line feed.
+    printf '%s' "$line" || return 1
 }
 
 # Ends both lanes with every process they started, a print that still runs, and the
