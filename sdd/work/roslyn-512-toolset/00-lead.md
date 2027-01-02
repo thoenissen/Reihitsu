@@ -32,9 +32,9 @@
 
 ## Follow-up candidates
 
-None.
+- `register` (cleanup): `StripMarkup` and `RemoveMarkup` in `tests/Reihitsu.Analyzer.Test/Base/` do the same job (11-auditor.md).
 
 ## State
 
-Repair round 1: spec author (bb0ff538) and test implementer (41760b2a) done, main bbc7731b merged. Next: cleaner -> spec checker -> auditor (repair only, since audited SHA 5fd79bbd) -> validator -> publish (section 8).
-PR body: answer 1 with its before/after; shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI; the repaired tests depend on the Roslyn version.
+Repair round 1 audited and passed: audited SHA 40940a49 on main bbc7731b. Next: validator (12-validator.md), then publish (section 8).
+PR body: answer 1 with its before/after; the next Roslyn update has to revise the version clauses of FMT-PIPE-005, FMT-CLEAN-011, FMT-TAB-002, which no test flags; shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI.
