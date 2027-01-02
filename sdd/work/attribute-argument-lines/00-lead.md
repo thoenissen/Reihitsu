@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: skeptic, `proceed` (`03-skeptic.md`). Next: the maintainer answers output questions 1 to 5 of `02-spec-author.md`, asked in the chat with the corrections of `03-skeptic.md`; then the spec author carries out the answers and decisions 1 to 5 in one amendment; then the numbers from the coordinator; then the test implementer.
+- Last step finished: output questions 1 to 5 answered. Next: the spec author carries out the answers and decisions 1 to 5 in one amendment (`04-spec-author.md`); then the numbers from the coordinator (rule IDs RH5126, RH5127); then the test implementer.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
@@ -17,7 +17,13 @@ The maintainer chose the recommended option for both shape questions of `01-spec
 - 1A: two rules, as shown there: one for the first argument, reported on that argument, and one for the arguments' lines, reported on the whole list. A list that breaks both gets both diagnostics. The fix writes the same code from either.
 - 2A: a multi-line list is reported whenever two neighbouring arguments share a line, also the last line of the argument in front. A list whose only flaw is a comma that starts a line stays RH5125's.
 
-Open: output questions 1 to 5 of `02-spec-author.md`, corrected by `03-skeptic.md`; option A is recommended for each.
+The maintainer chose option A for all five output questions of `02-spec-author.md`, as corrected by `03-skeptic.md`:
+
+- 1A: neither rule reports anything in a file with a syntax error.
+- 2A: the fix is offered when a comment or a directive stands inside an argument; it is withheld when one stands between the arguments, or when the fix would join or split the line a comment inside an argument stands on.
+- 3A: RH5127 reports a list behind a comment or a directive only when its arguments themselves break the rule (`Three`), without a fix; not `[A( // c⏎1, 2)]`. RH5126 is silent behind a comment or a directive. `[A(/* c */ 1, 2)]` is not reported.
+- 4A: the code of an argument stays as written, except that a line break the formatter removes is removed, and an argument that has no room when moved as one piece is formatted.
+- 5A: the code-fix titles are those of RH5101 and RH5102; each message repeats its rule's title.
 
 ## Decisions taken
 
