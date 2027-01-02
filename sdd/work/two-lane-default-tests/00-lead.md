@@ -39,6 +39,7 @@ _None._
 | 15 | implementer, repair 1 | The comment in `.github/workflows/SonarCloud.yml` that repeats the untrue sentence of decision 12 | Adjacent fix: the cleaner corrects the comment, nothing else in the file | The same fact in a second place, one line | Comment in a workflow | – |
 | 16 | spec checker, repair 1 | The head comment of `.github/workflows/ToolingTests.yml`, which repeats the untrue sentence of decision 12 | Corrected by the cleaner together with the next correction, if one is due; otherwise left | One comment in a file the diff does not touch; not worth a stage of its own | Comment in a workflow | – |
 | 17 | auditor, repair 1 | Finding 4 repeats the class of finding 2 (an exit code no test pins) | Repaired as round 2, no structural change: the tests pin 141 for a closed output, as `scripts/README.md` states; this makes decision 10's "not 0" exact | The cause is one missing assertion, and the auditor shows 141 is the last exit code of `stop_lanes` without a test, so the class is complete | Repository script | – |
+| 18 | repair 2 | Whether the spec checker and the auditor run one after the other on the second repair | At the same time | The delta is one assertion and one workflow comment; neither role changes a file the other reads | Internal process | – |
 
 ## Follow-up candidates
 
@@ -62,4 +63,4 @@ _None._ (The candidate of `05-spec-checker.md` is decision 12.)
 
 ## Next step
 
-Repair round 2: test implementer (12), cleaner (13), spec checker (14), auditor on the repair (15), validator (16).
+Repair round 2 (12 and 13 done): spec checker (14), auditor on the repair (15), validator (16).
