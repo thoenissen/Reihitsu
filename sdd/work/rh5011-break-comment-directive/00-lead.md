@@ -23,5 +23,6 @@ None yet.
 
 ## State
 
-- Done: claim, intake check, lane.
-- Next: spec author.
+- Done: claim, intake check, lane, spec author (`01-spec-author.md`, shape question), skeptic's table check (`02-skeptic.md`, table checked with corrections).
+- Waiting: the maintainer's answer to the run's first batch, question 1 (which comments between a `break` and a directive leave it unreported; A recommended), asked in the chat with the skeptic's corrected wording and rows. The batch ends with the standing offer.
+- Next: record the answer, then continue the spec author with it for the full draft, then a fresh skeptic for the full pass.
