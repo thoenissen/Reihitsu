@@ -43,7 +43,7 @@ None yet.
 
 ## State
 
-Done: skeptic premise check (`01-skeptic.md`), question 1 decided (A). Next step: spec author (`02-spec-author.md`), then a fresh skeptic on the spec diff. New `FMT-*` numbers are requested from `@parent` before the test implementer starts.
+Done: skeptic premise check (`01-skeptic.md`), question 1 decided (A), spec draft (`02-spec-author.md`). Next step: fresh skeptic on the spec diff (`03-skeptic.md`), then request one FMT-STRUCT number (draft: 033) from `@parent`, set the change doc to Accepted, test implementer.
 
 ## Running commands
 
