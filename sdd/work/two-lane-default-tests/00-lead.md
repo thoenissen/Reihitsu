@@ -29,6 +29,8 @@ _None._
 | 5 | start | The role files forbid the default run to the implementer, but the issue asks for a measurement | The implementer runs the default run for the measurements the issue asks for (duration, peak memory, time-sensitive tests on 4 cores and 15 GB) and the self-hosting rows of every analyzer | The documents state the measured numbers, so they must exist before the audit | Internal process | – |
 | 6 | test implementer | What a timing line of the default run covers once all builds end before the first test | The project's test run alone: `start` is the start of its tests, `seconds` their duration. `scripts/README.md` says so for the default run, and that its lines are appended in the order the projects finish; a named selection keeps the stated meaning | One line cannot hold two separate intervals; the squad's default run uses `--no-build`, so its numbers stay comparable | Repository script | – |
 | 7 | test implementer | Whether clean-up on interrupt belongs to the change | Yes: an interrupted (`SIGINT`) or terminated (`SIGTERM`) default run ends both lanes with the processes they started and leaves no temporary file; it gets a test | Background jobs ignore `SIGINT`, so the two lanes would otherwise introduce orphaned test hosts that the serial run did not leave | Repository script | – |
+| 8 | implementer | Whether `BuildConfigurationTests` and `RuleSeverityTests` belong to the rows the validator runs next to the rows of every analyzer | Yes | The issue cites a CI failure of `BuildConfigurationTests`; the two classes add 60 tests and took 3 s | Internal process | 8d63d38 |
+| 9 | implementer | Whether the clean-up also covers `SIGHUP` | Yes | Same orphaned test hosts when a terminal closes | Repository script | 8d63d38 |
 
 ## Follow-up candidates
 
@@ -36,4 +38,4 @@ _None._
 
 ## Next step
 
-Implementer (both test handovers are in).
+Implementer done (8d63d38). Cleaner, then spec checker, auditor, validator.
