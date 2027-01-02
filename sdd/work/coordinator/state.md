@@ -44,6 +44,8 @@ After-merge list:
 
 ## Status
 
+Status 2027-01-02 (be): answered as recommended (`1, 2`). Starting #1159, `#2585 #2586` in this order; `Runs in progress` shows which have started. Held for the possible overlap with #1159: `#1637 #1638`; the next `batch` asks about it.
+
 Status 2027-01-02 (bd): batch — #2583 (#1271 #2052) and #2584 (#2582) merged; no open PR, nothing in progress. #2585, #2586 placed in 1.12.0, comments posted. Asked: which runs of the start-now set to start (numbers 1–3 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `1, 2`; 3 later because of the possible overlap with 1.
 
 Status 2027-01-01 (bc): both runs are published (#2583, #2584), CI pending, not merged. `#1271 #2052` left `ConstructPartsCodeFixUtilities` unchanged, so `#1637 #1638` no longer overlaps it there. New issues without a milestone: #2585, #2586 (RH2005 fix); `/coordinator triage` places them.
@@ -156,4 +158,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bd): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
+When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
