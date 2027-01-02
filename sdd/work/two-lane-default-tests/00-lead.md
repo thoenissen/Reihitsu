@@ -34,8 +34,8 @@ _None._
 
 ## Follow-up candidates
 
-_None._
+- From `05-spec-checker.md`: `scripts/README.md`, *The tooling tests in CI*, says the SonarCloud workflow leaves `Reihitsu.Tooling.Test` out, but its step *Test (without Sonar)* runs the default set, which includes it. Tooling, not filtered: `issue`, unless a repair round takes the sentence in.
 
 ## Next step
 
-Implementer done (8d63d38). Cleaner, then spec checker, auditor, validator.
+Spec checker: consistent. `origin/main` c5edaf8 merged without a conflict, Release build run on the merge. Auditor (full), then validator.
