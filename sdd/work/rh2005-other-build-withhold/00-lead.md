@@ -23,7 +23,9 @@ None. The one comment on each issue carries the agent footer and places the issu
 
 ## Maintainer answers
 
-- Question 1 (K2, name outside the type, `#if` only in another file): asked, open. A = fix stays offered, known gap in the spec; B = withheld whenever the solution holds an `#if`. The maintainer picked neither and stated a rule: fixes are always judged by the defines as they currently stand, as a general rule. It needs confirmation (`sdd/asking-the-maintainer.md`, *A new rule is confirmed*): it contradicts SHARED-FIX-003 and the goals of both issues. Asked back; open.
+- Question 1 (K2, name outside the type, `#if` only in another file): asked, open. A = fix stays offered, known gap in the spec; B = withheld whenever the solution holds an `#if`. The maintainer picked neither and stated a rule: fixes are always judged by the defines as they currently stand, as a general rule. It needs confirmation (`sdd/asking-the-maintainer.md`, *A new rule is confirmed*): it contradicts SHARED-FIX-003 and the goals of both issues. Asked back and confirmed as recommended (1A and 2A):
+  - 1A, the general rule for every code fix: whether a fix is safe is judged only in the build the code is analyzed in, with the defines as they currently stand. A compile error, a run-time difference, or a stale name that only another build would show does not withhold a fix. A fix that would have to move, drop, or change a directive or excluded code stays withheld. Confirmed outputs, `NEVER` not defined: (a) `#if` only in another file, name used outside the type: RH2005 fix offered, as today; (b) the seven forms of #2585 and #2586: fix offered, as today; (c) excluded code outside the type uses the field (`#if NEVER` / `public int Read(C c) => c.Value;`): RH2005 fix offered, today withheld; (d) excluded code uses a name the fix renames (RH4106, excluded `return Value;`): fix offered, excluded text stays as written, today withheld; (e) `static` / `#if NEVER` / `readonly` / `#endif` / `public int Total;`: withheld, as today. The maintainer was told that the rows are examples and the rule holds for every code fix, and that under (c) and (d) a fix can break a build that is not active, without warning.
+  - 2A: this run ends without a code change. The draft PR is closed; the maintainer closes #2585 and #2586 as not planned. The general rule becomes an issue of its own; until it is implemented, (c) and (d) stay as they are.
 
 ## Decisions taken
 
@@ -36,8 +38,8 @@ None. The one comment on each issue carries the agent footer and places the issu
 
 ## Follow-up candidates
 
-None.
+1. `issue` (the maintainer asked for it) — Judge every code fix only by the analyzed build. Behavior change; needs a change doc. Carries the confirmed rule and outputs (a) to (e) under *Maintainer answers*. Facts: SHARED-FIX-003 (*Build configurations*, and its condition on excluded code that refers to a changed name) and SHARED-FIX-009 in `sdd/specs/shared/code-fixes.md` demand the opposite today. 11 spec files name SHARED-FIX-009: `trailing-commas.md`, `ordering-move-safety.md`, `diagnostics.md`, `code-fixes.md`, `statement-braces.md`, `empty-type-declarations.md`, `pipeline.md`, `RH8201.md`, `RH8401.md`, `RH2005.md`, `RH2001.md`; others describe other builds without naming it. SHARED-FIX-012 and RH2005-004, -006, -007, -008 rest on the same principle; which of their parts go, and which stay under (e), is for that work to decide from the rule or to ask. `scripts/apply-fix.sh` on `b919c8a` reports `no-fix-offered` for (c), (d), and (e).
 
 ## State
 
-Skeptic done (`01-skeptic.md`). Waiting for the maintainer to confirm the stated rule and its reach. Decisions 2 to 4 are on hold until then. No role runs meanwhile.
+Skeptic done (`01-skeptic.md`). Answers confirmed. Decisions 2 to 4 are void: nothing is built. Next: issue manager, then close the draft PR and end the run.
