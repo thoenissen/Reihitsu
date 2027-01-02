@@ -51,7 +51,7 @@ Delegate the extraction to one `general-purpose` agent: read-only on the reposit
 - the longest spawns, and the summed build and test seconds per role from `Time`;
 - the CI duration of the pull request's final commit, from `gh api "repos/thoenissen/Reihitsu/actions/runs?head_sha=<sha>"`;
 - spawns per role, and how many of them were re-spawns or repair rounds;
-- stops (output-question batches and escalations), questions asked, and how many were answered as recommended;
+- stops (output-question batches and escalations), questions asked, how many were answered as recommended, and, where the standing offer was accepted, how many it decided;
 - tokens per tier, and the estimated cost.
 
 **Per role and per tier** — over all runs: spawns, summed duration, estimated cost, its share of the run's total, and the median context growth.

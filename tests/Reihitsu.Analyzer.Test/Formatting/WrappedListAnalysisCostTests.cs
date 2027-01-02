@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -15,6 +16,9 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <see cref="RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer"/>,
 /// <see cref="RH5126FirstAttributeArgumentShouldBeOnSameLineAnalyzer"/>,
 /// <see cref="RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer"/>,
+/// <see cref="RH5128FirstConstraintShouldBeOnSameLineAsColonAnalyzer"/>,
+/// <see cref="RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer"/>,
+/// <see cref="RH5130CommaMustBeOnSameLineAsPreviousConstraintAnalyzer"/>,
 /// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>,
 /// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/>, and
 /// <see cref="RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer"/> take on a list with many elements
@@ -230,6 +234,88 @@ public class WrappedListAnalysisCostTests
                                                                                                                                          BaseDepth,
                                                                                                                                          depth => $"[A({AnalysisCostVerifier.Repeat("new[] {{ ", depth)}1{AnalysisCostVerifier.Repeat(" }}", depth)}, 2 +\n3)]\nclass C\n{{\n}}",
                                                                                                                                          _ => 1)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many constraint clauses, each with its first constraint below the colon, are analyzed in time
+    /// proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyConstraintClausesWithTheirFirstConstraintBelowTheColonAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5128FirstConstraintShouldBeOnSameLineAsColonAnalyzer>(TestContext,
+                                                                                                                                DocumentationMode.Parse,
+                                                                                                                                BaseSize,
+                                                                                                                                size => string.Concat(Enumerable.Range(0,
+                                                                                                                                                                       size)
+                                                                                                                                                                .Select(index => $"interface I{index}<T> where T :\nJ, K {{ }}\n")),
+                                                                                                                                size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a constraint clause with many constraints on one line and a line break inside the last one is analyzed
+    /// in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AConstraintClauseWithManyConstraintsOnOneLineIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                  DocumentationMode.Parse,
+                                                                                                                                  BaseSize,
+                                                                                                                                  size => $"class C<T> where T : {AnalysisCostVerifier.Repeat("I, ", size)}J<\nT>\n{{\n}}",
+                                                                                                                                  _ => 1)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a constraint clause with many constraints, each on a line of its own, is analyzed in time proportional
+    /// to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AConstraintClauseWithManyConstraintsOnTheirOwnLinesIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                  DocumentationMode.Parse,
+                                                                                                                                  BaseSize,
+                                                                                                                                  size => $"class C<T> where T : {AnalysisCostVerifier.Repeat("I,\n", size)}J\n{{\n}}",
+                                                                                                                                  _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a constraint clause whose first constraint holds type argument lists nested in each other, on one
+    /// line, and whose last constraint spans lines is analyzed in time proportional to the nesting depth. Constraint
+    /// clauses do not nest in each other
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AConstraintWithADeepNestingIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5129ConstraintsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                  DocumentationMode.Parse,
+                                                                                                                                  BaseDepth,
+                                                                                                                                  depth => $"class C<T> where T : {AnalysisCostVerifier.Repeat("J<", depth)}T{AnalysisCostVerifier.Repeat(">", depth)}, J<\nT>\n{{\n}}",
+                                                                                                                                  _ => 1)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a constraint clause whose commas all start a line is analyzed in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyCommasBelowTheirConstraintsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5130CommaMustBeOnSameLineAsPreviousConstraintAnalyzer>(TestContext,
+                                                                                                                                 DocumentationMode.Parse,
+                                                                                                                                 BaseSize,
+                                                                                                                                 size => $"class C<T> where T : {AnalysisCostVerifier.Repeat("I\n, ", size)}J\n{{\n}}",
+                                                                                                                                 size => size)
                                   .ConfigureAwait(false);
     }
 

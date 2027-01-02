@@ -30,6 +30,8 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 | # | Kind | Question in one line | Answer | As recommended |
 |---|---|---|---|---|
 
+Standing offer: <`not accepted`, or `accepted` with the # of the question whose answer accepted it, then the number of questions decided under it, per `Kind`>
+
 ## Cost
 
 <stops (output-question batches and escalations), repair rounds, roles spawned more than once and why, and where the run got expensive. For every repair round a validator failure caused: the failing project and test, and whether the implementer's or the test implementer's focused runs would have been expected to catch it>
@@ -51,4 +53,4 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 <what in the process should change, with the evidence from this run; or _None._>
 ```
 
-`Kind` is `output question` or the escalation's number from [`../maintainer.md`](../maintainer.md#escalations).
+`Kind` is `output question` or the escalation's number from [`../maintainer.md`](../maintainer.md#escalations). The table holds only the questions the maintainer answered; a question decided under the [standing offer](../maintainer.md#the-standing-offer) counts in the line below it.
