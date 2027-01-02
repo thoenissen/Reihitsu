@@ -30,7 +30,6 @@ Open issues (6): #2586, #2585, #2254, #1638, #1637, #1159. Merged since start: #
 
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; waiting for the maintainer (two output questions in its chat)
-- #2585 #2586: session https://claude.ai/code/session_01DjPkKy3Dswjs4eQPGRNvAM, started 2027-01-02 09:23 UTC; draft PR #2588; waiting for the maintainer (one output question in its chat); needs no numbers
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
@@ -43,6 +42,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bf): the run for `#2585 #2586` ended without a change (PR #2588 closed unmerged); it reports that the maintainer decided that code fixes are judged only by the defines of the analyzed build, filed as #2589 (no milestone). #2585, #2586 are open and superseded by it: do not start them again. Asked: 1A close #2585, #2586 as not planned / 1B keep; 2A #2589 into 1.12.0, a run of its own after #1159 and `#1637 #1638`, before #2254 (both change `shared/code-fixes.md`) / 2B vNext — recommended 1A, 2A, since RH2005-006 to -008 are new in 1.12.0 and #2589 takes parts of them back.
 
 Status 2027-01-02 (be): answered as recommended (`1, 2`). Starting #1159, `#2585 #2586` in this order; `Runs in progress` shows which have started. Held for the possible overlap with #1159: `#1637 #1638`; the next `batch` asks about it.
 
@@ -158,4 +159,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
+Apply the maintainer's answer to (bf). When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
