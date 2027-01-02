@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: spec author, full draft (`02-spec-author.md`). Next: the skeptic (`03-skeptic.md`), then amendments, then the output questions of `02-spec-author.md` in one batch, then the numbers from the coordinator.
+- Last step finished: skeptic, `proceed` (`03-skeptic.md`). Next: the maintainer answers output questions 1 to 5 of `02-spec-author.md`, asked in the chat with the corrections of `03-skeptic.md`; then the spec author carries out the answers and decisions 1 to 5 in one amendment; then the numbers from the coordinator; then the test implementer.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
@@ -17,12 +17,21 @@ The maintainer chose the recommended option for both shape questions of `01-spec
 - 1A: two rules, as shown there: one for the first argument, reported on that argument, and one for the arguments' lines, reported on the whole list. A list that breaks both gets both diagnostics. The fix writes the same code from either.
 - 2A: a multi-line list is reported whenever two neighbouring arguments share a line, also the last line of the argument in front. A list whose only flaw is a comma that starts a line stays RH5125's.
 
+Open: output questions 1 to 5 of `02-spec-author.md`, corrected by `03-skeptic.md`; option A is recommended for each.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Two new specs restate the fix's layout and guard and have drifted (architecture finding) | One of the two new specs states them, the other refers to it by ID; merging the older copies (RH5118, RH5124, RH5125) goes to the register as a cleanup | One statement cannot drift; the older specs are outside the run | Same outputs, other wording | |
+| 2 | Skeptic | RH5126-004 and RH5127-004 word a `for` header and a tuple differently | RH5127-004's wording | It matches the observed output | Spec wording | |
+| 3 | Skeptic | RH5127-002: the line break that ends a `///` comment | It counts as a line break, by SHARED-BLANK-008 | An unchanged requirement gives this output | An unchanged requirement decides it | |
+| 4 | Skeptic | RH5127-002: interpolated strings | Named with the string literals | RH5127-001 already decides it | Clarification of wording | |
+| 5 | Skeptic | `[A(1,⏎/* c⏎d */ 2)]` is not reported | Kept as drafted | The arguments share no line, as answer 2A states the rule; RH5102 is silent on the same call | Follows answer 2A | |
+| 6 | Skeptic | Order of amendment and output questions | The questions are asked first, and answers and amendments are written in one pass | The amendments change no output the questions show | Process | |
 
 ## Follow-up candidates
 
 - RH5102 does not report an argument behind the last line of a multi-line argument (`01-spec-author.md`). No damage, no corpus hit: `register`, unless the maintainer asks for it.
 - No rule reports the column of a wrapped attribute argument (`01-spec-author.md`). No damage, no corpus hit: `register`, unless the maintainer asks for it.
+- Cleanup: the guard and the layout of the argument-list fixes are stated in RH5118, RH5124, and RH5125 (`03-skeptic.md`): `register`.
