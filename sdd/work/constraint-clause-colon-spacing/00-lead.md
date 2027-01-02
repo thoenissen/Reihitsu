@@ -16,11 +16,13 @@ _None yet._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Does the fix delegate to the formatter, as the issue proposes, or write only the gaps? | It writes only the two gaps | RH6021 does the same; formatting the clause would also move it and join wraps, which RH5110 and the formatter own | The fix result is shown to the maintainer as an output question; this row settles the mechanism only | a504310 |
+| 2 | Skeptic | Do RH6021 and the new rule copy or share the gap check and the fix? | They share one owner; the implementer picks the form | A line-for-line copy would become an architecture finding (FC-015) | RH6021's reports and fix results stay, pinned by its tests | |
+| 3 | Skeptic | RH6028-005 reads as if a comment on the colon's own line kept the fix | The spec author adds an example that is reported without a fix, or the amendment the answer to question 2 needs | SHARED-FIX-017 already decides it; the wording was unclear | The behavior itself is part of output question 2 | |
 
 ## Follow-up candidates
 
-_None yet._
+- RH6002: the fix moves code where the parser filled in a missing comma (`M(a 2)` becomes `M(a2 )`) — 02-skeptic.md — `issue`: it damages user code.
 
 ## State
 
-- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Next: skeptic (02), then the output questions in one batch, then the rule ID from `@parent`, then the test implementer.
+- Done: claim, lane, spec author (01; draft ID RH6028, change doc Draft, three output questions open: which gaps, comment/directive on one side, texts and page). Skeptic done (02, verdict output question). Waiting for the maintainer on output questions 1-4 (1 gaps, with option D; 2 comment or directive on one side; 3 texts and page; 4 colon not written). After the answers: spec author amends the spec and the change doc (also decision 3), then the rule ID from `@parent`, then the test implementer.
