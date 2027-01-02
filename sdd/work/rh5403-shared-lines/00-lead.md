@@ -18,7 +18,8 @@ None in this session's chat. The issue's sentence about a maintainer decision is
 
 ## Maintainer answers
 
-_None yet._
+- Question 1 (batch 1; options and rows of `01-spec-author.md` with the replacements of `02-skeptic.md`): answered "as recommended", that is option A for every row, rows 3a, 3b, 4b, 5, and 6 included. The RH5403 fix waits, whether or not the other rule offers a fix there, inside a function or accessor body that RH5417 reports and inside an `if`/`else` body without braces that RH5405 reports and that starts on the last line of its header. A block inside another RH5403 block is fixed as today.
+- Standing offer: not accepted ("as recommended" alone answers only the questions of its message, `squad/maintainer.md`). Later output questions are asked.
 
 ## Decisions taken
 
@@ -35,4 +36,4 @@ _None yet._
 
 ## State
 
-Output batch 1 (question 1: options and rows of 01 as corrected by 02, standing offer included) is asked; the run waits for the maintainer's answer in the chat. Next: record the answer, then the spec author writes the full draft (fresh agent: the first one is large), then the skeptic.
+Batch 1 answered. Running: fresh spec author for the full draft (03; the first one is large and its cache cold). Next: skeptic on the full draft (04), then the test implementer.
