@@ -33,4 +33,4 @@ None.
 
 ## State
 
-Implementer (a616343e) and cleaner (06130ae4) done. Next: spec checker, then auditor, validator, publish.
+Implementer, cleaner, spec checker done; auditor passed, audited SHA 5fd79bbd. Next: validator, then publish (section 8). PR body: shipped packages load again on SDK 11.0.101; release and pages workflows are not covered by PR CI.
