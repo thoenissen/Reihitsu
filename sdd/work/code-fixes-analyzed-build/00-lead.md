@@ -92,6 +92,9 @@ Shown in the same message as decided from earlier answers, with a request to obj
 | 5 | skeptic | Fixes that change only the space on the line of an `#if` (RH6004, RH5601, RH5602; question 6 of 04) | No fix offered | Confirmed row 1.4: harmless fixes are not exempted, because that needs a list | Follows the answer's reason; told to the maintainer with batch 2 | with the amendment |
 | 6 | spec author | RH5604-007 reported; RH3004-008 no longer withholds | As the spec author drafted | Answered patterns of RH5601-005 / RH5602-005 and of row 1.11 | Follows the answers' reasons; for the PR | e8570a21 |
 | 7 | skeptic | Corrections C2 to C5 of 04 (RH5604 follows the smallest piece; a gap is stated by its cause; the reason of SHARED-DIAG-008) | Accepted; written in one amendment together with the answers to batch 2, C1 and C4 with questions 3 and 5 | One follow-up for the spec author instead of two; the questions do not depend on them | C2 and C3 follow the confirmed sentence | with the amendment |
+| 8 | spec author | RH2001 in a `partial` type is checked against the whole project, also where the property keeps its name | As drafted | Answered pattern of batch 2, answer 3: a change of name or kind of a `partial` type's member; an excluded declaration can use it | The answer's reason gives one output; for the PR | 1273283b |
+| 9 | spec author | Constructor and indexer parameters | Checked wherever the member can be called, like method parameters | Answered pattern of batch 2, answer 4: callers can write the name | The answer's reason gives one output; for the PR | 1273283b |
+| 10 | spec author | A tab in a gap or in a type's head whose RH5601 fix a conditional directive withholds | Blocks no other fix | Answered pattern of batch 2, answer 5: the withheld fix is the reason, not the place | The answer's reason gives one output; for the PR | 1273283b |
 
 ## Follow-up candidates
 
@@ -99,4 +102,4 @@ None yet.
 
 ## State
 
-- Last step finished: batch 2 is answered. Running: the amendment by a fresh spec author (05-spec-author.md), which also accepts the change doc. Next: the test implementer.
+- Last step finished: the amendment (05-spec-author.md, 1273283b); the change doc is accepted, no output question is open, and no FMT-* or SHARED-* number is needed. Running: the test implementer (06-test-implementer.md). Next: the implementer.
