@@ -28,9 +28,12 @@ Batch 1 (questions and labels of `01-spec-author.md`): the maintainer chose ever
 ## Follow-up candidates
 
 - `01-spec-author.md`: a wrapped type parameter list is reported by no rule (no damage, no corpus hit) -> `register`.
+- `01-spec-author.md`: the column of a wrapped constraint is reported by no rule (no damage, no corpus hit) -> `register`, next to `wrapped-attribute-argument-column-unreported.md`.
 
 ## State
 
 - Done: claim, intake check, shape questions (`01-spec-author.md`).
 - Batch 1 answered.
-- Next: the spec author writes the full draft (three rules, provisional RH5128 to RH5130), then the skeptic.
+- Full draft written (1a5af3a): provisional RH5128 (first constraint), RH5129 (shared lines), RH5130 (comma).
+- Running: skeptic (`02-skeptic.md`).
+- Next: batch 2 of output questions (the four in `01-spec-author.md`, plus the skeptic's), then the numbers from the coordinator, then the test implementer. The spec author's agent is large (retired): its next follow-up goes to a fresh one.
