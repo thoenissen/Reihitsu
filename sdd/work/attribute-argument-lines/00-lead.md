@@ -7,12 +7,12 @@
 
 ## State
 
-- Last step finished: claim. Next: spec author.
+- Last step finished: spec author, shape questions (`01-spec-author.md`). Next: the maintainer answers shape questions 1 and 2 (asked in the chat); then the spec author writes the full draft, which also drafts the output questions on files with a syntax error and on a comment inside an argument.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
 
-None yet.
+Open: 1 (one rule or two; recommended 1A, two rules), 2 (an argument behind the last line of a multi-line argument; recommended 2A, reported).
 
 ## Decisions taken
 
@@ -21,4 +21,5 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+- RH5102 does not report an argument behind the last line of a multi-line argument (`01-spec-author.md`). No damage, no corpus hit: `register`, unless the maintainer asks for it.
+- No rule reports the column of a wrapped attribute argument (`01-spec-author.md`). No damage, no corpus hit: `register`, unless the maintainer asks for it.
