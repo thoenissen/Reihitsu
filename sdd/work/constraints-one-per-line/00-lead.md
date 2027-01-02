@@ -40,12 +40,14 @@ With the second answer the maintainer asked whether a standard can be derived fr
 | 1 | Skeptic | Basis of the draft's readings (`Internal choices` of `01-spec-author.md`) | Keep all outputs; correct the recorded basis: blank line above a comment behind the colon from RH5110-003; a constraint without room from SHARED-FIX-013 and FMT-PIPE-035; the directive reading also from SHARED-DIAG-008 and SHARED-FIX-009 | `02-skeptic.md`, *Internal choices* | Unchanged requirements or answers decide each output | open |
 | 2 | Skeptic | RH5129-005 and RH5129-002 state boundaries as lists that read as complete | State the cause; mark the bullets as examples (RH5129-002 only if question 2 is answered A) | `02-skeptic.md`, *Internal choices* | Wording only | open |
 | 3 | Skeptic | Where the shared layout is stated | RH5129-004 and RH5129-005, referred to by the other two | One statement cannot drift | Spec ownership | 1a5af3a |
+| 4 | Test implementer | The unchanged formatter takes quadratic time on a clause whose commas all start a line; take it into the run? | No; deferred register. The RH5130 cost test keeps its one-comma shape | Exists on `main`, damages no code, no corpus hit, noticeable only from thousands of constraints | Timing only; no output changes | 2903888 |
 
 ## Follow-up candidates
 
 - `01-spec-author.md`: a wrapped type parameter list is reported by no rule (no damage, no corpus hit) -> `register`.
 - `01-spec-author.md`: the column of a wrapped constraint is reported by no rule (no damage, no corpus hit) -> `register`, next to `wrapped-attribute-argument-column-unreported.md`.
 
+- `04-test-implementer.md`: quadratic formatter time on a constraint clause whose commas all start a line (FC-046, no damage, no corpus hit) -> `register`.
 - Process, not an issue (maintainer's decision): goes into the run's note under `squad/notes/` as a suggestion for the process, in full, and the maintainer decides on it in `/process-review`. A standard for new layout rules, so that recurring output questions count as resolved. Proposed in the chat: (1) one rule per mistake; (2) silent in a file with a syntax error; (3) a comment or directive that blocks the move: reported without a fix, otherwise the fix is offered while that line stays unchanged; (4) a comment line above a moved element is aligned with it; (5) an element behind the last line of a multi-line neighbour shares its line; (6) a list on one line that only a comment holds below its opening token is not reported; (7) texts follow the closest existing rule, warning, enabled; (8) the code inside the elements stays as written (earlier answers differ: kept for RH5126, RH5127, and this run, formatted for RH5301 and the pattern-combinator rule). Evidence: the notes under `squad/notes/`. A case the standard decides is listed in the pull request instead of being asked; a departure from it is still asked.
 
 ## State
@@ -59,6 +61,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Draft amended (e32991d, `03-spec-author.md`), change doc Accepted, lane check confirmed.
 - Question 6 answered (6A). No output question is open.
 - 6A carried out (5f6c681).
-- Running: the test implementer (`04-test-implementer.md`).
-- Next: the implementer.
+- Tests written (2903888, `04-test-implementer.md`).
+- Running: the implementer (`05-implementer.md`).
+- Next: cleaner, spec checker, then section 6 (merge `main`, build) and the auditor.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
