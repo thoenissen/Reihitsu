@@ -8,6 +8,8 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-02 the coordinator monitors the sessions less; the maintainer handles the questions of the runs in their sessions.
+- 2027-01-02 #2585, #2586: closed as not planned by the maintainer; #2589 is in vNext.
 - 2027-01-02 #2585, #2586: into 1.12.0; planned as one run (both change when the RH2005 fix is withheld), before #2254.
 - 2027-01-01 #2582: into 1.12.0, a run of its own, before #2254.
 - 2027-01-01 batch size: not everything has to run in parallel (maintainer).
@@ -26,7 +28,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (6): #2586, #2585, #2254, #1638, #1637, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583).
+Open issues (4): #2254, #1638, #1637, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583).
 
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; assigned RH5126, RH5127 (no FMT/SHARED number)
@@ -42,6 +44,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bh): (bf) is settled: #2585, #2586 closed, #2589 in vNext, both found on GitHub.
 
 Status 2027-01-02 (bg): #1159 asked for numbers; assigned RH5126, RH5127 (free on `main`; no other run in progress).
 
@@ -161,4 +165,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bf). When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
+When #1159 has merged: `/coordinator batch` re-derives the start-now set and asks about `#1637 #1638`. #2254 is last, alone, after every other run.
