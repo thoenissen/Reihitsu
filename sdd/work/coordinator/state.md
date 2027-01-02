@@ -36,11 +36,11 @@ Open issues (6): #2589, #2578, #2340, #2254, #1638, #1637. Merged since start: #
 Runs in progress:
 - #2340: session https://claude.ai/code/session_01DjPkKxKAJjGXL64b6B772a, started 2027-01-02 11:22 UTC; draft PR #2591
 - #1638: session https://claude.ai/code/session_01DjPkKwoBGF2MtsyJKF2gYZ, started 2027-01-02 11:22 UTC; draft PR #2590; assigned RH6028 (no FMT/SHARED number)
+- #1637: session https://claude.ai/code/session_01DjPkKx5LMaJMSybWeN1Aze, started 2027-01-02 12:25 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
 Start-now set (1 run):
-1. #1637
 
 #1637: `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, a new RH51## rule, perhaps `ConstructPartsCodeFixUtilities` and `WrappedListAnalysisCostTests.cs`. The branches of #2340 (#2591) and #1638 (#2590) change none of these; #1638 shares only registries. Checked against bbc7731b.
 
