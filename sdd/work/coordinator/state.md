@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-02 #2593, #2595 to #2598 (no milestone): the maintainer handles them without the coordinator; do not plan, place, or offer them.
 - 2027-01-02 #1638: a run of its own, split from #1637.
 - 2027-01-02 #2589, #2578, #2340: from vNext into 1.12.0.
 - 2027-01-02 #2340: go back to Roslyn 5.12 and remove the toolset reference; the upgrade comes with the next release, once the SDK ships it, without an issue.
@@ -47,6 +48,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bs): answered yes. Starting #2589; `Runs in progress` shows whether it has started.
 
 Status 2027-01-02 (br): batch — #2592 merged (#1637); nothing of 1.12.0 in progress. Outside the milestone: #2593 is claimed (draft PR #2600, not started by the coordinator); #2595 to #2598 (process review) have no milestone. Asked: start #2589 (yes or no) — recommended yes.
 
@@ -188,4 +191,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (br). When #2589 has merged: `/coordinator batch` asks about #2578; then #2254, alone, last; then `/coordinator finish`.
+When #2589 has merged: `/coordinator batch` asks about #2578; then #2254, alone, last; then `/coordinator finish`.
