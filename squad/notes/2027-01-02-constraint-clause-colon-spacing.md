@@ -22,6 +22,8 @@ Two stops for output questions (questions 1 to 4 before the tests, question 5 af
 
 Spawned more than once: the spec author three times (draft, answers, repair), and the test implementer, implementer, cleaner, spec checker, and auditor twice each, the second time for the repair.
 
+A second repair round after publishing: the CI job `selfhosting` failed in `AnalyzerReportsNoViolationsOnOwnSourceCode` for RH2010, because two test methods had more than 10 data rows. The test implementer's focused runs would not have been expected to catch it, and neither did the validator, whose line-count rows leave RH2010 out. The repair's first full run was stopped for a merge of `main` the maintainer asked for, and the maintainer then left the full run on the merged tree to CI.
+
 The run was expensive at two points: the repair round for code that does not compile, which took six spawns for one line of production code, and the validator, whose eight runs one after another took most of its 0:22:23.
 
 ## Usage
@@ -30,7 +32,7 @@ Session `26c27205-298c-5008-9fc6-9d61d66b9d1d`. Responses counted once per messa
 
 | Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth | Duration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lead (main session) | 1 | - | - | large | medium | 19 | 52 | 105 | 33.540 | 3.656 | 8.384.699 | 185.814 | 0 | 185.814 | 58.572 | 171.235 | 0:07:54 |
+| lead (main session) | 1 | - | - | large | medium | 24 | 72 | 151 | 46.986 | 5.373 | 13.413.554 | 228.250 | 0 | 228.250 | 58.572 | 214.988 | 0:13:42 |
 | spec-author | 1 | a6a5e1489f2edf091 | Spec author for #1638 | large | medium | 1 | 10 | 20 | 20.501 | 5.257 | 672.816 | 127.583 | 127.583 | 0 | 14.727 | 112.858 | 0:08:07 |
 | skeptic | 1 | aceb6340b7495cab9 | Skeptic for #1638 | large | high | 1 | 16 | 32 | 25.783 | 7.517 | 1.712.733 | 169.568 | 169.568 | 0 | 14.260 | 160.691 | 0:08:05 |
 | spec-author | 2 | a23635051fe42fe0d | Amend spec for #1638 | large | medium | 2 | 11 | 22 | 11.582 | 1.988 | 833.810 | 116.649 | 116.649 | 0 | 15.088 | 107.405 | 0:05:29 |
@@ -46,13 +48,16 @@ Session `26c27205-298c-5008-9fc6-9d61d66b9d1d`. Responses counted once per messa
 | spec-checker | 2 | a9d05270f4885899b | Spec check of repair, #1638 | medium | medium | 1 | 6 | 12 | 6.694 | 3.339 | 224.646 | 75.131 | 75.131 | 0 | 14.626 | 60.507 | 0:03:27 |
 | auditor | 2 | a612c745a934e4839 | Audit of repair, #1638 | large | high | 1 | 6 | 12 | 7.539 | 2.201 | 236.706 | 80.440 | 80.440 | 0 | 14.740 | 65.702 | 0:01:14 |
 | validator | 1 | aa5324cb2dc2e78f7 | Validate final tree, #1638 | small | low | 1 | 14 | 28 | 5.267 | 1.199 | 315.448 | 90.177 | 90.177 | 0 | 14.649 | 21.660 | 0:22:23 |
+| test-implementer | 3 | a1e525a5a78170f92 | Fix data-row limit, #1638 | large | medium | 1 | 8 | 16 | 7.758 | 688 | 309.892 | 56.155 | 56.155 | 0 | 15.176 | 46.823 | 0:08:23 |
+| cleaner | 3 | a3df9c838d25f4d35 | Cleaner for CI repair, #1638 | medium | low | 1 | 6 | 12 | 2.110 | 279 | 122.613 | 30.531 | 30.531 | 0 | 15.065 | 15.468 | 0:03:38 |
+| validator | 2 | ab3fa90b8e435b42a | Validate CI repair, #1638 | small | low | 1 | 8 | 16 | 2.154 | 426 | 156.864 | 27.053 | 27.053 | 0 | 14.761 | 12.294 | 0:05:18 |
 
 | Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |
 |---|---|---|---|---|---|---|---|---|
-| large | 147 | 295 | 177.711 | 40.324 | 16.010.411 | 1.358.873 | 1.173.059 | 185.814 |
-| medium | 27 | 54 | 22.774 | 11.389 | 1.029.045 | 254.550 | 254.550 | 0 |
-| small | 14 | 28 | 5.267 | 1.199 | 315.448 | 90.177 | 90.177 | 0 |
-| **Total** | 188 | 377 | 205.752 | 52.912 | 17.354.904 | 1.703.600 | 1.517.786 | 185.814 |
+| large | 175 | 357 | 198.915 | 42.729 | 21.349.158 | 1.457.464 | 1.229.214 | 228.250 |
+| medium | 33 | 66 | 24.884 | 11.668 | 1.151.658 | 285.081 | 285.081 | 0 |
+| small | 22 | 44 | 7.421 | 1.625 | 472.312 | 117.230 | 117.230 | 0 |
+| **Total** | 230 | 467 | 231.220 | 56.022 | 22.973.128 | 1.859.775 | 1.631.525 | 228.250 |
 
 ## Time
 
@@ -73,6 +78,8 @@ Builds through `scripts/build.sh`: cleaner 2 (126 seconds), lead 1 (62 seconds),
 
 Runs in throwaway clones are not in the log: those of the first spec author's prototype and the first test implementer's stand-ins.
 
+The CI repair, from a timing log of its own, is not in the table: the test implementer's and the cleaner's focused and architecture runs, and the builds of both, of the stopped validator, and of the lead after the merge.
+
 ## Decisions taken
 
 Five. The ones the maintainer may want to see: the fix writes the gaps itself instead of formatting the clause, as the issue proposed; and an RH6002 find, whose fix moves code where a comma is missing (`M(a 2)`), was neither filed nor registered, because its input has a syntax error.
@@ -80,3 +87,4 @@ Five. The ones the maintainer may want to see: the fix writes the gaps itself in
 ## Suggestions
 
 - **State in `sdd/policy.md` what code with syntax errors is worth.** With answer 5 the maintainer said that it is of no interest. No rule says so, and the follow-up filter would have filed the RH6002 find as damage to user code. Questions 4 and 5, the repair round, and that find all came from such code. Where a host can still show a diagnostic there, the cheapest general answer may be that no rule reports in a file with a syntax error, as the maintainer decided for RH5126 and RH5127.
+- **Run RH2010 with the line-count rows.** The validator runs RH2008 and RH2111 of the self-hosting scan whenever a test file grows, and adding a data row to an existing test method is the same kind of growth. One more row in that filter would have found both violations before publishing.
