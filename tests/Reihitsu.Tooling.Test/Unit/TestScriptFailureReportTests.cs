@@ -26,7 +26,7 @@ public sealed class TestScriptFailureReportTests
     #region Fields
 
     /// <summary>
-    /// The test projects of the default run, in the order the script runs them
+    /// The test projects of the default run, in the order of its selection, which decides the first failing one
     /// </summary>
     private static readonly string[] _defaultRunProjects = [
                                                                "Reihitsu.Analyzer.Test",
@@ -53,7 +53,7 @@ public sealed class TestScriptFailureReportTests
 
     /// <summary>
     /// Verifies that one failing project of the default run — the first, one in the middle, or the last — does not stop
-    /// the run: every project runs in order, the failing project is reported on standard error and no passing project
+    /// the run: every project runs, the failing project is reported on standard error and no passing project
     /// is, and the script exits with the failing project's exit code
     /// </summary>
     /// <param name="failingProject">The project whose run fails</param>
@@ -89,7 +89,7 @@ public sealed class TestScriptFailureReportTests
 
             // Assert
             Assert.AreEqual(failingExitCode, exitCode, error);
-            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls));
+            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls), SequenceOrder.InAnyOrder);
             Assert.Contains(failingProject, error);
 
             foreach (var passingProject in _defaultRunProjects.Where(project => project != failingProject))
@@ -101,7 +101,7 @@ public sealed class TestScriptFailureReportTests
 
     /// <summary>
     /// Verifies that several failing projects of the default run are all reported on standard error, that every project
-    /// still runs, and that the script exits with the exit code of the first failing project in run order, whichever of
+    /// still runs, and that the script exits with the exit code of the first failing project in the order of the selection, whichever of
     /// the codes is larger
     /// </summary>
     /// <param name="firstExitCode">Exit code of the first failing project, the analyzer tests</param>
@@ -135,7 +135,7 @@ public sealed class TestScriptFailureReportTests
 
             // Assert
             Assert.AreEqual(firstExitCode, exitCode, error);
-            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls));
+            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls), SequenceOrder.InAnyOrder);
             Assert.Contains("Reihitsu.Analyzer.Test", error);
             Assert.Contains("Reihitsu.Cli.Test", error);
 
@@ -148,8 +148,8 @@ public sealed class TestScriptFailureReportTests
     }
 
     /// <summary>
-    /// Verifies that the timing log of a default run with a failing project holds one line for every project, in run
-    /// order, with the failing project recorded as a failure with its counts and every other project as a success
+    /// Verifies that the timing log of a default run with a failing project holds one line for every project,
+    /// with the failing project recorded as a failure with its counts and every other project as a success
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
@@ -173,7 +173,7 @@ public sealed class TestScriptFailureReportTests
 
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
-            Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray());
+            Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray(), SequenceOrder.InAnyOrder);
 
             foreach (var line in lines)
             {
@@ -217,7 +217,7 @@ public sealed class TestScriptFailureReportTests
 
             // Assert
             Assert.AreEqual(0, exitCode, error);
-            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls));
+            Assert.AreSequenceEqual(_defaultRunProjects, TimingLogFixture.ReadTestProjectRuns(calls), SequenceOrder.InAnyOrder);
 
             foreach (var project in _defaultRunProjects)
             {

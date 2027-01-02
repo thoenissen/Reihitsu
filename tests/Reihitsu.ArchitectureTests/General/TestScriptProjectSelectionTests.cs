@@ -37,7 +37,8 @@ public sealed class TestScriptProjectSelectionTests
     #region Fields
 
     /// <summary>
-    /// Test projects in the order used by a default repository test run
+    /// Test projects in the order of the default run's selection, which decides the order of the failure report and the
+    /// exit code when several projects fail
     /// </summary>
     private static readonly string[] _expectedTestProjects = [
                                                                  "tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj",

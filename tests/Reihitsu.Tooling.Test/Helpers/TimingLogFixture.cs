@@ -46,7 +46,7 @@ internal sealed class TimingLogFixture : IDisposable
     /// <summary>
     /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, a <c>build</c> of a <c>.csproj</c>, which <c>scripts/test.sh</c>
     /// may run in front of <c>dotnet test</c>, succeeds without a record or an output, and for every other command it appends its arguments as one
-    /// line to the file <c>FAKE_DOTNET_ARGUMENTS</c> names when that variable is set, and appends the name of the
+    /// line, in one write because two projects can run at the same time, to the file <c>FAKE_DOTNET_ARGUMENTS</c> names when that variable is set, and appends the name of the
     /// <c>.csproj</c> argument, without its extension, to the file <c>FAKE_DOTNET_CALLS</c> names; when that project is
     /// listed as <c>name=code</c> in <c>FAKE_DOTNET_FAILING_PROJECTS</c>, it prints a failing test summary and exits with
     /// that code; otherwise it optionally sleeps, prints the text of <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed
@@ -58,7 +58,7 @@ internal sealed class TimingLogFixture : IDisposable
                                             + "    --version) echo \"11.0.100\"; exit 0 ;;\n"
                                             + "esac\n"
                                             + "if [[ \"${1:-}\" == \"build\" && \" $* \" == *\".csproj \"* ]]; then exit 0; fi\n"
-                                            + "if [[ -n \"${FAKE_DOTNET_ARGUMENTS:-}\" ]]; then printf '%s\\037' \"$@\" >> \"$FAKE_DOTNET_ARGUMENTS\"; printf '\\n' >> \"$FAKE_DOTNET_ARGUMENTS\"; fi\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_ARGUMENTS:-}\" ]]; then printf -v fake_arguments '%s\\037' \"$@\"; printf '%s\\n' \"$fake_arguments\" >> \"$FAKE_DOTNET_ARGUMENTS\"; fi\n"
                                             + "fake_project=\"\"\n"
                                             + "for fake_argument in \"$@\"; do\n"
                                             + "    case \"$fake_argument\" in *.csproj) fake_project=\"$(basename \"$fake_argument\" .csproj)\" ;; esac\n"
