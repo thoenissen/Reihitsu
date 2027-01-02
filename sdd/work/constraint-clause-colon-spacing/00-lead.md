@@ -33,4 +33,5 @@ All on the recommended option, 2027-01-02:
 - Done: claim, lane, spec author (01), skeptic (02), output questions answered, rule ID final, spec amended and change doc accepted (03).
 - Test implementer done (04, commit 7092636; its runs were in a clone, so they are missing from the timing log).
 - Implementer done (05, commit 894ddc2): focused tests and architecture green in Debug.
-- Next: cleaner (06), spec checker (07), auditor (08), validator (09).
+- Cleaner done (06): formatter changed nothing, Release build without warnings.
+- Next: spec checker (07), auditor (08), validator (09).
