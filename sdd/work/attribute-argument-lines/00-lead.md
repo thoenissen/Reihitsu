@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: implementation (`06-implementer.md`). Next: the cleaner (`07-cleaner.md`), then the spec checker (`08-spec-checker.md`), then the auditor.
+- Last step finished: cleaner, clean (`07-cleaner.md`). Next: the spec checker (`08-spec-checker.md`), then the full audit (`09-auditor.md`), then the validator.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
