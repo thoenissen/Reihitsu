@@ -24,6 +24,10 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Let the fix lay out the surrounding code too? | No, it waits | SHARED-FIX-006 forbids formatting code around the node | resolved by SHARED-FIX-006 | - |
+| 2 | spec author | Change `DocumentOrderFixAllProvider`? | No | SHARED-FIX-002 | resolved by SHARED-FIX-002; only matters under option B | - |
+| 3 | spec author | Change the rule page? | No | a withheld fix does not change it (`sdd/policy.md`) | the page stays as it is | - |
+| 4 | skeptic | Take its five corrections to the table | Yes, all | each backed by a run or a contradiction in the table | the corrected table is what is asked | - |
 
 ## Follow-up candidates
 
@@ -31,4 +35,4 @@ _None yet._
 
 ## State
 
-Last step: claim and intake check. Next: spec author (done: shape question, 01) -> skeptic's table check (02) -> first output batch.
+Output batch 1 (question 1: options and rows of 01 as corrected by 02, standing offer included) is asked; the run waits for the maintainer's answer in the chat. Next: record the answer, then the spec author writes the full draft (fresh agent: the first one is large), then the skeptic.
