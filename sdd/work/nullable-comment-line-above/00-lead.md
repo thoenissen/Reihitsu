@@ -1,0 +1,27 @@
+# Lead
+
+- Issue: thoenissen/Reihitsu#2612. Pull request: #2631 (draft). Branch: `claude/issue-2612-nullable-comment-line-above`.
+- Slug: `nullable-comment-line-above`
+- Lane: bug-fix. Reason: the issue reports an observed-versus-expected difference; RH3103-004 demands the fix, and RH3103-005 withholds it only for comments the reported name contains or that stand in other named places, none of which is an ordinary comment line above the type. The issue names an output question only for the case that more than one output is possible; none is known yet, and the lane widens if one appears.
+- Roles: skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; spec author only if a clarification is needed.
+
+## Intake check
+
+`scripts/apply-fix.sh RH3103` on `main` (fdd8624), LF and CRLF: the goal does not hold yet. For a comment line directly above the type, the diagnostic stays without a fix for a field without a modifier (`//` and `///` summary), a parameter, a local variable, and an interface property. With `private` between the comment and the type, the fix is offered.
+
+## Maintainer answers
+
+None.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+None.
+
+## Next step
+
+Skeptic (premise check).
