@@ -26,7 +26,8 @@ None in this session's chat. What the issue says about a maintainer's decision i
 
 ## Maintainer answers
 
-Open, asked 2027-01-02: question 1 of `01-skeptic.md`, *Output questions* (options A, B, C as there; D added by the lead: leave today's output in every row and close the issue, escalation 4). The standing offer was made with it.
+- **Standing offer: accepted** on 2027-01-02, in the answer to the first batch. It covers the questions `squad/maintainer.md`, *The standing offer*, names; escalations 2, 3, 5, 7, and 10 are still asked.
+- **Question 1** (`01-skeptic.md`, *Output questions*; the lead had added option D, leave today's output and close the issue): the maintainer named no option, so the standing offer decides it on the recommendation, **A**: a blank line behind a body that gets braces ends up where it would if the author had already written the braces, in every row of the table.
 
 ## Decisions taken
 
@@ -34,6 +35,7 @@ Open, asked 2027-01-02: question 1 of `01-skeptic.md`, *Output questions* (optio
 |---|---|---|---|---|---|---|
 | 1 | skeptic | Lane | Widen bug-fix to behavior-change | An accepted visible output is in question and FMT-STRUCT-026 has to change under A, B, or C | The lane changes no output; the output itself is question 1 | this commit |
 | 2 | skeptic | How the spec states the separator behind an inserted `}` (internal choice 1) | By its cause, not as a longer list of followers | The list is what left this case out | Both wordings give the same output | spec author |
+| 3 | output questions | Question 1: where a blank line behind a body that gets braces goes | Option A, every row of the table in `01-skeptic.md` | The same code gets the same blank lines whoever writes the braces, and no single blank line the author wrote is lost | standing offer | spec author, implementer |
 
 ## Follow-up candidates
 
@@ -41,4 +43,8 @@ None yet.
 
 ## State
 
-Done: skeptic premise check (`01-skeptic.md`, output question). Waiting for the maintainer's answer to question 1. Next step: record the answer, then spawn the spec author (change doc, spec diff).
+Done: skeptic premise check (`01-skeptic.md`), question 1 decided (A). Next step: spec author (`02-spec-author.md`), then a fresh skeptic on the spec diff. New `FMT-*` numbers are requested from `@parent` before the test implementer starts.
+
+## Running commands
+
+The session asks for slow commands to finish sooner without skipping any check: independent slow parts run at the same time in one call, as far as the machine carries it and they do not share build output; fixtures are formatted in one call.
