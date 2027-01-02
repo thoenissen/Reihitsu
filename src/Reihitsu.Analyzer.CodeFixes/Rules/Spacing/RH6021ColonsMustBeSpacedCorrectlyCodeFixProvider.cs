@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Spacing;
-using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
 
@@ -39,39 +38,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanR
                                               out TextSpan replacementSpan,
                                               out string replacementText)
     {
-        var token = root.FindToken(diagnosticSpan.Start);
-        var leadingGap = AdjacentTokenSpacingUtilities.GetWhitespaceRunInFront(token, sourceText);
-        var trailingGap = AdjacentTokenSpacingUtilities.GetWhitespaceRunBehind(token, sourceText);
-
-        // Mirrors RH6021ColonsMustBeSpacedCorrectlyAnalyzer: a line-broken side and a side that touches a comment
-        // already count as spaced, so the fix must never touch them - only the flagged side(s) may be rewritten.
-        var (isLeadingSideSpaced, isTrailingSideSpaced) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
-
-        if (isLeadingSideSpaced && isTrailingSideSpaced)
-        {
-            guardSpan = replacementSpan = default;
-            replacementText = string.Empty;
-
-            return false;
-        }
-
-        if (isLeadingSideSpaced == false && isTrailingSideSpaced == false)
-        {
-            guardSpan = replacementSpan = TextSpan.FromBounds(leadingGap.Start, trailingGap.End);
-            replacementText = " : ";
-        }
-        else if (isLeadingSideSpaced == false)
-        {
-            guardSpan = replacementSpan = leadingGap;
-            replacementText = " ";
-        }
-        else
-        {
-            guardSpan = replacementSpan = trailingGap;
-            replacementText = " ";
-        }
-
-        return true;
+        return TryGetAdjacentGapSpacing(root.FindToken(diagnosticSpan.Start), sourceText, out guardSpan, out replacementSpan, out replacementText);
     }
 
     #endregion // CommentSafeSpanReplacementCodeFixProviderBase
