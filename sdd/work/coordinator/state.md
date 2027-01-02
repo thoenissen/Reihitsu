@@ -8,6 +8,7 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-02 #1638: a run of its own, split from #1637.
 - 2027-01-02 #2589, #2578, #2340: from vNext into 1.12.0.
 - 2027-01-02 #2340: go back to Roslyn 5.12 and remove the toolset reference; the upgrade comes with the next release, once the SDK ships it, without an issue.
 - 2027-01-02 the coordinator monitors the sessions less; the maintainer handles the questions of the runs in their sessions.
@@ -51,6 +52,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bk): answered: start both. Starting #2340, #1638 in this order; `Runs in progress` shows which have started.
 
 Status 2027-01-02 (bj): answer to (bi): everything of vNext goes into 1.12.0; placed and commented. The start was not answered. Asked: start #2340 and #1638 now (`all`, `1`, `2`, or `none`) — recommended `all`.
 
@@ -176,4 +179,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bj). When #1159 has merged: `/coordinator batch` asks about #1637. Then #2589, #2578, and #2254, one at a time.
+When #1159 has merged: `/coordinator batch` asks about #1637. Then #2589, #2578, and #2254, one at a time.
