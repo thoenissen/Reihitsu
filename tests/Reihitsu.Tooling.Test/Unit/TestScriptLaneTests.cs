@@ -943,8 +943,8 @@ public sealed class TestScriptLaneTests
     }
 
     /// <summary>
-    /// Asserts that a script whose reader closed standard output ends together with every process it started, does not pass,
-    /// and leaves no temporary file
+    /// Asserts that a script whose reader closed standard output ends together with every process it started, exits with the
+    /// code of a closed output, and leaves no temporary file
     /// </summary>
     /// <param name="fixture">Fixture the script runs against</param>
     /// <param name="reader">The reader of the script</param>
@@ -954,7 +954,7 @@ public sealed class TestScriptLaneTests
         await fixture.WaitUntilProcessesEndedAsync(TestContext.CancellationToken);
         await reader.Exit;
 
-        Assert.AreNotEqual(0, reader.ExitCode, "The run passed although nobody read its output.");
+        Assert.AreEqual(141, reader.ExitCode, "The run did not exit with the code of a closed output.");
         Assert.IsEmpty(Directory.GetFileSystemEntries(fixture.TemporaryDirectory));
     }
 
