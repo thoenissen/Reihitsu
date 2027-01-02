@@ -131,7 +131,7 @@ is reported, and no code fix is offered: the fix would change a line that the co
 
 The code fix MUST NOT be offered for a declaration whose braces FMT-STRUCT-018 keeps. A declaration that SHARED-EMPTY-001 reports, such as one with a comment in those places, stays reported.
 
-Why: The braces are the only place a comment there can stay. Removing them would delete the comment the author wrote; moving it would change what it describes, which the fix cannot decide for the author. Where FMT-STRUCT-018 keeps the braces because another build configuration can read a semicolon behind the closing brace, converting the declaration would give that build a second semicolon behind it, which does not compile.
+Why: The braces are the only place a comment there can stay. Removing them would delete the comment the author wrote; moving it would change what it describes, which the fix cannot decide for the author.
 
 Example — RH5412:
 
@@ -168,7 +168,7 @@ is reported, and no code fix is offered.
 
 ### SHARED-EMPTY-005 — A semicolon behind the braces becomes the one semicolon
 
-When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment, a directive, or disabled text lies between the closing brace and the semicolon, SHARED-EMPTY-006 states what becomes of it, and SHARED-EMPTY-007 to SHARED-EMPTY-012 when the fix is withheld for it.
+When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment or a directive lies between the closing brace and the semicolon, SHARED-EMPTY-006 states what becomes of it, and SHARED-EMPTY-008 to SHARED-EMPTY-012 and SHARED-FIX-009 when the fix is withheld for it.
 
 Why: The semicolon behind the braces declares nothing, and behind a semicolon declaration a second one would not compile, so the declaration keeps exactly one semicolon. A comment behind it describes the whole declaration and stays at its end, as a comment behind the closing brace does (SHARED-EMPTY-003).
 
@@ -203,12 +203,12 @@ class D;
 
 ### SHARED-EMPTY-006 — What lies between the closing brace and the semicolon stays behind the declaration
 
-When a comment, a directive, or disabled text lies between the closing brace and the semicolon that SHARED-EMPTY-005 removes — in the closing brace's trailing trivia or in the semicolon's leading trivia —, the code fix MUST convert the declaration as SHARED-EMPTY-005 states, unless SHARED-EMPTY-004 or one of SHARED-EMPTY-007 to SHARED-EMPTY-012 withholds it, and MUST keep that trivia behind the new semicolon, as written:
+When a comment or a directive that is not conditional lies between the closing brace and the semicolon that SHARED-EMPTY-005 removes — in the closing brace's trailing trivia or in the semicolon's leading trivia —, the code fix MUST convert the declaration as SHARED-EMPTY-005 states, unless SHARED-EMPTY-004, one of SHARED-EMPTY-008 to SHARED-EMPTY-012, or, for a conditional directive, SHARED-FIX-009 withholds it, and MUST keep that trivia behind the new semicolon, as written:
 
 - **On the brace's line.** What followed the closing brace on its line — a comment, and the whitespace in front of it — MUST follow the new semicolon on its line, as SHARED-EMPTY-003 states for a comment behind the closing brace without a semicolon.
-- **The semicolon's text.** The semicolon's text MUST be removed as FMT-STRUCT-031 removes it: the whitespace and line breaks directly in front of the semicolon go with it, back to the comment, directive, or disabled text nearest in front of it; exactly one line break stays behind a comment or directive that ends before the semicolon's line; and what stood behind the semicolon on its line follows behind that line break, or, behind a delimited comment that ends on the semicolon's line, on that line.
+- **The semicolon's text.** The semicolon's text MUST be removed as FMT-STRUCT-031 removes it: the whitespace and line breaks directly in front of the semicolon go with it, back to the comment or directive nearest in front of it; exactly one line break stays behind a comment or directive that ends before the semicolon's line; and what stood behind the semicolon on its line follows behind that line break, or, behind a delimited comment that ends on the semicolon's line, on that line.
 - **Behind the semicolon.** What stood behind the semicolon on its line — the next member, or a comment — is not part of the gap. When the semicolon's text removal puts it at the start of a line, behind a comment or directive of the gap that ends its line, it MUST start with the indentation of the line where the converted declaration's chain starts (SHARED-FIX-007, *The line begins with a member*) — the whitespace in front of that line's first token —, so that it starts in the converted declaration's column, as formatting the document starts it. Otherwise it stays behind what precedes it on its line, and a next member that then shares its line with the converted declaration is separated as SHARED-FIX-007 (*Shared line*) states; so is the closing brace of the type or namespace that contains the declaration where it then shares that line, behind a comment of the gap or behind nothing but whitespace (SHARED-FIX-007, *The closing brace of the list*). What stood behind the semicolon on its line is read from the text, the same in every documentation mode, whether the parse makes a comment there the semicolon's trailing trivia or the next token's leading trivia; where it holds a documentation comment, `///` or `/** */`, SHARED-EMPTY-012 withholds the fix. When what the removal would put at the start of a line is the closing brace of the type or namespace that contains the declaration, SHARED-EMPTY-009 withholds the fix, and when the line where the converted declaration's chain starts does not begin with a member, SHARED-EMPTY-011.
-- **Every other line of the gap.** Every comment, directive, and disabled text of the gap MUST keep its order, its line, and its column, and the blank lines in front of each of them MUST stay. The fix MUST NOT write a blank line in front of a comment of the gap, also where formatting the document writes one (FMT-BLANK-011), and MUST NOT move a comment of the gap onto another line.
+- **Every other line of the gap.** Every comment and directive of the gap MUST keep its order, its line, and its column, and the blank lines in front of each of them MUST stay. The fix MUST NOT write a blank line in front of a comment of the gap, also where formatting the document writes one (FMT-BLANK-011), and MUST NOT move a comment of the gap onto another line.
 
 Why: The maintainer decided that the fix is offered for such a gap and that it changes only the declaration. Once the semicolon is gone, what stood between the brace and the semicolon stands behind the semicolon declaration, where formatting the document leaves it as well (FMT-STRUCT-031); the fix leaves it as the author wrote it, as it leaves the blank lines around the declaration (SHARED-FIX-006), instead of also writing the layout that formatting the document gives the code behind the declaration. The semicolon's text goes as FMT-STRUCT-031 removes it, so a `//` comment or a directive keeps the line break that ends it, and no code is joined onto its line. What stood behind the semicolon then starts a line of its own; the maintainer decided that it starts there in the column of the converted declaration, as formatting the document starts it, since the fix put it at the start of that line and the column it had behind the semicolon says nothing about its new line.
 
@@ -260,16 +260,9 @@ class {|RH5412:I|}
 
 is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-Example — RH5412, directives, parsed without a symbol `X`: a conditional group that opens and closes in the gap and holds no disabled text, and a directive that opens no group:
+Example — RH5412, a directive:
 
 ```csharp
-class {|RH5412:P|}
-{
-}
-#if X
-#endif
-;
-
 class {|RH5412:S|}
 {
 }
@@ -278,10 +271,6 @@ class {|RH5412:S|}
 ```
 
 ```csharp
-class P;
-#if X
-#endif
-
 class S;
 #pragma warning disable CS0168
 ```
@@ -377,8 +366,7 @@ namespace N
     class {|RH5412:D|}
     {
     }
-#if X
-#endif
+#pragma warning disable CS0168
     ; class G;
 }
 ```
@@ -395,55 +383,14 @@ namespace N
     class F;
 
     class D;
-#if X
-#endif
+#pragma warning disable CS0168
     class G;
 }
 ```
 
 ### SHARED-EMPTY-007 — No fix where a build can read the gap differently
 
-The code fix MUST NOT be offered when the gap between the closing brace and the semicolon — the closing brace's trailing trivia and the semicolon's leading trivia — holds disabled text, or a conditional directive (`#if`, `#elif`, `#else`, `#endif`) whose conditional group does not open and close in the gap: its `#if` or its `#endif` stands outside the gap, in front of the declaration or behind the semicolon. The declaration stays reported. A conditional group whose `#if` and `#endif` both stand in the gap, and which holds no disabled text, does not withhold the fix, and neither does a directive that belongs to no conditional group, such as `#pragma`; SHARED-EMPTY-006 states the fix for both.
-
-Why: Where the gap holds disabled text, or a directive of a group that reaches beyond it, another build compiles other code between the closing brace and the semicolon, or reads the semicolon as part of other code: a declaration in disabled text that the semicolon terminates, a semicolon of its own in another branch, or a branch that ends in front of the semicolon. Once the fix has removed the semicolon and the braces, that build no longer compiles, although the analyzed build does. The fix decides this from where the directives stand and whether disabled text is present, as it decides every conditional directive that withholds it (SHARED-FIX-009), not from what the other branches hold. The input is rare, and a reported diagnostic without a fix is a supported end state (SHARED-FIX-003).
-
-Example — RH5412, parsed without a symbol `X`: the semicolon inside a group that the gap opens, disabled text in a group that opens and closes in the gap, and an `#endif` in the gap whose `#if` stands in front of the declaration:
-
-```csharp
-class {|RH5412:A|}
-{
-}
-#if !X
-;
-#endif
-
-class {|RH5412:B|}
-{
-}
-#if X
-#else
-;
-#endif
-
-class {|RH5412:Q|}
-{
-}
-#if X
-class R;
-#endif
-;
-
-#if X
-class D
-#else
-class {|RH5412:H|}
-{
-}
-#endif
-;
-```
-
-is reported, and no code fix is offered.
+Status: Retired — SHARED-FIX-009 withholds the fix for every conditional directive in the declaration and in the gaps next to it, the gap between the closing brace and the semicolon and the one behind the semicolon included.
 
 ### SHARED-EMPTY-008 — No fix for a documentation comment between the closing brace and the semicolon
 

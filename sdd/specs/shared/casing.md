@@ -5,7 +5,7 @@
 | ID prefix | SHARED-CASING |
 | Status | Active |
 | Code owners | `CasingAnalyzerBase`, `CasingCodeFixProviderBase<T>`, `CasingRenameSafetyUtilities`, `CasingRenamedCodeUtilities`, `CasingAnonymousMemberUtilities`, `RecordPositionalParameterUtilities`, `ExcludedCodeUtilities`, `NamingAccessibilityClassifier`, `NamespaceCasingHelper`, `CasingUtilities` |
-| Uses | SHARED-DIAG-002, SHARED-FIX-001, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017, SHARED-FIX-018 |
+| Uses | SHARED-DIAG-002, SHARED-FIX-001, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-009, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017 |
 
 This spec covers the rules that require one kind of name to be written in a naming style. It defines the styles, the accessibility groups of fields and properties, how a namespace name is checked, and the code fix that renames a reported name. Each rule that uses this spec states which declarations it checks, which style it requires, where its diagnostic is located, and any exceptions of its own.
 
@@ -482,7 +482,7 @@ The symbols that one such rename renames are the reported symbol's *rename casca
 
 This requirement covers an old name that SHARED-CASING-006 covers. It further covers only a rename for which all of the following hold:
 
-- Neither the old name of a symbol of the rename cascade nor the new name occurs as an identifier in code that an `#if`, `#elif`, or `#else` branch excludes, in a document where a symbol of the rename cascade can be referred to. The old names are those of every symbol of the cascade that source can refer to by its name, not only the reported symbol's: a symbol of the cascade that is spelled differently from the reported one, such as the parameter of the other part of a partial method, adds its own spelling. A symbol whose name source never writes, such as a property's accessor or a type's constructor, adds no old name, and neither does a symbol outside the cascade, such as a type parameter of the other part of a partial method that this part spells differently, which the renamer leaves as it is. A document where no symbol of the cascade can be referred to is outside the region, even when its excluded code names an old name or the new name.
+- No conditional directive stands anywhere a symbol of the rename cascade can be used (SHARED-FIX-009). No excluded code is read for a name: not the old name, not the new one, and not that of a differently spelled symbol of the cascade.
 - For no record does the rename change which parameters of its primary constructor have a member of the same name, declared in the record or inherited from its base type. The compiler declares a property for a positional parameter only when no such member exists, so a rename that changes the match adds or removes a public member.
 - Neither SHARED-CASING-011 nor SHARED-CASING-012 withholds the rename. Those requirements name renames that can change at run time which method a construct calls, or which expression text a parameter receives, without a compile error and without a reference the renamer could change.
 - SHARED-CASING-013 does not withhold the rename: the new name is written without the verbatim prefix `@` at the declaration and at every reference. Contextual keywords such as `value`, `var`, and `nameof` are covered and stay as they are.
@@ -523,17 +523,17 @@ public class Calculator
 }
 ```
 
-Example — a name in excluded code, for RH4106:
+Example — a conditional directive where the name can be used, for RH4106:
 
 ```csharp
 public class C
 {
     private int {|RH4106:Value|};
 
-    public int Get()
+    public int M()
     {
 #if NEVER
-        return Value + 1;
+        return 0;
 #else
         return Value;
 #endif
@@ -541,9 +541,9 @@ public class C
 }
 ```
 
-is reported, and no code fix is offered: the rename would leave `Value` in the excluded branch, which does not compile in a build that defines `NEVER` (SHARED-FIX-003). The same holds when the excluded branch declares `_value`, the new name. When the excluded branch names neither `Value` nor `_value`, the fix is offered and renames the field and the active reference.
+is reported, and no code fix is offered, although the excluded branch names neither `Value` nor `_value` (SHARED-FIX-009). Without the directives, the fix renames the field and the reference.
 
-Example — a name in excluded code reached through the rename cascade, for RH4103, in two documents:
+Example — a conditional directive reached through the rename cascade, for RH4103, in two documents:
 
 ```csharp
 public class Base
@@ -570,96 +570,9 @@ file class Leaf : Base
 }
 ```
 
-Both diagnostics are reported, and no code fix is offered for either: renaming `Leaf.process` renames `Base.process` with it, and `Base.process` can be referred to in the first document, whose excluded branch names `process`. That `Leaf` is file-local and cannot be referred to in the first document does not matter. The same holds when the overriding type is a private nested type, and for an implementation of an interface method. When `Base` is declared in another project of the solution, `Leaf.process` is not reported (SHARED-CASING-014), and no code fix is offered for `Base.process`, whose rename renames `Leaf.process` with it. When the excluded branch names neither `process` nor `Process`, the fix is offered and renames both methods.
+Both diagnostics are reported, and no code fix is offered for either: renaming `Leaf.process` renames `Base.process` with it, and the first document, where `Base.process` can be used, holds a conditional directive. That `Leaf` is file-local and cannot be used in the first document does not matter. When `Base` is declared in another project of the solution, `Leaf.process` is not reported (SHARED-CASING-014), and no code fix is offered for `Base.process`, whose rename renames `Leaf.process` with it. Without the directives, the fix renames both methods.
 
-Example — a name in excluded code reached through the other part of a partial method, for RH4121, in two documents:
-
-```csharp
-public partial class C
-{
-    public void Use()
-    {
-        Run<int>(1);
-    }
-
-    partial void Run<{|RH4121:Key|}>(Key value);
-}
-```
-
-```csharp
-public partial class C
-{
-    partial void Run<{|RH4121:Key|}>(Key value)
-    {
-#if NEVER
-        Key copy = value;
-#endif
-    }
-}
-```
-
-Both diagnostics are reported, and no code fix is offered for either: renaming the type parameter `Key` of either part renames the type parameter of the other part with it, and the excluded branch of the second document names `Key`. That the type parameter of the first part cannot be referred to in the second document does not matter. The same holds in the other direction, when the excluded code that names `Key` stands in the first document, for example `#if NEVER` around `[System.Obsolete(nameof(Key))]` on the declaration without a body, and the second document has none. When no excluded branch names `Key` or `TKey`, the fix is offered and renames the type parameter and its references in both parts to `TKey`.
-
-Example — an old name of a differently spelled part in excluded code, for RH4105, in two documents:
-
-```csharp
-public partial class C
-{
-    public void Use()
-    {
-        Run(1);
-    }
-
-    partial void Run(int {|RH4105:Arg|});
-}
-```
-
-```csharp
-public partial class C
-{
-    partial void Run(int other)
-    {
-#if NEVER
-        other++;
-#endif
-    }
-}
-```
-
-is reported, and no code fix is offered: renaming `Arg` to `arg` renames the parameter `other` of the second part with it, and the excluded branch of the second document names `other`, which no longer exists after the rename. That `other` is not the reported name does not matter. The same holds in the other direction, when the second part spells the parameter `Other`, which is reported, and the first part carries `#if NEVER` around `[System.Obsolete(nameof(Arg))]` on its declaration: no code fix is offered for `Other`. It holds as well for the parameter of a partial indexer, `this[int Index]` in one part and `this[int position]` in the other, when an excluded branch of the second part names `position`. When no excluded branch names `Arg`, `other`, or `arg`, the fix is offered and renames the parameter in both parts and its references to `arg`.
-
-When the parts of a partial method spell a type parameter differently, `Run<Key>` in one part and `Run<TItem>` in the other, the renamer renames only the reported part, so `TItem` is not an old name: an excluded branch of the second part that names `TItem` does not withhold the fix on `Key`, and the fix renames `Key` to `TKey` in the first part only.
-
-Example — excluded code of an unrelated type, for RH4106, in two documents:
-
-```csharp
-public class C
-{
-    private int {|RH4106:Value|};
-
-    public int Get()
-    {
-        return Value;
-    }
-}
-```
-
-```csharp
-public class D
-{
-#if NEVER
-    private int Value;
-    private int _value;
-
-    public int Other()
-    {
-        return Value + _value;
-    }
-#endif
-}
-```
-
-The fix is offered and renames `C.Value` and its reference to `_value`; the second document stays unchanged. The rename cascade of the private field `C.Value` is the field alone, and it cannot be referred to in the second document, so the excluded branch there is outside the region.
+When the parts of a partial method spell a type parameter differently, `Run<Key>` in one part and `Run<TItem>` in the other, the renamer renames only the reported part: the fix on `Key` renames it to `TKey` in the first part only.
 
 ### SHARED-CASING-008 — The fix is withheld when no usable name can be derived
 
@@ -1256,7 +1169,7 @@ is reported, and no code fix is offered. The rename cascade of the parameter `na
 
 The Fix All provider MUST apply every rename that is safe on its own and in combination with the others. It MUST skip every member of a group of reported names that would receive the same new name, are declared in the same containing symbol, and whose renames conflict when both are applied. The skipped declarations keep their diagnostics. For such a group, the result differs from applying the single fixes one after another (SHARED-FIX-002): those rename the first member of the group and are then withheld for the others, as SHARED-CASING-009 specifies.
 
-A reported name MUST count as a member of its group also when its own fix is withheld for the text of a document and not for the new name: because of a hiding carrier (SHARED-FIX-012), a tab (SHARED-FIX-015), a comment on a line of code (SHARED-FIX-017), or a directive line that can be text of a string in another build (SHARED-FIX-018). Fix All then skips the other members of the group too, although a single fix is offered for them.
+A reported name MUST count as a member of its group also when its own fix is withheld for the text of a document and not for the new name: because of a hiding carrier (SHARED-FIX-012), a tab (SHARED-FIX-015), a comment on a line of code (SHARED-FIX-017), or a conditional directive where a name can be used (SHARED-FIX-009). Fix All then skips the other members of the group too, although a single fix is offered for them.
 
 Why: Applied one at a time, the first of two colliding names would win and the second would be refused, so the result would depend on the order of the fixes. Skipping the whole group leaves the decision to the author. A member whose own fix is withheld is still reported and still needs the same name, so renaming the other one would take that decision from the author as well. Names that receive the same new name in different containing symbols, or in sibling scopes of one symbol, do not collide and are renamed.
 

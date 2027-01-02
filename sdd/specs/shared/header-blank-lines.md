@@ -5,7 +5,7 @@
 | ID prefix | SHARED-HEADER |
 | Status | Active |
 | Code owners | `HeaderElementGapUtilities`, `HeaderElementBlankLineAnalyzerBase`, `HeaderElementBlankLineCodeFixProviderBase` |
-| Uses | FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028, FMT-BREAK-007, FMT-BREAK-064, FMT-DOC-001, FMT-UNSUP-026, FMT-UNSUP-027, SHARED-BLANK-001, SHARED-BLANK-003, SHARED-COMMENT-001, SHARED-COMMENT-013, SHARED-DOC-004, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BLANK-011, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-026, FMT-BLANK-027, FMT-BLANK-028, FMT-BREAK-007, FMT-BREAK-064, FMT-DOC-001, FMT-UNSUP-026, FMT-UNSUP-027, SHARED-BLANK-001, SHARED-BLANK-003, SHARED-COMMENT-001, SHARED-COMMENT-013, SHARED-DOC-004, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-011 |
 
 This spec covers the rules that ask for a blank line behind a part of a file's or a namespace's header: when the blank line is missing, where the diagnostic is, and what the code fix inserts. Each rule that uses this spec names its element: the last extern alias directive (RH5050), the last using directive (RH5051), the last file attribute list (RH5052), or the head of a file-scoped namespace (RH5053). The formatter's counterparts are FMT-BLANK-028, FMT-BLANK-023, FMT-BLANK-027, and FMT-BLANK-024.
 
@@ -359,7 +359,7 @@ class C;
 
 ### SHARED-HEADER-004 — The fix inserts the missing blank lines
 
-The code fix MUST insert one empty line — a line break in the line ending SHARED-FIX-008 specifies, with no indentation — at each place of the gap at which SHARED-HEADER-001 says a blank line is missing, and MUST NOT remove a blank line or change any other text. A comment on the element's line stays there, with the later lines of a `///` comment (SHARED-COMMENT-013), and the empty line goes below it. The fix only inserts these line breaks and lays nothing out through the formatter, so a syntax error elsewhere in the document does not withhold it (SHARED-FIX-011).
+The code fix MUST insert one empty line — a line break in the line ending SHARED-FIX-008 specifies, with no indentation — at each place of the gap at which SHARED-HEADER-001 says a blank line is missing, and MUST NOT remove a blank line or change any other text. A comment on the element's line stays there, with the later lines of a `///` comment (SHARED-COMMENT-013), and the empty line goes below it. A conditional directive in the gap withholds the fix (SHARED-FIX-009). The fix only inserts these line breaks and lays nothing out through the formatter, so a syntax error elsewhere in the document does not withhold it (SHARED-FIX-011).
 
 Why: The missing blank lines are the whole correction, and each place is the one at which the formatter inserts its blank line, so formatting the file afterwards moves none of them. A comment behind the element is a remark on that element; a comment on its own line introduces the code below it.
 
@@ -425,24 +425,7 @@ class C
 }
 ```
 
-Example — RH5051, a conditional group stays with the block above it, and a region directive gets the blank line above it:
-
-```csharp
-{|RH5051:using System;|}
-#if NEVER
-using System.Text;
-#endif
-class C;
-```
-
-```csharp
-using System;
-#if NEVER
-using System.Text;
-#endif
-
-class C;
-```
+Example — RH5051, a region directive gets the blank line above it:
 
 ```csharp
 {|RH5051:using System;|}
@@ -482,32 +465,7 @@ class C;
 #endregion // R
 ```
 
-Example — RH5051, a region directive below a conditional group and below a restoring directive that stay with the element:
-
-```csharp
-{|RH5051:using System;|}
-#if NEVER
-using System.Text;
-#endif
-#region R
-
-class C;
-
-#endregion // R
-```
-
-```csharp
-using System;
-#if NEVER
-using System.Text;
-#endif
-
-#region R
-
-class C;
-
-#endregion // R
-```
+Example — RH5051, a region directive below a restoring directive that stays with the element:
 
 ```csharp
 {|RH5051:using System;|}

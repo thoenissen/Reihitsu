@@ -5,7 +5,7 @@
 | ID prefix | SHARED-REGGROUP |
 | Status | Active |
 | Code owners | `MembersShouldBeGroupedByRegionsAnalyzerBase`, `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase`, `OverrideMemberUtilities`, `InterfaceImplementationUtilities`, `PrescribedRegionNameUtilities` |
-| Uses | FMT-REGION-003, RH7311-001, SHARED-DIAG-001, SHARED-DIAG-006, SHARED-DIAG-008, SHARED-DIAG-009, SHARED-REGDESC-001, SHARED-TYPEREGION-006 |
+| Uses | SHARED-DIAG-001, SHARED-DIAG-006, SHARED-DIAG-008, SHARED-DIAG-009, SHARED-REGDESC-001, SHARED-TYPEREGION-006 |
 
 This spec covers what the rules that group members by the type they come from share: which type declarations they check, how a region's name is matched against a type, which type an override comes from (RH7401–RH7408), which interface an implementation comes from (RH7409–RH7412), when a region is an override region (RH7405–RH7408), where the diagnostic is, and which region names are prescribed by these rules, so that the rules that read a region's name (RH7302, RH7306, RH7307, RH7308, RH7311) can leave them out. Which members a rule checks, and whether it asks for a region or forbids one, is each rule's own spec. Which top-level regions a type declaration has, when a member lies in one, and which region judges a member that lies in a region nested in one, is SHARED-TYPEREGION-006.
 
@@ -604,7 +604,7 @@ partial class C
 
 ### SHARED-REGGROUP-007 — A region name the grouping rules prescribe
 
-A region name MUST count as prescribed for a type when it matches (SHARED-REGGROUP-002) a type or an interface in whose region RH7401–RH7404 or RH7409–RH7412 require a member of that type to lie: the type an override comes from (SHARED-REGGROUP-003), or an interface an implementation comes from (SHARED-REGGROUP-004). The members that prescribe a name are therefore the ones these rules check — the method, property, indexer, and event declarations, each declarator of a field-like event on its own, in every declaration of the type. A member that none of these rules checks MUST NOT prescribe a name, although it overrides or implements another one: the property the compiler derives from a positional record parameter, a member the compiler synthesizes, such as the `Equals` of a derived record, or an operator. A name that equals the name of a base type or an interface that no such member comes from, or that holds a prescribed name together with other text, MUST NOT count as prescribed; SHARED-REGGROUP-008 alone adds to this, for a region in or around a branch the build excludes.
+A region name MUST count as prescribed for a type when it matches (SHARED-REGGROUP-002) a type or an interface in whose region RH7401–RH7404 or RH7409–RH7412 require a member of that type to lie: the type an override comes from (SHARED-REGGROUP-003), or an interface an implementation comes from (SHARED-REGGROUP-004). The members that prescribe a name are therefore the ones these rules check — the method, property, indexer, and event declarations, each declarator of a field-like event on its own, in every declaration of the type. A member that none of these rules checks MUST NOT prescribe a name, although it overrides or implements another one: the property the compiler derives from a positional record parameter, a member the compiler synthesizes, such as the `Equals` of a derived record, or an operator. A name that equals the name of a base type or an interface that no such member comes from, or that holds a prescribed name together with other text, MUST NOT count as prescribed.
 
 The description (SHARED-REGDESC-001) of a `#region` or `#endregion` directive is a prescribed region name when it is prescribed for the directive's type: the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration that the analyzed build compiles and that the directive belongs to (SHARED-TYPEREGION-006). A directive between the first token of a declaration and its `{` therefore belongs to that type, and one in front of the whole declaration does not. An interface, an enum, and an extension block have no members that prescribe a name, because the grouping rules do not check them, and a directive that belongs to no such declaration has no type whose members could prescribe one.
 
@@ -791,188 +791,4 @@ class C : iAdd<C>
 
 ### SHARED-REGGROUP-008 — A region name in or around a branch the build excludes
 
-For RH7302, RH7306, RH7307, and RH7311, the description of a directive MUST also count as a prescribed region name when it matches (SHARED-REGGROUP-002) any base type or any interface of the directive's type (SHARED-REGGROUP-007), direct or inherited, and one of these conditions holds:
-
-- The directive lies in a branch — `#if`, `#elif`, or `#else` — that the analyzed build excludes. RH7311 does not compare such a region at all (RH7311-001), so this condition changes nothing for it.
-- The analyzed build compiles the directive, and a branch that the build excludes lies between the `#region` and the `#endregion` of its pair (FMT-REGION-003).
-
-This MUST NOT depend on what the region or the excluded branch holds, also when the branch is empty, on where in the region the branch lies, or on the kind of the type, so the base interface of an interface counts as well. For a region that the analyzed build compiles and that has no excluded branch between its two directives, the name of a base type or an interface alone MUST NOT count, also when an excluded branch elsewhere in the type holds the member that asks for the name. For RH7308, the name of a base type or an interface alone MUST NOT count in any region. This list of rules is complete.
-
-The base types and interfaces are those the directive's type has in the analyzed build. A base list that the build excludes MUST NOT add to them, whether `#if` excludes only the base list or the whole type declaration. A directive in a type declaration that is excluded as a whole belongs to the compiled type around it (SHARED-REGGROUP-007), so the base types and interfaces of that type decide, and none do when no type is around it.
-
-Why: The member that asks for the name usually lies in the same excluded branch, or in the excluded branch that the region encloses, and the analyzed build does not know its members. Reporting the name would ask for another one that RH7401–RH7404 or RH7409–RH7412 then report in the build that compiles the branch, so a project built both ways would have no name without a diagnostic. The base types and interfaces the type has in the analyzed build are known, so a name that matches one is recognized without working out another build. Whether a member in the branch really asks for the name stays open there, so the region is left out also when it holds only a field. In a region without an excluded branch, the members are known and decide. RH7308 reports a member, not the name, and a member that the build compiles can move to another region without a rule asking for it back. A base list in an excluded branch is disabled text, and reading it would take a parser for that text, so a region named after a type that only such a base list names stays reported; in a project built both ways, that region has no name without a diagnostic, which is the accepted cost.
-
-Example — RH7302 in a build that does not define `FEATURE`. The region that holds only a field is left out as well, and so are the name of an inherited base type and the name of the base interface of `J`; `fields` names no base type or interface:
-
-```csharp
-class myBase
-{
-    public virtual void M()
-    {
-    }
-}
-
-class B : myBase
-{
-}
-
-interface iFoo
-{
-}
-
-class C : B, iFoo
-{
-#if FEATURE
-    #region myBase
-
-    public override void M()
-    {
-    }
-
-    #endregion
-
-    #region iFoo
-
-    int _a;
-
-    #endregion
-
-    {|RH7302:#region fields|}
-
-    int _b;
-
-    #endregion
-#endif
-}
-
-interface J : iFoo
-{
-#if FEATURE
-    #region iFoo
-
-    void N();
-
-    #endregion
-#endif
-}
-```
-
-Example — RH7302 in a build that does not define `FEATURE`, where the build compiles the regions. `myBase` and `iFoo` in `C` enclose an excluded branch, whatever it holds; `fields` encloses one but names no base type or interface; and the excluded override in `D` lies outside the region:
-
-```csharp
-class myBase
-{
-    public virtual void M()
-    {
-    }
-}
-
-interface iFoo
-{
-}
-
-class C : myBase, iFoo
-{
-    #region myBase
-
-#if FEATURE
-    public override void M()
-    {
-    }
-#endif
-
-    #endregion
-
-    #region iFoo
-
-    int _a;
-
-#if FEATURE
-    int _b;
-#endif
-
-    #endregion
-
-    {|RH7302:#region fields|}
-
-#if FEATURE
-    int _c;
-#endif
-
-    #endregion
-}
-
-class D : myBase
-{
-#if FEATURE
-    public override void M()
-    {
-    }
-#endif
-
-    {|RH7302:#region myBase|}
-
-    int _a;
-
-    #endregion
-}
-```
-
-In an excluded branch, a region is reported when the build excludes the whole type declaration, as for `D`, or its base list, as for `E`:
-
-```csharp
-class myBase
-{
-    public virtual void M()
-    {
-    }
-}
-
-#if FEATURE
-class D : myBase
-{
-    {|RH7302:#region myBase|}
-
-    public override void M()
-    {
-    }
-
-    #endregion
-}
-#endif
-
-class E
-#if FEATURE
-    : myBase
-#endif
-{
-#if FEATURE
-    {|RH7302:#region myBase|}
-
-    public override void M()
-    {
-    }
-
-    #endregion
-#endif
-}
-```
-
-The same name in code the build compiles is reported when no member asks for it and the region encloses no excluded branch:
-
-```csharp
-interface iFoo
-{
-}
-
-class C : iFoo
-{
-#if !FEATURE
-    {|RH7302:#region iFoo|}
-
-    int _a;
-
-    #endregion
-#endif
-}
-```
+Status: Retired — a conditional directive is never a reason not to report (SHARED-DIAG-008): only the members the analyzed build compiles prescribe a region name (SHARED-REGGROUP-007), also for a region in or around a branch the build excludes.
