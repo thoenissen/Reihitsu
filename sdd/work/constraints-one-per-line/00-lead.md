@@ -54,6 +54,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Full draft written (1a5af3a): provisional RH5128 (first constraint), RH5129 (shared lines), RH5130 (comma).
 - Skeptic done (47260fb, verdict output question).
 - Batch 2 answered.
-- Waiting: three numbers from the coordinator (asked; 15-minute timer).
-- Next: a fresh spec author amends the draft (batch 2, decisions 1 and 2, the final numbers), then the test implementer. The spec author's first agent is retired.
-- Open with the maintainer: the standard for recurring output questions (proposal in the chat); once confirmed, a process follow-up marked `issue`.
+- Numbers from the coordinator: RH5128, RH5129, and RH5130 are final; no open run holds a lower one, so no merge to wait for. Report an unused one back.
+- Running: a fresh spec author amends the draft (batch 2, decisions 1 and 2, `Status: Accepted`).
+- Next: the test implementer.
+- Open with the maintainer, blocks nothing: whether to file the standard for recurring output questions (*Follow-up candidates*).
