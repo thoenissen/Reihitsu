@@ -38,19 +38,34 @@ Open issues (22): #2626, #2625, #2624, #2623, #2617, #2616, #2615, #2614, #2613,
 Runs in progress:
 - #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; draft PR #2602
 
-Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
+Graph: `inventory/plan-register-formatter.md` and `inventory/plan-register-analyzer.md` (file sets against fdd86243 and the branch of #2589, which holds only specs so far; its code is a forecast).
 
-Start-now set (1 run):
+Start-now set (9 runs next to #2589; no certain file shared; possible new prefixes in brackets):
+1. #2604
+2. #2623 (FMT-BREAK)
+3. #2615 (FMT-SPACE)
+4. #2606 (SHARED-DOC)
+5. #2612
+6. #2626
+7. #2608
+8. #2610
+9. #2613
 
-#2589: `shared/code-fixes.md` SHARED-FIX-003/009/012, `shared/diagnostics.md`, and the specs and guards of many fixes. #2578 would share `shared/diagnostics.md`, and #2254 `shared/code-fixes.md`, so neither runs next to it. Checked against c5edaf83.
+Possible overlap with #2589: 8 `structural-transforms.md` (other requirements), 9 `shared/code-fixes.md` SHARED-FIX-013; weaker 4 `diagnostics.md`, 5 and 7 their code-fix providers, 6 `SyntaxTriviaUtilities`. A SHARED-FIX or SHARED-DIAG number goes to #2589 first.
 
 After-merge list:
-- after #2589 → `/squad #2605` (RH2005 fix)
-- file sets not derived yet, next `batch`: #2603, #2604, #2606 to #2617, #2623, `#2624 #2625`, #2626
-- after #2589 → `/squad #2578` (diagnostics of many rules, `line-join-rules.md`, `diagnostics.md`; OQ)
+- after #2604 → `/squad #2603` (`PrecheckPhase`, `unsupported-syntax.md`, when the run refuses the input)
+- after #2615 → `/squad #2607` (`horizontal-spacing.md`, FMT-SPACE)
+- after #2603 and #2610 → `/squad #2609` (`KeptDocumentationComments`, `structural-transforms.md`)
+- after #2589 → `/squad #2605` (RH2005 fix), `/squad #2611` (`RH3001.md`), `/squad #2616` (RH51## range, SHARED-FIX-013), `/squad #2624 #2625` (`RH5127.md`)
+- after #2589 and #2623 → `/squad #2617` (`ReihitsuCodeFixProviderBase`, RH5310 tests)
+- after #2589 and #2609 → `/squad #2614` (`RH7201.md` to `RH7207.md`, FMT-USING)
+- after #2589 and `#2624 #2625` → `/squad #2578` (diagnostics of many rules; OQ). Its file set under answer A or B covers many analyzers, so it runs without other analyzer runs
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bv): batch — no merge of a run since (bu); #2589 in progress (draft PR #2602). Asked: which runs of the start-now set to start (numbers 1–9 as in `Plan`; `all`, numbers, `only <N>` for the first N, or `none`) — recommended `only 7`; 8 and 9 are the likeliest to share a spec with #2589.
 
 Status 2027-01-02 (bu): answered 1A; milestones set, comments on #2605, #2624, #2625.
 
@@ -198,4 +213,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-`/coordinator batch`: a planning agent derives the file sets of the new runs against `main` and the branch of #2589 (PR #2602); then ask which to start next to it. Then #2578; #2254 alone, last; then `/coordinator finish`.
+Apply the maintainer's answer to (bv): start each approved run in a session of its own, recording each before the next. Without an answer, `/coordinator batch` asks again.
