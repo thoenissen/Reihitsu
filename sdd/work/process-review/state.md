@@ -22,15 +22,18 @@ _None._
 
 ## Open expectations
 
-- #2341: median implementer spawn 22 min → ≤ 12 min; validator on runs without a compiled change 16–20 min → ≤ 4 min; repair rounds caused by a validator failure ≤ 1 per 10 runs (baseline ~0).
-- #2342: full Analyzer test run in the sandbox 12–14 min → ≤ 8 min; CI full test step 15.7 → ≤ 11 min.
-- #2343: median auditor spawns per behavior run 2.0 → ≤ 1.5; median re-spawns per run 9 → ≤ 6.
-- #2344: auditor cost per spawn on docs, wording, text-only, usings-only runs −50 %.
-- #2346: PRs rejected or largely reverted after publishing 1 in 67 runs → 0; lanes widened mid-run 7 of 67 → ≤ 1 per 20 runs; escalation-10 answers as recommended ~62 % → ≥ 85 %; watch questions per run (median 1–2) for growth.
-- #2345: run notes with a complete timing log 6 of 9 → all.
+Baselines are behavior runs since 2026-12-27 unless stated.
+
+- #2593: median validator time per run 27 → ≤ 16 min; default runs cut off and restarted 18 in 164 → 0; CI repairs from analyzer self-hosting rows 3 in 154 → 0.
+- #2594: runs with three or more stops 15 of 43 → ≤ 1 in 5; median questions 6 → ≤ 4; idle share of the summed span (all runs) 38 % → ≤ 20 %; median re-spawns 7 → ≤ 5; PRs rejected after publishing stay 0.
+- #2595: median active time of runs with a repair round 3:07 → ≤ 2:30 h (with #2593); repairs caused by a validator failure 10 in 154 → ≤ 4 in 100; count validator runs voided by a parallel repair audit.
+- #2596: runs with two or more repair rounds 17 of 43 → ≤ 1 in 4; median audits per run 2.0 → ≤ 1.5 (carried over from #2343); runs repaired for an incomplete change-doc list 20 in 164 → ≤ 4 in 100.
+- #2597: Tooling project alone in the sandbox ~3.5–7.5 → ≤ 3 min; CI full test step 13.5 → ≤ 11 min (carried over from #2342).
+- #2598: notes with a complete timing log 82 % → ≥ 95 % (carried over from #2345); one layout.
 
 ## Status
 
+- Status 2027-01-02: issues #2593–#2598 filed, notes PR #2599 opened, model comparison written to `reviews/2027-01-02.md`; question 11 (register) still open.
 - Status 2027-01-02: answers 1–10 and 12 recorded in the review file; 11 (register) open and asked again.
 - Status 2027-01-02: figures, digests, findings, and proposals P1–P9 written to `reviews/2027-01-02.md`; twelve questions posted to the maintainer.
 - Status 2027-01-02: review started; figures, text digest, and register review delegated.
@@ -42,4 +45,4 @@ _None._
 
 ## Next
 
-File the issues for P1, P2+P3, P4+P6, P5, P7, P9 (check *Issues* in the review file for those already filed); open the pull request that deletes the 164 notes; compare runs before and after the model change behind `opus`; ask question 11 again and apply it.
+Apply the maintainer's answer to question 11 (register) of `reviews/2027-01-02.md`, asked again on 2027-01-02. Then close the review: set the header to 2027-01-02 and base `origin/main` 3d24ba7e, remove the `Open review` line, and set `Next` to `/process-review` once new notes have merged. The comparison base for model effects is the switch of 2026-12-21.
