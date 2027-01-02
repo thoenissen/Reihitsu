@@ -1294,6 +1294,16 @@ internal static class CodeFixResources
     /// </summary>
     internal static string RH5125Title => GetString(nameof(RH5125Title));
 
+    /// <summary>
+    /// Localized string for RH5126Title
+    /// </summary>
+    internal static string RH5126Title => GetString(nameof(RH5126Title));
+
+    /// <summary>
+    /// Localized string for RH5127Title
+    /// </summary>
+    internal static string RH5127Title => GetString(nameof(RH5127Title));
+
     #endregion // Properties
 
     #region Methods
