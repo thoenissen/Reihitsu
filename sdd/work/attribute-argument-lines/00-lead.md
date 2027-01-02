@@ -7,8 +7,8 @@
 
 ## State
 
-- Last step finished: spec check of round 2, consistent (`12-spec-checker.md`), and the full audit, `pass, text cleanup` (`13-auditor.md`). Next: the cleaner corrects the two comments of finding 1 (`14-cleaner.md`), proven with `scripts/verify-text-only.sh --base ca0d52a84c65eb0a1691d4e0331925ced05ddd6a --head worktree`; then the validator (`15-validator.md`); then publish (note, register entries, delete this folder). No issue manager: no candidate is marked `issue`.
-- Audited SHA: ca0d52a84c65eb0a1691d4e0331925ced05ddd6a. Open worklist: finding 1 of `13-auditor.md`.
+- Last step finished: comment cleanup, proven text-only (`14-cleaner.md`), so no second audit. Next: the validator (`15-validator.md`); then publish (note, register entries, delete this folder). No issue manager: no candidate is marked `issue`.
+- Audited SHA: ca0d52a84c65eb0a1691d4e0331925ced05ddd6a. Open worklist: none.
 
 ## Maintainer answers
 
@@ -39,6 +39,7 @@ The maintainer asked whether an issue for a shared requirement on files with a s
 | 6 | Skeptic | Order of amendment and output questions | The questions are asked first, and answers and amendments are written in one pass | The amendments change no output the questions show | Process | |
 | 7 | Spec checker | Does the cleaner run again in repair round 1 | No, unless the repair touches a C# or build file | A Markdown-only repair leaves it nothing to format or build | Process | |
 | 8 | Spec checker | Does the audit wait for the spec check of repair round 2 | No, both run at the same time | The repair is one sentence in three places, and both roles only read; a finding of either is collected into one worklist | Process | |
+| 9 | Validator | Does the default test set run in one call | No, in two lanes at the same time over one Release build, together covering every project of the default run | A session instruction asks for slow commands to be split into independent parts run at the same time; `squad/roles/validator.md` says never to split | Process | |
 
 ## Follow-up candidates
 
