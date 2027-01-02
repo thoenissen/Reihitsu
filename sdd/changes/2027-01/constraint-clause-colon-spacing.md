@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | RH6028-001, RH6028-002, RH6028-003, RH6028-004, RH6028-005 (new rule) |
 | Depends on | [Wrapped constraint clauses get one constraint per line, aligned to the first constraint](../2026-11/constraint-clause-wrap.md) |
@@ -11,7 +11,7 @@
 
 A new rule, **RH6028 "Generic type constraint colons must be spaced correctly"**, reports the colon of a `where` clause when a side it shares a line with is not exactly one space wide. Its code fix, with Fix All, puts one space there and changes nothing else.
 
-Each side is judged on its own, as RH6021 judges the colon of a base list: a side with a line break and a side whose whitespace touches a comment are not reported.
+Each side is judged on its own, as RH6021 judges the colon of a base list: a side with a line break and a side whose whitespace touches a comment are not reported. A colon that is not written is not reported either.
 
 Not changed: RH6021 and every other rule, the formatter, the command-line tool, and the Playground page.
 
@@ -155,13 +155,34 @@ class D<T>
 }
 ```
 
-A comment on the line of a reported colon withholds the fix, as it does for every rule (SHARED-FIX-017):
+A comment on the line of a reported colon withholds the fix until the comment stands on a line of its own, as it does for every rule (SHARED-FIX-017). Both colons are reported, and no fix is offered:
 
 ```csharp
 class C<T>
+    where T{|RH6028::|}/* c */ class
+{
+}
+
+class D<T>
     where T{|RH6028::|}class // note
 {
 }
+```
+
+### A colon or a constraint that is not written
+
+Code that is still being typed and does not compile; before and after the change, the compiler reports its own errors. The clause of `class C` has no colon and is not reported:
+
+```csharp
+class C<T> where T{}
+
+class D<T> where T{|RH6028::|}{}
+```
+
+```csharp
+class C<T> where T{}
+
+class D<T> where T : {}
 ```
 
 ### The texts of the rule and its page
@@ -204,13 +225,30 @@ internal class TestClass<T>
 
 The constraint clause is a different construct than the base list and the constructor initializer RH6021 names, so it gets its own rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
-### The fix writes only the two gaps
+### Every gap but one space is reported, and the fix writes only the gaps
 
-The fix does not format the clause as a whole. Formatting it would also move the clause to a line of its own and join a wrap inside it, which are RH5110's and the formatter's questions; a user who applies the fix for a space gets only the space. The result for the gap is the formatter's either way.
+The maintainer decided that every side without exactly one space is reported, whether the space is missing or the gap is too wide, and that the fix changes only the spaces, never a line break or the position of the clause.
+
+The fix does not format the clause as a whole. Formatting it would also move the clause to a line of its own and join a wrap inside it, which are RH5110's and the formatter's questions; a user who applies the fix for a space gets only the space. The result for the gap is the formatter's either way. This departs from the issue, which asks for a fix that hands the layout to the formatter.
+
+### Each side is judged on its own, also next to a comment or directive
+
+The maintainer decided that a comment or directive on one side leaves the other side reported and fixed. `where T :/* c */ class` is not reported; `where T:/* c */ class` and `where T:class // note` are reported without a fix until the comment stands on a line of its own. This departs from the issue, which asks for neither a report nor a fix where a comment, directive, or disabled text stands in the gap.
+
+### A colon that is not written is not reported
+
+The maintainer decided that `where T{}` is not reported and that `where T:{}` is, with a fix that gives `where T : {}`. What decides is whether the colon is written, not whether the code compiles: a colon that stands in the source has a spacing, and one the parser fills in has none.
+
+### The texts
+
+The maintainer decided the title, the message, the code-fix title, and the page as listed above.
 
 ## Alternatives considered
 
 - **Widen RH6021 to this colon** — rejected: it would add diagnostics of a construct the rule's page does not name to an existing rule (P11).
 - **Report only a missing space** — rejected: RH6021 reports a wider gap as well, and the formatter writes exactly one space.
+- **Let the fix write what the formatter writes for the whole clause** — rejected: it would join a wrap and move the clause for a diagnostic about a space.
+- **Report a colon that is not written, without a fix** — rejected: the compiler already says that it is missing.
+- **Title "Constraint clause colons must be spaced correctly"** — rejected: RH5110 already calls the construct generic type constraints.
 - **Stay silent on the whole clause when a comment or directive stands on either side of the colon** — rejected: the side without it asks the same question as in code without comments, and every spacing rule that checks two sides decides them separately.
 - **Report without a fix** — rejected: the fix changes only the whitespace of a gap, so it can be delivered for every gap the rule reports.
