@@ -82,7 +82,7 @@ internal static class ConstructPartsCodeFixUtilities
 
     /// <summary>
     /// Gets the parts of an argument list or an attribute argument list that a fix lays out, its arguments (RH5101-003,
-    /// RH5102-003, RH5118-003, RH5124-004, RH5125-004, SHARED-FIX-013)
+    /// RH5102-003, RH5118-003, RH5124-004, RH5125-004, RH5126-004, RH5127-004, SHARED-FIX-013)
     /// </summary>
     /// <param name="argumentList">The argument list or attribute argument list</param>
     /// <returns>The spans of the parts</returns>
@@ -108,8 +108,8 @@ internal static class ConstructPartsCodeFixUtilities
     /// <summary>
     /// Determines whether the RH5101 or RH5102 fix may lay out an argument list through the formatter: not when a comment, a
     /// preprocessor directive, or disabled text sits in the list, one inside an argument included (RH5101-004, RH5102-004),
-    /// or when the list holds syntax the formatter does not support (SHARED-FIX-010). The RH5118, RH5124, and RH5125
-    /// fixes do not use it, because a comment inside an argument does not withhold them (<see cref="MayLayOutAroundArguments"/>)
+    /// or when the list holds syntax the formatter does not support (SHARED-FIX-010). The fixes that
+    /// <see cref="MayLayOutAroundArguments"/> names do not use it, because a comment inside an argument does not withhold them
     /// </summary>
     /// <param name="argumentList">The argument list</param>
     /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>
@@ -119,12 +119,12 @@ internal static class ConstructPartsCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the RH5118, RH5124, or RH5125 fix may lay out an argument list or an attribute argument list through
-    /// the formatter: not when a comment, a preprocessor directive, or disabled text stands in a gap the fix lays out — between
-    /// two of the parentheses, the arguments, and the commas, or in the leading trivia of the opening parenthesis — (RH5118-004,
-    /// RH5124-007, RH5125-005), or when the list holds syntax the formatter does not support (SHARED-FIX-010). The trivia inside
-    /// an argument moves with it and is not inspected, and neither is the trailing trivia of the closing parenthesis, which the
-    /// formatter restores
+    /// Determines whether the RH5118, RH5124, RH5125, RH5126, or RH5127 fix may lay out an argument list or an attribute
+    /// argument list through the formatter: not when a comment, a preprocessor directive, or disabled text stands in a gap the
+    /// fix lays out — between two of the parentheses, the arguments, and the commas, or in the leading trivia of the opening
+    /// parenthesis — (RH5118-004, RH5124-007, RH5125-005, RH5126-005, RH5127-005), or when the list holds syntax the formatter
+    /// does not support (SHARED-FIX-010). The trivia inside an argument moves with it and is not inspected, and neither is the
+    /// trailing trivia of the closing parenthesis, which the formatter restores
     /// </summary>
     /// <param name="argumentList">The argument list or attribute argument list</param>
     /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>

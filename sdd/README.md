@@ -134,7 +134,7 @@ The formatter may do more than the sum of the analyzer rules. When a run finds t
   record struct S<T> where T : class;
   ```
 
-- **A new-rule candidate.** The construct is a different one that the formatter also handles. A rule is not widened to it only because the formatter handles it and the rule roughly fits; that construct gets its own, specialized rule. Example: RH5101 names the argument lists of calls and object creations and is silent on the attribute argument list below, whose first argument the formatter moves onto the line of the opening parenthesis — attribute argument lists are a different construct, so this is a candidate for a new rule, not a change of RH5101.
+- **A new-rule candidate.** The construct is a different one that the formatter also handles. A rule is not widened to it only because the formatter handles it and the rule roughly fits; that construct gets its own, specialized rule. Example: RH5101 names the argument lists of calls and object creations and is silent on the attribute argument list below, whose first argument the formatter moves onto the line of the opening parenthesis — attribute argument lists are a different construct, so this was a candidate for a new rule, not a change of RH5101, and RH5126 now reports it.
 
   ```csharp
   [A(
