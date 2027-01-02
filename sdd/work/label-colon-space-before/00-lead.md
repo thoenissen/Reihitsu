@@ -8,7 +8,8 @@
 - Done: first batch answered
 - Next step: full draft by the spec author (`03-spec-author.md`), then a fresh skeptic for the full check (`04-skeptic.md`), then the number for the new FMT-SPACE requirement from the coordinator
 - Numbers: the coordinator assigned FMT-SPACE-047; no open run holds another FMT-SPACE number. Tell the coordinator when the run does not use it
-- Running: the skeptic's full check (`04-skeptic.md`); then accept the change doc and spawn the test implementer
+- Done: skeptic's full check (`04-skeptic.md`), verdict proceed
+- Running: spec author amendment (`05-spec-author.md`) for decisions 2 to 4; then the test implementer (`06-test-implementer.md`)
 
 ## Intake check
 
@@ -33,7 +34,10 @@ The maintainer answered the first batch with the recommendation. The answer cove
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Shape question | Which of the skeptic's table changes to take | All: option C (keep `main`), the missing rows with RH6025's two rows merged, `case int? [] :` dropped, `case Z > 0 ? 2 : 3 :` added | They complete the question | The output itself is asked | - |
+| 2 | Skeptic | Does FMT-SPACE-047's line-break condition point to FMT-SPACE-046? | Yes | A comment that touches the label still gets its space there | FMT-SPACE-046 is unchanged and already decides the output | - |
+| 3 | Skeptic | Does the change doc name the hand-aligned comment behind the colon, which moves one column with it? | Yes, one sentence under *Code that moves with the colon* | The change doc lists every visible change | The unchanged FMT-SPACE-001 decides the output | - |
+| 4 | Skeptic | Accept the change doc | Accepted | It matches the maintainer's answer, and the skeptic found no breaking input | Every listed change is answered or follows from an unchanged requirement | - |
 
 ## Follow-up candidates
 
-None yet.
+- An analyzer rule that reports the space in front of a label's colon (`04-skeptic.md`) — `register`: damages no code, no corpus hit, not asked for by the maintainer.
