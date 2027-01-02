@@ -26,7 +26,15 @@ The run goes on.
 
 This goes against the issue's proposed rule (offer the fix although another build may break), so the issue's outputs (a) to (d) do not hold as written.
 
-**Confirmation of that rule** — asked in the chat, open: A no fix in a file with a conditional directive, and for a fix that changes a declaration's name, accessibility, or kind also none when a file that can refer to it has one; B the check covers only the member, type, or using block the fix changes and the gaps around it. Diagnostics: a conditional directive is never a reason not to report (RH3108-003, RH5601-005, RH5602-005, the RH7207 guard, and the exemption of region names around an excluded branch go; RH7310 stays).
+**Confirmation, first round** — answered:
+
+- Diagnostics: confirmed (2A). A conditional directive is never a reason not to report: RH3108-003, RH5601-005, RH5602-005, the RH7207 guard, and the exemption of region names around an excluded branch (RH7302, RH7306, RH7307, RH7311) go; RH7310 stays, because a region with excluded code is not empty.
+- Code fixes: the check on the whole file is rejected as too general, because one `#if` at the usings would withhold every fix in the file. The scope has to be manageable; the maintainer suggests, as a question, that a method that holds an `#if` is not changed. The maintainer asks the lead to challenge the answers, and says the issue is only a basis for discussion, written by an agent.
+
+**Confirmation, second round** — asked in the chat, open:
+
+- Question 1, scope of a fix: A the smallest piece of code that holds the change (member, type, using block, file), with the gaps directly in front of and behind it; B always the whole type.
+- Question 2, fixes that change a name, accessibility, or kind: A any conditional directive where the name can be used (the type for a private member, every file that can refer to it otherwise); B only where excluded code holds the name as a word, as today.
 
 ## Decisions taken
 
