@@ -19,7 +19,7 @@ None of a spec. Every row of the table below was run as a fixture, LF and CRLF, 
 - *Before* is the observed result; both line endings agree in every row, and each "reported" is fixed in one iteration.
 - Every fixture compiles, except the two with top-level statements (row 9 and its neighbour with `// done`), which show only CS8805, because the script compiles a library.
 - Rows 1 to 6 and 8 to 9 get the fix's blank line directly in front of the directive; row 7 gets it above the comment on its own line, in front of the directive only through that comment.
-- The formatter inserts no blank line in rows 1 to 6, so RH5011 still reports them in formatted code. In row 7 it puts one above the own-line comment (FMT-BLANK-011), and RH5011 is silent afterwards. In row 8 it leaves the gap as written too. In row 9 it moves the documentation off the `break` line and separates it, and RH5011 is silent afterwards.
+- In front of a statement or a switch section, the formatter inserts no blank line in rows 1 to 6, so RH5011 still reports them in formatted code. In row 7 it puts one above the own-line comment (FMT-BLANK-011), and RH5011 is silent afterwards. In row 8 it puts one behind the directive, in front of the comment there (FMT-BLANK-016), and RH5011 is silent afterwards. In row 9 it moves the documentation off the `break` line and separates it, and RH5011 is silent afterwards.
 - The directive kind does not matter: `#pragma`, `#if`, `#else`, and `#region` gave the same result. The formatter refuses a file with a `#region` inside a member, so that fixture has no formatter result.
 - What follows the directive does not matter either: a statement, a `case` label, and a type behind top-level statements are all reported today, and so is a `break outer;` that is the embedded body of an `if`.
 
@@ -154,7 +154,7 @@ while (a > 0)
 }
 ```
 
-Why A: a comment behind the `break` is part of its line, so the directive is still the next thing below it. Formatted code is then no longer reported in rows 1 to 6 and 8, while a comment on its own line keeps the blank line the formatter gives it.
+Why A: a comment behind the `break` is part of its line, so the directive is still the next thing below it. Formatted code is then no longer reported in rows 1 to 6, the rows the formatter leaves as written, while a comment on its own line keeps the blank line the formatter gives it.
 
 For the lead, not part of the question:
 
