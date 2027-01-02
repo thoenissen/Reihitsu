@@ -14,11 +14,6 @@ REIHITSU_DOTNET_CHANNEL="${REIHITSU_DOTNET_CHANNEL:-11.0}"
 REIHITSU_DOTNET_MAJOR="${REIHITSU_DOTNET_MAJOR:-11}"
 REIHITSU_DOTNET_ROOT="${REIHITSU_DOTNET_ROOT:-$HOME/.dotnet}"
 
-# The Roslyn compiler comes from the Microsoft.Net.Compilers.Toolset package (Directory.Build.props), which targets
-# .NET 10 and would run on an installed .NET 10 runtime. The analyzers need the .NET 11 runtime, so every script rolls
-# forward to the latest installed runtime. The workflows that call dotnet directly set the same variable.
-export DOTNET_ROLL_FORWARD="${DOTNET_ROLL_FORWARD:-LatestMajor}"
-
 # Every dotnet build, run, and test of a script that builds src/Reihitsu.Cli or src/Reihitsu.Analyzer.Package passes these
 # arguments. No script needs the NuGet package of either project, and a build that writes a package fails while another
 # process has that file open. This is an argument and not an exported variable, so the processes a script starts, such as

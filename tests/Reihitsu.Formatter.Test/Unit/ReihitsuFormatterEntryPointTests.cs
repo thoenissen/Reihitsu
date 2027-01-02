@@ -47,6 +47,63 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: a shebang in a branch the build does not compile is a syntax error under the Roslyn version in use,
+    /// so the tree is returned unchanged. A version that reports no error for the line makes this test fail, and the file is then
+    /// formatted again
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-005")]
+    public void FormatSyntaxTreeReturnsTreeWithShebangInInactiveBranchUnchanged()
+    {
+        const string input = """
+                             class C
+                             {
+                             #if NEVER
+                             #!abc
+                             #endif
+                                 int   _a;
+                             }
+                             """;
+
+        var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
+
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
+
+        Assert.AreSame(tree, result);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the file whose inactive branch holds no shebang has no syntax error, so the tree is formatted
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-005")]
+    public void FormatSyntaxTreeFormatsTreeWithInactiveBranchWithoutShebang()
+    {
+        const string input = """
+                             class C
+                             {
+                             #if NEVER
+                             #endif
+                                 int   _a;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                #if NEVER
+                                #endif
+                                    int _a;
+                                }
+                                """;
+
+        var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
+
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
+
+        Assert.AreEqual(expected, result.ToString());
+    }
+
+    /// <summary>
     /// Verifies that an active <c>#warning</c> directive is not an error-level diagnostic, so the tree is formatted
     /// </summary>
     [TestMethod]
