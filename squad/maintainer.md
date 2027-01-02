@@ -70,4 +70,4 @@ Each decision is a row of the `Decisions taken` table in `00-lead.md`, which the
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 
-`Commit` names the commit that carries the decision out, so the maintainer can revert one row while reviewing. A row the maintainer overrules in review is carried out like a repair.
+For a question decided under the standing offer, `Why nothing visible is in question` holds `standing offer` instead of a reason. `Commit` names the commit that carries the decision out, so the maintainer can revert one row while reviewing. A row the maintainer overrules in review is carried out like a repair.
