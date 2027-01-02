@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: shape questions answered. Next: the spec author writes the full draft, including the output questions on files with a syntax error and on a comment inside an argument; then the skeptic.
+- Last step finished: spec author, full draft (`02-spec-author.md`). Next: the skeptic (`03-skeptic.md`), then amendments, then the output questions of `02-spec-author.md` in one batch, then the numbers from the coordinator.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
