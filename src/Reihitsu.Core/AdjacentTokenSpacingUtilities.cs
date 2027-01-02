@@ -117,16 +117,20 @@ public static class AdjacentTokenSpacingUtilities
     /// <summary>
     /// Determines whether the leading and trailing sides of <paramref name="token"/> are spaced, each decided on its own: the
     /// whitespace on the side is exactly one space character, the side has a line break, or it touches a comment, as
-    /// <see cref="IsSpacedInFront"/> and <see cref="IsSpacedBehind"/> state. Use this for rules that require one space on both sides of a
-    /// token (for example a base-list or constructor-initializer colon), where a side that starts a continuation line is left
-    /// to indentation handling and must never be reported or rewritten
+    /// <see cref="IsSpacedInFront"/> and <see cref="IsSpacedBehind"/> state. The trailing side counts as spaced as well when no code follows the
+    /// token in the file, because a space there would be trailing whitespace. Use this for rules that require one space on both
+    /// sides of a token (for example a base-list or constructor-initializer colon), where a side that starts a continuation
+    /// line is left to indentation handling and must never be reported or rewritten
     /// </summary>
     /// <param name="token">Token to inspect</param>
     /// <param name="sourceText">Source text backing the token</param>
     /// <returns>A tuple indicating whether the leading and trailing side are spaced</returns>
     public static (bool IsLeadingSideSpaced, bool IsTrailingSideSpaced) DetermineLineBreakTolerantSpacing(SyntaxToken token, SourceText sourceText)
     {
-        return (IsSpacedInFront(token, sourceText), IsSpacedBehind(token, sourceText));
+        var isTrailingSideSpaced = SyntaxTokenNavigationUtilities.GetNextToken(token) == default
+                                   || IsSpacedBehind(token, sourceText);
+
+        return (IsSpacedInFront(token, sourceText), isTrailingSideSpaced);
     }
 
     /// <summary>
