@@ -7,8 +7,8 @@
 
 ## State
 
-- Last step finished: repair round 2, text only (`11-spec-author.md`). Next: the spec checker on the repair (`12-spec-checker.md`) and the full audit (`13-auditor.md`), at the same time; then the validator.
-- Audited SHA: none yet. Open worklist: none.
+- Last step finished: spec check of round 2, consistent (`12-spec-checker.md`), and the full audit, `pass, text cleanup` (`13-auditor.md`). Next: the cleaner corrects the two comments of finding 1 (`14-cleaner.md`), proven with `scripts/verify-text-only.sh --base ca0d52a84c65eb0a1691d4e0331925ced05ddd6a --head worktree`; then the validator (`15-validator.md`); then publish (note, register entries, delete this folder). No issue manager: no candidate is marked `issue`.
+- Audited SHA: ca0d52a84c65eb0a1691d4e0331925ced05ddd6a. Open worklist: finding 1 of `13-auditor.md`.
 
 ## Maintainer answers
 
