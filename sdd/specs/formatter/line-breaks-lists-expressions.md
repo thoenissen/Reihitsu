@@ -1698,9 +1698,9 @@ class C
 
 ### FMT-BREAK-021 — Object initializers are always laid out over several lines
 
-The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members or entries (`Inner = { … }`, `[0] = { … }`, `Headers = { ["a"] = … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, a comma that starts a line, which FMT-BREAK-038 moves, an initializer with a line longer than the maximum line length, which FMT-BREAK-095 breaks into one element per line, and an initializer in a `for` header, which FMT-BREAK-099 lays out. The commas of every initializer this requirement names are FMT-BREAK-038's.
+The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members or entries (`Inner = { … }`, `[0] = { … }`, `Headers = { ["a"] = … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, an initializer with an element that spans several lines, which gets one element per line (FMT-BREAK-108), a comma that starts a line, which FMT-BREAK-038 moves, an initializer with a line longer than the maximum line length, which FMT-BREAK-095 breaks into one element per line, and an initializer in a `for` header, which FMT-BREAK-099 lays out. The commas of every initializer this requirement names are FMT-BREAK-038's.
 
-Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file, so they get it only where a line is too long. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 reports the object initializer of an object creation, and RH5303 its collection initializer, also when it is written on one line. RH5304 reports a collection initializer assigned inside an object initializer when its target, its `=`, and its opening brace are not on one line, or when it is wrapped without being laid out as a block, and RH5301 an object initializer assigned inside an object initializer when it is wrapped without being laid out as a block, so neither reports one written on one line (`L = { 1, 2 }`, `Inner = { X = 1 }`); and no rule reports an anonymous object creation, or the initializer of a `with` expression. The formatter lays out each of them over several lines nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file, so outside a `for` header they get it only where a line is too long or an element spans several lines (FMT-BREAK-108). Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 reports the object initializer of an object creation, and RH5303 its collection initializer, also when it is written on one line. RH5304 reports a collection initializer assigned inside an object initializer when its target, its `=`, and its opening brace are not on one line, or when it is wrapped without being laid out as a block, and RH5301 an object initializer assigned inside an object initializer when it is wrapped without being laid out as a block, so neither reports one written on one line (`L = { 1, 2 }`, `Inner = { X = 1 }`); and no rule reports an anonymous object creation, or the initializer of a `with` expression. The formatter lays out each of them over several lines nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -2303,7 +2303,7 @@ class C
 
 This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), of the arms of a switch expression (FMT-BREAK-060), of the base list of a type, and of the members of an enum (FMT-BREAK-065) — the commas between two elements and a trailing comma behind the last element, which in an enum stays only where FMT-STRUCT-019 keeps it; an arm of a switch expression and an enum member are elements here. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
 
-A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers a documentation comment that documents nothing (FMT-DOC-003), as one behind a comma does in every construct of this requirement but an enum: `X = 3⏎, /** c */ Y = 4` becomes `X = 3, /** c */⏎Y = 4`. Behind the comma of an enum, a documentation comment that documents the member behind it does not stay behind the comma: FMT-DOC-001 gives it a line of its own, as for the same code written comma-last (FMT-BREAK-065), and `A⏎, /** x */ B` becomes `A,⏎⏎/** x */ B`. A comma that does not start a line is not changed by this requirement.
+A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021) unless one of its elements spans several lines (FMT-BREAK-108). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers a documentation comment that documents nothing (FMT-DOC-003), as one behind a comma does in every construct of this requirement but an enum: `X = 3⏎, /** c */ Y = 4` becomes `X = 3, /** c */⏎Y = 4`. Behind the comma of an enum, a documentation comment that documents the member behind it does not stay behind the comma: FMT-DOC-001 gives it a line of its own, as for the same code written comma-last (FMT-BREAK-065), and `A⏎, /** x */ B` becomes `A,⏎⏎/** x */ B`. A comma that does not start a line is not changed by this requirement.
 
 Why: A comma at the end of a line shows that the list continues, as it does in a parameter, argument, or attribute argument list (FMT-BREAK-011, FMT-BREAK-012), and an element behind it then starts its line like every other element of the construct. A comma left alone between two element lines belongs to neither. In an array initializer the move keeps the number of lines and only changes which side of the comma the line break stands on, so the array keeps its author's line count (FMT-BREAK-021). A comment behind a comma goes where the comma goes, as in every other list; the documentation of an enum member belongs to the member and not to the comma. A comma that a comment or a directive kept off the element's line could not move without crossing it (FMT-BREAK-001); the formatter refuses that shape (FMT-UNSUP-009) rather than giving such a comma a line and a column of its own. Comma-first code is a style people write and no rule reports it in most of these constructs, so it gets a decided layout; only a comma that a comment or a directive holds is refused.
 
@@ -2797,13 +2797,13 @@ The array initializers are the initializer of an array creation (`new int[] { �
 - **On one line** — once the other requirements of this phase have placed and removed their line breaks inside it, no line break stands in the text from the end of its opening brace to the start of its closing brace, in the trivia between its tokens or inside one of its tokens: the formatter MUST NOT break a line inside it. `{ 3, 4 }` inside a multi-line initializer is on one line, and so is `new[] { (int)⏎x }`, whose cast FMT-BREAK-041 joins onto `x`'s line; `{ 1,⏎2 }` is not, and neither is `{ "x", // c⏎"y" }`, whose `//` comment ends its line, nor `{ @"a⏎b" }`, whose verbatim string holds a line break, nor `new[] { new X { A = 1 } }`, whose object initializer FMT-BREAK-021 lays out over several lines. Each line terminator C# recognizes is a line break, also inside a token: `\r\n`, `\n`, a lone `\r`, U+0085, U+2028, and U+2029; an escape sequence such as `\u2028` in a string is none. When the line is longer than the maximum line length, the wrap by width may break it (FMT-BREAK-095).
 
   A line break in front of the opening brace does not stand inside the initializer and decides nothing about this. When the initializer stands inside an element of a list FMT-BREAK-015 names, and its opening brace does not start a line inside a nested construct that lays out its own lines, as FMT-BREAK-015 defines it, the formatter MUST join that line break, so `Use(new[]⏎{ 1 })` becomes `Use(new[] { 1 })`; the blank lines of the gap go with the join, and a comment, a directive, or disabled text in the gap keeps it (FMT-BREAK-001). The list and every other construct around the initializer is judged on the lines this join leaves (FMT-BREAK-063). Everywhere else — outside a list element, and between the delimiters of a nested construct inside one, such as an enclosing array initializer — the line break in front of the brace stays as written.
-- **Spanning several lines** — the formatter MUST put the opening brace on a line of its own: the brace starts its line, and the first element starts the line behind it. When the initializer is the value of a declaration's `=` (`int[,] b = { … }`), the opening brace instead stays on the line of the `=`, where FMT-BREAK-016 keeps or joins it, and still ends its line; with `new[]`, `new T[…]`, `stackalloc T[]`, or `stackalloc[]`, and for a row, the brace starts its own line, where FMT-INDENT-022 and FMT-INDENT-023 give it its column. The formatter MUST put the closing brace on a line of its own as well: the brace starts its line, and when the initializer is a row of a multi-dimensional array, the element behind the comma that follows the row starts the next line. Only a row moves the element behind it: in a jagged array, where the element is an array creation (`new[] { … }`, `new int[] { … }`) and not a row, the line break in front of the element behind a multi-line creation stays as written, so `{ new[] {⏎1⏎}, new[] { 2 } }` keeps `}, new[] { 2 }` on one line, while the row `{ {⏎1⏎}, { 2 } }` puts `{ 2 }` on the line below its `},`. A token behind the closing brace that is not an element of the enclosing initializer — the `,` or `}` of that initializer, the `;` of a declaration, a `)`, the `.` of a member access — stays on the brace's line.
+- **Spanning several lines** — the formatter MUST put the opening brace on a line of its own: the brace starts its line, and the first element starts the line behind it. When the initializer is the value of a declaration's `=` (`int[,] b = { … }`), the opening brace instead stays on the line of the `=`, where FMT-BREAK-016 keeps or joins it, and still ends its line; with `new[]`, `new T[…]`, `stackalloc T[]`, or `stackalloc[]`, and for a row, the brace starts its own line, where FMT-INDENT-022 and FMT-INDENT-023 give it its column. The formatter MUST put the closing brace on a line of its own as well: the brace starts its line. When the initializer is an element of another one, as a row or as the initializer of an array creation, that element spans several lines, and FMT-BREAK-108 gives the elements around it their lines. A token behind the closing brace that is not an element of the enclosing initializer — the `,` or `}` of that initializer, the `;` of a declaration, a `)`, the `.` of a member access — stays on the brace's line.
 
-Every other line break between the elements stays as written (FMT-BREAK-021), apart from a comma that starts a line (FMT-BREAK-038), from an initializer the wrap by width breaks (FMT-BREAK-095), from an initializer in a `for` header, which gets one element per line when it cannot stand on one line (FMT-BREAK-099), and from an initializer in a tuple that stands in no `for` header, which then keeps, of these line breaks, only those in a gap that holds a comment, a directive, or disabled text (FMT-BREAK-100): the rule decides only the lines of the braces, so `{ 1,⏎2 }` keeps `1,` and `2` on lines of their own, and `{⏎1, 2⏎}` keeps `1, 2` on one line. In the last two exceptions, an initializer or a tuple stands in a `for` header, and an initializer in a tuple, only when no braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression stand between the two: the code between such braces is laid out as anywhere else (*Code between braces* in FMT-BREAK-099 and FMT-BREAK-100), so the array in `(1, () => { return new[] { 1,⏎2 }; })` keeps `1,` and `2` on lines of their own.
+Every other line break between the elements stays as written (FMT-BREAK-021), apart from an initializer with an element that spans several lines, which gets one element per line (FMT-BREAK-108), from a comma that starts a line (FMT-BREAK-038), from an initializer the wrap by width breaks (FMT-BREAK-095), from an initializer in a `for` header, which gets one element per line when it cannot stand on one line (FMT-BREAK-099), and from an initializer in a tuple that stands in no `for` header, which then keeps, of these line breaks, only those in a gap that holds a comment, a directive, or disabled text (FMT-BREAK-100): the rule decides only the lines of the braces, so `{ 1,⏎2 }` keeps `1,` and `2` on lines of their own, and `{⏎1, 2⏎}` keeps `1, 2` on one line. In the last two exceptions, an initializer or a tuple stands in a `for` header, and an initializer in a tuple, only when no braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression stand between the two: the code between such braces is laid out as anywhere else (*Code between braces* in FMT-BREAK-099 and FMT-BREAK-100), so the array in `(1, () => { return new[] { 1,⏎2 }; })` keeps `1,` and `2` on lines of their own.
 
 A comment keeps its line. A comment in front of an opening brace that starts its line — the comment leads the line, or it stands behind the token in front of the brace — stays where it is, and the brace moves onto the line below it: `/* c */ { 3,⏎4 }` as a row becomes `/* c */`, then `{` on the next line. A comment behind the opening brace stays on the brace's line, and the first element starts the line below it; a comment behind the last element stays on that element's line, and the closing brace starts the line below it.
 
-Why: The maintainer decided that every array initializer is either on one line or laid out with its braces on lines of their own, judged for each initializer, so that a multi-line array reads like a block of rows: a brace that shares its line with an element or another brace (`{ {`, `}, {`, `} };`) hides where a row starts and ends. It is judged on the lines the other requirements leave, so the formatter decides the braces once: an initializer judged on the lines as written would get its braces moved again on the next pass when another requirement breaks or joins a line inside it (FMT-PIPE-004). The maintainer also decided that a comment in front of a row's brace leaves the brace on the line below it, so every brace of a multi-line initializer starts its line. A brace behind the `=` of a declaration stays there because it is the declaration's value: the `{` then starts the value on the line of the `=`, as the `[` of a collection expression does, and RH5111 reports a value that starts on a later line than the `=`. RH5310 reports the braces of a multi-line initializer that share a line with an element, another brace, or the creation in front of them. With `new` or `stackalloc` the brace goes below the creation, as a collection initializer's does (FMT-BREAK-021). Inside a list element, a line break in front of the brace of a one-line initializer splits the element without structuring anything, like the other line breaks FMT-BREAK-015 joins there. This requirement joins it, not FMT-BREAK-015, because the brace's line depends on the same judgment as the braces of a multi-line initializer: decided earlier, on lines another requirement still joins, the brace would move only on the next pass (FMT-PIPE-004). The element lists themselves keep the author's layout, because array initializers are often long lists of literal data.
+Why: The maintainer decided that every array initializer is either on one line or laid out with its braces on lines of their own, judged for each initializer, so that a multi-line array reads like a block of rows: a brace that shares its line with an element or another brace (`{ {`, `}, {`, `} };`) hides where a row starts and ends. It is judged on the lines the other requirements leave, so the formatter decides the braces once: an initializer judged on the lines as written would get its braces moved again on the next pass when another requirement breaks or joins a line inside it (FMT-PIPE-004). The maintainer also decided that a comment in front of a row's brace leaves the brace on the line below it, so every brace of a multi-line initializer starts its line. A brace behind the `=` of a declaration stays there because it is the declaration's value: the `{` then starts the value on the line of the `=`, as the `[` of a collection expression does, and RH5111 reports a value that starts on a later line than the `=`. RH5310 reports the braces of a multi-line initializer that share a line with an element, another brace, or the creation in front of them. With `new` or `stackalloc` the brace goes below the creation, as a collection initializer's does (FMT-BREAK-021). Inside a list element, a line break in front of the brace of a one-line initializer splits the element without structuring anything, like the other line breaks FMT-BREAK-015 joins there. This requirement joins it, not FMT-BREAK-015, because the brace's line depends on the same judgment as the braces of a multi-line initializer: decided earlier, on lines another requirement still joins, the brace would move only on the next pass (FMT-PIPE-004). The lines of the elements are not this requirement's: an array of elements that each stand on one line keeps the author's layout, because array initializers are often long lists of literal data (FMT-BREAK-021).
 
 Example:
 
@@ -3677,7 +3677,7 @@ Every clause of a query expression behind its first `from` clause MUST start its
 - **A line that is too long.** The clauses get their lines whatever the length, so the wrap by width measures the line of each clause (FMT-PIPE-042) and breaks a construct inside a clause only when that clause's own line is longer than the maximum line length (FMT-BREAK-077). A clause whose line holds no break point, such as a long `join` clause, stays long.
 - **A gap that holds a line break.** The line break stays, and so do the blank lines of the gap (FMT-BREAK-030), except in a gap whose authored line breaks the header of a `for` statement or a tuple joins (FMT-BREAK-099, FMT-BREAK-100). The line break of such a gap is the one this requirement writes, not the author's, so its blank lines are removed. A gap inside a header or a tuple that these do not join keeps its blank lines like any other: one that holds a comment, a directive, or disabled text (FMT-BREAK-001), and one in the code between braces (FMT-BREAK-099 and FMT-BREAK-100, *Code between braces*), such as in a lambda's block. A clause behind a comment that starts its line keeps its place on that line.
 - **A gap without a line break.** A comment in the gap stays on the line of the clause in front of it, and the line break goes behind the comment (FMT-BREAK-001).
-- **The constructs around the query.** Every requirement that lays a construct out by whether something in it spans several lines, as the line-break phase leaves it, counts the query as such, and gives the layout it states for that case. For example, an argument list gets one argument per line (FMT-BREAK-013), a wrapped index list keeps its line breaks (FMT-BREAK-014), a conditional expression gets one branch per line (FMT-BREAK-018), a collection expression one element per line (FMT-BREAK-022), an array initializer puts its braces on lines of their own and keeps the line breaks between its elements (FMT-BREAK-046), an `orderby` clause with a query in one of its orderings gets one ordering per line (FMT-BREAK-075), and a `for` header and a tuple get one part and one element per line (FMT-BREAK-099, FMT-BREAK-100). This requirement itself writes no line break behind the query: where no other requirement breaks the line there, the code behind the query's last token stays on the line of the last clause, such as a second element of an index list or a later declarator of a local declaration.
+- **The constructs around the query.** Every requirement that lays a construct out by whether something in it spans several lines, as the line-break phase leaves it, counts the query as such, and gives the layout it states for that case. For example, an argument list gets one argument per line (FMT-BREAK-013), a wrapped index list keeps its line breaks (FMT-BREAK-014), a conditional expression gets one branch per line (FMT-BREAK-018), a collection expression one element per line (FMT-BREAK-022), an array initializer puts its braces on lines of their own (FMT-BREAK-046) and gets one element per line (FMT-BREAK-108), an `orderby` clause with a query in one of its orderings gets one ordering per line (FMT-BREAK-075), and a `for` header and a tuple get one part and one element per line (FMT-BREAK-099, FMT-BREAK-100). This requirement itself writes no line break behind the query: where no other requirement breaks the line there, the code behind the query's last token stays on the line of the last clause, such as a second element of an index list or a later declarator of a local declaration.
 - **Not inside an interpolated string.** FMT-BREAK-106 decides the clauses of a query there.
 - **Not in a part a code fix keeps.** The layout-only mode writes no line break into a part, so no line break is written between any two clauses there: clauses that share a line, all of them or only some, still share it (FMT-PIPE-035).
 
@@ -4082,7 +4082,8 @@ class C
                                ];
         IEnumerable<int>[] e = {
                                    from x in xs
-                                   select x, ys
+                                   select x,
+                                   ys
                                };
         var f = from x in xs
                 orderby (from y in ys
@@ -5215,6 +5216,299 @@ class C
 
     void N(int a, object b)
     {
+    }
+}
+```
+
+### FMT-BREAK-108 — An element that spans several lines gives every element of its array initializer a line of its own
+
+When an element of an array initializer, as FMT-BREAK-046 names them, spans several lines, every element of that initializer MUST start its own line: where no line break stands in the gap between an element and the element in front of it, the formatter writes one behind the comma. Where no element spans several lines, this requirement writes no line break, and the initializer keeps the author's rows (FMT-BREAK-021). The conditions, each with both sides:
+
+- **An element that spans several lines.** An element spans several lines when a line break stands in the text from the start of its first token to the end of its last one, in the trivia between its tokens or inside one of them, on the lines the other requirements of this phase leave inside it; a line terminator counts as in FMT-BREAK-046. Neither the kind of the element nor who wrote the line break decides anything. So `new X { A = 1 }` spans several lines also when it is written on one (FMT-BREAK-021), as do a lambda with a block, a switch expression, a query, and a larger element around one of them; and so do a call with a wrap this phase keeps, a verbatim string with a line break in it, and a row or an inner array creation that is not on one line. An element whose line breaks a join of this phase removes does not (FMT-BREAK-063): `1, (int)⏎k, 3` stays on one line.
+- **Inside the element, not next to it.** A line break between two elements, which a `//` comment, a directive, or disabled text can need as well, is in no element: `1, 2, // c⏎3, 4` keeps its rows. Disabled text is no element, so an object creation in it gives no other element a line, and the elements in it stay as written when one outside it does.
+- **Each initializer on its own.** A row and an inner array creation are elements of the initializer around them and have elements of their own, which their own lines decide: an array with the row `{ 1, 2,⏎3 }` gives every row its line, and the row itself keeps `1, 2,`.
+- **A comment keeps its line.** A comment in a gap without a line break stays on the line of the comma, and the element behind it starts the line below it, as in a collection initializer: of `1, /* c */ 2`, `2` goes to the next line. An element behind a comment that starts its line already stands behind a line break, so the two stay together. Only the opening brace of a row that spans several lines goes to the line below such a comment (FMT-BREAK-046). A comment between an element and its comma is not inside the element and stays there, and the comma ends the line.
+- **In a part a code fix keeps.** In the layout-only mode, an element that is a part counts with the line breaks its code has once the joins are made; one the phase would only write, which the part does not get, does not count (FMT-PIPE-035).
+
+No line break is written where FMT-BREAK-044 forbids it, and in a `for` header and a tuple the line breaks are those FMT-BREAK-099 and FMT-BREAK-100 leave, with this requirement deciding the elements of an array there too.
+
+Why: An element behind the last line of another one is easy to miss, whatever the first one is, and it starts in a column that depends on where that line ends. The maintainer decided that every kind of element counts, and that one such element gives every element of its array a line: a collection initializer, a collection expression, and an argument list already do so (FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-013), and rows such as `1, 2,` read as a table only while nothing breaks them up. An array whose elements each stand on one line keeps its rows, since it is often a long list of literal data. The element is judged on the lines the other requirements leave, so the first pass gives the final layout (FMT-PIPE-004). A comment that starts the line of an element usually labels it, so the two are not separated. No rule reports elements that share a line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — elements that span several lines, because of what this phase lays out, a wrap it keeps, or a string; in `e` and `f` no element does, since the line break behind the cast is joined:
+
+```csharp
+class X
+{
+    public int A { get; set; }
+
+    public static int Make(int a, int b)
+    {
+        return a + b;
+    }
+}
+
+class C
+{
+    void M(int k, bool b)
+    {
+        var a = new[] { new X { A = 1 }, new X { A = 2 } };
+        var c = new[] { k switch { 1 => 2, _ => 3 }, 4 };
+        var d = new[] { X.Make(1,
+                               2), X.Make(3, 4) };
+        var g = new[] { @"one
+two", "three" };
+        var e = new[] { 1, (int)
+            k, 3 };
+        var f = new[]
+                {
+                    1, 2,
+                    3, 4
+                };
+    }
+}
+```
+
+```csharp
+class X
+{
+    public int A { get; set; }
+
+    public static int Make(int a, int b)
+    {
+        return a + b;
+    }
+}
+
+class C
+{
+    void M(int k, bool b)
+    {
+        var a = new[]
+                {
+                    new X
+                    {
+                        A = 1
+                    },
+                    new X
+                    {
+                        A = 2
+                    }
+                };
+        var c = new[]
+                {
+                    k switch
+                    {
+                        1 => 2,
+                        _ => 3
+                    },
+                    4
+                };
+        var d = new[]
+                {
+                    X.Make(1,
+                           2),
+                    X.Make(3, 4)
+                };
+        var g = new[]
+                {
+                    @"one
+two",
+                    "three"
+                };
+        var e = new[] { 1, (int)k, 3 };
+        var f = new[]
+                {
+                    1, 2,
+                    3, 4
+                };
+    }
+}
+```
+
+Example — the other elements of such an array, a multi-dimensional array with a row over several lines, a row that keeps its own elements' rows, and arrays inside arrays:
+
+```csharp
+class X
+{
+    public int A { get; set; }
+}
+
+class C
+{
+    void M(int k)
+    {
+        var a = new object[] { 1, 2,
+                               3, new X { A = 1 }, 4, 5 };
+        int[,] b = { { 1,
+                       2 }, { 3, 4 }, { 5, 6 } };
+        int[,] c = { { 1, 2,
+                       3 }, { 4, 5, 6 }, { 7, 8, 9 } };
+        var d = new[] { new[] { new X { A = 1 } }, new[] { new X(), new X() } };
+        var e = (k, new[] { new X { A = 1 }, new X(), new X() });
+    }
+}
+```
+
+```csharp
+class X
+{
+    public int A { get; set; }
+}
+
+class C
+{
+    void M(int k)
+    {
+        var a = new object[]
+                {
+                    1,
+                    2,
+                    3,
+                    new X
+                    {
+                        A = 1
+                    },
+                    4,
+                    5
+                };
+        int[,] b = {
+                       {
+                           1,
+                           2
+                       },
+                       { 3, 4 },
+                       { 5, 6 }
+                   };
+        int[,] c = {
+                       {
+                           1, 2,
+                           3
+                       },
+                       { 4, 5, 6 },
+                       { 7, 8, 9 }
+                   };
+        var d = new[]
+                {
+                    new[]
+                    {
+                        new X
+                        {
+                            A = 1
+                        }
+                    },
+                    new[] { new X(), new X() }
+                };
+        var e = (k,
+                 new[]
+                 {
+                     new X
+                     {
+                         A = 1
+                     },
+                     new X(),
+                     new X()
+                 });
+    }
+}
+```
+
+Example — comments and inactive code; in `c` the only element over several lines is inactive, and in `d` the comment stands between the elements:
+
+```csharp
+class X
+{
+    public int A { get; set; }
+}
+
+class C
+{
+    void M()
+    {
+        var a = new object[] { 1, /* name */ "a", new X { A = 1 } /* one */, 2, // two
+                               /* three */ 3 };
+        int[,] r = { { 1,
+                       2 },
+                     /* second */ { 3, 4 }, { 5, 6 } };
+        var b = new object[]
+                {
+                    new X { A = 1 }, 2,
+#if DEBUG
+                    3, 4,
+#endif
+                    5, 6
+                };
+        var c = new object[]
+                {
+                    1, 2,
+#if DEBUG
+                    new X { A = 1 },
+#endif
+                    5, 6
+                };
+        var d = new[]
+                {
+                    1, 2, // c
+                    3, 4
+                };
+    }
+}
+```
+
+```csharp
+class X
+{
+    public int A { get; set; }
+}
+
+class C
+{
+    void M()
+    {
+        var a = new object[]
+                {
+                    1, /* name */
+                    "a",
+                    new X
+                    {
+                        A = 1
+                    } /* one */,
+                    2, // two
+                    /* three */ 3
+                };
+        int[,] r = {
+                       {
+                           1,
+                           2
+                       },
+                       /* second */ { 3, 4 },
+                       { 5, 6 }
+                   };
+        var b = new object[]
+                {
+                    new X
+                    {
+                        A = 1
+                    },
+                    2,
+#if DEBUG
+                    3, 4,
+#endif
+                    5,
+                    6
+                };
+        var c = new object[]
+                {
+                    1, 2,
+#if DEBUG
+                    new X { A = 1 },
+#endif
+                    5, 6
+                };
+        var d = new[]
+                {
+                    1, 2, // c
+                    3, 4
+                };
     }
 }
 ```
