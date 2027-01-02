@@ -31,6 +31,7 @@ Baselines are behavior runs since 2026-12-27 unless stated.
 
 ## Status
 
+- Status 2027-01-02: notes PR #2599 merged. Squad sessions started: #2593 https://claude.ai/code/session_01DjPkKv348EuXUyRBNPSREU, #2594 https://claude.ai/code/session_01DjPkKwsnpzDJvd6gjuTbvf. Not started: #2595, #2596, #2597, #2598 (shared files, order under *Next*).
 - Status 2027-01-02: review closed (`reviews/2027-01-02.md`): issues #2593–#2598, notes PR #2599; register unchanged until the maintainer evaluates it after the milestone. The maintainer asked for sessions on the new issues at once.
 - Status 2027-01-02: issues #2593–#2598 filed, notes PR #2599 opened, model comparison written to `reviews/2027-01-02.md`; question 11 (register) still open.
 - Status 2027-01-02: answers 1–10 and 12 recorded in the review file; 11 (register) open and asked again.
@@ -44,4 +45,10 @@ Baselines are behavior runs since 2026-12-27 unless stated.
 
 ## Next
 
-`/process-review` once new notes have merged; check the open expectations of every issue above that has merged by then. The comparison base for model effects is the switch of 2026-12-21.
+The maintainer asked on 2027-01-02 for sessions on #2593–#2598. Start the rest as their predecessors merge, since they change the same files:
+
+1. after #2593 and #2594: #2595 (`squad/lead.md`, `repairs.md`, `roles/implementer.md`, `roles/validator.md`), and after #2593: #2597 (`scripts/test.sh`, `scripts/README.md`, tests);
+2. after #2595 and #2597: #2596 (`roles/implementer.md`, `scripts/README.md`);
+3. after #2596: #2598 (`squad/lead.md`, `scripts/README.md`).
+
+Then `/process-review` once new notes have merged; check the open expectations of every issue above that has merged by then. The comparison base for model effects is the switch of 2026-12-21.
