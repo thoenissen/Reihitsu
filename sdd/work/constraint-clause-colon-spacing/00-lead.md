@@ -21,8 +21,8 @@ All on the recommended option, 2027-01-02:
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Does the fix delegate to the formatter, as the issue proposes, or write only the gaps? | It writes only the two gaps | RH6021 does the same; formatting the clause would also move it and join wraps, which RH5110 and the formatter own | The fix result is shown to the maintainer as an output question; this row settles the mechanism only | a504310 |
-| 2 | Skeptic | Do RH6021 and the new rule copy or share the gap check and the fix? | They share one owner; the implementer picks the form | A line-for-line copy would become an architecture finding (FC-015) | RH6021's reports and fix results stay, pinned by its tests | |
-| 3 | Skeptic | RH6028-005 reads as if a comment on the colon's own line kept the fix | The spec author adds an example that is reported without a fix, or the amendment the answer to question 2 needs | SHARED-FIX-017 already decides it; the wording was unclear | The behavior itself is part of output question 2 | |
+| 2 | Skeptic | Do RH6021 and the new rule copy or share the gap check and the fix? | They share one owner; the implementer picks the form | A line-for-line copy would become an architecture finding (FC-015) | RH6021's reports and fix results stay, pinned by its tests | 894ddc2 |
+| 3 | Skeptic | RH6028-005 reads as if a comment on the colon's own line kept the fix | The spec author adds an example that is reported without a fix, or the amendment the answer to question 2 needs | SHARED-FIX-017 already decides it; the wording was unclear | The behavior itself is part of output question 2 | e997d18 |
 
 ## Follow-up candidates
 
@@ -32,4 +32,5 @@ All on the recommended option, 2027-01-02:
 
 - Done: claim, lane, spec author (01), skeptic (02), output questions answered, rule ID final, spec amended and change doc accepted (03).
 - Test implementer done (04, commit 7092636; its runs were in a clone, so they are missing from the timing log).
-- Next: implementer (05), cleaner (06), spec checker (07), auditor (08), validator (09).
+- Implementer done (05, commit 894ddc2): focused tests and architecture green in Debug.
+- Next: cleaner (06), spec checker (07), auditor (08), validator (09).
