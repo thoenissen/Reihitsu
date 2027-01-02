@@ -36,4 +36,4 @@ _None._
 
 ## Next step
 
-Test implementer's addition for decision 7, then the implementer.
+Implementer (both test handovers are in).
