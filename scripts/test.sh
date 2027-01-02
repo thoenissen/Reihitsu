@@ -26,9 +26,13 @@
 # the same time". The build takes the extra arguments that are not options of the
 # test run alone.
 #
+# The default run builds all its projects, one after another, and then runs their
+# tests in two lanes at the same time; scripts/README.md, "The two lanes". Every
+# other selection builds and tests one project after another.
+#
 # Every selected project runs, even after one fails; at the end the script
 # names every failing project on standard error and exits with the exit code of
-# the first failing one.
+# the first failing one, both in the order of the selection.
 #
 # With REIHITSU_TIMING_LOG set, every test project run appends one line to that
 # log; scripts/README.md, "The timing log", states the format.
@@ -98,6 +102,9 @@ done
 
 declare -a projects
 
+# Whether the tests of the selection run in two lanes at the same time.
+two_lanes="false"
+
 # The test category filter of the selection: empty, or the condition every
 # project of the selection runs under.
 category_filter=""
@@ -132,6 +139,7 @@ case "$project" in
                   "tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj"
                   "tests/Reihitsu.Playground.Test/Reihitsu.Playground.Test.csproj")
         category_filter="$cost_exclusion"
+        two_lanes="true"
         ;;
     *)
         echo "test.sh: unknown --project value '$project' (use analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, cost, or all)." >&2
@@ -170,25 +178,228 @@ while [[ "$argument_index" -lt "${#test_arguments[@]}" ]]; do
     esac
 done
 
-# Builds one test project, unless the caller passed --no-build, and runs its
-# tests. Only the build holds the build lock: the tests start scripts themselves.
+# Builds one test project while no other script of the checkout builds: only the
+# build holds the build lock, because the tests start scripts themselves.
 #
-#   run_test_project <project>
+#   build_test_project <project>
 #
-# Exit status: that of the build when it fails, otherwise that of the test run.
-run_test_project()
+# Exit status: that of the build.
+build_test_project()
 {
-    local test_project="$1"
+    reihitsu_run_build dotnet build "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}"
+}
+
+# Runs the tests of one project that is built, by this script or, when the caller
+# passed --no-build, before it.
+#
+#   run_tests <project>
+#
+# Exit status: that of the test run.
+run_tests()
+{
     local no_build_arguments=()
 
     if [[ "$build_project" == "true" ]]; then
-        reihitsu_run_build dotnet build "$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}" || return $?
-
         no_build_arguments=(--no-build)
     fi
 
-    dotnet test "$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${no_build_arguments[@]+"${no_build_arguments[@]}"}" "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}"
+    dotnet test "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${no_build_arguments[@]+"${no_build_arguments[@]}"}" "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}"
 }
+
+# Builds one test project, unless the caller passed --no-build, and runs its tests.
+#
+#   build_and_run_tests <project>
+#
+# Exit status: that of the build when it fails, otherwise that of the test run.
+build_and_run_tests()
+{
+    if [[ "$build_project" == "true" ]]; then
+        build_test_project "$1" || return $?
+    fi
+
+    run_tests "$1"
+}
+
+# Runs a command that tests one project and, with the timing log on, appends the
+# project's line to the log.
+#
+#   run_logged <project name> <command> [<argument>...]
+#
+# Exit status: the command's.
+run_logged()
+{
+    local project_name="$1"
+    shift
+
+    if ! reihitsu_timing_enabled; then
+        "$@"
+
+        return $?
+    fi
+
+    local status=0
+    local result="success"
+    local start
+    start="$(reihitsu_timing_now)"
+
+    reihitsu_timing_run_test "$@" || status=$?
+
+    if [[ "$status" -ne 0 ]]; then
+        result="failure"
+    fi
+
+    reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
+                          "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
+
+    return "$status"
+}
+
+# Builds every selected project, one after another, and then runs their tests in
+# two lanes at the same time: the analyzer tests in the first, every other project
+# in the second, the tooling tests first. Every build ends before the first test
+# starts, so no build replaces a file the tests of the other lane use.
+#
+# The output of a project is collected in a file and printed when the project
+# ends, so the output of two projects never mixes. Sets statuses.
+run_two_lanes()
+{
+    local index
+    local project_name
+    local start
+    local first_lane=()
+    local second_lane=()
+
+    run_directory="$(mktemp -d -t reihitsu-test-XXXXXX)"
+
+    echo "test.sh: the output of each test project follows when the project ends."
+
+    for index in "${!projects[@]}"; do
+        project_name="$(basename "${projects[$index]}" .csproj)"
+
+        if [[ "$build_project" == "true" ]]; then
+            start="$(reihitsu_timing_now)"
+            statuses[index]=0
+            build_test_project "$repository_root/${projects[$index]}" > "$run_directory/$index.out" 2> "$run_directory/$index.err" || statuses[index]=$?
+
+            if [[ "${statuses[$index]}" -ne 0 ]]; then
+                print_output "$index"
+
+                if reihitsu_timing_enabled; then
+                    reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "failure" "-" "-" "-"
+                fi
+
+                continue
+            fi
+        fi
+
+        case "$project_name" in
+            Reihitsu.Analyzer.Test) first_lane+=("$index") ;;
+            Reihitsu.Tooling.Test) second_lane=("$index" "${second_lane[@]+"${second_lane[@]}"}") ;;
+            *) second_lane+=("$index") ;;
+        esac
+    done
+
+    trap 'stop_lanes 129' HUP
+    trap 'stop_lanes 130' INT
+    trap 'stop_lanes 143' TERM
+
+    # With job control, each lane is a process group of its own, which stop_lanes
+    # can end together with everything the lane started.
+    set -m
+    run_lane "${first_lane[@]+"${first_lane[@]}"}" < /dev/null &
+    run_lane "${second_lane[@]+"${second_lane[@]}"}" < /dev/null &
+    set +m
+    wait
+
+    for index in "${first_lane[@]+"${first_lane[@]}"}" "${second_lane[@]+"${second_lane[@]}"}"; do
+        # A lane that ended early has left no exit code for its remaining projects.
+        statuses[index]="$(cat "$run_directory/$index.status" 2> /dev/null || true)"
+        statuses[index]="${statuses[$index]:-1}"
+    done
+}
+
+# Runs the tests of the given projects one after another, and prints the output
+# of each and leaves its exit code in the run directory when it ends.
+#
+#   run_lane [<index in projects>...]
+run_lane()
+{
+    local index
+    local status
+
+    for index in "$@"; do
+        status=0
+        run_logged "$(basename "${projects[$index]}" .csproj)" run_tests "$repository_root/${projects[$index]}" \
+            >> "$run_directory/$index.out" 2>> "$run_directory/$index.err" || status=$?
+        echo "$status" > "$run_directory/$index.status"
+
+        # Creating a directory succeeds for one lane only, so the lanes print in turns.
+        until mkdir "$run_directory/printing" 2> /dev/null; do
+            sleep 0.1
+        done
+
+        print_output "$index"
+        rmdir "$run_directory/printing"
+    done
+}
+
+# Prints the collected output of one project behind its heading, each stream on
+# the stream it came from. A reader that closed the stream does not end the run.
+#
+#   print_output <index in projects>
+print_output()
+{
+    echo "==> ${projects[$1]}" || true
+    cat "$run_directory/$1.out" || true
+    cat "$run_directory/$1.err" >&2 || true
+}
+
+# Ends both lanes with every process they started, and the script. What has not
+# ended a few seconds after SIGTERM is killed.
+#
+#   stop_lanes <exit code>
+stop_lanes()
+{
+    local group
+    local attempt
+    local groups=()
+
+    trap '' HUP INT TERM
+
+    for group in $(jobs -pr); do
+        groups+=("-$group")
+    done
+
+    if [[ "${#groups[@]}" -gt 0 ]]; then
+        kill -TERM -- "${groups[@]}" 2> /dev/null || true
+
+        # kill -0 succeeds while one of the groups still has a process.
+        for ((attempt = 0; attempt < 50; attempt++)); do
+            kill -0 -- "${groups[@]}" 2> /dev/null || break
+            sleep 0.1
+        done
+
+        kill -KILL -- "${groups[@]}" 2> /dev/null || true
+    fi
+
+    exit "$1"
+}
+
+# Removes the temporary directories of the run, however it ends.
+remove_temporary_directories()
+{
+    if [[ -n "$run_directory" ]]; then
+        rm -rf "$run_directory"
+    fi
+
+    if [[ -n "$artifacts_directory" ]]; then
+        rm -rf "$artifacts_directory"
+    fi
+}
+
+run_directory=""
+artifacts_directory=""
+trap remove_temporary_directories EXIT
 
 # On glibc, the test host keeps the native memory it frees in malloc's arenas,
 # so the analyzer test host grows to about 9 GiB over a whole-project run and a
@@ -224,9 +435,8 @@ fi
 # VSTEST_ARTIFACTS_BASE_DIRECTORY wins; scripts/README.md, "Test artifacts
 # directory", has the details.
 if [[ "$(uname -s)" == "Linux" && -z "${VSTEST_ARTIFACTS_BASE_DIRECTORY+set}" && ! -d "/run/user/$(id -u)" ]]; then
-    VSTEST_ARTIFACTS_BASE_DIRECTORY="$(mktemp -d -t reihitsu-vstest-XXXXXX)"
-    export VSTEST_ARTIFACTS_BASE_DIRECTORY
-    trap 'rm -rf "$VSTEST_ARTIFACTS_BASE_DIRECTORY"' EXIT
+    artifacts_directory="$(mktemp -d -t reihitsu-vstest-XXXXXX)"
+    export VSTEST_ARTIFACTS_BASE_DIRECTORY="$artifacts_directory"
 fi
 
 repository_root="$(reihitsu_repo_root)"
@@ -256,38 +466,30 @@ fi
 
 # Every selected project runs, even after one fails, so a run reports every
 # failing project at once; the script exits at the end with the exit code of
-# the first failing project in run order.
+# the first failing project in the order of the selection. The exit codes stand
+# under the indexes of the projects.
+statuses=()
+
+if [[ "$two_lanes" == "true" ]]; then
+    run_two_lanes
+else
+    for index in "${!projects[@]}"; do
+        echo "==> ${projects[$index]}"
+
+        statuses[index]=0
+        run_logged "$(basename "${projects[$index]}" .csproj)" build_and_run_tests "$repository_root/${projects[$index]}" || statuses[index]=$?
+    done
+fi
+
 failed_projects=()
 first_failure_status=0
 
-for test_project in "${projects[@]}"; do
-    echo "==> $test_project"
-
-    test_command=(run_test_project "$repository_root/$test_project")
-    project_name="$(basename "$test_project" .csproj)"
-    status=0
-
-    if reihitsu_timing_enabled; then
-        start="$(reihitsu_timing_now)"
-        reihitsu_timing_run_test "${test_command[@]}" || status=$?
-
-        if [[ "$status" -eq 0 ]]; then
-            result="success"
-        else
-            result="failure"
-        fi
-
-        reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
-                              "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
-    else
-        "${test_command[@]}" || status=$?
-    fi
-
-    if [[ "$status" -ne 0 ]]; then
-        failed_projects+=("$project_name")
+for index in "${!projects[@]}"; do
+    if [[ "${statuses[$index]}" -ne 0 ]]; then
+        failed_projects+=("$(basename "${projects[$index]}" .csproj)")
 
         if [[ "$first_failure_status" -eq 0 ]]; then
-            first_failure_status="$status"
+            first_failure_status="${statuses[$index]}"
         fi
     fi
 done
