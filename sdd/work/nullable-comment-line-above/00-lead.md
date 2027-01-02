@@ -18,7 +18,8 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Clarify RH3103 in this run? | Yes: one sentence and an example, stated by cause (trivia in front of the replaced name versus trivia inside it); no change doc | The text leaves the boundary implicit, and the code got it wrong | RH3103-004 and SHARED-FIX-006 already demand the output; the clarification changes none | d6a93d2 |
-| 2 | Skeptic | Do directives and disabled text above the type belong to the run? | Yes | Same guard, same cause, and the same requirements demand the fix | RH3103-005 withholds only for a directive the name contains; RH3103-004 demands the fix | implementer stage |
+| 2 | Skeptic | Do directives and disabled text above the type belong to the run? | Yes | Same guard, same cause, and the same requirements demand the fix | RH3103-005 withholds only for a directive the name contains; RH3103-004 demands the fix | bf272b8 |
+| 3 | Implementer | Take in the adjacent fix 04-implementer.md names under *Disputed tests or scope* (a `/* */` comment in front of the `<`, at the start of its line, in a multi-line interpolated string)? | Yes, with a test first | One word in the guard this run changes; it widens a refusal and adds no reasoning; far cheaper here than in a run of its own | The unchanged RH3103-005 withholds the fix for a comment outside the angle brackets | adjacent-fix stage |
 
 ## Follow-up candidates
 
@@ -26,4 +27,4 @@ None.
 
 ## Next step
 
-Skeptic done (proceed, 01-skeptic.md). Spec author done (02-spec-author.md, d6a93d2). Test implementer done (reproduced, 03-test-implementer.md, 8864b27). Implementer, then cleaner.
+Skeptic done (proceed, 01-skeptic.md). Spec author done (02-spec-author.md, d6a93d2). Test implementer done (reproduced, 03-test-implementer.md, 8864b27). Implementer done (04-implementer.md, bf272b8). Adjacent fix of decision 3: test implementer (05), implementer (06); then cleaner (07), spec checker, auditor, validator.
