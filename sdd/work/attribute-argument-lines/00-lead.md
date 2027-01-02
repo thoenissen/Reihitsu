@@ -7,7 +7,7 @@
 
 ## State
 
-- Last step finished: tests written (`05-test-implementer.md`); its runs are missing in `timing.log`, the prefix was left out (for the run's note). Next: the implementer (`06-implementer.md`), then the cleaner.
+- Last step finished: implementation (`06-implementer.md`). Next: the cleaner (`07-cleaner.md`), then the spec checker (`08-spec-checker.md`), then the auditor.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
