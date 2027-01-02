@@ -36,11 +36,11 @@ Open issues (7): #2589, #2578, #2340, #2254, #1638, #1637, #1159. Merged since s
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; assigned RH5126, RH5127 (no FMT/SHARED number)
 - #2340: session https://claude.ai/code/session_01DjPkKxKAJjGXL64b6B772a, started 2027-01-02 11:22 UTC; no pull request yet
+- #1638: session https://claude.ai/code/session_01DjPkKwoBGF2MtsyJKF2gYZ, started 2027-01-02 11:22 UTC; no pull request yet
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
-Start-now set (1 runs; #1638 is split from #1637, with which it shares a construct but no mechanism and no certain file):
-2. #1638
+Start-now set (0 runs; #1638 is split from #1637, with which it shares a construct but no mechanism and no certain file):
 
 #2340: `Directory.Build.props`, `binaries/`, `scripts/lib/dotnet-env.sh`, `scripts/proof/verify-text-only.cs`, three workflows; shares nothing with #1159 or #1638.
 Certain files: #1638 `RH6021.md` (non-goal on the constraint-clause colon), a new RH60## rule; it shares only registries with #1159. #1637 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, a new RH51## rule. The branch of #1159 changes `ConstructPartsCodeFixUtilities` and `WrappedListAnalysisCostTests.cs`, which #1637 may change too.
