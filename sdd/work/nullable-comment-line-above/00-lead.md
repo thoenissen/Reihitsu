@@ -17,6 +17,8 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Clarify RH3103 in this run? | Yes: one sentence and an example, stated by cause (trivia in front of the replaced name versus trivia inside it); no change doc | The text leaves the boundary implicit, and the code got it wrong | RH3103-004 and SHARED-FIX-006 already demand the output; the clarification changes none | spec-author stage |
+| 2 | Skeptic | Do directives and disabled text above the type belong to the run? | Yes | Same guard, same cause, and the same requirements demand the fix | RH3103-005 withholds only for a directive the name contains; RH3103-004 demands the fix | implementer stage |
 
 ## Follow-up candidates
 
@@ -24,4 +26,4 @@ None.
 
 ## Next step
 
-Skeptic (premise check).
+Skeptic done (proceed, 01-skeptic.md). Spec author (clarification), then test implementer.
