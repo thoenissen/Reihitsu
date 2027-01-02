@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | RH8203-001, RH8203-002, RH8203-004, SHARED-DIAG-004 |
 | Depends on | [The rules that require documentation elements judge each part of a partial member by its own documentation](../2026-12/partial-member-part-documentation.md) |
