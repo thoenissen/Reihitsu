@@ -52,7 +52,7 @@ class C
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap, except for the space a comment lacks (FMT-SPACE-046), which the token next to the comment decides, not the pair. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007, and FMT-SPACE-045 for the gap behind a comment that follows an opening bracket or a `->`), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), an opening brace (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap, except for the space a comment lacks (FMT-SPACE-046), which the token next to the comment decides, not the pair. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042 behind it, FMT-SPACE-047 in front of it), no-space (FMT-SPACE-004 to FMT-SPACE-007, and FMT-SPACE-045 for the gap behind a comment that follows an opening bracket or a `->`), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), an opening brace (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -3318,7 +3318,7 @@ class W
 
 The formatter MUST put exactly one space between the colon of a label and the first token of a statement that stands behind it on the same line. The conditions, each with both sides:
 
-- **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's.
+- **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's. The gap in front of a label's colon is FMT-SPACE-047's.
 - **A statement behind it.** The rule decides the gap when the token behind the colon is the first token of a statement: the statement a labeled statement labels, whatever its kind — an expression statement, an empty statement, a declaration, an `if` statement, another labeled statement (`F:E:;` becomes `F: E: ;`) — and the first statement of a switch section behind the section's last label. It decides the `;` of an empty statement before the no-space rule does (FMT-SPACE-004), so `case 1:;` and `L:;` become `case 1: ;` and `L: ;`. The token behind a switch label that is not the section's last label is the next label's keyword, not a statement, and that gap is not this rule's; the line-break phase gives the next label its own line (FMT-BREAK-034). Behind a switch label, the line-break phase gives the section's first statement its own line, except an empty statement, which stays where it was written (FMT-BREAK-035); so in formatted code the rule writes the space behind a switch label only in front of an empty statement. That empty statement stays on the label's line only while its section has no block: once one section of the switch is multi-line, every section gets one (FMT-SWITCH-001), and `case 2:; break;` becomes `case 2:` with the `;` in a block on its own line, where no gap on one line is left behind the colon.
 - **Written on one line.** The rule decides a gap that stays on one line. A line break between the colon and the statement is kept, and the gap is not this phase's (FMT-SPACE-001): `H:⏎M(x);` keeps the statement on its own line, and the line-break phase joins no such gap. A block behind a labeled statement's colon does not stay on the label's line: its `{` gets a line of its own, so `G:{ }` has no gap on one line for this rule.
 - **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which only collapse whitespace in front of a comment and insert it only where the comment touches code: `case 1:/* c */;` becomes `case 1: /* c */ ;`, `case 2:/** d */;` becomes `case 2: /** d */ ;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so whitespace in it is kept as written, that in front of the comment included (FMT-SPACE-001), and only a comment that touches code gets its missing space (FMT-SPACE-046), also in front of the `;` of an empty statement: `L:⏎/* c */;` becomes `L:⏎/* c */ ;`. A `//` comment ends its line, so `H: // c⏎M(x);` stays, `H:// c⏎M(x);` becomes `H: // c⏎M(x);` with the statement on the next line, and so does a `///` comment there, which documents nothing (FMT-DOC-003).
@@ -4142,3 +4142,211 @@ class C
     }
 }
 ```
+
+### FMT-SPACE-047 — No space in front of a label's colon
+
+The formatter MUST put no space between the colon of a label and the token in front of it on the same line, whatever that token is. The conditions, each with both sides:
+
+- **The colon that ends a label.** The rule decides the colon token that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the one that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's, also inside a label: in `case Z > 0 ? 2 : 7 :`, the first colon is the conditional expression's and keeps its spaces (FMT-SPACE-018), and the second one loses the space in front of it. The colon of an interpolation's format clause ends no label either, so `{x :N2}` keeps its space (FMT-SPACE-002).
+- **Written on one line.** The rule decides a gap that stays on one line. A line break between the label and its colon is kept, and so is the other whitespace of that gap (FMT-SPACE-001); the line-break phase joins no such gap.
+- **A comment in the gap.** The comment keeps its place, and the rule decides the whitespace between the last comment and the colon, as for every rule (FMT-SPACE-013, FMT-SPACE-014): `G /* c */ : M(x);` becomes `G /* c */: M(x);`. The whitespace in front of the comment and between two comments is only collapsed to one space, and a comment that touches the label gets the space it lacks there (FMT-SPACE-046): `F/* c */: M(x);` becomes `F /* c */: M(x);`.
+
+The gap behind the colon is FMT-SPACE-042's. The code behind the colon moves to the left with it, and lines aligned to that code move as well.
+
+Why: A label reads like a name with its colon, as in `name: value`, where the colon stays with the name (FMT-SPACE-019). Until the gap was decided, it kept what the author wrote, so `case 3:` and `case 4 :` could stand side by side. The maintainer chose no space in front of every label's colon, and chose to treat a comment there as in front of a named argument's colon.
+
+Example:
+
+```csharp
+class C
+{
+    const int Z = 1;
+
+    void M(object o, int x)
+    {
+        switch (o)
+        {
+            case 3 :
+                M(o, x);
+                break;
+
+            case string s :
+                break;
+
+            case > 5 when x < 9 :
+            case Z > 0 ? 2 : 7  :
+                break;
+
+            case 4 : ;
+                break;
+
+            default :
+                break;
+        }
+
+        goto K;
+        K :M(o, x);
+        J : I :;
+        H :
+        M(o, x);
+    }
+}
+```
+
+```csharp
+class C
+{
+    const int Z = 1;
+
+    void M(object o, int x)
+    {
+        switch (o)
+        {
+            case 3:
+                M(o, x);
+                break;
+
+            case string s:
+                break;
+
+            case > 5 when x < 9:
+            case Z > 0 ? 2 : 7:
+                break;
+
+            case 4: ;
+                break;
+
+            default:
+                break;
+        }
+
+        goto K;
+        K: M(o, x);
+        J: I: ;
+        H:
+        M(o, x);
+    }
+}
+```
+
+The space behind the colon of `K`, `J`, and `I` is FMT-SPACE-042's.
+
+Example — a comment in the gap; the spaces behind the colons of `D` and `B` are FMT-SPACE-042's:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 7 /* c */ :
+                break;
+
+            case 8/* c */:
+                break;
+
+            case 9  /* c */  /* d */  :
+                break;
+
+            case 10 /** e */ :
+                break;
+        }
+
+        goto G;
+        G /* c */ : M(x);
+        F/* c */: M(x);
+        E /* c *//* d */ : M(x);
+        D /* c */ :/* d */M(x);
+        B :/* c */M(x);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 7 /* c */:
+                break;
+
+            case 8 /* c */:
+                break;
+
+            case 9 /* c */ /* d */:
+                break;
+
+            case 10 /** e */:
+                break;
+        }
+
+        goto G;
+        G /* c */: M(x);
+        F /* c */: M(x);
+        E /* c *//* d */: M(x);
+        D /* c */: /* d */ M(x);
+        B: /* c */ M(x);
+    }
+}
+```
+
+Example — arguments aligned to the code behind the colon follow it:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        goto L;
+        L : M(a,
+              b);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        goto L;
+        L: M(a,
+             b);
+    }
+}
+```
+
+Example — a gap that holds a line break, and a colon that ends no label:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1
+                :
+                break;
+
+            case 2 // c
+                :
+                break;
+        }
+
+        goto L;
+        L
+            : M(x);
+        K
+            /* c */ : M(x);
+
+        var y = x > 0 ? 1 : 2;
+        var s = $"{x :N2}";
+    }
+}
+```
+
+is left unchanged.
