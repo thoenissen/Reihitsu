@@ -525,7 +525,7 @@ public abstract class FormatterTestsBase
                         location.SourceSpan.Start,
                         $"The location must start where the shape starts under {endingName} line endings.");
         Assert.AreEqual(shapeText,
-                        text.Substring(location.SourceSpan.Start, location.SourceSpan.Length).TrimEnd('\r', '\n'),
+                        text.Substring(location.SourceSpan.Start, location.SourceSpan.Length).TrimEnd('\r', '\n', '\u0085', '\u2028', '\u2029'),
                         $"The location must cover the shape under {endingName} line endings.");
     }
 
