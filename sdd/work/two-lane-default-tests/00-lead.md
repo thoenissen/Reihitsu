@@ -31,11 +31,24 @@ _None._
 | 7 | test implementer | Whether clean-up on interrupt belongs to the change | Yes: an interrupted (`SIGINT`) or terminated (`SIGTERM`) default run ends both lanes with the processes they started and leaves no temporary file; it gets a test | Background jobs ignore `SIGINT`, so the two lanes would otherwise introduce orphaned test hosts that the serial run did not leave | Repository script | – |
 | 8 | implementer | Whether `BuildConfigurationTests` and `RuleSeverityTests` belong to the rows the validator runs next to the rows of every analyzer | Yes | The issue cites a CI failure of `BuildConfigurationTests`; the two classes add 60 tests and took 3 s | Internal process | 8d63d38 |
 | 9 | implementer | Whether the clean-up also covers `SIGHUP` | Yes | Same orphaned test hosts when a terminal closes | Repository script | 8d63d38 |
+| 10 | auditor | What happens when the reader of standard output closes it during the default run | The run ends at its next print, as the serial script on `main` does: both lanes and everything they started end, no temporary file remains, and the exit code is not 0, whether the caller hands `SIGPIPE` down at its default or ignored | Keeps `main`'s behavior and follows decision 7; a run nobody reads does not go on for 14 minutes | Repository script | – |
+| 11 | auditor | Exit codes of a stopped run | 130 for `SIGINT`, 143 for `SIGTERM`, 129 for `SIGHUP`, as `scripts/README.md` states; tests pin them | The README states them | Repository script | – |
+| 12 | auditor | The stale sentence on the SonarCloud workflow in `scripts/README.md` | Adjacent fix: the implementer corrects the sentence, no follow-up issue | One sentence in a file the run changes, and its step now runs in two lanes | Repository document | – |
+| 13 | auditor | The audit's four hints | Not acted on | None blocks; CI covers the trigger gap, the rest is rare or outside the issue | Internal | – |
 
 ## Follow-up candidates
 
-- From `05-spec-checker.md`: `scripts/README.md`, *The tooling tests in CI*, says the SonarCloud workflow leaves `Reihitsu.Tooling.Test` out, but its step *Test (without Sonar)* runs the default set, which includes it. Tooling, not filtered: `issue`, unless a repair round takes the sentence in.
+_None._ (The candidate of `05-spec-checker.md` is decision 12.)
+
+## Repair round 1 (audit of f06fc68, `06-auditor.md`)
+
+| Finding | Owner |
+|---|---|
+| 1 (high): hang after standard output closes, and with `stty tostop` on a terminal | Test implementer (regression test), implementer |
+| 2 (medium): `SIGHUP`, the exit codes, and the kill after an ignored `SIGTERM` are untested | Test implementer |
+| 3 (low): loosened assertion in `TestScriptCostSelectionTests.RunAsync` | Test implementer |
+| Decision 12 | Implementer |
 
 ## Next step
 
-Spec checker: consistent. `origin/main` c5edaf8 merged without a conflict, Release build run on the merge. Auditor (full), then validator.
+Repair round 1: test implementer (07), implementer (08), cleaner (09), spec checker (10), auditor on the repair (11), validator (12).
