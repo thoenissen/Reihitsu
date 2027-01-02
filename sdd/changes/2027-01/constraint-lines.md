@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | the new specs RH5128, RH5129, and RH5130; FMT-BREAK-037 (its `Why` names the new rules, no output change) |
 
@@ -149,6 +149,12 @@ class C
     }
 
     void M5<T>()
+        where // c
+            T : class, new()
+    {
+    }
+
+    void M6<T>()
         where T : class, /* c
                   d */ new()
     {
@@ -156,9 +162,10 @@ class C
 }
 ```
 
-is not reported: the formatter keeps the first constraint or the colon on its line there, all constraints stand on one line, and code behind the last line of a comment belongs to the line on which the comment starts. These are reported:
+is not reported: the comment or the directive keeps the first constraint, the colon, or the type parameter on its line, all constraints stand on one line, and code behind the last line of a comment belongs to the line on which the comment starts. These are reported:
 
 ```csharp
+#define X
 using System;
 
 class C
@@ -182,10 +189,18 @@ class C
                   {|RH5130:,|} new()
     {
     }
+
+    void M4<T>(T value)
+        where T : notnull
+#if X
+                  {|RH5130:,|} allows ref struct
+#endif
+    {
+    }
 }
 ```
 
-The fix is not offered for the last two clauses, which the formatter refuses.
+The fix is not offered for the last three clauses, which the formatter refuses.
 
 ### A file with a syntax error
 
@@ -324,7 +339,7 @@ class C
 }
 ```
 
-The code inside a constraint stays as written, apart from a line break that formatting removes. The `where` of the last clause keeps its place; RH5110 reports it. A constraint that would land left of its clause when moved as one piece is formatted instead, as behind the fixes for parameters and arguments.
+The code inside a constraint stays as written, apart from a line break that formatting removes. The `where` of the last clause keeps its place; RH5110 reports it. A constraint of which a later line would land left of its clause when the constraint moves as one piece is formatted instead, as behind the fixes for parameters and arguments (SHARED-FIX-013, FMT-PIPE-035).
 
 ### What the fixes do next to a comment or a directive
 
@@ -429,7 +444,77 @@ class C
 }
 ```
 
-The blank line above the comment is the one the formatter writes there. Each of these is reported, and no code fix is offered, because the fix would split or join the line of the comment, or because the formatter refuses the clause:
+The blank line above the comment is the one the formatter writes there; the RH5110 fix writes it for the same clause (RH5110-003).
+
+A comment line above a constraint is aligned with the constraint, whatever its column was. Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : {|RH5129:class, IDisposable,
+    // c
+                  new()|}
+    {
+    }
+
+    void M2<T>()
+        where T : {|RH5129:class, IDisposable,
+// ICloneable,
+            new()|}
+    {
+    }
+
+    void M3<T>()
+        where T :
+        // c
+            {|RH5129:class, IDisposable,
+            new()|}
+    {
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : class,
+                  IDisposable,
+
+                  // c
+                  new()
+    {
+    }
+
+    void M2<T>()
+        where T : class,
+                  IDisposable,
+
+                  // ICloneable,
+                  new()
+    {
+    }
+
+    void M3<T>()
+        where T :
+
+                  // c
+                  class,
+                  IDisposable,
+                  new()
+    {
+    }
+}
+```
+
+Each of these is reported, and no code fix is offered, because the fix would split or join the line of the comment, or because the formatter refuses the clause:
 
 ```csharp
 using System;
@@ -499,9 +584,167 @@ The maintainer decided this: no constraint and no comma is out of place there. T
 
 The maintainer decided that the fixes do not format the code of a constraint, as those for parameters and arguments do not: the diagnostic is not about that code. The RH5110 fix, which formats the clauses, is unchanged.
 
+Two cases follow from requirements this change leaves as they are: a line break inside a constraint that formatting joins is joined, and a constraint without room to move as one piece is formatted (SHARED-FIX-013; FMT-PIPE-035, *A part that cannot keep its lines*).
+
 ### A comment or a directive does not withhold the fix by itself
 
-The maintainer decided that the fix is offered where the line of the comment or the directive stays unchanged, and withheld where the fix would split it. It follows that a conditional directive does not withhold the fix either: the fix changes only whitespace and keeps the directive, its line, and the excluded code, so no build configuration changes.
+The maintainer decided that the fix is offered where the line of the comment or the directive stays unchanged, and withheld where the fix would split it. A conditional directive does not withhold it either: the fix keeps the directive, its line, and the excluded code (SHARED-DIAG-008), and it changes only whitespace, so it has to work out no other build (SHARED-FIX-009).
+
+### A comma behind a comment or a directive is reported without a fix
+
+The maintainer decided that RH5130 reports a comma on a later line in all cases, also when a comment or a directive stands in front of it. The formatter refuses such a clause, so no fix is offered, and the diagnostic tells the author which comma makes the formatter refuse the file. RH5125 reports the same comma of an argument list.
+
+```csharp
+#define X
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : class // c
+                  {|RH5130:,|} new()
+    {
+    }
+
+    void M2<T>()
+        where T : class
+#pragma warning disable CS0168
+                  {|RH5130:,|} new()
+    {
+    }
+
+    void M3<T>(T value)
+        where T : notnull
+#if X
+                  {|RH5130:,|} allows ref struct
+#endif
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered. The author can write the last clause once in each branch, which no rule reports and the formatter accepts:
+
+```csharp
+class C
+{
+    void M1<T>(T value)
+#if X
+        where T : notnull, allows ref struct
+#else
+        where T : notnull
+#endif
+    {
+    }
+}
+```
+
+### Constraints on one line below a comment or a directive are not reported
+
+The maintainer decided that RH5129 stays silent when all constraints stand on one line, whatever stands in front of the first one: that is what the title asks for, and RH5127, RH5102, and RH5109 treat their lists the same way. The formatter still gives each constraint of the first two clauses a line of its own.
+
+```csharp
+class C
+{
+    void M1<T>()
+        where T : // c
+                  class, new()
+    {
+    }
+
+    void M2<T>()
+        where T // c
+            : class, new()
+    {
+    }
+
+    void M3<T>()
+        where // c
+            T : class, new()
+    {
+    }
+}
+```
+
+is not reported.
+
+### A file with a syntax error is not judged
+
+The maintainer decided that none of the three rules reports in a file with a syntax error, because an error can make the parser end a list at the wrong place. RH5125, RH5126, and RH5127 stay silent there as well.
+
+```csharp
+using System;
+
+class C
+{
+    int _broken = ;
+
+    void M1<T>()
+        where T :
+            class, IDisposable
+            , new()
+    {
+    }
+}
+```
+
+is not reported.
+
+### The texts follow the rules for arguments
+
+The maintainer decided on the texts under *Texts*, which are those of RH5125 to RH5127 with the word exchanged — for example `Move comma` rather than a shared `Normalize constraint layout` for the fix of RH5130 —, and that the three rules are warnings that are enabled by default.
+
+### A comment line above a constraint is aligned with the constraint
+
+The maintainer decided that the fixes align a comment line above a constraint with that constraint, whatever its column was, and that a directive keeps its column. The RH5110 fix and whole-document formatting align the comment in the same way.
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : {|RH5129:class, IDisposable,
+    // c
+                  new()|}
+    {
+    }
+
+    void M2<T>()
+        where T : {|RH5129:class, IDisposable,
+// ICloneable,
+#pragma warning disable CS0168
+            new()|}
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M1<T>()
+        where T : class,
+                  IDisposable,
+
+                  // c
+                  new()
+    {
+    }
+
+    void M2<T>()
+        where T : class,
+                  IDisposable,
+
+                  // ICloneable,
+#pragma warning disable CS0168
+                  new()
+    {
+    }
+}
+```
 
 ### One change for the three rules
 
@@ -517,4 +760,9 @@ The rules share their construct, their fix, and most boundaries, so one change d
 - **A further rule for a line break behind `where` or in front of the colon** — rejected by the maintainer.
 - **Format the whole clause, as the RH5110 fix does** — rejected by the maintainer: the diagnostic is not about the code inside a constraint.
 - **Withhold the fix for every comment or directive in the clause, as RH5107 and RH5127 do for their lists** — rejected by the maintainer: nothing moves away from its constraint.
+- **Leave a comma behind a comment or a directive unreported, in all cases or for a conditional directive only** — rejected by the maintainer: the formatter refuses the file without the author knowing which comma to move.
+- **Report constraints on one line below a comment or a directive** — rejected by the maintainer: they all stand on one line.
+- **Report in a file with a syntax error, without a fix** — rejected by the maintainer.
+- **One title, `Normalize constraint layout`, for the three code fixes** — rejected by the maintainer.
+- **Move a comment line by as many columns as its constraint** — rejected by the maintainer: a comment in another column than its constraint would stay beside it.
 - **Report the column of a wrapped constraint** — not part of this change: it is another mistake, which RH5203 reports for a call in a rule of its own.
