@@ -167,8 +167,8 @@ public class RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that a gap of no whitespace, repeated spaces, or other whitespace on either side of the colon is reported, and
-    /// that the fix writes exactly one space for the whole gap, under LF and CRLF
+    /// Verifies that a gap of no whitespace or of repeated spaces on either side of the colon is reported, and that the fix
+    /// writes exactly one space for the whole gap, under LF and CRLF
     /// </summary>
     /// <param name="gapInFront">The whitespace in front of the colon</param>
     /// <param name="gapBehind">The whitespace behind the colon</param>
@@ -179,6 +179,22 @@ public class RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzerTests
     [DataRow("  ", " ", DisplayName = "Two spaces in front")]
     [DataRow(" ", "  ", DisplayName = "Two spaces behind")]
     [DataRow("  ", "", DisplayName = "Two spaces in front and none behind")]
+    [Requirement("RH6028-001")]
+    [Requirement("RH6028-003")]
+    [Requirement("RH6028-004")]
+    public async Task AGapOfNoOrRepeatedSpacesIsReportedAndBecomesOneSpace(string gapInFront, string gapBehind)
+    {
+        await VerifyGapIsReportedAndBecomesOneSpace(gapInFront, gapBehind);
+    }
+
+    /// <summary>
+    /// Verifies that a gap with a form feed or a no-break space on either side of the colon is reported, and that the fix writes
+    /// exactly one space for the whole gap, under LF and CRLF
+    /// </summary>
+    /// <param name="gapInFront">The whitespace in front of the colon</param>
+    /// <param name="gapBehind">The whitespace behind the colon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("\f", " ", DisplayName = "Form feed in front")]
     [DataRow(" ", "\f", DisplayName = "Form feed behind")]
     [DataRow("\f ", " ", DisplayName = "Form feed and a space in front")]
@@ -191,19 +207,9 @@ public class RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzerTests
     [Requirement("RH6028-001")]
     [Requirement("RH6028-003")]
     [Requirement("RH6028-004")]
-    public async Task AGapOtherThanOneSpaceIsReportedAndBecomesOneSpace(string gapInFront, string gapBehind)
+    public async Task AGapWithOtherWhitespaceIsReportedAndBecomesOneSpace(string gapInFront, string gapBehind)
     {
-        var source = $$"""
-                       class C<T>
-                           where T{{gapInFront}}{|RH6028::|}{{gapBehind}}class;
-                       """;
-        const string fixedSource = """
-                                   class C<T>
-                                       where T : class;
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+        await VerifyGapIsReportedAndBecomesOneSpace(gapInFront, gapBehind);
     }
 
     /// <summary>
@@ -784,6 +790,32 @@ public class RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzerTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that the colon between the given gaps is reported, and that the fix writes exactly one space for each gap, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="gapInFront">The whitespace in front of the colon</param>
+    /// <param name="gapBehind">The whitespace behind the colon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyGapIsReportedAndBecomesOneSpace(string gapInFront, string gapBehind)
+    {
+        var source = $$"""
+                       class C<T>
+                           where T{{gapInFront}}{|RH6028::|}{{gapBehind}}class;
+                       """;
+        const string fixedSource = """
+                                   class C<T>
+                                       where T : class;
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

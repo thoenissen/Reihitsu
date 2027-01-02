@@ -84,9 +84,8 @@ public class SpacingNextToCommentsTests
     #region Tests
 
     /// <summary>
-    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a keyword, a comma, or a
-    /// colon and a comment behind it, and that the named rule reports the same gap when it is wrong and holds no
-    /// comment
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a keyword or a comma and a comment
+    /// behind it, and that the named rule reports the same gap when it is wrong and holds no comment
     /// </summary>
     /// <param name="diagnosticId">ID of the rule that checks the gap</param>
     /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
@@ -101,11 +100,26 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6002", "_ = $\"{a,@5}\";", " ")]
     [DataRow("RH6005", "class C# { public static C# operator@-(C# a, C# b) => a; }", "")]
     [DataRow("RH6005", "class C# { public static explicit operator@(int, int)(C# a) => default; }", "")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyGapWithACommentBehindAKeywordOrCommaIsNotReported(string diagnosticId, string code, string wrongGap)
+    {
+        await AssertGapWithACommentBehindTheTokenIsNotReported(diagnosticId, code, wrongGap);
+    }
+
+    /// <summary>
+    /// Verifies that no spacing rule reports the whitespace, or the missing space, between a colon and a comment behind it, and
+    /// that the named rule reports the same gap when it is wrong and holds no comment
+    /// </summary>
+    /// <param name="diagnosticId">ID of the rule that checks the gap</param>
+    /// <param name="code">Statement, or declaration when it holds <c>#</c>, with <c>@</c> in the checked gap</param>
+    /// <param name="wrongGap">Whitespace the rule reports in the gap</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
     [DataRow("RH6021", "class C# :@B;", "")]
     [DataRow("RH6021", "class C# : B { public C#() :@base(1) { } }", "")]
     [DataRow("RH6028", "class C#<T> where T :@class;", "")]
     [Requirement("SHARED-SPACING-001")]
-    public async Task VerifyGapWithACommentBehindAKeywordCommaOrColonIsNotReported(string diagnosticId, string code, string wrongGap)
+    public async Task VerifyGapWithACommentBehindAColonIsNotReported(string diagnosticId, string code, string wrongGap)
     {
         await AssertGapWithACommentBehindTheTokenIsNotReported(diagnosticId, code, wrongGap);
     }
