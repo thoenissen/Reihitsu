@@ -103,6 +103,7 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6005", "class C# { public static explicit operator@(int, int)(C# a) => default; }", "")]
     [DataRow("RH6021", "class C# :@B;", "")]
     [DataRow("RH6021", "class C# : B { public C#() :@base(1) { } }", "")]
+    [DataRow("RH6028", "class C#<T> where T :@class;", "")]
     [Requirement("SHARED-SPACING-001")]
     public async Task VerifyGapWithACommentBehindAKeywordCommaOrColonIsNotReported(string diagnosticId, string code, string wrongGap)
     {
@@ -218,6 +219,7 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6003", "Two(a, b)@;", " ")]
     [DataRow("RH6021", "class C#@: B;", "")]
     [DataRow("RH6021", "class C# : B { public C#()@: base(1) { } }", "")]
+    [DataRow("RH6028", "class C#<T> where T@: class;", "")]
     [Requirement("SHARED-SPACING-001")]
     public async Task VerifyGapWithACommentInFrontOfACommaSemicolonOrColonIsNotReported(string diagnosticId, string code, string wrongGap)
     {
@@ -282,6 +284,7 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6009", "_ = new int[]{@1 };")]
     [DataRow("RH6021", "class C#:@B;")]
     [DataRow("RH6021", "class C# : B { public C#():@base(1) { } }")]
+    [DataRow("RH6028", "class C#<T> where T:@class;")]
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifySideInFrontOfPunctuationIsReportedWhenACommentIsBehindIt(string diagnosticId, string code)
     {
@@ -324,6 +327,7 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6009", "_ = new int[]@{1 };")]
     [DataRow("RH6021", "class C#@:B;")]
     [DataRow("RH6021", "class C# : B { public C#()@:base(1) { } }")]
+    [DataRow("RH6028", "class C#<T> where T@:class;")]
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifySideBehindPunctuationIsReportedWhenACommentIsInFrontOfIt(string diagnosticId, string code)
     {
