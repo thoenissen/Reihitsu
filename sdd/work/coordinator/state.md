@@ -39,11 +39,11 @@ Runs in progress:
 - #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; draft PR #2602
 - #2604: session https://claude.ai/code/session_01DjPkKuGyFgkRJBEtWLJRkS, started 2027-01-02 16:52 UTC; no pull request yet
 - #2623: session https://claude.ai/code/session_01DjPkKupvNuXMVYpMLZQxaT, started 2027-01-02 16:52 UTC; no pull request yet
+- #2615: session https://claude.ai/code/session_01DjPkKvkMKRBBprcYkNSGRR, started 2027-01-02 16:53 UTC; no pull request yet
 
 Graph: `inventory/plan-register-formatter.md` and `inventory/plan-register-analyzer.md` (file sets against fdd86243 and the branch of #2589, which holds only specs so far; its code is a forecast).
 
-Start-now set (7 runs next to #2589; no certain file shared; possible new prefixes in brackets):
-3. #2615 (FMT-SPACE)
+Start-now set (6 runs next to #2589; no certain file shared; possible new prefixes in brackets):
 4. #2606 (SHARED-DOC)
 5. #2612
 6. #2626
