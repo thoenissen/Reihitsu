@@ -2,6 +2,8 @@
 
 Last finished review: 2026-12-19 (base `origin/main` 55c8d14; notes up to and including 2026-12-19, PR #2337).
 
+Open review: 2027-01-02 (base `origin/main` 3d24ba7e; 164 new notes, 218 register entries).
+
 ## Prices
 
 Taken 2026-12-19 from https://platform.claude.com/docs/en/about-claude/pricing, USD per million tokens.
@@ -29,6 +31,7 @@ _None._
 
 ## Status
 
+- Status 2027-01-02: review started; figures, text digest, and register review delegated.
 - Status 2026-12-20: review 2026-12-19 closed (`reviews/2026-12-19.md`): issues #2341–#2346; notes PR #2347; register: no issues (maintainer's answer), all entries stay.
 - Status 2026-12-20: issues #2341–#2345 filed for groups 1, 2, 4, 5, 6.
 - Status 2026-12-20: answers 1–3, 5–8, 10 recorded; 4 and 9 asked back and explained again.
@@ -37,4 +40,4 @@ _None._
 
 ## Next
 
-`/process-review` once new notes have merged; check the open expectations of every issue above that has merged by then.
+Continue review 2027-01-02: collect figures (`reviews/2027-01-02.md`), text digest, and register review; then findings (section 4).
