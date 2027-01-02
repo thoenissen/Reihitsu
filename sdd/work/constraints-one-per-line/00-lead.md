@@ -66,7 +66,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Implemented (d3012d1, `05-implementer.md`), focused tests green.
 - Cleaner: clean (4a0af2f).
 - Spec checker: consistent, no findings (09ae12b).
-- `main` merged at eb62861 (RH6028 from #2590, Roslyn 5.12 from #2591) without a conflict; Release build without warnings; architecture project and the focused tests of RH5110, RH5127 to RH5130, and RH6028 green; lane check confirmed. No output question is open.
+- `main` merged at c5c7e88 (RH6028 from #2590, Roslyn 5.12 from #2591, deleted notes from #2599) without a conflict; Release build without warnings; architecture project and the focused tests of RH5110, RH5127 to RH5130, and RH6028 green; lane check confirmed. No output question is open.
 - Running: the auditor, full audit (`08-auditor.md`).
 - Next: the validator, then publishing (section 8).
-- Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
+- Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*). The notes that hold the evidence left `main` with #2599, so the note states the evidence itself: asked in five earlier runs, always answered "not reported": a file with a syntax error (notes of 2026-12-30 to 2027-01-02).
