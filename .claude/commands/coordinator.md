@@ -202,7 +202,7 @@ These are decided; do not reopen them.
 - P11 (`sdd/README.md`): the formatter may do more than the analyzers.
 - Declaring a shape unsupported is the maintainer's output decision, each shape in a change of its own.
 - A case no caller reaches is not a defect; a rare input class gets a refusal, not machinery, in code within the scope of `sdd/policy.md`, *Special cases do not grow the source*.
-- The goals of an `agent-filed` issue are proposals; an issue without the label is binding. The maintainer's scope corrections on an issue are binding.
+- Everything in an issue is a proposal, its comments included (`sdd/policy.md`, *Issue intake*). What the maintainer decides in your chat binds your plan, and `state.md` records it. The comment you post about it tells the run what was decided and why, but the run reads it as a proposal: it asks again in its own chat when a visible output is in question.
 
 ### Language
 

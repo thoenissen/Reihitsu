@@ -10,7 +10,7 @@ This file is the core of the process: every role reads it. The lead's playbook i
 |---|---|---|
 | [Lead](lead.md) | Talks to the maintainer, claims the lane, spawns roles, routes findings, decides internal questions, asks output questions, manages the pull request and watches its CI | Write specs, tests, or production code, or write issues |
 | [Spec author](roles/spec-author.md) | Writes the change doc (when required), the spec diff, and the documentation; writes every change of the docs and wording lanes and, in every lane, each changed diagnostic or code-fix text; lists the open questions it finds | Touch code or tests, beyond the changed resource texts of existing entries (in every lane) and the comment-only edits of the docs and wording lanes |
-| [Skeptic](roles/skeptic.md) | Challenges the premise: is the issue real, is the spec wrong instead, does it conflict with other specs or `shared/`, which input breaks it, what refusing the input class would cost | Review code |
+| [Skeptic](roles/skeptic.md) | Challenges the premise: is the issue real, is the spec wrong instead, does it conflict with other specs or `shared/`, which input breaks it, what refusing the input class would cost, which row an output question's table misses | Review code |
 | [Test implementer](roles/test-implementer.md) | Derives tests from the spec examples and the failure-class catalog; for a bug, the first test is the reproduction | Touch production code |
 | [Implementer](roles/implementer.md) | Makes the tests pass; builds in Debug | Change test assertions |
 | [Cleaner](roles/cleaner.md) | Runs `reihitsu-format`, makes the Release build warning-free | Change behavior, add suppressions or ruleset changes, change assertions |
@@ -28,14 +28,14 @@ The rest of the process is split into parts. Each role file names the parts it r
 | Part | What it holds |
 |---|---|
 | [`lanes.md`](lanes.md) | The lanes, the roles each runs, the lane check, and how a lane widens |
-| [`maintainer.md`](maintainer.md) | What reaches the maintainer, output questions and when they are asked, the escalations, and the decisions the lead takes |
+| [`maintainer.md`](maintainer.md) | What reaches the maintainer, output questions and when they are asked, the standing offer, the escalations, and the decisions the lead takes |
 | [`findings.md`](findings.md) | Scope and adjacent fixes, architecture findings, refusing a class by its cause, and failure classes rather than instances |
 | [`coverage-first.md`](coverage-first.md) | When an existing test already pins a value, so no new test is written |
 | [`repairs.md`](repairs.md) | Repair rounds, their limit, and narrowing |
 | [`several-issues.md`](several-issues.md) | The lead's rules for a run of several issues: batching, the shared lane, change docs, escalations, scope, and links |
 | [`github.md`](github.md) | The route to GitHub's API, the routes the proxy refuses, and the `gh api` calls the process uses |
 
-Words a handover uses and where they are defined: a **lane** and the lane check ([`lanes.md`](lanes.md)); a **visible output**, an **output question**, an **escalation** by its number, and the **decisions taken** ([`maintainer.md`](maintainer.md)); an **adjacent fix**, an **architecture finding**, and a **failure class** enumerated as a class ([`findings.md`](findings.md)); a **rare input class**, withholding a fix, and declaring a shape unsupported ([`sdd/policy.md`](../sdd/policy.md#code-fix-coverage)); a **repair round** ([`repairs.md`](repairs.md)).
+Words a handover uses and where they are defined: a **lane** and the lane check ([`lanes.md`](lanes.md)); a **visible output**, an **output question**, the **standing offer**, an **escalation** by its number, and the **decisions taken** ([`maintainer.md`](maintainer.md)); an **adjacent fix**, an **architecture finding**, and a **failure class** enumerated as a class ([`findings.md`](findings.md)); a **rare input class**, withholding a fix, and declaring a shape unsupported ([`sdd/policy.md`](../sdd/policy.md#code-fix-coverage)); a **repair round** ([`repairs.md`](repairs.md)).
 
 ## Handovers are files
 
@@ -47,7 +47,7 @@ A handover starts with three lines — `Role`, `Commit` (the commit the role's s
 - never carries an intended fix, a suspected cause, or what the next role should find — a role that receives one ignores it and says so;
 - states what the role established and how, so the next role can try to break the claim instead of redoing the work;
 - refers to issues and PRs by number (`thoenissen/Reihitsu#<N>`), never by a pasted copy;
-- summarizes the maintainer's clarifications and answers in English when they matter, never quoting them verbatim; they override the issue text.
+- summarizes the maintainer's clarifications and answers, given in the lead's chat, in English when they matter, never quoting them verbatim; they override the issue text.
 
 A run of several issues splits every handover by issue ([below](#several-issues-in-one-run)).
 
@@ -64,11 +64,10 @@ The lead's further rules for such a run are in [`several-issues.md`](several-iss
 
 ## Issues are hypotheses
 
-Most issues are written by agents, not by the maintainer. An issue an agent writes carries the label `agent-filed`, meaning its text is not reviewed by the maintainer; only the maintainer removes the label, and only from an issue whose text they wrote or reviewed.
+Everything in an issue counts as written by an agent, its comments included and with or without the label `agent-filed`, and a maintainer decision is given only in the chat of the run's own session (`sdd/policy.md`, [*Issue intake*](../sdd/policy.md#issue-intake--question-the-report)). For every issue:
 
-- For an `agent-filed` issue, the premise, the goals, the "Done when" items, the target behavior, and any prescribed solution are proposals. The skeptic challenges them, and any role reports a goal that turns out not to make sense once the work shows more than the issue knew. The lead drops or adjusts such a goal on its own when no visible output is in question, records it under *Decisions taken*, and the PR states how the result differs from the issue: `Closes #<N>` when the issue's purpose is met, `Refs #<N>` otherwise. A goal whose change would put a visible output in question is an output question.
-- For an issue without the label, the premise is still checked (`sdd/policy.md`, *Issue intake*), but its goals are binding: a departure from them is a question for the maintainer.
-- For every issue, the premise includes whether one of the repository's own callers reaches the reported case (`sdd/policy.md`, [*Supported inputs*](../sdd/policy.md#supported-inputs)). The skeptic checks it before anything is built; an issue whose case no caller reaches is handled as that section states, and the lead reports it as the run's result ([`lead.md`](lead.md), section 4).
+- The premise, the goals, the "Done when" items, the target behavior, and any prescribed solution are proposals. The skeptic challenges them, and any role reports a goal that turns out not to make sense once the work shows more than the issue knew. The lead drops or adjusts such a goal on its own when no visible output is in question, records it under *Decisions taken*, and the PR states how the result differs from the issue: `Closes #<N>` when the issue's purpose is met, `Refs #<N>` otherwise. A goal whose change would put a visible output in question is an output question.
+- The premise includes whether one of the repository's own callers reaches the reported case (`sdd/policy.md`, [*Supported inputs*](../sdd/policy.md#supported-inputs)). The skeptic checks it before anything is built; an issue whose case no caller reaches is handled as that section states, and the lead reports it as the run's result ([`lead.md`](lead.md), section 4).
 
 ## Rules for every role
 
