@@ -40,14 +40,18 @@ Rows of the question as posted, with their source (plain numbers: `01-spec-autho
 | 1 | Shape question | Is question 1 already resolved by SHARED-DOC-026, SHARED-DOC-025, and SHARED-DIAG-004, as `02-skeptic.md` reads them? | No; it is asked, with option A recommended | RH8203-001 and RH8203-004 say that they do not cover the parts of a partial type, so the specs have two readings with different output, and the issue names it as an output question | It is in question, so it is asked | – |
 | 2 | Shape question | Are declarations inside a `[GeneratedCode]` part of a partial type (row 19 of `01-spec-author.md`, N8 and N9 of `02-skeptic.md`) part of this run? | Yes, for every declaration kind of N8, with N9 as the boundary | The same missing check in the same rule | SHARED-DIAG-001 demands "not reported" | – |
 | 3 | Shape question | Is `documentation/rules/RH8203.md` changed? | Not under option A; under option B it needs a sentence | `02-skeptic.md`, *Internal choices* | Under A every statement of the page holds | – |
+| 4 | Skeptic, full pass | The change doc | Accepted, once the amendment of row 5 is written | `04-skeptic.md`: proceed, no open output question | Answer 1A or SHARED-DIAG-001 decides every entry | – |
+| 5 | Skeptic, full pass | Name the union exception of SHARED-DOC-019 in the part paragraph of RH8203-001? | Yes | RH8203-004 already states it; the two would read differently | No output changes | – |
+| 6 | Skeptic, full pass | Internal choices of `03-spec-author.md` | Taken as the spec author made them | `04-skeptic.md` raises nothing against them | Each only places the same verdict | – |
+| 7 | Skeptic, full pass | Ask the coordinator for numbers? | No | The draft adds no rule ID and no requirement ID | Numbers are not in question | – |
 
 ## Follow-up candidates
 
-- RH8201 and RH8202 report inside a part of a partial type that is marked `[GeneratedCode]`, against SHARED-DIAG-001 (`01-spec-author.md`). Other rules and the corpus `thoenissen/Scruffy` not checked. Undecided.
+- `register` — rules report inside a part of a partial type that is marked `[GeneratedCode]`, against SHARED-DIAG-001; seen for RH8201, RH8202, and RH1003, other rules not run (`01-spec-author.md`, `04-skeptic.md`). Damages no user code; no corpus hit in `src/` or `thoenissen/Scruffy`; the maintainer did not ask for it, so it passes no condition of the follow-up filter.
 
 ## State
 
-- Last step finished: spec author's shape question, skeptic's table check.
-- Next: the spec author's full draft under answer 1A, then the skeptic's full pass.
+- Last step finished: spec draft (`03-spec-author.md`), skeptic's full pass (`04-skeptic.md`: proceed).
+- Next: spec author writes the amendment of decision 5 and sets `Status: Accepted`; then the test implementer.
 - Audited SHA: none.
 - Open worklist: none.
