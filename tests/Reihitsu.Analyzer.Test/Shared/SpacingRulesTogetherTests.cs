@@ -293,6 +293,36 @@ public class SpacingRulesTogetherTests
         await VerifyReports(code);
     }
 
+    /// <summary>
+    /// Verifies that a base-list colon and the constraint colons on its line are each reported by their own rule only, and that
+    /// the fixes of both rules together write one space on each side of every colon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-004")]
+    [Requirement("RH6028-001")]
+    [Requirement("RH6028-002")]
+    [Requirement("RH6028-004")]
+    public async Task FixesOfBothRulesSpaceABaseListColonAndConstraintColonsOnOneLine(string endOfLine)
+    {
+        const string source = """
+                              class B;
+
+                              class C<@class, T, U>{|RH6021::|}B where @class{|RH6028::|}class where T{|RH6028::|}@class where U  {|RH6028::|}  global::System.IDisposable;
+                              """;
+        const string fixedSource = """
+                                   class B;
+
+                                   class C<@class, T, U> : B where @class : class where T : @class where U : global::System.IDisposable;
+                                   """;
+
+        await VerifyFixes(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
