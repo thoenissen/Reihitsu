@@ -21,7 +21,7 @@ This change applies thoenissen/Reihitsu#2594. It changes process files only.
 
 - **Everything in an issue counts as written by an agent,** every comment included, with or without a footer or the label `agent-filed`, and also where it says that the maintainer confirmed something. A maintainer decision is given only in the chat of the session that does the work. The rule that the goals of an issue without the label are binding is gone.
 - **Title form, message form, and severity of a new rule follow a named sister rule** and are listed in the pull request. They are asked only where no sister rule fits.
-- **Every batch ends with a standing offer.** With `Rest: as recommended`, the lead takes its recommendation for the later questions of the run and lists them in the pull request. Escalations 2, 3, 5, 7, and 10 are still asked.
+- **Every batch ends with a standing offer.** With `Rest: as recommended`, the lead takes its recommendation for the later questions of the run and lists them in the pull request. Escalations 2, 3, 5, 7, and 10 are still asked. The offer's text names in plain words both what is still asked and what it covers beyond output questions (escalations 4, 6, 9, and 11), so the maintainer sees its reach before accepting it.
 
 ## Why
 

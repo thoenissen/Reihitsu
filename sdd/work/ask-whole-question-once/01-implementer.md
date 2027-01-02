@@ -36,7 +36,7 @@ _N/A._
 Points of the issue that met another rule, and how the text settles each:
 1. Point 3 against the first batch: a shape question is asked before the skeptic's place in the lane, so its table would go out unchecked. The skeptic now runs a short table check first, which adds one spawn to runs with a shape question; the issue also expects fewer re-spawns.
 2. Point 2 against the C# form of output questions: a table cell holds no multi-line code. Cells name the output, and code blocks follow per row number.
-3. Point 7 as written covers escalations 4, 6, 9, and 11 once the maintainer accepts the offer, so the lead could then add a suppression (6) or build a structure of more than about 100 lines (9) on its own recommendation. Implemented as written; the offer's text lists what is still asked, but does not name these four as covered.
+3. Point 7 as written covers escalations 4, 6, 9, and 11 once the maintainer accepts the offer, so the lead could then add a suppression (6) or build a structure of more than about 100 lines (9) on its own recommendation. Decided by the lead: the scope stays, and the offer's text names in plain words what it covers beyond output questions, next to what is still asked. squad/maintainer.md (text and *What it covers*) and the change doc say so.
 4. Point 7 does not say what happens to unclear answers and rules the maintainer states. They are still asked back.
 5. Point 5 reaches further than the label: decisions the coordinator posts as issue comments, and an answer to escalation 10 carried by a follow-up issue, are proposals to the next run, which asks again when a visible output is in question. This can add questions.
 
