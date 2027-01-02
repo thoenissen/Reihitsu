@@ -14,14 +14,15 @@ This change applies thoenissen/Reihitsu#2594. It changes process files only.
 **The whole question at once**
 
 - **The principle first, then one table.** A batch of output questions opens with the class and the principle behind it. One table follows, with a row for every construct, both sides of each boundary, and every failure mode. The rows come from the code, not from the issue text. `sdd/asking-the-maintainer.md` (*A batch asks the whole question at once*) gives the form.
-- **The skeptic checks the table and the internal choices.** It names the rows a table misses, and says for each internal choice whether a diagnostic, a code fix, or another visible output would differ under the alternative. A choice where one would differ becomes an output question. Before a shape question is asked, the skeptic runs once for this check alone.
+- **The skeptic checks the table and the internal choices.** It names the rows a table misses, and says for each internal choice whether a diagnostic, a code fix, or another visible output would differ under the alternative. A choice where one would differ becomes an output question. In a lane that runs the skeptic, it runs once for this check alone before a shape question is asked.
 - **The texts of a new rule are in the first batch:** what its title, its message, and its code-fix title say.
 
 **Only what is open**
 
 - **Everything in an issue counts as written by an agent,** every comment included, with or without a footer or the label `agent-filed`, and also where it says that the maintainer confirmed something. A maintainer decision is given only in the chat of the session that does the work. The rule that the goals of an issue without the label are binding is gone.
 - **Title form, message form, and severity of a new rule follow a named sister rule** and are listed in the pull request. They are asked only where no sister rule fits.
-- **Every batch ends with a standing offer.** With `Rest: as recommended`, the lead takes its recommendation for the later questions of the run and lists them in the pull request. Escalations 2, 3, 5, 7, and 10 are still asked. The offer's text names in plain words both what is still asked and what it covers beyond output questions (escalations 4, 6, 9, and 11), so the maintainer sees its reach before accepting it.
+- **A batch ends with a standing offer until the maintainer has accepted it in the run.** With `Rest: as recommended`, the lead takes its recommendation for the later questions of the run and lists them in the pull request. Escalations 2, 3, 5, 7, and 10 are still asked. The offer's text names in plain words both what is still asked and what it covers beyond output questions (escalations 4, 6, 9, and 11), so the maintainer sees its reach before accepting it. It closes no issue.
+- **The lead accepts a change doc once every visible output change it lists is decided:** by the maintainer's answer, by the sister rule, by an accepted standing offer, or in another way `squad/maintainer.md` names. The doc's `Decisions` section records which. Until now, each change needed the maintainer's answer.
 
 ## Why
 
@@ -68,6 +69,10 @@ A decision that the coordinator records as an issue comment, and the maintainer'
 ### The standing offer does not cover the maintainer's own words
 
 An unclear answer is still asked back, and a rule the maintainer states is still confirmed. Both are about what the maintainer meant, so the lead has no recommendation to fall back on. A plain "as recommended" answers only the questions of its message, so nobody accepts the offer by accident.
+
+### The standing offer closes no issue
+
+Escalation 4 can end in the recommendation to close an issue. Under an accepted offer, the lead applies that recommendation to the run only: a test already written stays, the pull request links the issue with `Refs`, the issue stays open, and the pull request names the recommended close. Only the maintainer decides to close an issue, and a close nobody asked for is hard to notice.
 
 ## Alternatives considered
 

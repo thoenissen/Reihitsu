@@ -107,7 +107,7 @@ int Get()
 Why A: one rule without conditions, and the diagnostic still names the method.
 ````
 
-In a squad run, a batch ends with the [standing offer](../squad/maintainer.md#the-standing-offer).
+In a squad run, [*The standing offer*](../squad/maintainer.md#the-standing-offer) says when a batch ends with that offer.
 
 ### What reaches the maintainer in a squad run
 

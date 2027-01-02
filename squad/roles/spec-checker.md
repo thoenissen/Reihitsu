@@ -7,7 +7,7 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 ## Required reads
 
 - **At the start:** [`../lanes.md`](../lanes.md). Check 7 decides whether the lane has to widen.
-- **Before check 6:** [`../maintainer.md`](../maintainer.md).
+- **Before check 1:** [`../maintainer.md`](../maintainer.md).
 - **After a repair round:** [`../repairs.md`](../repairs.md).
 
 ## When you run
@@ -20,7 +20,7 @@ In every lane, after the cleaner (in the docs and wording lanes, after the spec 
 
 ## Checks
 
-1. **Change doc exactly when required.** Intended behavior changes — a requirement added with new behavior, changed, or retired; a rule, phase, or surface added or removed — and only then. A bug fix and a clarification need none. A change doc has no task list or implementation plan, has a `Visible output changes` section, and is `Accepted` before the PR is marked ready for review. Every visible output change it lists has the maintainer's answer recorded in its `Decisions` section.
+1. **Change doc exactly when required.** Intended behavior changes — a requirement added with new behavior, changed, or retired; a rule, phase, or surface added or removed — and only then. A bug fix and a clarification need none. A change doc has no task list or implementation plan, has a `Visible output changes` section, and is `Accepted` before the PR is marked ready for review. Its `Decisions` section records what decides every visible output change it lists: the maintainer's answer, or another way that [`maintainer.md`](../maintainer.md#what-reaches-the-maintainer), *Ask unless an example decides it*, names.
 2. **Specs match the diff.** Every behavior the diff changes is stated by a requirement; no requirement contradicts the diff; a clarification writes down behavior that already exists. Requirements follow the format: one per heading, the normative sentence first, `Why:` present, examples where behavior is visible, analyzer markup `{|RH####:…|}`.
 3. **IDs.** New IDs take the next free number and are inserted at their sorted position in `sdd/specs/requirement-ids.txt`; no ID on `main` is reused, renumbered, or deleted — a dropped requirement is retired in place, and its ledger line stays.
 4. **Code owners exist.** Every type named in a spec header the diff touches exists in a production project — `scripts/test.sh --project architecture --filter "FullyQualifiedName~SpecConsistencyTests"` checks it, including generic arity, delegates, and Razor components; no paths or line numbers. Owners the diff renamed, added, or removed are updated, and `sdd/specs/README.md` lists every spec with matching owners.

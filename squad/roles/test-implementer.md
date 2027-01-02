@@ -9,7 +9,7 @@ Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-cla
 - **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. *Issue intake* decides what confirms a bug, *Supported inputs* which inputs need a test, and *Code-fix coverage* that a diagnostic without a fix is a supported end state.
 - **When the tests cover a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the matrix.
 - **Before you build the test matrix:** [`../coverage-first.md`](../coverage-first.md).
-- **When an expected value of a visible surface is not decided by a requirement or a maintainer answer, or a test you change asserts a visible output you believe is wrong:** [`../maintainer.md`](../maintainer.md), before you write the test.
+- **When an expected value of a visible surface is not decided by a requirement, a maintainer answer, or a row under `Decisions taken`, or a test you change asserts a visible output you believe is wrong:** [`../maintainer.md`](../maintainer.md), before you write the test.
 - **In a repair round:** [`../repairs.md`](../repairs.md).
 
 ## When you run
