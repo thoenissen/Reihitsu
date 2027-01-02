@@ -332,6 +332,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH6025.md](analyzer/RH6025.md) | RH6025 | `RH6025CommentsMustNotTouchCodeAnalyzer`, `RH6025CommentsMustNotTouchCodeCodeFixProvider` |
 | [analyzer/RH6026.md](analyzer/RH6026.md) | RH6026 | `RH6026KeywordsMustBePrecededBySpaceAnalyzer`, `RH6026KeywordsMustBePrecededBySpaceCodeFixProvider` |
 | [analyzer/RH6027.md](analyzer/RH6027.md) | RH6027 | `RH6027RangeOperatorsMustBeSpacedCorrectlyAnalyzer`, `RH6027RangeOperatorsMustBeSpacedCorrectlyCodeFixProvider` |
+| [analyzer/RH6028.md](analyzer/RH6028.md) | RH6028 | `RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzer`, `RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyCodeFixProvider` |
 | [analyzer/RH7001.md](analyzer/RH7001.md) | RH7001 | `RH7001FileMayOnlyContainASingleNamespaceAnalyzer` |
 | [analyzer/RH7002.md](analyzer/RH7002.md) | RH7002 | `RH7002FileMayOnlyContainASingleTopLevelTypeAnalyzer` |
 | [analyzer/RH7003.md](analyzer/RH7003.md) | RH7003 | `RH7003FileScopedNamespacesShouldBeUsedAnalyzer` |

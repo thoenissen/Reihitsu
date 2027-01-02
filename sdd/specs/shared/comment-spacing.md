@@ -16,7 +16,7 @@ The examples show the diagnostics of RH6025 and the code its fix writes. In them
 - Whitespace that is there: a gap that is wider than one space, and a space on a side on which the comment may touch the token, such as `M( /* c */ a)` and `M(a /* c */ , b)`. No analyzer rule reports it; what the formatter writes there is FMT-SPACE-013's, FMT-SPACE-014's, and FMT-SPACE-045's.
 - The gap between two comments. Both are remarks, and neither is code.
 - Whether a comment may share a line with code at all — RH5104 and the comment-placement rules (SHARED-COMMENT).
-- The spacing between two tokens with no comment between them — the spacing rules RH6001 to RH6024, RH6026, and RH6027.
+- The spacing between two tokens with no comment between them — the spacing rules RH6001 to RH6024, RH6026, RH6027, and RH6028.
 
 ## Requirements
 
