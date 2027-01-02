@@ -37,15 +37,15 @@ Open issues (22): #2626, #2625, #2624, #2623, #2617, #2616, #2615, #2614, #2613,
 
 Runs in progress:
 - #2589: session https://claude.ai/code/session_01DjPkKwziniS3WiK8EjrCrs, started 2027-01-02 15:30 UTC; draft PR #2602
-- #2604: session https://claude.ai/code/session_01DjPkKuGyFgkRJBEtWLJRkS, started 2027-01-02 16:52 UTC; no pull request yet
-- #2623: session https://claude.ai/code/session_01DjPkKupvNuXMVYpMLZQxaT, started 2027-01-02 16:52 UTC; no pull request yet
-- #2615: session https://claude.ai/code/session_01DjPkKvkMKRBBprcYkNSGRR, started 2027-01-02 16:53 UTC; no pull request yet
-- #2606: session https://claude.ai/code/session_01DjPkKvNLFMBYnxJ7LzVWgb, started 2027-01-02 16:53 UTC; no pull request yet
-- #2612: session https://claude.ai/code/session_01DjPkKxGWJuuyBRveL1kHFn, started 2027-01-02 16:53 UTC; no pull request yet
-- #2626: session https://claude.ai/code/session_01DjPkKwTc2SEnZV41n3MwFA, started 2027-01-02 16:53 UTC; no pull request yet
-- #2608: session https://claude.ai/code/session_01DjPkKxH92EbB86TmxQCpmV, started 2027-01-02 16:53 UTC; no pull request yet
-- #2610: session https://claude.ai/code/session_01DjPkKxro5VDMvXra679XLW, started 2027-01-02 16:53 UTC; no pull request yet
-- #2613: session https://claude.ai/code/session_01DjPkKw9Z5Wy6vfthtuUJoB, started 2027-01-02 16:53 UTC; no pull request yet
+- #2604: session https://claude.ai/code/session_01DjPkKuGyFgkRJBEtWLJRkS, started 2027-01-02 16:52 UTC; draft PR #2635
+- #2623: session https://claude.ai/code/session_01DjPkKupvNuXMVYpMLZQxaT, started 2027-01-02 16:52 UTC; draft PR #2628
+- #2615: session https://claude.ai/code/session_01DjPkKvkMKRBBprcYkNSGRR, started 2027-01-02 16:53 UTC; draft PR #2629; assigned FMT-SPACE-047
+- #2606: session https://claude.ai/code/session_01DjPkKvNLFMBYnxJ7LzVWgb, started 2027-01-02 16:53 UTC; draft PR #2630
+- #2612: session https://claude.ai/code/session_01DjPkKxGWJuuyBRveL1kHFn, started 2027-01-02 16:53 UTC; draft PR #2631
+- #2626: session https://claude.ai/code/session_01DjPkKwTc2SEnZV41n3MwFA, started 2027-01-02 16:53 UTC; draft PR #2636
+- #2608: session https://claude.ai/code/session_01DjPkKxH92EbB86TmxQCpmV, started 2027-01-02 16:53 UTC; draft PR #2632
+- #2610: session https://claude.ai/code/session_01DjPkKxro5VDMvXra679XLW, started 2027-01-02 16:53 UTC; draft PR #2634
+- #2613: session https://claude.ai/code/session_01DjPkKw9Z5Wy6vfthtuUJoB, started 2027-01-02 16:53 UTC; draft PR #2633
 
 Graph: `inventory/plan-register-formatter.md` and `inventory/plan-register-analyzer.md` (file sets against fdd86243 and the branch of #2589, which holds only specs so far; its code is a forecast).
 
@@ -64,6 +64,8 @@ After-merge list:
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bx): all nine runs have claimed their issues. #2615 asked for a number; assigned FMT-SPACE-047 (free on `main`; no other run holds the prefix).
 
 Status 2027-01-02 (bw): answered `all`. Starting #2604, #2623, #2615, #2606, #2612, #2626, #2608, #2610, #2613 in this order; `Runs in progress` shows which have started.
 
