@@ -23,6 +23,10 @@ Repair round 1: findings 1 to 5 of `02-spec-checker.md` and decision 8. The prom
 | squad/lanes.md (order); squad/lead.md, section 5; squad/roles/spec-author.md, *Before the full draft* | The table check is tied to a lane that runs the skeptic | finding 4 |
 | sdd/asking-the-maintainer.md, *A batch asks the whole question at once*; squad/maintainer.md, batching paragraph; squad/lead.md, section 5 | When a batch ends with the offer is stated only in *The standing offer* | finding 5 |
 | sdd/changes/2027-01/squad-asks-the-whole-question-once.md | *What*: table check per lane, offer until accepted, offer closes no issue, when a change doc is accepted; new decision *The standing offer closes no issue* | findings 1, 3, 4, 5, decision 8 |
+| sdd/policy.md, *Code-fix coverage*, last bullet | Escalation 9 for a withheld fix or an unformatted construct, escalation 10 for a refused file | finding 1 of `04-spec-checker.md` |
+| squad/maintainer.md, the offer's text | "Refusing code" could be read as refusing a file, which is escalation 10 and still asked; the text now names the two refusals of escalation 9 | finding 1 of `04-spec-checker.md`, same mix-up |
+
+The last two rows are the correction after `04-spec-checker.md`, on top of 812de5f. Every other line of the diff that names escalation 9 or 10, or a refusal, was checked and keeps the two apart.
 
 ## Policy owners
 Searched with `rg` in squad/, sdd/, .claude/commands/, .claude/agents/, AGENTS.md, and CLAUDE.md, without notes and earlier change docs, for `maintainer`, `escalat`, `clos(e|ing)`, `renumber`, `standing offer`, `shape question`, and `table check`:
