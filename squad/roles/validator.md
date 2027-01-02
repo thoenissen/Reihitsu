@@ -14,7 +14,7 @@ Once, on the final tree, in every lane except a docs-lane run whose diff is buil
 scripts/prepare.sh
 ```
 
-Every `scripts/build.sh` and `scripts/test.sh` command of this file starts with the timing-log prefix of your prompt, `SQUAD_ROLE=validator REIHITSU_TIMING_LOG=<repository root>/sdd/work/<slug>/timing.log`, with the absolute path ([`../README.md`](../README.md#rules-for-every-role)); the commands below spell it out, and the line-count rows and a *Failure on main* run take it too.
+Every `scripts/build.sh` and `scripts/test.sh` command of this file starts with the timing-log prefix of your prompt, `SQUAD_ROLE=validator REIHITSU_TIMING_LOG=<repository root>/sdd/work/<slug>/timing.log`, with the absolute path ([`../README.md`](../README.md#rules-for-every-role)); the commands below spell it out, and the analyzer rows and a *Failure on main* run take it too.
 
 The changed paths alone decide the run; the text-only proof does not. The **build-free case** is a diff in which every changed path is a Markdown file outside `src/` and `tests/` — this command, which compares the merge base with `origin/main` against `HEAD`, lists a renamed file under both paths, and matches `src`, `tests`, and `.md` in any letter case, prints nothing:
 
@@ -45,14 +45,20 @@ SQUAD_ROLE=validator REIHITSU_TIMING_LOG=<repository root>/sdd/work/<slug>/timin
 
 CI runs the full set on every pull request either way.
 
-When the diff adds lines to a C# file of a test project (`git diff --numstat origin/main...HEAD`: a non-zero first column on such a path), also run the line-count rows of the self-hosting scan, with the command [`scripts/README.md`](../../scripts/README.md#the-line-count-rows) gives, after the default run, since that command reuses its Release build; such a diff changes a path under `tests/`, so it always gets the default run. They are the one exception to running only the default set.
+When the diff changes C# or a build file — a project, solution, `.props`, `.targets`, or `.editorconfig` file, or a `reihitsu.json` — also run the analyzer rows of the self-hosting tests, with the command [`scripts/README.md`](../../scripts/README.md#the-analyzer-rows) gives, after the default run, since that command reuses the Release build. The diff does when this command prints anything, an error included:
 
-[`scripts/README.md`](../../scripts/README.md#the-default-test-run) states which test projects the default run covers; you add none to it. `--no-build` is valid only because the Release build just above covered this exact tree. When the default run can outlast one foreground shell call, run it in the background and wait for it to finish; never split it. Send the full output to a file outside the repository and report its path; put only the failing assertions in the handover.
+```bash
+git diff --name-only --no-renames origin/main...HEAD -- '*.cs' '*.csproj' '*.sln' '*.props' '*.targets' '*.editorconfig' '*reihitsu.json' 2>&1
+```
+
+Such a path is not Markdown, so the diff always gets the default run too. The analyzer rows are the one exception to running only the default set.
+
+[`scripts/README.md`](../../scripts/README.md#the-default-test-run) states which test projects the default run covers; you add none to it. `--no-build` is valid only because the Release build just above covered this exact tree. The default run can outlast one foreground shell call, so always run it in the background, set the time limit of the background command to **60 minutes** (3,600,000 ms) instead of relying on the default, and wait for it to finish: a run that a shorter limit cuts off has to start again from the beginning. Never split it by hand; `test.sh` already runs it in [two lanes](../../scripts/README.md#the-two-lanes), and it prints the output of a project only when that project ends, so a silent run is not a hung one. Send the full output to a file outside the repository and report its path; put only the failing assertions in the handover.
 
 ## Must not
 
 - Edit, create, or delete a repository file other than your handover — including a test, a project file, or an `[Ignore]` attribute.
-- Narrow the run with `--filter` or `--project`, or substitute a hand-written `dotnet` command — except for the architecture tests and the Analyzer self-hosting tests of a build-free diff ([*Run*](#run)), the line-count rows, and the one project of a *Failure on main* check.
+- Narrow the run with `--filter` or `--project`, or substitute a hand-written `dotnet` command — except for the architecture tests and the Analyzer self-hosting tests of a build-free diff ([*Run*](#run)), the analyzer rows, and the one project of a *Failure on main* check.
 - Re-run a project to see whether it passes this time, or report a suite as green because a rerun was greener.
 - Diagnose a failure, propose a cause, or suggest a fix.
 
@@ -78,7 +84,7 @@ Verdict: pass | fail | blocked
 | Analyzer self-hosting tests | ok / failed / not run | run with the architecture tests when a build-free diff touches a rule page |
 | scripts/build.sh | ok / failed / not run | warning or error count |
 | scripts/test.sh --no-build | ok / failed / not run | passed/failed/skipped per project |
-| line-count rows | ok / failed / not run | run when the diff adds lines to a test file |
+| analyzer rows | ok / failed / not run | passed/failed/skipped; run when the diff changes C# or a build file |
 
 ## Failures
 <each failing test's fully qualified name and its assertion output, verbatim>

@@ -48,7 +48,7 @@ jobs:
         if: env.SONAR_ENABLED == 'true'
         run: dotnet tool install --global dotnet-sonarscanner
 
-      # No test of this workflow runs Reihitsu.Tooling (ToolingTests.yml does), so its coverage is not measured.
+      # The coverage loop of the Test step leaves out the tooling tests (ToolingTests.yml runs them), so the coverage of Reihitsu.Tooling is not measured.
       - name: Sonarscanner begin
         if: env.SONAR_ENABLED == 'true'
         env:

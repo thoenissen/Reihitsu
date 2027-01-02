@@ -42,7 +42,7 @@ public sealed class TestScriptCostSelectionTests
     #region Fields
 
     /// <summary>
-    /// The test projects of the default run, in the order the script runs them
+    /// The test projects of the default run, which runs two of them at the same time
     /// </summary>
     private static readonly string[] _defaultRunProjects = [
                                                                "Reihitsu.Analyzer.Test",
@@ -87,7 +87,7 @@ public sealed class TestScriptCostSelectionTests
         var invocations = await RunAsync([]);
 
         // Assert
-        Assert.AreSequenceEqual(_defaultRunProjects, invocations.Select(ProjectOf).ToArray());
+        Assert.AreSequenceEqual(_defaultRunProjects, invocations.Select(ProjectOf).ToArray(), SequenceOrder.InAnyOrder);
 
         foreach (var invocation in invocations)
         {

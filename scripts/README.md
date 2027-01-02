@@ -34,7 +34,7 @@ scripts/prepare.sh
 scripts/build.sh
 scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 scripts/test.sh --project selfhosting
-scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
+scripts/test.sh --no-build --project selfhosting --filter "Name~RH2010"
 scripts/test.sh --project cost
 scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/Utilities/LineBreakDetection.cs
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
@@ -51,7 +51,7 @@ scripts/usage.sh --json
 
 ## Scripts that run at the same time
 
-The scripts of one checkout write the same `bin/` and `obj/` directories, so their builds take turns: a script that has to build waits, without a message, until the build of another script has ended. Only the build waits and only the build is waited for: once it is built, an app or a test run goes on next to other scripts, and `test.sh` therefore builds each test project first and then runs `dotnet test --no-build`. `test.sh --no-build` does not build, so it does not wait either.
+The scripts of one checkout write the same `bin/` and `obj/` directories, so their builds take turns: a script that has to build waits, without a message, until the build of another script has ended. Only the build waits and only the build is waited for: once it is built, an app or a test run goes on next to other scripts, and `test.sh` therefore builds each test project first and then runs `dotnet test --no-build`; the default run builds all its projects before the first test ([The two lanes](#the-two-lanes)). `test.sh --no-build` does not build, so it does not wait either.
 
 The turn is an advisory lock that `flock` holds on the repository root directory while the build runs. It leaves no file behind, a killed build releases it, and each worktree has its own. Its limits:
 
@@ -199,6 +199,17 @@ Exit codes are `0` when the measurement ran, whatever its pass rate — it is a 
 
 `Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. Every row formats with the default maximum line length of 150. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
 
+### The two lanes
+
+The default run, and only it, runs its tests in two lanes at the same time: `Reihitsu.Analyzer.Test`, the longest project, in the first, and every other project, one after another and `Reihitsu.Tooling.Test` first, in the second. It builds all its projects one after another before the first test starts, so both lanes test one build. With `--no-build` it tests the build it finds. Every other selection, `cost` included, builds and tests one project after another.
+
+- **Output.** The output of a project never mixes with that of another: `test.sh` collects it in a file in the temporary directory and prints it behind the project's `==> <project>` line when the project ends, what the project wrote to standard error on standard error, so the projects appear in the order they finish. Until the first project ends, the run prints only one line that says so.
+- **A project that does not compile** is reported as failed, its tests do not run, and the other projects still run.
+- **Stopping the run.** `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` while the lanes run ends both lanes with the processes they started, kills what has not ended after about 5 seconds, removes the temporary files, and ends the script with 130, 143, or 129. A process that a test moved into a session of its own is not reached, and a script started with `SIGINT` ignored, as a background job of another script is, cannot react to that signal. Nothing can react to `SIGKILL`: the lanes then go on, so end the run with `SIGTERM`.
+- **A closed output.** When the reader of standard output closes it early, as `scripts/test.sh | head -1` does, the run ends the next time it prints the output of a project, in the same way as a stopped run, and exits with 141, even when every test passed; until then it goes on unnoticed. A closed standard error does not end the run while the lanes run.
+
+On a machine with 4 cores and 15 GB, `scripts/test.sh --no-build` took 14:03 minutes and every test passed, the time-sensitive ones of the tooling and CLI tests included; the first lane took 688 seconds, the second 842. [Test-host memory](#test-host-memory) states what it needed.
+
 ### The cost tests
 
 The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Cost")]`): the cost and scaling tests of `Reihitsu.Analyzer.Test` and `Reihitsu.Formatter.Test` that run serially (`[DoNotParallelize]`), because each compares the time or memory an input of a base size takes with an input several times as long and needs an otherwise idle machine for that ratio. They check how a cost grows, not a requirement's output, and MSTest runs every serial test alone after all the parallel ones, so they took about a quarter of a whole `Reihitsu.Analyzer.Test` run and about half of a `Reihitsu.Formatter.Test` run. `CostTestCategoryTests` in `Reihitsu.ArchitectureTests` keeps the category equal to the serial tests of the two projects. The precheck cost tests of the formatter run in parallel and stay in the default run.
@@ -207,33 +218,35 @@ The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Co
 
 ### The tooling tests in CI
 
-`Reihitsu.Tooling.Test` belongs to the default run, but the SonarCloud workflow leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage.
+`Reihitsu.Tooling.Test` belongs to the default run, but the test loop with which the SonarCloud workflow collects coverage leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage. A pull request from a fork has no access to the SonarCloud token, so there that workflow collects no coverage and runs the default run instead, the tooling tests included.
 
-### The line-count rows
+### The analyzer rows
 
-The solution build passes the root `reihitsu.json` to the analyzers it loads from `binaries/` (`Directory.Build.props`), so a Release build — `scripts/build.sh`, and the default run, which builds in Release — fails on the repository's own line limits, RH2008 for a method and RH2111 for a type, with test code judged as test code, as the self-hosting scan does. The build runs the analyzers of the last version bump, the scan those built from source, so a change to either rule reaches the build only with the next rebuild of `binaries/`. The **line-count rows** are the self-hosting rows whose name contains `RH2008` or `RH2111`:
+The solution build passes the root `reihitsu.json` to the analyzers it loads from `binaries/` (`Directory.Build.props`), so a Release build — `scripts/build.sh`, and the default run, which builds in Release — fails on a violation of the repository's own rules, the line limits RH2008 and RH2111 included, with test code judged as test code. The build runs the analyzers of the last version bump, the self-hosting scan those built from source, so a new or changed rule reaches the build only with the next rebuild of `binaries/`. The **analyzer rows** are the part of the self-hosting tests that closes this gap: the row of every analyzer over the repository's own source, and the tests of the repository's build configuration (`BuildConfigurationTests`) and of the rule severities in the root `.editorconfig` (`RuleSeverityTests`):
 
 ```bash
-scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
+scripts/test.sh --no-build --project selfhosting --filter "Name~AnalyzerReportsNoViolationsOnOwnSourceCode|FullyQualifiedName~BuildConfigurationTests|FullyQualifiedName~RuleSeverityTests"
 ```
 
-`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the `.editorconfig` severity row of each rule (`EditorConfigReportsDesignRuleAsWarning`), and the formatter rows of the source files named after the two rules — 16 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 57 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
+`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The command took 107 seconds after the build on a machine with 4 cores and 15 GB. Narrowing it to single analyzers saves almost nothing, because all analyzer rows share one analysis pass per project that runs every analyzer: the rows of RH2008 and RH2111 alone took 100 seconds. The formatter rows stay with CI. The squad's validator runs the analyzer rows for every diff that changes C# or a build file ([`squad/roles/validator.md`](../squad/roles/validator.md#run)); this section is the one statement of which rows they are.
 
 ## Failing projects
 
-`test.sh` runs every selected project, even after one fails, so one run shows every failing project. At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing project in run order; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
+`test.sh` runs every selected project, even after one fails, so one run shows every failing project; only a run that is stopped, or whose output is closed, ends before that ([The two lanes](#the-two-lanes) states how the default run does). At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing one, both in the order in which the selection lists its projects in `test.sh`, whichever project of the default run ends first; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
 
 ## Hang timeout
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself where it collects coverage, passes the same two arguments to it there. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 
 On Linux, `test.sh` passes every test host the glibc malloc setting `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=131072:glibc.malloc.arena_max=2`, as a run setting (`RunConfiguration.EnvironmentVariables`), so it reaches the test hosts and the processes they start, but not the build or `dotnet test` itself. A caller that sets `GLIBC_TUNABLES` itself keeps its own value, and other platforms are not affected.
 
 Without it, the analyzer test host grows to about 9 GiB over a whole-project run, and a machine with little more memory than that, such as a cloud sandbox, kills it. The growth is native memory the test host has already freed and glibc keeps in its arenas: calling `malloc_trim(0)` in the running host at 7.0 GiB brought it down to 0.7 GiB, while the managed heap stayed near 250 MiB. It does not depend on the worker count, since one worker grew as fast per test as four. With the setting, the same run peaks at about 4.5 GiB and takes as long as before.
+
+In the default run, which leaves the cost tests out, two lanes run a test host each ([The two lanes](#the-two-lanes)). On a machine with 4 cores and 15 GB, all test hosts together peaked at 3.2 GiB of resident memory, the analyzer test host alone at 1.9 GiB. The whole machine peaked at 6.1 GiB in use, of which 3.9 GiB were in use before the run, mostly by the build servers of the build in front of it, and always had at least 9.5 GiB available.
 
 ## Test artifacts directory
 
@@ -248,12 +261,12 @@ On Linux, `dotnet test` creates a private directory for each run under `/run/use
 | `REIHITSU_TIMING_LOG` | The log file; unset or empty writes no log |
 | `SQUAD_ROLE` | The calling squad role, written to every line; empty outside a squad run |
 
-`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, failing projects included, since a failing project does not stop the run ([Failing projects](#failing-projects)). `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
+`test.sh` writes one line per test project it runs — the default run writes one per project, in the order the projects finish, failing projects included, since a failing project does not stop the run ([Failing projects](#failing-projects)). `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
 
 | Key | Value |
 |---|---|
-| `start` | Start time, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
-| `seconds` | Duration in whole seconds, including the build and the time it [waits for another script's build](#scripts-that-run-at-the-same-time) |
+| `start` | Start time of what `seconds` covers, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
+| `seconds` | Duration in whole seconds, including the build and the time it [waits for another script's build](#scripts-that-run-at-the-same-time); in the default run, the duration of the project's tests alone, because [every build ends before the first test](#the-two-lanes), and for a project that does not compile, that of its build |
 | `script` | `test.sh` or `build.sh` |
 | `project` | The test project's file name without `.csproj`, such as `Reihitsu.Tooling.Test`; `Reihitsu.sln` for a build |
 | `configuration` | `Release` or `Debug` |
@@ -262,7 +275,7 @@ On Linux, `dotnet test` creates a private directory for each run under `/run/use
 | `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile or a run with `--logger "console;verbosity=normal"`, and always `-` for a build |
 | `role` | The value of `SQUAD_ROLE` |
 
-With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. At `normal` and `detailed` verbosity, whether of the console logger or of `dotnet test`, the run prints a `Total tests:` block instead of the summary line; `test.sh` then logs `-` and never the numbers of a summary-shaped line in a test's own output. One limit remains: when the test host crashes and the run ends with neither, such a line that starts in the first column is still taken for the summary; `result` is `failure` then. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal (in the default run it never writes to a terminal); standard error and the exit code are unchanged. At `normal` and `detailed` verbosity, whether of the console logger or of `dotnet test`, the run prints a `Total tests:` block instead of the summary line; `test.sh` then logs `-` and never the numbers of a summary-shaped line in a test's own output. One limit remains: when the test host crashes and the run ends with neither, such a line that starts in the first column is still taken for the summary; `result` is `failure` then. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
 
 ## The text-only proof
 

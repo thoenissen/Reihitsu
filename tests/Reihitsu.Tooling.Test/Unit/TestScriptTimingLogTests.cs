@@ -36,7 +36,7 @@ public sealed class TestScriptTimingLogTests
     #region Fields
 
     /// <summary>
-    /// The test projects of the default run, in the order the script runs them
+    /// The test projects of the default run, which runs two of them at the same time
     /// </summary>
     private static readonly string[] _defaultRunProjects = [
                                                                "Reihitsu.Analyzer.Test",
@@ -420,7 +420,7 @@ public sealed class TestScriptTimingLogTests
     }
 
     /// <summary>
-    /// Verifies that the default run writes one line per test project, in the order it runs them
+    /// Verifies that the default run writes one line per test project
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
@@ -443,7 +443,7 @@ public sealed class TestScriptTimingLogTests
 
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
-            Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray());
+            Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray(), SequenceOrder.InAnyOrder);
             Assert.IsTrue(Array.TrueForAll(lines, line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
         }
     }

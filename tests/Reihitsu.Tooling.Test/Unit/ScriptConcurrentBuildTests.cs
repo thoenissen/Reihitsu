@@ -257,6 +257,57 @@ public sealed class ScriptConcurrentBuildTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies that the builds of the default run of <c>test.sh</c>, which runs the tests of two projects at the same time,
+    /// take turns with each other also where <c>flock</c> does not exist
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task DefaultTestRunBuildsOneAfterAnotherWithoutFlock()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
+        {
+            fixture.HideExecutable("flock");
+            fixture.SetBuildDuration(BuildSeconds);
+
+            // Act
+            var (exitCode, output, error) = await RunWithinPatienceAsync(fixture, bash, "test.sh", []);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, $"{output}{error}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the builds of the default run of <c>test.sh</c> take turns with the builds of another default run that
+    /// starts at the same time
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task DefaultTestRunsStartedAtOnceSucceed()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
+        {
+            fixture.SetBuildDuration(BuildSeconds);
+
+            // Act
+            var results = await Task.WhenAll(RunWithinPatienceAsync(fixture, bash, "test.sh", []),
+                                             RunWithinPatienceAsync(fixture, bash, "test.sh", []));
+
+            // Assert
+            foreach (var (exitCode, output, error) in results)
+            {
+                Assert.AreEqual(0, exitCode, $"{output}{error}");
+            }
+        }
+    }
+
+    /// <summary>
     /// Verifies that a test project whose build fails counts as failed, that its tests do not run, and that the build of the
     /// next project is still tried
     /// </summary>

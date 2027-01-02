@@ -10,8 +10,8 @@ on:
 permissions:
   contents: read
 
-# The tests of the repository tooling, which the SonarCloud workflow leaves out: many of them build and
-# run the repository scripts one after another, and the coverage of the tooling is not measured
+# The tests of the repository tooling, which the coverage loop of the SonarCloud workflow leaves out: many of
+# them build and run the repository scripts one after another, and the coverage of the tooling is not measured
 # (scripts/README.md, "The tooling tests in CI").
 jobs:
   tooling:
