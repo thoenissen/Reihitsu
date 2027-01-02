@@ -8,6 +8,8 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Decisions
 
+- 2027-01-02 #2589, #2578, #2340: from vNext into 1.12.0.
+- 2027-01-02 #2340: go back to Roslyn 5.12 and remove the toolset reference; the upgrade comes with the next release, once the SDK ships it, without an issue.
 - 2027-01-02 the coordinator monitors the sessions less; the maintainer handles the questions of the runs in their sessions.
 - 2027-01-02 #2585, #2586: closed as not planned by the maintainer; #2589 is in vNext.
 - 2027-01-02 #2585, #2586: into 1.12.0; planned as one run (both change when the RH2005 fix is withheld), before #2254.
@@ -28,24 +30,29 @@ Previous release: TRIVIA-FREE: 1841 / 2018 passed (91.2 %) (src 990/1060, Scruff
 
 ## Plan
 
-Open issues (4): #2254, #1638, #1637, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583).
+Open issues (7): #2589, #2578, #2340, #2254, #1638, #1637, #1159. Merged since start: #2449 (PR #2535), #1156 (PR #2538), #1157 (PR #2534), #1154 #1844 (PR #2537), #1988 (PR #2536, RH5207), #2252 #2251 (PR #2539), #1272 (PR #2540), #2145 #2144 (PR #2545, RH5117/RH5118), #2493 (PR #2547), #2362 (PR #2548), #2542 (PR #2549), #2484 (PR #2550), #2412 (PR #2546), #2541 (PR #2551, RH5119), #2074 (PR #2552), #2553 (PR #2557), #2446 (PR #2555, RH2010), #2554 (PR #2556), #2558 (PR #2560), #2543 (PR #2562, RH5050–RH5053), #2565 (PR #2569), #1930 (PR #2566, RH5309), #2544 (PR #2568, RH2011), #2359 (PR #2570, RH6026/RH6027), #2233 (PR #2567, RH5120/RH5121), #2564 (PR #2574), #2026 (PR #2575, RH2112), #2064 (PR #2573, RH3108), #1560 (PR #2572, RH5122/RH5123), #2001 (PR #2571, RH5310), #2577 (PR #2581), #2576 (PR #2580), #1827 #1739 (PR #2579, RH5124/RH5125, FMT-BREAK-107), #2582 (PR #2584), #1271 #2052 (PR #2583).
 
 Runs in progress:
 - #1159: session https://claude.ai/code/session_01DjPkKthKhp8TFE8QLhK9Gv, started 2027-01-02 09:23 UTC; draft PR #2587; assigned RH5126, RH5127 (no FMT/SHARED number)
 
 Graph: `inventory/plan-1.12.0-rederived.md` (file sets, against f3add545), re-checked against b919c8af for the runs below.
 
-Start-now set (1 run; proposed split of `#1637 #1638`, which share a construct but no mechanism and no certain file):
-1. #1638
+Start-now set (2 runs; #1638 is split from #1637, with which it shares a construct but no mechanism and no certain file):
+1. #2340
+2. #1638
 
+#2340: `Directory.Build.props`, `binaries/`, `scripts/lib/dotnet-env.sh`, `scripts/proof/verify-text-only.cs`, three workflows; shares nothing with #1159 or #1638.
 Certain files: #1638 `RH6021.md` (non-goal on the constraint-clause colon), a new RH60## rule; it shares only registries with #1159. #1637 `line-breaks-declarations.md` FMT-BREAK-037, `RH5110.md`, a new RH51## rule. The branch of #1159 changes `ConstructPartsCodeFixUtilities` and `WrappedListAnalysisCostTests.cs`, which #1637 may change too.
 
 After-merge list:
 - after #1159 → `/squad #1637`
-- after #1638 and #1637, if the maintainer moves it into 1.12.0 → `/squad #2589` (alone: `shared/code-fixes.md`, `RH5110.md`, and the specs of many fixes)
+- after #1638 and #1637 → `/squad #2589` (alone: `shared/code-fixes.md`, `RH5110.md`, and the specs of many fixes)
+- after #2589 → `/squad #2578` (diagnostics of many rules, `line-join-rules.md`, `diagnostics.md`; OQ)
 - after every other run → `/squad #2254` (alone, last)
 
 ## Status
+
+Status 2027-01-02 (bj): answer to (bi): everything of vNext goes into 1.12.0; placed and commented. The start was not answered. Asked: start #2340 and #1638 now (`all`, `1`, `2`, or `none`) — recommended `all`.
 
 Status 2027-01-02 (bi): the maintainer wants to use the doubled allowance until 2027-01-03 16:00 local and asked what else can start. Asked: start #1638 now, split from #1637 (yes or no), and move #2589 from vNext into 1.12.0 (yes or no) — recommended yes to both.
 
@@ -169,4 +176,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bi). When #1159 has merged: `/coordinator batch` asks about #1637. #2254 is last, alone, after every other run.
+Apply the maintainer's answer to (bj). When #1159 has merged: `/coordinator batch` asks about #1637. Then #2589, #2578, and #2254, one at a time.
