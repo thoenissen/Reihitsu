@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
@@ -1401,6 +1402,32 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
         await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(source, endOfLine)));
         await VerifyCodeFixWithEndOfLine(source.Replace("→", "    "), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the side behind the colon of a base list does not count when the file ends directly behind the colon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6021-002")]
+    public async Task SpecExampleASpacedColonAtTheEndOfTheFileIsNotReported()
+    {
+        await Verify("class D :", test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the colon of a base list at the end of the file is reported for a missing space in front of it,
+    /// and that the fix writes nothing behind the colon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6021-002")]
+    [Requirement("RH6021-004")]
+    public async Task SpecExampleTheFixWritesNothingBehindAColonAtTheEndOfTheFile()
+    {
+        await Verify("class D{|RH6021::|}",
+                     "class D :",
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     #endregion // Tests

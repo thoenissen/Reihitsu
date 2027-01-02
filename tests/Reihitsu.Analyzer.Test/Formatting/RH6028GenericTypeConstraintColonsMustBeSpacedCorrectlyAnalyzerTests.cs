@@ -464,6 +464,32 @@ public class RH6028GenericTypeConstraintColonsMustBeSpacedCorrectlyAnalyzerTests
     }
 
     /// <summary>
+    /// Verifies that the side behind the colon of a constraint clause does not count when the file ends directly behind the colon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6028-002")]
+    public async Task SpecExampleASpacedColonAtTheEndOfTheFileIsNotReported()
+    {
+        await Verify("class C<T> where T :", test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the colon of a constraint clause at the end of the file is reported for a missing space in front of it,
+    /// and that the fix writes nothing behind the colon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6028-002")]
+    [Requirement("RH6028-004")]
+    public async Task SpecExampleTheFixWritesNothingBehindAColonAtTheEndOfTheFile()
+    {
+        await Verify("class C<T> where T{|RH6028::|}",
+                     "class C<T> where T :",
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
     /// Verifies that the fix puts one space on each reported side and leaves a side with a line break and the line the clause
     /// starts on unchanged, one after the other and with Fix All
     /// </summary>
