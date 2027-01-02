@@ -41,6 +41,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 | 2 | Skeptic | RH5129-005 and RH5129-002 state boundaries as lists that read as complete | State the cause; mark the bullets as examples (RH5129-002 only if question 2 is answered A) | `02-skeptic.md`, *Internal choices* | Wording only | open |
 | 3 | Skeptic | Where the shared layout is stated | RH5129-004 and RH5129-005, referred to by the other two | One statement cannot drift | Spec ownership | 1a5af3a |
 | 4 | Test implementer | The unchanged formatter takes quadratic time on a clause whose commas all start a line; take it into the run? | No; deferred register. The RH5130 cost test keeps its one-comma shape | Exists on `main`, damages no code, no corpus hit, noticeable only from thousands of constraints | Timing only; no output changes | 2903888 |
+| 5 | Implementer | RH5127's private check moves into the shared helper `SeparatedListLineUtilities`; the three fixes share a base class that RH5129 owns | Accepted as scope of the run | A second copy of the check would be an architecture finding; behavior is unchanged and RH5127's tests and cost tests pass | Refactoring that keeps every output | d3012d1 |
 
 ## Follow-up candidates
 
@@ -62,6 +63,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Question 6 answered (6A). No output question is open.
 - 6A carried out (5f6c681).
 - Tests written (2903888, `04-test-implementer.md`).
-- Running: the implementer (`05-implementer.md`).
-- Next: cleaner, spec checker, then section 6 (merge `main`, build) and the auditor.
+- Implemented (d3012d1, `05-implementer.md`), focused tests green.
+- Running: the cleaner (`06-cleaner.md`).
+- Next: spec checker, then section 6 (merge `main`, build) and the auditor.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
