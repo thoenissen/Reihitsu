@@ -25,6 +25,10 @@ _None._
 | 1 | Lane | Is a change doc needed, and who writes it? | Yes, a process change doc under `sdd/changes/2027-01/`, written by the implementer | Earlier process changes carry one, `squad/notes/README.md` asks for it, and the tooling lane runs no spec author | Process only | |
 | 2 | Lane | Points 4 and 6 both name the texts of a new rule: which part is asked? | The wording itself (what the title and message say) is asked in the first batch; the title form, message form, and severity follow the named sister rule and are listed in the pull request. Without a fitting sister rule they are asked | Otherwise the two points contradict each other | Process only | |
 | 3 | Lane | Does an issue without the `agent-filed` label keep binding goals? | No. Every issue's text is a proposal; only the maintainer's words in the session's own chat decide. Departing from a goal is asked only when a visible output is in question | Point 5 names this alignment | Process only | |
+| 4 | Implementer | Who checks the table of a shape question, which is asked before the skeptic runs? | The skeptic runs a short table check first; one more spawn in such runs | A missing row costs the maintainer a further stop, which is what the issue wants to avoid | Process only | da8abe80f |
+| 5 | Implementer | Does the standing offer also cover escalations 4, 6, 9, and 11? | Yes, as the issue lists only 2, 3, 5, 7, and 10 as still asked; the offer's text names what it covers | The maintainer has to know what an acceptance gives away | Process only | ae7885c87 |
+| 6 | Implementer | Unclear answers and rules the maintainer states, under an accepted offer | Still asked back | They are about the maintainer's own words | Process only | da8abe80f |
+| 7 | Implementer | Decisions posted as issue comments, by the coordinator or in a follow-up | Proposals for the run that takes the issue | Point 5 says so without exception | Process only | da8abe80f |
 
 ## Follow-up candidates
 
@@ -32,4 +36,4 @@ _None._
 
 ## Progress
 
-Next: implementer.
+Implementer done at da8abe80f, decision 5 carried out at ae7885c87. Next: spec checker, then auditor (full), validator.
