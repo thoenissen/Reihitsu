@@ -34,4 +34,5 @@ All on the recommended option, 2027-01-02:
 - Test implementer done (04, commit 7092636; its runs were in a clone, so they are missing from the timing log).
 - Implementer done (05, commit 894ddc2): focused tests and architecture green in Debug.
 - Cleaner done (06): formatter changed nothing, Release build without warnings.
-- Next: spec checker (07), auditor (08), validator (09).
+- Spec checker done (07): consistent, no findings.
+- Next: auditor (08, full audit), validator (09).
