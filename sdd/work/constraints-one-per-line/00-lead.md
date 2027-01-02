@@ -18,9 +18,10 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+- `01-spec-author.md`: a wrapped type parameter list is reported by no rule (no damage, no corpus hit) -> `register`.
 
 ## State
 
-- Done: claim, intake check.
-- Next: spec author (shape questions first, when there are any).
+- Done: claim, intake check, shape questions (`01-spec-author.md`).
+- Waiting: output questions 1 to 6 of `01-spec-author.md`, asked of the maintainer in the chat under the same numbers and labels; recommended are 1A, 2A, 3A, 4A, 5A, 6A. No role runs until the maintainer answers.
+- Next: record the answers, then the spec author writes the full draft.
