@@ -58,6 +58,7 @@ With the second answer the maintainer asked whether a standard can be derived fr
 - Numbers from the coordinator: RH5128, RH5129, and RH5130 are final; no open run holds a lower one, so no merge to wait for. Report an unused one back.
 - Draft amended (e32991d, `03-spec-author.md`), change doc Accepted, lane check confirmed.
 - Question 6 answered (6A). No output question is open.
-- Running: the second spec author carries out 6A.
-- Next: the test implementer.
+- 6A carried out (5f6c681).
+- Running: the test implementer (`04-test-implementer.md`).
+- Next: the implementer.
 - Must go into the run's note when it is written: the proposed standard for recurring output questions, all eight points with the evidence and the conflict in point 8 (*Follow-up candidates*).
