@@ -41,6 +41,6 @@ All on the recommended option, 2027-01-02:
 - `origin/main` bbc7731 merged (31e8c1c), Release build green.
 - First audit done (08, audited 31e8c1c): one medium finding, no architecture finding.
 - Output question 5 answered (5A): the colon is the last token of the file without a line break behind it (`where T :`), for RH6028 and its neighbour RH6021.
-- Repair round 1 of 3 (finding 1): spec (09, f6c986a), tests (10, fa7b236), code (11, 66ce1d9) done. Next: cleaner (12), spec checker (13), auditor on the repair only (14; earlier audit 31e8c1c), validator (15), then publish.
+- Repair round 1 of 3 (finding 1): spec (09, f6c986a), tests (10, fa7b236), code (11, 66ce1d9) done. Cleaner (12) and spec checker (13) done, no findings. Next: auditor on the repair only (14; earlier audit 31e8c1c), validator (15), then publish.
 - For the run's note: suggest that `sdd/policy.md` states the maintainer's rule that code with syntax errors is of no interest.
 - For `Review notes`: in a wrapped clause aligned to its first constraint, the fix moves that constraint only (follows from answer 1A).
