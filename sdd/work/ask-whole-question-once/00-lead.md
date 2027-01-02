@@ -31,6 +31,8 @@ _None._
 | 7 | Implementer | Decisions posted as issue comments, by the coordinator or in a follow-up | Proposals for the run that takes the issue | Point 5 says so without exception | Process only | da8abe80f |
 | 8 | Spec checker | May the standing offer close an issue? | No. An issue is closed only by the maintainer; under an accepted offer the lead applies its recommendation to the run (test kept, `Refs`), leaves the issue open, and names the recommended close in the pull request | The playbook lets no session close an issue on its own, and a close is hard to notice | Process only | fcc1c5e |
 | 9 | Repair 1 | Recommended close that leaves a run nothing to publish | Accept the text: the lead closes the draft pull request and names the recommended close in the final message | Same as the existing path when the maintainer answers with closing | Process only | fcc1c5e |
+| 10 | Repair 1 | Third spec check after the one-finding correction of 5d88bd6? | No; the audit reads the corrected text with the whole diff | Two sentences changed; the auditor checks agreement between the files | Process only | 5d88bd6 |
+| 11 | Before the audit | Audit depth and the Release build | Reduced audit: every changed path is Markdown. No separate Release build: the diff is build-free, so the build of `main` is unchanged | `roles/auditor.md`, *Reduced audit*; `roles/validator.md`, *Run* | Process only | |
 
 ## Follow-up candidates
 
@@ -38,4 +40,4 @@ _None._
 
 ## Progress
 
-Implementer done (ae7885c87). Spec checker at 78889c7: 5 findings, all same requirement or introduced by the change. Repair round 1: implementer takes findings 1 to 5 of `02-spec-checker.md` and decision 8. Done at fcc1c5e. Next: spec checker on the repaired tree, auditor (full), validator.
+Implementer done (ae7885c87). Spec checker at 78889c7: 5 findings, all same requirement or introduced by the change. Repair round 1: implementer takes findings 1 to 5 of `02-spec-checker.md` and decision 8. Done at fcc1c5e. Spec checker again: 1 finding, repaired at 5d88bd6. Next: reduced audit, validator.
