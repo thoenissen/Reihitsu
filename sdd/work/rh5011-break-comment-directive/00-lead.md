@@ -29,4 +29,5 @@ None yet.
 
 - Done: claim, intake check, lane, spec author (`01-spec-author.md`, shape question), skeptic's table check (`02-skeptic.md`, table checked with corrections).
 - Done: the first batch; the standing offer is accepted and question 1 is decided as A.
-- Next: spec author's full draft, then a fresh skeptic for the full pass.
+- Done: spec author full draft (`03-spec-author.md`), change doc `Draft`.
+- Next: skeptic full pass (`04-skeptic.md`); then accept the change doc and have `Status: Accepted` set.
