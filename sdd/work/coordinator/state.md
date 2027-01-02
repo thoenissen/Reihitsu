@@ -45,11 +45,11 @@ Runs in progress:
 - #2626: session https://claude.ai/code/session_01DjPkKwTc2SEnZV41n3MwFA, started 2027-01-02 16:53 UTC; no pull request yet
 - #2608: session https://claude.ai/code/session_01DjPkKxH92EbB86TmxQCpmV, started 2027-01-02 16:53 UTC; no pull request yet
 - #2610: session https://claude.ai/code/session_01DjPkKxro5VDMvXra679XLW, started 2027-01-02 16:53 UTC; no pull request yet
+- #2613: session https://claude.ai/code/session_01DjPkKw9Z5Wy6vfthtuUJoB, started 2027-01-02 16:53 UTC; no pull request yet
 
 Graph: `inventory/plan-register-formatter.md` and `inventory/plan-register-analyzer.md` (file sets against fdd86243 and the branch of #2589, which holds only specs so far; its code is a forecast).
 
-Start-now set (1 runs next to #2589; no certain file shared; possible new prefixes in brackets):
-9. #2613
+Start-now set (0 runs next to #2589; no certain file shared; possible new prefixes in brackets):
 
 Possible overlap with #2589: 8 `structural-transforms.md` (other requirements), 9 `shared/code-fixes.md` SHARED-FIX-013; weaker 4 `diagnostics.md`, 5 and 7 their code-fix providers, 6 `SyntaxTriviaUtilities`. A SHARED-FIX or SHARED-DIAG number goes to #2589 first.
 
