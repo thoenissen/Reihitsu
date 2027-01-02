@@ -13,6 +13,8 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <see cref="RH5118ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer"/>,
 /// <see cref="RH5124OpeningParenthesisOfArgumentListMustNotStartLineAnalyzer"/>,
 /// <see cref="RH5125CommaMustBeOnSameLineAsPreviousArgumentAnalyzer"/>,
+/// <see cref="RH5126FirstAttributeArgumentShouldBeOnSameLineAnalyzer"/>,
+/// <see cref="RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer"/>,
 /// <see cref="RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer"/>,
 /// <see cref="RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer"/>, and
 /// <see cref="RH5310ArrayInitializerBracesShouldBeOnTheirOwnLinesAnalyzer"/> take on a list with many elements
@@ -163,6 +165,71 @@ public class WrappedListAnalysisCostTests
                                                                                                                                BaseDepth,
                                                                                                                                depth => $"class C\n{{\nobject _a = {AnalysisCostVerifier.Repeat("M(", depth)}2{AnalysisCostVerifier.Repeat(",\n1)", depth)};\n}}",
                                                                                                                                _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that many attributes, each with its first argument below the opening parenthesis, are analyzed in time
+    /// proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ManyAttributesWithTheirFirstArgumentBelowTheParenthesisAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5126FirstAttributeArgumentShouldBeOnSameLineAnalyzer>(TestContext,
+                                                                                                                                DocumentationMode.Parse,
+                                                                                                                                BaseSize,
+                                                                                                                                size => $"{AnalysisCostVerifier.Repeat("[A(\n1, 2)]\n", size)}class C\n{{\n}}",
+                                                                                                                                size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute argument list with many arguments on one line and a line break inside the last one is
+    /// analyzed in time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AnAttributeArgumentListWithManyArgumentsOnOneLineIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                         DocumentationMode.Parse,
+                                                                                                                                         BaseSize,
+                                                                                                                                         size => $"[A({AnalysisCostVerifier.Repeat("1, ", size)}2 +\n3)]\nclass C\n{{\n}}",
+                                                                                                                                         _ => 1)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute argument list with many arguments, each on a line of its own, is analyzed in time
+    /// proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AnAttributeArgumentListWithManyArgumentsOnTheirOwnLinesIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                         DocumentationMode.Parse,
+                                                                                                                                         BaseSize,
+                                                                                                                                         size => $"[A({AnalysisCostVerifier.Repeat("1,\n", size)}2)]\nclass C\n{{\n}}",
+                                                                                                                                         _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute argument list whose first argument is an array with arrays nested in each other, on
+    /// one line, and whose last argument spans lines is analyzed in time proportional to the nesting depth. An
+    /// attribute argument list cannot hold another attribute, because the parser reads none inside an attribute
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task AnAttributeArgumentWithADeepNestingIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH5127AttributeArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer>(TestContext,
+                                                                                                                                         DocumentationMode.Parse,
+                                                                                                                                         BaseDepth,
+                                                                                                                                         depth => $"[A({AnalysisCostVerifier.Repeat("new[] {{ ", depth)}1{AnalysisCostVerifier.Repeat(" }}", depth)}, 2 +\n3)]\nclass C\n{{\n}}",
+                                                                                                                                         _ => 1)
                                   .ConfigureAwait(false);
     }
 
