@@ -51,6 +51,8 @@ After-merge list:
 
 ## Status
 
+Status 2027-01-02 (bn): answered yes. Starting #1637; `Runs in progress` shows whether it has started.
+
 Status 2027-01-02 (bm): batch — #2587 merged (#1159); #2340 and #1638 in progress as drafts. Asked: start #1637 (yes or no) — recommended yes.
 
 Status 2027-01-02 (bl): #1638 asked for a number; assigned RH6028 (free on `main`; no other run in the RH60## range).
@@ -181,4 +183,4 @@ Status 2026-12-29 (b): started 1.12.0; merged `origin/main` (c2cfb76f) into `coo
 
 ## Next
 
-Apply the maintainer's answer to (bm). When #1638 and #1637 have merged: `/coordinator batch` asks about #2589. Then #2578 and #2254, one at a time.
+When #1638 and #1637 have merged: `/coordinator batch` asks about #2589. Then #2578 and #2254, one at a time.
