@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2027-01 |
 | Affected requirements | FMT-SPACE-002, FMT-SPACE-042, FMT-SPACE-047, SHARED-TOUCH-002, SHARED-TOUCH-003 |
 | Depends on | [One space behind a label's colon in front of the statement on its line](../2026-12/label-colon-spacing.md) |
@@ -265,6 +265,8 @@ class C
     }
 }
 ```
+
+A comment at the end of the line behind the colon moves one column to the left too, also when its author aligned it by hand with the comments of other lines, because the whitespace in front of it is kept (FMT-SPACE-001): `case 3 :    // c` becomes `case 3:    // c`.
 
 A line that was longer than the maximum line length only because of this space is no longer wrapped (FMT-BREAK-077).
 
